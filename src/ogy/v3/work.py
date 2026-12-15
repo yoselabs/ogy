@@ -71,8 +71,11 @@ class WorkReport:
             item for item in self.items if Status.HOLE in item.labels and item.finding and item.finding.responsible_party == "agent"
         )
 
+    def counts_line(self) -> str:
+        return ", ".join(f"{status}: {count}" for status, count in self.counts.items())
+
     def render(self) -> str:
-        lines = ["computed work (proposed; counts overlap)", ", ".join(f"{status}: {count}" for status, count in self.counts.items())]
+        lines = ["computed work (proposed; counts overlap)", self.counts_line()]
         lines.extend(item.line() for item in self.items if item.labels)
         for name, items in (
             ("waiting", self.waiting),
@@ -134,15 +137,15 @@ def decision_work(snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...]) -> l
                 answer,
                 snapshot.history.events[answer.id].child("choice").value("fills") if answer.id in snapshot.history.events else None,
             )
-            for answer in effective
+            for answer in (*effective, *pending)
         ):
             items.append(WorkItem(f"{address}#proposal/{proposal}", (Status.WAITING,), scope=f"{address}#options/{proposal}"))
-        elif pending:
+        if pending:
             items.extend(
                 WorkItem(f"{address}#pending/{answer.id}", (Status.WAITING,), scope=f"{address}#options/{answer.option.text('id')}")
                 for answer in pending
             )
-        elif not effective:
+        elif not effective and not any(item.subject.startswith(address + "#proposal/") for item in items):
             items.append(WorkItem(f"{address}#question", (Status.TO_ASK,)))
     return items
 

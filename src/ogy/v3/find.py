@@ -5,11 +5,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from ogy.v3.assignments import effective_answers
+from ogy.v3.assignments import effective_answers, pending_answers
 from ogy.v3.identities import collision_key
 from ogy.v3.model import record_data
-from ogy.v3.qualified_ids import entry_keys, part_address
-from ogy.v3.reservations import retirements
+from ogy.v3.qualified_ids import entry_keys, part_address, retired_keys
+from ogy.v3.reservations import retirements, transitions
+from ogy.v3.schema import IDENTITY
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -17,7 +18,7 @@ if TYPE_CHECKING:
     from ogy.v3.model import Record, Value
     from ogy.v3.snapshot import Snapshot
 
-ORDER = {"current": 0, "removed": 1, "answer": 2}
+ORDER = {"current": 0, "removed": 1, "removed part": 2, "earlier": 3, "answer": 4}
 
 
 @dataclass(frozen=True)
@@ -55,7 +56,7 @@ def summary(data: dict[str, Value], words: tuple[str, ...]) -> str:
     says = data.get("says")
     if isinstance(says, str) and says.strip():
         return says
-    authored = [text for text in strings({key: value for key, value in data.items() if key not in {"id", "kind", "area"}}) if text.strip()]
+    authored = [text for text in strings({key: value for key, value in data.items() if key not in IDENTITY}) if text.strip()]
     return next(
         (text for text in authored if any(word.casefold() in text.casefold() for word in words)), authored[0] if authored else "(no says)"
     )
@@ -77,12 +78,40 @@ def parts_of(address: str, data: dict[str, Value]) -> set[str]:
 
 
 def removed_entries(snapshot: Snapshot) -> list[tuple[str, str, dict[str, Value]]]:
-    """Entries any effective event retired as a whole: (event, address, old content, qualified part addresses)."""
+    """Entries any effective event retired as a whole: (event, address, old content)."""
     found = []
     for key, address, old, retired in retirements(snapshot.history, snapshot.entries):
         if ("entries", collision_key(address.partition("/")[2])) in retired:
             found.append((key, address, old))
     return sorted(found)
+
+
+def content_texts(address: str, data: dict[str, Value]) -> list[str]:
+    return [address, *sorted(parts_of(address, data)), *strings(data)]
+
+
+def earlier_wordings(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
+    """Live entries found by what an effective event took out of them: a retired part (`removed part`) or replaced wording (`earlier`).
+
+    A transition is credited only when the whole query matched the content before it, no longer matches the content after it and
+    does not match the live entry; an event's own metadata, or text it left in place, credits it with nothing."""
+    hits = []
+    for key, address, old, new in transitions(snapshot.history, snapshot.entries):
+        entry = snapshot.entries.get(address)
+        if entry is None or new is None:
+            continue
+        before, after = content_texts(address, old), content_texts(address, new)
+        if not matches(words, *before) or matches(words, *after) or matches(words, *content_texts(address, record_data(entry))):
+            continue
+        gone = sorted(part_address(*part) for part in retired_keys(address, old, new))
+        vanished = [word for word in words if not matches((word,), *after)]
+        part = any(matches((word,), *gone) for word in vanished)
+        event = snapshot.history.events[key]
+        what = f"retired {', '.join(gone)}" if part else "replaced"
+        why = event.text("reason") or event.text("said") or event.text("note")
+        detail = f"{what} {event.text('at')} by {event.text('by')} ({event.text('operation')}): {why} (event {key})"
+        hits.append(Hit("removed part" if part else "earlier", address, summary(old, words), detail))
+    return hits
 
 
 def search(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
@@ -93,11 +122,13 @@ def search(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
             hits.append(Hit("current", address, summary(data, words)))
     for key, address, old in removed_entries(snapshot):
         event = snapshot.history.events[key]
-        why = event.text("reason") or event.text("said")  # an answer explains itself by its paraphrase
+        why = event.text("reason") or event.text("said") or event.text("note")  # an answer explains itself by its paraphrase
         if matches(words, address, key, why, *sorted(parts_of(address, old)), *strings(old)):
             detail = f"retired {event.text('at')} by {event.text('by')} ({event.text('operation')}): {why} (event {key})"
             hits.append(Hit("removed", address, summary(old, words), detail))
+    hits.extend(earlier_wordings(snapshot, words))
     effective = {answer.id for answer in effective_answers(snapshot)}
+    pending = {answer.id for answer in pending_answers(snapshot)}
     for key, event in snapshot.history.events.items():
         if event.text("operation") != "answer":
             continue
@@ -105,7 +136,9 @@ def search(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
         decision, option = str(choice.get("decision", "")), str(choice.get("option", ""))
         said, note = event.text("said"), event.text("note")
         if matches(words, decision, option, said, note, key):
-            state = "pending" if event.text("condition") == "pending" else "effective" if key in effective else "not effective"
+            state = "pending" if key in pending else "effective" if key in effective else "not effective"
+            if event.text("condition") == "pending" and key not in pending:
+                state += "; condition: pending (superseded)"
             detail = f"option {option} ({state}, {event.text('at')}, by {event.text('by')}, event {key})" + (
                 f" note: {note}" if note else ""
             )

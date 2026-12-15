@@ -6,6 +6,8 @@ from shutil import copytree
 
 import pytest
 from tests.conftest import commit, init_repo
+from tests.test_v3_receipts import granted_shop
+from tests.v3_records import record_answer
 
 from ogy.v3 import show_views
 from ogy.v3.cli import run
@@ -88,6 +90,30 @@ def test_diff_of_equal_snapshots_says_so(shop):
     assert "no differences" in show_views.diff_view(load(shop), load(shop))
 
 
+def test_diff_names_an_answer_recorded_between_two_snapshots():
+    """Snapshots whose entries are equal but whose answers differ print the answer under added, then removed in reverse (ogy-qvli)."""
+    before = granted_shop()
+    after = granted_shop()
+    record_answer(after, "decision/policy", "three", identity="selected", pending=True)
+    forward = show_views.diff_view(before, after)
+    assert "no differences" not in forward
+    assert "answers added:\n  selected: decision/policy -> three [pending]" in forward
+    assert "answers removed:\n  selected: decision/policy -> three [pending]" in show_views.diff_view(after, before)
+    assert "no differences" in show_views.diff_view(after, after)
+
+
+def test_diff_names_an_answer_whose_state_changed():
+    """The same answer pending in one snapshot and effective in the other is one change, not an add and a remove."""
+    before = granted_shop()
+    after = granted_shop()
+    record_answer(before, "decision/policy", "three", identity="selected", pending=True)
+    record_answer(after, "decision/policy", "three", identity="selected")
+    text = show_views.diff_view(before, after)
+    assert "answers changed:\n  selected: decision/policy -> three [pending] -> [effective]" in text
+    assert "answers added" not in text
+    assert "answers removed" not in text
+
+
 def test_cli_views(shop, capsys):
     """Each view is reachable from the show verb."""
     assert run(["show", "term/animal", str(shop)]) == 0
@@ -126,6 +152,27 @@ def test_impact_follows_option_effects(shop):
     )
     text = impact_text(load(shop), "parameter/hold")
     assert "decision/hold-policy" in text.partition("referenced by:")[2]
+
+
+def test_impact_marks_each_option_reference_proposed_or_effective(shop):
+    """An unanswered decision's options are proposed; once answered, the chosen option's references are effective (ogy-sdbi)."""
+    before = impact_text(load(shop), "parameter/hold")
+    assert "decision/hold-policy (options/short.sets.parameter/hold) [proposed: short]" in before
+    assert "decision/hold-policy (options/long.sets.parameter/hold) [proposed: long]" in before
+    snapshot = load(shop)
+    record_answer(snapshot, "decision/hold-policy", "short")
+    after = impact_text(snapshot, "parameter/hold")
+    assert "decision/hold-policy (sets.parameter/hold) [effective: short]" in after
+    assert "[proposed: short]" not in after
+    assert "decision/hold-policy (uses[0])" in after.partition("referenced by:")[2]
+    assert "direct references only" in after
+
+
+def test_impact_of_an_area_does_not_list_every_member(shop):
+    """Implicit area links are counted, not listed, so an area's impact names only what really references it (ogy-sdbi)."""
+    text = impact_text(load(shop), "area/shop")
+    assert "term/animal" not in text
+    assert "implicit area members: 7" in text
 
 
 def test_impact_keeps_unknown_reasons_apart_from_none(tmp_path):

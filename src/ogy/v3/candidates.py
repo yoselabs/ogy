@@ -10,6 +10,7 @@ from ogy.v3.history_events import references
 from ogy.v3.identities import collision_key
 from ogy.v3.model import EffectiveAnswer, Record, Value, record_data, same_literal
 from ogy.v3.records import thaw_value
+from ogy.v3.schema import IDENTITY
 lazy from ogy.v3.history import History
 lazy from ogy.v3.snapshot import LoadError, Snapshot
 
@@ -190,7 +191,7 @@ def option_snapshot(
         elif isinstance(patch, dict):
             errors.extend(
                 LoadError(target, f"{key} cannot be written through sets", key)
-                for key in {"id", "kind", "area"} & patch.keys()
+                for key in IDENTITY & patch.keys()
                 if target in entries or key != "area"
             )
             if produced is not None:

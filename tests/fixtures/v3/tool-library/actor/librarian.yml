@@ -1,0 +1,7 @@
+kind: actor
+id: librarian
+area: lending
+src:
+- location: doc:tests/fixtures/v3/tool-library/README.md
+says: The librarian who hands tools to members.
+nature: human

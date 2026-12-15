@@ -374,10 +374,56 @@ A v3 working copy is used by one operating-system account. The reader and writer
 share that account's lock; working copies shared across accounts are unsupported
 (decision `software/ontology/decision/v3-working-copy-accounts`, option `one-account`).
 Within this boundary, a working-copy read sees a complete old or new base, or an
-explicit busy result. The writer holds the lock through publication and rollback;
-already-locked internal reads reuse the same reader without taking another lock
-(decision `software/ontology/decision/v3-reader-consistency`, option `reader-lock`).
+explicit busy result. Established bases without undo admit up to 32 concurrent
+reads, including nested reads in one process, through fixed reader-slot files
+derived from the same physical identity and lock-path digest (`ogy-lha9`). Using
+only `ProcessLock.acquire_exclusive`, a reader takes the brief gate, probes the
+writer lock nonblocking, takes the first free slot, then releases probe and gate;
+it holds the slot through the read. Slot ownership leaves the cleanup stack only
+after both admission releases succeed; either release error unwinds the slot so
+the next writer can enter in the same process. A writer takes the writer lock nonblocking,
+then the gate, probes every slot nonblocking, releases slots and gate, and holds
+the writer lock through publication and rollback. Gate acquisition waits at most
+one second; occupied slots or writer ownership give the existing busy result,
+as does exhausted reader capacity. Waiting writers exclude new readers because
+they already own the writer lock. Readers never wait for that lock, so the
+opposing gate order cannot deadlock; process death releases all primitive locks.
+Unmarked or undo-bearing reads retain exclusive writer ownership because loading
+may recover files; marker and undo classification occurs under gate and writer
+ownership. Already-locked internal reads reuse the same reader without another
+lock (decision `software/ontology/decision/v3-reader-consistency`, option `reader-lock`).
 The per-account lock does not coordinate readers or writers in different accounts.
+
+`OGY_V3_LOCK_HOME` replaces the entire lock metadata directory (merged `ogy-oarel`,
+PR #152, superseding `ogy-nemga`). Unset, it remains the OS account home's
+`.cache/ogy/v3-locks`, independent of `HOME`, XDG and temporary-directory settings.
+The override must be non-empty, absolute and normalized, without `..`; invalid
+values fail in `lock_home()` before filesystem inspection. Writer lock,
+gate, reader slots, registration lock and undo paths derive from that root. The override retains
+ownership, private-mode and symlink protection checks; all contenders for a base
+must use the same directory. Pytest gives each session
+and xdist worker a private directory inherited by spawned children, removes its
+retained lock files at teardown and checks for leftovers. Production retains
+released inodes: unlinking can split exclusion from a contender that opened the
+old inode before release. Age and an unlocked probe alone do not prove safe
+reclamation. Production cleanup awaits the quiescence protocol in `ogy-jaewa`;
+never remove metadata while contenders may still use it.
+
+Unmarked working copies and bases with retained undo also take the account's
+registration lock, after their base lock, and retain both through first publication,
+rollback and interrupted publication recovery (`ogy-5188b`). Acquisition rechecks
+the pure working-root boundary after taking the locks: an earlier scan cannot
+authorise a later write across a newly registered containing base. Retained undo
+reserves registration even when the marker exists, because rolling back a first
+save can remove it. Contenders queue on registration; its informational holder
+record never decides whether an acquisition is safe. Marked bases without undo
+take only their writer lock or reader slot and remain concurrent with unrelated registration.
+This uses the existing lock primitive and bounds account-wide serialisation to
+bootstrap and recovery. Acquisition always orders base before registration; base
+acquisition is nonblocking, and a registration holder already owns its base and
+takes no further base locks. Thus no holder can wait on a contender's base, and
+refusals unwind partial acquisitions. Internal already-locked reads and snapshot
+opening retain the same path.
 
 ### Stale inspection (agreed, slice 11; decision software/ontology/decision/v3-proposed-sections)
 
@@ -863,8 +909,9 @@ that contract to every verb declaring `RECORDS_ANSWERS`; the dispatcher and gene
 **Builder show views (agreed, slice 28a; bead ogy-qfen).** `show` takes `--view`: `entry` (default, one address), `context`
 (constitution, glossary terms and work counts; the directory is the only argument), `schema` (generated from the schema
 tables for one kind or all, with nested shapes), `impact` (reasons that explain the entry, kept apart from the entries that
-cite it as a reason or reference it) and `diff` (entries added, removed or changed from `--against <revision>` to the selected
-snapshot). Each is read-only and prints the snapshot header, except the bare `schema`, which reads no snapshot; an explicit
+cite it as a reason or reference it; direct references only, each marked proposed or effective with its option id, and an area's implicit
+members counted, not listed) and `diff` (entries and answers added, removed or changed from `--against <revision>` to the selected
+snapshot; an answer is keyed by its event id and moves between pending and effective). Each is read-only and prints the snapshot header, except the bare `schema`, which reads no snapshot; an explicit
 `--repo` or `--rev` (even `--rev .`) makes it load and validate one first. Areas, history views and proposed meaning are the rest of slice 28b, after the switch.
 
 **Read-back (agreed, slice 28b first part; bead ogy-13eh).** `show --view readback <directory> [--where <session>]` lists every answer
@@ -879,6 +926,9 @@ repeat after resumption prints the same. Removals and conversions are not read b
 `answer` (a recorded answer, found by its paraphrase, labelled effective, pending or not effective, with the decision, option, who recorded it and the event). Every word must occur,
 ignoring case, in an entry's text, id or address, or in the answer; no hits print `no hits` and exit 0. Superseded and rejected
 hits and the six help contracts are slice 29b.
+Two more hit kinds are not 29b's (bead ogy-qm5g): `removed part` (a live entry found by a part an effective event retired from it, naming the
+retired part addresses) and `earlier` (a live entry found by wording an effective event replaced). Both come from the same transition
+calculation as `removed` (`reservations.transitions`), carry the event, and appear only when the live entry no longer matches the words.
 
 Identical anonymous siblings are R1 and require explicit ids; initial ids are seeded from content with child order ignored,
 and callers carry returned ids forward (`software/ontology/decision/v3-anonymous-identity`).

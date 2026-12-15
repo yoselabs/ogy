@@ -1,0 +1,6 @@
+kind: pain
+id: missing-tools
+area: lending
+src:
+- location: doc:tests/fixtures/v3/tool-library/README.md
+says: Members cannot find available tools.

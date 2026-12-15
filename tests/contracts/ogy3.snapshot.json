@@ -1,0 +1,1220 @@
+{
+  "http": [
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "usage: ogy3 answer [-h] [--file FILE] --seen SEEN [--said SAID] [--where WHERE] [--fills FILLS] [--pending] [--note NOTE] [--delegated DELEGATED] [--by {owner,agent}] directory [decision] [option]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "by": {
+            "anyOf": [
+              {
+                "description": "explicit answer speaker; omission records the agent",
+                "enum": [
+                  "owner",
+                  "agent"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "description": "decision",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "delegated": {
+            "anyOf": [
+              {
+                "description": "displayed grant event permitting an agent answer",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "directory": {
+            "description": "directory",
+            "type": "string"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "description": "YAML/JSON ordered choices: decision, option, optional fills, said, condition and note",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "fills": {
+            "anyOf": [
+              {
+                "description": "YAML/JSON fill-name mapping for a single choice",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "note": {
+            "anyOf": [
+              {
+                "description": "hedge or qualification for a single choice",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "option": {
+            "anyOf": [
+              {
+                "description": "option",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "description": "record a conditional choice without activating effects (default False)",
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "said": {
+            "anyOf": [
+              {
+                "description": "live paraphrase; required for each choice here or in --file (default )",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "seen": {
+            "description": "display fingerprint printed by review or focused show",
+            "type": "string"
+          },
+          "where": {
+            "anyOf": [
+              {
+                "description": "session identity, or explicit unknown (default unknown)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "directory",
+          "seen"
+        ],
+        "type": "object"
+      },
+      "name": "answer",
+      "outputSchema": {
+        "description": "What a command printed, and how it ended (the caller's exit code; usage errors use `usage`).",
+        "properties": {
+          "exit_code": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "exit_code",
+          "output"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "usage: ogy3 check [-h] [--ready flow/id] directory",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "directory": {
+            "description": "directory",
+            "type": "string"
+          },
+          "ready": {
+            "anyOf": [
+              {
+                "description": "claim readiness of this flow and its dependencies",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "directory"
+        ],
+        "type": "object"
+      },
+      "name": "check",
+      "outputSchema": {
+        "description": "What a command printed, and how it ended (the caller's exit code; usage errors use `usage`).",
+        "properties": {
+          "exit_code": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "exit_code",
+          "output"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "usage: ogy3 find [-h] directory words [words ...]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "directory": {
+            "description": "directory",
+            "type": "string"
+          },
+          "words": {
+            "description": "every word must occur (any case) in the entry's text or address, or in the answer",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "directory",
+          "words"
+        ],
+        "type": "object"
+      },
+      "name": "find",
+      "outputSchema": {
+        "description": "What a command printed, and how it ended (the caller's exit code; usage errors use `usage`).",
+        "properties": {
+          "exit_code": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "exit_code",
+          "output"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "usage: ogy3 put [-h] [--preview] --file FILE directory",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "directory": {
+            "description": "directory",
+            "type": "string"
+          },
+          "file": {
+            "description": "YAML or JSON batch file",
+            "type": "string"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "description": "preview only; save no files (default False)",
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "directory",
+          "file"
+        ],
+        "type": "object"
+      },
+      "name": "put",
+      "outputSchema": {
+        "description": "What a command printed, and how it ended (the caller's exit code; usage errors use `usage`).",
+        "properties": {
+          "exit_code": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "exit_code",
+          "output"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "usage: ogy3 review [-h] [--cards decision/id [decision/id ...] | --all] [--fills FILLS] [directory]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "all": {
+            "anyOf": [
+              {
+                "description": "include settled questions (default False)",
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "cards": {
+            "anyOf": [
+              {
+                "description": "review exactly these cards, in this order",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "directory": {
+            "anyOf": [
+              {
+                "description": "directory (default .)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "fills": {
+            "anyOf": [
+              {
+                "description": "YAML/JSON decision-to-fill-name mappings; review the bound values before answering",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "type": "object"
+      },
+      "name": "review",
+      "outputSchema": {
+        "description": "What a command printed, and how it ended (the caller's exit code; usage errors use `usage`).",
+        "properties": {
+          "exit_code": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "exit_code",
+          "output"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "usage: ogy3 show [-h] [--view {entry,context,schema,impact,diff,readback}] [--where session] [--against revision] [address|kind|directory] [directory]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "description": "entry, impact and schema target; see --view",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "against": {
+            "anyOf": [
+              {
+                "description": "with --view diff: the earlier revision to compare with",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "directory": {
+            "anyOf": [
+              {
+                "description": "directory",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "view": {
+            "anyOf": [
+              {
+                "description": "entry: print one entry; context: constitution, glossary and work counts (target: directory); schema: generated schema of one kind or `all`; impact: reasons and reverse impact of an entry; diff: entries and answers added, removed or changed since --against (target: directory); readback: every recorded answer with its paraphrase, speaker, delegation and note (target: directory) (default entry)",
+                "enum": [
+                  "entry",
+                  "context",
+                  "schema",
+                  "impact",
+                  "diff",
+                  "readback"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "where": {
+            "anyOf": [
+              {
+                "description": "with --view readback: only answers recorded in this session text",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "type": "object"
+      },
+      "name": "show",
+      "outputSchema": {
+        "description": "What a command printed, and how it ended (the caller's exit code; usage errors use `usage`).",
+        "properties": {
+          "exit_code": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "exit_code",
+          "output"
+        ],
+        "type": "object"
+      }
+    }
+  ],
+  "stdio": [
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "usage: ogy3 answer [-h] [--file FILE] --seen SEEN [--said SAID] [--where WHERE] [--fills FILLS] [--pending] [--note NOTE] [--delegated DELEGATED] [--by {owner,agent}] [--repo REPO] [--rev REV] directory [decision] [option]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "by": {
+            "anyOf": [
+              {
+                "description": "explicit answer speaker; omission records the agent",
+                "enum": [
+                  "owner",
+                  "agent"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "description": "decision",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "delegated": {
+            "anyOf": [
+              {
+                "description": "displayed grant event permitting an agent answer",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "directory": {
+            "description": "directory",
+            "type": "string"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "description": "YAML/JSON ordered choices: decision, option, optional fills, said, condition and note",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "fills": {
+            "anyOf": [
+              {
+                "description": "YAML/JSON fill-name mapping for a single choice",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "note": {
+            "anyOf": [
+              {
+                "description": "hedge or qualification for a single choice",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "option": {
+            "anyOf": [
+              {
+                "description": "option",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "description": "record a conditional choice without activating effects (default False)",
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "repo": {
+            "anyOf": [
+              {
+                "description": "discover from this directory (symlinks resolved)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "rev": {
+            "anyOf": [
+              {
+                "description": "read this repository revision; default: working copy (.) (default .)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "said": {
+            "anyOf": [
+              {
+                "description": "live paraphrase; required for each choice here or in --file (default )",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "seen": {
+            "description": "display fingerprint printed by review or focused show",
+            "type": "string"
+          },
+          "where": {
+            "anyOf": [
+              {
+                "description": "session identity, or explicit unknown (default unknown)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "directory",
+          "seen"
+        ],
+        "type": "object"
+      },
+      "name": "answer",
+      "outputSchema": {
+        "description": "What a command printed, and how it ended (the caller's exit code; usage errors use `usage`).",
+        "properties": {
+          "exit_code": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "exit_code",
+          "output"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "usage: ogy3 check [-h] [--ready flow/id] [--repo REPO] [--rev REV] directory",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "directory": {
+            "description": "directory",
+            "type": "string"
+          },
+          "ready": {
+            "anyOf": [
+              {
+                "description": "claim readiness of this flow and its dependencies",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "repo": {
+            "anyOf": [
+              {
+                "description": "discover from this directory (symlinks resolved)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "rev": {
+            "anyOf": [
+              {
+                "description": "read this repository revision; default: working copy (.) (default .)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "directory"
+        ],
+        "type": "object"
+      },
+      "name": "check",
+      "outputSchema": {
+        "description": "What a command printed, and how it ended (the caller's exit code; usage errors use `usage`).",
+        "properties": {
+          "exit_code": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "exit_code",
+          "output"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "usage: ogy3 find [-h] [--repo REPO] [--rev REV] directory words [words ...]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "directory": {
+            "description": "directory",
+            "type": "string"
+          },
+          "repo": {
+            "anyOf": [
+              {
+                "description": "discover from this directory (symlinks resolved)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "rev": {
+            "anyOf": [
+              {
+                "description": "read this repository revision; default: working copy (.) (default .)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "words": {
+            "description": "every word must occur (any case) in the entry's text or address, or in the answer",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "directory",
+          "words"
+        ],
+        "type": "object"
+      },
+      "name": "find",
+      "outputSchema": {
+        "description": "What a command printed, and how it ended (the caller's exit code; usage errors use `usage`).",
+        "properties": {
+          "exit_code": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "exit_code",
+          "output"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "usage: ogy3 put [-h] [--preview] --file FILE [--repo REPO] [--rev REV] directory",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "directory": {
+            "description": "directory",
+            "type": "string"
+          },
+          "file": {
+            "description": "YAML or JSON batch file",
+            "type": "string"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "description": "preview only; save no files (default False)",
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "repo": {
+            "anyOf": [
+              {
+                "description": "discover from this directory (symlinks resolved)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "rev": {
+            "anyOf": [
+              {
+                "description": "read this repository revision; default: working copy (.) (default .)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "directory",
+          "file"
+        ],
+        "type": "object"
+      },
+      "name": "put",
+      "outputSchema": {
+        "description": "What a command printed, and how it ended (the caller's exit code; usage errors use `usage`).",
+        "properties": {
+          "exit_code": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "exit_code",
+          "output"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "usage: ogy3 review [-h] [--cards decision/id [decision/id ...] | --all] [--fills FILLS] [--repo REPO] [--rev REV] [directory]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "all": {
+            "anyOf": [
+              {
+                "description": "include settled questions (default False)",
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "cards": {
+            "anyOf": [
+              {
+                "description": "review exactly these cards, in this order",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "directory": {
+            "anyOf": [
+              {
+                "description": "directory (default .)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "fills": {
+            "anyOf": [
+              {
+                "description": "YAML/JSON decision-to-fill-name mappings; review the bound values before answering",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "repo": {
+            "anyOf": [
+              {
+                "description": "discover from this directory (symlinks resolved)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "rev": {
+            "anyOf": [
+              {
+                "description": "read this repository revision; default: working copy (.) (default .)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "type": "object"
+      },
+      "name": "review",
+      "outputSchema": {
+        "description": "What a command printed, and how it ended (the caller's exit code; usage errors use `usage`).",
+        "properties": {
+          "exit_code": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "exit_code",
+          "output"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "usage: ogy3 show [-h] [--view {entry,context,schema,impact,diff,readback}] [--where session] [--against revision] [--repo REPO] [--rev REV] [address|kind|directory] [directory]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "description": "entry, impact and schema target; see --view",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "against": {
+            "anyOf": [
+              {
+                "description": "with --view diff: the earlier revision to compare with",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "directory": {
+            "anyOf": [
+              {
+                "description": "directory",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "repo": {
+            "anyOf": [
+              {
+                "description": "discover from this directory (symlinks resolved)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "rev": {
+            "anyOf": [
+              {
+                "description": "read this repository revision; default: working copy (.) (default .)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "view": {
+            "anyOf": [
+              {
+                "description": "entry: print one entry; context: constitution, glossary and work counts (target: directory); schema: generated schema of one kind or `all`; impact: reasons and reverse impact of an entry; diff: entries and answers added, removed or changed since --against (target: directory); readback: every recorded answer with its paraphrase, speaker, delegation and note (target: directory) (default entry)",
+                "enum": [
+                  "entry",
+                  "context",
+                  "schema",
+                  "impact",
+                  "diff",
+                  "readback"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "where": {
+            "anyOf": [
+              {
+                "description": "with --view readback: only answers recorded in this session text",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "type": "object"
+      },
+      "name": "show",
+      "outputSchema": {
+        "description": "What a command printed, and how it ended (the caller's exit code; usage errors use `usage`).",
+        "properties": {
+          "exit_code": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "exit_code",
+          "output"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

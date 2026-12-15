@@ -1,5 +1,6 @@
 usage: ogy3 answer [-h] [--file FILE] --seen SEEN [--said SAID] [--where WHERE] [--fills FILLS]
-                   [--delegated DELEGATED] [--by {owner,agent}] [--repo REPO] [--rev REV]
+                   [--pending] [--note NOTE] [--delegated DELEGATED] [--by {owner,agent}]
+                   [--repo REPO] [--rev REV]
                    directory [decision] [option]
 
 positional arguments:
@@ -9,11 +10,14 @@ positional arguments:
 
 options:
   -h, --help            show this help message and exit
-  --file FILE           YAML/JSON ordered choices: decision, option, optional fills and said
+  --file FILE           YAML/JSON ordered choices: decision, option, optional fills, said,
+                        condition and note
   --seen SEEN           display fingerprint printed by review or focused show
   --said SAID           live paraphrase; required for each choice here or in --file
   --where WHERE         session identity, or explicit unknown
   --fills FILLS         YAML/JSON fill-name mapping for a single choice
+  --pending             record a conditional choice without activating effects
+  --note NOTE           hedge or qualification for a single choice
   --delegated DELEGATED
                         displayed grant event permitting an agent answer
   --by {owner,agent}    explicit answer speaker; omission records the agent

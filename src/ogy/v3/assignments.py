@@ -44,17 +44,23 @@ def build_effective_view(snapshot: Snapshot) -> EffectiveView:
     answers = read_answers(reviewed)
     cycles = supersession_cycles(answers)
     fields = surviving_prescriptions(answers, cycles, placed(snapshot))
+    pending = surviving_choices(tuple(answer for answer in reviewed if not answer.effective), cycles, [], successors=answers)
     answers = surviving_choices(answers, cycles, fields)
-    pending = tuple(sorted((answer for answer in reviewed if not answer.effective), key=lambda answer: answer.id))
-    return EffectiveView(answers, frozenset(cycles), tuple(fields), tuple(reconstruct_options(answers, fields)), pending)
+    return EffectiveView(
+        answers, frozenset(cycles), tuple(fields), tuple(reconstruct_options(answers, fields)), tuple(sorted(pending, key=lambda a: a.id))
+    )
 
 
 def surviving_choices(
-    answers: tuple[EffectiveAnswer, ...], cycles: set[frozenset[str]], fields: list[Prescription]
+    answers: tuple[EffectiveAnswer, ...],
+    cycles: set[frozenset[str]],
+    fields: list[Prescription],
+    *,
+    successors: tuple[EffectiveAnswer, ...] | None = None,
 ) -> tuple[EffectiveAnswer, ...]:
     """Displace choice metadata only at explicitly named decision fields."""
     displaced: dict[tuple[str, str], list[tuple[str, ...]]] = {}
-    for successor in answers:
+    for successor in answers if successors is None else successors:
         for item in successor.supersedes:
             if successor.id != item.answer and not any({item.answer, successor.id} <= cycle for cycle in cycles):
                 displaced.setdefault((item.answer, item.target), []).extend(item.fields)
@@ -273,6 +279,23 @@ def reviewed_sources(snapshot: Snapshot) -> Iterator[OptionProjection]:
             yield OptionProjection(owner, option, answer.id)
 
 
+def answer_links(snapshot: Snapshot) -> Iterator[tuple[EffectiveAnswer, str, Link]]:
+    """Every (answer, subject, link) its chosen option contributes: the references an effective answer leaves live."""
+    for answer in effective_answers(snapshot):
+        subject = f"{answer.decision}#options/{answer.option.text('id')}"
+        for local, link in walked(
+            snapshot, answer.option, "Option", answer.decision, subject, occurrence=("options", answer.option.text("id")), body=True
+        ):
+            yield answer, local, link
+
+
+def prescribed_links(snapshot: Snapshot) -> Iterator[tuple[str, str, str, Link]]:
+    """Every (decision, option id, subject, link) a surviving prescription leaves live."""
+    for decision, option in prescribed_options(snapshot):
+        for subject, link in walked(snapshot, option, "Option", decision, decision):
+            yield decision, option.text("id"), subject, link
+
+
 def live_decision_references(snapshot: Snapshot) -> Iterator[tuple[str, str, Link]]:
     """Answered decisions follow effective prescriptions; unanswered ones follow every option."""
     answers = effective_answers(snapshot)
@@ -282,15 +305,10 @@ def live_decision_references(snapshot: Snapshot) -> Iterator[tuple[str, str, Lin
             continue
         for subject, link in walked(snapshot, entry, "decision", address, address, body=address in answered):
             yield address, subject, link
-    for answer in answers:
-        subject = f"{answer.decision}#options/{answer.option.text('id')}"
-        for local, link in walked(
-            snapshot, answer.option, "Option", answer.decision, subject, occurrence=("options", answer.option.text("id")), body=True
-        ):
-            yield answer.decision, local, link
-    for decision, option in prescribed_options(snapshot):
-        for subject, link in walked(snapshot, option, "Option", decision, decision):
-            yield decision, subject, link
+    for answer, local, link in answer_links(snapshot):
+        yield answer.decision, local, link
+    for decision, _option, subject, link in prescribed_links(snapshot):
+        yield decision, subject, link
 
 
 def incompatible(left: Prescription, right: Prescription) -> bool:

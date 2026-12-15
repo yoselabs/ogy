@@ -11,6 +11,7 @@ from ogy.v3.history_events import require
 from ogy.v3.identities import collision_key
 from ogy.v3.model import Record, Value, record_data
 from ogy.v3.records import thaw_value
+from ogy.v3.schema import IDENTITY
 from ogy.v3.values import Unresolved, is_missing, same_literal
 
 if TYPE_CHECKING:
@@ -60,61 +61,68 @@ def content(snapshot: Snapshot, target: str) -> Value:
     return record_data(entry) if entry is not None else Unresolved.MISSING
 
 
-def independent_edits(
-    baseline: Value, recorded: Value, live: Value, independent: set[tuple[str, ...]], path: tuple[str, ...] = ()
-) -> Value:
-    """Undo a recorded change without reclaiming paths already identified as independent."""
-    if path in independent:
-        return live
-    descendants = any(p[: len(path)] == path for p in independent)
-    if same_literal(recorded, live) and not descendants:
-        return baseline
-    if not isinstance(recorded, dict) or not isinstance(live, dict):
-        independent.add(path)
-        return live
-    result = dict(baseline) if isinstance(baseline, dict) else {}
-    for key in recorded.keys() | live.keys():
-        value = independent_edits(
-            result.get(key, Unresolved.MISSING),
-            recorded.get(key, Unresolved.MISSING),
-            live.get(key, Unresolved.MISSING),
-            independent,
-            (*path, key),
-        )
-        if is_missing(value):
+def carried(base: Value, old: Value, new: Value) -> Value:
+    """Carry the change from `old` to `new` onto `base`; absent, an empty mapping and a value are distinct states."""
+    if same_literal(old, new):
+        return base
+    if not isinstance(new, dict):
+        return new
+    result = dict(base) if isinstance(base, dict) else {}
+    previous = old if isinstance(old, dict) else {}
+    for key in previous.keys() | new.keys():
+        child = carried(result.get(key, Unresolved.MISSING), previous.get(key, Unresolved.MISSING), new.get(key, Unresolved.MISSING))
+        if is_missing(child):
             result.pop(key, None)
         else:
-            result[key] = value
-    return result if result or isinstance(baseline, dict) else baseline
+            result[key] = child
+    return result
 
 
-def restored_value(snapshot: Snapshot, event_id: str, target: str) -> Value:
-    """Unwind one predecessor chain, preserving edits between each pair of events."""
-    value = content(snapshot, target)
-    visited = set()
-    independent: set[tuple[str, ...]] = set()
-    while event_id not in visited:
-        visited.add(event_id)
+def image(snapshot: Snapshot, event: Record, side: str, target: str) -> Value:
+    ref = event.child(side).value(target)
+    return snapshot.history.resolve(target, ref, snapshot.entries) if isinstance(ref, str) else Unresolved.MISSING
+
+
+def predecessor_chain(snapshot: Snapshot, event_id: str, target: str) -> list[str]:
+    """The effective answers one switch displaces for a target, newest first."""
+    chain: list[str] = []
+    while event_id not in chain:
         require(event_id in snapshot.history.events, f"missing effective predecessor: {event_id}")
+        chain.append(event_id)
         event = snapshot.history.events[event_id]
-        images = []
-        for side in ("before", "after"):
-            ref = event.child(side).value(target)
-            images.append(snapshot.history.resolve(target, ref, snapshot.entries) if isinstance(ref, str) else Unresolved.MISSING)
-        value = independent_edits(images[0], images[1], value, independent)
-        previous = []
-        for edge in event.records("supersedes"):
-            if edge.text("target") != target:
-                continue
-            older = snapshot.history.events[edge.text("event")]
-            if older.child("choice").text("decision") == event.child("choice").text("decision"):
-                previous.append(edge.text("event"))
+        previous = [
+            edge.text("event")
+            for edge in event.records("supersedes")
+            if edge.text("target") == target
+            and snapshot.history.events[edge.text("event")].text("condition") != "pending"
+            and snapshot.history.events[edge.text("event")].child("choice").text("decision") == event.child("choice").text("decision")
+        ]
         require(len(previous) <= 1, f"ambiguous effective predecessor for {target}")
         if not previous:
-            return value
+            return chain
         event_id = previous[0]
     message = "ambiguous effective predecessor: cycle"
     raise ValueError(message)
+
+
+def restored_value(snapshot: Snapshot, event_id: str, target: str) -> Value:
+    """The target as if the predecessor chain never happened: its first before-image plus every edit made outside the chain.
+
+    Walk the target's retained events from the chain's first one: each stretch between two retained images was edited
+    independently, and each event outside the chain (a pending answer, a removal, another decision) changed it too.
+    """
+    chain = predecessor_chain(snapshot, event_id, target)
+    timeline = snapshot.history.timelines.get(target, ())
+    require(chain[-1] in timeline, f"effective predecessor is outside the target history: {target}")
+    events = snapshot.history.events
+    restored = seen = image(snapshot, events[chain[-1]], "before", target)
+    for key in timeline[timeline.index(chain[-1]) :]:
+        before, after = image(snapshot, events[key], "before", target), image(snapshot, events[key], "after", target)
+        restored = carried(restored, seen, before)
+        if key not in chain:
+            restored = carried(restored, before, after)
+        seen = after
+    return carried(restored, seen, content(snapshot, target))
 
 
 def restored_entries(snapshot: Snapshot, predecessor: str) -> dict[str, Record]:
@@ -125,7 +133,7 @@ def restored_entries(snapshot: Snapshot, predecessor: str) -> dict[str, Record]:
         if isinstance(value, dict):
             live = content(snapshot, target)
             if isinstance(live, dict):
-                value = {**{key: item for key, item in live.items() if key in {"id", "kind", "area"}}, **value}
+                value = {**{key: item for key, item in live.items() if key in IDENTITY}, **value}
             entries[target] = Record(value)
         elif is_missing(value):
             entries.pop(target, None)
@@ -151,22 +159,34 @@ def classified_effects(
     return tuple(effects)
 
 
-def answer_transition(snapshot: Snapshot, decision: str, option: Record) -> AnswerTransition:
+def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pending: bool = False) -> AnswerTransition:
     """Compute the card and activation result without adding history or permanent prescriptions."""
-    require(not any(a.decision == decision for a in pending_answers(snapshot)), f"pending answer: {decision}; slice 24 is not built")
+    waiting = [a for a in pending_answers(snapshot) if a.decision == decision]
+    require(len(waiting) <= 1, f"ambiguous pending answers: {decision}")
+    if pending and waiting:
+        message = f"pending answer already exists: {decision} {waiting[0].id}"
+        raise ValueError(message)
     predecessors = [a for a in effective_answers(snapshot) if a.decision == decision]
     require(len(predecessors) <= 1, f"ambiguous effective predecessor: {decision}")
     require(
-        bool(predecessors) or not any(a.decision == decision for a in reviewed_history(snapshot)),
+        bool(predecessors) or not any(a.effective and a.decision == decision for a in reviewed_history(snapshot)),
         f"missing effective predecessor: {decision}",
     )
     raw = thaw_value(option.sets())
     incoming = raw if isinstance(raw, dict) else {}
+    if predecessors:
+        require(predecessors[0].option.text("id") != option.text("id"), f"same option: {decision}#{option.text('id')}")
+    supersedes: list[dict[str, Value]] = [
+        {"event": a.id, "target": decision, "fields": [["options", a.option.text("id")]]} for a in (predecessors if pending else waiting)
+    ]
+    if pending:
+        # A pending account also observes the targets its effective answer holds: it shows what was edited meanwhile.
+        held = {item.target for a in predecessors for item in prescriptions(snapshot) if item.answer == a.id}
+        return AnswerTransition(snapshot, frozenset({decision, *incoming, *held}), tuple(supersedes))
     if not predecessors:
         projected = option_snapshot(snapshot, option, decision)
-        return AnswerTransition(projected, frozenset({decision, *incoming}))
+        return AnswerTransition(projected, frozenset({decision, *incoming}), tuple(supersedes))
     prior = predecessors[0]
-    require(prior.option.text("id") != option.text("id"), f"same option: {decision}#{option.text('id')}")
     fields = [item for item in prescriptions(snapshot) if item.answer == prior.id]
     targets = {item.target for item in fields} | set(incoming)
     require(
@@ -180,14 +200,14 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record) -> Answ
     restored = replace(snapshot, entries=restored_entries(snapshot, prior.id))
     projected = option_snapshot(restored, option, decision)
     displaced = {item.target for item in fields}
-    supersedes: list[dict[str, Value]] = [
+    ordinary: list[dict[str, Value]] = [
         {"event": prior.id, "target": target, "fields": [] if target in displaced else [["options", prior.option.text("id")]]}
         for target in sorted({decision, *displaced})
     ]
     return AnswerTransition(
         projected,
         frozenset({decision, *targets}),
-        tuple(supersedes),
+        tuple(ordinary + supersedes),
         classified_effects(snapshot, projected, targets, incoming),
         prior.id,
         prior.option.text("id"),
@@ -196,17 +216,17 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record) -> Answ
 
 
 def incoming_transitions(snapshot: Snapshot, history: History) -> Iterator[tuple[Record, AnswerTransition]]:
-    """Locate incoming changes of effective choices; first-time answers use ordinary projection."""
+    """Locate effective switches and first activations that close pending accounts."""
     previous = {a.decision: a for a in effective_answers(snapshot)}
     for key, event in history.events.items():
         if key in snapshot.history.events or event.text("operation") != "answer" or event.text("condition") == "pending":
             continue
         decision = event.child("choice").text("decision")
         prior = previous.get(decision)
-        if prior is None:
+        if prior is None and not any(a.decision == decision for a in pending_answers(snapshot)):
             continue
         option = history.reviewed_option(event, snapshot.entries)
-        if prior.option.text("id") != option.text("id"):
+        if prior is None or prior.option.text("id") != option.text("id"):
             yield event, answer_transition(snapshot, decision, option)
 
 

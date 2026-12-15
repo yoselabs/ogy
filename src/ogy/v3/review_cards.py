@@ -130,7 +130,8 @@ def answer_lines(snapshot: Snapshot, address: str) -> list[str]:
             record = Record(value)
             option = record.child("option")
             content = {key: item for key, item in option.data.items() if key != "accepts"}
-            lines.append(f"  Earlier recorded choice {record.text('id')}: {exact(content)}")
+            state = " [superseded]" if record.text("condition") == "pending" else ""
+            lines.append(f"  Earlier recorded choice {record.text('id')}{state}: {exact(content)}")
             lines.extend(metadata_lines({"sets": thaw_value(option.sets())}, "    ") if option.has("sets") else [])
             lines.extend(metadata_lines({"accepts": option.value("accepts")}, "    ") if option.has("accepts") else [])
             lines.extend(interaction_lines(snapshot, record.text("id")))
@@ -184,13 +185,17 @@ def grant_members(snapshot: Snapshot, options: tuple[Record, ...]) -> Record:
 
 def switch_lines(snapshot: Snapshot, address: str, option: Record) -> tuple[list[str], Snapshot]:
     predecessors = [a for a in effective_answers(snapshot) if a.decision == address]
-    if not predecessors or (len(predecessors) == 1 and predecessors[0].option.text("id") == option.text("id")):
+    pending = [a for a in pending_answers(snapshot) if a.decision == address]
+    if (not predecessors and not pending) or (len(predecessors) == 1 and predecessors[0].option.text("id") == option.text("id")):
         return [], option_snapshot(snapshot, option, address)
     try:
         transition = answer_transition(snapshot, address, option)
     except ValueError as error:
         return [f"    Switch unavailable: {error}"], snapshot
-    lines = [f"    Displaces {transition.predecessor} option {transition.previous_option}:"]
+    lines = [f"    Closes pending {answer.id} option {answer.option.text('id')} on unconditional choice." for answer in pending]
+    if not predecessors:
+        return lines, transition.snapshot
+    lines.append(f"    Displaces {transition.predecessor} option {transition.previous_option}:")
     paths: dict[str, Value] = {}
     for target, path in transition.displaced_paths:
         members = paths.setdefault(target, [])

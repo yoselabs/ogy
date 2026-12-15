@@ -34,7 +34,14 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 
-def documents(root: Path, candidate: Snapshot) -> dict[Path, Value]:
+def documents(root: Path, candidate: Snapshot, *, current: Snapshot | None = None) -> dict[Path, Value]:
+    if (
+        current is not None
+        and candidate.history.events.keys() - current.history.events.keys()
+        and candidate.entries == current.entries
+        and (candidate.context.format, candidate.context.constitution) == (current.context.format, current.context.constitution)
+    ):
+        return history_documents(root, candidate.history)
     result: dict[Path, Value] = {
         entry_path(root, address): literal_data(record_data(entry)) for address, entry in candidate.entries.items()
     }
@@ -95,6 +102,9 @@ def stage_candidate(root: Path, changes: dict[Path, Value], removed: set[Path], 
         staged_root.mkdir(parents=True, exist_ok=True)
         # Retain ledgers and other reader-visible files; copy no non-YAML project files.
         unchanged = working_paths(root, None, bootstrap=True) - changes.keys() - removed
+        envelope = base_path(root)
+        if inspect_path(envelope) is not None and envelope not in changes and envelope not in removed:
+            unchanged.add(envelope)
         for path in unchanged:
             atomic_write_bytes(staging / path.relative_to(owner), path.read_bytes())
         for path, value in changes.items():
