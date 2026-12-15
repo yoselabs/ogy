@@ -21,5 +21,5 @@ edits that cancel inside a stretch (an emptied fact, a whole entry across a pend
 Round 2 found two more blockers, fixed after the last review round (so unreviewed): a pending answer now also observes
 the targets its effective answer holds (a pending omit showed nothing, so an independently maintained entry was retired),
 and a timeline whose fingerprint-inferred order contradicts the recorded instants is refused, not reconstructed
-(`tests/test_v3_switches_order.py`, red without the check; the refusal is ogy-np33l's sibling bead for a better order).
+(`tests/test_v3_switches_order.py`, red without the check; the refusal is ogy-zpaqw tracks a better order).
 Record: ogy-zl2fy, ogy-xeuj6.
