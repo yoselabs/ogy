@@ -6,7 +6,7 @@ fingerprint unchanged): for every v3 kind, a sample entry fills every field of t
 each nested shape, and each single change of any field, link or nested leaf (value changed, field
 dropped, set to `unknown`) must change the fingerprint. The property already held (the fingerprint
 digests the whole typed record), so no code changed; the guard is `tests/test_v3_fingerprint_fields.py`:
-nine kinds plus four destination tags pass, a coverage test fails if a new shape field is never
+seven kinds each with five destination tags pass, a coverage test fails if a new shape field is never
 filled, and a control with a fingerprint that ignores `applies_to`, `because` and `uses` is caught.
 No agent-quality claim; gate at handoff.
 
