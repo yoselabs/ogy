@@ -28,12 +28,8 @@ lazy from ogy.v3.model import Value
 
 @pytest.fixture
 def run_interruption() -> Iterator[Callable[..., tuple[int, list[tuple[str, str]]]]]:
-    helper = PublicationZygote()
-    try:
-        helper.start()
+    with PublicationZygote().running() as helper:
         yield helper.run_interruption
-    finally:
-        helper.close()
 
 
 def copy_base(source, target):

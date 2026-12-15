@@ -6,11 +6,13 @@ import os
 import signal
 import sys
 import tempfile
+import time
 import traceback
+from contextlib import contextmanager, suppress
 from multiprocessing import get_context
 from pathlib import Path
+lazy from collections.abc import Generator
 lazy from multiprocessing.connection import Connection
-lazy from types import FrameType
 
 import pytest
 from tests.v3_records import fixture_event
@@ -128,36 +130,49 @@ class PublicationZygote:
         context = get_context("spawn")
         self.connection, self.child = context.Pipe()
         self.process = context.Process(target=zygote, args=(self.child,))
+        self.closed = False
 
     def start(self) -> None:
         self.process.start()
         self.child.close()
 
-    def close(self) -> None:
+    @contextmanager
+    def running(self) -> Generator[PublicationZygote]:
         try:
-            if self.process.is_alive():
-                self.connection.send(None)
-            if self.process.pid is not None:
-                self.process.join(30)
-        except BrokenPipeError, EOFError, OSError:
-            pass
+            self.start()
+            yield self
         finally:
-            if self.process.is_alive():
-                self.process.terminate()
-                self.process.join(30)
-            if self.process.is_alive():
-                self.process.kill()
-                self.process.join(30)
+            self.close()
+
+    def close(self) -> None:
+        if self.closed:
+            return
+        try:
+            if self.process.pid is not None:
+                try:
+                    if self.process.is_alive():
+                        self.connection.send(None)
+                except BrokenPipeError, EOFError, OSError:
+                    pass
+                self.process.join(31)
+                if self.process.is_alive():
+                    self.process.terminate()
+                    self.process.join(1)
+                if self.process.is_alive():
+                    self.process.kill()
+                    self.process.join(1)
+        finally:
             self.connection.close()
             self.child.close()
             self.process.close()
+            self.closed = True
 
     def run_interruption(
         self, root: Path, events: dict[str, Value], content: dict[str, Value], stop: int = 0, *, recovering: bool = False
     ) -> tuple[int, list[tuple[str, str]]]:
         try:
             self.connection.send((root, events, content, stop, recovering))
-            assert self.connection.poll(30), "publication helper did not report within 30 seconds"
+            assert self.connection.poll(35), "publication helper did not report within 35 seconds"
             status, boundaries, failure = self.connection.recv()
         except (EOFError, OSError) as error:
             self.process.join(30)
@@ -168,13 +183,20 @@ class PublicationZygote:
         return status, boundaries
 
 
-def deadline(signum: int, frame: FrameType | None) -> None:
-    message = "publication grandchild did not finish within 30 seconds"
-    raise TimeoutError(message)
+def publication_deadline() -> float:
+    return time.monotonic() + 30
 
 
-def terminate(signum: int, frame: FrameType | None) -> None:
-    raise SystemExit
+def reap(pid: int, deadline: float) -> int:
+    assert pid > 0
+    while True:
+        waited, status = os.waitpid(pid, os.WNOHANG)
+        if waited == pid:
+            return status
+        if time.monotonic() >= deadline:
+            os.kill(pid, signal.SIGKILL)
+            return os.waitpid(pid, 0)[1]
+        time.sleep(0.001)
 
 
 def fork_publication(
@@ -182,46 +204,52 @@ def fork_publication(
 ) -> tuple[int, list[tuple[str, str]]]:
     root, events, content, stop, recovering = request
     parent, child = get_context("spawn").Pipe(duplex=False)
-    pid = None
-    reaped = False
-    # A stop between fork and recording its PID must still reap the grandchild.
-    blocked = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGTERM, signal.SIGALRM})
     try:
         pid = os.fork()
         if pid == 0:
+            code = 1
             try:
                 parent.close()
                 connection.close()
-                signal.signal(signal.SIGTERM, signal.SIG_DFL)
-                signal.pthread_sigmask(signal.SIG_SETMASK, blocked)
+                for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGALRM):
+                    signal.signal(signum, signal.SIG_DFL)
+                signal.alarm(60)
                 interrupted_publication(root, events, content, stop, child, recovering=recovering)
+                code = 0
             finally:
-                if error := sys.exception():
-                    traceback.print_exception(error)
-                os._exit(1)
-        child.close()
-        signal.alarm(30)
-        signal.pthread_sigmask(signal.SIG_SETMASK, blocked)
-        assert parent.poll(30), "publication grandchild did not report its boundaries"
-        boundaries = parent.recv()
-        _, status = os.waitpid(pid, 0)
-        reaped = True
-        return os.waitstatus_to_exitcode(status), boundaries
+                try:
+                    if error := sys.exception():
+                        traceback.print_exception(error)
+                finally:
+                    os._exit(code)
+        assert pid > 0
+        deadline = time.monotonic() + 30
+        boundaries = []
+        try:
+            child.close()
+            deadline = publication_deadline()
+            if parent.poll(max(0, deadline - time.monotonic())):
+                with suppress(EOFError):
+                    boundaries = parent.recv()
+        finally:
+            status = reap(pid, deadline)
+        exitcode = os.waitstatus_to_exitcode(status)
+        return (exitcode if exitcode >= 0 else 128 - exitcode), boundaries
     finally:
-        signal.alarm(0)
-        if pid is not None and not reaped:
-            os.kill(pid, signal.SIGKILL)
-            os.waitpid(pid, 0)
         parent.close()
         child.close()
-        signal.pthread_sigmask(signal.SIG_SETMASK, blocked)
 
 
 def zygote(connection: Connection) -> None:
-    signal.signal(signal.SIGALRM, deadline)
-    signal.signal(signal.SIGTERM, terminate)
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
     try:
-        while (request := connection.recv()) is not None:
+        while True:
+            try:
+                request = connection.recv()
+            except EOFError:
+                break
+            if request is None:
+                break
             try:
                 status, boundaries = fork_publication(request, connection)
             except (AssertionError, EOFError, OSError) as error:
