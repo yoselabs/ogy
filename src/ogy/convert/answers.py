@@ -12,6 +12,7 @@ from datetime import datetime
 
 import any_yaml
 
+from ogy.convert.coerce import mapping, sequence, value
 from ogy.convert.model import AWAITING, CONVERTED, AnswerRow, Conversion, FieldRow, V1History
 from ogy.convert.reader import AREA, LIST_FILES, V1Entry
 from ogy.convert.sentinels import strip
@@ -81,13 +82,10 @@ def raw_entry(history: V1History, rev: str, address: str) -> dict[str, Value] | 
 def as_shown(data: dict[str, Value]) -> dict[str, Value]:
     """What the owner chose between: the question and each option's label and effects. The proposal, the reasons, the context and the
     title were not what an answer assented to, and a later rewording of them leaves the answer in force."""
-    options = data.get("options")
-    shown = (
-        {key: {"label": body.get("label"), "sets": body.get("sets")} for key, body in options.items() if isinstance(body, dict)}
-        if isinstance(options, dict)
-        else {}
-    )
-    return {"question": data.get("question"), "options": shown}
+    shown = {
+        key: {"label": mapping(body).get("label"), "sets": mapping(body).get("sets")} for key, body in mapping(data.get("options")).items()
+    }
+    return {"question": data.get("question"), "options": value(shown)}
 
 
 def instant(raw: Value) -> str | None:
@@ -129,12 +127,12 @@ def owner_answer(answers: list[Value], v3: str, src: Sources) -> str:
 
 
 def judged(entry: V1Entry, src: Sources) -> Candidate | str:
-    data = plain(entry.data)
-    answers = data.get("answers")
+    data = mapping(plain(entry.data))
+    answers = sequence(data.get("answers"))
     v3 = src.plan.accepted.get(entry.address)
-    if not isinstance(answers, list) or v3 is None or v3 not in src.out.entries:
+    if not answers or v3 is None or v3 not in src.out.entries:
         return "the decision has no converted entry"
-    answer = answers[0]
+    answer = mapping(answers[0])
     if why := owner_answer(answers, v3, src):
         return why
     path = kb_path(entry.address)
@@ -151,14 +149,12 @@ def judged(entry: V1Entry, src: Sources) -> Candidate | str:
 
 def created_targets(item: Candidate, then: dict[str, Value], rev: str, src: Sources) -> Candidate | str:
     """The candidate with the targets its chosen option creates, or why a target's before-image is not proven."""
-    options = then.get("options")
-    option = options.get(item.answer.get("chose")) if isinstance(options, dict) else None
-    if not isinstance(option, dict):
+    option = mapping(mapping(then.get("options")).get(str(item.answer.get("chose"))))
+    if not option:
         return "the chosen option is not in the decision"
-    converted = next((o for o in src.out.entries[item.v3].get("options", []) if o["id"] == item.answer["chose"]), None)
-    kept = converted.get("sets", {}) if isinstance(converted, dict) else {}
+    kept = mapping(option_of(src.out, item).get("sets"))
     created: list[str] = []
-    for target, patch in (option.get("sets") or {}).items():
+    for target, patch in mapping(option.get("sets")).items():
         target_v3 = src.plan.accepted.get(target)
         if patch is None or target_v3 is None or kb_path(target) is None:
             return f"the effect on {target} is a deletion, a part or has no v3 entry (a listed loss)"
@@ -174,8 +170,8 @@ def clashing(found: list[Candidate], rows: dict[str, str], entries: dict[str, di
     """A created target that another decision's option also names has no single before-image: both decisions are listed."""
     named: dict[str, set[str]] = {}
     for address, data in entries.items():
-        for option in data.get("options", []) if data.get("kind") == "decision" else []:
-            for target in option.get("sets", {}):
+        for option in sequence(data.get("options")) if data.get("kind") == "decision" else []:
+            for target in mapping(mapping(option).get("sets")):
                 named.setdefault(target, set()).add(address)
     for item in found:
         if any(named.get(target, set()) - {item.v3} for target in item.created):
@@ -183,7 +179,9 @@ def clashing(found: list[Candidate], rows: dict[str, str], entries: dict[str, di
 
 
 def option_of(out: Conversion, item: Candidate) -> dict[str, Value]:
-    return next(option for option in out.entries[item.v3]["options"] if option["id"] == item.answer["chose"])
+    """The converted option the owner chose, or an empty mapping when the converter holds none."""
+    options = (mapping(option) for option in sequence(out.entries[item.v3].get("options")))
+    return next((option for option in options if option.get("id") == item.answer.get("chose")), {})
 
 
 def live(out: Conversion, address: str) -> Record:
@@ -201,12 +199,12 @@ def event_of(out: Conversion, item: Candidate, current: Snapshot, chained: Snaps
     where = str(item.answer.get("where") or "unknown")
     data, retained = answer_data(current, choice, receipt, said=said, where=where, by="owner", delegated=None)
     completed = event_bases(chained, data, initializes=frozenset(item.created))
-    after = completed["after"]
-    if not isinstance(after, dict) or completed["before"].keys() != {item.v3, *item.created}:  # type: ignore[union-attr]
+    before, after = mapping(completed["before"]), mapping(completed["after"])
+    if before.keys() != {item.v3, *item.created}:
         message = "the transition touches other entries than the option names"
         raise ValueError(message)
     for target in item.created:
-        if after[target] != fingerprint(record_data(live(out, target))) or completed["before"][target] is not None:  # type: ignore[index]
+        if after[target] != fingerprint(record_data(live(out, target))) or before[target] is not None:
             message = f"replaying the answer does not reproduce the converted {target}"
             raise ValueError(message)
     identity, event = new_event(completed, at=instant(item.answer.get("at")))
@@ -218,10 +216,10 @@ def replay(out: Conversion, found: list[Candidate], rows: dict[str, str]) -> set
     created = {target for item in found for target in item.created}
     placed: dict[str, dict[str, Value]] = {}
     for item in found:
-        sets = option_of(out, item).get("sets", {})
+        sets = mapping(option_of(out, item).get("sets"))
         placed[item.entry.address] = {target: sets[target] for target in item.created}
         for target in item.created:
-            sets[target] = {"area": out.entries[target]["area"], **sets[target]}
+            sets[target] = {"area": out.entries[target]["area"], **mapping(sets[target])}
     records: dict[str, Record] = {}
     for address, data in out.entries.items():
         try:
@@ -237,22 +235,22 @@ def replay(out: Conversion, found: list[Candidate], rows: dict[str, str]) -> set
             identity, event, retained = event_of(out, item, current, chained)
         except (ValueError, KeyError) as error:
             rows[item.entry.address] = f"v3 could not replay the answer: {error}"
-            option_of(out, item).get("sets", {}).update(placed[item.entry.address])  # a listed answer leaves its option as converted
+            mapping(option_of(out, item).get("sets")).update(placed[item.entry.address])  # a listed answer leaves its option as converted
             continue
         events[identity] = record_data(event)
-        out.content.update(retained)
+        out.content.update({key: mapping(item) for key, item in retained.items()})
         chained = replace(current, history=extend_history(current.history, events, {}))
         emitted.add(item.entry.address)
-    out.events.update(events)
+    out.events.update({key: mapping(item) for key, item in events.items()})
     return emitted
 
 
 def emit_answers(out: Conversion, entries: list[V1Entry], plan: Plan, history: V1History | None) -> None:
     """Add one answer event per v1 owner answer history proves, and one listed row for each answer it does not."""
-    decisions = [e for e in entries if e.kind == "decision" and plain(e.data).get("answers")]
+    decisions = [e for e in entries if e.kind == "decision" and mapping(plain(e.data)).get("answers")]
     rows: dict[str, str] = {}
     found: list[Candidate] = []
-    touched = frozenset(address for event in out.events.values() for address in event["before"])  # type: ignore[union-attr]
+    touched = frozenset(address for event in out.events.values() for address in mapping(event["before"]))
     sources = Sources(plan, out, history, touched) if history is not None else None
     for entry in decisions:
         got = candidate(entry, sources) if sources is not None else "no Git history was given"
@@ -263,7 +261,7 @@ def emit_answers(out: Conversion, entries: list[V1Entry], plan: Plan, history: V
     clashing(found, rows, out.entries)
     emitted = replay(out, [item for item in found if item.entry.address not in rows], rows)
     for entry in decisions:
-        count = len(plain(entry.data)["answers"])  # type: ignore[arg-type]
+        count = len(sequence(mapping(plain(entry.data)).get("answers")))
         out.answers.extend(AnswerRow(entry.address, i, entry.address in emitted, rows.get(entry.address, "")) for i in range(count))
         if entry.address in emitted:
             out.fields[:] = [

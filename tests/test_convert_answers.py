@@ -1,11 +1,14 @@
 """Owner answers as v3 answer events (ogy-0h5fu): emitted only where Git proves the before-image, listed with the reason otherwise."""
 
+from typing import cast
+lazy from collections.abc import Mapping, Sequence
 lazy from pathlib import Path
 
 import any_yaml
 from tests.test_convert import small
 
 from ogy.convert import convert_kb
+from ogy.convert.coerce import mapping, sequence
 from ogy.v3.answers import answer_batch
 from ogy.v3.history_events import read_event
 from ogy.v3.review_cards import review_cards
@@ -13,10 +16,11 @@ from ogy.v3.snapshot import load
 from ogy.v3.storage import read_baseline
 from ogy.v3.writer import save_batch
 lazy from ogy.convert.model import Conversion, V1History
+lazy from ogy.v3.values import Value
 
 HOLD = "product/shop/decision/hold.yml"
 HOLD_QUANTITY = "product/shop/quantities.yml"
-ASKED = {
+ASKED: Mapping[str, object] = {
     "question": "How long is a hold?",
     "because": [],
     "options": {
@@ -38,7 +42,7 @@ QUANTITY = {"id": "hold-days", "says": "Days a hold lasts.", "is": 5, "unit": "d
 class Fake:
     """`V1History` over files by revision: `rev` holds each path's text, `<rev>^` the state before it."""
 
-    def __init__(self, files: dict[str, dict[str, object]], commits: dict[str, list[tuple[str, int]]]) -> None:
+    def __init__(self, files: dict[str, Mapping[str, object]], commits: dict[str, list[tuple[str, int]]]) -> None:
         self.files, self.commits = files, commits
 
     def answer_commits(self, path: str) -> list[tuple[str, int]]:
@@ -51,13 +55,13 @@ class Fake:
         return None if data is None else any_yaml.dump(data)
 
 
-def history(*, before: dict[str, object] | None = None, **commits: list[tuple[str, int]]) -> V1History:
+def history(*, before: Mapping[str, object] | None = None, commits: Mapping[str, list[tuple[str, int]]] | None = None) -> V1History:
     """One commit `c1` writes the answered decision and the quantity it creates."""
     after = {HOLD: {**ASKED, "answers": [ANSWER]}, HOLD_QUANTITY: [QUANTITY]}
-    return Fake({"c1": after, "c1^": before or {HOLD: ASKED}}, {HOLD: commits[HOLD]} if HOLD in commits else {})
+    return Fake({"c1": after, "c1^": before or {HOLD: ASKED}}, dict(commits or {}))
 
 
-def history_with(answer: dict[str, object], proposal: dict[str, object] | None = None) -> V1History:
+def history_with(answer: Mapping[str, object], proposal: Mapping[str, object] | None = None) -> V1History:
     """A history whose answer commit holds `answer` (and, when given, a proposal the parent did not have)."""
     asked = {**ASKED, **({"proposal": proposal} if proposal else {})}
     after = {HOLD: {**asked, "answers": [answer]}, HOLD_QUANTITY: [QUANTITY]}
@@ -68,7 +72,7 @@ def proposed() -> V1History:
     return history_with(ANSWER, {"chose": "long", "why": "Five days."})
 
 
-def kb(tmp_path: Path, answers: list[dict[str, object]] | None = None, **decision: object) -> Path:
+def kb(tmp_path: Path, answers: Sequence[Mapping[str, object]] | None = None, **decision: object) -> Path:
     return small(
         tmp_path,
         {HOLD: {**ASKED, "answers": answers if answers is not None else [ANSWER], **decision}, HOLD_QUANTITY: [QUANTITY]},
@@ -93,10 +97,14 @@ def test_an_answer_that_creates_its_target_is_an_event_with_an_absent_base(tmp_p
     assert ("product/shop/decision/hold", "answers") not in waiting
 
 
+def chosen(conversion: Conversion, option: str) -> dict[str, Value]:
+    options = (mapping(item) for item in sequence(conversion.entries["decision/hold"]["options"]))
+    return next(item for item in options if item["id"] == option)
+
+
 def test_the_creating_option_states_the_placement(tmp_path: Path) -> None:
     conversion = convert_kb(kb(tmp_path), history=history())
-    sets = {option["id"]: option.get("sets", {}) for option in conversion.entries["decision/hold"]["options"]}
-    assert sets["long"]["parameter/hold-days"]["area"] == "shop"
+    assert mapping(mapping(chosen(conversion, "long")["sets"])["parameter/hold-days"])["area"] == "shop"
 
 
 def test_an_answer_that_sets_nothing_is_an_event_on_the_decision_alone(tmp_path: Path) -> None:
@@ -104,9 +112,9 @@ def test_an_answer_that_sets_nothing_is_an_event_on_the_decision_alone(tmp_path:
     answer = {"chose": "yes", "said": "Yes.", "at": "2026-12-02T10:00:00+00:00", "where": "ai:claude/s"}
     files = {HOLD: {**asked, "answers": [answer]}}
     fake = Fake({"c1": files, "c1^": {HOLD: asked}}, {})
-    conversion = convert_kb(small(tmp_path, files), history=fake)
+    conversion = convert_kb(small(tmp_path, cast("dict[str, object]", files)), history=fake)
     (data,) = conversion.events.values()
-    assert set(data["before"]) == {"decision/hold"}
+    assert set(mapping(data["before"])) == {"decision/hold"}
     assert "base" not in data
 
 
@@ -119,7 +127,7 @@ def test_listed_answers_carry_the_reason(tmp_path: Path) -> None:
         "no parent": (kb(tmp_path / "root"), Fake({"c1": {HOLD: {**ASKED, "answers": [ANSWER]}, HOLD_QUANTITY: [QUANTITY]}}, {})),
         "proposed in the answer commit": (kb(tmp_path / "proposed"), proposed()),
         "another answer then": (kb(tmp_path / "other"), history_with({**ANSWER, "chose": "short"})),
-        "two in one commit": (kb(tmp_path / "two"), history(**{HOLD: [("c1", 2)]})),
+        "two in one commit": (kb(tmp_path / "two"), history(commits={HOLD: [("c1", 2)]})),
     }
     for name, (root, fake) in cases.items():
         conversion = convert_kb(root, history=fake)
@@ -142,7 +150,13 @@ def imported(conversion: Conversion, root: Path) -> None:
         for address, data in sorted(conversion.entries.items())
     ]
     batch = {"members": members, "inspection": {"absent": [member["address"] for member in members]}}
-    result = save_batch(root, read_baseline(root, bootstrap=True), batch, events=conversion.events, content=conversion.content)
+    result = save_batch(
+        root,
+        read_baseline(root, bootstrap=True),
+        cast("Value", batch),
+        events=cast("dict[str, Value]", conversion.events),
+        content=cast("dict[str, Value]", conversion.content),
+    )
     assert result.can_save, result.findings
 
 
@@ -167,7 +181,10 @@ def test_a_converted_answer_can_be_switched_and_withdrawn(tmp_path: Path) -> Non
 def test_an_answer_v3_cannot_replay_leaves_its_option_as_converted(tmp_path: Path) -> None:
     thin = {
         **ASKED,
-        "options": {**ASKED["options"], "long": {"label": "Five days", "sets": {"product/shop/quantity/hold-days": {"is": 5}}}},
+        "options": {
+            **cast("Mapping[str, object]", ASKED["options"]),
+            "long": {"label": "Five days", "sets": {"product/shop/quantity/hold-days": {"is": 5}}},
+        },
     }
     after = {HOLD: {**thin, "answers": [ANSWER]}, HOLD_QUANTITY: [QUANTITY]}
     fake = Fake({"c1": after, "c1^": {HOLD: thin}}, {})
@@ -175,5 +192,4 @@ def test_an_answer_v3_cannot_replay_leaves_its_option_as_converted(tmp_path: Pat
     conversion = convert_kb(root, history=fake)
     assert conversion.events == {}
     assert "could not replay" in conversion.answers[0].reason
-    long = next(option for option in conversion.entries["decision/hold"]["options"] if option["id"] == "long")
-    assert "area" not in long["sets"]["parameter/hold-days"]
+    assert "area" not in mapping(mapping(chosen(conversion, "long")["sets"])["parameter/hold-days"])

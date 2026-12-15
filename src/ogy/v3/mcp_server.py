@@ -95,6 +95,7 @@ def _guarded(
     run: Callable[[Sequence[str]], Result] | None = None,
     name: str = "",
     rewrite: Callable[[dict[str, object]], None] | None = None,
+    repo: Path | None = None,
 ) -> Callable[..., object]:
     # object: argparse-mcp owns the generated callable's signature and result model.
     @wraps(fn)
@@ -117,6 +118,7 @@ def _guarded(
         # CLI calls redirect process streams; serialize across server instances.
         with _CALL_LOCK:
             if parser is not None and run is not None:
+                _contain_batch(values, repo)
                 code, lines = run([name, *_argv(parser, values)])
                 return ToolResult(exit_code=code, output="\n".join(lines))
             return fn(**values)
@@ -133,21 +135,19 @@ def v3_annotations(name: str) -> ToolAnnotations:
     return ToolAnnotations(readOnlyHint=not writes, destructiveHint=writes, idempotentHint=not writes, openWorldHint=False)
 
 
-def _batch_inside(argv: Sequence[str]) -> list[str]:
-    """The argv with a batch file made absolute and held inside the repository (`--repo`, else the directory), symlinks resolved,
-    as the v1 tools do: a relative name is read against that folder, not the server's working directory; the v3 CLI checks
-    containment only when it finds a Git repository."""
-    args = v3_cli.parser().parse_args(list(argv))
-    batch = getattr(args, "file", None)
+def _contain_batch(values: dict[str, object], repo: Path | None) -> None:
+    """A batch file named in the tool's own values, made absolute and held inside the repository (`repo` pinned, else `--repo`,
+    else the directory), symlinks resolved, as the v1 tools do: a relative name is read against that folder, not the server's
+    working directory; the v3 CLI checks containment only when it finds a Git repository."""
+    batch = values.get("file")
     if batch is None:
-        return list(argv)
-    home = Path(args.repo or args.directory).resolve()
-    target = (home / batch).resolve()
+        return
+    home = (repo or Path(str(values.get("repo") or values.get("directory") or "."))).resolve()
+    target = (home / str(batch)).resolve()
     if not target.is_relative_to(home):
         message = "file must stay inside the repository (including symlink targets)"
         raise ToolError(message)
-    at = next(index for index, arg in enumerate(argv) if arg == "--file" or arg.startswith("--file="))
-    return [*argv[:at], f"--file={target}", *argv[at + (2 if argv[at] == "--file" else 1) :]]
+    values["file"] = str(target)
 
 
 def _run_v3(argv: Sequence[str]) -> Result:
@@ -156,7 +156,7 @@ def _run_v3(argv: Sequence[str]) -> Result:
     out, err = io.StringIO(), io.StringIO()
     try:
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = v3_cli.run(_batch_inside(argv))
+            code = v3_cli.run(list(argv))
     except SystemExit as stop:  # argparse rejected the input
         raise ToolError(err.getvalue().strip() or f"usage error ({stop.code})") from stop
     lines = out.getvalue().splitlines()
@@ -215,6 +215,7 @@ def build_v3(repo: Path | None = None) -> FastMCP:
                 run=run,
                 name=tool.name,
                 rewrite=partial(_pin_directory, repo) if repo is not None else None,
+                repo=repo,
             )
         if repo is not None:
             for field in V3_PINNED_FORBIDDEN:
