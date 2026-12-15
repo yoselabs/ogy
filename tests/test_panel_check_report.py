@@ -83,3 +83,28 @@ def test_two_lenses_sharing_a_new_id_fail_when_their_verdicts_are_swapped():
     swapped = "new: shared gap (intent-engineer, widens; falls)\nnew: shared gap (adversary, ritual; holds)\n"
     for text in (swapped, "".join(reversed(swapped.splitlines(keepends=True)))):
         assert CHECKER.check(grilled, head + text)["checked"]["new rows"] == [0, 2]
+
+
+def test_a_stay_line_must_start_with_the_exact_item_and_pair_each_lens_with_its_own_move():
+    grilled, report = _waived()
+    bad = {
+        "swapped moves": AGREED.replace(
+            "intent-engineer neutral, builder-agent-advocate helps", "intent-engineer helps, builder-agent-advocate neutral"
+        ),
+        "a longer move word": AGREED.replace("helps", "helpshift"),
+        "a longer item id": AGREED.replace("F7 locked", "F70 locked"),
+    }
+    for why, line in bad.items():
+        errors = CHECKER.check(grilled, report.replace(AGREED, line))["errors"]
+        assert any("F7" in e for e in errors), why
+
+
+def test_two_stays_on_two_lines_under_the_label_pass():
+    grilled, report = _waived()
+    second = next(it for it in grilled["items"] if it["id"] == "F7")
+    clone = copy.deepcopy(second)
+    clone["id"] = "F8"
+    grilled["items"].append(clone)
+    lines = AGREED + "\nF8 other: intent-engineer neutral, builder-agent-advocate helps; waived by P4."
+    errors = CHECKER.check(grilled, report.replace(AGREED, lines))["errors"]
+    assert not [e for e in errors if "stays with different moves" in e]
