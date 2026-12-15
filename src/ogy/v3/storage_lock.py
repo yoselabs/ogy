@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fcntl
 import os
 import pwd
 import re
@@ -15,7 +16,7 @@ from typing import TYPE_CHECKING
 
 import any_yaml
 from content_digest import digest
-from process_lock import LockHeldError, ProcessLock, holder, probe
+from process_lock import LockHeldError, ProcessLock, holder
 
 from ogy.v3.path_inspection import base_path, inspect_path
 
@@ -27,8 +28,6 @@ class BusyError(OSError):
     """A working-copy operation already holds this base's lock; retry after it finishes."""
 
 
-READER_SLOTS = 32
-GATE_TIMEOUT = 1.0
 IDENTITY_ATTEMPTS = 8
 
 
@@ -128,8 +127,8 @@ def lock_path(root: Path) -> Path:
     """Stable per-account cache metadata, unless an explicit lock namespace is selected.
 
     Use the OS account home so differing HOME, XDG and temporary-directory settings cannot
-    split contenders. Only a verified holder may unlink; every acquirer verifies its nonce
-    at the pathname before entering protected work (including pre-opened contenders).
+    split contenders. Only a verified holder may unlink; acquirers verify fd identity
+    or a writer nonce at the pathname before entering (including pre-opened contenders).
     Failed bootstraps leave no metadata or speculative directories in the base's tree.
     """
     return lock_home() / f"{digest(working_root(root).as_posix(), length=64)}.lock"
@@ -140,38 +139,44 @@ def registration_needed(root: Path, path: Path) -> bool:
     return marked_root(base_path(root).parent) != root or inspect_path(path.with_suffix(".undo")) is not None
 
 
+@contextmanager
+def flock_lock(path: Path, *, shared: bool = True) -> Generator[None]:
+    """Supply shared mode and a read-only exclusive probe missing from shelf (ogy-sjk4v).
+
+    Shared holders write no record; fd identity replaces the writer's nonce check.
+    Each open owns its lock independently, including nested reads in one process.
+    """
+    for _ in range(IDENTITY_ATTEMPTS):
+        fd = os.open(path, os.O_RDWR | os.O_CREAT if shared else os.O_RDONLY, 0o600)  # non-inheritable (PEP 446)
+        try:
+            try:
+                fcntl.flock(fd, (fcntl.LOCK_SH if shared else fcntl.LOCK_EX) | fcntl.LOCK_NB)
+            except BlockingIOError as error:
+                record = holder(path)
+                raise LockHeldError(path, record.pid if record else None, record) from error
+            opened = os.fstat(fd)
+            current = inspect_path(path)
+            if current is None or (opened.st_dev, opened.st_ino) != (current.st_dev, current.st_ino):
+                continue
+            yield
+            return
+        finally:
+            os.close(fd)
+    message = f"base busy: lock identity kept changing at {path}; retry after pruning finishes"
+    raise BusyError(message)
+
+
 def base_locks(root: Path, path: Path, label: str, *, shared: bool) -> ExitStack:
-    """Reserve one reader slot or exclude every reader while retaining the writer lock."""
+    """Keep recovery exclusive; established reads share the original writer inode."""
     with ExitStack() as locks:
-        if not shared:
-            locks.enter_context(verified_lock(path, label))
-        with (
-            verified_lock(path.with_suffix(".gate"), label, timeout=GATE_TIMEOUT),
-            ExitStack() as probe,
-        ):
-            if shared:
-                probe.enter_context(verified_lock(path, label))
-                # Check under the gate and writer probe: a dead writer may have left undo
-                # since discovery. Recovery is a mutation and must retain exclusive ownership.
-                shared = not registration_needed(root, path)
-                if not shared:
-                    locks.enter_context(probe.pop_all())
-            with ExitStack() as slots:
-                for index in range(READER_SLOTS):
-                    try:
-                        slot = verified_lock(path.with_suffix(f".read-{index}"), label)
-                    except LockHeldError:
-                        if shared:
-                            continue
-                        raise
-                    if shared:
-                        locks.enter_context(slot)
-                        break
-                    slots.enter_context(slot)
-                else:
-                    if shared:
-                        raise LockHeldError(path, None)
-        # Admission cleanup can fail too; retain slot ownership until both exits succeed.
+        if shared and not registration_needed(root, path):
+            locks.enter_context(flock_lock(path))
+            # A writer may have left undo after discovery. Release SH before trying EX;
+            # never wait or upgrade a shared descriptor, which could deadlock readers.
+            if not registration_needed(root, path):
+                return locks.pop_all()
+            locks.close()
+        locks.enter_context(verified_lock(path, label))
         return locks.pop_all()
 
 
@@ -206,11 +211,7 @@ def acquire(root: Path, label: str, *, shared: bool = False) -> ExitStack:
     path = lock_path(root)
     prepare_home(path.parent)
     with ExitStack() as locks:
-        try:
-            locks.enter_context(base_locks(root, path, label, shared=shared))
-        except LockHeldError as error:
-            # Keep the public busy path stable; gate and slots are protocol details.
-            raise LockHeldError(path, error.pid, error.holder) from error
+        locks.enter_context(base_locks(root, path, label, shared=shared))
         # First-save recovery can remove an already-published marker; reserve its boundary too.
         if registration_needed(root, path):
             locks.enter_context(verified_lock(path.with_name("registration.lock"), label, timeout=None))
@@ -260,7 +261,7 @@ def prune(*, min_age_seconds: float = 86400, dry_run: bool = False) -> PruneResu
     result = PruneResult()
     with os.scandir(directory) as entries:
         for entry in entries:
-            if not re.fullmatch(r"(?:registration\.lock|[0-9a-f]{64}\.(?:lock|gate|read-(?:[0-9]|[12][0-9]|3[01])))", entry.name):
+            if not re.fullmatch(r"(?:registration\.lock|[0-9a-f]{64}\.lock)", entry.name):
                 continue
             path = directory / entry.name
             before = inspect_path(path, follow_symlinks=False)
@@ -271,10 +272,13 @@ def prune(*, min_age_seconds: float = 86400, dry_run: bool = False) -> PruneResu
                 result.fresh += 1
                 continue
             if dry_run:
-                if probe(path).held:
+                try:
+                    with flock_lock(path, shared=False):
+                        result.eligible += 1
+                except LockHeldError, BusyError:
                     result.busy += 1
-                else:
-                    result.eligible += 1
+                except FileNotFoundError:
+                    result.changed += 1
                 continue
             try:
                 with verified_lock(path, "ogy v3 locks prune"):
