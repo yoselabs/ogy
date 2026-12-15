@@ -95,8 +95,14 @@ class Ontology:
         return self.kinds.get(name)
 
     def parts_of(self, parent: str) -> tuple[Kind, ...]:
-        """The inline kinds that may sit inside `parent`."""
-        return tuple(kind for kind in self.kinds.values() if kind.is_part(parent))
+        """The inline kinds that may sit inside `parent`. Kinds never change once an ontology is built, so each answer is kept
+        (a load asks hundreds of thousands of times)."""
+        if "_parts" not in self.__dict__:  # an unchecked ontology is built without __init__
+            self._parts: dict[str, tuple[Kind, ...]] = {}
+        found = self._parts.get(parent)
+        if found is None:
+            found = self._parts[parent] = tuple(kind for kind in self.kinds.values() if kind.is_part(parent))
+        return found
 
     def file_kind(self, file: str) -> Kind | None:
         """The list or single kind whose file is called `file`."""
