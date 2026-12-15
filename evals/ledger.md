@@ -2159,3 +2159,23 @@ Round 3 parallel validation also exposed contention between static fixture reads
 Those tests now read private fixture copies through the real reader, retaining
 disposable repositories where repository selection is under test. Golden data
 and production locking semantics stay unchanged.
+
+Slice 20 (ogy-ksru, 2026-12-15): **untested as an agent eval**. Deterministic
+review-consequence regression coverage only; no capture or owner-comprehension
+measurement. Adoption requires zero review-display regressions and bare `just check`
+exit 0. `tests/test_v3_review_cards.py` exercises the shop golden and frozen T1
+poll/notify/bounded-exception golden (`tests/golden/v3/review-t1.txt`), common versus
+branch effects (`tests/golden/v3/review-delegate.txt`), current versus pending policy, sparse omissions and removals,
+typed fill previews, calls versus transfers, stable ordered display fingerprints,
+and mutation isolation. The tests were written first and failed with the missing
+renderer; follow-up disclosure tests failed before implementation. Rendering uses
+slice 19's effective projection without storing receipts, review rounds or assent.
+All 27 focused cases pass, including partial supersession and the failure-first
+empty-map regression: a sparse empty mapping retains existing fields. T1's
+immediate acknowledgement explicitly displays run-id and live-link writes beside
+the eventual report paths. Full eventual-result baselines bind reviewed meaning,
+including result rewording with an unchanged destination (seen failing first).
+The handled-call fixture distinguishes acknowledgement from report/failure/silence
+handling, also seen failing before the display correction.
+No agent-comparison adoption claim; gate results are
+reported at handoff.

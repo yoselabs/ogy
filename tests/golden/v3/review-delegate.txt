@@ -1,0 +1,26 @@
+# snapshot: . | format: ogy-v3
+constitution: area/constitution
+1. decision/follow-up: Who handles result, failure or silence, and how long do they wait?
+  Question details: {"applies_to":["flow/launch#steps/spawn"],"area":"shop"}
+  Current effective answers: none
+  Pending answers: none
+  Proposal: {"chose":"notify","why":"Deliver results without caller polling."}
+  Targets (effective baseline; omitted fields stay unchanged):
+    flow/launch: {"area":"shop","because":["pain/work-needed"],"entries":[{"id":"request","kind":"start","source":"actor/service","to":"flow/launch#steps/spawn"}],"id":"launch","kind":"flow","says":"Start work and handle eventual results.","steps":[{"does":"Launch work.","id":"spawn","outcomes":[{"id":"ack","label":"Started","to":{"complete":"Id returned."}}],"to":"flow/worker","waits":false,"who":"actor/service"}]}
+    flow/launch#steps/spawn: {"does":"Launch work.","id":"spawn","outcomes":[{"id":"ack","label":"Started","to":{"complete":"Id returned."}}],"to":"flow/worker","waits":false,"who":"actor/service"}
+    flow/worker#outcomes/work/report: {"id":"report","label":"Reported","to":{"complete":"Report available."}}
+    parameter/deadline: {"area":"shop","because":["pain/timeout-needed"],"id":"deadline","kind":"parameter","says":"Result deadline.","unit":"days","value":3}
+  Calls now:
+    flow/launch#steps/spawn: call -> flow/worker; waits=false
+    Call or transfer? call
+    Immediate: flow/launch#outcomes/spawn/ack -> {"complete":"Id returned."}
+    Eventual: flow/worker#outcomes/work/report -> {"complete":"Report available."}
+  Common effects:
+    parameter/deadline.unit: "days" -> "minutes"
+    parameter/deadline.value: 3 -> fill duration <value>
+  Option poll: Caller polls; agree escalation actions.
+    flow/launch.says: "Start work and handle eventual results." -> "Coordinator polls by run id."
+  Option notify: Worker notifies; an independent watcher detects silence.
+    flow/launch.says: "Start work and handle eventual results." -> "Coordinator receives and correlates reports."
+  Option exception: Accept no follow-up; requester may never learn of failure.
+    accepts: [{"call":"flow/launch#steps/spawn","obligations":[{"kind":"handling","result":"flow/worker#outcomes/work/report","reviewed":{"id":"report","label":"Reported","to":{"complete":"Report available."}}},{"kind":"handling","result":"failure"},{"kind":"handling","result":"silence"},{"kind":"timing","result":"silence"}],"reviewed":{"does":"Launch work.","id":"spawn","outcomes":[{"id":"ack","label":"Started","to":{"complete":"Id returned."}}],"to":"flow/worker","waits":false,"who":"actor/service"}}]

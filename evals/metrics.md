@@ -1574,3 +1574,10 @@ Round 3 parallel validation also exposed contention between static fixture reads
 Those tests now read private fixture copies through the real reader, retaining
 disposable repositories where repository selection is under test. Golden data
 and production locking semantics stay unchanged.
+
+Slice 20 review consequences (ogy-ksru, 2026-12-15) is **untested as an agent eval**.
+The primary engineering metric is review-display regression failures (adopt at zero
+and bare `just check` exit 0). Coverage includes full shop and frozen T1 golden
+comparisons, common/branch separation, typed binding refusals and display-fingerprint
+sensitivity/stability. These deterministic checks do not measure owner comprehension,
+capture quality, delivery correctness or agent performance. No agent metric changed.

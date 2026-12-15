@@ -519,6 +519,31 @@ under R3. An agent choice cannot establish owner assent.
 5. Under one writer lock validate the entire receipt, baselines, selected options, effects and live authority. Save answer, snapshots, history and effective patches atomically. A stale card fails the batch. Unchanged cards may be reviewed separately. Never activate an unresolved target effect.
 6. Capture a live paraphrase immediately, with any hedge in a note. Keep an unresolved condition pending and the previous policy effective. Clarification or correction appends a new event. Read back answers, notes, agent choices and removals even after settlement. No stored “already shown” position. Repetition after resumption is safe.
 
+### Review consequences (agreed, slice 20)
+
+`ogy.v3.review_cards.review_cards(snapshot, addresses, fills=...)` renders an
+explicitly ordered selection of decisions without writing anything. Its frozen
+`ReviewDisplay` exposes the exact display and its deterministic fingerprint for
+slice 21's recomputation under the answer writer lock. No receipt or review round
+is stored between commands (coordinator decision, ogy-c0oh).
+
+Each card shows the question, context fields, effective answers with their
+surviving prescriptions, pending answers, proposal and effective target baselines.
+Sparse effects show before and after: omissions preserve fields, null fields remove
+fields, null targets remove entries, and creates show absence. Common effects appear
+once above branch additions; every alternative remains visible, including choices
+that assign nothing. Deferrals, grants and bounded exceptions retain their exact
+declared content. The existing schema binder validates supplied fill-ins; unbound
+markers show their inherited field types.
+
+Calls show immediate continuations beside eventual completions, including unknown
+results, and distinguish a call from a flow destination transferring responsibility.
+Changed call projections appear beside the affected option. Rendering cannot supply
+missing handling from an option's label. Snapshot context, card and option order,
+proposal, relevant baselines and bound effects participate in the display binding;
+mapping insertion order and unrelated entries do not. Tests and the frozen T1 golden
+display are in `tests/test_v3_review_cards.py`; no agent evaluation was run.
+
 ### Durable tool records
 
 #### Protected batch interface (agreed, slice 12; decision software/ontology/decision/v3-proposed-sections)

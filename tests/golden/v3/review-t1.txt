@@ -1,0 +1,76 @@
+# snapshot: . | format: ogy-v3
+constitution: area/constitution
+1. decision/result-responsibility: Who handles each delegated run's eventual report, failure or silence?
+  Question details: {"applies_to":["flow/launch#steps/spawn","flow/resume#steps/spawn"],"area":"delegation","because":"unknown"}
+  Current effective answers: none
+  Pending answers: none
+  Proposal: absent
+  Targets (effective baseline; omitted fields stay unchanged):
+    flow/launch#steps/spawn: {"does":"Spawn a detached supervisor for the retained request.","id":"spawn","mode":"call","outcomes":[{"id":"ack","label":"Detached launch acknowledged","to":{"step":"flow/launch#steps/show-link"},"writes":["term/session#facts/id","term/session#facts/live-link"]},{"id":"launch-error","label":"Detached spawn fails","to":{"complete":"Return launch error; the retained request has no successful worker acknowledgement."}}],"reads":["term/session#facts/request"],"to":"flow/worker","waits":false,"who":"actor/service"}
+    flow/resume#steps/spawn: {"does":"Launch the retained request as a new run with the old vendor reference; disable role fallback and link the old run to the new id.","id":"spawn","mode":"call","outcomes":[{"id":"ack","label":"Resume acknowledged","to":{"step":"flow/resume#steps/show-link"},"writes":["term/session#facts/id","term/session#facts/live-link"]},{"id":"error","label":"Resume launch failed","to":{"complete":"Return launch error; disclose any retained request."}}],"reads":["term/session#facts/request","term/session#facts/resume-context"],"to":"flow/worker","waits":false,"who":"actor/service"}
+    flow/worker#outcomes/execute/failed: {"id":"failed","label":"Work failed","to":{"complete":"Persisted failure report available for inspection."},"when":{"text":"Final result is failed."}}
+    flow/worker#outcomes/execute/report: {"id":"report","label":"Work completed","to":{"complete":"Persisted successful report available for inspection."},"when":{"text":"Final result is done."}}
+    flow/worker#outcomes/execute/stopped: {"id":"stopped","label":"Worker stopped","to":{"complete":"Persisted stopped report available for inspection."},"when":{"text":"Stop requested and no unsafe survivors were reported."}}
+    flow/worker#outcomes/execute/uncertain: {"id":"uncertain","label":"Completion is uncertain","to":{"complete":"Persisted unknown report available for inspection."}}
+  Calls now:
+    flow/launch#steps/spawn: call -> flow/worker; waits=false
+    Call or transfer? call
+    Immediate: flow/launch#outcomes/spawn/ack -> {"step":"flow/launch#steps/show-link"}; writes=["term/session#facts/id","term/session#facts/live-link"]
+    Immediate: flow/launch#outcomes/spawn/launch-error -> {"complete":"Return launch error; the retained request has no successful worker acknowledgement."}
+    Eventual: flow/worker#outcomes/execute/failed -> {"complete":"Persisted failure report available for inspection."}
+    Eventual: flow/worker#outcomes/execute/report -> {"complete":"Persisted successful report available for inspection."}
+    Eventual: flow/worker#outcomes/execute/stopped -> {"complete":"Persisted stopped report available for inspection."}
+    Eventual: flow/worker#outcomes/execute/uncertain -> {"complete":"Persisted unknown report available for inspection."}
+    flow/resume#steps/spawn: call -> flow/worker; waits=false
+    Call or transfer? call
+    Immediate: flow/resume#outcomes/spawn/ack -> {"step":"flow/resume#steps/show-link"}; writes=["term/session#facts/id","term/session#facts/live-link"]
+    Immediate: flow/resume#outcomes/spawn/error -> {"complete":"Return launch error; disclose any retained request."}
+    Eventual: flow/worker#outcomes/execute/failed -> {"complete":"Persisted failure report available for inspection."}
+    Eventual: flow/worker#outcomes/execute/report -> {"complete":"Persisted successful report available for inspection."}
+    Eventual: flow/worker#outcomes/execute/stopped -> {"complete":"Persisted stopped report available for inspection."}
+    Eventual: flow/worker#outcomes/execute/uncertain -> {"complete":"Persisted unknown report available for inspection."}
+  Common effects: none
+  Option poll: The coordinator polls by run id, attaches the report to its originating request, reports failure and escalates silence.
+    Additional effects: none
+  Option notify: Deliver reports and failures to the coordinator by run id; an independent watcher detects silence and escalates it.
+    Additional effects: none
+  Option bounded-exception: Accept no follow-up only for an explicitly reviewed run or scope, disclosing lost report, failure and silence handling.
+    Additional effects: none
+2. decision/result-timing: What deadline and escalation timing apply to an outstanding delegated result?
+  Question details: {"applies_to":["flow/launch#steps/spawn","flow/resume#steps/spawn"],"area":"delegation","because":"unknown","uses":["parameter/follow-up-deadline"]}
+  Current effective answers: none
+  Pending answers: none
+  Proposal: absent
+  Targets (effective baseline; omitted fields stay unchanged):
+    flow/launch#steps/spawn: {"does":"Spawn a detached supervisor for the retained request.","id":"spawn","mode":"call","outcomes":[{"id":"ack","label":"Detached launch acknowledged","to":{"step":"flow/launch#steps/show-link"},"writes":["term/session#facts/id","term/session#facts/live-link"]},{"id":"launch-error","label":"Detached spawn fails","to":{"complete":"Return launch error; the retained request has no successful worker acknowledgement."}}],"reads":["term/session#facts/request"],"to":"flow/worker","waits":false,"who":"actor/service"}
+    flow/resume#steps/spawn: {"does":"Launch the retained request as a new run with the old vendor reference; disable role fallback and link the old run to the new id.","id":"spawn","mode":"call","outcomes":[{"id":"ack","label":"Resume acknowledged","to":{"step":"flow/resume#steps/show-link"},"writes":["term/session#facts/id","term/session#facts/live-link"]},{"id":"error","label":"Resume launch failed","to":{"complete":"Return launch error; disclose any retained request."}}],"reads":["term/session#facts/request","term/session#facts/resume-context"],"to":"flow/worker","waits":false,"who":"actor/service"}
+    flow/worker#outcomes/execute/failed: {"id":"failed","label":"Work failed","to":{"complete":"Persisted failure report available for inspection."},"when":{"text":"Final result is failed."}}
+    flow/worker#outcomes/execute/report: {"id":"report","label":"Work completed","to":{"complete":"Persisted successful report available for inspection."},"when":{"text":"Final result is done."}}
+    flow/worker#outcomes/execute/stopped: {"id":"stopped","label":"Worker stopped","to":{"complete":"Persisted stopped report available for inspection."},"when":{"text":"Stop requested and no unsafe survivors were reported."}}
+    flow/worker#outcomes/execute/uncertain: {"id":"uncertain","label":"Completion is uncertain","to":{"complete":"Persisted unknown report available for inspection."}}
+    parameter/follow-up-deadline: {"area":"delegation","because":"unknown","id":"follow-up-deadline","kind":"parameter","says":"Deadline for an expected delegated result; no value is supplied by the material.","unit":"seconds","value":"unknown"}
+  Calls now:
+    flow/launch#steps/spawn: call -> flow/worker; waits=false
+    Call or transfer? call
+    Immediate: flow/launch#outcomes/spawn/ack -> {"step":"flow/launch#steps/show-link"}; writes=["term/session#facts/id","term/session#facts/live-link"]
+    Immediate: flow/launch#outcomes/spawn/launch-error -> {"complete":"Return launch error; the retained request has no successful worker acknowledgement."}
+    Eventual: flow/worker#outcomes/execute/failed -> {"complete":"Persisted failure report available for inspection."}
+    Eventual: flow/worker#outcomes/execute/report -> {"complete":"Persisted successful report available for inspection."}
+    Eventual: flow/worker#outcomes/execute/stopped -> {"complete":"Persisted stopped report available for inspection."}
+    Eventual: flow/worker#outcomes/execute/uncertain -> {"complete":"Persisted unknown report available for inspection."}
+    flow/resume#steps/spawn: call -> flow/worker; waits=false
+    Call or transfer? call
+    Immediate: flow/resume#outcomes/spawn/ack -> {"step":"flow/resume#steps/show-link"}; writes=["term/session#facts/id","term/session#facts/live-link"]
+    Immediate: flow/resume#outcomes/spawn/error -> {"complete":"Return launch error; disclose any retained request."}
+    Eventual: flow/worker#outcomes/execute/failed -> {"complete":"Persisted failure report available for inspection."}
+    Eventual: flow/worker#outcomes/execute/report -> {"complete":"Persisted successful report available for inspection."}
+    Eventual: flow/worker#outcomes/execute/stopped -> {"complete":"Persisted stopped report available for inspection."}
+    Eventual: flow/worker#outcomes/execute/uncertain -> {"complete":"Persisted unknown report available for inspection."}
+  Common effects: none
+  Option bounded: Supply an exact duration and its start point, then specify the silence handler and escalation action.
+    parameter/follow-up-deadline.unit: "seconds" -> "seconds"
+    parameter/follow-up-deadline.value: "unknown" -> "unknown"
+  Option unbounded: Explicitly approve an unbounded wait for a named call scope; handling obligations remain.
+    Additional effects: none
+  Option exception: Explicitly accept missing timing as part of a bounded no-follow-up exception and disclose the consequence.
+    Additional effects: none
