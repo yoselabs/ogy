@@ -164,7 +164,7 @@ Label `one-version`, each discovered from ogy-9c1q; closing a bead marks its row
 - D-B28: ogy-lf82e
 - D-B31: ogy-ex9v7
 - D-B34: ogy-re0ng
-- D-B35: ogy-3ms4p
+- D-B35: ogy-3ms4p: done (ogy-capture refers to elicit for the rules)
 - D-B36: ogy-7dzrc
 - D-B37: ogy-l4qjy: done (AGENTS.md keeps the Python-guide pointer only)
 - D-B38: ogy-95m3n: done (E12 refers to the protocol)
