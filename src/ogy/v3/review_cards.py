@@ -304,7 +304,7 @@ def review_cards(
         switching = any(
             a.decision == address and any(o.text("id") != a.option.text("id") for o in options) for a in effective_answers(snapshot)
         )
-        lines.extend(baseline_lines(active, targets, switching=switching))
+        lines.extend(baseline_lines(active, targets, switching=switching, calls=calls))
         baselines = []
         for target in sorted(targets):
             value = binding_value(active, target)

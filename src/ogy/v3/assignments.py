@@ -32,7 +32,7 @@ from ogy.v3.records import record_data, thaw_value
 from ogy.v3.rules import Rule
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
 
     from ogy.v3.links import Link
     from ogy.v3.snapshot import Snapshot
@@ -121,6 +121,13 @@ def effective_answers(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
 
 def pending_answers(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
     return projection(snapshot).pending
+
+
+def answer_states(snapshot: Snapshot) -> Callable[[str], str]:
+    """The state of an answer event by its key: `pending`, `effective`, or `superseded` (neither); callers word it for their reader."""
+    effective = {answer.id for answer in effective_answers(snapshot)}
+    pending = {answer.id for answer in pending_answers(snapshot)}
+    return lambda key: "pending" if key in pending else "effective" if key in effective else "superseded"
 
 
 def prescribed_fields(value: Value, path: tuple[str, ...] = ()) -> Iterator[tuple[tuple[str, ...], Value]]:
