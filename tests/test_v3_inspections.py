@@ -8,7 +8,7 @@ from typing import cast
 
 import any_yaml
 import pytest
-from tests.v3_protection import DECISION, encoded_policy, shop
+from tests.v3_protection import DECISION, encoded_policy, remote_approval_claims, remote_policy, shop
 from tests.v3_records import LAYOUTS, edit_options, load_fixture, patch_record, record_answer, write_answer
 
 from ogy.v3.assignments import effective_answers
@@ -16,7 +16,7 @@ from ogy.v3.candidates import option_snapshot, reviewed_history
 from ogy.v3.cli import check, run
 from ogy.v3.history_events import seal_answer
 from ogy.v3.inspections import binding_value, fingerprint
-from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, literal_data, parse_fields
+from ogy.v3.model import EffectiveAnswer, Record, Supersession, literal_data, parse_fields
 from ogy.v3.records import record_data
 from ogy.v3.snapshot import base_path, load
 from ogy.v3.transactions import preview_batch
@@ -86,37 +86,13 @@ def hypothetical_base(case):
         for choice in ("short", "long"):
             snapshot = option_snapshot(snapshot, Record({"id": choice, "sets": {DECISION: {"proposal": {"chose": choice}}}}))
         return snapshot
-    remote, policy = "parameter/remote", "decision/remote-policy"
+    policy = "decision/remote-policy"
     snapshot.answers = None
-    long = record_data(snapshot.entries[DECISION].options()[1])
-    snapshot.add(Record({"id": "remote", "kind": "parameter", "area": "shop", "because": [policy], "value": 5, "unit": "days"}))
-    snapshot.add(Record({"id": "remote-problem", "kind": "pain", "area": "shop", "says": "Remote holds need a duration."}))
-    approved: Value = {"id": "long", "sets": {remote: {"value": 5}}}
-    snapshot.add(
-        Record(
-            {
-                "id": "remote-policy",
-                "kind": "decision",
-                "area": "shop",
-                "because": ["pain/remote-problem"],
-                "uses": [remote],
-                "options": [approved],
-            }
-        )
-    )
+    approved, effects = remote_policy(snapshot)
     # Retain the reviewed answer before adding checking-only evidence.
     record_answer(snapshot, policy, "long", identity="remote")
-    snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)), ApprovalClaim(remote, (("value",),)))
-    outer = Record(
-        {
-            "id": "outer",
-            "sets": {
-                remote: {"value": 3},
-                policy: {"options": [{"id": "long", "sets": {remote: {"value": 3}}}]},
-                DECISION: {"options": [long, {"id": "inner", "sets": {remote: {"value": 4}}}]},
-            },
-        }
-    )
+    snapshot.approval_claims = remote_approval_claims()
+    outer = Record(effects)
     snapshot.entries[policy].write("options", [approved, record_data(outer)])
     snapshot = option_snapshot(snapshot, outer)
     if case == "nested-round-trip":

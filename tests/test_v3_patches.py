@@ -1,13 +1,12 @@
 """Option-produced snapshots obey plain entry checks (ogy-w4pr)."""
 
-import shutil
 from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
 
 import any_yaml
 import pytest
-from tests.v3_records import edit_options, load_fixture, record_answer, write_answer
+from tests.v3_records import copy_frozen_fixture, edit_options, load_fixture, record_answer, write_answer
 
 from ogy.v3 import cli
 from ogy.v3.assignments import prescribed_options, projection_sources
@@ -22,10 +21,8 @@ FIXTURES = Path(__file__).parent / "fixtures/v3"
 
 
 def patch_fixture(root, patches):
-    shutil.copytree(FIXTURES / "delegate-missing", root, dirs_exist_ok=True)
+    copy_frozen_fixture(FIXTURES / "gap-decisions/accepted.yml", root, reviewed=False, dirs_exist_ok=True)
     path = root / "decision/no-follow-up.yml"
-    path.parent.mkdir(exist_ok=True)
-    shutil.copyfile(FIXTURES / "gap-decisions/accepted.yml", path)
     decision = load(root).entries["decision/no-follow-up"]
     write_answer(root, "decision/no-follow-up", "accept")
     edit_options(decision)[1].write("sets", patches)

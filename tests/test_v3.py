@@ -9,7 +9,7 @@ from pathlib import Path
 import any_yaml
 import pytest
 from tests.snapshot_templates import copy_template
-from tests.v3_records import edit_options, patch_record, write_answer
+from tests.v3_records import copy_frozen_fixture, edit_options, patch_record, write_answer
 
 from ogy.v3 import cli_check
 from ogy.v3.cli import check, run
@@ -323,10 +323,8 @@ def gap_fixture(tmp_path: Path, variant: str = "accepted") -> None:
 
 
 def build_gap(tmp_path: Path, variant: str) -> None:
-    shutil.copytree(FIXTURES / "delegate-missing", tmp_path, dirs_exist_ok=True)
-    (tmp_path / "decision").mkdir()
+    copy_frozen_fixture(FIXTURES / "gap-decisions/accepted.yml", tmp_path, reviewed=False, dirs_exist_ok=True)
     path = tmp_path / "decision/no-follow-up.yml"
-    shutil.copyfile(FIXTURES / "gap-decisions/accepted.yml", path)
     decision = load(tmp_path).entries["decision/no-follow-up"]
     acceptance = edit_options(decision)[0].records("accepts")[0]
     if variant == "unanswered":

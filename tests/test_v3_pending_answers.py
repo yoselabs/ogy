@@ -1,11 +1,14 @@
 """Conditional accounts wait without changing policy; clarification appends assent (ogy-ihzq)."""
 
+from functools import partial
+
 import pytest
 from tests import test_v3_capture as capture
 from tests.test_v3_answer_creation import CREATED, FRESH
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import granted_shop, persist_snapshot, shop
 from tests.v3_records import LAYOUTS, files
+from tests.v3_records import choose as choose_answer
 
 from ogy.v3 import answers
 from ogy.v3.answers import answer_batch
@@ -25,18 +28,7 @@ from ogy.v3.writer import save_batch
 captured_shop = capture.captured_shop
 
 
-def choose(root, option="three", *, pending=False, note=None, seen=None, by="owner", delegated=None, decision="decision/policy"):
-    choice = {"decision": decision, "option": option, "condition": "pending" if pending else "effective"}
-    if note is not None:
-        choice["note"] = note
-    return answer_batch(
-        root,
-        [choice],
-        seen or review_cards(load(root), [decision]).fingerprint,
-        said="Use the selected policy.",
-        by=by,
-        delegated=delegated,
-    )
+choose = partial(choose_answer, pending=False, review_always=False)
 
 
 def pending_id(root):

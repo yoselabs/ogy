@@ -3,12 +3,10 @@
 import pytest
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import persist_snapshot, shop
-from tests.test_v3_switches import choose
-from tests.v3_records import LAYOUTS, files
+from tests.v3_records import LAYOUTS, choose, command_answer, files
 
 from ogy.v3.answers import answer_batch
 from ogy.v3.assignments import effective_answers, prescriptions
-from ogy.v3.cli import run
 from ogy.v3.model import Record, Value
 from ogy.v3.review_cards import review_cards
 from ogy.v3.snapshot import load
@@ -35,21 +33,7 @@ def answer_choice(root, option, surface):
     else:
         display = review_cards(load(root), ["decision/policy"])
         assert (
-            run(
-                [
-                    "answer",
-                    str(root),
-                    "decision/policy",
-                    option,
-                    "--seen",
-                    display.fingerprint,
-                    "--said",
-                    "Use the selected policy.",
-                    "--by",
-                    "owner",
-                ]
-            )
-            == 0
+            command_answer(root, "decision/policy", option, meaning=display.fingerprint, said="Use the selected policy.", by="owner") == 0
         )
 
 
