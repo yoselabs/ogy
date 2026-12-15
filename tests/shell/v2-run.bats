@@ -56,7 +56,7 @@ setup() {
 
 @test "the input goes to claude on standard input, not on the command line" {
   bash "$v2/run.sh" tag "$model" medium A 1
-  ! grep -q "the prompt" "$STUB_LOG"
+  run ! grep -q "the prompt" "$STUB_LOG"
 }
 
 @test "a harness error excludes the run (3) and says why" {
@@ -75,7 +75,7 @@ setup() {
 }
 
 @test "no answer file excludes the run" {
-  STUB_ANSWER= run bash "$v2/run.sh" tag "$model" medium A 1
+  STUB_ANSWER='' run bash "$v2/run.sh" tag "$model" medium A 1
   [ "$status" -eq 3 ]
   [[ "$output" == *"no answer file"* ]]
 }

@@ -5,7 +5,9 @@ import os
 import re
 import shutil
 import tempfile
+from copy import deepcopy
 from dataclasses import dataclass
+from functools import cache
 from typing import TYPE_CHECKING
 lazy from pathlib import Path
 
@@ -26,7 +28,24 @@ lazy from ogy.model import Address
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator, Mapping, Sequence
 
-pytest_plugins = ["tests.v3_protection"]
+pytest_plugins = ["tests.v3_protection", "tests.session_timing", "tests.xdist_groups"]
+
+
+@pytest.fixture(scope="session")
+def v3_fixtures(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A copy of `tests/fixtures/v3` for this worker: the CLI takes an exclusive lock on the folder it reads, so two workers reading
+    the shared fixture at once get "base busy" (ogy-6vmo). Tests that run the CLI on a fixture read this copy."""
+    copy = tmp_path_factory.mktemp("v3-fixtures") / "v3"
+    shutil.copytree(Path(__file__).parent / "fixtures" / "v3", copy)
+    return copy
+
+
+@pytest.fixture(scope="session")
+def t1_capture(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A copy of `evals/T1-capture` for this worker, for the same reason as `v3_fixtures` (ogy-6vmo)."""
+    copy = tmp_path_factory.mktemp("t1-capture") / "T1-capture"
+    shutil.copytree(Path(__file__).parents[1] / "evals/T1-capture", copy)
+    return copy
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -115,6 +134,17 @@ def python() -> Ontology:
 @pytest.fixture
 def ontology() -> Ontology:
     return python()
+
+
+@pytest.fixture(scope="session")
+def yaml_loader() -> Callable[[str], object]:
+    return cache(any_yaml.load)
+
+
+@pytest.fixture
+def cached_yaml(monkeypatch: pytest.MonkeyPatch, yaml_loader: Callable[[str], object]) -> None:
+    """Reuse parsing by full content in read-heavy scenarios; every caller still gets fresh mutable data."""
+    monkeypatch.setattr(any_yaml, "load", lambda text: deepcopy(yaml_loader(text)))
 
 
 @pytest.fixture

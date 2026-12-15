@@ -3,6 +3,7 @@ software/ontology/rule/code-citation-pattern), and the earlier symbol reader's h
 
 import json
 import re
+from functools import lru_cache
 from pathlib import Path
 
 import py_symbols
@@ -15,6 +16,7 @@ from ogy.snapshot import load
 from ogy.source import WorktreeSource
 
 ROOT = Path(__file__).parent.parent
+pytestmark = pytest.mark.usefixtures("cached_yaml")
 PY = """\
 FEE = 3
 type Days = int
@@ -147,6 +149,15 @@ def _citations() -> list[str]:
     return items
 
 
+@pytest.fixture
+def parsed_code(monkeypatch):
+    # Both readers still resolve and hash every symbol. Only their immutable parse
+    # trees are reused while scanning one file; the next file evicts the last.
+    monkeypatch.setattr(astgrep, "_root", lru_cache(maxsize=1)(astgrep._root))
+    monkeypatch.setattr(py_symbols, "_parse", lru_cache(maxsize=1)(py_symbols._parse))
+
+
+@pytest.mark.usefixtures("parsed_code")
 def test_every_code_citation_of_this_knowledge_base_hashes_as_before() -> None:
     """The stored `sourced` hashes must not move with the reader: old and new agree on every symbol the base cites."""
     items = _citations()
@@ -163,6 +174,7 @@ def test_every_code_citation_of_this_knowledge_base_hashes_as_before() -> None:
     assert len(unresolved) <= 7  # the historical ones (they were already `code changed since captured`)
 
 
+@pytest.mark.usefixtures("parsed_code")
 def test_every_symbol_of_every_python_file_and_every_stored_receipt_hashes_as_before() -> None:
     record = built.read_all(ROOT / "docs/kb")
     seen = 0

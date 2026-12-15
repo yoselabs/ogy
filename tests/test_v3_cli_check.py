@@ -15,7 +15,7 @@ def test_check_verb_is_registered_by_its_module():
     """The dispatcher builds the check parser from cli_check, not inline."""
     assert cli.MODULES["check"] is cli_check
     assert cli_check.NAME == "check"
-    assert cli_check.HELP
+    assert cli_check.HELP != ""
 
 
 def test_check_ready_rejects_empty_selection(tmp_path, capsys):

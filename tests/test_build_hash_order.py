@@ -1,5 +1,6 @@
 """A build hash never depends on the order the entries are asked in: a hash computed across a cycle cut is not memoised."""
 
+from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
 from typing import cast
@@ -15,6 +16,7 @@ from ogy.source import WorktreeSource
 lazy from ogy.model import Address
 
 HERE = Path(__file__).parent
+pytestmark = pytest.mark.usefixtures("cached_yaml")
 ROOTS = [HERE / "fixtures" / "tool-library", HERE.parent / "examples" / "pet-shop", HERE.parent / "examples" / "task-loop"]
 
 
@@ -24,11 +26,14 @@ def read(root: Path) -> Snapshot:
 
 @pytest.mark.parametrize("root", ROOTS, ids=lambda root: root.name)
 def test_an_entry_asked_alone_has_the_hash_it_has_in_a_full_pass(root: Path) -> None:
-    full = read(root)
+    pristine = read(root)
+    full = deepcopy(pristine)
     in_pass = {address: full.build_hash(address) for address in sorted(full.entries, key=str)}
     for address, expected in in_pass.items():
-        assert read(root).build_hash(address) == expected, address
-    backwards = read(root)
+        # Copy before any hashing: entry mutations and ontology caches cannot cross passes.
+        alone = deepcopy(pristine)
+        assert alone.build_hash(address) == expected, address
+    backwards = deepcopy(pristine)
     assert {address: backwards.build_hash(address) for address in sorted(in_pass, key=str, reverse=True)} == in_pass
 
 
