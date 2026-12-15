@@ -374,17 +374,32 @@ A v3 working copy is used by one operating-system account. The reader and writer
 share that account's lock; working copies shared across accounts are unsupported
 (decision `software/ontology/decision/v3-working-copy-accounts`, option `one-account`).
 Within this boundary, a working-copy read sees a complete old or new base, or an
-explicit busy result. The writer holds the lock through publication and rollback;
-already-locked internal reads reuse the same reader without taking another lock
-(decision `software/ontology/decision/v3-reader-consistency`, option `reader-lock`).
+explicit busy result. Established bases without undo admit up to 32 concurrent
+reads, including nested reads in one process, through fixed reader-slot files
+derived from the same physical identity and lock-path digest (`ogy-lha9`). Using
+only `ProcessLock.acquire_exclusive`, a reader takes the brief gate, probes the
+writer lock nonblocking, takes the first free slot, then releases probe and gate;
+it holds the slot through the read. Slot ownership leaves the cleanup stack only
+after both admission releases succeed; either release error unwinds the slot so
+the next writer can enter in the same process. A writer takes the writer lock nonblocking,
+then the gate, probes every slot nonblocking, releases slots and gate, and holds
+the writer lock through publication and rollback. Gate acquisition waits at most
+one second; occupied slots or writer ownership give the existing busy result,
+as does exhausted reader capacity. Waiting writers exclude new readers because
+they already own the writer lock. Readers never wait for that lock, so the
+opposing gate order cannot deadlock; process death releases all primitive locks.
+Unmarked or undo-bearing reads retain exclusive writer ownership because loading
+may recover files; marker and undo classification occurs under gate and writer
+ownership. Already-locked internal reads reuse the same reader without another
+lock (decision `software/ontology/decision/v3-reader-consistency`, option `reader-lock`).
 The per-account lock does not coordinate readers or writers in different accounts.
 
-`OGY_V3_LOCK_HOME` replaces the entire lock metadata directory (`ogy-oarel`,
-superseding `ogy-nemga`). Unset, it remains the OS account home's
+`OGY_V3_LOCK_HOME` replaces the entire lock metadata directory (merged `ogy-oarel`,
+PR #152, superseding `ogy-nemga`). Unset, it remains the OS account home's
 `.cache/ogy/v3-locks`, independent of `HOME`, XDG and temporary-directory settings.
 The override must be non-empty, absolute and normalized, without `..`; invalid
 values fail in `lock_home()` before filesystem inspection. Writer lock,
-registration lock and undo paths derive from that root. The override retains
+gate, reader slots, registration lock and undo paths derive from that root. The override retains
 ownership, private-mode and symlink protection checks; all contenders for a base
 must use the same directory. Pytest gives each session
 and xdist worker a private directory inherited by spawned children, removes its
@@ -402,7 +417,7 @@ authorise a later write across a newly registered containing base. Retained undo
 reserves registration even when the marker exists, because rolling back a first
 save can remove it. Contenders queue on registration; its informational holder
 record never decides whether an acquisition is safe. Marked bases without undo
-take only their existing base lock and remain concurrent with unrelated registration.
+take only their writer lock or reader slot and remain concurrent with unrelated registration.
 This uses the existing lock primitive and bounds account-wide serialisation to
 bootstrap and recovery. Acquisition always orders base before registration; base
 acquisition is nonblocking, and a registration holder already owns its base and

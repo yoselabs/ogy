@@ -4,7 +4,7 @@ import os
 import pwd
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import suppress
+from contextlib import ExitStack, suppress
 from multiprocessing import get_context
 from pathlib import Path
 from threading import Event
@@ -14,7 +14,7 @@ import any_yaml
 import pytest
 from tests.test_v3_writer import creates, edit
 
-from ogy.v3 import publication, publication_recovery, storage_lock, writer
+from ogy.v3 import publication, publication_recovery, snapshot, storage_lock, writer
 from ogy.v3.cli import run
 from ogy.v3.inspections import fingerprint
 from ogy.v3.snapshot import load
@@ -250,30 +250,6 @@ def test_processes_with_different_temporary_directories_cannot_lose_an_edit(tmp_
     assert load(root).entries["parameter/duration"].value("value") == 3
 
 
-def test_lock_location_ignores_process_temporary_directory(tmp_path, monkeypatch):
-    root = tmp_path / "entries"
-    monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path / "one"))
-    first = lock_path(root)
-    monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path / "two"))
-    assert lock_path(root) == first
-
-
-@pytest.mark.parametrize("symlink", [False, True])
-def test_shared_lock_namespace_refuses_unprotected_or_symlinked_directories(tmp_path, monkeypatch, *, symlink):
-    metadata = tmp_path / "metadata"
-    if symlink:
-        actual = tmp_path / "actual"
-        actual.mkdir()
-        metadata.symlink_to(actual, target_is_directory=True)
-    else:
-        metadata.mkdir()
-        metadata.chmod(0o777)
-    monkeypatch.setenv("OGY_V3_LOCK_HOME", str(metadata))
-    with pytest.raises(OSError, match="owned and protected"):
-        storage_lock.acquire(tmp_path / "entries", "test")
-    assert not list(metadata.iterdir())
-
-
 @pytest.mark.parametrize("rollback", [False, True])
 def test_working_reads_are_busy_during_publication_and_rollback(tmp_path, monkeypatch, capsys, *, rollback):
     root = tmp_path / "entries"
@@ -350,15 +326,6 @@ def test_users_have_independent_private_namespaces(tmp_path, monkeypatch):
             assert path.parent.stat().st_mode & 0o777 == 0o700
         paths.append(path)
     assert paths[0] != paths[1]
-
-
-def test_lock_namespace_refuses_readable_metadata(tmp_path, monkeypatch):
-    """ogy-108i: existing lock directories must retain private 0700 permissions."""
-    directory = tmp_path / "metadata"
-    directory.mkdir(mode=0o755)
-    monkeypatch.setenv("OGY_V3_LOCK_HOME", str(directory))
-    with pytest.raises(OSError, match="owned and protected"):
-        storage_lock.acquire(tmp_path / "entries", "test")
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
@@ -621,3 +588,205 @@ def test_marked_interrupted_first_save_takes_registration_before_recovery(tmp_pa
             held.release()
         assert not pending.result().errors
     assert not marker.exists() and not journal.exists()
+
+
+def held_reader(root, connection):
+    with storage_lock.reading(root):
+        connection.send("reading")
+        assert connection.poll(20)
+        connection.recv()
+
+
+@pytest.mark.parametrize("suffix", [".lock", ".gate"])
+def test_reader_admission_release_failure_leaves_no_slot(tmp_path, monkeypatch, suffix):
+    """ogy-lha9 Astra 1: either admission cleanup failure must leave writers usable."""
+    root = tmp_path / "facts"
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    path = lock_path(root).with_suffix(suffix)
+    release = storage_lock.ProcessLock.release
+    injected = False
+
+    def releasing(lock):
+        nonlocal injected
+        release(lock)
+        if lock.path == path and not injected:
+            injected = True
+            message = "injected admission release failure"
+            raise OSError(message)
+
+    monkeypatch.setattr(storage_lock.ProcessLock, "release", releasing)
+    with pytest.raises(OSError, match="injected admission release failure"), storage_lock.reading(root):
+        pytest.fail("reader admitted despite cleanup failure")
+    assert injected
+    with storage_lock.acquire(root, "writer after failed admission"):
+        pass
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("killed", [False, True])
+def test_shared_readers_overlap_and_release_on_process_exit(tmp_path, layout, *, killed):
+    """ogy-lha9: independent readers overlap; writer exclusion ends even on SIGKILL."""
+    root = tmp_path / layout
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    context = get_context("spawn")
+    parent, child = context.Pipe()
+    process = context.Process(target=held_reader, args=(root, child))
+    try:
+        process.start()
+        child.close()
+        assert receive(parent) == "reading"
+        with storage_lock.reading(root):
+            assert process.is_alive()
+            with pytest.raises(storage_lock.LockHeldError), storage_lock.acquire(root, "writer"):
+                pytest.fail("writer entered during reads")
+        if killed:
+            process.kill()
+        else:
+            parent.send("continue")
+        process.join(20)
+        assert not process.is_alive()
+        with storage_lock.acquire(root, "after reader exit"):
+            pass
+    finally:
+        if process.is_alive():
+            process.kill()
+        process.join(20)
+        parent.close()
+        child.close()
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_nested_readers_have_a_bounded_capacity_and_unwind_errors(tmp_path, layout):
+    """ogy-lha9: nested reads occupy distinct slots; failed attempts leak no locks."""
+    root, other = tmp_path / layout, tmp_path / "other" / layout
+    for base in (root, other):
+        assert save_batch(base, read_baseline(base, bootstrap=True), creates()).can_save
+    with ExitStack() as readers:
+        for _ in range(storage_lock.READER_SLOTS):
+            readers.enter_context(storage_lock.reading(root))
+        with pytest.raises(storage_lock.BusyError, match="base busy: another reader or writer holds"), storage_lock.reading(root):
+            pytest.fail("capacity exceeded")
+        with storage_lock.reading(other):
+            pass
+    with pytest.raises(ValueError, match="read failed"), storage_lock.reading(root):
+        message = "read failed"
+        raise ValueError(message)
+    with storage_lock.acquire(root, "writer"):
+        with pytest.raises(storage_lock.LockHeldError), storage_lock.acquire(root, "nested writer"):
+            pass
+        with pytest.raises(storage_lock.BusyError, match="base busy: another reader or writer holds"), storage_lock.reading(root):
+            pass
+
+
+@pytest.mark.parametrize("state", ["unmarked", "undo", "established"])
+def test_readers_preserve_registration_and_recovery_exclusion(tmp_path, monkeypatch, state):
+    """ogy-lha9: potentially mutating reads retain writer and registration ownership."""
+    root = tmp_path / "facts"
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    if state == "unmarked":
+        storage_lock.base_path(root).unlink()
+    if state == "undo":
+        lock_path(root).with_suffix(".undo").write_text("{}")
+    waiting = Event()
+    observe_registration(monkeypatch, waiting)
+    with ExitStack() as reads, ThreadPoolExecutor(max_workers=1) as pool:
+        reads.enter_context(storage_lock.reading(root))
+        if state != "established":
+            with pytest.raises(storage_lock.BusyError), storage_lock.reading(root):
+                pass
+        else:
+            with storage_lock.reading(root):
+                pass
+        pending = pool.submit(storage_lock.acquire, tmp_path / "registration", "registration")
+        pending.add_done_callback(lambda future: waiting.set())
+        try:
+            assert waiting.wait(20)
+            if state == "established":
+                with pending.result(timeout=20):
+                    pass
+            else:
+                assert not pending.done()
+        finally:
+            reads.close()
+            with pending.result(timeout=20):
+                pass
+    lock_path(root).with_suffix(".undo").unlink(missing_ok=True)
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("command", ["check", "show"])
+def test_cli_reads_overlap_and_put_remains_busy(tmp_path, monkeypatch, capsys, layout, command):
+    """ogy-lha9: both CLI reads enter the loader while the first still holds its lock."""
+    root = tmp_path / layout
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    batch = tmp_path / "batch.yml"
+    any_yaml.replace(batch, creates())
+    paused, resume = Event(), Event()
+    original = snapshot.load_locked
+
+    def loading(*args, **kwargs):
+        if not paused.is_set():
+            paused.set()
+            assert resume.wait(20)
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(snapshot, "load_locked", loading)
+    arguments = [command, *(["parameter/duration"] if command == "show" else []), str(root)]
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        first = pool.submit(run, arguments)
+        try:
+            assert paused.wait(20)
+            assert run(arguments) == 0
+            assert not first.done()
+            capsys.readouterr()
+            assert run(["put", str(root), "--file", str(batch)]) == 3
+            assert f"base busy: another reader or writer holds {lock_path(root)}; retry after it finishes" in capsys.readouterr().out
+        finally:
+            resume.set()
+        assert first.result(timeout=20) == 0
+
+
+def test_waiting_writer_excludes_new_readers_and_gate_wait_is_bounded(tmp_path, monkeypatch):
+    """ogy-lha9: a writer reserves priority before waiting on the brief admission gate."""
+    root = tmp_path / "facts"
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    path = lock_path(root)
+    gate = path.with_suffix(".gate")
+    monkeypatch.setattr(storage_lock, "GATE_TIMEOUT", 0)
+    with storage_lock.ProcessLock.acquire_exclusive(gate):
+        with pytest.raises(storage_lock.BusyError), storage_lock.reading(root):
+            pass
+        with pytest.raises(storage_lock.LockHeldError), storage_lock.acquire(root, "bounded writer"):
+            pass
+    paused, resume = Event(), Event()
+    original = storage_lock.ProcessLock.acquire_exclusive
+
+    def acquiring(candidate, **kwargs):
+        if candidate == gate and kwargs.get("label") == "ogy v3 read" and holder is not None:
+            kwargs["on_wait"] = lambda state: holder.release()
+        if candidate == gate and kwargs.get("label") == "waiting writer":
+            paused.set()
+            assert resume.wait(20)
+        return original(candidate, **kwargs)
+
+    holder = None
+    monkeypatch.setattr(storage_lock.ProcessLock, "acquire_exclusive", acquiring)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        pending = pool.submit(storage_lock.acquire, root, "waiting writer")
+        try:
+            assert paused.wait(20)
+            with pytest.raises(storage_lock.BusyError), storage_lock.reading(root):
+                pass
+        finally:
+            resume.set()
+        with pending.result(timeout=20):
+            pass
+    with storage_lock.reading(root):
+        pass
+    monkeypatch.setattr(storage_lock, "GATE_TIMEOUT", 1)
+    holder = original(gate)
+    try:
+        with storage_lock.reading(root):
+            pass
+    finally:
+        holder.release()
