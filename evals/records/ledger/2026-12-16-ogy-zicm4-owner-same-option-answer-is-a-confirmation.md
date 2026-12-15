@@ -19,4 +19,8 @@ so a pending answer stays pending; it skips the placement and retired-identity g
 targets absent on both sides are left out of the event. Tests: tests/test_v3_confirmation.py, the pending file. Not
 covered: confirming an answer whose option created or removed an entry (the setup needs hand-built events in this
 repository's fixtures) and the ordering fork after an alternative option is removed (existing defect, bead).
+Round 2 (the limit): six more findings. Finding 6 (an option prescribing its own decision saved two effective answers)
+is fixed by refusing that confirmation, with a test. The rest are refusals that write nothing and are beads: ogy-6j78c
+(ordering after an alternative is removed), ogy-d5kqe (creating and removing answers), and two filed from round 2 (a
+pending answer beside a no-effect confirmation; a newly prescribed target in the supersession).
 Record: ogy-zicm4.

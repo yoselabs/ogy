@@ -45,3 +45,23 @@ def test_confirming_an_option_edited_since_it_was_answered_is_refused_without_wr
     assert not result.can_save
     assert any("option changed since it was answered" in f.text for f in result.findings)
     assert files(root) == before
+
+
+@LAYOUTS
+def test_confirming_an_option_that_prescribes_its_own_decision_is_refused_without_writing(tmp_path, layout):
+    root = tmp_path / layout
+    persist_snapshot(root, shop())
+    baseline = read_baseline(root)
+    edit = inspected(
+        baseline.snapshot,
+        "decision/policy",
+        "patch",
+        {"options": [{"id": "five"}, {"id": "three", "sets": {"decision/policy": {"says": "Own."}}}]},
+    )
+    assert save_batch(root, baseline, edit).can_save
+    assert choose(root, "three").can_save
+    before = files(root)
+    result = choose(root, "three")
+    assert not result.can_save
+    assert any("option prescribes its own decision" in f.text for f in result.findings)
+    assert files(root) == before

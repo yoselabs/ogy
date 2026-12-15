@@ -146,6 +146,7 @@ def confirmation(snapshot: Snapshot, decision: str, option: Record, prior: Effec
     raw = thaw_value(option.sets())
     incoming = raw if isinstance(raw, dict) else {}
     targets = {item.target for item in prescriptions(snapshot) if item.answer == prior.id} | set(incoming)
+    require(decision not in targets, f"option prescribes its own decision: {decision}#{option.text('id')}; answer it as a new choice")
     restored = projected_entries(snapshot, prior.id, targets, incoming)
     projected = option_snapshot(restored, option, decision)
     present = {target for target in targets if target in snapshot.entries}
