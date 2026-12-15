@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from tests.conftest import entry
+from tests.v1_fixtures import entry
 
 from ogy.check import check
 from ogy.model import Problem

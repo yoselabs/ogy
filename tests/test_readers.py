@@ -3,7 +3,7 @@
 from importlib.resources import files
 lazy from pathlib import Path
 
-from tests.conftest import declared, ogy
+from tests.v1_fixtures import declared, ogy
 
 from ogy import cli
 from ogy.ontology import Ontology, parse_kinds

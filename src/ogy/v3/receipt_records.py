@@ -33,6 +33,31 @@ def receipt_meaning(data: dict[str, Value]) -> str:
     )
 
 
+def area_member_lines(members: Record) -> list[str]:
+    """Encode retained option boundaries in the exact fingerprinted display lines."""
+    lines = []
+    for option, raw in sorted(members.data.items()):
+        require(isinstance(raw, dict), "invalid reviewed area membership")
+        for target, decisions in sorted(members.child(option).data.items()):
+            require(
+                target.startswith("area/")
+                and isinstance(decisions, list)
+                and all(isinstance(item, str) and item.startswith("decision/") for item in decisions),
+                "invalid reviewed area membership",
+            )
+            names = members.child(option).strings(target)
+            require(names == sorted(set(names)), "invalid reviewed area membership order")
+            lines.append(f"  Area grant {option} {target} decisions: {', '.join(names) or 'none'}")
+    return lines
+
+
+def reviewed_area_members(receipt: Record, decision: str, option: str) -> dict[str, Value]:
+    """Read the selected boundary already computed by the lock-held rendered review."""
+    return next(
+        card.child("area_members").child(option).data for card in receipt.child("display").records("cards") if card.text("id") == decision
+    )
+
+
 def read_receipt(value: Value) -> Record:
     require(isinstance(value, dict), "answer requires a receipt mapping")
     if not isinstance(value, dict):
@@ -56,9 +81,18 @@ def read_receipt(value: Value) -> Record:
     raw_cards = cast("list[Value]", display.value("cards"))
     require(len(display.records("cards")) == len(raw_cards), "invalid retained card records")
     for card in display.records("cards"):
-        require(set(record_data(card)) == {"id", "lines", "targets"} and isinstance(card.value("id"), str), "invalid retained card")
+        require(
+            {"id", "lines", "targets"} <= set(record_data(card)) <= {"id", "lines", "targets", "area_members"}
+            and isinstance(card.value("id"), str),
+            "invalid retained card",
+        )
         lines = card.value("lines")
         require(isinstance(lines, list) and all(isinstance(line, str) for line in lines), "invalid retained lines")
+        require(not card.has("area_members") or isinstance(card.value("area_members"), dict), "invalid reviewed area membership")
+        require(
+            [line for line in card.strings("lines") if line.startswith("  Area grant ")] == area_member_lines(card.child("area_members")),
+            "reviewed area membership differs from display",
+        )
         targets = card.value("targets")
         require(isinstance(targets, list) and all(isinstance(target, str) for target in targets), "invalid retained card targets")
         require(len(card.strings("targets")) == len(set(card.strings("targets"))), "duplicate retained card target")

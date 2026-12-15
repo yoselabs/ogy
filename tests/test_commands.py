@@ -4,7 +4,8 @@ import io
 lazy from pathlib import Path
 
 import pytest
-from tests.conftest import commit, ogy
+from tests.conftest import commit
+from tests.v1_fixtures import ogy
 
 from ogy import cli, ops
 from ogy.semdiff import Change

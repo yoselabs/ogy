@@ -57,6 +57,11 @@ Local trust: history does not authenticate the speaker.
     Proposal: {"chose": "three", "why": "Release stock sooner."}
     Reviewed option: {"id": "three", "label": "Three days", "sets": {"parameter/hold": {"value": 3}}}
     parameter/hold.value: 5 -> 3
+    Displaces reviewed option five:
+      Displaced paths: {"parameter/hold": [[], ["value"]]}
+      retained: parameter/hold.area: "shop" -> "shop"
+      retained: parameter/hold.unit: "days" -> "days"
+      replaced: parameter/hold.value: 5 -> 3
   Option five: "Five days"
     Reviewed option: {"id": "five", "label": "Five days", "sets": {"parameter/hold": {"value": 5}}}
     parameter/hold.value: unchanged 5
@@ -76,7 +81,7 @@ Local trust: history does not authenticate the speaker.
       Receipt fingerprint: 8c55d2e808245e6e632c62e43b4cab7c0f859254ef001ce64da2efc1c7ba8447
   Pending answers: none
   Authority: {"grants": {}, "owner": "owner"}
-  Baselines (effective; omitted fields stay unchanged):
+  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):
     parameter/hold: {"area": "shop", "id": "hold", "kind": "parameter", "unit": "days", "value": 5}
 """
     )

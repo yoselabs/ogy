@@ -3,14 +3,14 @@
 from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING
 
-from tests.conftest import GOOD
+from tests.v1_fixtures import GOOD
 
 from ogy.layout import locate, path_for
 from ogy.model import Address, Problem, parse_address
 lazy from ogy.ontology import Ontology
 
 if TYPE_CHECKING:
-    from conftest import Kb
+    from tests.v1_fixtures import Kb
 
 type Make = Callable[[Mapping[str, str | None] | None], Kb]
 

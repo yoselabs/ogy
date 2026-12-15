@@ -1,4 +1,4 @@
-<!-- rendered by `blueprint gate render`: never edit -->
+<!-- rendered by `blueprint gate render` sha256=7054c190ad75cd13: never edit -->
 # MCP server conventions
 
 Framework layer on [python.md](python.md) (every Python rule applies) for a Python MCP server on the standalone `fastmcp`

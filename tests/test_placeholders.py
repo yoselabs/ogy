@@ -5,7 +5,7 @@ software/ontology/decision/command-inputs-are-accepted, answered checked); what 
 
 from collections.abc import Callable, Mapping
 
-from tests.conftest import Kb
+from tests.v1_fixtures import Kb
 
 from ogy.model import Problem
 

@@ -6,15 +6,17 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from ogy.v3.approvals import current_content, matches
-from ogy.v3.assignments import effective_answers, effective_snapshot, placed, prescribed_options, prescriptions
+from ogy.v3.assignments import effective_answers, effective_snapshot, pending_answers, placed, prescribed_options, prescriptions
 from ogy.v3.candidates import option_snapshot
 from ogy.v3.history_events import references, require
 from ogy.v3.identities import collision_key
 from ogy.v3.inspections import fingerprint
 from ogy.v3.links import Finding
-from ogy.v3.model import record_data
+from ogy.v3.model import Record, record_data
 from ogy.v3.records import thaw_value
+from ogy.v3.review_dependencies import retained_targets
 from ogy.v3.rules import Rule
+from ogy.v3.transitions import incoming_transitions
 from ogy.v3.values import same_literal
 
 if TYPE_CHECKING:
@@ -29,10 +31,18 @@ def fault(snapshot: Snapshot, variant: Rule, subject: str, text: str, *, decisio
     return Finding(variant, subject, text, addresses=(decision,) if decision else (), field_path=path, snapshot=snapshot.context)
 
 
-def check_history(snapshot: Snapshot, candidate: Snapshot, *, replaying: bool = False) -> list[Finding]:
+def check_history(
+    snapshot: Snapshot,
+    candidate: Snapshot,
+    *,
+    replaying: bool = False,
+    displaced: frozenset[tuple[str, str, tuple[str, ...]]] = frozenset(),
+) -> list[Finding]:
     findings = []
     created = {target for _, _, target in placed(snapshot)} if replaying else set()
     for item in prescriptions(snapshot):
+        if (item.answer, item.target, item.path) in displaced:
+            continue
         before = current_content(snapshot, item.target, item.path)
         after = current_content(candidate, item.target, item.path)
         event = snapshot.history.events.get(item.answer)
@@ -112,16 +122,84 @@ def protect_batch(
     )
     if findings:
         return candidate, tuple(findings)
+    authored_entries = candidate.entries
+    candidate, displaced = switch_projection(retained, snapshot, candidate)
     projected = replace(candidate, history=snapshot.history.reviewed(snapshot.entries))
     # Reapplying policy would erase inherited hypothetical fills; saves reject those bases upstream.
     if not snapshot.hypothetical:
         projected = effective_snapshot(projected)
+    for event, transition in incoming_transitions(retained, snapshot.history):
+        for target in transition.targets:
+            entry = projected.entries.get(target)
+            actual = fingerprint(record_data(entry)) if entry is not None else None
+            require(
+                same_literal(actual, event.child("after").value(target)),
+                f"switch effective result differs from reviewed after-image: {target}",
+            )
     findings.extend(check_history(replace(snapshot, entries=candidate.entries), projected))
-    retained = replace(retained, entries=candidate.entries, history=retained.history.reviewed(retained.entries))
-    findings.extend(check_history(retained, projected, replaying=True))
+    retained = replace(retained, entries=authored_entries, history=retained.history.reviewed(retained.entries))
+    findings.extend(check_history(retained, projected, replaying=True, displaced=displaced))
     for item in prescriptions(projected):
         fingerprint(item.value)
     return projected, tuple(findings)
+
+
+def switch_projection(
+    retained: Snapshot,
+    authority: Snapshot,
+    candidate: Snapshot,
+) -> tuple[Snapshot, frozenset[tuple[str, str, tuple[str, ...]]]]:
+    """Validate named transitions once, then restore their detached replay baselines."""
+    displaced = set()
+    for event, transition in incoming_transitions(retained, authority.history):
+        decision = event.child("choice").text("decision")
+        require(
+            named_displacement(
+                transition.supersedes, event.records("supersedes"), pending=frozenset(a.id for a in pending_answers(retained))
+            ),
+            "switch displacement must name the effective predecessor and fields",
+        )
+        require(
+            transition.targets <= retained_targets(event, decision) | {decision},
+            "switch targets are outside the reviewed card",
+        )
+        for side, source in (("before", retained), ("after", transition.snapshot)):
+            expected: dict[str, Value] = {
+                target: fingerprint(record_data(source.entries[target])) if target in source.entries else None
+                for target in transition.targets
+            }
+            require(same_literal(event.value(side), expected), f"switch recorded {side} differs from the reviewed transition")
+        for target in transition.targets:
+            require(candidate.entries.get(target) == retained.entries.get(target), "authored patch cannot accompany switch displacement")
+        candidate = transition.apply(candidate)
+        for item in prescriptions(retained):
+            if item.answer == transition.predecessor and matches(current_content(retained, item.target, item.path), item.value):
+                displaced.add((item.answer, item.target, item.path))
+    return candidate, frozenset(displaced)
+
+
+def named_displacement(expected: tuple[dict[str, Value], ...], supplied: list[Record], *, pending: frozenset[str] = frozenset()) -> bool:
+    """Require the whole edge set, retaining effective coverage and exact pending clarification."""
+    if len(expected) != len(supplied):
+        return False
+    for wanted in expected:
+        matches = [edge for edge in supplied if edge.value("event") == wanted["event"] and edge.value("target") == wanted["target"]]
+        if len(matches) != 1:
+            return False
+        fields = wanted["fields"]
+        paths = matches[0].value("fields")
+        if not isinstance(fields, list) or not isinstance(paths, list):
+            return False
+        # Root retirement has the same meaning as the empty field list in the event codec.
+        required = fields or [[]]
+        named = paths or [[]]
+        if matches[0].text("event") in pending:
+            covered = same_literal(sorted(required, key=fingerprint), sorted(named, key=fingerprint))
+        else:
+            covered = all(any(isinstance(p, list) and isinstance(q, list) and q[: len(p)] == p for p in named) for q in required)
+        if not covered:
+            return False
+    return True
 
 
 def validate_import_application(current: Snapshot, literal: Snapshot, authority: Snapshot, events: dict[str, Value]) -> None:

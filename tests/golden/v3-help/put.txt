@@ -1,0 +1,11 @@
+usage: ogy3 put [-h] [--preview] --file FILE [--repo REPO] [--rev REV] directory
+
+positional arguments:
+  directory
+
+options:
+  -h, --help   show this help message and exit
+  --preview    preview only; save no files
+  --file FILE  YAML or JSON batch file
+  --repo REPO  discover from this directory (symlinks resolved)
+  --rev REV    read this repository revision; default: working copy (.)

@@ -1,3 +1,4 @@
+# rendered by `blueprint gate render` sha256=a1240e69ce4f2eef: never edit
 # Rendered by `blueprint gate render` -- never edit. The body of the `ui` module: `ui/mod.just` imports it and holds the
 # repo's own recipes for the folder (a recipe of the same name there replaces one here only through a declared override).
 # The node stack: each step runs the tool whose config the folder commits (Biome, tsc, knip, dependency-cruiser,

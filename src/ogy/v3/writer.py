@@ -8,7 +8,6 @@ lazy from pathlib import Path
 import any_yaml
 from process_lock import LockHeldError
 
-from ogy.v3.assignments import effective_snapshot
 from ogy.v3.candidates import reviewed_history
 from ogy.v3.checks import check
 from ogy.v3.git_reader import repository_root
@@ -25,6 +24,7 @@ from ogy.v3.snapshot import Snapshot, entry_path, load_locked, require_contained
 from ogy.v3.storage import StorageBaseline
 from ogy.v3.storage_lock import acquire, working_root
 from ogy.v3.transactions import BatchPreview, preview_batch
+from ogy.v3.transitions import transition_projection
 lazy from ogy.v3.history import History
 lazy from ogy.v3.model import Value
 
@@ -125,7 +125,7 @@ def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Va
         if not result.can_save or result.snapshot is None:
             return result
         candidate = result.snapshot
-        generated = operation_events(effective_snapshot(authority), candidate, result.members)
+        generated = operation_events(transition_projection(current, authority), candidate, result.members)
         if generated.keys() & events.keys():
             shape_error("generated event identity collides with import")
         # Only content present in the locked base is already immutable; imports remain provisional.
@@ -139,7 +139,7 @@ def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Va
         candidate.reserved_ids |= reserved
         candidate.reserved_parts |= parts
         normalize_allocations(candidate)
-        changes = documents(root, candidate)
+        changes = documents(root, candidate, current=current)
         repository = repository_root(source.repository).resolve() if source.repository is not None else None
         for path in changes:
             require_contained(path, repository)

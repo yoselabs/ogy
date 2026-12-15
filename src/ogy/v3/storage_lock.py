@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import pwd
 import stat
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -90,7 +90,8 @@ def lock_path(root: Path) -> Path:
     return home / ".cache" / "ogy" / "v3-locks" / f"{digest(working_root(root).as_posix(), length=64)}.lock"
 
 
-def acquire(root: Path, label: str) -> ProcessLock:
+def acquire(root: Path, label: str) -> ExitStack:
+    root = working_root(root)
     path = lock_path(root)
     home = Path(pwd.getpwuid(os.getuid()).pw_dir)
     directories = [path.parent]
@@ -112,7 +113,21 @@ def acquire(root: Path, label: str) -> ProcessLock:
         ):
             message = f"lock metadata directory is not owned and protected: {directory}"
             raise OSError(message)
-    return ProcessLock.acquire_exclusive(path, label=label, create_parent=False)
+    with ExitStack() as locks:
+        locks.enter_context(ProcessLock.acquire_exclusive(path, label=label, create_parent=False))
+        # First-save recovery can remove an already-published marker; reserve its boundary too.
+        if marked_root(base_path(root).parent) != root or inspect_path(path.with_suffix(".undo")) is not None:
+            locks.enter_context(
+                ProcessLock.acquire_exclusive(
+                    path.with_name("registration.lock"),
+                    label=label,
+                    timeout=None,
+                    create_parent=False,
+                )
+            )
+        # A contender may have registered a containing base since our first boundary scan.
+        working_root(root)
+        return locks.pop_all()
 
 
 @contextmanager

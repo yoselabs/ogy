@@ -1,0 +1,16 @@
+usage: ogy3 review [-h] [--cards decision/id [decision/id ...] | --all] [--fills FILLS]
+                   [--repo REPO] [--rev REV]
+                   [directory]
+
+positional arguments:
+  directory
+
+options:
+  -h, --help            show this help message and exit
+  --cards decision/id [decision/id ...]
+                        review exactly these cards, in this order
+  --all                 include settled questions
+  --fills FILLS         YAML/JSON decision-to-fill-name mappings; review the bound values before
+                        answering
+  --repo REPO           discover from this directory (symlinks resolved)
+  --rev REV             read this repository revision; default: working copy (.)

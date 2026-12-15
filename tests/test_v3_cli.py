@@ -129,15 +129,6 @@ def test_frozen_cli_output(repo, monkeypatch, capsys, fixture):
         assert snapshot_content(snapshot) == before
 
 
-@pytest.fixture
-def selected_repo(repo):
-    entry = repo / "entries/area/constitution.yml"
-    entry.parent.mkdir(parents=True)
-    entry.write_text("kind: area\nid: constitution\narea: constitution\n")
-    sha = commit(repo, "v3 repository selection")
-    return repo, sha
-
-
 @pytest.mark.parametrize("mutation", ["cold-show", "flow-only-check"])
 def test_frozen_cli_detects_command_regressions(repo, monkeypatch, capsys, mutation):
     """ogy-pmla: Frozen bytes reject regressions hidden by warmed or identity-cached inputs."""
@@ -516,19 +507,3 @@ def test_bare_repository_is_refused(selected_repo, tmp_path, capsys, revision):
     run_git(tmp_path, "clone", "--bare", str(repo), str(bare), ambient=os.environ)
     assert run(["check", ".", "--repo", str(bare), "--rev", revision]) == 3
     assert "must be run in a work tree" in capsys.readouterr().out
-
-
-@pytest.mark.parametrize("revision", [".", "HEAD"])
-@pytest.mark.parametrize("spelling", ["absolute", "parent", "symlink"])
-def test_selected_preview_refuses_outside_batch(selected_repo, tmp_path, monkeypatch, capsys, *, revision, spelling):
-    """ogy-ciho: Preview's batch input obeys the selected repository boundary too."""
-    repo, _ = selected_repo
-    outside = tmp_path.with_name(tmp_path.name + "-batch.json")
-    outside.write_text("[]")
-    monkeypatch.chdir(repo)
-    path = str(outside) if spelling == "absolute" else f"../{outside.name}"
-    if spelling == "symlink":
-        (repo / "batch.json").symlink_to(outside)
-        path = "batch.json"
-    assert run(["put", "entries", "--repo", str(repo), "--rev", revision, "--preview", "--file", path]) == 3
-    assert "outside repository" in capsys.readouterr().out

@@ -74,5 +74,7 @@ just ogy3 show --view readback "$base"
 just ogy3 check "$base"
 ```
 Read back both paraphrases and speakers; check must have no holes, waiting or repairs.
-Source inspection and verification are not built. Pending answers, corrections and
-switching an answered decision remain deferred. Script: `tests/test_v3_capture.py`.
+Use `--pending` for a conditional answer and `--note TEXT` for a hedge. A fresh
+unconditional choice closes the pending account; switching effective choices is supported.
+Pending-to-pending corrections remain refused. Source inspection and verification
+are not built. Script: `tests/test_v3_capture.py`.

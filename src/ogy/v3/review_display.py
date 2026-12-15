@@ -21,6 +21,7 @@ class ReviewCard:
     targets: tuple[tuple[str, str | None], ...]
     effects: tuple[tuple[str, str], ...]
     authority: Record
+    area_members: Record | None = None
 
     def __post_init__(self) -> None:
         """Escape authored line separators at the one boundary shared by every display field."""
@@ -59,7 +60,10 @@ def build_receipt(display: ReviewDisplay) -> dict[str, Value]:
     identities: list[Value] = []
     for card in display.cards:
         identities.append(card.identity)
-        cards.append({"id": card.identity, "lines": list(card.lines), "targets": [target for target, _ in card.targets]})
+        retained: dict[str, Value] = {"id": card.identity, "lines": list(card.lines), "targets": [target for target, _ in card.targets]}
+        if card.area_members is not None and card.area_members.data:
+            retained["area_members"] = card.area_members.data
+        cards.append(retained)
         for target, ref in card.targets:
             if target in targets and targets[target] != ref:
                 message = f"inconsistent displayed baseline: {target}"

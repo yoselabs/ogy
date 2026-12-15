@@ -21,6 +21,7 @@ and `just ogy check` pass (lint needed one formatting correction). No agent-perf
 Historical metric rows remain intact; future corrections add observations referencing
 prior records. Coordinator full gate and delivery remain owed. See [ledger](ledger.md).
 Record: ogy-v18c4.
+Frozen history: new records are one file each under `evals/records/metrics/` (see [README](README.md)). Nothing is added here.
 
 Slice 26 Astra round 2 (`ogy-clfxq`, `ogy-xbjqv`, 2026-12-15): **untested as an agent eval**.
 Primary engineering metric: live authority refusal/control failures. Adoption rule:
@@ -2384,3 +2385,5 @@ and memo suites. The final speedup file passes all seven scenarios (the
 reviewed-signature scenario was added while the larger suite was running).
 Ruff lint/format and pyrefly pass; changed source files and functions meet
 the 400/80-line caps. The final findings dump again passes `cmp` with exit 0.
+
+

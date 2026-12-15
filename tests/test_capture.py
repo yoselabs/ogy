@@ -6,7 +6,8 @@ import json
 lazy from pathlib import Path
 
 import pytest
-from tests.conftest import AREAS, CODE, commit, init_repo, ogy
+from tests.conftest import commit, init_repo
+from tests.v1_fixtures import AREAS, CODE, ogy
 
 from ogy import cli
 

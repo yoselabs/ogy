@@ -80,3 +80,27 @@ def test_cli_readback_and_its_usage(root, capsys):
             run(argv)
         assert stopped.value.code == 2
     capsys.readouterr()
+
+
+@pytest.mark.parametrize(
+    "option",
+    [
+        ["--view", "context", "--view", "diff"],
+        ["--view", "diff", "--against", "HEAD", "--against", "HEAD~1"],
+        ["--view", "readback", "--where", "a", "--where", "b"],
+    ],
+)
+def test_a_repeated_show_option_is_a_usage_error_of_show(tmp_path, capsys, option):
+    with pytest.raises(SystemExit) as refused:
+        run(["show", str(tmp_path), *option])
+    assert refused.value.code == 2
+    err = capsys.readouterr().err
+    assert "was given twice" in err
+    assert err.startswith("usage: ogy3 show")
+
+
+def test_a_show_usage_error_prints_the_show_usage_not_the_root_usage(tmp_path, capsys):
+    with pytest.raises(SystemExit) as refused:
+        run(["show", str(tmp_path), "--view", "diff"])
+    assert refused.value.code == 2
+    assert capsys.readouterr().err.startswith("usage: ogy3 show")

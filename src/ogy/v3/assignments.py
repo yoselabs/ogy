@@ -27,6 +27,7 @@ from ogy.v3.model import (
     read_answers,
     same_literal,
 )
+from ogy.v3.qualified_ids import retired_keys
 from ogy.v3.records import record_data, thaw_value
 from ogy.v3.rules import Rule
 
@@ -43,17 +44,23 @@ def build_effective_view(snapshot: Snapshot) -> EffectiveView:
     answers = read_answers(reviewed)
     cycles = supersession_cycles(answers)
     fields = surviving_prescriptions(answers, cycles, placed(snapshot))
+    pending = surviving_choices(tuple(answer for answer in reviewed if not answer.effective), cycles, [], successors=answers)
     answers = surviving_choices(answers, cycles, fields)
-    pending = tuple(sorted((answer for answer in reviewed if not answer.effective), key=lambda answer: answer.id))
-    return EffectiveView(answers, frozenset(cycles), tuple(fields), tuple(reconstruct_options(answers, fields)), pending)
+    return EffectiveView(
+        answers, frozenset(cycles), tuple(fields), tuple(reconstruct_options(answers, fields)), tuple(sorted(pending, key=lambda a: a.id))
+    )
 
 
 def surviving_choices(
-    answers: tuple[EffectiveAnswer, ...], cycles: set[frozenset[str]], fields: list[Prescription]
+    answers: tuple[EffectiveAnswer, ...],
+    cycles: set[frozenset[str]],
+    fields: list[Prescription],
+    *,
+    successors: tuple[EffectiveAnswer, ...] | None = None,
 ) -> tuple[EffectiveAnswer, ...]:
     """Displace choice metadata only at explicitly named decision fields."""
     displaced: dict[tuple[str, str], list[tuple[str, ...]]] = {}
-    for successor in answers:
+    for successor in answers if successors is None else successors:
         for item in successor.supersedes:
             if successor.id != item.answer and not any({item.answer, successor.id} <= cycle for cycle in cycles):
                 displaced.setdefault((item.answer, item.target), []).extend(item.fields)
@@ -218,6 +225,9 @@ def build_projection_sources(snapshot: Snapshot) -> Iterator[OptionProjection]:
     reviewed: dict[str, list[OptionProjection]] = {}
     for answer in answers:
         reviewed.setdefault(answer.decision, []).append(OptionProjection(answer.decision, answer.option))
+    for answer in reviewed_history(snapshot):
+        if displaced_candidate(snapshot, answer):
+            reviewed.setdefault(answer.decision, []).append(OptionProjection(answer.decision, answer.option))
     for owner, entry in snapshot.entries.items():
         if entry.text("kind") == "decision":
             parents = reviewed.get(owner, [])
@@ -229,6 +239,30 @@ def build_projection_sources(snapshot: Snapshot) -> Iterator[OptionProjection]:
                 lambda owner=owner, entry=entry, parents=parents: entry_sources(owner, entry, parents),
             )
     yield from reviewed_sources(snapshot)
+
+
+def displaced_candidate(snapshot: Snapshot, answer: EffectiveAnswer) -> bool:
+    """Keep unchanged displaced creations and retirements historical; rewritten candidates are checked."""
+    displaced = {
+        edge.target
+        for current in reviewed_history(snapshot)
+        if current.effective
+        for edge in current.supersedes
+        if edge.answer == answer.id and () in edge.fields
+    }
+    event = snapshot.history.events.get(answer.id)
+    if event is None:
+        return False
+    for target in displaced:
+        ref = event.child("after").value(target)
+        if isinstance(ref, str):
+            if event.child("before").value(target) is None:
+                return True
+            before = snapshot.history.resolve(target, ref, snapshot.entries)
+            live = snapshot.entries.get(target)
+            if retired_keys(target, before, record_data(live) if live is not None else None):
+                return True
+    return False
 
 
 def entry_sources(owner: str, entry: Record, parents: list[OptionProjection]) -> tuple[OptionProjection, ...]:

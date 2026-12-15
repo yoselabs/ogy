@@ -13,7 +13,8 @@ import re
 lazy from pathlib import Path
 
 import pytest
-from tests.conftest import REASON, entry, init_repo, ogy, write
+from tests.conftest import init_repo
+from tests.v1_fixtures import REASON, entry, ogy, write
 
 from ogy import cli
 from ogy.target import Target

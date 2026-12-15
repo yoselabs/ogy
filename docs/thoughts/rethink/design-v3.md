@@ -379,6 +379,22 @@ already-locked internal reads reuse the same reader without taking another lock
 (decision `software/ontology/decision/v3-reader-consistency`, option `reader-lock`).
 The per-account lock does not coordinate readers or writers in different accounts.
 
+Unmarked working copies and bases with retained undo also take the account's
+registration lock, after their base lock, and retain both through first publication,
+rollback and interrupted publication recovery (`ogy-5188b`). Acquisition rechecks
+the pure working-root boundary after taking the locks: an earlier scan cannot
+authorise a later write across a newly registered containing base. Retained undo
+reserves registration even when the marker exists, because rolling back a first
+save can remove it. Contenders queue on registration; its informational holder
+record never decides whether an acquisition is safe. Marked bases without undo
+take only their existing base lock and remain concurrent with unrelated registration.
+This uses the existing lock primitive and bounds account-wide serialisation to
+bootstrap and recovery. Acquisition always orders base before registration; base
+acquisition is nonblocking, and a registration holder already owns its base and
+takes no further base locks. Thus no holder can wait on a contender's base, and
+refusals unwind partial acquisitions. Internal already-locked reads and snapshot
+opening retain the same path.
+
 ### Stale inspection (agreed, slice 11; decision software/ontology/decision/v3-proposed-sections)
 
 `preview_batch` also accepts `{members: [...], inspection: {...}}` through the existing
@@ -520,7 +536,20 @@ agent self-grants, replacement of owner answers (including explicit supersession
 and delegation without a currently effective owner grant. Historical receipt decoding
 keeps its retained eligibility; later revocation does not rewrite past assent.
 Live eligibility requires an unretired source and covering target of their named kinds in current entries and an unchanged granting option compared with its retained fill binding, including its Grant fingerprint.
-Replay, subdelegation and later area members remain deferred.
+Replay and subdelegation remain deferred.
+
+Area grants (`ogy-31e11`) retain `area_members` on the answer event: each chosen
+area target maps to its sorted decision identities from the lock-held reviewed
+snapshot, computed once by the answer builder and covered by the existing answer
+binding. The one authority rule intersects that event's retained membership with
+current area membership and target liveness; explicit decision targets are unchanged.
+History decoding checks mapping/list shape and canonical identities, and validation
+requires exactly the reviewed area targets and decisions known in current or retained
+entry content (so later removal remains valid history). Legacy events without this
+member load but grant no area coverage, with an explicit refusal diagnostic. Only a
+new reviewed owner answer captures a wider membership. Slice 25 exposes renewal
+through a reviewed CLI switch to a different option granting the same area;
+re-answering the same option is refused.
 
 1. `put` edits the candidate. Builders see effective policy by default. Show a pending replacement alongside it. A proposal recommends, an answer selects, and only effective answers activate effects.
 2. `review` or a focused `show` displays current meaning, ordered cards, options, proposal, consequences, targets and authority, and prints the display fingerprint. Nothing is stored between `review` and `answer` (coordinator decision C8, 2026-12-15). A batch yes covers precisely those cards. A bare yes cannot select a changing queue. Clarify ambiguous replies.

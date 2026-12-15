@@ -306,11 +306,22 @@ def cmd_batches(a: argparse.Namespace) -> None:
     _out(json.dumps([ids[i : i + size] for i in range(0, len(ids), size)]))
 
 
+def _recorded_batch_size(merged: Json, fallback: str) -> int:
+    """Batch size of the registry the routing recorded, else of `fallback`; an unreadable recorded path refuses, writing nothing."""
+    path = merged.get("routing")
+    try:
+        recorded = _load(path).get("registry") if path else None
+        path = recorded or fallback
+        size: int = load_roles(path)["settings"]["batch_size"]
+    except OSError as err:
+        sys.exit(f"refused, nothing written: cannot read {path} ({err.strerror}); rerun the merge, or restore the recorded file")
+    return size
+
+
 def cmd_grill_input(a: argparse.Namespace) -> None:
     """Write MERGED's rows, keyed by inventory id or a new row's full `new: ...` id, as OUTDIR/input-grill-N.json (batch_size ids each)."""
     merged = _load(a.merged)
-    recorded = _load(merged["routing"]).get("registry") if merged.get("routing") else None
-    size = load_roles(recorded or a.roles)["settings"]["batch_size"]
+    size = _recorded_batch_size(merged, a.roles)
     held = sorted(pathlib.Path(a.outdir).glob("input-grill-*.json"))
     if held:
         sys.exit(f"refused, nothing written: {held[0]} already holds a grilling input; a run uses a folder of its own")

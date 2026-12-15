@@ -6,17 +6,19 @@ from typing import TYPE_CHECKING
 
 from process_lock import LockHeldError
 
-from ogy.v3.candidates import option_snapshot, reviewed_history
 from ogy.v3.field_fills import bind_options
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_events import new_event, require
 from ogy.v3.links import Finding
 from ogy.v3.model import Record, Value, record_data
+from ogy.v3.receipt_records import reviewed_area_members
 from ogy.v3.receipts import ReceiptError, locked_review
 from ogy.v3.records import thaw_value
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import Snapshot, load_locked, working_copy_root
 from ogy.v3.transactions import BatchPreview
+from ogy.v3.transitions import answer_transition
+from ogy.v3.values import binding_marker
 from ogy.v3.writer import refused, save_locked
 
 if TYPE_CHECKING:
@@ -32,10 +34,16 @@ def selections(value: Value, said: str) -> list[Record]:
         require(isinstance(member, dict), "ambiguous reply: name a decision and option for each card")
         if not isinstance(member, dict):
             continue
-        require({"decision", "option"} <= member.keys() <= {"decision", "option", "fills", "said"}, "invalid answer choice members")
+        require(
+            {"decision", "option"} <= member.keys() <= {"decision", "option", "fills", "said", "condition", "note"},
+            "invalid answer choice members",
+        )
         choice = Record(member)
         require(bool(choice.text("decision")) and bool(choice.text("option")), "ambiguous reply: name a decision and option")
         require(isinstance(choice.data.get("fills", {}), dict), "choice fills must be a mapping")
+        require(choice.data.get("condition", "effective") in ("effective", "pending"), "invalid answer condition")
+        if "note" in choice.data:
+            require(isinstance(choice.value("note"), str) and bool(choice.text("note").strip()), "note must be nonempty text")
         paraphrase = choice.data.get("said", said)
         require(isinstance(paraphrase, str) and bool(paraphrase.strip()), "answer requires a live paraphrase in said")
         choices.append(choice)
@@ -47,23 +55,22 @@ def answer_data(
     snapshot: Snapshot, choice: Record, receipt: dict[str, Value], *, said: str, where: str, by: str, delegated: str | None
 ) -> tuple[dict[str, Value], dict[str, Value]]:
     address = choice.text("decision")
-    require(
-        not any(answer.decision == address for answer in reviewed_history(snapshot)), f"already answered: {address}; switching is slice 25"
-    )
     entry = snapshot.entries[address]
     options = bind_options(entry, record_data(choice.child("fills")))
     selected = [option for option in options if option.text("id") == choice.text("option")]
     require(len(selected) == 1, f"unknown option for {address}: {choice.text('option')}")
     option = selected[0]
-    require(option.known(), "effective answer requires a fully resolved reviewed option")
+    pending = choice.text("condition") == "pending"
+    require(pending or option.known(), "effective answer requires a fully resolved reviewed option")
     effects = thaw_value(option.sets())
-    require(isinstance(effects, dict), "effective answer requires resolved target effects")
-    projected = option_snapshot(snapshot, option)
+    require(isinstance(effects, dict) and not binding_marker(effects), "answer requires resolved target effects")
+    transition = answer_transition(snapshot, address, option, pending=pending)
+    projected = transition.snapshot
     require(not projected.errors, "answer effects produce invalid entries")
     before: dict[str, Value] = {}
     after: dict[str, Value] = {}
     content: dict[str, Value] = {}
-    for target in {address, *(effects if isinstance(effects, dict) else {})}:
+    for target in transition.targets:
         for source, refs in ((snapshot, before), (projected, after)):
             live = source.entries.get(target)
             refs[target] = fingerprint(record_data(live)) if live is not None else None
@@ -75,12 +82,17 @@ def answer_data(
         "by": by,
         "before": before,
         "after": after,
-        "choice": {key: value for key, value in record_data(choice).items() if key != "said"},
+        "choice": {key: value for key, value in record_data(choice).items() if key in {"decision", "option", "fills"}},
         "said": choice.data.get("said", said),
         "receipt": receipt,
-        "condition": "effective",
-        "supersedes": [],
+        "condition": "pending" if pending else "effective",
+        "supersedes": list(transition.supersedes),
     }
+    if "note" in choice.data:
+        data["note"] = choice.value("note")
+    area_members = reviewed_area_members(Record(receipt), address, option.text("id"))
+    if area_members:
+        data["area_members"] = area_members
     if delegated is not None:
         data["delegated"] = delegated
     return data, content

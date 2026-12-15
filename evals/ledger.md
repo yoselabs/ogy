@@ -32,6 +32,7 @@ and `just ogy check` pass (lint needed one formatting correction). No model comp
 WHAT ELSE: coordinator full `just check` and delivery remain; concurrent edits to
 historical records remain unsafe under union and must be new correction records.
 Record: ogy-v18c4.
+Frozen history: new records are one file each under `evals/records/ledger/` (see [README](README.md)). Nothing is added here.
 
 Slice 26 Astra round 2 (`ogy-clfxq`, `ogy-xbjqv`, 2026-12-15): **untested as an agent eval**.
 Question: do live grants require a surviving covering target and compare filled
@@ -285,7 +286,7 @@ all became green. T1 adds an outside-target decision after an area grant and kee
 inside-target control; exclusion already worked. Explicit supersession guards decision
 choice and prescribed fields; a same-batch grant attempt leaves files unchanged. Owner
 grant then delegated agent choice runs through the real CLI; owner authority over an
-agent answer is accepted (general switching remains slice 25).
+agent answer is accepted (the general switch transaction is provided by slice 25).
 
 Mutation probes change only process memory: bypass the named `require` or compile one
 removed eligibility predicate, then run its exact pytest scenario. All nine detected:
@@ -3307,3 +3308,5 @@ in `tests/test_convert_exact.py`; see `evals/convert/README.md` ("Round 8").
 | (untested) 2026-12-15 | ogy-xbjqv, Astra authority round 1: changed reviewed inputs revoke live grants in display and activation; earlier receipts remain readable | none: deterministic CLI, review and writer-lock scenarios in both layouts; no agent comparison | Both duration repros and the unchosen-fill control failed first in both layouts. A condition-only companion exposed missing condition uses in retained dependency membership and also failed first in both layouts. Authority now invokes the dependency comparison extracted from review_history through an injected predicate, preserving acyclic imports and one comparison. Unchanged and unrelated-input controls pass; selected-option binding ignores fills retained only for other alternatives. All 100 authority cases pass, with pinned stale R2, displayed R3 and effective-grant R3 diagnostics and unchanged files after refusal. Seven process-local mutations produce 60 expected failures, including two selected-sets failures with the fill still consumed by a sibling option. | Engineering adoption: zero unauthorized grants, preserved historical receipts, controls and mutations pass their expectations. Untested as an agent eval. Final lint, typecheck, arch and ogy check pass; all 3,618 requested v3/MCP tests pass in 196.42 seconds. No Git or just check; publication.py and snapshot open path untouched. Coordinator full gate and replay remain. |
 
 | (untested) 2026-12-15 | ogy-wm93, ogy-1boa, ogy-vwxo: share option construction, qualified-part scans and projection sources in the existing check scope; remove candidate_options | none: deterministic counting, mutation and frozen-input timing; no agent comparison | At 651 entries, CPU samples before 5.79 / 5.64 / 5.44 seconds, after 4.02 / 3.40 / 3.95; minima 5.44 → 3.40 (37.5% lower). All 1,005 sorted finding lines, details and identities compare byte-identical with sp/before651.txt (cmp exit 0). The counting tests in tests/test_v3_check_speedups.py fail when old repeated-work behavior is restored: 58 option builds instead of one, serialization with no reservations, 11–13 serializations per unchanged entry with reservations, 12 source enumerations per snapshot and 12 source builds per unchanged decision. Derived order and shared alias edits are covered too. | Adopt if findings stay identical, unchanged entries build once per operation per check and minimum CPU falls; met. Untested as an agent eval. | Constructor and mutation callers were searched in src/ogy/v3 and tests/test_v3*: edit_options/patch_record share mutable aliases, so options use the check scope rather than a persistent Record cache. No existing tests or KB changed; full gate, Git and bead closure remain with the coordinator. | Scratchpad sp/speedups-after651.txt; mutation plugin /tmp/speedups_mutations.py. |
+
+

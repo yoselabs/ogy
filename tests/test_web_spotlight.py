@@ -11,7 +11,7 @@ import pytest
 from fastmcp import Client
 from fastmcp.client.transports import StreamableHttpTransport
 from fastmcp.exceptions import ToolError
-from tests.conftest import write
+from tests.v1_fixtures import write
 
 from ogy.mcp_server import build
 from ogy.target import Target
