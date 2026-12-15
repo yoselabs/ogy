@@ -223,16 +223,21 @@ def v3_annotations(name: str) -> ToolAnnotations:
     return ToolAnnotations(readOnlyHint=not writes, destructiveHint=writes, idempotentHint=not writes, openWorldHint=False)
 
 
-def _require_batch_inside(argv: Sequence[str]) -> None:
-    """A batch file over MCP stays inside the repository (`--repo`, else the directory), symlinks resolved, as the v1 tools do:
-    the v3 CLI checks this only when it finds a Git repository."""
+def _batch_inside(argv: Sequence[str]) -> list[str]:
+    """The argv with a batch file made absolute and held inside the repository (`--repo`, else the directory), symlinks resolved,
+    as the v1 tools do: a relative name is read against that folder, not the server's working directory; the v3 CLI checks
+    containment only when it finds a Git repository."""
     args = v3_cli.parser().parse_args(list(argv))
     batch = getattr(args, "file", None)
-    if batch is not None:
-        home = Path(args.repo or args.directory).resolve()
-        if not Path(batch).resolve().is_relative_to(home):
-            message = "file must stay inside the repository (including symlink targets)"
-            raise ToolError(message)
+    if batch is None:
+        return list(argv)
+    home = Path(args.repo or args.directory).resolve()
+    target = (home / batch).resolve()
+    if not target.is_relative_to(home):
+        message = "file must stay inside the repository (including symlink targets)"
+        raise ToolError(message)
+    at = list(argv).index("--file") + 1
+    return [*argv[:at], str(target), *argv[at + 1 :]]
 
 
 def _run_v3(argv: Sequence[str]) -> cli.Result:
@@ -241,8 +246,7 @@ def _run_v3(argv: Sequence[str]) -> cli.Result:
     out, err = io.StringIO(), io.StringIO()
     try:
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            _require_batch_inside(argv)
-            code = v3_cli.run(list(argv))
+            code = v3_cli.run(_batch_inside(argv))
     except SystemExit as stop:  # argparse rejected the input
         raise ToolError(err.getvalue().strip() or f"usage error ({stop.code})") from stop
     lines = out.getvalue().splitlines()

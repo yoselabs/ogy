@@ -3,13 +3,16 @@
 
 import asyncio
 import sys
+import threading
 from pathlib import Path
 from shutil import copytree
+from unittest.mock import ANY
 
 import pytest
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
 from fastmcp.exceptions import ToolError
+lazy from fastmcp.client.client import CallToolResult
 
 from ogy.mcp_server import build, build_v3
 from ogy.v3 import cli as v3_cli
@@ -140,26 +143,76 @@ def test_a_batch_file_outside_the_repository_is_refused_before_reading(tmp_path:
     assert tree_bytes(root) == before
 
 
-def test_overlapping_v1_and_v3_calls_keep_their_streams(tmp_path: Path) -> None:
+def test_dispatcher_exits_two_and_three_are_tool_errors_and_the_client_survives(tmp_path: Path) -> None:
+    root = copytree(PET_SHOP, tmp_path / "shop")
+
+    async def session() -> None:
+        async with Client(build_v3()) as client:
+            with pytest.raises(
+                ToolError, match="outside repository"
+            ):  # the dispatcher's own exit 2: a revision read of a folder Git does not hold
+                await client.call_tool("check", {"directory": str(root), "rev": "HEAD"})
+            with pytest.raises(ToolError, match="entry directory unavailable"):  # exit 3
+                await client.call_tool("check", {"directory": str(tmp_path / "nowhere")})
+            assert (await client.call_tool("check", {"directory": str(root)})).structured_content == {"exit_code": 0, "output": ANY}
+
+    asyncio.run(session())
+
+
+def test_a_relative_batch_name_is_read_inside_the_repository_not_the_working_directory(tmp_path: Path, monkeypatch) -> None:
+    root = copytree(PET_SHOP, tmp_path / "shop")
+    (root / ".batch").mkdir()
+    (root / ".batch" / "batch.json").write_text('[{"address": "parameter/hold", "patch": {"value": 7}}]\n')
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)
+    answered = call("put", {"directory": str(root), "file": ".batch/batch.json", "preview": True})
+    assert answered["exit_code"] == 0 and "preview valid" in str(answered["output"])
+
+
+def test_overlapping_v1_and_v3_calls_each_get_their_own_output_and_the_streams_come_back(tmp_path: Path, monkeypatch) -> None:
     root = copytree(PET_SHOP, tmp_path / "shop")
     out, err = sys.stdout, sys.stderr
+    inside, release = threading.Event(), threading.Event()
+    real = v3_cli.run
 
-    async def both() -> list[object]:
-        async with Client(build_v3()) as three:
-            return list(await asyncio.gather(*(three.call_tool("check", {"directory": str(root)}, raise_on_error=False) for _ in range(4))))
+    def slow(argv: list[str]) -> int:
+        if argv[0] == "show":  # held mid-call, with stdout redirected, while the other calls arrive
+            inside.set()
+            assert release.wait(5)
+        return real(argv)
 
-    answers = asyncio.run(both())
+    monkeypatch.setattr(v3_cli, "run", slow)
+
+    async def both() -> tuple[CallToolResult, CallToolResult, CallToolResult]:
+        async with Client(build_v3()) as three, Client(build()) as one:
+            held = asyncio.create_task(
+                three.call_tool("show", {"address": "flow/no-such-flow", "directory": str(root)}, raise_on_error=False)
+            )
+            await asyncio.to_thread(inside.wait, 5)
+            ok = asyncio.create_task(three.call_tool("check", {"directory": str(root)}))
+            v1 = asyncio.create_task(one.call_tool("glossary", {"repo": str(root)}, raise_on_error=False))
+            await asyncio.sleep(0.2)
+            release.set()
+            return await held, await ok, await v1
+
+    held, ok, v1 = asyncio.run(both())
     assert sys.stdout is out and sys.stderr is err
-    assert len({str(getattr(a, "structured_content", None)) for a in answers}) == 1  # each call got its own whole output
+    assert held.is_error and "not found" in str(held.content)  # the failing call's text stayed its own
+    checked = ok.structured_content or {}
+    assert checked.get("exit_code") == 0 and "no-such-flow" not in str(checked.get("output"))
+    assert "no-such-flow" not in str(v1.content)
 
 
 def test_the_module_serves_v3_over_a_real_stdio_transport(tmp_path: Path) -> None:
-    """`python -m ogy.mcp_server` starts the v3 server on stdio and answers a call, as a client would use it."""
+    """`python -m ogy.mcp_server` starts the v3 server on stdio; a refused call leaves it answering the next one."""
     root = copytree(PET_SHOP, tmp_path / "shop")
 
     async def session() -> tuple[set[str], object]:
         async with Client(StdioTransport(sys.executable, ["-m", "ogy.mcp_server"])) as client:
             names = {tool.name for tool in await client.list_tools()}
+            with pytest.raises(ToolError, match="not found"):
+                await client.call_tool("show", {"address": "flow/no-such-flow", "directory": str(root)})
             return names, (await client.call_tool("check", {"directory": str(root)})).structured_content
 
     names, answered = asyncio.run(session())
