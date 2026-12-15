@@ -4,7 +4,7 @@ import dataclasses
 import datetime as dt
 from collections.abc import Callable, Mapping
 
-from tests.conftest import GOOD, Kb
+from tests.v1_fixtures import GOOD, Kb
 
 from ogy.base import check_base, read_ledgers
 from ogy.removed import Item, Ledger

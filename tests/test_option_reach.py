@@ -4,7 +4,7 @@ entries read what the option rewords, and once per decision how many other decis
 import json
 lazy from pathlib import Path
 
-from tests.conftest import REASON, write
+from tests.v1_fixtures import REASON, write
 
 DECISION = "product/app/decision/fee"
 CITING = "product/app/decision/fee-notice"

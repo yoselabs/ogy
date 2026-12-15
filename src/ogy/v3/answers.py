@@ -18,6 +18,7 @@ from ogy.v3.rules import Rule
 from ogy.v3.snapshot import Snapshot, load_locked, working_copy_root
 from ogy.v3.transactions import BatchPreview
 from ogy.v3.transitions import answer_transition
+from ogy.v3.values import binding_marker
 from ogy.v3.writer import refused, save_locked
 
 if TYPE_CHECKING:
@@ -33,10 +34,16 @@ def selections(value: Value, said: str) -> list[Record]:
         require(isinstance(member, dict), "ambiguous reply: name a decision and option for each card")
         if not isinstance(member, dict):
             continue
-        require({"decision", "option"} <= member.keys() <= {"decision", "option", "fills", "said"}, "invalid answer choice members")
+        require(
+            {"decision", "option"} <= member.keys() <= {"decision", "option", "fills", "said", "condition", "note"},
+            "invalid answer choice members",
+        )
         choice = Record(member)
         require(bool(choice.text("decision")) and bool(choice.text("option")), "ambiguous reply: name a decision and option")
         require(isinstance(choice.data.get("fills", {}), dict), "choice fills must be a mapping")
+        require(choice.data.get("condition", "effective") in ("effective", "pending"), "invalid answer condition")
+        if "note" in choice.data:
+            require(isinstance(choice.value("note"), str) and bool(choice.text("note").strip()), "note must be nonempty text")
         paraphrase = choice.data.get("said", said)
         require(isinstance(paraphrase, str) and bool(paraphrase.strip()), "answer requires a live paraphrase in said")
         choices.append(choice)
@@ -53,10 +60,11 @@ def answer_data(
     selected = [option for option in options if option.text("id") == choice.text("option")]
     require(len(selected) == 1, f"unknown option for {address}: {choice.text('option')}")
     option = selected[0]
-    require(option.known(), "effective answer requires a fully resolved reviewed option")
+    pending = choice.text("condition") == "pending"
+    require(pending or option.known(), "effective answer requires a fully resolved reviewed option")
     effects = thaw_value(option.sets())
-    require(isinstance(effects, dict), "effective answer requires resolved target effects")
-    transition = answer_transition(snapshot, address, option)
+    require(isinstance(effects, dict) and not binding_marker(effects), "answer requires resolved target effects")
+    transition = answer_transition(snapshot, address, option, pending=pending)
     projected = transition.snapshot
     require(not projected.errors, "answer effects produce invalid entries")
     before: dict[str, Value] = {}
@@ -74,12 +82,14 @@ def answer_data(
         "by": by,
         "before": before,
         "after": after,
-        "choice": {key: value for key, value in record_data(choice).items() if key != "said"},
+        "choice": {key: value for key, value in record_data(choice).items() if key in {"decision", "option", "fills"}},
         "said": choice.data.get("said", said),
         "receipt": receipt,
-        "condition": "effective",
+        "condition": "pending" if pending else "effective",
         "supersedes": list(transition.supersedes),
     }
+    if "note" in choice.data:
+        data["note"] = choice.value("note")
     area_members = reviewed_area_members(Record(receipt), address, option.text("id"))
     if area_members:
         data["area_members"] = area_members

@@ -3,7 +3,7 @@
 import json
 lazy from pathlib import Path
 
-from tests.conftest import ogy
+from tests.v1_fixtures import ogy
 
 from ogy import cli
 

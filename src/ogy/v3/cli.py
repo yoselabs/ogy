@@ -35,6 +35,7 @@ def parser(*, repository: bool = False) -> argparse.ArgumentParser:
     for name, module in MODULES.items():
         command = commands.add_parser(name, help=module.HELP, allow_abbrev=False)
         module.configure(command)
+        command.set_defaults(verb_parser=command)
         if getattr(module, "RECORDS_ANSWERS", False):
             cli_answer.configure_speaker(command)
         command.add_argument("--repo", type=Path, default=argparse.SUPPRESS, help="discover from this directory (symlinks resolved)")
@@ -44,6 +45,13 @@ def parser(*, repository: bool = False) -> argparse.ArgumentParser:
     return root
 
 
+def refused(args: argparse.Namespace, code: int) -> int:
+    """A run that could not load a snapshot still says which checks `check --ready` never built."""
+    if args.command == "check" and args.ready:
+        sys.stdout.write(unbuilt_checks())
+    return code
+
+
 def run(argv: Sequence[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     options = argv[: argv.index("--")] if "--" in argv else argv
@@ -51,7 +59,7 @@ def run(argv: Sequence[str] | None = None) -> int:
     args = root.parse_args(argv)
     hint = speaker.hint(args.by) if getattr(MODULES[args.command], "RECORDS_ANSWERS", False) else ""
     if usage := MODULES[args.command].normalize(args):
-        root.error(usage)
+        args.verb_parser.error(usage)
     args.explicit_snapshot = any(arg in {"--repo", "--rev"} or arg.startswith(("--repo=", "--rev=")) for arg in options)
     if (text := MODULES[args.command].static(args)) is not None:
         sys.stdout.write(text)
@@ -70,17 +78,13 @@ def run(argv: Sequence[str] | None = None) -> int:
     except (OSError, ValueError, GitError, SnapshotUsageError) as error:
         usage = isinstance(error, SnapshotUsageError)
         sys.stdout.write(f"{error}\n" if usage or isinstance(error, BusyError) else f"repository unavailable: {args.repo}: {error}\n")
-        if args.command == "check" and args.ready:
-            sys.stdout.write(unbuilt_checks())
-        return 2 if usage else 3
+        return refused(args, 2 if usage else 3)
     if snapshot.errors:
         for error in snapshot.errors:
             finding = Finding(Rule.LOAD_ERROR, error.subject, error.text, field_path=error.field_path, snapshot=snapshot.context)
             sys.stdout.write(finding.line() + finding.details() + "\n")
         sys.stdout.write("Integrity corrupt; no trustworthy base. Affected scope is named above.\n")
-        if args.command == "check" and args.ready:
-            sys.stdout.write(unbuilt_checks())
-        return 3
+        return refused(args, 3)
     sys.stdout.write(snapshot.context.header())
     code = MODULES[args.command].invoke(snapshot, args, baseline)
     if code == 0:

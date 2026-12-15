@@ -7,8 +7,8 @@ from typing import TYPE_CHECKING
 lazy from pathlib import Path
 
 import pytest
-from tests.conftest import SOURCE
 from tests.test_writes import w
+from tests.v1_fixtures import SOURCE
 
 from ogy import cli, ops, textwork, tracker
 from ogy.receipts import Work
@@ -17,7 +17,7 @@ from ogy.target import Target
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from tests.conftest import Kb
+    from tests.v1_fixtures import Kb
 
 A = "product/app"
 PAIN, GOAL, CAP, WF = f"{A}/pain/tools-sit-idle", f"{A}/goal/tools-shared", f"{A}/capability/lend-tools", f"{A}/workflow/lend"

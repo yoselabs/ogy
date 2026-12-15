@@ -253,7 +253,8 @@ def _new(lines: list[str], new: list[Json], errors: list[str]) -> int:
     for line in pool:
         tuples = list(NEW_TUPLE.finditer(line))
         label = line[: tuples[0].start()].strip() if len(tuples) == 1 and line.count("new:") == 1 else ""
-        row = next((r for r in left if label.startswith(r["item"]) and QUOTE.fullmatch(label[len(r["item"]) :])), None)
+        named = [r for r in left if label.startswith(r["item"]) and QUOTE.fullmatch(label[len(r["item"]) :])]
+        row = next((r for r in named if tuples[0].groups()[:2] == (r["lens"], r["move"])), named[0] if named else None)
         if row is None:
             errors.append(f"New items has a line no grilled.json new row accounts for, or with not exactly one tuple: {line[:60]}")
             continue
@@ -327,6 +328,18 @@ def summaries(grilled: Json, text: str, errors: list[str]) -> None:
         errors.append(f"Grilling line must say `including {len(new)} new rows`")
 
 
+def _stay_moves(items: dict[str, Json], text: str, errors: list[str]) -> None:
+    """A non-strong stay with different moves is not in moves-differ: its one place is the Agreed without strong line."""
+    lines = [ln for ln in text.splitlines() if ln.strip().startswith("Agreed without strong:")]
+    line = lines[0] if len(lines) == 1 else ""
+    for i, it in sorted(items.items()):
+        rows = judged(it)
+        if it["agreement"].startswith("agree-stay") and not it.get("strong") and len({r["move"] for r in rows}) > 1:
+            gaps = [w for r in rows for w in (r["lens"], r["move"]) if w not in line]
+            if i not in line or gaps:
+                errors.append(f"agreement {i} stays with different moves: Agreed without strong must name it and each lens's own move")
+
+
 def check(grilled: Json, text: str) -> Json:
     errors = _malformed(grilled)
     if errors:
@@ -345,6 +358,7 @@ def check(grilled: Json, text: str) -> Json:
     }
     ok = {name: fn(rows[name], items, voc, errors) for name, fn in kinds.items()}
     _single(rows["single"], items, voc, errors)
+    _stay_moves(items, text, errors)
     splits = {i for i, it in items.items() if it["agreement"].startswith("split")}
     strong = {i for i, it in items.items() if it.get("strong")}
     errors += [f"split {i} is not in Decisions" for i in sorted(splits - {i for i, _ in rows["decisions"]})]

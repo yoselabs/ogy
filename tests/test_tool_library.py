@@ -7,7 +7,7 @@ built entry, a rule and a source changed: so the work holds every status a workt
 
 from pathlib import Path
 
-from tests.conftest import python
+from tests.v1_fixtures import python
 
 from ogy.base import read_ledgers
 from ogy.built import read_source

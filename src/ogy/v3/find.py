@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from ogy.v3.assignments import effective_answers
+from ogy.v3.assignments import effective_answers, pending_answers
 from ogy.v3.identities import collision_key
 from ogy.v3.model import record_data
 from ogy.v3.qualified_ids import entry_keys, part_address
@@ -99,6 +99,7 @@ def search(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
             detail = f"retired {event.text('at')} by {event.text('by')} ({event.text('operation')}): {why} (event {key})"
             hits.append(Hit("removed", address, summary(old, words), detail))
     effective = {answer.id for answer in effective_answers(snapshot)}
+    pending = {answer.id for answer in pending_answers(snapshot)}
     for key, event in snapshot.history.events.items():
         if event.text("operation") != "answer":
             continue
@@ -106,7 +107,9 @@ def search(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
         decision, option = str(choice.get("decision", "")), str(choice.get("option", ""))
         said, note = event.text("said"), event.text("note")
         if matches(words, decision, option, said, note, key):
-            state = "pending" if event.text("condition") == "pending" else "effective" if key in effective else "not effective"
+            state = "pending" if key in pending else "effective" if key in effective else "not effective"
+            if event.text("condition") == "pending" and key not in pending:
+                state += "; condition: pending (superseded)"
             detail = f"option {option} ({state}, {event.text('at')}, by {event.text('by')}, event {key})" + (
                 f" note: {note}" if note else ""
             )

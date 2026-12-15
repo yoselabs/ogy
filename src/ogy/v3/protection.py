@@ -6,7 +6,7 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from ogy.v3.approvals import current_content, matches
-from ogy.v3.assignments import effective_answers, effective_snapshot, placed, prescribed_options, prescriptions
+from ogy.v3.assignments import effective_answers, effective_snapshot, pending_answers, placed, prescribed_options, prescriptions
 from ogy.v3.candidates import option_snapshot
 from ogy.v3.history_events import references, require
 from ogy.v3.identities import collision_key
@@ -154,7 +154,9 @@ def switch_projection(
     for event, transition in incoming_transitions(retained, authority.history):
         decision = event.child("choice").text("decision")
         require(
-            named_displacement(transition.supersedes, event.records("supersedes")),
+            named_displacement(
+                transition.supersedes, event.records("supersedes"), pending=frozenset(a.id for a in pending_answers(retained))
+            ),
             "switch displacement must name the effective predecessor and fields",
         )
         require(
@@ -176,8 +178,8 @@ def switch_projection(
     return candidate, frozenset(displaced)
 
 
-def named_displacement(expected: tuple[dict[str, Value], ...], supplied: list[Record]) -> bool:
-    """Compare effective displacement; an empty field list retires the named event on that target."""
+def named_displacement(expected: tuple[dict[str, Value], ...], supplied: list[Record], *, pending: frozenset[str] = frozenset()) -> bool:
+    """Require the whole edge set, retaining effective coverage and exact pending clarification."""
     if len(expected) != len(supplied):
         return False
     for wanted in expected:
@@ -191,7 +193,11 @@ def named_displacement(expected: tuple[dict[str, Value], ...], supplied: list[Re
         # Root retirement has the same meaning as the empty field list in the event codec.
         required = fields or [[]]
         named = paths or [[]]
-        if not all(any(isinstance(p, list) and isinstance(q, list) and q[: len(p)] == p for p in named) for q in required):
+        if matches[0].text("event") in pending:
+            covered = same_literal(sorted(required, key=fingerprint), sorted(named, key=fingerprint))
+        else:
+            covered = all(any(isinstance(p, list) and isinstance(q, list) and q[: len(p)] == p for p in named) for q in required)
+        if not covered:
             return False
     return True
 

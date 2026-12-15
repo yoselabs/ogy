@@ -7,7 +7,8 @@ import os
 lazy from pathlib import Path
 
 from git_porcelain import run_git
-from tests.conftest import IDENTITY, commit, line_for, ogy
+from tests.conftest import IDENTITY, commit
+from tests.v1_fixtures import line_for, ogy
 
 from ogy import built, cli
 from ogy.target import Target

@@ -379,6 +379,22 @@ already-locked internal reads reuse the same reader without taking another lock
 (decision `software/ontology/decision/v3-reader-consistency`, option `reader-lock`).
 The per-account lock does not coordinate readers or writers in different accounts.
 
+Unmarked working copies and bases with retained undo also take the account's
+registration lock, after their base lock, and retain both through first publication,
+rollback and interrupted publication recovery (`ogy-5188b`). Acquisition rechecks
+the pure working-root boundary after taking the locks: an earlier scan cannot
+authorise a later write across a newly registered containing base. Retained undo
+reserves registration even when the marker exists, because rolling back a first
+save can remove it. Contenders queue on registration; its informational holder
+record never decides whether an acquisition is safe. Marked bases without undo
+take only their existing base lock and remain concurrent with unrelated registration.
+This uses the existing lock primitive and bounds account-wide serialisation to
+bootstrap and recovery. Acquisition always orders base before registration; base
+acquisition is nonblocking, and a registration holder already owns its base and
+takes no further base locks. Thus no holder can wait on a contender's base, and
+refusals unwind partial acquisitions. Internal already-locked reads and snapshot
+opening retain the same path.
+
 ### Stale inspection (agreed, slice 11; decision software/ontology/decision/v3-proposed-sections)
 
 `preview_batch` also accepts `{members: [...], inspection: {...}}` through the existing

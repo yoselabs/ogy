@@ -1,0 +1,10 @@
+usage: ogy3 check [-h] [--ready flow/id] [--repo REPO] [--rev REV] directory
+
+positional arguments:
+  directory
+
+options:
+  -h, --help       show this help message and exit
+  --ready flow/id  claim readiness of this flow and its dependencies
+  --repo REPO      discover from this directory (symlinks resolved)
+  --rev REV        read this repository revision; default: working copy (.)
