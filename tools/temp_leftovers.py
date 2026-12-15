@@ -51,6 +51,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("directory", metavar="DIR", type=Path, help="private temp directory to inspect")
     parser.add_argument("--worktree", metavar="NAME", default=Path.cwd().name, help="worktree name (default: cwd name)")
     args = parser.parse_args(argv)
+    if not args.worktree:
+        parser.error("--worktree must not be empty")
     if args.directory.is_symlink() or not args.directory.is_dir():
         parser.error(f"not a directory (must not be a symlink): {str(args.directory)!a}")
     failed = False

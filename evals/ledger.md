@@ -23,7 +23,7 @@ with four workers (16 checker cases, eight CLI cases).
 `tools/temp_leftovers.py` attributes empty regular files named
 `uv-` + 16 lowercase hex digits + `.lock` to every `uv run` step,
 `gate-runner-python` to `root:test` (a real directory holding only regular
-`<worktree>-last-test.log` file, written when `GATE_RUNNER_FULL` is unset),
+`<worktree>-last-test.log` file, empty after a clean compact run, since the runner then discards its log),
 and `node-compile-cache` to `ui:ui::build-check`
 (a real directory tree holding only regular files and directories).
 Same-named files, symlinks, unexpected log-directory entries and special files
@@ -2680,3 +2680,4 @@ unchanged. Bare gate result is reported at handoff.
 | (untested) 2026-12-15 | ogy-4cbh: group-name refusal follow-up after Astra: a loadgroup worker no longer raises (the controller then hit an xdist INTERNALERROR); the controller refuses from the framed ID and exits with usage error; positional name wins over `name=` as in xdist | none: deterministic pytester tests | Distributed cases (positional, and positional plus `name="safe"`) red first, green after; removing the controller exit turns both red again. |
 | (untested) 2026-12-15 | ogy-4cbh: no xdist worker raises on a bad group name (plain `-n --dist=load` hit an xdist INTERNALERROR); the distributed tests assert the usage-error exit and the test id | none: deterministic pytester tests | Plain-load test red with the worker check applied everywhere, green with it off workers. A bad name beside another marker is reported as the joined label (low, left). |
 | (untested) 2026-12-15 | ogy-asg6 follow-up: the three help tests set NO_COLOR and PYTHON_COLORS=0, since a forced colour put escapes inside the help line | none: deterministic | Failed 3 of 8 under FORCE_COLOR=1 before, 8 of 8 pass after. |
+| (untested) 2026-12-15 | ogy-p0lx follow-up: `--worktree ""` is refused (exit 2); a clean compact run leaves an empty `gate-runner-python` (still root:test); a wrong-log test name is derived from the worktree | none: deterministic | Two tests added; the empty-name one fails with the check removed. |

@@ -13,7 +13,7 @@ digits, empty regular files, and refusal of symlinks, directories and lookalikes
 Measured-run follow-up: four empty/populated directory positives failed first;
 all 30 checker cases then passed with four workers. `gate-runner-python` is
 attributed to `root:test` only as a real directory holding the regular
-`<worktree>-last-test.log` file, written when `GATE_RUNNER_FULL` is unset;
+`<worktree>-last-test.log` file, empty after a clean compact run, since the runner then discards its log;
 `node-compile-cache` to `ui:ui::build-check` only as a real tree of regular
 files and directories. File lookalikes, symlinks, unexpected log entries and
 FIFOs remain unknown. Empty uv locks still belong to every `uv run` step.

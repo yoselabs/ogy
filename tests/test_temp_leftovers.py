@@ -138,7 +138,7 @@ def test_unknown_flag_exits_two(tmp_path, capsys):
     assert "unrecognized arguments" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("extra", ["another-last-test.log", "-last-test.log"])
+@pytest.mark.parametrize("extra", [f"not-{Path.cwd().name}-last-test.log", "-last-test.log"])
 @pytest.mark.parametrize("with_correct_log", [False, True])
 def test_additional_worktree_log_is_unknown(tmp_path, capsys, extra, with_correct_log):
     entry = tmp_path / "gate-runner-python"
@@ -169,3 +169,20 @@ def test_unknown_name_is_one_ascii_line(tmp_path, monkeypatch, capsys, name):
         assert main([str(tmp_path)]) == 1
     assert output_path.read_text(encoding="ascii") == f"{name!a}: left by an unknown step\n"
     assert capsys.readouterr().out == ""
+
+
+def test_empty_worktree_name_is_refused(tmp_path, capsys):
+    """An empty --worktree would accept `-last-test.log`; it exits 2 instead."""
+    (tmp_path / "gate-runner-python").mkdir()
+    (tmp_path / "gate-runner-python" / "-last-test.log").touch()
+    with pytest.raises(SystemExit) as exited:
+        main([str(tmp_path), "--worktree", ""])
+    assert exited.value.code == 2
+    assert "must not be empty" in capsys.readouterr().err
+
+
+def test_clean_compact_run_leaves_an_empty_runner_directory(tmp_path, capsys):
+    """The compact runner discards its log on a clean run: the empty directory is still root:test's."""
+    (tmp_path / "gate-runner-python").mkdir()
+    assert main([str(tmp_path)]) == 0
+    assert capsys.readouterr().out == "'gate-runner-python': left by root:test\n"

@@ -6,8 +6,7 @@ attribute its leftovers, and remove the directory even when either check fails.
 Leftovers depend on which steps ran: receipts skip steps for an unchanged tree.
 Known leftovers are empty regular `uv-<16 lowercase hex>.lock` files from every
 `uv run` step; `gate-runner-python` from `root:test` (a real directory containing
-only the regular `<worktree>-last-test.log` file, written when `GATE_RUNNER_FULL`
-is unset); and `node-compile-cache` from
+only the regular `<worktree>-last-test.log` file, empty after a clean compact run, since the runner then discards its log); and `node-compile-cache` from
 `ui:ui::build-check` (a real directory tree containing only regular files and
 directories). Symlinks and any other shapes fail as left by an unknown step.
 The isolated build-check run establishes the Node cache attribution only.
