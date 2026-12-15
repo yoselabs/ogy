@@ -1,0 +1,21 @@
+"""The v3 put verb lives in its own module behind the dispatcher (lane C seam)."""
+
+import pytest
+
+from ogy.v3 import cli, cli_put
+from ogy.v3.cli import run
+
+
+def test_put_verb_is_registered_by_its_module():
+    """The dispatcher builds the put parser from cli_put, not inline."""
+    assert cli.MODULES["put"] is cli_put
+    assert cli_put.NAME == "put"
+    assert cli_put.HELP
+
+
+def test_put_requires_file(capsys):
+    """put without --file fails argument parsing."""
+    with pytest.raises(SystemExit) as exited:
+        run(["put", ".", "--preview"])
+    assert exited.value.code == 2
+    assert "--file" in capsys.readouterr().err
