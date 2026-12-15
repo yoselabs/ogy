@@ -4,19 +4,22 @@ import errno
 import gc
 import os
 from copy import deepcopy
+from multiprocessing import get_context
 from pathlib import Path
 from shutil import copy2, copytree
 lazy from collections.abc import Callable, Iterator
 
 import any_yaml
 import pytest
-from tests.publication_process import PublicationZygote
+from tests.publication_process import PublicationZygote, interrupt_command_after_undo
+from tests.test_v3_capture import displayed_fingerprint
 from tests.test_v3_history import event
 from tests.test_v3_writer import contents, creates, edit
 from tests.v3_records import LAYOUTS, record_answer
 
 from ogy.v3 import publication, publication_recovery, writer
 from ogy.v3.candidates import reviewed_history
+from ogy.v3.cli import run
 from ogy.v3.inspections import fingerprint
 from ogy.v3.model import record_data
 from ogy.v3.publication import publish
@@ -102,7 +105,7 @@ def test_kill_at_every_publication_boundary_preserves_complete_answer_batch(tmp_
     original = publication.candidate_meaning(baseline.snapshot)
     assert {"temporary", "write", "replace", "link", "unlink"} <= {kind for kind, _ in trace}
     envelope = base_path(control)
-    assert {"temporary", "write"} <= {
+    assert not {"temporary", "write"} & {
         kind for kind, path in trace if Path(path).parent == envelope.parent and Path(path).name.startswith(f".{envelope.name}.")
     }
     for stop in range(1, len(trace) + 1):
@@ -208,11 +211,16 @@ def test_persistent_read_failure_preserves_exact_base(tmp_path, monkeypatch, *, 
             result = save_batch(root, baseline, edit(baseline.snapshot, 3))
         except BaseExceptionGroup as error:
             exceptions.append(error)
+    if phase == "verification":
+        assert exceptions and publication_recovery.journal_path(root).exists()
+        assert str(target) in str(exceptions[0])
+    else:
+        assert contents(tmp_path) == before
+        assert not exceptions and result is not None and not result.can_save
+        assert any(finding.check == "R1" for finding in result.findings)
+    assert failures
+    assert not load(root).errors
     assert contents(tmp_path) == before
-    assert len(failures) >= (2 if phase == "verification" else 1)
-    assert not exceptions
-    assert result is not None and not result.can_save
-    assert any(finding.check == "R1" for finding in result.findings)
     assert load(root).context.constitution == baseline.snapshot.context.constitution
 
 
@@ -299,7 +307,7 @@ def test_snapshot_known_file_cannot_prepare_an_absent_before_image(
     baseline = read_baseline(root)
     before = contents(tmp_path)
     original_stat, original_lstat = Path.stat, Path.lstat
-    original_publish, original_replace, original_unlink = writer.publish, publication.any_yaml.replace, Path.unlink
+    original_publish, original_replace, original_unlink = writer.publish, publication.atomic_replace_bytes, Path.unlink
     active, verified, modified = False, [], []
 
     def inspect(original, path, *args, **kwargs):
@@ -342,7 +350,7 @@ def test_snapshot_known_file_cannot_prepare_an_absent_before_image(
         patch.setattr(Path, "stat", lambda path, *args, **kwargs: inspect(original_stat, path, *args, **kwargs))
         patch.setattr(Path, "lstat", lambda path, *args, **kwargs: inspect(original_lstat, path, *args, **kwargs))
         patch.setattr(Path, "unlink", unlink)
-        patch.setattr(publication.any_yaml, "replace", replace)
+        patch.setattr(publication, "atomic_replace_bytes", replace)
         patch.setattr(writer, "publish", publishing)
         result = save_batch(root, baseline, batch)
     assert contents(tmp_path) == before
@@ -463,7 +471,7 @@ def test_file_ancestor_refuses_before_any_publication(tmp_path, monkeypatch, lay
     batch["members"].append({"address": "term/new", "create": {"area": "work"}})
     batch["inspection"]["absent"] = ["term/new"]
     before = contents(tmp_path)
-    original = writer.any_yaml.replace
+    original = publication.atomic_replace_bytes
     published = []
 
     def observe(path, value):
@@ -471,7 +479,7 @@ def test_file_ancestor_refuses_before_any_publication(tmp_path, monkeypatch, lay
             published.append(path)
         original(path, value)
 
-    monkeypatch.setattr(writer.any_yaml, "replace", observe)
+    monkeypatch.setattr(publication, "atomic_replace_bytes", observe)
     try:
         result = save_batch(root, baseline, batch)
     except OSError:
@@ -491,19 +499,19 @@ def test_rollback_restores_independent_paths_after_one_restore_fails(tmp_path, m
     changes: dict[Path, Value] = {root / "area/work.yml": {"changed": True}, root / "parameter/duration.yml": {"changed": True}}
     if order:
         changes = dict(reversed(list(changes.items())))
-    original = publication_recovery.atomic_write_bytes
+    original = publication_recovery.atomic_write_stream
 
-    def restore(path, content):
+    def restore(path, content, **kwargs):
         if path == root / "area/work.yml":
             message = "injected restoration failure"
             raise OSError(message)
-        original(path, content)
+        original(path, content, **kwargs)
 
     def fail():
         message = "injected publication failure"
         raise RuntimeError(message)
 
-    monkeypatch.setattr(publication_recovery, "atomic_write_bytes", restore)
+    monkeypatch.setattr(publication_recovery, "atomic_write_stream", restore)
     with pytest.RaisesGroup(RuntimeError, OSError):
         publish(root, changes, set(), fail)
     assert contents(tmp_path)["entries/parameter/duration.yml"] == before["entries/parameter/duration.yml"]
@@ -541,7 +549,8 @@ def test_rollback_does_not_unlink_a_destination_that_could_not_exist(tmp_path, m
         return original(path, *args, **kwargs)
 
     monkeypatch.setattr(Path, "unlink", observe)
-    publication_recovery.restore_path(root / "term/new.yml", None)
+    with pytest.raises(publication.ReloadRefusedError, match=r"term/new\.yml"):
+        publication_recovery.restore_path(root / "term/new.yml", publication_recovery.UndoImage(None, "0" * 64))
     assert calls == []
 
 
@@ -649,3 +658,135 @@ def test_rejected_redirected_cleanup_never_deletes_implicitly(tmp_path):
     created.temporaries.clear()
     gc.collect()
     assert protected_file.read_bytes() == b"Keep the other directory."
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_recovery_keeps_independent_put_merged_after_undo(tmp_path, capsys, layout):
+    """ogy-d5grl: Given answered hold, when A crashes and B's put arrives, a read keeps B."""
+    root, other = tmp_path / "a" / layout, tmp_path / "b" / layout
+    batch = tmp_path / "put.yml"
+    members = [
+        {"address": "area/work", "create": {"area": "work", "says": "Work."}},
+        {"address": "parameter/hold", "create": {"area": "work", "value": 5}},
+        {"address": "term/side", "create": {"area": "work", "says": "Original"}},
+        {
+            "address": "decision/hold-policy",
+            "create": {
+                "area": "work",
+                "options": [
+                    {"id": "long", "sets": {"parameter/hold": {"value": 5}}},
+                    {"id": "short", "sets": {"parameter/hold": {"value": 3}}},
+                ],
+            },
+        },
+    ]
+    any_yaml.replace(batch, {"members": members, "inspection": {"absent": [m["address"] for m in members]}})
+    assert run(["put", str(root), "--file", str(batch)]) == 0
+    capsys.readouterr()
+    assert run(["review", str(root), "--cards", "decision/hold-policy"]) == 0
+    seen = displayed_fingerprint(capsys.readouterr().out)
+    answer = [
+        "answer",
+        str(root),
+        "decision/hold-policy",
+        "long",
+        "--seen",
+        seen,
+        "--by",
+        "owner",
+        "--said",
+        "Hold for five days.",
+        "--where",
+        "test:recovery",
+    ]
+    assert run(answer) == 0
+    assert load(root).entries["parameter/hold"].value("value") == 5
+    copy_base(root, other)
+    capsys.readouterr()
+    assert run(["review", str(root), "--cards", "decision/hold-policy"]) == 0
+    answer[3], answer[5] = "short", displayed_fingerprint(capsys.readouterr().out)
+    process = get_context("spawn").Process(target=interrupt_command_after_undo, args=(answer,))
+    try:
+        process.start()
+        process.join(30)
+        assert process.exitcode == 73
+    finally:
+        if process.is_alive():
+            process.kill()
+            process.join(5)
+        process.close()
+    assert publication_recovery.journal_path(root).exists()
+    hold = any_yaml.load_plain((root / "parameter/hold.yml").read_text())
+    assert isinstance(hold, dict) and hold["value"] == 5
+    baseline = load(other)
+    any_yaml.replace(
+        batch,
+        {
+            "members": [{"address": "term/side", "patch": {"says": "Independent"}}],
+            "inspection": {"targets": [{"address": "term/side", "seen": fingerprint(record_data(baseline.entries["term/side"]))}]},
+        },
+    )
+    assert run(["put", str(other), "--file", str(batch)]) == 0
+    # Install the independent merge's entry bytes without invoking Git or recovering A early.
+    copy2(other / "term/side.yml", root / "term/side.yml")
+    side = any_yaml.load_plain((root / "term/side.yml").read_text())
+    assert isinstance(side, dict) and side["says"] == "Independent"
+    assert run(["show", "term/side", str(root)]) == 0
+    reopened = load(root)
+    assert reopened.entries["term/side"].text("says") == "Independent"
+    assert not reopened.errors
+    assert reopened.entries["parameter/hold"].value("value") == 5
+    assert not publication_recovery.journal_path(root).exists()
+
+
+@pytest.mark.parametrize("recovering", [False, True], ids=["live-rollback", "read-recovery"])
+@pytest.mark.parametrize("state", ["after", "before", "third"])
+def test_restore_compares_live_image_and_reports_preserved_values(tmp_path, monkeypatch, capsys, recovering, state):
+    """ogy-d5grl: after rolls back, before is untouched, third survives with a named notice."""
+    root = tmp_path / "facts"
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    target = root / "parameter/duration.yml"
+    target.chmod(0o640)
+    before = target.read_bytes()
+    candidate = {**record_data(load(root).entries["parameter/duration"]), "value": 3}
+    original_error = RuntimeError("injected verification failure")
+    untouched = []
+
+    def fail():
+        if state == "before":
+            target.write_bytes(before)
+        elif state == "third":
+            any_yaml.replace(target, {**candidate, "value": 9})
+        untouched.append((target.stat().st_ino, target.stat().st_mtime_ns, target.read_bytes(), target.stat().st_mode))
+        raise original_error
+
+    def crash(*args, **kwargs):
+        raise SystemExit(73)
+
+    with monkeypatch.context() as patch:
+        if recovering:
+            patch.setattr(publication, "rollback", crash)
+        with pytest.raises((SystemExit, RuntimeError, publication.ReloadRefusedError)) as caught:
+            publish(root, {target: candidate}, set(), fail)
+    if recovering:
+        assert isinstance(caught.value, SystemExit) and caught.value.code == 73
+        assert run(["show", "parameter/duration", str(root)]) == 0
+    if state == "third":
+        assert target.read_bytes() == untouched[0][2]
+        report = capsys.readouterr().out if recovering else str(caught.value)
+        assert str(target) in report
+        assert not publication_recovery.journal_path(root).exists()
+        assert not load(root).errors and not load(root).errors
+        baseline = read_baseline(root)
+        assert save_batch(root, baseline, edit(baseline.snapshot, 8)).can_save
+    else:
+        if not recovering:
+            assert caught.value is original_error
+        assert target.read_bytes() == before
+        assert target.stat().st_mode & 0o777 == 0o640
+        if state == "before":
+            assert (target.stat().st_ino, target.stat().st_mtime_ns, target.read_bytes(), target.stat().st_mode) == untouched[0]
+        assert not publication_recovery.journal_path(root).exists()
+        first = contents(root)
+        assert not load(root).errors and not load(root).errors
+        assert contents(root) == first

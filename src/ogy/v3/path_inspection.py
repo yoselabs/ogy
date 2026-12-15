@@ -31,12 +31,12 @@ def inspect_path(path: Path, *, follow_symlinks: bool = True) -> stat_result | N
     try:
         try:
             return path.stat() if follow_symlinks else path.lstat()
-        except FileNotFoundError, NotADirectoryError:
+        except FileNotFoundError:
             if not follow_symlinks:
                 return None
             try:
                 path.lstat()
-            except FileNotFoundError, NotADirectoryError:
+            except FileNotFoundError:
                 return None
     except OSError as error:
         message = f"storage inspection failed for {path}: {error}"

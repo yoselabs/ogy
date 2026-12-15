@@ -111,7 +111,13 @@ def validated_nested_mutation(root, phase, connection):
                     lambda: publication.load_locked(root, recover=False),
                 )
             elif phase == "rollback":
-                publication_recovery.rollback(root, {target: None}, set(), ValueError("failed"), publication_recovery.ImmutableFiles(set()))
+                publication_recovery.rollback(
+                    root,
+                    {target: publication_recovery.UndoImage(None, "0" * 64)},
+                    set(),
+                    ValueError("failed"),
+                    publication_recovery.ImmutableFiles(set()),
+                )
             else:
                 publication_recovery.recover_publication(root)
         connection.send("finished")
@@ -271,8 +277,8 @@ def test_working_reads_are_busy_during_publication_and_rollback(tmp_path, monkey
     members.append({"address": "parameter/other", "patch": {"value": 3}})
     targets.append({"address": "parameter/other", "seen": fingerprint(baseline.snapshot.entries["parameter/other"].data)})
     paused, resume = Event(), Event()
-    original_write = writer.any_yaml.replace
-    original_restore = publication_recovery.atomic_write_bytes
+    original_write = publication.atomic_replace_bytes
+    original_restore = publication_recovery.atomic_write_stream
 
     def replace(path, value):
         original_write(path, value)
@@ -283,14 +289,14 @@ def test_working_reads_are_busy_during_publication_and_rollback(tmp_path, monkey
             message = "injected publication failure"
             raise OSError(message)
 
-    def restore(path, content):
-        original_restore(path, content)
+    def restore(path, content, **kwargs):
+        original_restore(path, content, **kwargs)
         if path.is_relative_to(root / "parameter") and not paused.is_set():
             paused.set()
             assert resume.wait(10)
 
-    monkeypatch.setattr(writer.any_yaml, "replace", replace)
-    monkeypatch.setattr(publication_recovery, "atomic_write_bytes", restore)
+    monkeypatch.setattr(publication, "atomic_replace_bytes", replace)
+    monkeypatch.setattr(publication_recovery, "atomic_write_stream", restore)
     with ThreadPoolExecutor(max_workers=1) as pool:
         saving = pool.submit(save_batch, root, baseline, batch)
         try:
@@ -389,7 +395,9 @@ def test_overlapping_first_save_and_recovery_exclude_containing_registration(tmp
         "members": [{"address": "parameter/base", "create": {"area": "work", "value": 417}}],
         "inspection": {"absent": ["parameter/base"]},
     }
-    publication_recovery.retain_undo(nested, {target: None}, set(), publication_recovery.ImmutableFiles(set()))
+    publication_recovery.retain_undo(
+        nested, publication_recovery.UndoRecord({target: publication_recovery.UndoImage(None, "0" * 64)}, set(), set(), {}, set())
+    )
     context = get_context("spawn")
     parent, child = context.Pipe()
     process = context.Process(target=validated_nested_mutation, args=(nested, phase, child))
@@ -437,7 +445,9 @@ def test_containing_publication_excludes_nested_recovery_before_replacement(tmp_
     waiting = Event()
     observe_registration(monkeypatch, waiting)
     journal = publication_recovery.journal_path(nested)
-    publication_recovery.retain_undo(nested, {target: None}, set(), publication_recovery.ImmutableFiles(set()))
+    publication_recovery.retain_undo(
+        nested, publication_recovery.UndoRecord({target: publication_recovery.UndoImage(None, "0" * 64)}, set(), set(), {}, set())
+    )
     baseline = read_baseline(root, bootstrap=True)
     batch: Value = {
         "members": [{"address": "parameter/base", "create": {"area": "work", "value": 417}}],
@@ -579,7 +589,16 @@ def test_marked_interrupted_first_save_takes_registration_before_recovery(tmp_pa
     marker = root / "base.yml"
     any_yaml.replace(marker, {"format": "ogy-v3", "constitution": "area/constitution"})
     journal = publication_recovery.journal_path(root)
-    publication_recovery.retain_undo(root, {marker: None}, set(), publication_recovery.ImmutableFiles(set()))
+    publication_recovery.retain_undo(
+        root,
+        publication_recovery.UndoRecord(
+            {marker: publication_recovery.UndoImage(None, publication.digest_bytes(marker.read_bytes(), length=64))},
+            set(),
+            set(),
+            {},
+            set(),
+        ),
+    )
     held = hold_registration(lock_path(root).with_name("registration.lock"))
     waiting = Event()
     observe_registration(monkeypatch, waiting)
