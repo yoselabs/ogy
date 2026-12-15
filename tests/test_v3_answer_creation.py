@@ -1,21 +1,26 @@
 """ogy-6eq0 / C19: placement is a fact of the creating answer event; replay omits area and move owns it afterwards."""
 
-from dataclasses import fields
+from dataclasses import fields, replace
 from typing import cast
 
 import any_yaml
 import pytest
 from tests.test_v3_history_review import account, seed
 from tests.test_v3_mutations import inspected
+from tests.test_v3_writer import contents
 
+from ogy.v3 import links, writer
 from ogy.v3.assignments import effective_snapshot
 from ogy.v3.checks import check
 from ogy.v3.fingerprints import fingerprint
-from ogy.v3.model import Value, record_data
+from ogy.v3.history import extend_history
+from ogy.v3.history_write import resolve_history
+from ogy.v3.model import EffectiveAnswer, Record, Value, record_data
 from ogy.v3.review_cards import review_cards
 from ogy.v3.review_display import build_receipt
 from ogy.v3.snapshot import Snapshot, load
 from ogy.v3.storage import read_baseline
+from ogy.v3.transactions import preview_batch
 from ogy.v3.writer import save_batch
 
 CREATED: dict[str, Value] = {"area": "work", "value": 7, "unit": "days", "because": ["pain/need"]}
@@ -184,3 +189,137 @@ def test_10_the_snapshot_gains_no_field_for_placement():
         "selection_origins",
         "subjects",
     ]
+
+
+@LAYOUTS
+def test_retained_creation_never_overwrites_an_out_of_band_live_edit(tmp_path, layout):
+    root = tmp_path / layout
+    saved_creation(root)
+    initial = read_baseline(root)
+    assert save_batch(root, initial, inspected(initial.snapshot, FRESH, "move", {"area": "shop"})).can_save
+    any_yaml.replace(root / "parameter/fresh.yml", {"kind": "parameter", "id": "fresh", **CREATED, "area": "shop", "value": 9})
+    baseline = read_baseline(root)
+    before = contents(root)
+    result = save_batch(root, baseline, inspected(baseline.snapshot, "area/work", "patch", {"says": "Updated work."}))
+    assert not result.can_save, result.findings
+    assert contents(root) == before
+    assert load(root).entries[FRESH].value("value") == 9
+
+
+@LAYOUTS
+def test_second_answer_to_the_creating_option_cannot_reuse_its_placement_exemption(tmp_path, layout):
+    root = tmp_path / layout
+    saved_creation(root)
+    baseline = read_baseline(root)
+    event = account(baseline.snapshot, chose="choose", include_duration=False)
+    before = record_data(baseline.snapshot.entries[FRESH])
+    after = {**before, "says": "An added description."}
+    event["before"] = {**cast("dict[str, Value]", event["before"]), FRESH: fingerprint(before)}
+    event["after"] = {**cast("dict[str, Value]", event["after"]), FRESH: fingerprint(after)}
+    original = contents(root)
+    result = save_batch(root, baseline, inspected(baseline.snapshot, FRESH, "patch", {"says": after["says"]}), events={"second": event})
+    assert not result.can_save, result.findings
+    assert any(f.check == "R1" for f in result.findings)
+    assert contents(root) == original
+
+
+@LAYOUTS
+def test_ordinary_patch_cannot_move_a_created_entry(tmp_path, layout):
+    root = tmp_path / layout
+    saved_creation(root)
+    baseline = read_baseline(root)
+    before = contents(root)
+    result = save_batch(root, baseline, inspected(baseline.snapshot, FRESH, "patch", {"area": "shop"}))
+    assert not result.can_save, result.findings
+    assert any(f.check == "R3" for f in result.findings)
+    assert contents(root) == before
+
+
+@LAYOUTS
+def test_explicit_answer_cannot_borrow_another_decisions_creation_event_id(tmp_path, layout):
+    snapshot = saved_creation(tmp_path / layout)
+    option = Record({"id": "choose", "sets": {FRESH: {"area": "shop"}}})
+    snapshot = replace(snapshot, answers=(EffectiveAnswer("accepted", "decision/other", option),))
+    findings = check(snapshot)
+    assert any(f.check == "R1" and "decision/other" in f.subject for f in findings), findings
+
+
+@LAYOUTS
+def test_save_capable_preview_uses_incoming_creation_history_in_storage_check(tmp_path, layout):
+    baseline = shop(tmp_path / layout)
+    history = extend_history(baseline.snapshot.history, {"accepted": creation(baseline.snapshot)}, {})
+    preview = preview_batch(baseline.snapshot, create_member(), preview_only=True, creation_history=history)
+    assert preview.snapshot is not None, preview.findings
+    saving = preview_batch(baseline.snapshot, create_member(), preview_only=False, creation_history=history)
+    assert saving.can_save, saving.findings
+    assert saving.findings == preview.findings
+
+
+@LAYOUTS
+def test_import_validation_reconstructs_initial_placement_in_its_intermediate_projection(tmp_path, monkeypatch, layout):
+    baseline = shop(tmp_path / layout)
+    snapshot = baseline.snapshot
+    events: dict[str, Value] = {"accepted": creation(snapshot)}
+    combined = extend_history(snapshot.history, events, {})
+    preview = preview_batch(snapshot, create_member(), preview_only=True, creation_history=combined)
+    assert preview.snapshot is not None, preview.findings
+    history = resolve_history(snapshot, preview.snapshot, combined)
+    authority = replace(snapshot, history=history.reviewed(snapshot.entries).reviewed(preview.snapshot.entries))
+    projected = []
+    original = writer.option_snapshot
+
+    def observe(*args, **kwargs):
+        result = original(*args, **kwargs)
+        projected.append(result)
+        return result
+
+    monkeypatch.setattr(writer, "option_snapshot", observe)
+    writer.validate_import_application(snapshot, snapshot, authority, events)
+    assert projected
+    assert all(item.entries[FRESH].text("area") == "work" for item in projected)
+
+
+@LAYOUTS
+def test_direct_link_checks_receive_incoming_creation_history(tmp_path, monkeypatch, layout):
+    baseline = shop(tmp_path / layout)
+    history = extend_history(baseline.snapshot.history, {"accepted": creation(baseline.snapshot)}, {})
+    projected = []
+    original = links.option_snapshot
+
+    def observe(*args, **kwargs):
+        result = original(*args, **kwargs)
+        if FRESH in result.entries:
+            projected.append(result)
+        return result
+
+    monkeypatch.setattr(links, "option_snapshot", observe)
+    result = preview_batch(baseline.snapshot, create_member(), preview_only=True, creation_history=history)
+    assert result.snapshot is not None, result.findings
+    assert projected
+    assert all(not item.errors for item in projected), [item.errors for item in projected]
+
+
+@LAYOUTS
+def test_new_answer_can_add_an_unprescribed_field_without_replacing_created_meaning(tmp_path, layout):
+    root = tmp_path / layout
+    saved_creation(root)
+    any_yaml.replace(
+        root / "decision/other.yml",
+        {
+            "kind": "decision",
+            "id": "other",
+            "area": "work",
+            "because": ["pain/need"],
+            "options": [{"id": "describe", "sets": {FRESH: {"says": "A reviewed description."}}}],
+        },
+    )
+    baseline = read_baseline(root)
+    event = account(baseline.snapshot, decision="decision/other", chose="describe", include_duration=False)
+    before = record_data(baseline.snapshot.entries[FRESH])
+    after = {**before, "says": "A reviewed description."}
+    ref = fingerprint(after)
+    event["before"] = {**cast("dict[str, Value]", event["before"]), FRESH: fingerprint(before)}
+    event["after"] = {**cast("dict[str, Value]", event["after"]), FRESH: ref}
+    result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"description": event}, content={ref: after})
+    assert result.can_save, result.findings
+    assert record_data(load(root).entries[FRESH]) == after

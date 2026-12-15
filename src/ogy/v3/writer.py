@@ -120,10 +120,10 @@ def prepare_locked(
 
 def validate_import_application(current: Snapshot, literal: Snapshot, authority: Snapshot, events: dict[str, Value]) -> None:
     """An imported prescription cannot discard actual content absent from its transition."""
-    for answer, (_, option) in zip(effective_answers(authority), prescribed_options(authority), strict=True):
+    for answer, (owner, option) in zip(effective_answers(authority), prescribed_options(authority), strict=True):
         if answer.id not in events:
             continue
-        projected = option_snapshot(literal, option)
+        projected = option_snapshot(literal, option, owner, answer=answer.id, creation_history=authority.history)
         effects = thaw_value(option.sets())
         for target in effects if isinstance(effects, dict) else ():
             if literal.entries.get(target) == projected.entries.get(target):

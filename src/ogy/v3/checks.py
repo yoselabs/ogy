@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from functools import partial
 from typing import Literal
 
 from ogy.v3.approvals import check_approvals, check_proposed_claims
@@ -35,7 +36,9 @@ def check_base(snapshot: Snapshot) -> tuple[Finding, ...]:
     )
 
 
-def plain_check(snapshot: Snapshot, *, stored: bool = False, inherited: Snapshot | None = None) -> list[Finding]:
+def plain_check(
+    snapshot: Snapshot, *, stored: bool = False, inherited: Snapshot | None = None, creation_history: History | None = None
+) -> list[Finding]:
     duplicates = duplicate_answer_ids(snapshot.answers or ())
     if duplicates:
         return [
@@ -48,7 +51,7 @@ def plain_check(snapshot: Snapshot, *, stored: bool = False, inherited: Snapshot
             )
             for identity in duplicates
         ]
-    findings = entry_findings(snapshot, stored=stored, inherited=inherited)
+    findings = entry_findings(snapshot, stored=stored, inherited=inherited, creation_history=creation_history)
     if any(error.subject_collision for error in snapshot.errors):
         return findings
     for flow in snapshot.flows():
@@ -85,10 +88,11 @@ def check(
             hypothetical=False,
         )
     inherited = inherited if mode == "candidate" and inherited is not None and inherited.hypothetical else None
-    findings = plain_check(snapshot, stored=mode != "projection", inherited=inherited)
+    inspect = partial(plain_check, creation_history=creation_history)
+    findings = inspect(snapshot, stored=mode != "projection", inherited=inherited)
     if any(error.subject_collision for error in snapshot.errors) or duplicate_answer_ids(snapshot.answers or ()):
         return findings
-    findings += check_links(snapshot, plain_check, projection_options=projection_sources, creation_history=creation_history)
+    findings += check_links(snapshot, inspect, projection_options=projection_sources, creation_history=creation_history)
     if snapshot.approval_claims:
         # Independent comparisons retain nested failures hidden by an ancestor's other failure.
         findings += check_proposed_claims(snapshot)

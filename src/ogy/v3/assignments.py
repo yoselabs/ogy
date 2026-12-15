@@ -154,7 +154,7 @@ def proposed_prescriptions(snapshot: Snapshot) -> list[Prescription]:
 
 
 def surviving_prescriptions(
-    answers: tuple[EffectiveAnswer, ...], cycles: set[frozenset[str]], placed: frozenset[tuple[str, str]] = frozenset()
+    answers: tuple[EffectiveAnswer, ...], cycles: set[frozenset[str]], placed: frozenset[tuple[str, str, str]] = frozenset()
 ) -> list[Prescription]:
     displaced = [
         (supersession.answer, supersession.target, path)
@@ -170,19 +170,19 @@ def surviving_prescriptions(
         if isinstance(effects, dict)
         for target, patch in effects.items()
         for path, value in prescribed_fields(patch)
-        if not (path == ("area",) and (answer.id, target) in placed)
+        if not (path == ("area",) and (answer.id, answer.decision, target) in placed)
         if not any(old == answer.id and address == target and path[: len(field)] == field for old, address, field in displaced)
     ]
 
 
-def placed(snapshot: Snapshot) -> frozenset[tuple[str, str]]:
-    return frozenset((event, target) for target, (event, _) in creations(snapshot.history).items())
+def placed(snapshot: Snapshot) -> frozenset[tuple[str, str, str]]:
+    return frozenset((event, decision, target) for target, (event, decision) in creations(snapshot.history).items())
 
 
 def effective_snapshot(snapshot: Snapshot) -> Snapshot:
     """Apply the full surviving prescription view through the shared option projection."""
-    for owner, option in prescribed_options(snapshot):
-        snapshot = option_snapshot(snapshot, option, owner)
+    for answer, (owner, option) in zip(effective_answers(snapshot), prescribed_options(snapshot), strict=True):
+        snapshot = option_snapshot(snapshot, option, owner, answer=answer.id)
     return snapshot
 
 

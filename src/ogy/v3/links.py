@@ -140,7 +140,9 @@ def valid_link(snapshot: Snapshot, link: Link) -> bool:
     return not link.parent or base == link.parent
 
 
-def entry_findings(snapshot: Snapshot, *, stored: bool = False, inherited: Snapshot | None = None) -> list[Finding]:
+def entry_findings(
+    snapshot: Snapshot, *, stored: bool = False, inherited: Snapshot | None = None, creation_history: History | None = None
+) -> list[Finding]:
     findings = [
         Finding(Rule.SUBJECT_ID, error.subject, error.text, field_path=error.field_path, snapshot=snapshot.context)
         for error in snapshot.errors
@@ -201,7 +203,7 @@ def entry_findings(snapshot: Snapshot, *, stored: bool = False, inherited: Snaps
                     )
                 )
             for option in candidate_options(entry):
-                findings.extend(option_findings(snapshot, owner, option))
+                findings.extend(option_findings(snapshot, owner, option, creation_history=creation_history))
     findings.extend(
         Finding(Rule.ENTRY_ID, owner, text, addresses=addresses, field_path="id", snapshot=snapshot.context)
         for owner, text, addresses in identity_errors
@@ -209,10 +211,10 @@ def entry_findings(snapshot: Snapshot, *, stored: bool = False, inherited: Snaps
     return findings
 
 
-def option_findings(snapshot: Snapshot, owner: str, option: Record) -> list[Finding]:
+def option_findings(snapshot: Snapshot, owner: str, option: Record, *, creation_history: History | None = None) -> list[Finding]:
     findings = []
     subject = f"{owner}#options/{option.text('id')}"
-    projected = option_snapshot(snapshot, option, owner)
+    projected = option_snapshot(snapshot, option, owner, creation_history=creation_history)
     active = Record({key: value for key, value in option.data.items() if key != "sets"})
     for local, link in walk(
         active, "Option", owner, subject, path=f"options/{option.text('id')}.", occurrence=("options", option.text("id"))

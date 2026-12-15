@@ -56,9 +56,9 @@ def projection_steps(
         if unchanged:
             continue
         before = parent if parent is not None and applied is not None and applied.choice == item.choice else snapshot
-        projected = option_snapshot(before, item.option, item.owner, creation_history=creation_history)
+        projected = option_snapshot(before, item.option, item.owner, answer=item.answer, creation_history=creation_history)
         if before is not snapshot and not same_projection(snapshot, projected):
-            projected = option_snapshot(snapshot, item.option, item.owner, creation_history=creation_history)
+            projected = option_snapshot(snapshot, item.option, item.owner, answer=item.answer, creation_history=creation_history)
         if same_projection(snapshot, projected):
             projected = snapshot
         peers = emitted.setdefault(item.choice, [])
@@ -115,10 +115,17 @@ def creations(history: History) -> dict[str, tuple[str, str]]:
 
 
 def replay_patch(
-    snapshot: Snapshot, history: History, target: str, patch: dict[str, Value], creation: tuple[str, str] | None, *, owner: str
+    snapshot: Snapshot,
+    history: History,
+    target: str,
+    patch: dict[str, Value],
+    creation: tuple[str, str] | None,
+    *,
+    owner: str,
+    answer: str | tuple[str, str] | None,
 ) -> dict[str, Value]:
     """Recover initial placement only when absent; existing placement belongs to move."""
-    if creation is None or creation[1] != owner:
+    if creation is None or creation[1] != owner or (answer is not None and creation[0] != answer):
         return patch
     if target in snapshot.entries:
         return {key: value for key, value in patch.items() if key != "area"}
@@ -129,7 +136,14 @@ def replay_patch(
     return {"area": recorded.value("area"), **patch}
 
 
-def option_snapshot(snapshot: Snapshot, option: Record, owner: str = "", *, creation_history: History | None = None) -> Snapshot:
+def option_snapshot(
+    snapshot: Snapshot,
+    option: Record,
+    owner: str = "",
+    *,
+    answer: str | tuple[str, str] | None = None,
+    creation_history: History | None = None,
+) -> Snapshot:
     placement_history = creation_history if creation_history is not None else snapshot.history
     created = creations(placement_history) if owner else {}
     entries = dict(snapshot.entries)
@@ -148,7 +162,7 @@ def option_snapshot(snapshot: Snapshot, option: Record, owner: str = "", *, crea
                 entries.pop(target)
                 reserved.add(collision_key(target.partition("/")[2]))
         elif isinstance(patch, dict):
-            projected_patch = replay_patch(snapshot, placement_history, target, patch, created.get(target), owner=owner)
+            projected_patch = replay_patch(snapshot, placement_history, target, patch, created.get(target), owner=owner, answer=answer)
             errors.extend(
                 LoadError(target, f"{key} cannot be written through sets", key)
                 for key in {"id", "kind", "area"} & projected_patch.keys()

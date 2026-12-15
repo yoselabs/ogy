@@ -138,7 +138,7 @@ def preview_batch(
             apply_member(candidate, member, seen)
         candidate = replace(candidate)
         authored: dict[str, Value] = {address: record_data(entry) for address, entry in candidate.entries.items()}
-        candidate, protected_findings = protect_batch(snapshot, candidate)
+        candidate, protected_findings = protect_batch(snapshot, candidate, members)
         if any(member.operation == "move" for member in members):
             require_placement_only(authored, candidate, members)
         protected_findings = (*base_findings, *protected_findings)
@@ -146,7 +146,9 @@ def preview_batch(
         candidate.hypothetical = snapshot.hypothetical
         checked = [*protected_findings, *check(candidate, mode="candidate", inherited=snapshot, creation_history=creation_history)]
         if saving:
-            checked.extend(finding for finding in check(candidate, mode="storage") if finding.check == "R1")
+            checked.extend(
+                finding for finding in check(candidate, mode="storage", creation_history=creation_history) if finding.check == "R1"
+            )
         findings = tuple(sorted(set(checked)))
         repairs = tuple(finding for finding in findings if finding.check == "R1")
         return (

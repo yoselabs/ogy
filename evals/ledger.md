@@ -23,8 +23,27 @@ apart from the supplied creation fixture. All 2,819 v3 cases now pass on the
 final implementation. The single bare `just check` passed all 4,396 tests but
 exited 1 on lint/type findings. Reported import ordering, helper signature,
 loop-variable and fixture annotation errors were corrected after those steps;
-the gate was not repeated under the coordinator's one-run limit. A green gate
-remains to be verified. No agent-quality claim.
+the gate was not repeated under that session's one-run limit. The review-found
+cases are now added in both layouts: retained creation overwriting a live edit,
+a second effective answer reusing placement, placement through an ordinary patch,
+an explicit answer borrowing another decision's creation event id, save-capable
+preview losing incoming history, and import/direct-link intermediate projections
+losing placement history. Each failed before its fix (14 cases), while the original
+17 creation cases remain intact. Two further failure-first cases ensure a new
+answer can add an unprescribed field without the creation guard refusing it.
+All 33 creation cases and the unedited transaction
+and readiness suites pass (270 cases). Replay now binds the exemption to both event
+and decision; ordinary placement patches and silent restoration of creation
+prescriptions are refused. Incoming history reaches storage and direct-link checks
+and import validation. Review-card finding 6 is intentionally unfixed and tracked
+in ogy-03yw. The full collected suite passed 4,486 cases; the two additional
+unprescribed-field cases pass in the final 270-case targeted run. The repair's
+single bare gate passed all 4,488 tests and exited 1 only on two fixture type
+errors. The local events mapping received an explicit `dict[str, Value]`
+annotation after the red typecheck step, while the test step was queued.
+No runtime code changed after that step. Typecheck and the gate were not repeated
+under the one-run limit; a green gate on the final tree remains unverified.
+No agent-quality claim.
 
 Entry fingerprint covers every field and link (ogy-2aeb), 2026-12-15: **untested as an
 agent eval**. Engineering rule, carried from v1 bug ogy-xdtq (a link-only put left the
