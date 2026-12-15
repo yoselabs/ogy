@@ -1,0 +1,21 @@
+because:
+- software/ontology/decision/v3-convert-v1-answers
+question: v1 holds agent answers that changed one of your answers, such as software/ontology/decision/actor-layers. What does v3 make of them?
+context: Roadmap O4.
+options:
+  owner-wins:
+    label: Your answer converts as effective; the agent's change becomes a pending proposal
+    decided: Where an agent changed an owner answer in v1, the owner's answer converts as effective and the agent's change as a pending proposal.
+    decided_of: c021c63b350b
+  latest-wins:
+    label: The latest answer converts as effective, whoever gave it
+    decided: Where an agent changed an owner answer in v1, the latest answer converts as effective.
+    decided_of: 8780d2e04f0c
+proposal:
+  chose: owner-wins
+  why: v3 lets only you, or a grant you gave, settle an answer; this keeps your word and still shows the agent's change.
+answers:
+- chose: owner-wins
+  said: Agree with all recommendations for now; real use on the AI factory will show issues
+  at: '2026-12-15T07:22:03+01:00'
+  where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
