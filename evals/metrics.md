@@ -2232,6 +2232,52 @@ cases failed before wiring the real verb; the focused suite then passed 63 cases
 The synthetic answer/reply test verbs and their stand-in owner boundary are gone.
 cli_answer.py is the one adapter; speaker.py remains the one policy module.
 
+ogy-99qb (2026-12-15), short v3 capture: **untested as an agent eval**.
+Primary engineering metric: complete CLI-only scripted capture, 2 of 2 layouts.
+Adoption rule: both layouts pass every scripted assertion and bare `just check`
+is green. The existing pet-shop entries supply batch input; only `ogy.v3.cli.run`
+creates and changes the base. Partial capture retains missing-link work. A proposed
+three-day hold leaves five days unchanged. The owner's grant changes displayed
+authority, making the previous fingerprint stale; refusal preserves every base file.
+The owner grant and implicit-agent choice yield exactly two effective answers with
+speakers and live paraphrases in read-back. The final hold is three days; check has
+zero holes, questions, waiting items and agent repairs. Scoped readiness discloses
+all six unbuilt checks, including source inspection and both verification checks.
+The focused run passes 2 cases. This is one script run in each layout, with no arms,
+blinding, scoring or agent-performance inference; the owner explicitly deferred
+that comparison and fresh-agent eval to ogy-9es4.
+The five-day starting value is a candidate, not an agreed answer. Pending-answer
+creation/activation and switching an answered decision are absent CLI features
+(slices 24 and 25), so five agreed → pending three → effective three is not claimed.
+Follow-up: `show` now prints the entry fingerprint used by patch inspection, and
+context prints it for the constitution, principles and glossary entries it lists.
+Both call the existing `fingerprints.fingerprint(record_data(entry))`; no second
+fingerprint definition or hashing implementation was introduced. The capture
+script copies the displayed value to patch the saved parameter's says, then reuses
+that stale fingerprint and asserts R2 refusal with every base file unchanged.
+Both layouts failed first at the absent display line, then passed. Context and
+focused show expose identical values for each listed entry. The quickstart now
+includes the patch envelope and command. All 130 successful frozen entry displays
+were regenerated with the canonical function from their retained typed entry data.
+One capture script still owns the end-to-end run and reuses the existing pet-shop
+fixture. Gate outcome is reported in the handoff; untested as an agent eval.
+
+Astra round 1 quickstart correction (ogy-99qb): deterministic only, untested as
+an agent eval. Adoption rule: the document's three JSON batches replay through
+the real CLI to no findings or waiting work in both layouts, for both grant
+options and both holding periods (8 of 8 paths); bare `just check` must be green.
+The first replay exposed that choosing five left the preset three-day proposal
+waiting and the parameter without a consumer. The final example has no preset
+proposal, declares the consumer and gives the parameter its decision reason.
+All eight paths now pass. Owner recording is separated from review by an explicit
+stop for live unambiguous words, with placeholders for choice, paraphrase and
+session; stale owner assent must be renewed. The grant event is obtained from
+read-back before the agent's separate answer. The refusal snapshots use the
+canonical `base_path`, including the entries layout's sibling base.yml; changing
+that file in each temporary base changes the snapshot and restoring it restores
+the exact bytes. The existing end-to-end test passes in both layouts. No
+production code changed; the quickstart has 78 lines. Gate result at handoff.
+
 ogy-fb2wl / ogy-fqcen / ogy-2udme (2026-12-15): **untested as an agent eval**.
 Primary engineering metric: unsafe publication/restoration paths accepted. Adopt at
 zero with both layouts preserving the other base's acknowledged edit, relative
