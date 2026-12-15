@@ -1,5 +1,37 @@
 # OGY eval ledger
 
+Slice 26 Astra round 2 (`ogy-clfxq`, `ogy-xbjqv`, 2026-12-15): **untested as an agent eval**.
+Question: do live grants require a surviving covering target and compare filled
+granting options with their retained binding? Primary engineering metric: authority
+refusal/control failures; adopt at zero with each disabled validator detected and
+earlier receipts still readable. No model comparison or owner answers recorded.
+The CLI repro accepted an agent answer after owner-approved area removal and after
+inspected withdrawal in both layouts; unchanged filled grants disappeared from review.
+Regressions were observed red before implementation. The earlier T1 area and
+receipt-display controls had no area entry: each now creates its target instead of
+relying on dangling authority.
+The single rule in `authority.py` now uses small helpers for live targets and bound
+option comparison; no publication, snapshot-opening, assignments or v1 changes.
+Thirty added cases cover stale/fresh fingerprints with pinned R2/R3 diagnostics,
+byte-identical refusals, stale renderers under the lock, absent decision targets,
+wrong-kind area targets, independent explicit decision targets, historical receipts,
+and changed sets, fill names, delegation targets and conditions. Retained effective
+removal excludes both a source and a target left present in an interrupted snapshot;
+pending removals preserve eligibility. Seven process-local mutations caused 58
+expected failures: unchecked target (16), authored option instead
+of bound comparison (2), unchecked option (8), requiring both covering targets (2),
+omitted live activation validation (24), ignored retirement (4), and pending removal
+treated as retirement (2). Every new scenario detects its mutation;
+production files were never mutated. Temporary plugin: `/tmp/ogy_authority_mutations.py`.
+All 66 authority cases pass. Lint, typecheck (zero errors), architecture (8/8) and KB
+check pass. The final requested v3/MCP suite passes 3,584 cases with four workers in
+162.33 seconds. The first broad run exposed the receipt fixture's absent target;
+its three cases pass after adding the area. Coordinator full gate and replay remain owed.
+WHAT ELSE already tracked: `ogy-31e11` freezes same-area membership at grant time;
+`ogy-nafq9` requires retained grant-event references on load and fresh import.
+`ogy-doxzc` still needs publication/snapshot crash-recovery replay; its pure authority
+guard now rejects retired sources and targets even if their entry remains present.
+
 Combined imported-history protection (ogy-curj8, ogy-dhch2, ogy-pbsm9,
 ogy-bt3nx, 2026-12-15): **untested as an agent eval**; deterministic regression only.
 Primary engineering metric: wrong protection verdicts or preview/save disagreements;
@@ -3234,4 +3266,6 @@ in `tests/test_convert_exact.py`; see `evals/convert/README.md` ("Round 8").
 | (untested) 2026-12-15 | ogy-13eh (28b read-back part): `show --view readback [--where session]` lists every answer event with who, state, paraphrase, where, delegation and note, from history alone | none: deterministic | No eval ran; four tests cover agent and owner answers, the session filter, repeat output and usage errors. |
 | (untested) 2026-12-15 | ogy-f51g integration with PR #122: the production answer verb uses the one speaker module | none: deterministic CLI and generated MCP scenarios in both layouts | Replaced the test-only answer/reply verbs with real writer scenarios: 16 failed first, then the focused suite passed 63 cases. Kept cli_answer.py; removed cli_answers.py. Its flag declaration moved to cli_answer.configure_speaker, its hint to speaker.hint in the dispatcher, and attribution to speaker.resolve in invoke. Owner delegation refusals use the existing speaker rule. Gate result at handoff. |
 | (untested) 2026-12-15 | v1 retirement: the phase 5 order is the computed deletion waves (leaves first) of the v1 import graph, one table in `docs/thoughts/v1-retirement.md` replacing the hand-written list | none: a document and a guard test, not an eval | `tests/test_v1_deletion_waves.py` recomputes the graph from `src/ogy` (185 v1 modules), `tests/` and `tools/` and fails when a module is missing, listed twice or imported from a later row, or a test or tool is not in the row of the earliest module it imports. Mutation-checked: a row hidden in a comment, a module listed twice and a package placed after its submodule's importer each fail a test. The hand-written order is gone; the Order section keeps only what comes before phase 5. | No agent behaviour measured. The grouping of the 39 waves into rows 0 to G is a proposal for the owner; the waves themselves are not. |
+| (untested) 2026-12-15 | ogy-xbjqv, Astra authority round 1: changed reviewed inputs revoke live grants in display and activation; earlier receipts remain readable | none: deterministic CLI, review and writer-lock scenarios in both layouts; no agent comparison | Both duration repros and the unchosen-fill control failed first in both layouts. A condition-only companion exposed missing condition uses in retained dependency membership and also failed first in both layouts. Authority now invokes the dependency comparison extracted from review_history through an injected predicate, preserving acyclic imports and one comparison. Unchanged and unrelated-input controls pass; selected-option binding ignores fills retained only for other alternatives. All 100 authority cases pass, with pinned stale R2, displayed R3 and effective-grant R3 diagnostics and unchanged files after refusal. Seven process-local mutations produce 60 expected failures, including two selected-sets failures with the fill still consumed by a sibling option. | Engineering adoption: zero unauthorized grants, preserved historical receipts, controls and mutations pass their expectations. Untested as an agent eval. Final lint, typecheck, arch and ogy check pass; all 3,618 requested v3/MCP tests pass in 196.42 seconds. No Git or just check; publication.py and snapshot open path untouched. Coordinator full gate and replay remain. |
+
 | (untested) 2026-12-15 | ogy-wm93, ogy-1boa, ogy-vwxo: share option construction, qualified-part scans and projection sources in the existing check scope; remove candidate_options | none: deterministic counting, mutation and frozen-input timing; no agent comparison | At 651 entries, CPU samples before 5.79 / 5.64 / 5.44 seconds, after 4.02 / 3.40 / 3.95; minima 5.44 → 3.40 (37.5% lower). All 1,005 sorted finding lines, details and identities compare byte-identical with sp/before651.txt (cmp exit 0). The counting tests in tests/test_v3_check_speedups.py fail when old repeated-work behavior is restored: 58 option builds instead of one, serialization with no reservations, 11–13 serializations per unchanged entry with reservations, 12 source enumerations per snapshot and 12 source builds per unchanged decision. Derived order and shared alias edits are covered too. | Adopt if findings stay identical, unchanged entries build once per operation per check and minimum CPU falls; met. Untested as an agent eval. | Constructor and mutation callers were searched in src/ogy/v3 and tests/test_v3*: edit_options/patch_record share mutable aliases, so options use the check scope rather than a persistent Record cache. No existing tests or KB changed; full gate, Git and bead closure remain with the coordinator. | Scratchpad sp/speedups-after651.txt; mutation plugin /tmp/speedups_mutations.py. |
