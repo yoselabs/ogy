@@ -32,7 +32,7 @@ def call(name: str, arguments: dict[str, object]) -> dict[str, object]:
 
 
 def v3_verbs() -> set[str]:
-    choices = next(a.choices for a in v3_cli.parser()._actions if a.dest == "command")
+    choices = next(a.choices for a in v3_cli.parser(mcp=True)._actions if a.dest == "command")
     assert choices is not None
     return set(choices)
 
@@ -314,7 +314,7 @@ def test_a_relative_repository_is_resolved_once_when_the_server_is_built(tmp_pat
 def test_a_pinned_tool_does_not_describe_repo_or_rev(tmp_path: Path) -> None:
     pinned = {tool.name: tool.description or "" for tool in asyncio.run(build_v3(pinned_repo(tmp_path)).list_tools())}
     stdio = {tool.name: tool.description or "" for tool in asyncio.run(build_v3().list_tools())}
-    assert pinned.keys() == stdio.keys()
+    assert set(pinned) == set(stdio)
     for name, description in pinned.items():
         assert "--repo" not in description and "--rev" not in description, name
         assert "[--repo REPO]" in stdio[name] and "[--rev REV]" in stdio[name], name  # stdio still names both

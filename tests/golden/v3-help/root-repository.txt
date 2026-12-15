@@ -1,9 +1,9 @@
-usage: ogy3 [-h] [--repo REPO] [--rev REV] {check,show,put,review,find,answer} ...
+usage: ogy3 [-h] [--repo REPO] [--rev REV] {check,show,put,review,find,answer,locks} ...
 
 V3 requirements checker and candidate writer
 
 positional arguments:
-  {check,show,put,review,find,answer}
+  {check,show,put,review,find,answer,locks}
     check               check a directory of v3 entries
     show                print one v3 entry, or a builder view of the snapshot
     put                 validate and atomically save a candidate batch
@@ -13,6 +13,7 @@ positional arguments:
                         answers
     answer              answer a displayed decision or ordered review batch atomically (reply is
                         merged here)
+    locks               prune old unheld account lock metadata (stop older ogy binaries first)
 
 options:
   -h, --help            show this help message and exit
