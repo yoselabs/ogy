@@ -7,15 +7,14 @@ from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import effective_answers, effective_snapshot, pending_answers, prescribed_options
 from ogy.v3.candidates import option_snapshot
-from ogy.v3.field_fills import bind_supplied
+from ogy.v3.field_fills import bind_options
 from ogy.v3.fingerprints import fingerprint
-from ogy.v3.flows import mode
-from ogy.v3.graph import destination
 from ogy.v3.inspections import binding_value
-from ogy.v3.model import Record, parse_fields, validate
+from ogy.v3.model import Record
 from ogy.v3.readiness import exact
 from ogy.v3.records import record_data, thaw_value
 from ogy.v3.review_baselines import baseline_lines, call_lines
+from ogy.v3.review_dependencies import question_targets
 from ogy.v3.review_display import ReviewCard, ReviewDisplay
 from ogy.v3.review_history import recorded_choices, review_changes
 from ogy.v3.review_metadata import metadata_lines
@@ -90,15 +89,6 @@ def option_effects(snapshot: Snapshot, option: Record) -> tuple[Effect, ...]:
     return tuple(effects)
 
 
-def bind_options(entry: Record, supplied: dict[str, Value]) -> tuple[Record, ...]:
-    options = []
-    for bound in bind_supplied([record_data(option) for option in entry.options()], "Option", supplied):
-        parsed = parse_fields(bound.data, "Option")
-        validate(parsed, "Option")
-        options.append(Record(parsed, readonly=True))
-    return tuple(options)
-
-
 def fill_hints(value: Value, form: str) -> Iterator[str]:
     marker = binding_marker(value)
     if marker:
@@ -111,36 +101,6 @@ def fill_hints(value: Value, form: str) -> Iterator[str]:
         for key, child in sorted(value.items()):
             nested = key.partition("/")[0] if form == "patches" else form[4:] if form.startswith("map:") else fields.get(key, "value")
             yield from fill_hints(child, nested)
-
-
-def relevant_targets(entry: Record, options: tuple[Record, ...]) -> set[str]:
-    targets = set(entry.strings("applies_to")) | set(entry.strings("uses"))
-    for option in options:
-        effects = thaw_value(option.sets())
-        if isinstance(effects, dict) and not binding_marker(effects):
-            targets.update(effects)
-        targets.update(acceptance.text("call") for acceptance in option.records("accepts"))
-    return targets
-
-
-def call_targets(snapshot: Snapshot, targets: set[str]) -> set[str]:
-    """Bind complete results and the actions and timers read by call handling checks."""
-    reached = set(targets)
-    pending = True
-    while pending:
-        related = set(reached)
-        for flow in snapshot.flows():
-            for step in flow.records("steps"):
-                if flow.address not in reached and f"{flow.address}#steps/{step.text('id')}" not in reached:
-                    continue
-                if not step.has("to") and mode(step) != "call":
-                    continue
-                related.update(snapshot.completions(step.text("to")))
-                for outcome in step.records("outcomes"):
-                    related.update(target for target in (destination(snapshot, outcome), outcome.text("after")) if target)
-        pending = related != reached
-        reached = related
-    return reached
 
 
 def answer_lines(snapshot: Snapshot, address: str) -> list[str]:
@@ -267,17 +227,7 @@ def review_cards(
             message = f"review card is not a live decision: {address}"
             raise ValueError(message)
         options = bind_options(entry, supplied.get(address, {}))
-        targets = relevant_targets(entry, options)
-        # Reviewed prescriptions may name targets no longer present in candidate alternatives.
-        for owner, option in prescribed_options(snapshot):
-            if owner == address:
-                effects = thaw_value(option.sets())
-                if isinstance(effects, dict):
-                    targets.update(effects)
-        related = call_targets(active, targets)
-        for option in options:
-            related.update(call_targets(option_snapshot(active, option), targets))
-        targets.update(related)
+        targets = question_targets(active, entry, options)
         details = {key: value for key, value in entry.data.items() if key not in {"id", "kind", "says", "proposal"}}
         lines = [f"{address}: {exact(entry.value('says'))}"]
         changes = review_changes(snapshot, address)

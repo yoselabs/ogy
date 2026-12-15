@@ -568,10 +568,21 @@ candidate edits. Changes to selected options, question meaning and reviewed
 dependency baselines reopen cards; a chosen effect is compared with its recorded
 after-image so activation itself does not reopen its question.
 
+Dependency selection is per question, including references in surviving and pending
+choices after candidate alternatives are removed. Reopening compares dependency
+membership as well as current meaning, so a new completion reopens the caller's
+question. Batch receipt targets remain a union; membership and focused lookup
+recover each question's own references from its retained before-image and reviewed
+option. No dependency is assigned to another question merely by sharing a receipt.
+Recorded fills bind candidate and reviewed options through the same field binder
+before comparison, preserving equivalence between an unchanged marker and its value.
+
 The baseline section combines call consequences with remaining target fields,
 retaining full call and result details without repeating covered raw targets.
 It distinguishes immediate returns, handling and eventual results, and labels
-transfers directly. Local history does not authenticate the speaker. Frozen T1
+transfers directly, and asks "Call or transfer?" beside those consequences (P1).
+Authored Unicode line separators are escaped; focused show keeps exactly the
+renderer's LF boundaries. Local history does not authenticate the speaker. Frozen T1
 review binds exactly the displayed ordered questions and supplies no handling
 policy from labels. Deterministic coverage: `tests/test_v3_cli_review.py` and
 `tests/test_v3_review_cards.py`; ledger slice 22, untested as an agent eval.

@@ -23,5 +23,5 @@ def show_review(snapshot: Snapshot, address: str) -> dict[str, Value]:
         return {}
     return {
         "history": recorded_choices(snapshot, decisions),
-        "review": [*render_review(review_cards(snapshot, decisions)).splitlines()],
+        "review": [*render_review(review_cards(snapshot, decisions)).removesuffix("\n").split("\n")],
     }

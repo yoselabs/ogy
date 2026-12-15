@@ -26,6 +26,7 @@ Local trust: history does not authenticate the speaker.
   Authority: {"grants": {}, "owner": "owner"}
   Baselines (effective; omitted fields stay unchanged):
     flow/launch#steps/spawn: call -> flow/worker; waits=false
+    Call or transfer?
     Call context: {"does": "Launch work.", "id": "spawn", "who": "actor/service"}
     Immediate: flow/launch#outcomes/spawn/ack -> {"complete": "Id returned."}; details={"id": "ack", "label": "Started"}
     Eventual: flow/worker#outcomes/work/report -> {"complete": "Report available."}; details={"id": "report", "label": "Reported"}

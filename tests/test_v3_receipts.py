@@ -88,7 +88,7 @@ def write_shop(root: Path) -> Snapshot:
 
 def persist_snapshot(root, snapshot):
     for address, entry in snapshot.entries.items():
-        any_yaml.replace(root / f"{address}.yml", record_data(entry))
+        any_yaml.replace(root / f"{address}.yml", literal_data(record_data(entry)))
     used = set()
     for identity, event in snapshot.history.events.items():
         any_yaml.replace(root / "history/events" / f"{identity}.yml", literal_data(record_data(event)))

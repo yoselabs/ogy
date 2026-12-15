@@ -50,7 +50,8 @@ def blocking(finding: Finding) -> bool:
 def exact(value: Value) -> str:
     if is_missing(value):
         return "absent"
-    return json.dumps(literal_data(value), ensure_ascii=False, sort_keys=True)
+    rendered = json.dumps(literal_data(value), ensure_ascii=False, sort_keys=True)
+    return rendered.replace("\x85", "\\u0085").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
 
 
 @dataclass(frozen=True)

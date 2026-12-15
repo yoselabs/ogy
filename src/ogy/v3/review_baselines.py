@@ -32,6 +32,7 @@ def call_lines(snapshot: Snapshot, targets: set[str]) -> tuple[str, ...]:
                 callee = step.text("to")
                 recipient = callee if address_key(callee) else exact(step.value("to"))
                 lines.append(f"{subject}: call -> {recipient}; waits={exact(step.value('waits'))}")
+                lines.append("Call or transfer?")
                 context = {key: value for key, value in record_data(step).items() if key not in {"to", "waits", "outcomes"}}
                 lines.append(f"Call context: {exact(context)}")
                 outcomes = step.value("outcomes")
@@ -57,6 +58,7 @@ def call_lines(snapshot: Snapshot, targets: set[str]) -> tuple[str, ...]:
                 if transfer:
                     recipient = transfer if address_key(transfer) else exact(outcome.child("to").value("flow"))
                     lines.append(f"{subject}/{outcome.text('id')}: transfer -> {recipient}")
+                    lines.append("Call or transfer?")
     return tuple(lines)
 
 

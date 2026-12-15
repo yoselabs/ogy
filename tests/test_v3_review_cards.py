@@ -136,7 +136,7 @@ def test_delegate_review_separates_immediate_eventual_common_and_branch_effects(
     assert "flow/launch#steps/spawn: call -> flow/worker; waits=false" in rendered
     assert 'Immediate: flow/launch#outcomes/spawn/ack -> {"complete": "Id returned."}' in rendered
     assert 'Eventual: flow/worker#outcomes/work/report -> {"complete": "Report available."}' in rendered
-    assert "Call or transfer?" not in rendered
+    assert "Call or transfer?" in rendered
     assert "Call context:" in rendered
     common, branches = rendered.split("  Option poll:", 1)
     assert "Common effects:" in common
@@ -274,7 +274,7 @@ def test_transfer_is_distinct_and_missing_call_recipient_is_visible():
     assert "call -> absent" in rendered
     assert "Eventual: unknown" in rendered
     assert "transfer -> flow/worker" in rendered
-    assert "Call or transfer?" not in rendered
+    assert "Call or transfer?" in rendered
 
 
 def test_frozen_t1_review_matches_golden_without_inventing_policy():

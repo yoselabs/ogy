@@ -1,5 +1,30 @@
 # OGY eval ledger
 
+Slice 22 round 2 (ogy-m8j4, 2026-12-15): **untested as an agent eval**.
+Astra's six blockers are replayed through the real review/show commands on both
+`entries` and `facts`. Primary engineering metric: review/show regression failures;
+adopt only at zero plus bare `just check` exit 0. Tests extract the complete ordered
+card list and fingerprint from command output, then submit them to `locked_review`.
+Four corrected critical cases reproduced acceptance of a stale fingerprint after
+another result change. The completion-membership, Unicode separator and unrelated
+batch-question cases failed before their fixes. Corrected typed fixture boundaries
+then reproduced all eight fill-in and P1 cases; earlier fixture errors are excluded.
+
+All 270 focused cases pass, including 86 new cases: retained dependencies and
+further changes, newly introduced completions, all 11 Python line separators in
+questions/labels/proposals, per-question batch scope, marker and bound fill-in
+representations, and the call-or-transfer question. One dependency calculation
+serves rendering, reopening and focused lookup. The existing field binder compares
+both candidate and reviewed options; the slice 21 receipt builder and codec are
+unchanged. No historical display decoder or new receipt format is introduced.
+
+Changed goldens: `tests/golden/v3/review-delegate.txt`, `review-t1.txt`, `t1.json`,
+`overlay/accepted.json` and `overlay/second.json`. Fourteen JSON show records change;
+all check/readiness records, exit codes and stderr remain identical. The second
+overlay also exposes its previously omitted worker-result dependency. The inline
+shop, pet-shop and parameter-reason goldens stay unchanged. Final bare-gate results
+are reported at handoff; no model arms or owner-comprehension claims.
+
 Slice 22 review and focused show (ogy-m8j4, 2026-12-15): **untested as an agent eval**.
 Question: do both commands expose the same exact review binding, reopened meanings
 and recorded choices without creating assent or a stored round? Primary engineering

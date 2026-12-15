@@ -20,11 +20,14 @@ from ogy.v3.inspections import fingerprint
 from ogy.v3.records import record_data
 
 SHOP = Path("tests/fixtures/v3/pet-shop")
-TESTED_FILE_OPTIONS = {"put": {"--file"}}  # the file-taking options below that have a test; `answer` has no v3 verb yet
-TESTED_STANDARD_INPUT = {"put": False}  # no help line documents standard input, so none is tested
+TESTED_FILE_OPTIONS = {"put": {"--file"}, "review": set()}  # review reads the snapshot, never a batch file
+TESTED_STANDARD_INPUT = {"put": False, "review": False}  # neither help documents standard input
 # Every argument of a verb, classified: input paths are tested below; the rest read no batch. A new argument fails the tripwire until
 # it is added here, on one side or the other.
-BATCH_FREE_ARGUMENTS = {"put": {"-h", "--help", "--preview", "--repo", "--rev", "directory"}}
+BATCH_FREE_ARGUMENTS = {
+    "put": {"-h", "--help", "--preview", "--repo", "--rev", "directory"},
+    "review": {"-h", "--help", "--repo", "--rev", "directory", "--cards", "--all"},
+}
 
 
 def subparser(name: str) -> argparse.ArgumentParser:
@@ -87,15 +90,15 @@ def test_put_saves_a_batch_given_as_a_file(tmp_path, capsys, option, suffix):
 
 def test_a_path_the_help_documents_is_tested(capsys):
     """Given a verb's help, every file option and every mention of standard input has a test in this file."""
-    for name in ("put",):
-        assert file_options(name) == TESTED_FILE_OPTIONS[name], f"{name}: a file option was added or removed; test it here"
+    for name, tested_options in TESTED_FILE_OPTIONS.items():
+        assert file_options(name) == tested_options, f"{name}: a file option was added or removed; test it here"
         arguments = {a.option_strings[0] if a.option_strings else a.dest for a in subparser(name)._actions}
-        unknown = arguments - BATCH_FREE_ARGUMENTS[name] - TESTED_FILE_OPTIONS[name]
+        unknown = arguments - BATCH_FREE_ARGUMENTS[name] - tested_options
         assert not unknown, f"{name}: new argument(s) {sorted(unknown)}; if one takes input, test its path here, then classify it"
         text = " ".join(subparser(name).format_help().lower().split())
         documents_stdin = bool(re.search(r"stdin|standard input|piped|(^|\s)'?-'?(\s|$|[,.;)])", text))
         assert documents_stdin == TESTED_STANDARD_INPUT[name], f"{name}: the help documents standard input; test it here (ogy-3qe6)"
-    assert set(cli.MODULES) == {"check", "show", "put"}, (
+    assert set(cli.MODULES) == {"check", "show", "put", "review"}, (
         "a verb was added: test every input path its help documents here (answer: ogy-tk6v)"
     )
 
