@@ -8,7 +8,7 @@ lazy from collections.abc import Iterator
 from ogy.v3.check_scope import Scoped, per_record, per_snapshot
 from ogy.v3.identities import collision_key
 from ogy.v3.model import KINDS, Record, Value, record_data, shape_error
-from ogy.v3.schema import COMMON, SHAPES
+from ogy.v3.schema import SHAPES, fields_of
 
 type PartKey = tuple[str, str]
 
@@ -66,7 +66,7 @@ def part_address(scope: str, identity: str) -> str:
 def owned_collections(
     data: dict[str, Value], shape: str, owner: str, *, effects: bool = True, hypothetical: bool = False, ancestry: bool = False
 ) -> Iterator[tuple[str, str, Value, bool]]:
-    fields = {**COMMON, **SHAPES.get(shape, {})} if shape in KINDS else SHAPES.get(shape, {})
+    fields = fields_of(shape, strict=False)
     for name, value in data.items():
         form = fields.get(name, "")
         if form.startswith(("list:", "map:")):

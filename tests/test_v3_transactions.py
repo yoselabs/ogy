@@ -15,7 +15,6 @@ from ogy.v3.cli import check, run
 from ogy.v3.inspections import fingerprint
 from ogy.v3.links import Finding
 from ogy.v3.model import (
-    COMMON,
     KINDS,
     REQUIRED,
     SHAPES,
@@ -29,6 +28,7 @@ from ogy.v3.model import (
 )
 from ogy.v3.records import record_data
 from ogy.v3.rules import Rule
+from ogy.v3.schema import COMMON
 from ogy.v3.snapshot import Context, Snapshot, base_path, load, read_entry
 from ogy.v3.transactions import preview_batch
 from ogy.v3.values import FillValue, Unresolved

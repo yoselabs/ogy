@@ -29,6 +29,7 @@ class BusyError(OSError):
 
 
 IDENTITY_ATTEMPTS = 8
+DEFAULT_PRUNE_AGE_SECONDS = 86400  # one day: the one default for the API, the parser and its help
 
 
 def verified_lock(path: Path, label: str, *, timeout: float | None = 0.0) -> ProcessLock:
@@ -131,7 +132,12 @@ def lock_path(root: Path) -> Path:
     or a writer nonce at the pathname before entering (including pre-opened contenders).
     Failed bootstraps leave no metadata or speculative directories in the base's tree.
     """
-    return lock_home() / f"{digest(working_root(root).as_posix(), length=64)}.lock"
+    return established_lock_path(working_root(root))
+
+
+def established_lock_path(root: Path) -> Path:
+    """The lock pathname of a root that `working_root` already established (one boundary scan, not two)."""
+    return lock_home() / f"{digest(root.as_posix(), length=64)}.lock"
 
 
 def registration_needed(root: Path, path: Path) -> bool:
@@ -208,7 +214,7 @@ def prepare_home(path: Path, *, create: bool = True) -> None:
 def acquire(root: Path, label: str, *, shared: bool = False) -> ExitStack:
     lock_home()  # Refuse unstable metadata identity before inspecting the base.
     root = working_root(root)
-    path = lock_path(root)
+    path = established_lock_path(root)
     prepare_home(path.parent)
     try:
         with ExitStack() as locks:
@@ -242,7 +248,7 @@ class PruneResult:
     changed: int = 0
 
 
-def prune(*, min_age_seconds: float = 86400, dry_run: bool = False) -> PruneResult:
+def prune(*, min_age_seconds: float = DEFAULT_PRUNE_AGE_SECONDS, dry_run: bool = False) -> PruneResult:
     """Reclaim old unheld lock metadata, streaming the namespace and retaining undo.
 
     Both modes compare a read-only exclusive probe's descriptor with the original

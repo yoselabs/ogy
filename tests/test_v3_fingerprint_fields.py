@@ -4,12 +4,11 @@ from copy import deepcopy
 lazy from collections.abc import Callable
 
 import pytest
-from tests.v3_schema import fields_of
 
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.model import Record
 from ogy.v3.records import record_data
-from ogy.v3.schema import KINDS, SHAPES, Reference
+from ogy.v3.schema import KINDS, SHAPES, Reference, fields_of
 from ogy.v3.values import FillValue, Unresolved, Value
 
 Path = tuple[str | int, ...]

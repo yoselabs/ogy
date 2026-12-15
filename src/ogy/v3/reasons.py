@@ -7,8 +7,9 @@ from typing import TYPE_CHECKING
 from ogy.v3.assignments import effective_answers
 from ogy.v3.directed_graph import reachable
 from ogy.v3.links import Finding, walked
-from ogy.v3.model import COMMON, KINDS, SHAPES
+from ogy.v3.model import KINDS
 from ogy.v3.rules import Rule
+from ogy.v3.schema import fields_of
 from ogy.v3.values import is_known
 
 if TYPE_CHECKING:
@@ -52,7 +53,7 @@ def check_reasons(snapshot: Snapshot, flows: list[Record]) -> list[Finding]:
                 findings.append(
                     Finding(Rule.KNOWN_REASON, address, "supply a known reason", field_path="because", snapshot=snapshot.context)
                 )
-        fields = {**COMMON, **SHAPES.get(kind, {})} if kind in KINDS else {}
+        fields = fields_of(kind) if kind in KINDS else {}
         for field, form in fields.items():
             if form == "reason" and field in entry.data and address not in rooted:
                 findings.append(

@@ -174,10 +174,15 @@ Label `one-version`, each discovered from ogy-9c1q; closing a bead marks its row
 
 - at the switch: ogy-hpkmp (D-A34, D-B1, D-B2, D-B3, D-B4, D-B7, D-B8, D-B9, D-B13, D-B14, D-B15, D-B16, D-B17)
 - lane F: ogy-221ty (D-A2, D-A3, D-A4, D-A25, D-A26, D-A27)
-- lane G: ogy-3pvl1 (D-A7, D-B30, D-B39)
+- lane G: ogy-3pvl1 (D-A7, D-B30, D-B39): done. D-A7 and D-B39 removed in the lock one-version PR; D-B30 went with the reader slots (ogy-bcmm7).
 - lane D: ogy-e0e5c (D-A23, D-A24, D-B25, D-B40)
 - row 0 convert: ogy-nsnkp (D-A40, D-B11, D-B12)
 - KB via ogy: ogy-5npy8 (D-B5, D-B32)
+
+## Done
+
+- D-A8 (ogy-alfvx), D-A9 (ogy-yseon), D-A33 (ogy-qz5z9): shared helpers `schema.fields_of`, `assignments.answer_states`, `baseline_lines(calls=)`.
+- D-A5 (ogy-gypbp): not done; both calls are in `cli_review.py` (lane C).
 
 ## Status
 

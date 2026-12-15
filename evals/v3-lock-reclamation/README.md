@@ -3,6 +3,9 @@
 Engineering regression, **untested as an agent eval**. No capture-flow or model
 comparison is claimed; the repeated/blinded agent protocol does not apply.
 
+Historical protocol note: the gate and reader slots this eval mentions were removed by ogy-bcmm7; the
+current contract is `evals/v3-shared-flock/README.md`. Observations stay as measured then.
+
 Question: can production metadata be reclaimed while current contenders still
 run, without admitting a holder on an unlinked inode? Primary metric: zero
 admissions on orphaned inodes in the controlled open-before-unlink scenario.
@@ -21,20 +24,20 @@ temporary OGY_V3_LOCK_HOME namespaces, never the real account cache.
 The production helper passes a fresh 256-bit nonce in public ProcessLock metadata,
 then uses public `holder(path)` to compare pid and nonce before admitting work.
 Missing or mismatched identity closes the handle and retries at most eight times.
-Every writer, gate, reader slot, registration acquisition and pruner uses it.
+Every writer, registration acquisition and pruner uses it (the gate and reader slots of PR #156 were
+removed by ogy-bcmm7; shared readers verify identity by fstat, see evals/v3-shared-flock/README.md).
 A verified holder cannot be unlinked by another conforming pruner: that pruner
 cannot acquire its kernel lock. A pre-opened descriptor can flock the removed inode
 after release, but its metadata writes go only to that inode; the pathname check
 fails before admission. Its retry either acquires the current file or sees busy.
 This argument applies equally to another pruner paused before flock.
 
-Normal release retains files: unlinking every gate and up to 32 slots per writer
-would churn hot files. Explicit prune streams the directory, samples file mtime
+Normal release retains files: unlinking a hot writer lock file per command would churn it. Explicit prune streams the directory, samples file mtime
 against a one-day default cutoff, takes a verified nonblocking lock, compares the
 candidate's device/inode with the current pathname, and unlinks under ownership.
 Age is sampled before acquisition (which rewrites mtime), so it is policy rather
-than a proof of quiescence. Dry runs use public `process_lock.probe` without
-acquisition, writes or unlinking, preserving holder bytes and file timestamps.
+than a proof of quiescence. Dry runs probe without acquisition, writes or unlinking, preserving holder bytes and
+file timestamps (the probe takes an exclusive lock for an instant; see evals/v3-shared-flock/README.md).
 They also leave a missing namespace absent.
 Unexpected filesystem errors fail the command; held/changing identities are busy.
 Only recognized regular lock files qualify; undo, unknown files and symlinks stay.

@@ -5,9 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
-from ogy.v3.model import COMMON, KINDS, SHAPES, Record, reference_form, text_matches
+from ogy.v3.model import KINDS, SHAPES, Record, reference_form, text_matches
 from ogy.v3.records import thaw_value
-from ogy.v3.schema import Reference, ReferenceRole
+from ogy.v3.schema import Reference, ReferenceRole, fields_of
 from ogy.v3.values import Value, is_known
 
 if TYPE_CHECKING:
@@ -75,7 +75,7 @@ def walk(
     occurrence: tuple[str | int, ...] = (),
 ) -> Iterator[tuple[str, Link]]:
     """Extract declared references, preserving each occurrence and its patch role."""
-    fields = {**COMMON, **SHAPES[shape]} if shape in KINDS else SHAPES[shape]
+    fields = fields_of(shape)
     for key, form in fields.items():
         value = field_value(record, shape, key)
         if (not record.has(key)) or value is None or (not isinstance(value, (list, dict)) and not is_known(value)):

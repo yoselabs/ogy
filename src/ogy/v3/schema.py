@@ -133,6 +133,15 @@ SHAPES: dict[str, dict[str, str]] = {
     },
 }
 KINDS = tuple(name for name in SHAPES if name.islower())
+
+
+def fields_of(shape: str, *, strict: bool = True) -> dict[str, str]:
+    """The fields of an entry kind (with the common ones) or a nested shape, as an independent map; an unknown shape is a
+    `KeyError`, or no fields when not `strict`."""
+    declared = SHAPES[shape] if strict else SHAPES.get(shape, {})
+    return {**COMMON, **declared} if shape in KINDS else dict(declared)
+
+
 REQUIRED = {
     "Contract": {"runner"},
     "Answer": {"chose"},
