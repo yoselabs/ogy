@@ -1,5 +1,18 @@
 # OGY eval metrics: what each one told us
 
+Combined imported-history protection (`ogy-curj8`, 2026-12-15): **untested as an
+agent eval**. Primary engineering metric: incorrect protection verdicts or
+preview/save disagreements; adoption requires zero and the single bare gate green.
+Corrected failure-first baseline: 10 failures / 24 cases; repaired agreement and
+unchanged history-review run: 250 passes. Both layouts and both conflicting import
+orders are covered. Removed two writer-only protection calls and the save-only
+retained-event-as-import classification; one shared protection entry point owns
+the combined-history verdict. Eight replay diagnostic regressions were caught and
+fixed without editing existing tests. Ruff and types pass; full v3: 3,680 passed
+with four workers in 174.96 seconds. KB check passes; the single bare `just check`
+exits 0 (5,621 Python tests, 38 shell checks). Final agreement failures: 0 / 24.
+No agent-performance metric or model comparison measured. See [ledger](ledger.md).
+
 Slice 26 Astra round 1 (`ogy-vdhc`, 2026-12-15): **untested as an agent eval**.
 Primary engineering metric: accepted revoked-source grants, with adoption requiring
 zero and readable historical delegated receipts. Ten behavioral failures became green;
@@ -2185,3 +2198,38 @@ claims refuse without writes, and the bare gate passes. Sixteen integration
 cases failed before wiring the real verb; the focused suite then passed 63 cases.
 The synthetic answer/reply test verbs and their stand-in owner boundary are gone.
 cli_answer.py is the one adapter; speaker.py remains the one policy module.
+
+ogy-wm93, ogy-1boa, ogy-vwxo (2026-12-15): **untested as an agent eval**.
+Engineering adoption rule: byte-identical findings, one build per unchanged
+record and operation within a check, one source enumeration per snapshot,
+and lower minimum CPU time over three runs of the same 651-entry input.
+Before `process_time` samples: 5.47 / 5.73 / 5.33 seconds; after:
+2.80 / 2.81 / 3.08 seconds (lane E, same machine, back to back).
+Minima 5.33 → 2.80 seconds, 47% lower. The builder's own run on a busier
+machine read 5.44 → 3.40.
+All 1,005 sorted findings, details and identities match `sp/before651.txt`
+byte for byte (`cmp` exit 0); no goldens changed.
+
+Counting tests restore the old repeated-work behavior in process and fail:
+58 option builds for one original decision, serialization despite empty
+reservations, 11–13 serializations per unchanged entry with reservations,
+12 source enumerations for the base snapshot, and 12 source builds per
+unchanged decision. With the shared memo, each count is one (zero with no
+reservations). A source-order scenario also fails when entry reuse is removed.
+Removing the reserved-part snapshot memo causes two aggregate builds for one
+snapshot. Omitting the reviewed-effect signature leaves a stale reviewed flag
+when answers change; its scenario fails. A persistent options cache misses
+the alias edit (value 3 instead of 19), and its safety scenario fails too.
+Shared alias edits, all three Record mutators between checks, and touched
+decision refresh have explicit safety scenarios. The caller audit found
+shared mutable option dictionaries in `tests/v3_records.py`; caching is
+therefore confined to the existing trusted check lifetime, cleared on exit
+and exceptions. No agent-performance metric was measured. Full gate, Git
+operations and bead closure remain with the coordinator.
+
+Validation for these three speedups: the requested `tests/test_v3_*.py`
+run passes 3,375 cases in 341.16 seconds, including the incremental/full
+and memo suites. The final speedup file passes all seven scenarios (the
+reviewed-signature scenario was added while the larger suite was running).
+Ruff lint/format and pyrefly pass; changed source files and functions meet
+the 400/80-line caps. The final findings dump again passes `cmp` with exit 0.
