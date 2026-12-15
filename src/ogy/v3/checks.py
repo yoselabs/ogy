@@ -11,7 +11,7 @@ from ogy.v3.assignments import check_assignments, duplicate_answer_ids, projecti
 from ogy.v3.candidates import CreationConflictError, creations
 from ogy.v3.choices import check_choices
 from ogy.v3.data import check_data
-from ogy.v3.flows import check_flow
+from ogy.v3.flows import FlowAnalysis, check_flow
 from ogy.v3.links import Finding, check_links, entry_findings, once_per_snapshot
 from ogy.v3.reasons import check_reasons
 from ogy.v3.rules import Rule
@@ -55,10 +55,11 @@ def plain_check(
     findings = entry_findings(snapshot, stored=stored, inherited=inherited, creation_history=creation_history)
     if any(error.subject_collision for error in snapshot.errors):
         return findings
-    for flow in snapshot.flows():
-        findings.extend(check_flow(snapshot, flow))
-    findings.extend(check_states(snapshot))
-    findings.extend(check_reasons(snapshot))
+    analysis = FlowAnalysis.build(snapshot)
+    for flow in analysis.flows:
+        findings.extend(check_flow(snapshot, flow, analysis))
+    findings.extend(check_states(snapshot, analysis))
+    findings.extend(check_reasons(snapshot, analysis.flows))
     findings.extend(check_data(snapshot))
     findings.extend(check_choices(snapshot))
     findings.extend(check_assignments(snapshot))
@@ -95,7 +96,7 @@ def check(
             hypothetical=False,
         )
     inherited = inherited if mode == "candidate" and inherited is not None and inherited.hypothetical else None
-    inspect = partial(plain_check, creation_history=creation_history)
+    inspect = partial(plain_check, creation_history=creation_history) if creation_history is not None else plain_check
     with snapshot.trusted_index() as indexed:  # its options are projected many times: each adds only what it changes (ogy-e9kc)
         findings = inspect(indexed, stored=mode != "projection", inherited=inherited)
         if any(error.subject_collision for error in indexed.errors) or duplicate_answer_ids(indexed.answers or ()):

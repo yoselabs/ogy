@@ -6,9 +6,8 @@ from math import isfinite
 from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import effective_answers
-from ogy.v3.candidates import decision_body
 from ogy.v3.directed_graph import derived_closure
-from ogy.v3.links import Finding, walk
+from ogy.v3.links import Finding, walked
 from ogy.v3.model import KINDS, Record
 from ogy.v3.rules import Rule
 from ogy.v3.values import is_known
@@ -47,16 +46,17 @@ def active_links(snapshot: Snapshot) -> Iterator[tuple[str, Link]]:
         kind = entry.text("kind")
         if kind not in KINDS:
             continue
-        active = decision_body(entry)
-        yield from walk(active, kind, address, address)
+        yield from walked(snapshot, entry, kind, address, address, body=kind == "decision")
     for answer in effective_answers(snapshot):
         option = answer.option
-        yield from walk(
-            option.child("delegates"),
+        yield from walked(
+            snapshot,
+            option,
             "Grant",
             answer.decision,
             f"{answer.decision}#options/{option.text('id')}",
             occurrence=("options", option.text("id"), "delegates"),
+            child="delegates",
         )
 
 

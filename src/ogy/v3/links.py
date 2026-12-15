@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field, replace
-from functools import cached_property
+from functools import cached_property, partial
 from typing import TYPE_CHECKING, Literal
 
 from ogy.v3.candidates import (
@@ -12,16 +12,18 @@ from ogy.v3.candidates import (
     candidate_options,
     decision_body,
     option_snapshot,
+    patched_entries,
     projection_steps,
     proposal_options,
 )
+from ogy.v3.check_scope import per_record
 from ogy.v3.identities import collision_key, refuse_reuse
-from ogy.v3.model import KINDS, Record, ShapeError, literal_data, record_data, validate_entry
+from ogy.v3.model import KINDS, Record, ShapeError, Value, literal_data, record_data, validate_entry
 from ogy.v3.qualified_ids import aligned_inheritance
 from ogy.v3.records import thaw_value
 from ogy.v3.reference_walk import Link, references, walk
 from ogy.v3.rules import Category, Rule
-from ogy.v3.snapshot import Context
+from ogy.v3.snapshot import Context, subject_items
 lazy from ogy.v3.history import History
 lazy from ogy.v3.snapshot import Snapshot
 
@@ -130,6 +132,29 @@ class Finding:
         return self.check, self.variant, self.subject, path, tuple(sorted(self.addresses))
 
 
+def walked(
+    snapshot: Snapshot,
+    record: Record,
+    shape: str,
+    owner: str,
+    subject: str,
+    *,
+    path: str = "",
+    occurrence: tuple[str | int, ...] = (),
+    body: bool = False,
+    child: str = "",
+) -> list[tuple[str, Link]]:
+    """Extract references once for these exact traversal arguments, leaving resolution to each snapshot."""
+
+    def compute() -> list[tuple[str, Link]]:
+        active = record.child(child) if child else record
+        if body:
+            active = decision_body(active)
+        return list(walk(active, shape, owner, subject, path=path, occurrence=occurrence))
+
+    return per_record(snapshot, record, ("walk", shape, owner, subject, path, occurrence, body, child), compute)
+
+
 def valid_link(snapshot: Snapshot, link: Link) -> bool:
     base, _, part = link.target.partition("#")
     if link.target not in snapshot.subjects or base.split("/")[0] not in link.kinds:
@@ -152,6 +177,19 @@ def reuse_message(identity: str, *, taken: bool) -> str:
     return ""
 
 
+def validated_data(entry: Record, owner: str) -> tuple[dict[str, Value], tuple[str, str] | None]:
+    data = record_data(entry)
+    try:
+        validate_entry(data, owner)
+    except ValueError as error:
+        return data, (str(error), error.field_path if isinstance(error, ShapeError) else "")
+    return data, None
+
+
+def shape_finding(snapshot: Snapshot, owner: str, error: tuple[str, str]) -> Finding:
+    return Finding(Rule.ENTRY_SHAPE, owner, error[0], field_path=error[1], snapshot=snapshot.context)
+
+
 def entry_findings(
     snapshot: Snapshot, *, stored: bool = False, inherited: Snapshot | None = None, creation_history: History | None = None
 ) -> list[Finding]:
@@ -170,11 +208,11 @@ def entry_findings(
             previous = identities.get(identity)
             identity_errors.append((owner, message, (previous,) if previous else ()))
         identities[identity] = owner
-        typed_valid = False
+        data, error = per_record(snapshot, entry, ("validate", owner), partial(validated_data, entry, owner))
+        if error is not None:
+            findings.append(shape_finding(snapshot, owner, error))
+            continue
         try:
-            data = record_data(entry)
-            validate_entry(data, owner)
-            typed_valid = True
             if stored:
                 previous = (
                     aligned_inheritance(data, record_data(inherited.entries[owner]), entry.text("kind"), owner)
@@ -184,11 +222,8 @@ def entry_findings(
                 validate_entry(literal_data(data, inherited=previous), owner)
         except ValueError as error:
             path = error.field_path if isinstance(error, ShapeError) else ""
-            findings.append(Finding(Rule.ENTRY_SHAPE, owner, str(error), field_path=path, snapshot=snapshot.context))
-            if not typed_valid:
-                continue
-        active = decision_body(entry) if entry.text("kind") == "decision" else entry
-        for subject, link in walk(active, entry.text("kind"), owner, owner):
+            findings.append(shape_finding(snapshot, owner, (str(error), path)))
+        for subject, link in walked(snapshot, entry, entry.text("kind"), owner, owner, body=entry.text("kind") == "decision"):
             if not valid_link(snapshot, link):
                 findings.append(
                     Finding(
@@ -213,7 +248,7 @@ def entry_findings(
                         snapshot=snapshot.context,
                     )
                 )
-            for option in candidate_options(entry):
+            for option in per_record(snapshot, entry, ("options",), partial(candidate_options, entry)):
                 findings.extend(option_findings(snapshot, owner, option, creation_history=creation_history))
     findings.extend(
         Finding(Rule.ENTRY_ID, owner, text, addresses=addresses, field_path="id", snapshot=snapshot.context)
@@ -222,15 +257,72 @@ def entry_findings(
     return findings
 
 
+def option_resolution(
+    snapshot: Snapshot,
+    option: Record,
+    links: list[tuple[str, Link]],
+    effects: Value,
+    *,
+    owner: str = "",
+    creation_history: History | None = None,
+) -> tuple[bool, ...]:
+    """Resolve only when patched entry identities or relevant subject membership change within this check."""
+
+    if not links:
+        return ()
+
+    def compute() -> tuple[bool, ...]:
+        projected = (
+            option_snapshot(snapshot, option, owner, creation_history=creation_history)
+            if owner or creation_history is not None
+            else option_snapshot(snapshot, option)
+        )
+        return tuple(valid_link(projected, link) for _, link in links)
+
+    if owner or creation_history is not None:
+        return compute()  # placement depends on the creating event, beyond the entry/subject signature
+    if not isinstance(effects, dict) or any(not isinstance(target, str) or not target for target in effects):
+        return compute()
+    deps = tuple((target, id(snapshot.entries.get(target))) for target in effects)
+
+    def touched() -> tuple[tuple[str, ...], frozenset[str], tuple[str, ...], tuple[Record, ...]]:
+        names = {link.target for _, link in links}
+        old: set[str] = set()
+        new: list[str] = []
+        retained = []
+        for target, baseline, produced in patched_entries(snapshot, effects):
+            # Retain baselines as well as names so their identity cannot be recycled within the scope.
+            retained.append(baseline)
+            if target in snapshot.entries:
+                old.update(subject for subject, _ in subject_items(target, baseline))
+            if produced is not None:
+                new.extend(subject for subject, _ in subject_items(target, produced))
+        return tuple(sorted(names | old | set(new))), frozenset(old), tuple(new), tuple(retained)
+
+    names, old, new, _ = per_record(snapshot, option, ("touched", deps), touched)
+    if len(new) != len(set(new)) or any(name in snapshot.subjects and name not in old for name in new):
+        return compute()  # a produced subject is taken: which entry `derive` keeps depends on their order, which no signature holds
+    signature = deps, tuple(name in snapshot.subjects for name in names)
+    return per_record(snapshot, option, ("resolve", signature), compute)
+
+
 def option_findings(snapshot: Snapshot, owner: str, option: Record, *, creation_history: History | None = None) -> list[Finding]:
     findings = []
     subject = f"{owner}#options/{option.text('id')}"
-    projected = option_snapshot(snapshot, option, owner, creation_history=creation_history)
-    active = Record({key: value for key, value in option.data.items() if key != "sets"})
-    for local, link in walk(
-        active, "Option", owner, subject, path=f"options/{option.text('id')}.", occurrence=("options", option.text("id"))
-    ):
-        if not valid_link(projected, link):
+    effects = per_record(snapshot, option, ("effects",), lambda: thaw_value(option.sets()))
+    links = walked(
+        snapshot,
+        option,
+        "Option",
+        owner,
+        subject,
+        path=f"options/{option.text('id')}.",
+        occurrence=("options", option.text("id")),
+        body=True,
+    )
+    resolved = option_resolution(snapshot, option, links, effects, owner=owner, creation_history=creation_history)
+    for (local, link), valid in zip(links, resolved, strict=True):
+        if not valid:
             findings.append(
                 Finding(
                     Rule.OPTION_LINK,
@@ -244,9 +336,7 @@ def option_findings(snapshot: Snapshot, owner: str, option: Record, *, creation_
             )
     findings.extend(
         Finding(Rule.PATCH_TARGET, subject, f"invalid patch target {target}", addresses=(target,), snapshot=snapshot.context)
-        for effects in (thaw_value(option.sets()),)
-        if isinstance(effects, dict)
-        for target in effects
+        for target in (effects if isinstance(effects, dict) else ())
         if not list(references(target)) or "#" in target
     )
     return findings

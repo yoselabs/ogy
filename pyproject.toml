@@ -270,6 +270,8 @@ runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 # TID251: tests are pytest, set repositories up with raw git (conftest) and read the CLI parser's subcommands (test_mcp);
 # keep subprocess out of tests by review.
 "tests/**" = ["ANN", "ARG", "S101", "S104", "S105", "S106", "PLR2004", "PLR0915", "PYI034", "TRY300", "TRY301", "FBT001", "SLF", "INP", "T201", "TID251"]
+# Seeded property patches are reproducible test data, not cryptography.
+"tests/test_v3_incremental_equals_full.py" = ["S311"]
 # evals/: pre-registered protocol scripts, run as `python3 -I <script>`, never imported. Their hyphenated names are cited by the
 # protocol's own documents, so the files stay as named (INP001: not a package). The two blind.py shuffle with a seeded
 # random.Random so a blinding is reproducible (S311: not cryptography).
@@ -436,7 +438,7 @@ layers = ["ogy.__main__", "ogy.entry", "ogy.web", "ogy.mcp_server", "ogy.cli", "
 [[tool.importlinter.contracts]]
 name = "The v3 dispatcher sits above its independent verb modules"
 type = "layers"
-layers = ["ogy.v3.cli", "ogy.v3.cli_answers | ogy.v3.cli_check | ogy.v3.cli_find | ogy.v3.cli_put | ogy.v3.cli_review | ogy.v3.cli_show", "ogy.v3.speaker"]
+layers = ["ogy.v3.cli", "ogy.v3.cli_answer | ogy.v3.cli_check | ogy.v3.cli_find | ogy.v3.cli_put | ogy.v3.cli_review | ogy.v3.cli_show", "ogy.v3.speaker"]
 
 [[tool.importlinter.contracts]]
 name = "No import cycles between the modules of ogy"

@@ -89,7 +89,7 @@ def proposal_options(entry: Record) -> list[Record]:
 
 
 def decision_body(entry: Record) -> Record:
-    return Record({key: value for key, value in entry.data.items() if key != "options"})
+    return Record(entry.data)  # `data` already leaves out the options
 
 
 def reviewed_history(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
@@ -144,6 +144,15 @@ def replay_patch(
     return {"area": recorded.value("area"), **patch}
 
 
+def patched_entries(snapshot: Snapshot, effects: dict[str, Value]) -> Iterator[tuple[str, Record, Record | None]]:
+    """Each effect's baseline and resulting entry, using the same patch semantics as projection."""
+    for target, patch in effects.items():
+        kind, _, identity = target.partition("/")
+        baseline = snapshot.entries.get(target, Record({"id": identity, "kind": kind}))
+        produced = baseline.patched(Record(patch)) if isinstance(patch, dict) else snapshot.entries.get(target)
+        yield target, baseline, None if patch is None else produced
+
+
 def option_snapshot(
     snapshot: Snapshot,
     option: Record,
@@ -156,30 +165,36 @@ def option_snapshot(
     created = creations(placement_history) if owner else {}
     entries = dict(snapshot.entries)
     errors = list(snapshot.errors)
-    effects = thaw_value(option.sets())
+    raw = thaw_value(option.sets())
+    effects = raw if isinstance(raw, dict) else {}
+    effects = {
+        target: replay_patch(snapshot, placement_history, target, patch, created.get(target), owner=owner, answer=answer)
+        if isinstance(patch, dict)
+        else patch
+        for target, patch in effects.items()
+    }
     reserved = set(snapshot.reserved_ids)
     origins = dict(snapshot.selection_origins)
     history = snapshot.history.reviewed(snapshot.entries)
-    for target, patch in effects.items() if isinstance(effects, dict) else ():
-        kind, _, identity = target.partition("/")
-        baseline = entries.get(target, Record({"id": identity, "kind": kind}))
-        if kind == "decision" and target not in origins:
+    for target, baseline, produced in patched_entries(snapshot, effects):
+        patch = effects[target]
+        if target.partition("/")[0] == "decision" and target not in origins:
             origins[target] = Record(record_data(baseline), readonly=True)
         if patch is None:
             if target in entries:
                 entries.pop(target)
                 reserved.add(collision_key(target.partition("/")[2]))
         elif isinstance(patch, dict):
-            projected_patch = replay_patch(snapshot, placement_history, target, patch, created.get(target), owner=owner, answer=answer)
             errors.extend(
                 LoadError(target, f"{key} cannot be written through sets", key)
-                for key in {"id", "kind", "area"} & projected_patch.keys()
+                for key in {"id", "kind", "area"} & patch.keys()
                 if target in entries or key != "area"
             )
-            entries[target] = baseline.patched(Record(projected_patch))
+            if produced is not None:
+                entries[target] = produced
     return snapshot.derive(
         entries,
-        effects if isinstance(effects, dict) else (),
+        effects,
         errors=errors,
         reserved_ids=frozenset(reserved),
         selection_origins=origins,

@@ -6,7 +6,7 @@ from copy import deepcopy
 from dataclasses import dataclass, replace
 
 from ogy.v3.allocation import BatchMember, MemberError, allocate_batch
-from ogy.v3.assignments import duplicate_answer_ids
+from ogy.v3.assignments import duplicate_answer_ids, effective_snapshot
 from ogy.v3.candidates import creations
 from ogy.v3.checks import check, check_base
 from ogy.v3.field_fills import bind_supplied, validate_fills
@@ -25,7 +25,7 @@ from ogy.v3.model import (
     validate_entry,
     validate_patch,
 )
-from ogy.v3.mutations import operation_patch, require_placement_only, reserve_losses
+from ogy.v3.mutations import lost_keys, operation_patch, require_placement_only, reserve_losses
 from ogy.v3.part_ids import normalize_allocations, reuses_retired
 from ogy.v3.protection import check_removed, protect_batch, validate_import_application
 from ogy.v3.reservations import removed_identities
@@ -111,9 +111,6 @@ def import_authority(
     if saving and imported:
         history = resolve_history(snapshot, candidate, history)
     authority = replace(snapshot, history=history.reviewed(snapshot.entries).reviewed(candidate.entries))
-    if saving and imported:
-        reserved, parts = removed_identities(authority.history, candidate.entries)
-        authority = replace(authority, reserved_ids=snapshot.reserved_ids | reserved, reserved_parts=snapshot.reserved_parts | parts)
     for target, (event, _) in created.items():
         if target not in snapshot.entries and target in candidate.entries:
             ref = authority.history.events[event].child("after").text(target)
@@ -121,6 +118,16 @@ def import_authority(
             if not same_literal(candidate.entries[target].value("area"), recorded.value("area")):
                 shape_error(f"initial placement contradicts creating answer: {target}", "area")
     validate_import_application(snapshot, candidate, authority, incoming)
+    if saving and imported:
+        # Policy losses are reserved by projection; other imported retirements constrain this batch now.
+        projected = effective_snapshot(authority)
+        deferred = {key for address in authority.entries for key in lost_keys(authority, projected, address)}
+        reserved, parts = removed_identities(authority.history, candidate.entries)
+        authority = replace(
+            authority,
+            reserved_ids=snapshot.reserved_ids | (reserved - {identity for scope, identity in deferred if scope == "entries"}),
+            reserved_parts=snapshot.reserved_parts | (parts - deferred),
+        )
     stale = check_inspection(authority, inspection) if saving and imported else ()
     return authority, stale
 

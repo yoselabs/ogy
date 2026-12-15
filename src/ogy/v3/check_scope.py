@@ -1,0 +1,40 @@
+"""The shared lifetime of trusted indexes and pure record work during one check."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Protocol, cast
+
+lazy from ogy.v3.model import Record
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+
+@dataclass
+class Trust:
+    """Indexes match their entries and record-local results may be reused until the check ends."""
+
+    valid: bool = True
+    memo: dict[tuple[int, tuple[object, ...]], tuple[Record, object]] = field(default_factory=dict)
+
+    def __deepcopy__(self, memo: dict[int, object]) -> Trust:
+        """A copy kept apart from the check inherits neither trusted indexes nor memoised work."""
+        return Trust(valid=False)
+
+
+class Scoped(Protocol):
+    """What `per_record` needs of a snapshot: the scope of the check it belongs to, if any."""
+
+    index_trust: Trust | None
+
+
+def per_record[T](snapshot: Scoped, record: Record, key: tuple[object, ...], compute: Callable[[], T]) -> T:
+    """Reuse pure work only within a live check; retaining the record prevents identity reuse."""
+    scope = snapshot.index_trust
+    if scope is None or not scope.valid:
+        return compute()
+    identity = id(record), key
+    if identity not in scope.memo:
+        scope.memo[identity] = record, compute()
+    return cast("T", scope.memo[identity][1])

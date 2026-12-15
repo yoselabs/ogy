@@ -8,6 +8,7 @@ lazy from pathlib import Path
 import any_yaml
 from process_lock import LockHeldError
 
+from ogy.v3.assignments import effective_snapshot
 from ogy.v3.candidates import reviewed_history
 from ogy.v3.checks import check
 from ogy.v3.git_reader import repository_root
@@ -126,7 +127,7 @@ def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Va
         if not result.can_save or result.snapshot is None:
             return result
         candidate = result.snapshot
-        generated = operation_events(authority, candidate, result.members)
+        generated = operation_events(effective_snapshot(authority), candidate, result.members)
         if generated.keys() & events.keys():
             shape_error("generated event identity collides with import")
         # Only content present in the locked base is already immutable; imports remain provisional.

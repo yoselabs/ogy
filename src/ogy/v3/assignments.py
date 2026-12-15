@@ -10,13 +10,12 @@ from ogy.v3.candidates import (
     OptionProjection,
     candidate_options,
     creations,
-    decision_body,
     option_snapshot,
     reviewed_history,
 )
 from ogy.v3.directed_graph import cyclic_components
 from ogy.v3.fingerprints import fingerprint
-from ogy.v3.links import Finding, walk
+from ogy.v3.links import Finding, walked
 from ogy.v3.model import (
     EffectiveAnswer,
     EffectiveView,
@@ -238,16 +237,16 @@ def live_decision_references(snapshot: Snapshot) -> Iterator[tuple[str, str, Lin
     for address, entry in snapshot.entries.items():
         if entry.text("kind") != "decision":
             continue
-        active = decision_body(entry) if address in answered else entry
-        for subject, link in walk(active, "decision", address, address):
+        for subject, link in walked(snapshot, entry, "decision", address, address, body=address in answered):
             yield address, subject, link
     for answer in answers:
-        active = Record({key: value for key, value in answer.option.data.items() if key != "sets"})
         subject = f"{answer.decision}#options/{answer.option.text('id')}"
-        for local, link in walk(active, "Option", answer.decision, subject, occurrence=("options", answer.option.text("id"))):
+        for local, link in walked(
+            snapshot, answer.option, "Option", answer.decision, subject, occurrence=("options", answer.option.text("id")), body=True
+        ):
             yield answer.decision, local, link
     for decision, option in prescribed_options(snapshot):
-        for subject, link in walk(option, "Option", decision, decision):
+        for subject, link in walked(snapshot, option, "Option", decision, decision):
             yield decision, subject, link
 
 

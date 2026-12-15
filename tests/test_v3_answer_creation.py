@@ -298,6 +298,14 @@ def test_import_validation_reconstructs_initial_placement_in_its_intermediate_pr
 @LAYOUTS
 def test_direct_link_checks_receive_incoming_creation_history(tmp_path, monkeypatch, layout):
     baseline = shop(tmp_path / layout)
+    any_yaml.replace(
+        tmp_path / layout / "decision/policy.yml",
+        {
+            **record_data(baseline.snapshot.entries["decision/policy"]),
+            "options": [{"id": "choose", "sets": {FRESH: CREATED}, "defers": [FRESH]}],
+        },
+    )
+    baseline = read_baseline(tmp_path / layout)
     history = extend_history(baseline.snapshot.history, resealed({"accepted": creation(baseline.snapshot)}), {})
     projected = []
     original = links.option_snapshot

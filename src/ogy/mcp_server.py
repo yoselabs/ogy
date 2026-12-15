@@ -224,7 +224,7 @@ def build(repo: Path | None = None, *, ontology: str | None = None, spotlight: S
     return server
 
 
-V3_WRITES = {"put"}  # the v3 verbs that change files; check and show (and the verbs still to come that only read) are read-only
+V3_WRITES = {"put"}
 
 
 def v3_annotations(name: str) -> ToolAnnotations:

@@ -13,11 +13,23 @@ from tests.v3_records import write_answer
 from ogy.v3.checks import check
 from ogy.v3.cli import run
 from ogy.v3.fingerprints import fingerprint
-from ogy.v3.history import extend_history
+from ogy.v3.history import History, extend_history
 from ogy.v3.model import Value, record_data
 from ogy.v3.snapshot import load
 from ogy.v3.storage import read_baseline
 from ogy.v3.transactions import preview_batch
+
+
+@LAYOUTS
+def test_creation_history_checks_do_not_leak_between_alternating_views(tmp_path, layout):
+    snapshot = saved_creation(tmp_path / layout)
+    # The live entry already exists: only its creating event permits replay to omit placement.
+    with snapshot.trusted_index() as indexed:
+        verdicts = [
+            any(finding.check == "R1" for finding in check(indexed, creation_history=history))
+            for history in (None, History(), None, History())
+        ]
+    assert verdicts == [False, True, False, True]
 
 
 def describe(root):
