@@ -119,7 +119,12 @@ def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Va
         if not result.can_save or result.snapshot is None:
             return result
         candidate = result.snapshot
-        generated = operation_events(transition_projection(current, authority), candidate, result.members)
+        generated = operation_events(
+            transition_projection(current, authority),
+            candidate,
+            result.members,
+            imported=frozenset(events.keys() - current.history.events.keys()),
+        )
         if generated.keys() & events.keys():
             shape_error("generated event identity collides with import")
         # Only content present in the locked base is already immutable; imports remain provisional.

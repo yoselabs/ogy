@@ -10,6 +10,7 @@ from ogy.v3.assignments import effective_snapshot, pending_answers, placed, pres
 from ogy.v3.base_projection import require_incoming_bases
 from ogy.v3.candidates import option_snapshot
 from ogy.v3.fingerprints import entry_image
+from ogy.v3.history_chain import chain_parents
 from ogy.v3.history_events import references, require
 from ogy.v3.identities import collision_key
 from ogy.v3.inspections import fingerprint
@@ -203,13 +204,15 @@ def named_displacement(expected: tuple[dict[str, Value], ...], supplied: list[Re
 def validate_import_application(current: Snapshot, literal: Snapshot, authority: Snapshot, events: dict[str, Value]) -> None:
     """An imported prescription cannot discard actual content absent from its transition."""
     for key, event in authority.history.events.items():
-        if key not in events or event.text("operation") != "answer" or event.text("condition") == "pending":
+        if key not in events or key in current.history.events or event.text("condition") == "pending":
             continue
-        roots = set(event.child("base").data) - {edge.text("target") for edge in event.records("follows")}
+        roots = {target for target in event.child("base").data if not chain_parents(authority.history.events, event, target)}
         for target in roots:
             actual = entry_image(current.entries, target)
             before = references(event.value("before"))[target]
-            require(before == actual, f"imported answer would replace live content outside its recorded transition: {target}")
+            require(
+                before == actual, f"imported {event.text('operation')} would replace live content outside its recorded transition: {target}"
+            )
     for answer, (owner, option) in surviving_answers(authority):
         if answer.id not in events:
             continue

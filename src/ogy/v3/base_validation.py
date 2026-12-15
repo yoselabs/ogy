@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ogy.v3.bases import carried
+from ogy.v3.history_chain import chain_parents
 from ogy.v3.history_events import require
 from ogy.v3.model import literal_data, same_literal
 from ogy.v3.values import Unresolved, Value, is_missing
@@ -20,7 +21,7 @@ def validate_bases(
 ) -> None:
     for event in events.values():
         for target, base in event.child("base").data.items():
-            previous = [edge.text("event") for edge in event.records("follows") if edge.text("target") == target]
+            previous = chain_parents(events, event, target)
             before = event.child("before").value(target)
             old: Value = resolve(target, before, entries) if isinstance(before, str) else Unresolved.MISSING
             if previous:
@@ -29,11 +30,12 @@ def validate_bases(
                     after = event.child("after").value(target)
                     new: Value = resolve(target, after, entries) if isinstance(after, str) else Unresolved.MISSING
                     expected = carried(Unresolved.MISSING if expected is None else expected, old, new)
+            elif event.text("operation") in {"put", "convert", "remove"}:
+                after = event.child("after").value(target)
+                require(isinstance(after, str), f"independent operation root requires an after-image: {target}")
+                expected = resolve(target, after, entries) if isinstance(after, str) else Unresolved.MISSING
             else:
-                require(
-                    event.text("operation") == "answer" and event.text("condition") != "pending",
-                    f"independent base must start with an effective answer: {target}",
-                )
+                require(event.text("condition") != "pending", f"independent base must start with an effective answer: {target}")
                 expected = old
             expected = None if is_missing(expected) else literal_data(expected)
             require(same_literal(base, expected), f"stored independent base differs from event change: {target}")

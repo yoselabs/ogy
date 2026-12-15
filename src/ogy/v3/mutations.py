@@ -5,7 +5,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ogy.v3.allocation import MemberError
-from ogy.v3.assignments import prescribed_fields
+from ogy.v3.answerable import answerable
+from ogy.v3.assignments import prescribed_fields, prescriptions
 from ogy.v3.bases import operation_base
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_chain import head
@@ -98,12 +99,18 @@ def changed_fields(before: Value, after: Value) -> list[Value]:
     return paths
 
 
-def operation_events(source: Snapshot, candidate: Snapshot, members: tuple[BatchMember, ...]) -> dict[str, Value]:
+def operation_events(
+    source: Snapshot, candidate: Snapshot, members: tuple[BatchMember, ...], *, imported: frozenset[str] = frozenset()
+) -> dict[str, Value]:
     """Retain losses, conversions and every independent change to a based target."""
     events: dict[str, Value] = {}
     targets = retained_targets(source, candidate, members)
+    possible = [answerable(snapshot) for snapshot in (source, candidate)]
+    eligible = {member.address for member in members if any(items is None or member.address in items for items in possible)}
+    legacy = {item.target for item in prescriptions(source) if head(source.history.events, item.target) is None}
+    initializes = eligible - legacy
     for member in members:
-        if head(source.history.events, member.address) is not None:
+        if head(source.history.events, member.address) is not None or (member.address in initializes and member.operation != "move"):
             targets.setdefault(member.address, member)
     for address, member in targets.items():
         operation = "remove" if lost_keys(source, candidate, address) else "put"
@@ -111,6 +118,12 @@ def operation_events(source: Snapshot, candidate: Snapshot, members: tuple[Batch
             operation = "convert"
         before, after = source.entries.get(address), candidate.entries.get(address)
         before_data, after_data = record_data(before) if before else None, record_data(after) if after else None
+        if any(
+            address in source.history.events[key].child("after").data
+            and source.history.events[key].child("after").value(address) == (fingerprint(after_data) if after else None)
+            for key in imported
+        ):
+            continue  # The imported transition already accounts for this after-image.
         if same_literal(before_data, after_data):
             continue  # Only semantic conversions need a durable account.
         fields = changed_fields(before_data, after_data)
@@ -133,6 +146,7 @@ def operation_events(source: Snapshot, candidate: Snapshot, members: tuple[Batch
                     "supersedes": supersedes if operation != "put" else [],
                     **({} if operation == "put" else {"reason": (member.reason if member else "") or "unknown"}),
                 },
+                initializes=address in initializes,
             )
         )
         events[key] = record_data(event)
