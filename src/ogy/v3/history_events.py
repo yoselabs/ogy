@@ -10,6 +10,7 @@ from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_keys import address_key, content_key, event_key, require
 from ogy.v3.model import Record, literal_data, text_matches
 from ogy.v3.receipt_records import read_receipt
+from ogy.v3.speaker import validate_owner_delegation
 lazy from ogy.v3.values import Value
 
 COMMON = frozenset({"operation", "at", "where", "by", "before", "after", "note", "supersedes", "condition"})
@@ -99,9 +100,8 @@ def read_answer(identity: str, data: dict[str, Value]) -> None:
         require(isinstance(choice.get("fills", {}), dict), "choice fills must be a mapping")
     if data["by"] == "agent":
         require(nonempty(data.get("delegated")), "every agent answer requires delegated authority")
-    elif "delegated" in data:
-        message = "owner answers cannot claim delegated authority"
-        raise ValueError(message)
+    delegated = Record(data).text("delegated") if "delegated" in data else None
+    validate_owner_delegation(str(data["by"]), delegated)
     require(data.get("binding") == answer_binding(identity, data), "answer binding mismatch: completed event differs from its fingerprint")
 
 
