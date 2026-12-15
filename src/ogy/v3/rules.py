@@ -57,6 +57,7 @@ class Rule(StrEnum):
     ASSIGNMENT_CONFLICT = "C9d.assignment-conflict"
     SUPERSESSION_CYCLE = "C9d.supersession-cycle"
     DUPLICATE_ANSWER = "R1.duplicate-answer"
+    DUPLICATE_CREATION = "R1.duplicate-creation"
     BATCH_SHAPE = "R1.batch-shape"
     ENTRY_ID = "R1.entry-id"
     ENTRY_SHAPE = "R1.entry-shape"

@@ -32,6 +32,145 @@ WHAT ELSE already tracked: `ogy-31e11` freezes same-area membership at grant tim
 `ogy-doxzc` still needs publication/snapshot crash-recovery replay; its pure authority
 guard now rejects retired sources and targets even if their entry remains present.
 
+Answer-created placement (ogy-6eq0, C19, 2026-12-15): **untested as an agent eval**; deterministic regression only.
+Merge integration with slice 23 and faster checking: kept creation-event replay and
+`patched_entries`, record validation/traversal caches, and one shared import
+authority. Deferred policy-loss reservations now live in `transactions.import_authority`;
+publication generates operations against effective authority. History-sensitive
+option resolution bypasses the record cache. Alternating the same snapshot with
+and without incoming history gives R1 absent, present, absent, present in both
+layouts. First v3 run: 3,601 passed, six failed; corrected default-call argument
+binding and gave the direct-link creation fixture a real reference (empty-link
+resolution deliberately skips projection). The affected suites pass 375 cases;
+existing tests outside the three creation files remain unedited. Lint/format and
+typecheck pass. Final v3: 3,607 passed. The single bare `just check` exits 0: 5,539 Python tests and 38 shell checks pass. Source lines / largest function: links 398/65, candidates 203/48, writer 160/57, transactions 220/79. No new Snapshot field or module state; no Git mutation. KB check passes. No additional defect found; coordinator staging and commit remain.
+
+Earlier follow-up removal-import regression: all three unchanged history cases failed first with the serialized-candidate diagnostic. The shared preview pipeline now copies resolved authority history and entry/part reservations into its candidate before projection and validation; no duplicate authority builder or test edits. All three now return the expected identity-reserved refusal; the requested focused command passes 459 cases. The whole v3 suite passes 3,207 cases. The single bare just check exits 0: 5,139 Python tests and 38 shell checks pass; lint and typecheck are green. KB check passes; no additional code defect found. Only the coordinator-run main baseline remains unverified. Transactions remains 213 source lines, largest function 79. The requested origin/main writer was read for comparison; no separate main checkout was run under the no-Git constraint. Untested as an agent eval. Round 4 (ogy-le5i): the corrected failure-first
+preview/save agreement run had 16 failures and six passes (two earlier fixture
+setup failures excluded). All three reported refusals reproduce in both layouts;
+updated bindings also exposed the inverse disagreement. The 22 new cases cover
+retired identity, pending/effective fork, stale and refreshed bindings, second
+answer placement, value 7 over authored 9, and valid creation. One shared
+`transactions.import_authority` prepares combined history, resolves and validates
+all history refusals, checks initial placement and import transitions, and checks
+save-bound imported inspections against that history. Ordinary inspections keep
+their early ordering and aggregate all stale cards. Writer preparation delegates to
+the same preview pipeline; its separate literal preview, resolution, authority,
+reservations and transition-validation block is deleted. Candidate authority
+is retained for publication; final generated-event validation remains a separate
+publication obligation. No checks.py duplication remained to remove. Preview-only
+exploration retains its existing inspection and import behaviour. The requested
+creation/agreement/transaction/readiness command passes all 322 cases. Existing
+tests outside the creation files are unedited. Source files/functions remain
+within 400/80 lines (transactions: 212 lines, largest function 76; writer: 159,
+largest 57); no Snapshot field or module state added. The single bare gate
+exited 1: 4,666 tests passed and 11 failed, with one lazy-import lint finding
+and three test-fixture type errors. Logs were read and all reported issues
+corrected. Eight test failures required validating unchanged replay imports,
+not just new event ids; three required preserving early absence diagnostics.
+A first follow-up run exposed four more inspection cases: imported reservations
+must precede absence checks, and ordinary checks must report every stale card.
+After correcting the split, all 685 requested/history-review/inspection cases
+pass, as do all 302 history/protection/writer cases. Existing tests were not
+changed to fix these failures. Lint, typecheck and the gate were not rerun;
+final green gate remains unverified. `ogy check` passes. No agent-quality metric
+was measured. Built to coordinator decision C19, superseding the
+dropped wide and narrow attempts. Primary engineering metric: creation/replay
+regression failures; adopt at zero with the existing transaction and readiness
+tests unchanged and bare `just check` exit 0. Astra measured 14 of the original
+17 cases failing on main (not 16); that baseline was not rerun in this session.
+Creation is derived once from effective
+answer history's recorded null-to-content transitions; replay drops only the
+creating answer's area prescription, and candidate projection ignores area only
+for the creating decision. An absent target's initial placement is reconstructed
+from the creating event's retained result; live placement is preserved. Import
+preview receives incoming history explicitly,
+without module state or a new Snapshot field. Stored sets retain area; duplicate
+creation is refused with the target's name. The supplied creation fixture needed
+a unit and consumer, pending absent-target references, and a receipt built with
+its supplied fill; every assertion remains. All 17 creation cases and the
+unedited transaction/readiness suites pass (254 cases). A full run found four
+absent-target reconstruction failures in the existing readiness scenarios, with
+4,392 cases passing. Recovering recorded initial placement fixes all four;
+all 417 combined existing readiness and required regression cases pass unedited
+apart from the supplied creation fixture. All 2,819 v3 cases now pass on the
+final implementation. The single bare `just check` passed all 4,396 tests but
+exited 1 on lint/type findings. Reported import ordering, helper signature,
+loop-variable and fixture annotation errors were corrected after those steps;
+the gate was not repeated under that session's one-run limit. The review-found
+cases are now added in both layouts: retained creation overwriting a live edit,
+a second effective answer reusing placement, placement through an ordinary patch,
+an explicit answer borrowing another decision's creation event id, save-capable
+preview losing incoming history, and import/direct-link intermediate projections
+losing placement history. Each failed before its fix (14 cases), while the original
+17 creation cases remain intact. Two further failure-first cases ensure a new
+answer can add an unprescribed field without the creation guard refusing it.
+All 33 creation cases and the unedited transaction
+and readiness suites pass (270 cases). Replay now binds the exemption to both event
+and decision; ordinary placement patches and silent restoration of creation
+prescriptions are refused. Incoming history reaches storage and direct-link checks
+and import validation. Review-card finding 6 is intentionally unfixed and tracked
+in ogy-03yw. The full collected suite passed 4,486 cases; the two additional
+unprescribed-field cases pass in the final 270-case targeted run. The repair's
+single bare gate passed all 4,488 tests and exited 1 only on two fixture type
+errors. The local events mapping received an explicit `dict[str, Value]`
+annotation after the red typecheck step, while the test step was queued.
+No runtime code changed after that step. Typecheck and the gate were not repeated
+under the one-run limit; a green gate on the final tree remains unverified.
+
+Round 2 repair: `tests/test_v3_answer_creation_replay.py` adds 18 cases in both
+layouts. The first run measured 12 failures and four passes; retaining the reviewed
+duration content made the four duration cases reproduce silent replay too, seen
+red with the former creation-only guard restored temporarily. The ordinary-answer
+case exposes the same data-loss class; replay now refuses it as well. Normal
+ordinary value patches retain their refusal. Explicit checking inputs and ordinary
+initial application from the recorded before-image keep their existing behaviour;
+an extra two failure-first cases prevent treating a live revert on a created entry
+as initial application. New reviewed transitions remain allowed.
+The guard checks all retained surviving prescriptions, separately from
+incoming answers. Preview derives prescriptions from combined history and checks
+authored initial placement against recorded creation content. Duplicate creation
+has a structured R1 finding naming the target; CLI stops before deriving work
+from corrupt history. All 51 creation cases and the unedited transaction suite
+pass: 168 cases. Existing tests, Snapshot fields and module state are unchanged.
+The unedited history, readiness and allocation suites also pass: 665 cases.
+The single bare `just check` failed lint (exception name lacked an Error suffix)
+and typecheck (a test batch needed a Value annotation). Both were corrected
+after reading their logs, while the test step waited for its slot. Lint,
+typecheck and the gate were not rerun; final green gate remains unverified.
+The gate test step finished with 4,584 passes and three failures: ambiguous
+diagnostic variant reuse, explicit answer checking inputs and ordinary initial
+application. A dedicated registered duplicate-creation variant and the initial
+application boundary fix all three without changing existing tests. The final
+targeted run including findings, inspections and storage passes all 604 cases.
+No agent-quality claim.
+
+Round 3 repair: the first reproduction run measured eight failures and 20 passes:
+ordinary exact live reverts, implicit-history re-creation placement, imported
+creation over existing live content in preview, and duplicate-creation readiness.
+The conversion variant initially refused for a dangling result, not the intended
+guard; retaining that result exposed it too. With the old initial-application
+guard temporarily restored, all six ordinary-revert/conversion and unrelated
+creation controls failed in both layouts. Twelve new cases cover this round.
+First application of an incoming answer uses its recorded transition, validated
+before projection. Retained answers may only fill an absent field of an existing,
+never-answer-created target whose complete live content equals the recorded
+before-image, and only if no other effective event consumes the answer's result.
+Matching a before-image never authorizes replacement of an existing value.
+The creation exclusion is per target, so an unrelated creation no longer blocks
+the existing first-step application. Implicit and explicit history both compare
+initial placement. Preview and writer share import-transition validation in
+protection; readiness prints integrity findings before attempting scope derivation.
+Existing transaction, readiness, storage and other tests remain unedited; the
+creation test's private projection observer follows the shared validator's new
+home. The expanded required/storage run passed 368 cases; an additional
+history/protection/writer/findings run passed 784. The exact requested
+creation/transaction/readiness run passes all 300 cases. The single bare
+`just check` passed all 4,655 tests and exited 1 on one unused import and one
+missing `dict[str, Value]` annotation. Both were corrected after reading the
+failed-step logs; lint, typecheck and the gate were not rerun. Final green gate
+remains unverified. `just ogy check` passes. No agent metric measured.
+
 Slice 26 Astra round 1 (`ogy-vdhc`, 2026-12-15): **untested as an agent eval**.
 Question: can an effective answer confer live authority after its granting decision
 or chosen option disappears or changes? Adoption rule: zero accepted stale grants,
