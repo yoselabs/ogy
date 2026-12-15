@@ -12,7 +12,9 @@ from ogy.v3.candidates import option_snapshot
 from ogy.v3.checks import check
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.model import Record, Value, record_data, validate_entry
-from ogy.v3.snapshot import load
+from ogy.v3.review_cards import review_cards
+from ogy.v3.review_display import build_receipt
+from ogy.v3.snapshot import Snapshot, load
 
 
 def reviewed_shop(root, *, pending=False):
@@ -33,7 +35,9 @@ def reviewed_shop(root, *, pending=False):
         "after": before,
         "choice": {"decision": "decision/policy", "option": "five"},
         "said": "Keep five days.",
-        "receipt": {"cards": [], "meaning": "a" * 64, "targets": {}, "effects": {}, "authority": {}},
+        "receipt": build_receipt(
+            review_cards(Snapshot(entries={"decision/policy": Record(policy), "parameter/hold": Record(hold)}), ["decision/policy"])
+        ),
         "condition": "pending" if pending else "effective",
     }
     for address, data in (("decision/policy", policy), ("parameter/hold", hold)):
@@ -83,13 +87,16 @@ def test_inline_answer_is_refused_instead_of_establishing_policy(tmp_path):
 
 def test_wholly_superseded_metadata_only_choice_is_no_longer_effective(tmp_path):
     root = tmp_path / "facts"
-    policy, _ = reviewed_shop(root)
+    policy, hold = reviewed_shop(root)
     policy["options"] = [{"id": "five", "defers": ["pain/delay"]}, {"id": "reject"}]
     any_yaml.replace(root / "decision/policy.yml", policy)
     first = cast("dict[str, Value]", any_yaml.load_plain((root / "history/events/approved.yml").read_text()))
     before, after = first["before"], first["after"]
     assert isinstance(before, dict) and isinstance(after, dict)
     before["decision/policy"] = after["decision/policy"] = fingerprint(policy)
+    first["receipt"] = build_receipt(
+        review_cards(Snapshot(entries={"decision/policy": Record(policy), "parameter/hold": Record(hold)}), ["decision/policy"])
+    )
     any_yaml.replace(root / "history/events/approved.yml", first)
     second = {
         **first,
@@ -115,6 +122,9 @@ def test_supersession_preserves_only_surviving_reviewed_meaning(tmp_path, layout
     before, after = first["before"], first["after"]
     assert isinstance(before, dict) and isinstance(after, dict)
     before["decision/policy"] = after["decision/policy"] = fingerprint(policy)
+    first["receipt"] = build_receipt(
+        review_cards(Snapshot(entries={"decision/policy": Record(policy), "parameter/hold": Record(hold)}), ["decision/policy"])
+    )
     any_yaml.replace(root / "history/events/approved.yml", first)
     three = {**hold, "value": 3}
     second = {
@@ -126,6 +136,7 @@ def test_supersession_preserves_only_surviving_reviewed_meaning(tmp_path, layout
             {"event": "approved", "target": "decision/policy", "fields": []},
         ],
         "after": {**after, "parameter/hold": fingerprint(hold if pending else three)},
+        "receipt": build_receipt(review_cards(load(root), ["decision/policy"])),
     }
     any_yaml.replace(root / "history/events/replaced.yml", second)
     if not pending:
@@ -141,7 +152,7 @@ def test_supersession_preserves_only_surviving_reviewed_meaning(tmp_path, layout
 
 def test_bound_history_fill_uses_reviewed_template_instead_of_live_option(tmp_path):
     root = tmp_path / "facts"
-    policy, _ = reviewed_shop(root)
+    policy, hold = reviewed_shop(root)
     policy["options"] = [{"id": "five", "sets": {"parameter/hold": {"value": {"fill": "duration"}}}}]
     reviewed_ref = fingerprint(record_data(validate_entry(policy)))
     first = cast("dict[str, Value]", any_yaml.load_plain((root / "history/events/approved.yml").read_text()))
@@ -149,6 +160,13 @@ def test_bound_history_fill_uses_reviewed_template_instead_of_live_option(tmp_pa
     assert isinstance(before, dict) and isinstance(after, dict) and isinstance(choice, dict)
     before["decision/policy"] = after["decision/policy"] = reviewed_ref
     choice["fills"] = {"duration": 5}
+    first["receipt"] = build_receipt(
+        review_cards(
+            Snapshot(entries={"decision/policy": validate_entry(policy), "parameter/hold": Record(hold)}),
+            ["decision/policy"],
+            fills={"decision/policy": {"duration": 5}},
+        )
+    )
     any_yaml.replace(root / "history/events/approved.yml", first)
     any_yaml.replace(root / "history/content" / f"{reviewed_ref}.yml", policy)
     policy["options"] = [{"id": "five", "sets": {"parameter/hold": {"value": 3}}}]

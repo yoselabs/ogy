@@ -11,6 +11,8 @@ from ogy.v3.history import History
 from ogy.v3.history_events import read_event
 from ogy.v3.model import Record, Value, literal_data
 from ogy.v3.records import record_data, thaw_value
+from ogy.v3.review_cards import review_cards
+from ogy.v3.review_display import build_receipt
 from ogy.v3.snapshot import Snapshot, base_path, load
 
 
@@ -23,11 +25,14 @@ def record_answer(snapshot, address, chose, *, identity="reviewed", pending=Fals
     retained = {**snapshot.history.content, ref: Record(record_data(decision), readonly=True)}
     selected = next(option for option in decision.options() if option.text("id") == chose)
     effects = thaw_value(selected.sets())
-    for target, patch in effects.items() if isinstance(effects, dict) and not pending else ():
+    for target, patch in effects.items() if isinstance(effects, dict) else ():
         live = snapshot.entries.get(target)
         before[target] = fingerprint(record_data(live)) if live else None
         if live:
             retained[fingerprint(record_data(live))] = Record(record_data(live), readonly=True)
+        if pending:
+            after[target] = before[target]
+            continue
         if patch is None:
             after[target] = None
         elif isinstance(patch, dict):
@@ -54,7 +59,7 @@ def record_answer(snapshot, address, chose, *, identity="reviewed", pending=Fals
             "choice": {"decision": address, "option": chose},
             "said": "Use the selected option.",
             "condition": "pending" if pending else "effective",
-            "receipt": {"cards": [], "meaning": "a" * 64, "targets": {}, "effects": {}, "authority": {}},
+            "receipt": build_receipt(review_cards(snapshot, [address])),
         },
     )
     snapshot.history = History({**snapshot.history.events, identity: event}, retained)
