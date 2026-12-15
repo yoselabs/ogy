@@ -257,7 +257,7 @@ Each group dies with the verb, kind or mechanism it serves. Where a job survives
 | `kindtrial.py` | Validates proposed kind-field declarations in memory and refuses newly introduced kind lint problems (`kindtrial.py:68`). Dropped with kind-file declarations; design-v3 §9 `kinds` replaces them with the schema in code. |
 | `trial.py`, `trialleak.py` | design-v3 §9 `put`: `trial.py:87` applies changed option effects in scratch repositories and refuses new findings. Scratch option-effect trials and leaked-trial-answer detection are dropped, because v3 saves incomplete candidates. **(not in §9)** the trial checks themselves have no explicit §9 row. |
 | `removal.py` | design-v3 §9 `remove`, `review` and `answer`: withdrawal preview and approved removal replace direct removal. |
-| `removalcost.py` | Computes surviving backlinks for proposed null effects before approval (`removalcost.py:42-59`), excluding entries removed by the same option. The review obligation survives retirement: design-v3 §9 `review` and `answer` must disclose those effects before approval. |
+| `removalcost.py` | Computes surviving backlinks for proposed null effects before approval (`removalcost.py:42-59`), excluding entries removed by the same option. **(not in §9)** retaining this backlink disclosure needs the owner's confirmation: §9 requires exact content and effects before approval, but names no backlink disclosure successor; `v3/review_cards.py` renders option effects, not surviving backlinks. |
 | `removed.py`, `removed_moves.py` | design-v3 §9 `history` and `move`: durable history over stable identity replaces removed ledgers and their address rewrites. **(not in §9)** the ledger rewrite mechanism has no explicit §9 row. |
 
 ## Order (proposal, for the owner to change)
@@ -284,7 +284,7 @@ stamping and evidence; `snapshot.py` imports `built.Parts`; `web/cache.py` and `
 
 `tests/test_v1_retirement_inventory.py` checks every command, `Problem` and `Status` value, kind filename and top-level Python
 module against complete comma-separated names in its own inventory section's table first column (modules only in section 9).
-Wildcards, destination columns and prose substrings cannot cover a name.
+Only complete rows following a table header and separator outside code fences count; wildcards, destination columns and prose substrings cannot cover a name.
 It runs in the normal pytest gate under `just check`.
 
 Run `just v1-importers ogy.cli` before removing a module, or `just v1-importers 2` for the named Importer targets of Order step 2.
@@ -292,14 +292,15 @@ Step targets are the named boundaries above, not a transitive dependency closure
 The stdlib-only `tools/v1_importers.py` scans Python imports in `src/`, `tests/` and `tools/`, including relative and lazy imports.
 It prints sorted unique file paths and exits 0; add `--none-ok` to fail with exit 1 while importers remain.
 `--root` selects a different repository and must be a directory containing at least one of `src/`, `tests/` or `tools/`.
-A step's Importer targets declaration must be one complete backticked, comma-separated list on one line; malformed declarations
-and invalid roots exit 2. Invalid Python fails the scan rather than being skipped. Imports inside strings and dynamic
+A numbered step must occur exactly once and contain exactly one Importer targets declaration: one complete backticked,
+comma-separated list on one line. Ambiguous or malformed declarations, invalid roots and directory enumeration errors exit 2.
+A file that does not parse fails the scan rather than being skipped; AST parsing does not validate compilation. Imports inside strings and dynamic
 imports are outside the AST import scan; `from` names are conservatively treated as possible submodules as well as attributes.
 `tests/test_v1_importers.py` exercises `main()` in process on fabricated trees, including help and removal-gate exit codes, in `just check`.
 
 ## What this list does not decide
 
 - Every row marked **(not in §9)**: the tracker sync, `starts.yml` and `agents.md`, the prose and text checks, `reason-twice`, the
-  `ogy-build` skill sections, the `astoday`/`followup` refusals, the capture helper modules and the board and HTML export.
+  `ogy-build` skill sections, the `astoday`/`followup` refusals, the capture helper modules, the `removalcost.py` backlink disclosure and the board and HTML export.
 - Whether any v1 module is reused inside v3 (a reuse is one copy, moved, not kept beside the original).
 - The per-requirement mapping of `unmet-requirement` and the historical retention rule for `evals/`.

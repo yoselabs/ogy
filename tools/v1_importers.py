@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import os
 import re
 import sys
 from pathlib import Path
@@ -13,13 +14,18 @@ def step_targets(root: Path, step: str) -> set[str]:
     """Read the explicit Importer targets line of a numbered Order step."""
     text = (root / "docs/thoughts/v1-retirement.md").read_text(encoding="utf-8")
     order = re.search(r"^## Order\b[^\n]*\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
-    block = re.search(rf"^{re.escape(step)}\. (.*?)(?=^\d+\. |\Z)", order[1], re.MULTILINE | re.DOTALL) if order else None
-    targets = re.search(r"^[ \t]*Importer targets: (.*)\Z", block[1], re.MULTILINE | re.DOTALL) if block else None
-    module = r"`ogy(?:\.[A-Za-z_]\w*)+`"
-    if not targets or not re.fullmatch(rf"{module}(?:, {module})*\.\s*", targets[1]):
-        message = f"Order step {step} has no valid Importer targets declaration: expected one complete backticked list on one line"
+    blocks = re.findall(rf"^{re.escape(step)}\. (.*?)(?=^\d+\. |\Z)", order[1], re.MULTILINE | re.DOTALL) if order else []
+    message = f"Order step {step} has no valid Importer targets declaration: expected one step and one complete backticked list on one line"
+    if len(blocks) != 1:
         raise ValueError(message)
-    return {name.strip("`") for name in targets[1].strip().removesuffix(".").split(", ")}
+    declarations = re.findall(r"^[ \t]*Importer targets:([^\n]*)", blocks[0], re.MULTILINE)
+    module = r"`ogy(?:\.[A-Za-z_]\w*)+`"
+    if len(declarations) != 1 or not re.fullmatch(rf" {module}(?:, {module})*\.[ \t]*", declarations[0]):
+        raise ValueError(message)
+    tail = blocks[0].split("Importer targets:", 1)[1]
+    if tail.strip() != declarations[0].strip():
+        raise ValueError(message)
+    return {name.strip("`") for name in declarations[0].strip().removesuffix(".").split(", ")}
 
 
 def imported_names(tree: ast.AST, package: tuple[str, ...]) -> set[str]:
@@ -36,14 +42,30 @@ def imported_names(tree: ast.AST, package: tuple[str, ...]) -> set[str]:
     return names
 
 
+def scan_error(error: OSError) -> None:
+    """Refuse an incomplete traversal instead of silently skipping a directory."""
+    raise error
+
+
 def importers(root: Path, targets: set[str]) -> list[str]:
-    """Return sorted, unique relative paths; malformed Python fails the scan."""
+    """Return sorted, unique relative paths; a file that does not parse fails the scan."""
     if not root.is_dir() or not any((root / folder).is_dir() for folder in ("src", "tests", "tools")):
         message = f"Invalid root {root}: expected a directory containing src/, tests/ or tools/"
         raise ValueError(message)
     found: list[str] = []
     for folder in ("src", "tests", "tools"):
-        for path in sorted((root / folder).rglob("*.py")):
+        scan_root = root / folder
+        try:
+            scan_root.stat()
+        except FileNotFoundError:
+            continue
+        paths = (
+            Path(directory) / name
+            for directory, _, files in os.walk(scan_root, onerror=scan_error)
+            for name in files
+            if name.endswith(".py")
+        )
+        for path in paths:
             relative = path.relative_to(root)
             parts = relative.parts[1:] if folder == "src" else relative.parts
             package = parts[:-1]

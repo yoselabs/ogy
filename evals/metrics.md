@@ -1640,7 +1640,13 @@ Observed: the original brief-row mutation failed naming `brief.py` and `briefcha
 Review regressions then produced 18 failures: cross-section/prose/partial-name coverage,
 invalid scan roots and incomplete target declarations. The stricter section-scoped inventory
 exposed the missing explicit `trial.py` module; its disposition is now documented separately
-from kind-field declaration validation. All 52 focused cases pass after fixes.
+from kind-field declaration validation. A second review added 17 cases: 15 failed before
+the fixes (nine fenced/non-table/incomplete-row omissions, three ambiguous declarations
+and three incomplete directory scans); two controls document parse-only Python validation.
+All 69 focused cases pass after fixes. Enumeration errors now refuse the scan, numbered
+steps and their declarations must be unique, and only complete unfenced table rows count.
+The unsupported removalcost backlink-disclosure obligation now awaits owner confirmation.
 Fabricated-tree tests exercise ordinary, relative and Python 3.15 lazy imports, numbered steps,
-malformed target lists, missing/empty/non-directory roots, help, unknown flags and removal-gate
+malformed/duplicate target lists and steps, missing/empty/non-directory roots, enumeration
+errors, parse-only Python validation, help, unknown flags and removal-gate
 exit codes through `main()` in process. No agent metric was measured.

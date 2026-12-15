@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import ast
+from typing import TYPE_CHECKING
 lazy from pathlib import Path
 
 import pytest
 from tools.v1_importers import main
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator
 
 
 def write(root: Path, name: str, text: str) -> None:
@@ -100,23 +104,52 @@ def test_invalid_scan_roots_are_refused(tmp_path: Path, capsys: pytest.CaptureFi
         "`ogy.cli`, `ogy.model",
         "`ogy.cli` garbage.",
         "`ogy.cli`.\n   Importer targets: `ogy.model`.",
+        "\n   `ogy.model`.\n   Importer targets: `ogy.cli`.",
+        "`ogy.cli`.\n1. Duplicate.\n   Importer targets: `ogy.model`.",
+        "`ogy.cli`.\n1. Duplicate without declaration.",
     ],
 )
 def test_malformed_step_targets_are_refused(tmp_path: Path, capsys: pytest.CaptureFixture[str], declaration: str) -> None:
     write(tmp_path, "src/ogy/consumer.py", "import ogy.client")
-    write(tmp_path, "docs/thoughts/v1-retirement.md", f"## Order\n1. First.\n   Importer targets: {declaration}\n")
+    text = f"## Order\n1. First.\n   Importer targets: {declaration}\n".replace("targets: \n", "targets:\n")
+    write(tmp_path, "docs/thoughts/v1-retirement.md", text)
     with pytest.raises(SystemExit) as refused:
         main(["1", "--root", str(tmp_path), "--none-ok"])
     assert refused.value.code == 2
     assert "Importer targets" in capsys.readouterr().err
 
 
-def test_invalid_python_is_reported_instead_of_skipped(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_unparseable_python_is_reported_instead_of_skipped(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     write(tmp_path, "tests/broken.py", "def broken(")
     with pytest.raises(SystemExit) as broken:
         main(["ogy.cli", "--root", str(tmp_path), "--none-ok"])
     assert broken.value.code == 2
     assert "broken.py" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("source", ["return 1", "def duplicate(a, a): pass"])
+def test_scan_only_requires_python_to_parse(tmp_path: Path, source: str) -> None:
+    write(tmp_path, "tests/parses.py", source + "\nimport ogy.cli")
+    assert main(["ogy.cli", "--root", str(tmp_path), "--none-ok"]) == 1
+
+
+@pytest.mark.parametrize("folder", ["src", "tests", "tools"])
+def test_directory_enumeration_errors_refuse_incomplete_scans(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, folder: str
+) -> None:
+    write(tmp_path, f"{folder}/consumer.py", "import ogy.cli")
+
+    def failed_walk(root: Path, *, onerror: Callable[[OSError], None]) -> Iterator[tuple[str, list[str], list[str]]]:
+        yield str(root), ["unreadable"], ["consumer.py"]
+        onerror(PermissionError(13, "cannot enumerate directory", str(root / "unreadable")))
+
+    monkeypatch.setattr("os.walk", failed_walk)
+    with pytest.raises(SystemExit) as refused:
+        main(["ogy.cli", "--root", str(tmp_path), "--none-ok"])
+    assert refused.value.code == 2
+    output = capsys.readouterr()
+    assert "unreadable" in output.err
+    assert output.out == ""
 
 
 def test_help_and_unknown_flags_work_without_reading_a_tree(capsys: pytest.CaptureFixture[str]) -> None:
