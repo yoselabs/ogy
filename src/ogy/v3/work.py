@@ -134,15 +134,15 @@ def decision_work(snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...]) -> l
                 answer,
                 snapshot.history.events[answer.id].child("choice").value("fills") if answer.id in snapshot.history.events else None,
             )
-            for answer in effective
+            for answer in (*effective, *pending)
         ):
             items.append(WorkItem(f"{address}#proposal/{proposal}", (Status.WAITING,), scope=f"{address}#options/{proposal}"))
-        elif pending:
+        if pending:
             items.extend(
                 WorkItem(f"{address}#pending/{answer.id}", (Status.WAITING,), scope=f"{address}#options/{answer.option.text('id')}")
                 for answer in pending
             )
-        elif not effective:
+        elif not effective and not any(item.subject.startswith(address + "#proposal/") for item in items):
             items.append(WorkItem(f"{address}#question", (Status.TO_ASK,)))
     return items
 

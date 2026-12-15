@@ -268,6 +268,7 @@ runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 "tests/**" = ["ANN", "ARG", "S101", "S104", "S105", "S106", "PLR2004", "PLR0915", "PYI034", "TRY300", "TRY301", "FBT001", "SLF", "INP", "T201", "TID251"]
 # Seeded property patches are reproducible test data, not cryptography.
 "tests/test_v3_incremental_equals_full.py" = ["S311"]
+"tests/test_v3_switches_timeline.py" = ["S311"]
 # evals/: pre-registered protocol scripts, run as `python3 -I <script>`, never imported. Their hyphenated names are cited by the
 # protocol's own documents, so the files stay as named (INP001: not a package). The two blind.py shuffle with a seeded
 # random.Random so a blinding is reproducible (S311: not cryptography).

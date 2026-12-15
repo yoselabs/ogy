@@ -139,7 +139,7 @@ def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Va
         candidate.reserved_ids |= reserved
         candidate.reserved_parts |= parts
         normalize_allocations(candidate)
-        changes = documents(root, candidate)
+        changes = documents(root, candidate, current=current)
         repository = repository_root(source.repository).resolve() if source.repository is not None else None
         for path in changes:
             require_contained(path, repository)
