@@ -38,7 +38,7 @@ def implicated(snapshot: Snapshot) -> tuple[set[str], set[str]]:
             if decision:
                 addresses.add(decision)
             delegated = event.text("delegated") if event.has("delegated") else ""
-            if key in events or (event.text("operation") == "answer" and (targets & addresses or delegated in targets)):
+            if key in events or (event.text("operation") == "answer" and (targets & addresses or delegated in events)):
                 events.add(key)
                 targets.update(addresses)
         changed = previous != (len(targets), len(events))

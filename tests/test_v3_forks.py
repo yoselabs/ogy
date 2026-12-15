@@ -355,7 +355,7 @@ def test_a_fork_closure_includes_agent_answers_resting_on_a_forked_grant():
                 "operation": "answer",
                 "before": {"decision/policy": "p", "term/animal": "t"},
                 "choice": {"decision": "decision/policy"},
-                "delegated": "decision/grant",
+                "delegated": "grant-a",
             }
         ),
         "other": Record({"operation": "answer", "before": {"decision/else": "e"}, "choice": {"decision": "decision/else"}}),

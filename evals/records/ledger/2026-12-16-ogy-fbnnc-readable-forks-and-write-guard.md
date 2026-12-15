@@ -85,4 +85,7 @@ Astra round 1: two readers fixed (the fork closure now includes agent answers re
 decision's card shows no grants; two unit tests). Filed as beads, not built: a concurrent legitimate pending observation
 beside an independent put still leaves the snapshot unreadable (ogy-8pdmr), spurious R1 on competing creations (ogy-weq0s),
 diff hiding a fork (ogy-rxtvo), wording of forked pending records (ogy-dumv5).
+Astra round 2 (the limit): the agent-credit fix compared the grant against addresses; it now compares the granting event id
+(a unit test covers it, though it uses a hand-built snapshot, not a real grant receipt). Beads at the limit: ogy-nwgop
+(a forked grant condition restoring displayed authority) and ogy-0jpo1 (hand-edited history accepted as a fork).
 Record: ogy-fbnnc.
