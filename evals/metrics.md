@@ -1807,6 +1807,26 @@ Passing steps still aggregate valid owned records. Publication mkdir/write/repla
 errors print one warning line, release timing ownership and preserve a green
 pytest verdict. Stage manifests, upstream timestamps, live queued-gate validation
 and coordinator bare `just check` remain owed. No whole-gate result is claimed.
+ogy-pl65 snapshot authority/context (2026-12-15): **untested as an agent eval**.
+Primary engineering metric: deterministic snapshot authority/context regression
+failures. Adoption rule: zero failures, both mutations killed in both layouts,
+and bare `just check` exit 0. Observed: 25/25 effective-history cases pass;
+accepting inline answer fields produces 2/2 intended refusal failures, and
+discarding revision constitution settings produces 2/2 intended context failures.
+Missing and changed receipt controls refuse with R1 and count no answer; intact
+history retains the reviewed choice. Initial diagnostic-assertion errors are
+excluded. No capture, comprehension, identity-authentication or agent-quality
+claim follows. See the ogy-pl65 entry in [ledger](ledger.md); gate result at handoff.
+
+Round 2: the same metric now covers the two mutations Astra found surviving
+round 1. Raw-answer fallback in `reviewed_history` fails 2/2 cases at the new
+in-memory assertion. Worktree fallback for absent revision configuration fails
+2/2 cases at the default-constitution assertion. Independent fixture paths kill
+an always-inside-root `base_path` mutation in entries; facts remains a passing
+control. After process-local mutations end, all 25 cases pass. Loader diagnostics
+now match the specific unknown field and R1 subject, avoiding matches on the
+temporary directory name. No agent metric or golden changes; bare gate result
+at handoff.
 
 V1 retirement inventory (ogy-51ln, 2026-12-15) is **untested as an agent eval**.
 Primary engineering metric: a name removed from the document causes an inventory-test failure.
