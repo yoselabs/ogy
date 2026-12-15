@@ -143,15 +143,39 @@ switch consumer; port or retire it with the phase 4 conversion in that inventory
   rather than allowing a generator to recreate the old launcher.
   Include the checkout launcher assertions at `tests/test_init.py:164-166`
   and the `just ogy hook pre-commit` assertion at `tests/test_init.py:363`.
-- **At the switch — tracker disposition:** `justfile:71-74` runs
-  `tools/ogy_beads.py`, whose input is v1 `ogy work --tracker`. Bead ogy-byni6
-  owns the port/retire disposition; its current coordinator notes specify
-  **port**, preserving the owner's existing tracker-sync answers. Port the
-  recipe, runner and consumers before removing the v1 work/tracker
-  implementation, using the v3 work list and a fake tracker in the test.
-  If the owner changes that disposition to retire, remove the recipe, runner,
-  tests, tracker-only dependencies and docs together. Do not route the old
-  invocation into v3 unchanged.
+- **With row A deletion — tracker sync (ogy-byni6: retire):** the owner
+  answered `software/ontology/decision/v3-retire-sync-board` as retire, which
+  supersedes the 2026-12-04 sync answers and the coordinator's earlier "port"
+  note; v3 gets no tracker feed (ogy-wx2yq closed as not needed). Delete, in
+  one change on the v1-deletion branch (ogy-slr7m), with no PR before the
+  switch: `tools/ogy_beads.py` (262 lines), `tests/test_ogy_beads.py` (482
+  lines), the `tasks` recipe at `justfile:71-74`, the dev dependencies
+  `any-tracker` and `beads-client` at `pyproject.toml:53-54`, their sources at
+  `pyproject.toml:61-62`, the deptry ignore at `pyproject.toml:296-297`, and the
+  two packages in `uv.lock` (regenerate with `uv lock`, never by hand). Then
+  `src/ogy/tracker.py` (227 lines) with `ogy work --tracker`/`--held`
+  (`src/ogy/cli.py:125-135`, `src/ogy/commands.py:20` and `:104-109`,
+  `src/ogy/ops.py:48` and `:235-245`) and the tests that exist only for the
+  task text: `tests/test_task_head.py`, `tests/test_brief.py`,
+  `tests/test_done_brief.py`, `tests/test_recheck_task.py`,
+  `tests/test_decision_reasons.py` (check each still has non-tracker cases
+  before deleting a whole file; `src/ogy/briefchange.py`, `render.py`,
+  `textwork.py`, `kindreasons.py` and `src/ogy/convert/tracker.py` also name
+  the tracker: follow `docs/thoughts/v1-retirement.md` row 5 and the
+  deletion-wave guard for their rows). README.md:47 documents `work --tracker`;
+  drop that row. Two things must survive: (1) the repository-wide
+  `allow_abbrev` guard that lives in `tests/test_ogy_beads.py:276-349`
+  (`test_all_parser_constructors_disable_abbreviations` and its helpers) moves to a new
+  home, as `docs/thoughts/v1-retirement.md:194` already demands, before that file is
+  deleted; the `test_tracker_parser_refuses_abbreviated_flags` case goes with
+  the runner; (2) `tests/test_target.py:9` imports `tip` from
+  `tools.ogy_beads`: move that helper or its test first. The KB entries
+  that cite the runner (`product/inspection/interface/tasks-runner`, decisions
+  `sync-log`, `task-identity`, `task-and-work-disagree`,
+  `software/cli/decision/work-to-tracker`, and the `code:tools/ogy_beads.py`
+  citations) change only through ogy, as a requirement change that names the
+  owner's retire answer: never hand edit `docs/kb`. Do not route the old
+  invocation into v3.
 - **Documentation disposition:** `docs/guidance.md` and `examples/README.md`
   are live instructions, not historical mentions. Rewrite guidance for v3;
   rewrite the examples index for converted cases or drop it with retired
