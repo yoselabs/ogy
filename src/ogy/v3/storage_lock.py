@@ -108,17 +108,17 @@ def shape_children(directory: Path) -> Generator[tuple[str, int]]:
 
 def parent_candidates(parent: Path) -> Generator[Path]:
     """Discover only regular direct entries and history records, without link traversal."""
-    for name, mode in shape_children(parent):
+    for name, mode in sorted(shape_children(parent)):
         if not stat.S_ISDIR(mode):
             continue
         if name == HISTORY_DIRECTORY:
-            for group, group_mode in shape_children(parent / name):
+            for group, group_mode in sorted(shape_children(parent / name)):
                 if group in HISTORY_GROUPS and stat.S_ISDIR(group_mode):
-                    for child, child_mode in shape_children(parent / name / group):
+                    for child, child_mode in sorted(shape_children(parent / name / group)):
                         if child.endswith(".yml") and stat.S_ISREG(child_mode):
                             yield parent / name / group / child
         elif name in KINDS:
-            for child, child_mode in shape_children(parent / name):
+            for child, child_mode in sorted(shape_children(parent / name)):
                 if child.endswith(".yml") and text_matches(child[:-4], "id") and stat.S_ISREG(child_mode):
                     yield parent / name / child
 

@@ -37,6 +37,9 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 
+PARENT_CANDIDATE_BYTE_LIMIT = 1024 * 1024
+
+
 def documents(root: Path, candidate: Snapshot, *, current: Snapshot | None = None) -> dict[Path, Value]:
     if (
         current is not None
@@ -56,12 +59,16 @@ def documents(root: Path, candidate: Snapshot, *, current: Snapshot | None = Non
 def parent_document(path: Path, parent: Path) -> bool:
     """Use the reader's decoders to distinguish parent facts from unrelated YAML."""
     try:
+        if path.stat(follow_symlinks=False).st_size > PARENT_CANDIDATE_BYTE_LIMIT:
+            return False
         raw = path.read_bytes()
         if path.relative_to(parent).parts[0] == "history":
             decode_history({path: raw}, parent)
         else:
             read_entry(cast("Value", any_yaml.load_plain(raw.decode("utf-8"))), path, parent)
-    except OSError, UnicodeError, any_yaml.YAMLError, ValueError:
+    except MemoryError:
+        raise
+    except Exception:  # BLE001: speculative sibling decoding must tolerate every ordinary decoder failure.
         return False
     return True
 

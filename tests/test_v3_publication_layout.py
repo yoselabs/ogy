@@ -9,7 +9,7 @@ import pytest
 from tests.test_v3_history import event
 from tests.test_v3_writer import contents, creates, edit
 
-from ogy.v3 import publication, publication_recovery, writer
+from ogy.v3 import publication, publication_recovery, storage_lock, writer
 from ogy.v3.cli import run
 from ogy.v3.inspections import fingerprint
 from ogy.v3.publication import publish
@@ -557,3 +557,99 @@ def test_first_installation_ignores_nonrecords(tmp_path, monkeypatch, candidate)
 
     monkeypatch.setattr(Path, "read_bytes", read_bytes)
     assert run(["put", str(parent / "entries"), "--file", str(area_batch(tmp_path / "work.yml", "work"))]) == 0
+
+
+@pytest.mark.parametrize("relative", ["flow", "history/events", "history/content"])
+@pytest.mark.parametrize("document", ["build: !!bool invalid\n", "[" * 1200 + "0" + "]" * 1200, "project: ["])
+def test_unrelated_decoder_failures_allow_first_publication(tmp_path, relative, document):
+    """ogy-hn7vi: Unrelated YAML cannot crash or refuse a first child publication."""
+    parent = tmp_path / "repo"
+    folder = parent / relative
+    folder.mkdir(parents=True)
+    (folder / "x.yml").write_text(document)
+    batch = area_batch(tmp_path / "batch.yml", "work")
+    assert run(["put", str(parent / "entries"), "--file", str(batch)]) == 0
+    assert run(["show", "area/work", str(parent / "entries")]) == 0
+
+
+@pytest.mark.parametrize("failure", [KeyError, RecursionError, TypeError, ValueError, any_yaml.YAMLError, UnicodeError, OSError])
+def test_candidate_decoder_boundary_treats_ordinary_failures_as_nonevidence(tmp_path, monkeypatch, failure):
+    """ogy-hn7vi: The boundary covers the decoder failure class, not a parser error list."""
+    path = tmp_path / "area/work.yml"
+    path.parent.mkdir()
+    path.write_text("kind: area\nid: work\narea: work\nsays: Work.\n")
+
+    def fail(*args):
+        message = "injected candidate decoder failure"
+        raise failure(message)
+
+    monkeypatch.setattr(publication, "read_entry", fail)
+    assert not publication.parent_document(path, tmp_path)
+
+
+@pytest.mark.parametrize("failure", [KeyboardInterrupt, SystemExit, MemoryError])
+def test_candidate_decoder_preserves_interrupts_and_resource_failure(tmp_path, monkeypatch, failure):
+    """ogy-hn7vi: Speculative evidence classification must not suppress process failures."""
+    path = tmp_path / "area/work.yml"
+    path.parent.mkdir()
+    path.write_text("kind: area\nid: work\narea: work\nsays: Work.\n")
+
+    def fail(*args):
+        message = "injected process failure"
+        raise failure(message)
+
+    monkeypatch.setattr(publication, "read_entry", fail)
+    with pytest.raises(failure):
+        publication.parent_document(path, tmp_path)
+
+
+def test_first_candidate_budget_uses_sorted_names(tmp_path, monkeypatch):
+    """ogy-hn7vi: Enumeration order cannot change which 64 sibling files are decoded."""
+    parent = tmp_path / "repo"
+    candidates = []
+    for relative in ["history/events", "history/content", "flow", "actor"]:
+        folder = parent / relative
+        folder.mkdir(parents=True, exist_ok=True)
+        for index in reversed(range(20)):
+            path = folder / f"item{index:02}.yml"
+            path.write_text("project: config\n")
+            candidates.append(path)
+    children, opening, reads = storage_lock.shape_children, Path.open, []
+
+    def reversed_children(directory):
+        return iter(sorted(children(directory), reverse=True))
+
+    def reading(path, *args, **kwargs):
+        if path in candidates:
+            reads.append(path)
+        return opening(path, *args, **kwargs)
+
+    batch = area_batch(tmp_path / "batch.yml", "work")
+    monkeypatch.setattr(storage_lock, "shape_children", reversed_children)
+    monkeypatch.setattr(Path, "open", reading)
+    assert run(["put", str(parent / "entries"), "--file", str(batch)]) == 0
+    assert reads == sorted(candidates)[:64]
+
+
+def test_oversized_candidates_are_not_opened_and_consume_budget(tmp_path, monkeypatch):
+    """ogy-0umun: Stat skips large siblings before reading, even if all 64 are oversized."""
+    parent = tmp_path / "repo"
+    folder = parent / "area"
+    folder.mkdir(parents=True)
+    for index in range(64):
+        with (folder / f"item{index:02}.yml").open("wb") as stream:
+            stream.truncate(1024 * 1024 + 1)
+    (folder / "work.yml").write_text("kind: area\nid: work\narea: work\nsays: Work.\n")
+    opening, reads = Path.open, []
+
+    def reading(path, *args, **kwargs):
+        if path.parent == folder:
+            reads.append(path)
+            message = "injected candidate read refusal"
+            raise OSError(message)
+        return opening(path, *args, **kwargs)
+
+    batch = area_batch(tmp_path / "batch.yml", "side")
+    monkeypatch.setattr(Path, "open", reading)
+    assert run(["put", str(parent / "entries"), "--file", str(batch)]) == 0
+    assert reads == [], "oversized candidate or file beyond budget was opened"

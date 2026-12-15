@@ -1,5 +1,60 @@
 # Publication preserves the locked base root (ogy-hn7vi)
 
+## Astra round 4: candidate decoder boundary (2026-12-16)
+
+Question: can any ordinary decoder exception from unrelated YAML crash or
+refuse first publication? Primary metric: layout regression failures. Adopt
+at zero failures, with the narrow-catch mutation detected, sorted selection,
+zero oversized-file opens and genuine-entry refusal preserved. This is an
+engineering regression, untested as an agent eval.
+
+The existing reader-decoder boundary now catches Exception, with MemoryError
+explicitly re-raised; KeyboardInterrupt and SystemExit propagate. Its BLE001
+comment explains why speculative sibling decoding uses the existing scoped
+publication exemption; no inline lint suppression was added. No parallel
+recognizer or fallback decoder was introduced. Candidates over the named 1 MiB
+limit are skipped by stat before reading and consume the 64-candidate budget.
+Kinds, ids, history groups and names are sorted before selection.
+
+Red: 11 failures and 10 passes among 21 added tests. The real CLI encounters
+KeyError from `build: !!bool invalid` and RecursionError from 1200 nested
+sequences under flow, history/events and history/content. Syntax errors already
+pass. The sorted-order and oversized-open guards also fail before the fix.
+Green: all 110 layout tests pass, including genuine-entry refusal and injected
+ordinary exceptions plus three process/resource propagation controls. Mutation:
+narrowing only the catch to the former list gives six crash failures and three
+syntax-control passes. Restored: 110 pass. The sparse-file test creates 64 files
+of limit + 1 bytes and proves no file is opened, including valid evidence beyond
+the budget; it measures work directly rather than relying on a timing threshold.
+
+Byte-cost bead ogy-0umun is addressed by this limit. WHAT ELSE: history-only
+child bootstrap remains filed as ogy-aul1b; existing ogy-sqlcp covers older
+inaccessible journals. Evidence beyond 64 can be missed; metadata sorting still
+scales with directory width, and stat is not a concurrent-file-growth guarantee.
+No recovery changes. Full gate and Git integration remain with the coordinator.
+
+Explicit checks pass: `just lint`, `just typecheck`, all eight `just arch`
+contracts and `just ogy check`. Two simultaneous publication/layout/journal/
+process selections pass 318 tests each with `-n 4`, private TMPDIRs and private
+lock namespaces, in 49.09 and 48.90 seconds. Caps: publication 195 lines / max
+function 50, storage lock 378 / 42, layout tests 655 / 51. The 792-line
+test_v3_publication.py was untouched. No workspace Git operations, `just check`,
+credential reads or account ogy cache access.
+
+The oversized-file assertion runs after the decoder returns, so the broad
+exception boundary cannot swallow the test's failure. This assertion hardening
+was made after the concurrent runs; the final 110-case layout rerun passes in
+2.60 seconds, and lint/typecheck pass again.
+
+The broad v3/MCP/publication/process/layout/contracts/eval-merge selection passes
+4,897 tests with `-n 4` in 309.52 seconds, using its own private TMPDIR. The
+strengthened oversized-file assertion was separately verified as described above.
+Verdict: adopt the boundary and deterministic byte-limited probe. Bead ogy-0umun
+is closed with reason `done in the ogy-hn7vi PR`; ogy-hn7vi remains in progress
+for the coordinator's full gate and integration. Recorded zero answers and zero
+notes; KB check green, 32 decisions waiting on the owner, 126 existing dropped
+records. Round 4 ledger and metrics files: `2026-12-16-ogy-hn7vi-candidate-decoder-boundary.md`.
+
 ## Astra round 3: decoded first-installation evidence (2026-12-16)
 
 The round 2 names-only rule **failed**: a sibling base named `flow` supplied
