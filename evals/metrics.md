@@ -1,5 +1,33 @@
 # OGY eval metrics: what each one told us
 
+Slice 26 Astra round 1 (`ogy-vdhc`, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: accepted revoked-source grants, with adoption requiring
+zero and readable historical delegated receipts. Ten behavioral failures became green;
+164 focused cases pass. Five disabled guards caused 40 expected failures (8 source
+existence, 8 option presence, 4 option replacement, 2 owner display, 18 live lock).
+Both layouts cover owner-approved set-to-null, inspected withdrawal, missing option
+and changed option, stale/fresh review fingerprints, and historical receipt survival.
+The duplicate pre-event authority call is deleted; CLI refusals still pass through
+locked review and retained validation. Lint, types, architecture and KB check pass;
+3,548 v3/MCP tests pass with four workers in 73.79 seconds. No agent-performance claim. Missing grant-event retained
+validation is `ogy-nafq9`; coordinator full gate/replay remain pending.
+
+Bounded authority, slice 26 (`ogy-vdhc`, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: refusal/control failures; adopt at zero plus detection of
+each disabled validator, followed by the coordinator's full gate and replay. Initial
+ten behavioral failures became green in both layouts. Nine process-local mutations
+were detected: self-grant, owner replacement, explicit supersession, effective grant,
+displayed grant, owner provenance, nondelegated provenance, scope and own-choice
+exclusion (20 intended failing cases total; additional filter controls remain green).
+T1's outside-target added decision remains excluded; later same-area members are
+explicitly deferred. No agent capture metric, frozen finding counts or model comparison
+changed. See the corresponding [ledger entry](ledger.md).
+
+Observed final result: 3,215 v3/MCP cases pass with four workers in 104.14 seconds;
+lint, types, architecture and KB check pass. All nine mutations detected (20 intended
+failures). Full coordinator gate and Astra replay remain pending; no claim of adoption
+or agent-quality improvement is made.
+
 ogy-qalc Astra round 1 (2026-12-15): **untested as an agent eval**.
 Primary engineering metric: wrong-base recovery, unrecoverable interrupted writes,
 or mixed-state reopen failures. Adopt at zero in both layouts and bare `just check`
