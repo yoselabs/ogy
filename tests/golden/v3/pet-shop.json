@@ -101,6 +101,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 6c4e259049508fda85be51eccafa095145033d78a33cc0eee81e8ae77c6db7cc\n",
       "id: clerk\n",
       "kind: actor\n",
       "area: shop\n",
@@ -119,6 +120,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 82f88e5bb13593d07872d057466e56e19471dbfaed4763e846f43955305a77af\n",
       "id: shop\n",
       "kind: area\n",
       "area: shop\n",
@@ -134,6 +136,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 88f5354e89ec2aaef028d66f7eb28e9e129f9259432d9fc60a4e071dc7b2acaf\n",
       "id: hold-policy\n",
       "kind: decision\n",
       "area: shop\n",
@@ -199,6 +202,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 26a31bf150d207474b69ea4796c1527cc0157d6ab87a4f5551d0923463e21813\n",
       "id: launch\n",
       "kind: flow\n",
       "area: shop\n",
@@ -295,6 +299,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: be6755bd63ba2a791e70371e6e2a82f6a01281e4c8c8c072adfe678aff84050e\n",
       "id: abandoned-reservations\n",
       "kind: pain\n",
       "area: shop\n",
@@ -311,6 +316,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: f7031146e68d22b130d79576c9ec70139d7a642fb18089c917f9797de2da7f49\n",
       "id: hold\n",
       "kind: parameter\n",
       "area: shop\n",
@@ -354,6 +360,7 @@
     "exit": 0,
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
+      "Entry fingerprint: 8b3083297739f5a5de76943c578a1afd3878c03a1819bf4f13d8bb22509cbe85\n",
       "id: animal\n",
       "kind: term\n",
       "area: shop\n",
