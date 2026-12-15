@@ -193,20 +193,20 @@ def workflow_of(parent: str, kind: str) -> str:
 
 
 def address_problem(item: dict[str, Value], home: str) -> str | None:
-    """The address, kind, ledger home and parent must agree."""
+    """The address must lie in the ledger's own home at the depth of its kind, and a part names its immediate parent."""
     ident = item.get("id")
     if not isinstance(ident, str) or not isinstance(item.get("kind"), str):
         return "the item has no id or no kind"
     parts = ident.split("/")
-    if len(parts) < (3 if parts[0] == "constitution" else 4) or not all(parts):
-        return "the item's id is not a full v1 address"
-    if parts[0] != "constitution" and not ident.startswith(home + "/"):
-        return "the item's address lies outside the ledger's own area"
-    parent = item.get("parent")
+    if not all(parts) or not ident.startswith(home + "/"):
+        return "the item's address does not lie in the ledger's own area"
     if OLD_NAMES.get(parts[-2], parts[-2]) != kind_of(item):
         return "the item's kind disagrees with its address"
-    if parent is not None and not (isinstance(parent, dict) and ident.startswith(f"{parent.get('address')}/")):
-        return "the item's parent is not the owner named by its address"
+    parent = item.get("parent")
+    if parent is None:
+        return None if len(parts) == len(home.split("/")) + 2 else "a whole entry's address has a part's depth"
+    if not isinstance(parent, dict) or parent.get("address") != ident.rsplit("/", 2)[0] or len(parts) <= len(home.split("/")) + 2:
+        return "the item's parent is not the immediate owner named by its address"
     return None
 
 
@@ -239,14 +239,13 @@ def sound(item: dict[str, Value], home: str) -> str | None:
 
 
 def owner_of(ctx: Context, address: str, out: Conversion) -> str | None:
-    """The v3 entry that holds a removed part: by the v1 address, else by the same kind and id wherever the entry lives now."""
+    """The v3 entry that holds a removed part: by the v1 address, else the live entry of the same original v1 kind and id."""
     found = ctx.plan.v3(address)
     if found:
         return found
     parts = address.split("/")
-    host = HOSTS.get(OLD_NAMES.get(parts[-2], parts[-2])) if len(parts) > 1 else None
-    candidate = f"{host}/{parts[-1]}"
-    return candidate if host and candidate in out.entries else None
+    candidate = ctx.plan.by_original(OLD_NAMES.get(parts[-2], parts[-2]), parts[-1]) if len(parts) > 1 else None
+    return candidate if candidate in out.entries else None
 
 
 def convert_ledgers(out: Conversion, ctx: Context, items: list[tuple[str, dict[str, Value]]]) -> None:

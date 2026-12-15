@@ -39,6 +39,20 @@ def goal_pains(entries: list[V1Entry], plan: Plan) -> dict[str, str]:
     return found
 
 
+def fail(out: Conversion, plan: Plan, entry: V1Entry, rules: dict[str, V1Entry], error: Exception) -> None:
+    """A build that raised: the entry, and the rule merged into it, are refused and listed; neither stays `merged`."""
+    members = [entry] + ([rules[entry.ident]] if entry.kind == "decision" and entry.ident in rules else [])
+    why = f"could not be read: {error}"
+    for member in members:
+        plan.accepted.pop(member.address, None)
+        plan.merged.pop(member.address, None)
+        plan.refused[member.address] = why
+    out.unread.append((entry.address, why))
+    failed = {member.address for member in members}
+    out.identity_map[:] = [row for row in out.identity_map if row.v1 not in failed]
+    out.identity_map.extend(IdentityRow(address, None, REFUSED, why) for address in sorted(failed))
+
+
 def account_unconverted(entry: V1Entry, ctx: Context, plan: Plan, out: Conversion) -> None:
     """Entries with no entry of their own: refused ones are listed whole; cut ones lose each field by name."""
     if entry.address in plan.refused:
@@ -98,9 +112,7 @@ def convert_kb(root: Path) -> Conversion:
         try:
             out.entries[plan.accepted[entry.address]] = build(entry, ctx, plan.accepted[entry.address], rules)
         except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError) as error:
-            out.unread.append((entry.address, f"could not be read: {error}"))
-            out.identity_map.append(IdentityRow(entry.address, None, REFUSED, f"could not be read: {error}"))
-            out.fields.extend(FieldRow(entry.address, name, REFUSED) for name in entry.data)
+            fail(out, plan, entry, rules, error)
     for entry in read.entries:
         if entry.address in plan.refused:
             account_unconverted(entry, ctx, plan, out)

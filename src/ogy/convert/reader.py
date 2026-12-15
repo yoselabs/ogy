@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 lazy from pathlib import Path
 
@@ -71,12 +72,28 @@ def entries_of(layer: str, area: str, tail: tuple[str, ...], data: object, *, re
     return []
 
 
+def yaml_files(root: Path, unread: list[tuple[str, str]]) -> list[Path]:
+    """Every .yml file under the root, sorted. A directory that cannot be read is named as unread; a root that cannot be read,
+    or that does not exist, refuses the run (an unreadable base is not an empty one)."""
+    if not root.is_dir():
+        message = f"{root} is not a directory"
+        raise NotADirectoryError(message)
+
+    def refuse_or_list(error: OSError) -> None:
+        if Path(str(error.filename)) == root:
+            raise error
+        unread.append((Path(str(error.filename)).relative_to(root).as_posix(), f"directory could not be read: {error.strerror}"))
+
+    found = [Path(base) / name for base, _, names in os.walk(root, onerror=refuse_or_list) for name in names if name.endswith(".yml")]
+    return sorted(found)
+
+
 def read_v1(root: Path) -> V1Read:
     entries: list[V1Entry] = []
     removed: list[tuple[str, dict[str, Value]]] = []
     unread: list[tuple[str, str]] = []
     built_files = built_lines = 0
-    for path in sorted(root.rglob("*.yml")):
+    for path in yaml_files(root, unread):
         parts = path.relative_to(root).parts
         rel = "/".join(parts)
         if parts[0] == BUILT:

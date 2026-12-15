@@ -43,6 +43,16 @@ class Plan:
     refusals: list[Refusal] = field(default_factory=list)
     pairs: int = 0
 
+    def by_original(self, kind: str, ident: str) -> str | None:
+        """The one accepted or merged v3 entry whose v1 address has this kind and id, or None when none or several do."""
+        found = {
+            v3
+            for table in (self.accepted, self.merged)
+            for v1, v3 in table.items()
+            if v1.split("/")[-2:] == [kind, ident] or (v1.split("/")[0] == "constitution" and v1.split("/")[-2:] == [kind, ident])
+        }
+        return found.pop() if len(found) == 1 else None
+
     def v3(self, address: str) -> str | None:
         return self.accepted.get(address) or self.merged.get(address) or self.folded.get(address)
 

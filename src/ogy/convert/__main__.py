@@ -25,7 +25,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="also run the v3 check over the converted entries (slow on a large base)")
     args = parser.parse_args(argv)
     kb = args.kb.resolve()
-    conversion = convert_kb(kb)
+    try:
+        conversion = convert_kb(kb)
+    except OSError as error:
+        parser.error(f"the knowledge base cannot be read: {error}")
     findings = check_findings(conversion) if args.check else None
     if args.out is not None:
         out = args.out.resolve()

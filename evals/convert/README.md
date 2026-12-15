@@ -60,3 +60,13 @@ it is not part of the evidence (a follow-up bead).
 4. Attribution of converted removals (`by: agent`).
 5. A dependency with no pin read as an outside actor, a pinned one cut; a setting is cut. The §9 row says "merged / cut" without a test.
 6. A rule with no decision of its id becomes a decision whose `says` is the rule sentence, with no options (59 live rules; 79 counting the 20 removed ones).
+
+## Input integrity (PR 93 recheck)
+
+- A directory that cannot be read is listed as unread with its path; a root that cannot be read stops the run, and a root that does not
+  exist is a usage error, not an empty base.
+- A removed part finds a moved owner only by its original v1 kind and id; a removed item must sit in its ledger's own area, at the depth of
+  its kind, with its immediate parent named.
+- A decision that cannot be built refuses its merged rule with it; neither stays `merged`.
+- `tests/test_convert_inputs.py` holds a hand-written inventory of the fixture's entries, answer-bearing decisions and ledger item; each must
+  appear in the identity map or the loss list, whatever the converter's own discovery found.
