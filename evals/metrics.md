@@ -1990,3 +1990,21 @@ real-checkout scans for `ogy.cli` and step 1 exit 0 and print known importers;
 the corresponding `just ... --none-ok` gates exit 1 because importers remain.
 Ruff lint/format pass; pyrefly reports zero errors and three v3 CLI test warnings.
 This is deterministic regression validation, **untested as an agent eval**.
+
+ogy-f51g (2026-12-15), owner answer transaction: **untested as an agent eval**.
+Engineering metric: publication atomicity and refusal coverage in both storage layouts.
+Adoption rule: all transaction and CLI scenarios pass and the bare gate is green;
+any stale, invalid or conflicting batch must preserve the original files exactly.
+The first scenario run failed at the missing answer module. New deterministic
+cases now pass, including real writer reload/import, T1-derived notification with
+a bound deadline, stale and invalid members, second-answer refusal, malformed
+assent, event-binding tampering, publication rollback and no early sealing.
+The receipt/review regression run passed 269 cases before the final additions.
+The frozen T1 capture also publishes notification and a bound ten minute deadline
+as one two-choice transaction in both layouts.
+No agent metric, speaker-module integration or switching behavior is claimed.
+The first bare gate exposed four surface integration failures: MCP's verb list
+and write hint, the input-path inventory and structured finding emission. The
+MCP write-hint test was observed red before marking answer as a write; the
+existing parser adapter automatically exposes the sixth verb. CLI single and
+file-batch publication tests substitute only the future speaker boundary.

@@ -224,11 +224,11 @@ def build(repo: Path | None = None, *, ontology: str | None = None, spotlight: S
     return server
 
 
-V3_WRITES = {"put"}  # the v3 verbs that change files; check and show (and the verbs still to come that only read) are read-only
+V3_WRITES = {"put", "answer"}
 
 
 def v3_annotations(name: str) -> ToolAnnotations:
-    """The four hints of a v3 tool: `put` saves a batch (unless `preview`), every other verb reads."""
+    """The four hints of a v3 tool: put and answer publish; every other verb reads."""
     writes = name in V3_WRITES
     return ToolAnnotations(readOnlyHint=not writes, destructiveHint=writes, idempotentHint=not writes, openWorldHint=False)
 
