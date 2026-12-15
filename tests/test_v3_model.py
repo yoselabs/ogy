@@ -6,6 +6,7 @@ from types import MappingProxyType
 
 import any_yaml
 import pytest
+from tests.v3_records import write_answer
 
 from ogy.v3.checks import check
 from ogy.v3.inspections import fingerprint
@@ -61,7 +62,7 @@ def test_only_effective_builder_and_parser_read_raw_decision_choices() -> None:
     assert not violations, violations
 
 
-@pytest.mark.parametrize("key", ["options", "answer", "sets"])
+@pytest.mark.parametrize("key", ["options", "sets"])
 def test_generic_readers_cannot_expose_decision_fields_even_with_variable_keys(key):
     """ogy-kq1l: Given a key held in a variable, only typed accessors expose decision content."""
     record = Record({"options": [{"id": "one"}], "answer": {"chose": "one"}, "sets": {"parameter/hold": None}})
@@ -74,11 +75,10 @@ def test_generic_readers_cannot_expose_decision_fields_even_with_variable_keys(k
     assert not record.records(key)
     assert not record.strings(key)
     assert record.options()[0].text("id") == "one"
-    assert record.answer().text("chose") == "one"
     assert record.sets() == {"parameter/hold": None}
 
 
-@pytest.mark.parametrize("key", ["options", "answer", "sets"])
+@pytest.mark.parametrize("key", ["options", "sets"])
 @pytest.mark.parametrize("reader", ["data", "value"])
 def test_variable_key_guard_rejects_raw_representation_mutations(key, reader, monkeypatch):
     """The structural guard fails if either generic entry path exposes stored decision content."""
@@ -121,12 +121,11 @@ def test_decision_views_freeze_nested_effects_and_detach_metadata():
     defers.append("pain/other")
     exported = record_data(option)
     exported["sets"] = None
-    for edit in (lambda: option.drop("id"), lambda: option.write_fields(id="two"), lambda: decision.answer().drop("chose")):
+    for edit in (lambda: option.drop("id"), lambda: option.write_fields(id="two")):
         with pytest.raises(TypeError):
             edit()
     assert option.strings("defers") == ["pain/wait"]
     assert option.sets() == effects
-    assert decision.answer().text("chose") == "one"
 
 
 def test_only_parser_compares_raw_unknown() -> None:
@@ -241,7 +240,7 @@ def test_schema_text_fields_keep_literal_unknown(shape: str, fields: dict[str, s
         ("parameter", "value", ["unknown"], [Unresolved.UNKNOWN]),
         ("Step", "who", "unknown", Unresolved.UNKNOWN),
         ("Step", "mode", "unknown", Unresolved.UNKNOWN),
-        ("Answer", "chose", "unknown", Unresolved.UNKNOWN),
+        ("Proposal", "chose", "unknown", Unresolved.UNKNOWN),
         ("Outcome", "to", "unknown", Unresolved.UNKNOWN),
     ],
 )
@@ -285,7 +284,7 @@ def test_literal_comparison_preserves_types(left: Value, right: Value, equal: bo
 
 
 def test_missing_and_unknown_are_not_strings_or_null() -> None:
-    record = Record({**parse_fields({"chose": "unknown"}, "Answer"), "value": None})
+    record = Record({**parse_fields({"chose": "unknown"}, "Proposal"), "value": None})
     assert record.value("chose") is Unresolved.UNKNOWN
     assert record.value("absent") is Unresolved.MISSING
     assert record.value("value") is None
@@ -299,7 +298,7 @@ def test_missing_and_unknown_are_not_strings_or_null() -> None:
 def test_unresolved_or_nontext_pick_never_selects_an_option(pick: Value) -> None:
     """Given an absent, unresolved or nontext pick, no local option supplies authority."""
     record = Record(
-        parse_fields({"answer": {} if pick is None else {"chose": pick}, "options": [{"id": "unknown"}, {"id": "one"}]}, "decision")
+        parse_fields({"proposal": {} if pick is None else {"chose": pick}, "options": [{"id": "unknown"}, {"id": "one"}]}, "decision")
     )
     assert not record.selected()
 
@@ -307,7 +306,7 @@ def test_unresolved_or_nontext_pick_never_selects_an_option(pick: Value) -> None
 @pytest.mark.parametrize("count", [1, 2])
 def test_known_pick_requires_one_option(count: int) -> None:
     """Given a known pick, only one matching option can activate its effects."""
-    record = Record({"answer": {"chose": "one"}, "options": [{"id": "one"}] * count})
+    record = Record({"proposal": {"chose": "one"}, "options": [{"id": "one"}] * count})
     assert len(record.selected()) == (1 if count == 1 else 0)
 
 
@@ -342,9 +341,9 @@ def test_prose_list_unknowns_refuse_before_staging_and_literal_prose_round_trips
                 "id": "approval",
                 "area": "work",
                 "options": [{"id": "keep", "sets": {"term/t": {"avoid": ["unknown"]}}}],
-                "answer": {"chose": "keep"},
             },
         )
+        write_answer(root, "decision/approval", "keep")
         source = read_baseline(root)
         source.snapshot.approval_claims = (ApprovalClaim("term/t", (("avoid",),)),)
         address = "decision/proposed" if effect else "term/new"

@@ -10,10 +10,11 @@ from typing import cast
 import any_yaml
 import pytest
 from process_lock import ProcessLock
+from tests.v3_records import write_answer
 
 from ogy.v3 import publication, writer
 from ogy.v3.assignments import prescriptions
-from ogy.v3.candidates import option_snapshot, same_projection
+from ogy.v3.candidates import option_snapshot, reviewed_history, same_projection
 from ogy.v3.checks import check
 from ogy.v3.cli import run
 from ogy.v3.inspections import fingerprint
@@ -77,14 +78,9 @@ def test_validation_refusal_leaves_original_bytes(tmp_path, bad):
     if bad == "protected":
         any_yaml.replace(
             root / "decision/policy.yml",
-            {
-                "kind": "decision",
-                "id": "policy",
-                "area": "work",
-                "options": [{"id": "keep", "sets": {"parameter/duration": {"value": 5}}}],
-                "answer": {"chose": "keep"},
-            },
+            {"kind": "decision", "id": "policy", "area": "work", "options": [{"id": "keep", "sets": {"parameter/duration": {"value": 5}}}]},
         )
+        write_answer((root / "decision/policy.yml").parent.parent, "decision/policy", "keep")
     snapshot = read_baseline(root)
     batch = edit(snapshot.snapshot, 2)
     if bad == "shape":
@@ -319,23 +315,26 @@ def test_put_saves_only_inspected_batches_and_preview_stays_read_only(tmp_path, 
     assert contents(tmp_path) == before
 
 
-def test_failure_after_publishing_an_existing_effective_removal_restores_the_base(tmp_path, monkeypatch):
+def test_failure_after_publishing_a_reviewed_withdrawal_restores_the_base(tmp_path, monkeypatch):
     root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     any_yaml.replace(
         root / "decision/policy.yml",
-        {
-            "kind": "decision",
-            "id": "policy",
-            "area": "work",
-            "options": [{"id": "remove", "sets": {"parameter/duration": None}}],
-            "answer": {"chose": "remove"},
-        },
+        {"kind": "decision", "id": "policy", "area": "work", "options": [{"id": "remove", "sets": {"parameter/duration": None}}]},
     )
+    write_answer((root / "decision/policy.yml").parent.parent, "decision/policy", "remove", pending=True)
     snapshot = read_baseline(root)
     batch: Value = {
-        "members": [{"address": "area/work", "patch": {"says": "Updated work."}}],
-        "inspection": {"targets": [{"address": "area/work", "seen": fingerprint(snapshot.snapshot.entries["area/work"].data)}]},
+        "members": [
+            {"address": "area/work", "patch": {"says": "Updated work."}},
+            {"address": "parameter/duration", "withdraw": {"reason": "Retire the reviewed draft."}},
+        ],
+        "inspection": {
+            "targets": [
+                {"address": target, "seen": fingerprint(snapshot.snapshot.entries[target].data)}
+                for target in ("area/work", "parameter/duration")
+            ]
+        },
     }
     (root / "parameter/duration.yml").chmod(0o640)
     before = contents(tmp_path)
@@ -365,10 +364,18 @@ def test_failure_after_publishing_an_existing_effective_removal_restores_the_bas
 def test_preview_and_save_preserve_inspected_answers(tmp_path):
     root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
-    source = read_baseline(root)
-    source.snapshot.answers = (
-        EffectiveAnswer("review", "decision/policy", Record({"id": "keep", "sets": {"parameter/duration": {"value": 5}}})),
+    any_yaml.replace(
+        root / "decision/policy.yml",
+        {
+            "kind": "decision",
+            "id": "policy",
+            "area": "work",
+            "options": [{"id": "keep", "sets": {"parameter/duration": {"value": 5}}}],
+        },
     )
+    write_answer(root, "decision/policy", "keep", identity="review")
+    source = read_baseline(root)
+    source.snapshot.answers = reviewed_history(source.snapshot)
     batch = edit(source.snapshot, 2)
     preview = preview_batch(source.snapshot, batch)
     assert preview.snapshot is None and any(f.check == "R3" for f in preview.findings)
@@ -462,14 +469,9 @@ def test_locked_reread_keeps_integrity_errors_with_effective_answers(tmp_path):
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     any_yaml.replace(
         root / "decision/policy.yml",
-        {
-            "kind": "decision",
-            "id": "policy",
-            "area": "work",
-            "options": [{"id": "keep", "sets": {"parameter/duration": {"value": 5}}}],
-            "answer": {"chose": "keep"},
-        },
+        {"kind": "decision", "id": "policy", "area": "work", "options": [{"id": "keep", "sets": {"parameter/duration": {"value": 5}}}]},
     )
+    write_answer((root / "decision/policy.yml").parent.parent, "decision/policy", "keep")
     source = read_baseline(root)
     any_yaml.replace(root / "term/broken.yml", "not an entry")
     batch: Value = {
@@ -615,9 +617,9 @@ def test_saveable_candidates_round_trip_through_the_real_reader(tmp_path, layout
                 "id": "policy",
                 "area": "work",
                 "options": [{"id": "keep", "sets": {"parameter/duration": {"value": value}}}],
-                "answer": {"chose": "keep"},
             },
         )
+        write_answer((root / "decision/policy.yml").parent.parent, "decision/policy", "keep")
     baseline = read_baseline(root, bootstrap=True)
     batch: Value = creates()
     if scenario == "empty":

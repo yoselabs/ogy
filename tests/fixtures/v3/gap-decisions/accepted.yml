@@ -2,8 +2,6 @@ id: no-follow-up
 kind: decision
 area: shop
 says: Accept no follow-up for this launch call.
-answer:
-  chose: accept
 options:
 - id: accept
   label: No result handling or deadline for this call.

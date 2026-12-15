@@ -4,8 +4,6 @@ area: shop
 says: Accept the second call's gaps.
 uses:
 - parameter/missing
-answer:
-  chose: accept
 options:
 - id: accept
   accepts:

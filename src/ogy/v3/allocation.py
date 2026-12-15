@@ -13,17 +13,10 @@ from ogy.v3.part_ids import IdentityRegistry, identity_registry
 from ogy.v3.qualified_ids import PartKey, collection_items, owned_collections, part_keys
 from ogy.v3.schema import SHAPES
 from ogy.v3.values import typed_literal
+lazy from ogy.v3.field_fills import FieldFill
 
 if TYPE_CHECKING:
     from ogy.v3.snapshot import Snapshot
-
-
-@dataclass(frozen=True)
-class FieldFill:
-    path: tuple[str | int, ...]
-    shape: str
-    field: str
-    location: str
 
 
 @dataclass(frozen=True)

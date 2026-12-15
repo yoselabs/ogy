@@ -7,11 +7,11 @@ from pathlib import Path
 
 import any_yaml
 import pytest
-from tests.v3_records import edit_options, load_fixture, patch_record
+from tests.v3_records import edit_options, load_fixture, record_answer, write_answer
 
 from ogy.v3 import cli
 from ogy.v3.assignments import prescribed_options, projection_sources
-from ogy.v3.candidates import OptionProjection, option_snapshot
+from ogy.v3.candidates import option_snapshot
 from ogy.v3.cli import check, run
 from ogy.v3.links import check_links
 from ogy.v3.model import EffectiveAnswer, Record, Supersession, Value
@@ -27,6 +27,7 @@ def patch_fixture(root, patches):
     path.parent.mkdir(exist_ok=True)
     shutil.copyfile(FIXTURES / "gap-decisions/accepted.yml", path)
     decision = load(root).entries["decision/no-follow-up"]
+    write_answer(root, "decision/no-follow-up", "accept")
     edit_options(decision)[1].write("sets", patches)
     any_yaml.replace(path, record_data(decision))
 
@@ -189,9 +190,9 @@ def test_unrelated_option_findings_do_not_leak_into_projection_readiness(tmp_pat
         "kind": "decision",
         "area": "shop",
         "options": [{"id": "keep", "defers": ["parameter/missing"]}],
-        "answer": {"chose": "keep"},
     }
     any_yaml.replace((tmp_path / "decision/policy.yml"), policy)
+    write_answer(tmp_path, "decision/policy", "keep", identity="policy")
     assert run(["check", str(tmp_path)]) == 0
     output = capsys.readouterr().out
     assert output.count("target parameter/missing") == 1
@@ -286,45 +287,12 @@ def test_removal_checks_unchanged_decision_options(tmp_path, capsys):
         "kind": "decision",
         "area": "shop",
         "options": [{"id": "keep", "defers": ["parameter/deadline"]}],
-        "answer": {"chose": "keep"},
     }
     any_yaml.replace((tmp_path / "decision/policy.yml"), policy)
+    write_answer(tmp_path, "decision/policy", "keep", identity="policy")
     for claim in ([], ["--ready", "flow/launch"]):
         assert run(["check", str(tmp_path), *claim]) == int(bool(claim))
         assert "target parameter/deadline" in capsys.readouterr().out
-
-
-def test_projected_answer_error_is_distinct_from_existing_proposal_error(tmp_path, capsys):
-    patch_fixture(tmp_path, {"decision/policy": {"answer": {"chose": "bad"}}})
-    policy = {
-        "id": "policy",
-        "kind": "decision",
-        "area": "shop",
-        "options": [{"id": "keep"}],
-        "proposal": {"chose": "absent"},
-    }
-    any_yaml.replace((tmp_path / "decision/policy.yml"), policy)
-    for claim in ([], ["--ready", "flow/launch"]):
-        assert run(["check", str(tmp_path), *claim]) == int(bool(claim))
-        assert "answer picks missing option bad" in capsys.readouterr().out
-
-
-@pytest.mark.parametrize("field", ["proposal", "answer"])
-@pytest.mark.parametrize("pick", ["missing", "flow/launch"])
-def test_local_option_pick_never_connects_unrelated_readiness(tmp_path, capsys, field, pick):
-    patch_fixture(tmp_path, {"parameter/deadline": {"value": 4}})
-    policy = {
-        "id": "policy",
-        "kind": "decision",
-        "area": "shop",
-        "options": [{"id": "keep"}],
-        field: {"chose": pick},
-    }
-    any_yaml.replace((tmp_path / "decision/policy.yml"), policy)
-    assert run(["check", str(tmp_path)]) == 0
-    assert f"{field} picks missing option {pick}" in capsys.readouterr().out
-    assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 0
-    assert capsys.readouterr().out.endswith("ready\n")
 
 
 @pytest.mark.parametrize(
@@ -413,7 +381,7 @@ def test_changed_candidate_matching_survivor_is_projected(reverse):
 
 
 @pytest.mark.parametrize("count", [1, 2, 4])
-@pytest.mark.parametrize("answers", ["history", "inline"])
+@pytest.mark.parametrize("answers", ["history"])
 def test_independent_edits_keep_siblings_at_root_with_linear_steps(count, answers):
     """ogy-sr4b: Given independent edited choices, only their own changed children are nested."""
     snapshot = load_fixture(FIXTURES / "pet-shop")
@@ -427,9 +395,6 @@ def test_independent_edits_keep_siblings_at_root_with_linear_steps(count, answer
         if answers == "history":
             assert independent.answers is not None and snapshot.answers is not None
             snapshot.answers += independent.answers
-        else:
-            entry.write("answer", {"chose": "short"})
-            patch_record(edit_options(entry)[1]).child(f"decision/{owner}").write("answer", {"chose": "long"})
     steps = []
 
     def observe(current):
@@ -454,28 +419,26 @@ def test_independent_edits_keep_siblings_at_root_with_linear_steps(count, answer
     assert len(steps) <= 1 + (8 if answers == "history" else 6) * count
 
 
-def nested_answer_shop(depth, answers, *, self_select=False, create=False):
+def nested_answer_shop(depth, answers):
     snapshot = load_fixture(FIXTURES / "pet-shop")
     owner = "decision/hold-policy"
-    effects: Value = {owner: {"answer": {"chose": "short"}}} if self_select else {"parameter/hold": {"value": 5}}
-    if create:
-        effects = {owner: {"answer": {"chose": "short"}}, "term/extra": {"area": "shop", "says": "Extra."}}
+    effects: Value = {"parameter/hold": {"value": 5}}
     choice: dict[str, Value] = {"id": "short", "sets": effects}
     for _ in range(depth - 1):
         choice = {"id": "short", "sets": {owner: {"options": [choice, {"id": "long"}]}}}
     entry = snapshot.entries[owner]
     entry.write("options", [choice, {"id": "long"}])
-    if answers == "inline":
-        entry.write("answer", {"chose": "short"})
+    if answers == "events":
+        record_answer(snapshot, owner, "short")
     elif answers == "history":
         snapshot.answers = (EffectiveAnswer("reviewed", owner, Record(choice)),)
     return snapshot
 
 
 @pytest.mark.parametrize("depth", [2, 4, 8, 10])
-@pytest.mark.parametrize("answers", ["inline", "history"])
+@pytest.mark.parametrize("answers", ["events", "history"])
 def test_selected_nested_choices_use_one_projection_per_effect(depth, answers):
-    """ogy-sr4b: Astra A1: an inline or historical answer cannot duplicate a changed candidate's subtree."""
+    """ogy-sr4b: A reviewed event or checking input cannot duplicate a changed candidate's subtree."""
     snapshot = nested_answer_shop(depth, answers)
     observed = []
 
@@ -486,24 +449,6 @@ def test_selected_nested_choices_use_one_projection_per_effect(depth, answers):
     check_links(snapshot, observe, projection_options=projection_sources)
     assert len(observed) == 1 + 2 * depth
     assert sum(current.entries["parameter/hold"].value("value") == 5 for current in observed) == 2
-
-
-@pytest.mark.parametrize("depth,self_select,exit_code", [(1, True, 0), (31, True, 0), (32, True, 0), (32, False, 0), (33, False, 3)])
-def test_self_selecting_choice_keeps_the_projection_depth_boundary(monkeypatch, capsys, depth, self_select, exit_code):
-    """ogy-sr4b: Astra B1: selecting an already applied choice consumes no additional depth."""
-    snapshot = nested_answer_shop(depth, "none", self_select=self_select)
-    monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
-    for flags in ([], ["--ready", "flow/launch"]):
-        assert cli.run(["check", ".", *flags]) == exit_code
-        assert ("option snapshot recursion limit exceeded" in capsys.readouterr().out) == (exit_code == 3)
-    observed = []
-
-    def observe(current):
-        observed.append(current)
-        return []
-
-    check_links(snapshot, observe, projection_options=projection_sources)
-    assert len(observed) == 1 + 2 * min(depth, 32)
 
 
 @pytest.mark.parametrize("reverse", [False, True])
@@ -526,72 +471,6 @@ def test_label_edit_does_not_replay_a_superseded_creation(monkeypatch, capsys, r
     )
     if reverse:
         snapshot.answers = tuple(reversed(snapshot.answers))
-    monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
-    for flags in ([], ["--ready", "flow/launch"]):
-        assert cli.run(["check", ".", *flags]) == 0
-        assert "R1 " not in capsys.readouterr().out
-
-
-def test_restored_ancestor_choice_checks_intervening_identity_reservations(tmp_path, capsys):
-    """ogy-sr4b: Round-2 A1: restoring old effects after undo must detect a reserved identity."""
-    shutil.copytree(FIXTURES / "pet-shop", tmp_path, dirs_exist_ok=True)
-    snapshot = load(tmp_path)
-    owner = "decision/hold-policy"
-    original: dict[str, Value] = {
-        "id": "short",
-        "sets": {
-            "term/extra": {"area": "shop", "says": "Extra."},
-            owner: {"options": [{"id": "short", "sets": {"parameter/hold": {"value": 4}}}, {"id": "long"}]},
-            "decision/revert": {"answer": {"chose": "undo"}},
-        },
-    }
-    restored = {**deepcopy(original), "label": "Restore the original choice."}
-    snapshot.entries[owner].write("options", [original, {"id": "long"}])
-    any_yaml.replace(tmp_path / "decision/hold-policy.yml", record_data(snapshot.entries[owner]))
-    any_yaml.replace(
-        tmp_path / "decision/revert.yml",
-        {
-            "kind": "decision",
-            "id": "revert",
-            "area": "shop",
-            "says": "Undo the creation.",
-            "because": ["pain/abandoned-reservations"],
-            "options": [{"id": "undo", "sets": {"term/extra": None, owner: {"options": [restored, {"id": "long"}]}}}],
-        },
-    )
-    for flags in ([], ["--ready", "flow/launch"]):
-        assert cli.run(["check", str(tmp_path), *flags]) == 3
-        output = capsys.readouterr().out
-        assert "identity extra is already used or reserved" in output
-
-
-@pytest.mark.parametrize("value", [float("nan"), float("inf"), -float("inf")], ids=["nan", "positive-infinity", "negative-infinity"])
-def test_nonfinite_inline_choice_is_projected_once(tmp_path, capsys, value):
-    """ogy-sr4b: Round-2 A2: nonfinite effects are structurally reflexive and cannot branch forever."""
-    shutil.copytree(FIXTURES / "pet-shop", tmp_path, dirs_exist_ok=True)
-    entry = load(tmp_path).entries["decision/hold-policy"]
-    entry.write("answer", {"chose": "short"})
-    entry.write("options", [{"id": "short", "sets": {"parameter/hold": {"value": value}}}, {"id": "long"}])
-    any_yaml.replace(tmp_path / "decision/hold-policy.yml", record_data(entry))
-    snapshot = load(tmp_path)
-    observed = []
-
-    def observe(current):
-        observed.append(current)
-        return []
-
-    path = tuple(OptionProjection(f"decision/prefix-{i}", Record({"id": "prefix"})) for i in range(24))
-    findings = check_links(snapshot, observe, path, projection_options=projection_sources)
-    assert not findings and len(observed) == 3
-    assert cli.run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
-    assert "C6a " in capsys.readouterr().out
-
-
-@pytest.mark.parametrize("depth", [1, 32])
-@pytest.mark.parametrize("answers", ["none", "inline", "history"])
-def test_self_selecting_creation_is_not_replayed_as_its_own_prescription(monkeypatch, capsys, depth, answers):
-    """ogy-sr4b: A newly selected creation is already projected, not a second write to an existing identity."""
-    snapshot = nested_answer_shop(depth, answers, self_select=True, create=True)
     monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
     for flags in ([], ["--ready", "flow/launch"]):
         assert cli.run(["check", ".", *flags]) == 0

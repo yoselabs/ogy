@@ -1,5 +1,176 @@
 # Atomic candidate writer
 
+## Slice 19 round 4: preserve live content and order validation
+
+**Untested as an agent eval.** Primary metric: data-loss and validation-order
+regression failures; adopt at zero plus bare `just check` exit 0. The 44 new cases
+expose 28 intended failures before the fixes, including two baseline-alias guards
+strengthened separately. All 184 history-review cases pass.
+
+The lock owner compares inspected durable prescriptions with the locked live
+snapshot before any projection can repair away a concurrent conflict. Imported
+effects that would change actual content require the matching recorded before-image;
+a no-change retained snapshot cannot authorize deleting an unrecorded live unit.
+The guard uses the shared surviving-prescription and option projection owners.
+
+Import schemas are decoded first. The existing batch preview resolves literal
+batch references without consuming carried assertions or checking overrides.
+The history writer then validates the complete resolved account and derives its
+reservations. Only then are explicit checking inputs compared and the original
+inspected batch checked against the combined projection. Both malformed-choice
+input forms return R1; matching checking assertions need no redundant content,
+and an imported permanent-id reservation colliding with carried absence gives R2.
+The one lock, publication path and fingerprint owner remain.
+
+`History` defensively freezes its three mappings and records. Exposed read-only
+views cannot change in place; constructor aliases cannot mutate their backing
+state. Deep copies may share this immutable value, preserving detached inspection
+semantics. Whole-history replacement still invalidates projection normally.
+
+See the [coverage account](slice19-coverage.md#round-4-preserve-live-content-and-order-validation).
+B1 pending clarification remains slice 24. C2 redundant retained live content is
+left for the owner's follow-up bead. Golden data, 5x56 tests and identity owners
+are unchanged. Final gate results are reported at handoff.
+
+## Slice 19 round 3: one writing evidence source
+
+**Untested as an agent eval.** Primary metric: conflicting writing-evidence
+regression failures; adopt at zero plus bare `just check` exit 0. The initial
+44 new cases reproduced 32 intended failures and two independent fixture errors;
+the expanded lane adds 84 regression/control cases to the prior 56.
+
+Only the locked reader's history and declared imports supply writing evidence.
+The shared preview resolves batch-supplied content references; the combined
+history then governs projection and revalidates explicitly carried bindings.
+Protected changes are compared with the actual locked policy. Explicit checking
+answers must match the complete reconstructed accounts (pending and empty
+included); they are never fed into writing projection. Serialization and the
+returned snapshot derive from history, and no implicit answer tuple is copied.
+The existing lock, event preparation, fingerprint owner and publication path stay.
+
+`Snapshot.reviewed_answers` is removed. `History.reviewed` retains the reader's
+live-only baseline for option projections and protection. `Snapshot.answers`
+remains only as a deliberate isolated checker input through `reviewed_history`;
+it supports tests of conflicting, cyclic, partial and duplicate checking accounts
+that are not valid durable histories. Removing that input would require dropping
+those deliberate checks or adding another unchecked history encoding. Readers,
+projections and saves no longer populate it. Supplied programmatic mappings with
+non-text patch targets are integrity refusals before publication.
+
+The [coverage account](slice19-coverage.md#round-3-one-writing-evidence-source)
+lists every changed use and the slice-24 B1 clarification follow-up. Golden data,
+the 5x56 tests, `qualified_ids.py` and `part_ids.py` are unchanged.
+Final bare-gate results are reported at handoff.
+
+## Slice 19 Astra review: locked imports and coherent answers
+
+**Untested as an agent eval.** Question: do every history consumer and the locked
+writer agree on reviewed meaning? Primary metric: review regression failures;
+adopt at zero plus bare `just check` exit 0. The first 44 cases produced 23 failures
+and 21 passing controls. The expanded 56-case lane is
+`tests/test_v3_history_review.py`; it includes consistent transitions, both layout
+variants for supplied fills, and replacement by different history as controls.
+
+The writer repeats protected-meaning validation against the actual locked history
+when imports are present. Neither identical answer replays nor unrelated events
+can authorize a protected edit from a stale baseline. Refusals preserve bytes,
+modes and directories. The history adapter checks supplied fills with the same
+validator as candidate batches, refuses unresolved effective choices, and verifies
+that every reviewed sparse effect agrees with its recorded result. Pending
+accounts may retain unresolved templates without granting effects or limitations.
+Receipt authenticity and speaker authority remain later-slice work.
+
+Assignments now owns pending work as well as effective projection; its cache keys
+include the history object. Independent accepted exceptions retain every matching
+(event, decision) pair in sorted order. Display attribution uses all decisions;
+the singular compatibility field is a deterministic representative, never an
+ordering or precedence rule. Staging compares the complete evidence too. Legacy
+inline-answer diagnostic routing is removed.
+
+The [coverage addendum](slice19-coverage.md#astra-review-addendum) names every
+changed setup and assertion. Historical fixtures now include result references
+for their effects and explicit predecessor evidence where needed. Impossible
+accounts that both remove an identity and leave it live no longer model a valid
+save: retirement refusal, recovery through consistent removal history, and
+rollback after an explicit reviewed withdrawal cover the required behaviors.
+The history round-trip and agent-reference controls explicitly use pending
+accounts and assert absence of effective answers and prescriptions. Golden data,
+`qualified_ids.py`, `part_ids.py`, KB and tracker state are unchanged.
+Final gate results are reported at handoff.
+
+## Slice 19 round 2: inherited fills and coverage audit
+
+**Untested as an agent eval.** Primary metric: merge regression failures; adopt
+at zero plus bare `just check` exit 0. The supplied inherited-fill lane first had
+eight failures and eight passing controls. The failing setup still wrote inline
+assent, so the reader refused before exercising the merge guard. It now writes
+a reviewed history event. All original assertions and all 16 parameters remain;
+two additional checks verify presence and preservation of effective answers.
+No other 5x56 test changes. Main's conditional application of `effective_snapshot`
+is retained. Mutating it to unconditional projection again causes exactly eight
+overlap failures; restoring it passes all 16.
+
+The earlier coverage explanation was insufficient. The [complete inventory](slice19-coverage.md)
+lists all 57 removed/renamed functions per file, their changed contracts and exact
+replacement coverage, plus parameter/setup changes in the remaining files.
+Still-needed behavior returns in 81 history-backed cases. These assert actual
+approval findings and readiness, independent-answer conflicts, pending-history
+retention, numeric/fingerprint refusals, local proposal scope, recursion limits,
+creation/removal/restoration and historical membership—not just unchanged objects.
+The restored dangling-choice scenario found an additional defect: after recording
+an integrity error, the reader exposed invalid history to later projections, so
+`check` could raise instead of returning 3. It now attaches history and reservations
+only after history, reviewed answers and reservations all validate. The diagnostic
+remains and no invalid evidence is projected.
+Only inline activation/mirror behavior and redundant encoding permutations remain
+retired. Golden data, KB, tracker and identity owners are unchanged in this round.
+Final gate results are reported at handoff.
+
+## Slice 19: effective history projection
+
+**Untested as an agent eval.** Question: do reviewed events keep their meaning
+when candidate choices change, including during hypothetical projection? Primary
+metric: regression failures; adopt at zero plus bare `just check` exit 0.
+The first six cases had four failures. All 16 dedicated cases now pass; the
+migrated v3 suite also passes. There are no model arms or blinded capture scores.
+
+The history adapter resolves each answer's choice from its immutable before-image,
+binds its fills through the existing typed binder and supplies the existing
+assignment projection. The original binder and its `FieldFill` value type now
+live together in `field_fills.py`, so history and batches share one implementation
+without introducing an import cycle. Effective prescriptions, choices, deferrals and accepted
+gaps use that view. Pending answers neither prescribe nor supersede. Explicit
+decision-field supersession bounds choice metadata, while target-field
+supersession continues to bound prescriptions. A wholly superseded choice with
+no surviving prescriptions leaves the effective answer view, including when its
+only meaning was a deferral or exception. That regression was observed failing
+before correction. Timestamps select nothing.
+
+Frozen read baselines retain references to original live content for hypothetical
+views; they are not content files and never enter publication. Both storage layouts
+recover the original five-day fingerprint after a three-day projection without
+writing events or content. Reader and writer still share the existing lock,
+publication, discovery and fingerprint owners. `qualified_ids.py` and `part_ids.py`
+are unchanged.
+
+The inline answer schema, selector, cache and mirror bookkeeping are removed.
+Candidate options can change without changing reviewed answers. Explicit
+`Snapshot.answers` inputs remain available for isolated checker comparisons;
+serialization must reconstruct them from history or refuse, including pending
+records. They confer no receipt authenticity. Slice 19 completes only row 19 of
+ogy-pl65: tool-bound receipt verification remains slice 21, answer activation
+slice 23, and authority slice 26. Constitution selection already travels in
+versioned `base.yml` and is tested through working-copy and revision reads.
+
+Fixture migration moves the two gap selections and dynamically constructed
+positive inline-answer scenarios to history records. Prototype mirror-selection
+tests are replaced by history invariance, approval protection and inline refusal
+tests. Golden changes are exactly the removal of `answer:` and `chose: accept`
+from the decision `show` cases in `overlay/accepted.json` and `overlay/second.json`;
+all remaining golden bytes and accepted obligations are unchanged. Existing v3
+inline-answer bases now need Phase 4 conversion to reviewed events; no converter
+or synthesized proof of display is added here. KB and tracker are unchanged.
+
 ## Slice 18 round 4: historical image identity collisions
 
 **Untested as an agent eval.** Primary metric: review regression failures;

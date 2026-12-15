@@ -218,7 +218,7 @@ def test_unknown_option_cannot_establish_approval(pick: str | None) -> None:
                 "id": "policy",
                 "area": "shop",
                 "options": [{"id": "unknown", "sets": {"parameter/hold": {"value": 5}}}],
-                "answer": {} if pick is None else {"chose": pick},
+                "proposal": {} if pick is None else {"chose": pick},
             },
             "decision",
         )
@@ -264,18 +264,18 @@ def test_type_only_option_rewrite_checks_child(approved: Value, rewritten: Value
     assert findings[0].subject == "decision/outer#options/rewrite/decision/policy#options/same/parameter/hold"
 
 
-def test_claim_on_superseded_decision_pick_fails() -> None:
-    """Given a superseded answer.chose prescription, the raw old pick proves nothing."""
+def test_claim_on_superseded_decision_field_fails() -> None:
+    """A surviving supersession cannot approve an old candidate field value."""
     snapshot = shop()
-    snapshot.entries["decision/policy"] = snapshot.entries["decision/policy"].patched(Record({"answer": {"chose": "five"}}))
+    snapshot.entries["decision/policy"] = snapshot.entries["decision/policy"].patched(Record({"says": "Old policy."}))
     snapshot.answers = (
-        EffectiveAnswer("old", "decision/old", Record({"sets": {"decision/policy": {"answer": {"chose": "five"}}}})),
+        EffectiveAnswer("old", "decision/old", Record({"sets": {"decision/policy": {"says": "Old policy."}}})),
         EffectiveAnswer(
             "new",
             "decision/new",
-            Record({"sets": {"decision/policy": {"answer": {"chose": "three"}}}}),
-            (Supersession("old", "decision/policy", (("answer", "chose"),)),),
+            Record({"sets": {"decision/policy": {"says": "New policy."}}}),
+            (Supersession("old", "decision/policy", (("says",),)),),
         ),
     )
-    snapshot.approval_claims = (ApprovalClaim("decision/policy", (("answer", "chose"),)),)
+    snapshot.approval_claims = (ApprovalClaim("decision/policy", (("says",),)),)
     assert [f.variant.value for f in plain_check(snapshot) if f.check == "C10a"] == ["C10a.meaning-preservation"]

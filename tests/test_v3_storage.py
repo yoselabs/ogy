@@ -11,6 +11,7 @@ import pytest
 from tests.test_v3_history import event
 from tests.test_v3_writer import contents, creates, edit
 from tests.v3_history import retain_loss
+from tests.v3_records import write_answer
 
 from ogy.v3 import git_reader, writer
 from ogy.v3 import snapshot as snapshot_module
@@ -253,9 +254,9 @@ def test_inline_projection_introducing_a_step_matches_saved_identity_state(tmp_p
             "id": "policy",
             "area": "work",
             "options": [{"id": "keep", "sets": {"flow/f": {"steps": [{"id": "work", "does": "Work."}]}}}],
-            "answer": {"chose": "keep"},
         },
     )
+    write_answer((root / "decision/policy.yml").parent.parent, "decision/policy", "keep")
     baseline = read_baseline(root)
     batch: Value = {
         "members": [{"address": "area/work", "patch": {"says": "Updated."}}],
@@ -311,7 +312,7 @@ def test_separate_cli_calls_require_the_previewed_ids(tmp_path, capsys, layout, 
 @pytest.mark.parametrize("surface", ["api-inline", "api-explicit", "cli-inline"])
 @pytest.mark.parametrize("changed", [False, True])
 def test_locked_read_preserves_inspected_reviewed_meaning(tmp_path, monkeypatch, capsys, layout, surface, *, changed):
-    """ogy-108i finding 16: lock acquisition cannot replace an inspected prescription."""
+    """A candidate rewrite at lock acquisition cannot replace a reviewed prescription."""
     root = tmp_path / layout
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     policy = {
@@ -319,9 +320,9 @@ def test_locked_read_preserves_inspected_reviewed_meaning(tmp_path, monkeypatch,
         "id": "policy",
         "area": "work",
         "options": [{"id": "keep", "sets": {"parameter/duration": {"value": 5}}}],
-        "answer": {"chose": "keep"},
     }
     any_yaml.replace(root / "decision/policy.yml", policy)
+    write_answer(root, "decision/policy", "keep")
     any_yaml.replace(root / "parameter/other.yml", {"kind": "parameter", "id": "other", "area": "work", "value": 5})
     baseline = read_baseline(root)
     if surface == "api-explicit":
@@ -346,29 +347,28 @@ def test_locked_read_preserves_inspected_reviewed_meaning(tmp_path, monkeypatch,
 
     monkeypatch.setattr(writer, "acquire", acquire)
     if surface.startswith("api"):
-        assert save_batch(root, baseline, batch).can_save is not changed
+        assert save_batch(root, baseline, batch).can_save
     else:
         path = tmp_path / "batch.yml"
         any_yaml.replace(path, batch)
-        assert run(["put", str(root), "--file", str(path)]) == (3 if changed else 0)
+        assert run(["put", str(root), "--file", str(path)]) == 0
         capsys.readouterr()
-    if changed:
-        assert contents(root) == state[0]
-    else:
+    if not changed:
         assert read_baseline(root).snapshot.entries["parameter/other"].value("value") == 7
     assert read_baseline(root).snapshot.entries["parameter/duration"].value("value") == 5
 
 
 @pytest.mark.parametrize("pending", [False, True])
-def test_writer_refuses_internal_reviewed_projection_state(tmp_path, *, pending):
-    """ogy-108i finding 16: reviewed_answers is internal projection state, not storage evidence."""
+def test_writer_refuses_hypothetical_reviewed_projection_state(tmp_path, *, pending):
+    """ogy-108i: isolated reviewed projections are not storage evidence."""
     root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     baseline = read_baseline(root)
-    baseline.snapshot.reviewed_answers = (
+    baseline.snapshot.answers = (
         () if not pending else (EffectiveAnswer("pending", "decision/policy", Record({"id": "keep", "sets": {}}), effective=False),)
     )
+    baseline.snapshot.hypothetical = True
     before = contents(root)
     result = save_batch(root, baseline, edit(baseline.snapshot, 3))
-    assert not result.can_save and any("reviewed_answers" in finding.text for finding in result.findings)
+    assert not result.can_save and any("hypothetical" in finding.text for finding in result.findings)
     assert contents(root) == before

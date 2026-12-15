@@ -43,7 +43,7 @@ class Record:
     @property
     def data(self) -> dict[str, Value]:
         """Generic metadata only; decision content has typed readers and an explicit codec."""
-        data = {key: value for key, value in self.__stored.items() if key not in {"options", "answer", "sets"}}
+        data = {key: value for key, value in self.__stored.items() if key not in {"options", "sets"}}
         return deepcopy(data) if self.__readonly else data
 
     def require_writable(self) -> None:
@@ -80,10 +80,6 @@ class Record:
         value = self.__stored.get("options", [])
         return tuple(Record(item, readonly=True) for item in value if isinstance(item, dict)) if isinstance(value, list) else ()
 
-    def answer(self) -> Record:
-        value = self.__stored.get("answer", {})
-        return Record(value if isinstance(value, dict) else {}, readonly=True)
-
     def known(self) -> bool:
         return is_known(self.__stored)
 
@@ -114,8 +110,8 @@ class Record:
         value = self.value(key)
         return Record(value if isinstance(value, dict) else {}, readonly=self.__readonly)
 
-    def selected(self, field: str = "answer") -> list[Record]:
-        chosen = (self.answer() if field == "answer" else self.child(field)).value("chose")
+    def selected(self, field: str = "proposal") -> list[Record]:
+        chosen = self.child(field).value("chose")
         if not isinstance(chosen, str) or not chosen:
             return []
         options = [option for option in self.options() if same_literal(option.value("id"), chosen)]

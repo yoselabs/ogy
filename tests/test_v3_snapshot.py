@@ -13,6 +13,7 @@ from git_porcelain import Sha, Tree, run_git
 from tests.conftest import IDENTITY, commit
 from tests.test_removed import make, ok
 from tests.v3_history import retain_loss
+from tests.v3_records import write_answer
 
 from ogy import removed
 from ogy.v3 import git_reader
@@ -538,10 +539,11 @@ def test_constitution_selector_changes_grounding_and_survives_projection(tmp_pat
         any_yaml.replace((entries / f"area/{identity}.yml"), {"id": identity, "kind": "area", "area": identity})
     any_yaml.replace(
         (entries / "decision/root.yml"),
-        {"id": "root", "kind": "decision", "area": "policy", "options": [{"id": "keep"}], "answer": {"chose": "keep"}},
+        {"id": "root", "kind": "decision", "area": "policy", "options": [{"id": "keep"}]},
     )
     any_yaml.replace((entries / "decision/child.yml"), {"id": "child", "kind": "decision", "area": "policy", "because": ["decision/root"]})
     base(tmp_path, constitution="area/policy")
+    write_answer(entries, "decision/root", "keep")
     snapshot = load(entries)
     assert not [finding for finding in check(snapshot) if not finding.hint]
     projected = option_snapshot(snapshot, Record({"sets": {"decision/child": {"says": "Changed."}}}))

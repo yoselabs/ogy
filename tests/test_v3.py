@@ -8,7 +8,7 @@ from pathlib import Path
 
 import any_yaml
 import pytest
-from tests.v3_records import edit_options, patch_record
+from tests.v3_records import edit_options, patch_record, write_answer
 
 from ogy.v3 import cli
 from ogy.v3.cli import check, run
@@ -325,15 +325,14 @@ def gap_fixture(tmp_path, variant="accepted"):
     decision = load(tmp_path).entries["decision/no-follow-up"]
     acceptance = edit_options(decision)[0].records("accepts")[0]
     if variant == "unanswered":
-        decision.drop("answer")
         decision.write("proposal", {"chose": "accept"})
-    elif variant == "rejected":
-        decision.write("answer", {"chose": "handle"})
     elif variant == "handling-only":
         acceptance.write("obligations", [record_data(item) for item in acceptance.records("obligations")[:-1]])
     elif variant == "timing-only":
         acceptance.write("obligations", [{"kind": "timing", "result": "silence"}])
     any_yaml.replace(path, record_data(decision))
+    if variant != "unanswered":
+        write_answer(tmp_path, "decision/no-follow-up", "handle" if variant == "rejected" else "accept")
 
 
 GAP_OBLIGATIONS = {
@@ -383,7 +382,7 @@ def test_new_completion_is_outside_reviewed_gap(tmp_path, capsys):
     )
 
 
-@pytest.mark.parametrize("change", ["call", "result", "other-call", "missing-option"])
+@pytest.mark.parametrize("change", ["call", "result", "other-call"])
 def test_gap_acceptance_is_bound_to_reviewed_meaning(tmp_path, capsys, change):
     """A changed call, result, identity or invalid selection cannot inherit an exception (ogy-w4pr)."""
     gap_fixture(tmp_path)
@@ -456,6 +455,7 @@ def test_completion_handling_does_not_accept_missing_description(tmp_path, capsy
     obligation.write("reviewed", record_data(report))
     any_yaml.replace((tmp_path / "flow/worker.yml"), record_data(snapshot.entries["flow/worker"]))
     any_yaml.replace((tmp_path / "decision/no-follow-up.yml"), record_data(decision))
+    write_answer(tmp_path, "decision/no-follow-up", "accept")
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
     description = "C5d flow/launch#steps/spawn declare known result description for flow/worker#outcomes/work/report"
     assert {line for line in diagnostic_lines(capsys.readouterr().out) if line.startswith(("C5d ", "C5f "))} == (
@@ -471,6 +471,7 @@ def test_completion_handling_does_not_accept_missing_description(tmp_path, capsy
     )
     any_yaml.replace((tmp_path / "decision/no-follow-up.yml"), record_data(decision))
     # The worker's independent C5c still blocks; both caller obligations are now accepted.
+    write_answer(tmp_path, "decision/no-follow-up", "accept")
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 1
     assert {line for line in diagnostic_lines(capsys.readouterr().out) if line.startswith(("C5d ", "C5f "))} == (
         gap_lines(GAP_OBLIGATIONS) | {description.replace("declare known", "accepted gap (decision/no-follow-up) declare known")}
@@ -559,6 +560,8 @@ def test_granting_closure_findings_block_readiness(tmp_path, capsys, variant, mu
         deadline.write("area", "missing")
     any_yaml.replace((tmp_path / "decision/no-follow-up.yml"), record_data(decision))
     any_yaml.replace((tmp_path / "parameter/deadline.yml"), record_data(deadline))
+    if variant != "unanswered":
+        write_answer(tmp_path, "decision/no-follow-up", "handle" if variant == "rejected" else "accept")
     assert run(["check", str(tmp_path)]) == 0
     added = set(diagnostic_lines(capsys.readouterr().out)) - baseline
     expected = {"C1", "C5a", "C5c"} if mutation == "created-outcome" else {"C5a" if mutation == "flow-structure" else "C1"}
@@ -587,6 +590,7 @@ def test_readiness_rejects_grant_and_incoming_start_bypasses(tmp_path, capsys, b
     edit_options(decision)[0].write("defers", ["flow/resume"])
     if bypass == "nested-grants":
         shutil.copyfile(FIXTURES / "gap-decisions/second.yml", tmp_path / "decision/second.yml")
+        write_answer(tmp_path, "decision/second", "accept", identity="second")
         expected = "C1 decision/second"
     else:
         resume = load(tmp_path).entries["flow/resume"]

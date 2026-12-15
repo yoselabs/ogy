@@ -9,8 +9,9 @@ from typing import cast
 import any_yaml
 import pytest
 from tests.v3_protection import DECISION, encoded_policy, shop
-from tests.v3_records import edit_options, load_fixture, patch_record
+from tests.v3_records import edit_options, load_fixture, patch_record, record_answer, write_answer
 
+from ogy.v3.assignments import effective_answers
 from ogy.v3.candidates import option_snapshot, reviewed_history
 from ogy.v3.cli import check, run
 from ogy.v3.inspections import binding_value, fingerprint
@@ -31,11 +32,10 @@ def hypothetical_base(case):
         return snapshot
     if case == "round-trip":
         for choice in ("short", "long"):
-            snapshot = option_snapshot(snapshot, Record({"id": choice, "sets": {DECISION: {"answer": {"chose": choice}}}}))
+            snapshot = option_snapshot(snapshot, Record({"id": choice, "sets": {DECISION: {"proposal": {"chose": choice}}}}))
         return snapshot
     remote, policy = "parameter/remote", "decision/remote-policy"
     snapshot.answers = None
-    snapshot.entries[DECISION].write("answer", {"chose": "long"})
     long = record_data(snapshot.entries[DECISION].options()[1])
     snapshot.add(Record({"id": "remote", "kind": "parameter", "area": "shop", "because": [policy], "value": 5, "unit": "days"}))
     snapshot.add(Record({"id": "remote-problem", "kind": "pain", "area": "shop", "says": "Remote holds need a duration."}))
@@ -49,11 +49,11 @@ def hypothetical_base(case):
                 "because": ["pain/remote-problem"],
                 "uses": [remote],
                 "options": [approved],
-                "answer": {"chose": "long"},
             }
         )
     )
     snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)), ApprovalClaim(remote, (("value",),)))
+    record_answer(snapshot, policy, "long", identity="remote")
     outer = Record(
         {
             "id": "outer",
@@ -68,7 +68,7 @@ def hypothetical_base(case):
     snapshot = option_snapshot(snapshot, outer)
     if case == "nested-round-trip":
         for choice in ("inner", "long"):
-            snapshot = option_snapshot(snapshot, Record({"id": choice, "sets": {DECISION: {"answer": {"chose": choice}}}}))
+            snapshot = option_snapshot(snapshot, Record({"id": choice, "sets": {DECISION: {"proposal": {"chose": choice}}}}))
     return snapshot
 
 
@@ -99,7 +99,7 @@ def test_detached_edits_keep_hypothetical_provenance(case, envelope):
     result = preview_batch(snapshot, batch if envelope else batch["members"], preview_only=True)
     assert result.snapshot is not None and not result.can_save, result.findings
     assert result.snapshot.entries.keys() == snapshot.entries.keys()
-    assert result.snapshot.answers == reviewed_history(snapshot)
+    assert reviewed_history(result.snapshot) == reviewed_history(snapshot)
     assert result.snapshot.hypothetical
     protected = preview_batch(result.snapshot, description_batch(result.snapshot))
     assert protected.snapshot is None and not protected.can_save
@@ -110,13 +110,12 @@ def test_reviewed_bases_still_authorize_inspected_edits(encoding):
     """ogy-lmpg: genuine reviewed bases retain history and raw assent through unrelated edits."""
     snapshot = shop()
     snapshot.answers = None
-    snapshot.entries[DECISION].write("answer", {"chose": "long"})
     encoded_policy(snapshot, encoding)
     before = deepcopy(snapshot)
     result = preview_batch(snapshot, description_batch(snapshot))
     assert result.snapshot is not None and result.can_save, result.findings
     assert not result.snapshot.hypothetical
-    assert result.snapshot.answers == reviewed_history(before)
+    assert reviewed_history(result.snapshot) == reviewed_history(before)
     assert record_data(result.snapshot.entries[DECISION]) == record_data(before.entries[DECISION])
     assert snapshot == before
 
@@ -585,13 +584,15 @@ def test_detached_unrelated_edit_preserves_projected_fills(tmp_path, monkeypatch
                 "area": "work",
                 "because": ["unknown"],
                 "options": [{"id": "approved", "sets": {"parameter/p": {field: known}}}],
-                "answer": {"chose": "approved"},
             },
         )
+        write_answer(root, "decision/policy", "approved")
     source = load(root)
     effect: Value = {"value": FillValue("amount")} if field == "value" else {"verify": [{"runner": FillValue("adapter")}]}
     option = Record(parse_fields({"id": "specify", "sets": {"parameter/p": effect}}, "Option"))
     source = option_snapshot(source, option)
+    answers = deepcopy(effective_answers(source))
+    assert bool(answers) is reviewed
     assert not [f for f in check(source) if f.check == "R1"]
     before = deepcopy(source)
     members: list[Value] = [{"address": "parameter/p", "patch": {"says": "Duration of a hold."}}]
@@ -614,6 +615,7 @@ def test_detached_unrelated_edit_preserves_projected_fills(tmp_path, monkeypatch
         result = preview_batch(source, members)
     assert result.snapshot is not None and not result.can_save, result.findings
     assert result.snapshot.hypothetical
+    assert effective_answers(result.snapshot) == answers
     assert record_data(result.snapshot.entries["parameter/p"])[field] == record_data(source.entries["parameter/p"])[field]
     assert not [f for f in check(result.snapshot) if f.check == "R1"]
     assert source == before

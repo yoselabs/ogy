@@ -530,21 +530,20 @@ agreed five-day hold. Proposals, new options and unrelated fields remain saveabl
 Typed values, null removals and the full surviving prescription view are compared
 through their existing owners.
 
-Ordinary batches cannot establish assent by editing raw answers, rewriting chosen
-options or activating a previously dangling answer. Those guards preserve R3's
-baseline; they do not implement an answer transaction. Removed identities remain
-reserved. Plain loading still treats raw YAML answers as recorded in the base,
-not receipt-verified; this cut adds no loading trust rule.
+Ordinary batches cannot establish assent. V3 decision files have no answer field;
+effective choices come from history's immutable reviewed decision baseline.
+Editing candidate options changes no earlier choice or prescription. R3 still
+protects prescribed target meaning. Removed identities remain reserved.
 
 Ordinary batch input accepts no answer events, approval claims, grants, authority
 or receipts. `Snapshot.answers` and `Snapshot.approval_claims` remain supported
-inputs for checking reviewed meaning. Inline answers are fixed from the base
-before projection; an explicit empty answer tuple stays empty. Protected
+inputs for isolated checking of reviewed meaning; serialization must reconstruct
+answers from history or refuse. An explicit empty checking tuple stays empty. Protected
 comparisons retain every fingerprint distinction, including signed zero.
 Real receipts, answer transactions and authority belong to slices 21, 23 and 26,
 respectively, against §5 Review and activation and Who answers a gap. They must
 bind real displayed content and trusted identity rather than extend a synthetic
-receipt model. Durable history and removal reservation remain later slice work.
+receipt model. Durable history and removal reservation are implemented in slices 17 and 18.
 Regression coverage: `tests/test_v3_protection.py`; untested as an agent eval.
 
 One append-only history travels with the base. Retain exact content behind references, including successive answers before a commit. Retain events for answers, removals, semantic conversions and the baselines needed to recover them. Ordinary puts need only the inspected baseline and current candidate. Git may be the only record of earlier unreviewed text. Never compact away a needed baseline or removal. Derive current choice, agreements, removed-id reservations and read-back from events. No separate detail wrapper.
@@ -579,15 +578,20 @@ The reader refuses malformed records, mismatched content filenames, dangling
 content or supersession references and orphan content files. Answer imports
 retain the selected option's decision baseline and all five receipt members;
 structural decoding establishes neither display authenticity nor assent.
-Receipt validation, effective history projection, answer activation and authority
-remain their later slices. Slice 18 derives removed-id reservations from effective
+Slice 19 projects reviewed choices, prescriptions, deferrals and exceptions through
+the existing assignment owner, binding supplied fills through the typed binder.
+Pending answers neither prescribe nor supersede. Supersession of decision fields
+bounds choice metadata at `options/<option-id>/<field>`; an empty field list names
+the whole target. A hypothetical view keeps a frozen reference to the reviewed live
+baseline, without publishing an event or manufacturing retained content.
+Receipt validation, answer activation and authority remain their later slices.
+Slice 18 derives removed-id reservations from effective
 loss transitions and checks that every event present at HEAD is still present
 with unchanged bytes (decision `software/ontology/decision/v3-reservation-evidence`,
 option `integrity-fault`). Missing evidence refuses `check` and `put` with exit 3,
 including loss before a fresh preview. Unrelated additions remain valid.
 Legacy removal ledgers require version-specific conversion; they supply no
-parallel reservations. The inline-answer path stays until slice 19 and no new
-history code uses it.
+parallel reservations. Slice 19 removes the inline-answer path completely.
 
 Phase 4 must convert two incompatible input classes before adopting v3 on an
 existing base: v1 `removed.yml` ledgers, and slice 17 `put` events whose before
@@ -598,6 +602,11 @@ not silently discard either input or rewrite committed immutable events in place
 There is no converter in slice 18. HEAD anchors only committed evidence; complete
 loss of an uncommitted removal and its content between separate calls remains
 outside that guarantee.
+
+Slice 19 adds a third Phase 4 input class: prototype v3 decision files with inline
+answers. Conversion must recover their reviewed baselines and carry choices into
+history; candidate options alone cannot establish what was reviewed. It must not
+manufacture receipt authenticity. No converter is added in slice 19.
 
 A move refuses when effective projection would change authored content beyond
 placement. Preview derives prospective reservations before checking options, so
@@ -725,13 +734,13 @@ An unanswered proposal prescribes nothing, including while its option is tried f
 Five agreed days and a pending three days therefore do not conflict. A projection that introduces
 another effective answer runs C9d through the same full plain check and parent finding difference.
 
-Before durable history exists, `Snapshot.answers` accepts trusted in-memory `EffectiveAnswer`
-records: an answer id, decision address, reviewed Option, explicit supersessions and an effective
-flag. Pending records contribute neither assignments nor supersession. An explicit empty tuple
-means no effective answers. `None` retains the prototype's `decision.answer.chose` projection from
-the selected option; it supplies no supersession. These inputs prove neither approval nor authority.
-Supplied reviewed options survive candidate edits and option projections. Durable loading,
-activation, receipts and history protection remain later slices; no answer fields are added to YAML.
+Durable loading obtains `EffectiveAnswer` records from history: an event id, decision address,
+immutable reviewed Option, explicit supersessions and an effective flag. Pending records contribute
+neither assignments nor supersession. `Snapshot.answers` remains an explicit input for isolated
+checking; an empty tuple means no effective answers and `None` uses history. Supplied checking
+inputs prove neither approval nor authority and must be reconstructed from history before storage.
+Reviewed options survive candidate edits and option projections. Receipt validation and activation
+remain later slices; decision YAML holds no answer field.
 
 Each `Supersession` names an answer id, target entry and field paths (tuples of mapping keys).
 Only those fields and their descendants lose the named answer's prescriptions. The empty path
@@ -780,10 +789,9 @@ receipt validation and authority remain later work; no KB decision is answered h
 
 ### Accepted-gap snapshot syntax (agreed, slice 2; decision software/ontology/decision/v3-proposed-sections)
 
-The read-only prototype consumes a projected effective answer as `decision.answer: {chose: <option id>}`.
-This is supplied snapshot data, not proof of owner authority. It neither records answers nor implements receipts,
-history, activation or protection against editing approved options. A future history adapter must produce this
-projection from the reviewed effective option, never from an edited candidate. A proposal alone accepts nothing.
+The history adapter supplies the reviewed effective option from the answer event's decision before-image,
+never from an edited candidate. Structural history decoding is not proof of owner authority or display
+authenticity. Receipt validation and activation remain later work. A proposal alone accepts nothing.
 
 An option's `accepts` lists bounded exceptions. Each has `call` (one qualified call step), `reviewed` (the exact
 Step mapping shown at review), and `obligations`. Each obligation has `kind` (`handling`, `description` or `timing`)
@@ -795,7 +803,6 @@ Other kind/result combinations are refused with R1. A call without an identified
 There are no wildcard results, check-wide exceptions or implicit timing exceptions.
 
 ```yaml
-answer: {chose: accept}
 options:
 - id: accept
   label: Accept no follow-up for this call.
