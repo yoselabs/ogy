@@ -4,9 +4,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from ogy.v3.assignments import effective_answers
 from ogy.v3.checks import check
-from ogy.v3.data import active_links
-from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, literal_data, record_data
+from ogy.v3.graph import live_references
+from ogy.v3.model import COMMON, KINDS, REQUIRED, SHAPES, record_data
+from ogy.v3.values import Unresolved, same_literal
 from ogy.v3.work import computed_work
 
 if TYPE_CHECKING:
@@ -22,9 +24,16 @@ def context_view(snapshot: Snapshot) -> str:
     address = snapshot.context.constitution
     entry = snapshot.entries.get(address)
     terms = [f"{name}: {entry.text('says')}" for name, entry in sorted(snapshot.entries.items()) if entry.text("kind") == "term"]
+    answered = {answer.decision: answer.option.text("label") for answer in effective_answers(snapshot)}
+    principles = [
+        f"{name}: {entry.text('says')} ({answered.get(name, 'unanswered')})"
+        for name, entry in sorted(snapshot.entries.items())
+        if entry.text("kind") == "decision" and f"area/{entry.text('area')}" == address
+    ]
     counts = computed_work(snapshot, check(snapshot)).counts
     return (
         f"constitution: {address}\n  {entry.text('says') if entry else 'not present'}\n"
+        + section("principles", principles)
         + section("glossary", terms)
         + "work: "
         + ", ".join(f"{status}: {count}" for status, count in counts.items())
@@ -44,12 +53,12 @@ def shape_block(title: str, fields: dict[str, object], required: set[str]) -> st
     return section(title, lines)
 
 
-def schema_view(kind: str | None) -> str | None:
-    """Generated from the schema tables, never typed twice; None for an unknown kind."""
-    if kind is not None and kind not in KINDS:
+def schema_view(kind: str) -> str | None:
+    """Generated from the schema tables, never typed twice; `all` for every kind, None for an unknown one."""
+    if kind != "all" and kind not in KINDS:
         return None
     blocks, pending, shown = [], [], set()
-    for name in (kind,) if kind else KINDS:
+    for name in KINDS if kind == "all" else (kind,):
         fields = {**COMMON, **SHAPES[name]}
         blocks.append(shape_block(f"kind {name}", fields, {"id", "kind", "area"}))
         pending.extend(nested(form) for form in fields.values())
@@ -67,8 +76,9 @@ def impact_view(snapshot: Snapshot, address: str) -> str | None:
     entry = snapshot.entries.get(address)
     if entry is None:
         return None
+    reasons = ["unknown"] if entry.data.get("because") is Unresolved.UNKNOWN else sorted(entry.strings("because"))
     grounds, referenced = set(), set()
-    for subject, link in active_links(snapshot):
+    for _, subject, link in live_references(snapshot):
         if link.target.partition("#")[0] != address:
             continue
         source = subject.partition("#")[0]
@@ -77,7 +87,7 @@ def impact_view(snapshot: Snapshot, address: str) -> str | None:
         else:
             referenced.add(f"{source} ({link.field_path})")
     return (
-        section("reasons", sorted(entry.strings("because")))
+        section("reasons", reasons)
         + "impact:\n"
         + section("grounds", sorted(grounds), indent="  ")
         + section("referenced by", sorted(referenced), indent="  ")
@@ -85,18 +95,19 @@ def impact_view(snapshot: Snapshot, address: str) -> str | None:
 
 
 def diff_view(before: Snapshot, after: Snapshot) -> str:
-    """Added, removed and changed entries from `before` to `after`; changed names the top-level fields."""
-    data = {
-        side: {address: literal_data(record_data(entry)) for address, entry in snapshot.entries.items()}
-        for side, snapshot in (("before", before), ("after", after))
-    }
-    old, new = data["before"], data["after"]
+    """Added, removed and changed entries from `before` to `after`; changed names the top-level fields, compared by typed literal."""
+    old = {address: record_data(entry) for address, entry in before.entries.items()}
+    new = {address: record_data(entry) for address, entry in after.entries.items()}
     changed = [
-        f"{address}: " + ", ".join(sorted(key for key in {*old[address], *new[address]} if old[address].get(key) != new[address].get(key)))
+        f"{address}: " + ", ".join(sorted(key for key in {*old[address], *new[address]} if not same_field(old[address], new[address], key)))
         for address in sorted(old.keys() & new.keys())
-        if old[address] != new[address]
+        if not same_literal(old[address], new[address])
     ]
     added, removed = sorted(new.keys() - old.keys()), sorted(old.keys() - new.keys())
     if not (added or removed or changed):
         return "no differences\n"
     return section("added", added) + section("removed", removed) + section("changed", changed)
+
+
+def same_field(left: dict, right: dict, key: str) -> bool:
+    return (key in left) == (key in right) and same_literal(left.get(key), right.get(key))

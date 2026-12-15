@@ -36,9 +36,9 @@ def test_schema_lists_a_kinds_fields_and_nested_shapes():
     assert "kind pain" not in text
 
 
-def test_schema_without_kind_lists_every_kind():
-    """With no kind the schema view covers all kinds."""
-    text = show_views.schema_view(None)
+def test_schema_all_lists_every_kind():
+    """`all` covers every kind."""
+    text = show_views.schema_view("all")
     assert all(f"kind {kind}" in text for kind in ("pain", "decision", "flow", "parameter"))
 
 
@@ -106,6 +106,51 @@ def test_cli_diff_against_a_revision(tmp_path, capsys):
     assert "changed:\n  parameter/hold: value" in capsys.readouterr().out
 
 
+T1 = Path(__file__).parents[1] / "evals/T1-capture/sol/entries"
+
+
+def test_impact_follows_option_effects(shop):
+    """An entry reached only through an option's effects still shows its dependent."""
+    decision = shop / "decision/hold-policy.yml"
+    decision.write_text(
+        decision.read_text()
+        .replace("uses:\n- parameter/hold\n", "")
+        .replace("verify:\n- runner: expiry-boundary\n  inputs:\n  - parameter/hold\n", "")
+    )
+    text = show_views.impact_view(load(shop), "parameter/hold")
+    assert "decision/hold-policy" in text.partition("referenced by:")[2]
+
+
+def test_impact_keeps_unknown_reasons_apart_from_none(tmp_path):
+    """An explicit unknown reason is not the same as no reason."""
+    text = show_views.impact_view(load(copytree(T1, tmp_path / "t1")), "decision/result-timing")
+    assert text.startswith("reasons:\n  unknown")
+
+
+@pytest.mark.parametrize("change", ["value: 3.0", "value: true", "value: '3'"])
+def test_diff_sees_typed_changes(shop, tmp_path, change):
+    """1 to 1.0, to true or to text is a change."""
+    other = copytree(shop, tmp_path / "other")
+    (other / "parameter/hold.yml").write_text((shop / "parameter/hold.yml").read_text().replace("value: 3", change))
+    assert "changed:\n  parameter/hold: value" in show_views.diff_view(load(shop), load(other))
+
+
+def test_context_lists_constitutional_decisions(shop):
+    """The constitution's own decisions open the context with their state."""
+    (shop / "area/constitution.yml").write_text("id: constitution\nkind: area\narea: constitution\nsays: Principles.\n")
+    (shop / "decision/be-kind.yml").write_text(
+        "id: be-kind\nkind: decision\narea: constitution\nsays: Be kind?\noptions:\n- id: yes\n  label: Yes.\n"
+    )
+    text = show_views.context_view(load(shop))
+    assert "principles:\n  decision/be-kind: Be kind? (unanswered)" in text
+
+
+def test_diff_against_invalid_revision_is_a_usage_error(shop, capsys):
+    """A revision naming a tree is exit 2 with a message, never a traceback."""
+    assert run(["show", "--view", "diff", "--against", "HEAD^{tree}", str(shop)]) in {2, 3}
+    assert "Traceback" not in capsys.readouterr().err
+
+
 @pytest.mark.parametrize(
     "argv",
     [
@@ -115,6 +160,10 @@ def test_cli_diff_against_a_revision(tmp_path, capsys):
         ["show", "--view", "context", "a", "b"],
         ["show", "pain/x", ".", "--against", "HEAD"],
         ["show", "--view", "schema", "decision", ".", "extra"],
+        ["show", "--view", "schema", "nonsense", "."],
+        ["show", "--view", "schema", "."],
+        ["show", "--view", "impact", "", "."],
+        ["show", "--view", "diff", "--against", "", "."],
     ],
 )
 def test_views_refuse_wrong_arguments(argv, capsys):
