@@ -78,6 +78,11 @@ Estimate: 2 to 4 Sonnet sessions, so it stops for the owner first.
   through first save and recovery; marked unrelated bases retain concurrency.
   Both layouts cover validation-to-replacement/restoration pauses and surviving 417;
   deterministic validation is recorded in `evals/ledger.md`, coordinator gate pending.
+- Mutable recovery `ogy-d5grl`: changed-only journals, conditional byte restoration,
+  readable independent values kept and reported on CLI/MCP, unreadable paths retried.
+  Stage 2 validation is recorded in `evals/ogy-d5grl-recovery/README.md`; coordinator review pending.
+  WHAT ELSE: `ogy-31086` adds mutable ownership evidence for identical independent
+  after-bytes; `ogy-sqlcp` provides inspected owner reconciliation of old or unresolved journals.
 - Authority: the review receipt, the gap rule (decision 2), delegation, and the 24 history members.
 - Bounded slice 26 (`ogy-vdhc`): one `authority` function rejects agent grants, owner-answer
   replacement and delegation without a live effective owner grant; review and activation
@@ -117,7 +122,7 @@ The target: `ogy` runs on v3, ogy's own KB is converted, and v1 is retired (the 
 | Stage | Status | Left | Owner needed |
 |---|---|---|---|
 | Phase 3, storage | **Done.** Slices 17 (#80) and 18 (#82) | none | |
-| Phase 3, storage hardening | **Done.** #78, #79, #81, #83–#87: one path classifier, a before-image for every mutable file, rollback that restores bytes. ogy-oarel merged (#152): private test lock namespaces and validated OGY_V3_LOCK_HOME; supersedes ogy-nemga. ogy-bcmm7 replaces ogy-lha9's reader slots with shared flock on the original writer inode, excluding pre-upgrade writers without a reader cap; coordinator gate/review pending. | ogy-rh55; ogy-jaewa: safe reclamation of production lock metadata; ogy-sjk4v: promote shared acquisition, identity verification and reclamation into shelf process-lock, then remove ogy's local adapters; ogy-3nfy0: avoid metadata recreation by concurrent pruners; ogy-ujz27: concurrent pytest temporary-directory cleanup race; ogy-jqc5l: external override ancestry protection | |
+| Phase 3, storage hardening | **Implemented; ogy-d5grl coordinator gate/review pending.** #78, #79, #81, #83–#87: one path classifier; ogy-d5grl journals changed mutable files with after digests, restores matching after-bytes, and preserves/reports independent values. ogy-oarel merged (#152): private test lock namespaces and validated OGY_V3_LOCK_HOME; supersedes ogy-nemga. ogy-bcmm7 replaces ogy-lha9's reader slots with shared flock on the original writer inode, excluding pre-upgrade writers without a reader cap; coordinator gate/review pending. | ogy-rh55; ogy-jaewa: safe reclamation of production lock metadata; ogy-sjk4v: promote shared acquisition, identity verification and reclamation into shelf process-lock, then remove ogy's local adapters; ogy-3nfy0: avoid metadata recreation by concurrent pruners; ogy-ujz27: concurrent pytest temporary-directory cleanup race; ogy-jqc5l: external override ancestry protection | |
 | Phase 3, history and review | Slice 19 in a narrow last fix; 20 being built; 21–22 next | 1–2 days | |
 | Phase 3, answers and authority | Slices 23–27; bounded 26 implemented | 2–3 days | O6 implemented; conversion decisions below block 4b |
 | Phase 3, read side and proof | Slices 28–30 | 1 day | Reads the T1 result |
