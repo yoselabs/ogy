@@ -121,7 +121,7 @@ def test_decision_views_freeze_nested_effects_and_detach_metadata():
     defers.append("pain/other")
     exported = record_data(option)
     exported["sets"] = None
-    for edit in (lambda: option.drop("id"), lambda: option.write_fields(id="two")):
+    for edit in (lambda: option.drop("id"), lambda: option.write("id", "two")):
         with pytest.raises(TypeError):
             edit()
     assert option.strings("defers") == ["pain/wait"]

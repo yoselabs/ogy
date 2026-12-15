@@ -231,7 +231,7 @@ def test_unbound_option_effect_previews_and_reloads_through_cli(tmp_path, capsys
 
 def test_schema_allows_parameter_type_change_and_typed_values_stay_distinct():
     snapshot = load_fixture(SHOP)
-    snapshot.entries["parameter/hold"].write_fields(value=True)
+    snapshot.entries["parameter/hold"].write("value", value=True)
     result = preview_batch(snapshot, [{"address": "parameter/hold", "patch": {"value": 1}}])
     assert result.snapshot is not None
     assert type(result.snapshot.entries["parameter/hold"].value("value")) is int

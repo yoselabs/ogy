@@ -57,7 +57,7 @@ def test_options_see_shared_alias_edits_between_checks() -> None:
         assert patch["value"] == 19
     for mutate in (
         lambda: decision.write("options", [{"id": "written"}]),
-        lambda: decision.write_fields(options=[{"id": "fields"}]),
+        lambda: decision.write("options", [{"id": "fields"}]),
         lambda: decision.drop("options"),
     ):
         before = decision.options()

@@ -80,10 +80,6 @@ def by_flow(subjects: set[str], flows: list[Record]) -> dict[str, set[str]]:
     return result
 
 
-def dependencies(snapshot: Snapshot, claimed: str) -> set[str]:
-    return set(dependency_paths(snapshot, claimed))
-
-
 def live_references(snapshot: Snapshot) -> Iterator[tuple[str, str, Link]]:
     """Every live (owner, subject, link): ordinary entries plus decisions as their answers leave them."""
     for address, entry in snapshot.entries.items():
