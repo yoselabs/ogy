@@ -17,6 +17,7 @@ from ogy.v3.history_chain import validate_chains
 from ogy.v3.history_events import content_key, read_event, references, require
 from ogy.v3.identities import collision_key, validate_identity
 from ogy.v3.model import Record, Value, record_data, same_literal, validate_entry
+from ogy.v3.path_inspection import HISTORY_GROUPS
 from ogy.v3.qualified_ids import entry_keys, part_address, retired_keys
 from ogy.v3.receipt_records import reviewed_area_members, validate_receipt
 
@@ -95,7 +96,7 @@ def decode_history(files: dict[Path, bytes], root: Path) -> History:
     content: dict[str, Record] = {}
     for path, raw in files.items():
         relative = path.relative_to(root)
-        require(len(relative.parts) == 3 and relative.parts[1] in {"events", "content"}, f"invalid history path: {relative}")
+        require(len(relative.parts) == 3 and relative.parts[1] in HISTORY_GROUPS, f"invalid history path: {relative}")
         value = cast("Value", any_yaml.load_plain(raw.decode("utf-8")))
         key = path.stem
         if relative.parts[1] == "events":

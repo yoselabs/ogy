@@ -12,16 +12,17 @@ from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from time import monotonic, time
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 import any_yaml
 from content_digest import digest
 from process_lock import LockHeldError, ProcessLock, holder
 
-from ogy.v3.path_inspection import base_path, inspect_path
+from ogy.v3.model import KINDS, text_matches
+from ogy.v3.path_inspection import HISTORY_DIRECTORY, HISTORY_GROUPS, InspectionError, base_path, inspect_path
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Generator, Mapping
+    from collections.abc import Generator, Mapping
     from collections.abc import Set as AbstractSet
 
     from ogy.v3.model import Value
@@ -89,27 +90,45 @@ def layout_root(directory: Path, directories: AbstractSet[Path] = frozenset()) -
     return entries if entries in directories or (inspected is not None and stat.S_ISDIR(inspected.st_mode)) else directory
 
 
-def parent_has_documents(
-    root: Path, discover: Callable[[Path], AbstractSet[Path]], recognize: Callable[[Value, Path, Path], object]
-) -> bool:
-    """Use the reader's discovery and entry recognition, ignoring unrelated project YAML."""
-    parent = root.parent
-    for path in discover(parent):
-        if path == base_path(root) or path.is_relative_to(root):
-            continue
-        try:
-            recognize(cast("Value", any_yaml.load_plain(path.read_text(encoding="utf-8"))), path, parent)
-        except UnicodeError, ValueError, any_yaml.YAMLError:
-            continue
+def shape_children(directory: Path) -> tuple[tuple[str, int], ...]:
+    """Unrelated siblings may be unavailable; the parent probe never owns their contents."""
+    found = []
+    try:
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                try:
+                    metadata = inspect_path(directory / entry.name, follow_symlinks=False)
+                except InspectionError:
+                    continue
+                if metadata is not None:
+                    found.append((entry.name, metadata.st_mode))
+    except OSError:
+        return ()
+    return tuple(found)
+
+
+def parent_has_documents(parent: Path) -> bool:
+    """Recognize direct-base or recovery shape without discovery, content reads or link traversal."""
+    # Use the known physical parent identity: lock_path would recursively discover it.
+    if inspect_path(established_lock_path(parent).with_suffix(".undo"), follow_symlinks=False) is not None:
         return True
+    for name, mode in shape_children(parent):
+        if not stat.S_ISDIR(mode):
+            continue
+        if name == HISTORY_DIRECTORY:
+            if any(child in HISTORY_GROUPS and stat.S_ISDIR(mode) for child, mode in shape_children(parent / name)):
+                return True
+        elif name in KINDS and any(
+            child.endswith(".yml") and text_matches(child[:-4], "id") and stat.S_ISREG(mode)
+            for child, mode in shape_children(parent / name)
+        ):
+            return True
     return False
 
 
 def validate_publication_root(
     root: Path,
     changes: Mapping[Path, Value],
-    discover: Callable[[Path], AbstractSet[Path]],
-    recognize: Callable[[Value, Path, Path], object],
 ) -> None:
     """Refuse a publication whose resulting layout would rename the locked root."""
     envelope = base_path(root)
@@ -117,7 +136,7 @@ def validate_publication_root(
     if not marked:
         return
     parent = envelope.parent
-    if parent != root and (marked_root(parent) == parent or parent_has_documents(root, discover, recognize)):
+    if parent != root and (marked_root(parent) == parent or parent_has_documents(parent)):
         message = (
             f"{root}: ambiguous layout: envelope in parent {parent} would conceal existing parent base documents; "
             "publish through the existing base after resolving the conflicting entries/ layout"

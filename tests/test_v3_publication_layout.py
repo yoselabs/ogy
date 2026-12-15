@@ -1,18 +1,23 @@
 """Publication preserves base identity across direct and entries layouts (ogy-hn7vi)."""
 
+import os
 from pathlib import Path
 from shutil import copytree
 
 import any_yaml
 import pytest
-from tests.test_v3_writer import contents, creates
+from tests.test_v3_history import event
+from tests.test_v3_writer import contents, creates, edit
 
-from ogy.v3 import publication
+from ogy.v3 import publication, publication_recovery, writer
 from ogy.v3.cli import run
+from ogy.v3.inspections import fingerprint
 from ogy.v3.publication import publish
 from ogy.v3.publication_journal import journal_path
 from ogy.v3.snapshot import base_path, load
+from ogy.v3.storage import read_baseline
 from ogy.v3.storage_lock import lock_home, working_root
+from ogy.v3.writer import save_batch
 lazy from ogy.v3.model import Value
 
 
@@ -216,3 +221,208 @@ def test_publication_refuses_to_create_a_directory_that_would_change_layout(tmp_
     assert contents(root) == before
     assert not (root / "entries").exists()
     assert not lock_home().exists()
+
+
+def area_batch(path, identity):
+    any_yaml.replace(
+        path,
+        {
+            "members": [{"address": f"area/{identity}", "create": {"area": identity, "says": identity}}],
+            "inspection": {"absent": [f"area/{identity}"]},
+        },
+    )
+    return path
+
+
+def withdrawal(snapshot):
+    return {
+        "members": [{"address": "parameter/duration", "withdraw": {"reason": "Retire draft."}}],
+        "inspection": {"targets": [{"address": "parameter/duration", "seen": fingerprint(snapshot.entries["parameter/duration"].data)}]},
+    }
+
+
+def test_sibling_base_named_yaml_does_not_block_entries_publication(tmp_path):
+    """ogy-hn7vi: Given two sibling bases, all three dispatcher puts succeed."""
+    root = tmp_path / "repo/entries"
+    assert run(["put", str(root), "--file", str(area_batch(tmp_path / "work.yml", "work"))]) == 0
+    assert run(["put", str(root.parent / "config.yml"), "--file", str(area_batch(tmp_path / "other.yml", "other"))]) == 0
+    assert run(["put", str(root), "--file", str(area_batch(tmp_path / "side.yml", "side"))]) == 0
+    assert run(["show", "area/work", str(root)]) == 0
+    assert run(["show", "area/other", str(root.parent / "config.yml")]) == 0
+
+
+@pytest.mark.parametrize("surroundings", ["history-link", "dangling-yaml", "unreadable"])
+@pytest.mark.parametrize("operation", ["edit", "withdraw", "history-only"])
+def test_established_entries_ignores_unrelated_siblings(tmp_path, monkeypatch, surroundings, operation):
+    """ogy-hn7vi: Unrelated sibling links and unreadable trees cannot block later saves."""
+    root = tmp_path / "repo/entries"
+    batch = tmp_path / "batch.yml"
+    any_yaml.replace(batch, creates())
+    assert run(["put", str(root), "--file", str(batch)]) == 0
+    baseline = read_baseline(root)
+    unrelated = root.parent / "parameter"
+    if surroundings == "history-link":
+        (root.parent / "history").symlink_to(tmp_path / "unrelated", target_is_directory=True)
+    elif surroundings == "dangling-yaml":
+        (root.parent / "dangling.yml").symlink_to(tmp_path / "missing")
+    else:
+        unrelated.mkdir()
+    scandir = os.scandir
+
+    def listing(path):
+        if not isinstance(path, int) and Path(path) == unrelated and surroundings == "unreadable":
+            message = "injected unreadable unrelated kind directory"
+            raise PermissionError(message)
+        return scandir(path)
+
+    monkeypatch.setattr(os, "scandir", listing)
+    if operation == "history-only":
+        ref = fingerprint(baseline.snapshot.entries["parameter/duration"].data)
+        transition = event("put", {"parameter/duration": ref}, {"parameter/duration": ref})
+        assert save_batch(root, baseline, {"members": []}, events={"side-history": transition}).can_save
+        assert "side-history" in load(root).history.events
+    else:
+        any_yaml.replace(batch, edit(baseline.snapshot, 3) if operation == "edit" else withdrawal(baseline.snapshot))
+        assert run(["put", str(root), "--file", str(batch)]) == 0
+        assert run(["show", "parameter/duration", str(root)]) == (0 if operation == "edit" else 4)
+    assert run(["show", "area/work", str(root)]) == 0
+
+
+@pytest.mark.parametrize("keep_history", [True, False], ids=["history-and-undo", "undo-only"])
+def test_child_refuses_parent_recovery_after_envelope_rollback(tmp_path, monkeypatch, keep_history):
+    """ogy-hn7vi: Interrupted rollback leaves the parent reachable after child refusal."""
+    root = tmp_path / "facts"
+    (root / "parameter").mkdir(parents=True)
+    (root / "parameter/duration.yml").write_text("kind: parameter\nid: duration\narea: work\nvalue: 5\n")
+    batch = tmp_path / "withdraw.yml"
+    any_yaml.replace(batch, withdrawal(load(root)))
+    original_publish = writer.publish
+    retain = publication_recovery.retain_undo
+
+    def publishing(root, changes, removed, verify, **kwargs):
+        def fail():
+            message = "injected final verification failure"
+            raise ValueError(message)
+
+        return original_publish(root, changes, removed, fail, **kwargs)
+
+    def stop(root, record):
+        retain(root, record)
+        if base_path(root) not in record.mutable and root / "parameter/duration.yml" in record.mutable:
+            raise SystemExit(73)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(writer, "publish", publishing)
+        patch.setattr(publication_recovery, "retain_undo", stop)
+        with pytest.raises(SystemExit, match="73"):
+            run(["put", str(root), "--file", str(batch)])
+    assert not base_path(root).exists() and not (root / "parameter/duration.yml").exists()
+    assert (root / "history/events").is_dir()
+    journal = journal_path(root)
+    assert journal.exists()
+    if not keep_history:
+        (root / "history").rename(tmp_path / "retained-history")
+    entries = root / "entries"
+    before = contents(root)
+    evidence = journal.read_bytes()
+    journals = {p: p.read_bytes() for p in lock_home().glob("*.undo")}
+    assert run(["put", str(entries), "--file", str(area_batch(tmp_path / "create-area.yml", "side"))]) == 3
+    assert contents(root) == before and journal.read_bytes() == evidence
+    assert {p: p.read_bytes() for p in lock_home().glob("*.undo")} == journals
+    assert run(["show", "parameter/duration", str(root)]) == 0
+    assert not journal.exists()
+
+
+@pytest.mark.parametrize("group", ["events", "content"])
+def test_history_only_bootstrap_blocks_child_publication(tmp_path, group):
+    """ogy-hn7vi: A successful history-only save reserves its unmarked direct parent."""
+    root = tmp_path / "facts"
+    baseline = read_baseline(root, bootstrap=True)
+    old: Value = {"kind": "parameter", "id": "duration", "area": "work", "value": 5}
+    ref = fingerprint(old)
+    transition = event("remove", {"parameter/duration": ref}, {"parameter/duration": None})
+    result = save_batch(root, baseline, {"members": []}, events={"retired": transition}, content={ref: old})
+    assert result.can_save, result.findings
+    assert not base_path(root).exists()
+    if group == "content":
+        (root / "history/events").rename(tmp_path / "retained-events")
+    else:
+        (root / "history/content").rename(tmp_path / "retained-content")
+    before = contents(root)
+    assert run(["put", str(root / "entries"), "--file", str(area_batch(tmp_path / "batch.yml", "side"))]) == 3
+    assert contents(root) == before and not base_path(root).exists()
+    moved = "events" if group == "content" else "content"
+    (tmp_path / f"retained-{moved}").rename(root / "history" / moved)
+    assert run(["check", str(root)]) == 0
+
+
+@pytest.mark.parametrize("sibling", ["product", "parameter"])
+def test_parent_shape_scan_has_bounded_io(tmp_path, monkeypatch, sibling):
+    """ogy-hn7vi: Adding a deep unrelated tree adds no scans or content reads to put."""
+    root = tmp_path / "repo/entries"
+    batch = tmp_path / "batch.yml"
+    any_yaml.replace(batch, creates())
+    assert run(["put", str(root), "--file", str(batch)]) == 0
+    scans, opens = [], []
+    scandir, opening = os.scandir, Path.open
+
+    def listing(path):
+        if not isinstance(path, int):
+            scans.append(Path(path))
+        return scandir(path)
+
+    def reading(path, *args, **kwargs):
+        opens.append(path)
+        return opening(path, *args, **kwargs)
+
+    def measure(value):
+        any_yaml.replace(batch, edit(load(root), value))
+        scans.clear()
+        opens.clear()
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "scandir", listing)
+            patch.setattr(Path, "open", reading)
+            assert run(["put", str(root), "--file", str(batch)]) == 0
+        return len(scans), len(opens)
+
+    small = measure(3)
+    unrelated = root.parent / sibling
+    for index in range(30):
+        folder = unrelated / f"area{index}/term"
+        folder.mkdir(parents=True)
+        for identity in range(30):
+            (folder / f"item{identity}.yml").write_text("unrelated: yaml\n")
+    large = measure(4)
+    assert not any(path.is_relative_to(unrelated) for path in opens)
+    assert not any(path != unrelated and path.is_relative_to(unrelated) for path in scans)
+    assert large == (small[0] + (sibling == "parameter"), small[1])
+
+
+@pytest.mark.parametrize("shape", ["deep", "invalid-id", "file-link", "kind-link", "history-file", "history-group-link", "dot"])
+def test_parent_ignores_shapes_that_are_not_direct_base_documents(tmp_path, shape):
+    """ogy-hn7vi: Only regular kind/id files and real history directories reserve a parent."""
+    parent = tmp_path / "project"
+    parent.mkdir()
+    if shape in {"deep", "invalid-id", "file-link"}:
+        kind = parent / "parameter"
+        kind.mkdir()
+        if shape == "deep":
+            (kind / "nested").mkdir()
+            (kind / "nested/duration.yml").write_text("unrelated: yaml")
+        elif shape == "invalid-id":
+            (kind / "not.an.id.yml").write_text("unrelated: yaml")
+        else:
+            (kind / "duration.yml").symlink_to(tmp_path / "missing")
+    elif shape == "kind-link":
+        (parent / "parameter").symlink_to(tmp_path / "missing", target_is_directory=True)
+    elif shape == "history-file":
+        (parent / "history").write_text("unrelated")
+    elif shape == "history-group-link":
+        (parent / "history").mkdir()
+        (parent / "history/events").symlink_to(tmp_path / "missing", target_is_directory=True)
+    else:
+        (parent / ".parameter").mkdir()
+        (parent / ".parameter/duration.yml").write_text("unrelated: yaml")
+    root = parent / "entries"
+    assert run(["put", str(root), "--file", str(area_batch(tmp_path / "batch.yml", "work"))]) == 0
+    assert run(["show", "area/work", str(root)]) == 0
