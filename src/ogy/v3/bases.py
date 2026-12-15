@@ -2,14 +2,31 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 
 from ogy.v3.history_chain import head
 from ogy.v3.model import Value, record_data
 from ogy.v3.values import Unresolved, is_missing, same_literal
 
 if TYPE_CHECKING:
-    from ogy.v3.snapshot import Snapshot
+    from collections.abc import Mapping
+
+    from ogy.v3.model import Record
+
+
+class Events(Protocol):
+    @property
+    def events(self) -> Mapping[str, Record]: ...
+
+
+class Snapshot(Protocol):
+    """What the writer reads: the live entries and the retained events (no import of the snapshot module)."""
+
+    @property
+    def entries(self) -> Mapping[str, Record]: ...
+
+    @property
+    def history(self) -> Events: ...
 
 
 def carried(base: Value, old: Value, new: Value) -> Value:
