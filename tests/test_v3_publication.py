@@ -2,14 +2,19 @@
 
 import errno
 import os
+from copy import deepcopy
+from multiprocessing import get_context
 from pathlib import Path
+from shutil import copy2, copytree
 
 import any_yaml
 import pytest
 from tests.test_v3_history import event
 from tests.test_v3_writer import contents, creates, edit
+from tests.v3_records import record_answer
 
-from ogy.v3 import publication, writer
+from ogy.v3 import publication, publication_recovery, writer
+from ogy.v3.candidates import reviewed_history
 from ogy.v3.inspections import fingerprint
 from ogy.v3.model import record_data
 from ogy.v3.publication import publish
@@ -17,6 +22,132 @@ from ogy.v3.snapshot import base_path, load
 from ogy.v3.storage import read_baseline
 from ogy.v3.writer import save_batch
 lazy from ogy.v3.model import Value
+
+
+def interrupted_publication(root, events, content, stop, *, recovering=False):
+    """Exit without unwinding at a filesystem boundary; no exception can run rollback."""
+    replace, link, unlink = os.replace, os.link, os.unlink
+    boundaries = []
+
+    def boundary(path):
+        path = Path(path)
+        if path.is_absolute() and (path.is_relative_to(root) or path == base_path(root) or path.suffix == ".undo"):
+            boundaries.append(path)
+            if len(boundaries) == stop:
+                os._exit(73)
+
+    def replacing(src, dst, *args, **kwargs):
+        replace(src, dst, *args, **kwargs)
+        boundary(dst)
+
+    def linking(src, dst, *args, **kwargs):
+        link(src, dst, *args, **kwargs)
+        boundary(dst)
+
+    def unlinking(path, *args, **kwargs):
+        unlink(path, *args, **kwargs)
+        boundary(path)
+
+    os.replace, os.link, os.unlink = replacing, linking, unlinking
+    if recovering:
+        assert not load(root).errors
+    else:
+        baseline = read_baseline(root)
+        result = save_batch(root, baseline, {"members": [], "inspection": {}}, events=events, content=content)
+        assert result.can_save, [(f.check, f.text) for f in result.findings]
+    os._exit(0)
+
+
+def publication_fixture(root):
+    assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
+    any_yaml.replace(
+        root / "parameter/duration.yml",
+        {
+            "kind": "parameter",
+            "id": "duration",
+            "area": "work",
+            "value": 417,
+            "unit": "days",
+            "because": ["pain/need"],
+        },
+    )
+    any_yaml.replace(root / "pain/need.yml", {"kind": "pain", "id": "need", "area": "work", "says": "Need a policy."})
+    any_yaml.replace(root / "term/new.yml", {"kind": "term", "id": "new", "area": "work", "says": "Original term."})
+    for identity, sets in {
+        "duration-policy": {"parameter/duration": {"value": 3}},
+        "term-policy": {"term/new": {"says": "Retained new term."}},
+    }.items():
+        any_yaml.replace(
+            root / f"decision/{identity}.yml",
+            {
+                "kind": "decision",
+                "id": identity,
+                "area": "work",
+                "because": ["pain/need"],
+                "options": [{"id": "apply", "sets": sets}],
+            },
+        )
+    baseline = read_baseline(root)
+    reviewed = deepcopy(baseline.snapshot)
+    events: dict[str, Value] = {
+        identity: record_data(record_answer(reviewed, f"decision/{identity}", "apply", identity=identity))
+        for identity in ("duration-policy", "term-policy")
+    }
+    content: dict[str, Value] = {key: record_data(value) for key, value in reviewed.history.content.items()}
+    return baseline, events, content
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_kill_at_every_publication_boundary_preserves_complete_answer_batch(tmp_path, layout):
+    """ogy-qalc: Given two answers and an uncommitted 417, every hard stop reopens atomically."""
+    root = tmp_path / layout
+    baseline, events, content = publication_fixture(root)
+    control = tmp_path / "control" / layout
+    copytree(root, control)
+    if layout == "entries":
+        copy2(base_path(root), base_path(control))
+    complete = save_batch(control, read_baseline(control), {"members": [], "inspection": {}}, events=events, content=content)
+    assert complete.can_save and complete.snapshot is not None, [(f.check, f.text) for f in complete.findings]
+    expected = publication.candidate_meaning(complete.snapshot)
+    original = publication.candidate_meaning(baseline.snapshot)
+    before = contents(tmp_path)
+    # Each new stop advances one actual replacement/link/unlink, through the commit boundary.
+    for stop in range(1, 100):
+        child = get_context("spawn").Process(target=interrupted_publication, args=(root, events, content, stop))
+        child.start()
+        child.join(20)
+        assert not child.is_alive()
+        assert child.exitcode in (0, 73), child.exitcode
+        if child.exitcode == 73:
+            recovery = get_context("spawn").Process(
+                target=interrupted_publication,
+                args=(root, events, content, 1),
+                kwargs={"recovering": True},
+            )
+            recovery.start()
+            recovery.join(20)
+            assert not recovery.is_alive() and recovery.exitcode in (0, 73)
+        reopened = load(root)
+        assert not reopened.errors, reopened.errors
+        if reopened.history.events:
+            assert publication.candidate_meaning(reopened) == expected
+            assert set(reopened.history.events) == set(events)
+            assert reopened.entries["parameter/duration"].value("value") == 3
+            assert "term/new" in reopened.entries
+            assert len(reviewed_history(reopened)) == 2
+            assert all(answer.text("said") == "Use the selected option." for answer in reopened.history.events.values())
+            assert any(entry.value("value") == 417 for entry in reopened.history.content.values())
+        else:
+            assert publication.candidate_meaning(reopened) == original
+            assert contents(tmp_path) == before
+        if child.exitcode == 0:
+            break
+        if reopened.history.events:
+            # A kill after commit has the same complete result as an uninterrupted save.
+            break
+    else:
+        pytest.fail("publication did not finish within 99 boundaries")
+    assert stop > 10
 
 
 def exception_leaves(error):
@@ -350,7 +481,7 @@ def test_rollback_restores_independent_paths_after_one_restore_fails(tmp_path, m
     changes: dict[Path, Value] = {root / "area/work.yml": {"changed": True}, root / "parameter/duration.yml": {"changed": True}}
     if order:
         changes = dict(reversed(list(changes.items())))
-    original = publication.atomic_write_bytes
+    original = publication_recovery.atomic_write_bytes
 
     def restore(path, content):
         if path == root / "area/work.yml":
@@ -362,7 +493,7 @@ def test_rollback_restores_independent_paths_after_one_restore_fails(tmp_path, m
         message = "injected publication failure"
         raise RuntimeError(message)
 
-    monkeypatch.setattr(publication, "atomic_write_bytes", restore)
+    monkeypatch.setattr(publication_recovery, "atomic_write_bytes", restore)
     with pytest.RaisesGroup(RuntimeError, OSError):
         publish(root, changes, set(), fail)
     assert contents(tmp_path)["entries/parameter/duration.yml"] == before["entries/parameter/duration.yml"]
@@ -400,7 +531,7 @@ def test_rollback_does_not_unlink_a_destination_that_could_not_exist(tmp_path, m
         return original(path, *args, **kwargs)
 
     monkeypatch.setattr(Path, "unlink", observe)
-    publication.restore_path(root / "term/new.yml", None)
+    publication_recovery.restore_path(root / "term/new.yml", None)
     assert calls == []
 
 

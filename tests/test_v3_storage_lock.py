@@ -13,7 +13,7 @@ import any_yaml
 import pytest
 from tests.test_v3_writer import creates, edit
 
-from ogy.v3 import publication, storage_lock, writer
+from ogy.v3 import publication_recovery, storage_lock, writer
 from ogy.v3.cli import run
 from ogy.v3.inspections import fingerprint
 from ogy.v3.snapshot import load
@@ -126,7 +126,7 @@ def test_working_reads_are_busy_during_publication_and_rollback(tmp_path, monkey
     targets.append({"address": "parameter/other", "seen": fingerprint(baseline.snapshot.entries["parameter/other"].data)})
     paused, resume = Event(), Event()
     original_write = writer.any_yaml.replace
-    original_restore = publication.atomic_write_bytes
+    original_restore = publication_recovery.atomic_write_bytes
 
     def replace(path, value):
         original_write(path, value)
@@ -144,7 +144,7 @@ def test_working_reads_are_busy_during_publication_and_rollback(tmp_path, monkey
             assert resume.wait(10)
 
     monkeypatch.setattr(writer.any_yaml, "replace", replace)
-    monkeypatch.setattr(publication, "atomic_write_bytes", restore)
+    monkeypatch.setattr(publication_recovery, "atomic_write_bytes", restore)
     with ThreadPoolExecutor(max_workers=1) as pool:
         saving = pool.submit(save_batch, root, baseline, batch)
         try:

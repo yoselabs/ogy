@@ -13,7 +13,7 @@ import pytest
 from tests.test_v3_writer import contents, creates, edit
 
 from ogy.v3 import history as history_module
-from ogy.v3 import history_events, publication, writer
+from ogy.v3 import history_events, publication, publication_recovery, writer
 from ogy.v3.assignments import effective_answers, prescriptions
 from ogy.v3.history_events import new_event, seal_answer
 from ogy.v3.inspections import fingerprint
@@ -421,13 +421,13 @@ def test_content_import_reuses_live_content_and_existing_files_are_never_replace
     baseline = read_baseline(root)
     assert save_batch(root, baseline, edit(baseline.snapshot, 3)).can_save
     immutable = {path: path.read_bytes() for path in (root / "history").rglob("*.yml")}
-    original = publication.write_new_bytes
+    original = publication_recovery.write_new_bytes
 
     def create(path, raw):
         assert path not in immutable
         original(path, raw)
 
-    monkeypatch.setattr(publication, "write_new_bytes", create)
+    monkeypatch.setattr(publication_recovery, "write_new_bytes", create)
     baseline = read_baseline(root)
     assert save_batch(root, baseline, edit(baseline.snapshot, 5), events={"kept": data}).can_save
     assert all(path.read_bytes() == raw for path, raw in immutable.items())

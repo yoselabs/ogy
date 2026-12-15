@@ -1,5 +1,17 @@
 # OGY eval metrics: what each one told us
 
+ogy-qalc crash recovery (2026-12-15): **untested as an agent eval**.
+Primary engineering metric: interrupted publications reopening as a mixed candidate
+or losing retained content. Adopt only at zero failures in both layouts and bare
+`just check` exit 0. The corrected failing-first fixture reproduced changed live
+entries without history after a real `os._exit`; fixture construction errors are
+excluded. The regression advances through every replacement, immutable link and
+undo-record boundary until commit, then compares complete candidate meanings,
+answer paraphrases and the retained uncommitted value 417. Each interrupted save
+also undergoes an interrupted recovery before final reopen. This measures process
+crash recovery under the existing single-account lock, not power-loss behaviour
+or agent quality. Final validation is reported at handoff.
+
 S10 refusal audit (ogy-k3lg, 2026-12-15): **untested as an agent eval**.
 Metric: intended-validator omission failures, with zero survivors required.
 Observed process-local failures: approved meaning 12/12, effective result 8/8,

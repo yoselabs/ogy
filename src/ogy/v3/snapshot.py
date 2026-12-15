@@ -1,4 +1,4 @@
-"""Load a v3 snapshot without touching the supplied files."""
+"""Load a v3 snapshot, recovering interrupted working-copy publication under its lock."""
 
 from __future__ import annotations
 
@@ -30,6 +30,7 @@ from ogy.v3.model import (
     validate_entry,
 )
 from ogy.v3.path_inspection import inspect_path
+from ogy.v3.publication_recovery import recover_publication
 from ogy.v3.qualified_ids import part_address, part_keys
 from ogy.v3.reservations import removed_identities
 from ogy.v3.storage_lock import reading
@@ -200,13 +201,17 @@ def load(root: Path, *, revision: str = ".", repository: Path | None = None, boo
         return load_locked(root, repository=repository, bootstrap=bootstrap)
 
 
-def load_locked(root: Path, *, revision: str = ".", repository: Path | None = None, bootstrap: bool = False) -> Snapshot:
+def load_locked(
+    root: Path, *, revision: str = ".", repository: Path | None = None, bootstrap: bool = False, recover: bool = True
+) -> Snapshot:
     """Internal reader: caller holds the working-copy lock or owns an isolated staging directory."""
     snapshot = Snapshot(context=Context(revision="." if revision == "." else None, requested_revision=revision), repository=repository)
     try:
         if repository is not None:
             root = repository / root
         root = Path(os.path.normpath(root.absolute()))
+        if revision == "." and recover:
+            recover_publication(root)
         files = snapshot_files(root, revision, snapshot, bootstrap=bootstrap)
     except (OSError, UnicodeError, ValueError, GitError, any_yaml.YAMLError) as error:
         snapshot.errors.append(LoadError(str(root), str(error)))

@@ -1,5 +1,9 @@
 # OGY eval ledger
 
+| Change | Eval | Result |
+|---|---|---|
+| ogy-qalc: durable shared publication rollback (2026-12-15) | `tests/test_v3_publication.py::test_kill_at_every_publication_boundary_preserves_complete_answer_batch`, both layouts | Engineering regression; **untested as an agent eval**. Real process exit after every publication replacement/link/unlink, including undo-record updates and commit; reopening compares the entire original or completed candidate, paraphrases and retained 417 baseline. Recovery is itself interrupted before final reopen. Original code failed with live edits and no history. Final gate result at handoff. |
+
 Slice 22 sealed-answer integration (ogy-m8j4, 2026-12-15): **untested as an agent eval**.
 Primary engineering metric: sealed-fixture integration failures; adopt at zero and
 bare `just check` exit 0. The failing-first run has 13 failures and eight controls
