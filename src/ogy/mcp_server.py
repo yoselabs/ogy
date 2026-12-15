@@ -35,6 +35,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ogy import cli
 from ogy.target import Target
+from ogy.v3 import cli as v3_cli
 from ogy.verdict import RefusalError
 from ogy.writes import reading
 lazy from ogy.jsondoc import Json, Record
@@ -213,5 +214,47 @@ def build(repo: Path | None = None, *, ontology: str | None = None, spotlight: S
     return server
 
 
+V3_WRITES = {"put"}  # the v3 verbs that change files; check and show (and the verbs still to come that only read) are read-only
+
+
+def v3_annotations(name: str) -> ToolAnnotations:
+    """The four hints of a v3 tool: `put` saves a batch (unless `preview`), every other verb reads."""
+    writes = name in V3_WRITES
+    return ToolAnnotations(readOnlyHint=not writes, destructiveHint=writes, idempotentHint=not writes, openWorldHint=False)
+
+
+def _run_v3(argv: Sequence[str]) -> cli.Result:
+    """The v3 CLI's result: it prints its answer, so the output is caught here; usage, unavailable-repository and not-found
+    exits (2 to 4) are tool errors, as in `_run`."""
+    out, err = io.StringIO(), io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = v3_cli.run(list(argv))
+    except SystemExit as stop:  # argparse rejected the input
+        raise ToolError(err.getvalue().strip() or f"usage error ({stop.code})") from stop
+    lines = out.getvalue().splitlines()
+    if code >= cli.USAGE:
+        raise ToolError("\n".join(lines))
+    return code, lines
+
+
+def build_v3() -> FastMCP:
+    """The phase 5 server, beside `build`: one tool per verb of the v3 parser (`argparse-mcp`), each running `ogy.v3.cli.run` in
+    this process, so a verb added to the v3 parser appears here without an edit (bead ogy-4kq5: move to shelf verbs when the shelf
+    blockers close). stdio only: a tool names its own repository (`repo`, `rev`), as the v3 CLI does."""
+    top = v3_cli.parser()
+    server = FastMCP("ogy3", instructions=top.description)
+    for tool in tools_from_parser(top, _run_v3, usage=cli.USAGE):
+        if isinstance(tool, FunctionTool):
+            tool.fn = _guarded(tool.fn, pinned=False)
+        tool.annotations = v3_annotations(tool.name)
+        server.add_tool(tool)
+    return server
+
+
 def main() -> None:
     build().run("stdio")
+
+
+if __name__ == "__main__":  # `python -m ogy.mcp_server`: the v3 server, until `ogy` points at v3 (roadmap phase 4)
+    build_v3().run("stdio")
