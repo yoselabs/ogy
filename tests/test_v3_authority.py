@@ -4,12 +4,13 @@ import json
 from pathlib import Path
 
 import pytest
-from tests.test_v3_answers import files
+from tests.test_v3_cli_review import files
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import granted_shop, persist_snapshot
 from tests.v3_records import load_fixture, record_answer
 
 from ogy.v3 import receipts
+from ogy.v3 import review_cards as cards_module
 from ogy.v3.answers import answer_batch
 from ogy.v3.assignments import effective_answers
 from ogy.v3.authority import authority
@@ -42,7 +43,7 @@ def command_put(root, batch):
     assert run(["put", str(root), "--file", str(path)]) == 0
 
 
-def area_grant(root, *, explicit=False, filled=False):
+def area_grant(root, *, explicit=False, filled=False, answered=True):
     snapshot = granted_shop()
     snapshot.history = History()
     snapshot.add(Record({"kind": "area", "id": "work", "area": "work"}))
@@ -59,6 +60,8 @@ def area_grant(root, *, explicit=False, filled=False):
     grant.write("options", [option, *sibling])
     snapshot.add(Record({"kind": "decision", "id": "revoke", "area": "work", "options": [{"id": "stop", "sets": {"area/shop": None}}]}))
     persist_snapshot(root, snapshot)
+    if not answered:
+        return ""
     assert command_answer(root, "decision/grant", "allow", fills={"duration": 7} if filled else None) == 0
     return next(key for key, event in load(root).history.events.items() if event.text("operation") == "answer")
 
@@ -521,14 +524,16 @@ def test_t1_area_grant_excludes_added_decision_outside_targets(tmp_path, layout)
             }
         )
     )
+    snapshot.add(Record({"kind": "decision", "id": "included", "area": "shop", "options": [{"id": "keep"}]}))
     record_answer(snapshot, "decision/grant", "allow", identity="permission")
-    for identity, area in (("included", "shop"), ("added", "outside")):
+    for identity, area in (("later", "shop"), ("added", "outside")):
         snapshot.add(Record({"kind": "decision", "id": identity, "area": area, "options": [{"id": "keep"}]}))
     root = tmp_path / layout
     persist_snapshot(root, snapshot)
     loaded = load(root)
     assert not loaded.errors
     assert "permission" in card_authority(loaded, "decision/included").child("grants").data
+    assert not card_authority(loaded, "decision/later").child("grants").data
     assert not card_authority(loaded, "decision/added").child("grants").data
     assert not card_authority(loaded, "decision/grant").child("grants").data
 
@@ -600,3 +605,183 @@ def test_answer_batch_cannot_create_its_own_authority(tmp_path, layout):
     assert not result.can_save
     assert any("missing displayed authority basis for decision/grant" in finding.text for finding in result.findings)
     assert {path: path.read_bytes() for path in root.rglob("*.yml")} == before
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("arrival", ["new", "move"])
+def test_area_grant_freezes_members_and_allows_original_answers(tmp_path, capsys, monkeypatch, layout, arrival):
+    """ogy-31e11: Given T1 membership, later arrivals require renewed owner approval."""
+    root = tmp_path / layout
+    permission = area_grant(root)
+    assert command_answer(root, "decision/policy", "three", by="agent", delegated=permission) == 0
+    newcomer = "decision/later"
+    fields = {"area": "work" if arrival == "move" else "shop", "options": [{"id": "keep"}]}
+    command_put(root, {"members": [{"address": newcomer, "create": fields}], "inspection": {"absent": [newcomer]}})
+    stale = review_cards(load(root), [newcomer])
+    if arrival == "move":
+        command_put(root, inspected(load(root), newcomer, "move", {"area": "shop"}))
+    else:
+        command_put(root, inspected(load(root), newcomer, "patch", {"says": "A later choice."}))
+    fresh = review_cards(load(root), [newcomer])
+    assert stale.fingerprint != fresh.fingerprint
+    assert permission not in card_authority(load(root), newcomer).child("grants").data
+    before = files(root)
+    capsys.readouterr()
+    missing = "R3: missing displayed authority basis for decision/later; area membership not retained at grant time"
+    for meaning, diagnostic in (
+        (stale.fingerprint, "R2: review changed; display it again"),
+        (fresh.fingerprint, missing),
+    ):
+        assert command_answer(root, newcomer, "keep", by="agent", delegated=permission, meaning=meaning) == 3
+        assert diagnostic in capsys.readouterr().out
+        assert files(root) == before
+    assert not load(root).errors
+    # A renderer advertising expanded membership cannot authorize activation.
+    advertised = load(root)
+    account = record_data(advertised.history.events[permission])
+    account["area_members"] = {"area/shop": ["decision/later", "decision/policy"]}
+    advertised.history = History(
+        {**advertised.history.events, permission: read_event(permission, seal_answer(permission, account))}, advertised.history.content
+    )
+    advertised.effective_view = None
+    display = review_cards(advertised, [newcomer])
+    monkeypatch.setattr(receipts, "review_cards", lambda *args, **kwargs: display)
+    diagnostic = f"missing effective owner grant for decision/later: {permission}; area membership not retained at grant time"
+    with (
+        pytest.raises(ReceiptError, match=diagnostic),
+        locked_review(root, [newcomer], display.fingerprint, by="agent", delegated=permission),
+    ):
+        pytest.fail("a displayed grant cannot expand its sealed boundary")
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("explicit", [False, True])
+def test_area_grant_intersects_retained_and_current_membership(tmp_path, layout, explicit):
+    root = tmp_path / layout
+    permission = area_grant(root, explicit=explicit)
+    command_put(root, inspected(load(root), "decision/policy", "move", {"area": "work"}))
+    assert (permission in card_authority(load(root), "decision/policy").child("grants").data) == explicit
+    assert command_answer(root, "decision/policy", "three", by="agent", delegated=permission) == (0 if explicit else 3)
+    assert not load(root).errors
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_reviewed_area_renewal_covers_new_members(tmp_path, capsys, layout):
+    """ogy-31e11: A reviewed owner switch renews membership through the real CLI."""
+    root = tmp_path / layout
+    area_grant(root, answered=False)
+    snapshot = load(root)
+    grant = snapshot.entries["decision/grant"]
+    option = record_data(grant.options()[0])
+    grant.write("options", [option, {**option, "id": "renew"}])
+    persist_snapshot(root, snapshot)
+    assert command_answer(root, "decision/grant", "allow") == 0
+    permission = next(answer.id for answer in effective_answers(load(root)) if answer.decision == "decision/grant")
+    command_put(
+        root,
+        {
+            "members": [{"address": "decision/later", "create": {"area": "shop", "options": [{"id": "keep"}]}}],
+            "inspection": {"absent": ["decision/later"]},
+        },
+    )
+    assert permission not in card_authority(load(root), "decision/later").child("grants").data
+    capsys.readouterr()
+    assert run(["review", str(root), "--cards", "decision/grant"]) == 0
+    output = capsys.readouterr().out
+    display = review_cards(load(root), ["decision/grant"])
+    assert display.fingerprint in output
+    assert "Area grant renew area/shop decisions: decision/later, decision/policy" in output
+    assert f"Displaces {permission} option allow:" in output
+    assert command_answer(root, "decision/grant", "renew", meaning=display.fingerprint) == 0
+    current = load(root)
+    assert not current.errors
+    renewed = next(answer.id for answer in effective_answers(current) if answer.decision == "decision/grant")
+    assert renewed != permission
+    assert current.history.events[renewed].child("area_members").strings("area/shop") == ["decision/later", "decision/policy"]
+    for decision in ("decision/later", "decision/policy"):
+        grants = card_authority(current, decision).child("grants").data
+        assert renewed in grants
+        assert permission not in grants
+    assert command_answer(root, "decision/later", "keep", by="agent", delegated=renewed) == 0
+    assert not load(root).errors
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("damage", ["unsealed", "not-list", "unknown", "wrong-kind", "other-area"])
+def test_area_membership_is_sealed_and_history_validated(tmp_path, layout, damage):
+    root = tmp_path / layout
+    permission = area_grant(root)
+    snapshot = load(root)
+    event = record_data(snapshot.history.events[permission])
+    assert event["area_members"] == {"area/shop": ["decision/policy"]}
+    event["area_members"] = {
+        "area/shop": "decision/policy"
+        if damage == "not-list"
+        else ["parameter/hold" if damage == "wrong-kind" else "decision/revoke" if damage == "other-area" else "decision/unknown"]
+    }
+    if damage == "unsealed":
+        with pytest.raises(ValueError, match="answer binding mismatch"):
+            read_event(permission, event)
+        return
+    # Resealing cannot make malformed or dangling membership valid history.
+    try:
+        changed = read_event(permission, seal_answer(permission, event))
+        snapshot.history = History({**snapshot.history.events, permission: changed}, snapshot.history.content)
+        persist_snapshot(root, snapshot)
+        assert any("invalid area grant membership" in error.text for error in load(root).errors)
+        assert run(["check", str(root)]) != 0
+    except ValueError as error:
+        assert "invalid area grant membership" in str(error)
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_legacy_area_grant_requires_recorded_membership(tmp_path, capsys, layout):
+    root = tmp_path / layout
+    permission = area_grant(root)
+    snapshot = load(root)
+    event = record_data(snapshot.history.events[permission])
+    event.pop("area_members", None)
+    snapshot.history = History({permission: read_event(permission, seal_answer(permission, event))}, snapshot.history.content)
+    persist_snapshot(root, snapshot)
+    assert not load(root).errors
+    assert not card_authority(load(root), "decision/policy").child("grants").data
+    assert command_answer(root, "decision/policy", "three", by="agent", delegated=permission) == 3
+    assert "area membership not retained at grant time" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_area_membership_is_captured_once_and_removed_member_stays_readable(tmp_path, monkeypatch, layout):
+    seed = granted_shop()
+    monkeypatch.setattr(f"{__name__}.granted_shop", lambda: seed)
+    capture = cards_module.grant_members
+    calls = []
+
+    def counted(snapshot, options):
+        if any(option.child("delegates").strings("targets") for option in options):
+            calls.append("grant review")
+        return capture(snapshot, options)
+
+    monkeypatch.setattr(cards_module, "grant_members", counted)
+    root = tmp_path / layout
+    area_grant(root)
+    assert calls == ["grant review", "grant review"]  # Initial review, then lock-held re-render; writer reuses it.
+    current = load(root)
+    card_authority(current, "decision/policy")
+    review_cards(current, ["decision/policy"])
+    assert calls == ["grant review", "grant review"]
+    command_put(root, inspected(current, "decision/policy", "withdraw", {"reason": "Retire policy."}))
+    current = load(root)
+    assert not current.errors
+    assert (
+        not authority(
+            "decision/policy",
+            area="shop",
+            live=True,
+            answers=effective_answers(current),
+            events=current.history.events,
+            entries=current.entries,
+            unchanged_inputs=reviewed_inputs(current),
+        )
+        .child("grants")
+        .data
+    )
