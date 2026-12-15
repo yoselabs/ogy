@@ -1,5 +1,25 @@
 # OGY eval ledger
 
+### ogy-u5f62 publication kill sweeps fork each child from one helper (2026-12-15)
+
+**Untested as an agent eval**; test machinery only. Question: can the publication
+kill-at-every-boundary and recovery sweeps stop paying a fresh Python start (an
+import of ogy) per boundary without losing a boundary or a hard stop? Primary
+engineering metric: wall and CPU seconds of `tests/test_v3_publication.py` at
+four workers (min of 3), with the same child iterations and boundary-kind lists;
+adopt when the iterations are 432 before and after, the sweep bodies and boundary
+code are byte-identical, a broken recovery still fails all four sweeps, and the
+helper leaves no process behind.
+Design: one spawned helper per test (`tests/publication_process.py`) imports ogy
+once and forks a grandchild per request; the grandchild ends in `os._exit` and arms
+its own 60 s alarm; one reaper owns each pid. Public multiprocessing and os APIs
+only: a preloaded forkserver ran faster but needed Python 3.15 private lifecycle
+APIs and an owned socket directory, and was rejected. Astra round 1 found four
+lifecycle bugs, all in signal handling (a process-group kill, a stale-pid kill,
+a leaked helper, a racing one-second alarm); the signal machinery was removed.
+Result: see the PR for the measured seconds. No model comparison or performance claim beyond tests.
+Record: ogy-u5f62.
+
 ### ogy-v18c4 Parallel eval record merges (2026-12-15)
 
 **Untested as an agent eval**; deterministic regression only. Question: can union
@@ -3297,5 +3317,3 @@ in `tests/test_convert_exact.py`; see `evals/convert/README.md` ("Round 8").
 | (untested) 2026-12-15 | ogy-xbjqv, Astra authority round 1: changed reviewed inputs revoke live grants in display and activation; earlier receipts remain readable | none: deterministic CLI, review and writer-lock scenarios in both layouts; no agent comparison | Both duration repros and the unchosen-fill control failed first in both layouts. A condition-only companion exposed missing condition uses in retained dependency membership and also failed first in both layouts. Authority now invokes the dependency comparison extracted from review_history through an injected predicate, preserving acyclic imports and one comparison. Unchanged and unrelated-input controls pass; selected-option binding ignores fills retained only for other alternatives. All 100 authority cases pass, with pinned stale R2, displayed R3 and effective-grant R3 diagnostics and unchanged files after refusal. Seven process-local mutations produce 60 expected failures, including two selected-sets failures with the fill still consumed by a sibling option. | Engineering adoption: zero unauthorized grants, preserved historical receipts, controls and mutations pass their expectations. Untested as an agent eval. Final lint, typecheck, arch and ogy check pass; all 3,618 requested v3/MCP tests pass in 196.42 seconds. No Git or just check; publication.py and snapshot open path untouched. Coordinator full gate and replay remain. |
 
 | (untested) 2026-12-15 | ogy-wm93, ogy-1boa, ogy-vwxo: share option construction, qualified-part scans and projection sources in the existing check scope; remove candidate_options | none: deterministic counting, mutation and frozen-input timing; no agent comparison | At 651 entries, CPU samples before 5.79 / 5.64 / 5.44 seconds, after 4.02 / 3.40 / 3.95; minima 5.44 → 3.40 (37.5% lower). All 1,005 sorted finding lines, details and identities compare byte-identical with sp/before651.txt (cmp exit 0). The counting tests in tests/test_v3_check_speedups.py fail when old repeated-work behavior is restored: 58 option builds instead of one, serialization with no reservations, 11–13 serializations per unchanged entry with reservations, 12 source enumerations per snapshot and 12 source builds per unchanged decision. Derived order and shared alias edits are covered too. | Adopt if findings stay identical, unchanged entries build once per operation per check and minimum CPU falls; met. Untested as an agent eval. | Constructor and mutation callers were searched in src/ogy/v3 and tests/test_v3*: edit_options/patch_record share mutable aliases, so options use the check scope rather than a persistent Record cache. No existing tests or KB changed; full gate, Git and bead closure remain with the coordinator. | Scratchpad sp/speedups-after651.txt; mutation plugin /tmp/speedups_mutations.py. |
-| (untested) 2026-12-15 | faster gate: the v3 test files build their seed bases once per worker (`tests/snapshot_templates.py`) and copy bytes per test | none: test setup, not an eval | Same 956 tests in the eight touched files, same assertions; CPU of those files at four workers 154 s to 106 s (min of 3, runs on a loaded machine), wall at four workers 44 s to 32 s. Isolation: the cache holds frozen bytes and modes only; every test writes its own files. | No agent behaviour measured. |
-| (untested) 2026-12-15 | faster gate: the publication kill sweeps start one helper process per test that imports ogy once and forks a hard-stopped child per boundary (`tests/publication_process.py`) instead of spawning a fresh python per boundary | none: test machinery, not an eval | Same 432 child iterations with identical boundary-kind lists; the same 17 test bodies; a broken recovery still fails all four sweeps. `tests/test_v3_publication.py` alone: CPU 155 s to 80 s and wall 156 s to 86 s at four workers (min of 3, loaded machine). Public multiprocessing and os APIs only; a forkserver design was rejected for needing private lifecycle APIs. | No agent behaviour measured. |
