@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from dataclasses import dataclass
+from datetime import datetime
+from math import isfinite
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -16,16 +17,16 @@ from git_porcelain.real_env import common_of
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-TIMING = re.compile(r"^ogy-test-time: tests wall ([\d.]+)s, cpu user ([\d.]+)s sys ([\d.]+)s$", re.MULTILINE)
-
 
 @dataclass(frozen=True)
 class Timing:
     step: float
-    tests: float
-    user: float
+    tests: float | None = None
+    user: float | None = None
 
     def render(self) -> str:
+        if self.tests is None or self.user is None:
+            return f"test step {self.step:g}s = tests time unknown"
         wait = max(0, self.step - self.tests)
         return f"test step {self.step:g}s = slot wait {wait:g}s + tests {self.tests:g}s (cpu user {self.user:g}s)"
 
@@ -37,13 +38,12 @@ def newest_summary(repo: Path) -> Path:
         message = f"not a repository: {repo}"
         raise ValueError(message)
     own = directory / "gate-logs/summary.json"
-    if own.is_file():
-        return own
     fallback = common_of(directory) / "gate-logs/summary.json"
-    if fallback.is_file():
-        worktree = json.loads(fallback.read_text(encoding="utf-8")).get("worktree")
-        if isinstance(worktree, str) and Path(worktree).resolve() == repo.resolve():
-            return fallback
+    for candidate in dict.fromkeys((own, fallback)):
+        if candidate.is_file():
+            worktree = json.loads(candidate.read_text(encoding="utf-8")).get("worktree")
+            if isinstance(worktree, str) and Path(worktree).resolve() == repo.resolve():
+                return candidate
     message = "no gate summary found for this worktree; pass --summary for logs stored elsewhere"
     raise ValueError(message)
 
@@ -51,18 +51,33 @@ def newest_summary(repo: Path) -> Path:
 def read_timing(summary: Path) -> Timing:
     data = json.loads(summary.read_text(encoding="utf-8"))
     step = data["steps"]["test"]
-    if step["status"] not in {"pass", "FAIL"}:
-        message = f"test step has no completed timing: {step['status']}"
-        raise ValueError(message)
-    log = Path(step["log"])
-    if not log.is_absolute():
-        log = summary.parent / log
-    matches = TIMING.findall(log.read_text(encoding="utf-8"))
-    if not matches:
-        message = f"no ogy-test-time line in {log}"
-        raise ValueError(message)
-    # A gate may run parallel, serial and slow pytest sessions in one test step.
-    return Timing(float(step["seconds"]), sum(float(wall) for wall, _, _ in matches), sum(float(user) for _, user, _ in matches))
+    unknown = Timing(float(step["seconds"]))
+    if step["status"] not in {"pass", "FAIL"} or not {"started", "finished"} <= step.keys():
+        return unknown
+    try:
+        start, finish = epoch(step["started"]), epoch(step["finished"])
+    except ValueError, TypeError:
+        return unknown
+    if not (isfinite(start) and isfinite(finish)) or finish < start or not isinstance(data.get("worktree"), str):
+        return unknown
+    records = []
+    for path in (Path(data["worktree"]) / ".cache/pytest-timing").glob("*.json"):
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+            ended = record["finished_ns"] / 10**9
+            if record["run"] == path.stem and start <= ended <= finish:
+                wall, user = float(record["wall"]), float(record["user"])
+                if isfinite(wall) and isfinite(user) and wall >= 0 and user >= 0:
+                    records.append((wall, user))
+        except OSError, ValueError, KeyError, TypeError:
+            continue  # An incomplete record cannot establish a session's timing.
+    if not records:
+        return unknown
+    return Timing(unknown.step, sum(wall for wall, _ in records), sum(user for _, user in records))
+
+
+def epoch(value: str | float) -> float:
+    return datetime.fromisoformat(value).timestamp() if isinstance(value, str) else float(value)
 
 
 def main(argv: Sequence[str] | None = None) -> int:

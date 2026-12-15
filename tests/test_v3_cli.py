@@ -2,11 +2,14 @@
 
 import json
 import os
+import pickle
 from collections import Counter
 from copy import deepcopy
 from functools import cache
+from io import BytesIO
 from pathlib import Path
 from shutil import copyfile, copytree
+from types import MappingProxyType
 
 import any_yaml
 import pytest
@@ -29,6 +32,14 @@ FROZEN = [
     "t1",
     *(f"overlay/{path.stem}" for path in sorted((PROJECT / "tests/fixtures/v3/gap-decisions").glob("*.yml"))),
 ]
+
+
+def snapshot_content(snapshot):
+    stream = BytesIO()
+    encoder = pickle.Pickler(stream)
+    encoder.dispatch_table = {MappingProxyType: lambda value: (dict, (dict(value),))}
+    encoder.dump(snapshot)
+    return stream.getvalue()
 
 
 def copy_frozen_fixture(source: Path, destination: Path) -> Path:
@@ -62,6 +73,34 @@ def frozen_cli_commands(root: Path) -> list[list[str]]:
     ]
 
 
+def frozen_readers(monkeypatch):
+    """Reuse parsing and equal-input calculations, never a command's mutable snapshot."""
+    parsed = cache(cli_module.load)
+    monkeypatch.setattr(cli_module, "load", lambda *args, **kwargs: deepcopy(parsed(*args, **kwargs)))
+    dependency_paths = readiness.dependency_paths
+    paths = {}
+
+    def frozen_paths(snapshot, subject):
+        key = (snapshot_content(snapshot), subject)
+        if key not in paths:
+            paths[key] = dependency_paths(snapshot, subject)
+        return paths[key].copy()
+
+    monkeypatch.setattr(readiness, "dependency_paths", frozen_paths)
+    check_snapshot = cli_module.cli_check.check
+    findings = {}
+
+    def frozen_check(snapshot):
+        # Include every field, including the derived caches excluded from dataclass equality.
+        key = snapshot_content(snapshot)
+        if key not in findings:
+            findings[key] = check_snapshot(snapshot)
+        return deepcopy(findings[key])
+
+    monkeypatch.setattr(cli_module.cli_check, "check", frozen_check)
+    return parsed
+
+
 @pytest.mark.parametrize("fixture", FROZEN)
 def test_frozen_cli_output(repo, monkeypatch, capsys, fixture):
     """ogy-8uky: One golden per command fixes check/readiness/show bytes at working copy and a fixture commit."""
@@ -74,36 +113,10 @@ def test_frozen_cli_output(repo, monkeypatch, capsys, fixture):
     monkeypatch.chdir(repo)
     cases = json.loads((GOLDENS / fixture).with_suffix(".json").read_text(encoding="utf-8"))
     assert [case["args"] for case in cases] == frozen_cli_commands(root)
-    # These commands only read the frozen fixture. Load both revisions for real once;
-    # the equality below also guards against a verb mutating the shared entries.
-    frozen_load = cache(cli_module.load)
-    monkeypatch.setattr(cli_module, "load", frozen_load)
-    paths = {}
-    dependency_paths = readiness.dependency_paths
-
-    def frozen_paths(snapshot, subject):
-        key = (snapshot.context.revision, subject)
-        if key not in paths:
-            paths[key] = dependency_paths(snapshot, subject)
-        return paths[key].copy()
-
-    # The immutable fixture's dependency closure is repeated throughout each rendering.
-    monkeypatch.setattr(readiness, "dependency_paths", frozen_paths)
-    check_snapshot = cli_module.cli_check.check
-    findings_by_identity = {}
+    frozen_load = frozen_readers(monkeypatch)
     for revision in (".",) if overlay else (".", "HEAD"):
         snapshot = frozen_load(root, revision=revision, repository=None)
-        before = deepcopy(snapshot)
-
-        # Every readiness selection renders the same full check in a different scope.
-        def frozen_check(actual, expected=snapshot):
-            assert actual is expected
-            key = id(actual)
-            if key not in findings_by_identity:
-                findings_by_identity[key] = check_snapshot(actual)
-            return deepcopy(findings_by_identity[key])
-
-        monkeypatch.setattr(cli_module.cli_check, "check", frozen_check)
+        before = snapshot_content(snapshot)
         for case in cases:
             argv = [*case["args"], str(root), "--rev", revision]
             code = run(argv)
@@ -117,7 +130,7 @@ def test_frozen_cli_output(repo, monkeypatch, capsys, fixture):
             ):
                 expected = expected.replace(marker, value)
             assert (code, captured.out, captured.err) == (case["exit"], expected, case["stderr"]), argv
-        assert snapshot == before
+        assert snapshot_content(snapshot) == before
 
 
 @pytest.fixture
@@ -127,6 +140,59 @@ def selected_repo(repo):
     entry.write_text("kind: area\nid: constitution\narea: constitution\n")
     sha = commit(repo, "v3 repository selection")
     return repo, sha
+
+
+@pytest.mark.parametrize("mutation", ["cold-show", "flow-only-check"])
+def test_frozen_cli_detects_command_regressions(repo, monkeypatch, capsys, mutation):
+    """ogy-pmla: Frozen bytes reject regressions hidden by warmed or identity-cached inputs."""
+    module = cli_module.cli_show if mutation == "cold-show" else cli_module.cli_check
+    invoke = module.invoke
+
+    def broken(snapshot, args, baseline=None):
+        if mutation == "cold-show" and snapshot.effective_view is None:
+            return 4
+        if mutation == "flow-only-check" and args.ready:
+            entries = snapshot.entries
+            snapshot.entries = {key: value for key, value in entries.items() if key.startswith("flow/")}
+            try:
+                return invoke(snapshot, args, baseline)
+            finally:
+                snapshot.entries = entries
+        return invoke(snapshot, args, baseline)
+
+    monkeypatch.setattr(module, "invoke", broken)
+    with pytest.raises(AssertionError):
+        test_frozen_cli_output(repo, monkeypatch, capsys, "delegate-handled")
+
+
+def test_frozen_readers_check_each_distinct_input(monkeypatch):
+    """ogy-pmla: Equal content can reuse findings; changed content always runs the real checker."""
+    checker = cli_module.cli_check.check
+    calls = []
+
+    def recording(snapshot):
+        calls.append(snapshot_content(snapshot))
+        return checker(snapshot)
+
+    monkeypatch.setattr(cli_module.cli_check, "check", recording)
+    frozen_readers(monkeypatch)
+    root = PROJECT / "tests/fixtures/v3/delegate-handled"
+    first = cli_module.load(root, revision=".", repository=None)
+    second = cli_module.load(root, revision=".", repository=None)
+    assert first is not second
+    assert first.effective_view is second.effective_view is None
+    expected = cli_module.cli_check.check(first)
+    assert cli_module.cli_check.check(second) == expected
+    assert len(calls) == 1
+    # This field is excluded from Snapshot equality, but is still a checker input.
+    cli_module.cli_check.check(first)
+    assert len(calls) == 2
+    first.entries = {key: value for key, value in first.entries.items() if key.startswith("flow/")}
+    assert cli_module.cli_check.check(first) == checker(deepcopy(first))
+    assert len(calls) == 3
+    cold = cli_module.load(root, revision=".", repository=None)
+    assert cold.effective_view is cold.answer_source is None
+    assert len(cold.entries) > len(first.entries)
 
 
 @pytest.mark.parametrize("before", [False, True])

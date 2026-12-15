@@ -2,6 +2,8 @@
 
 import json
 import os
+from pathlib import Path
+from types import SimpleNamespace
 from typing import cast
 
 import pytest
@@ -12,86 +14,155 @@ from tools.gate_times import main, newest_summary
 pytest_plugins = ["pytester"]
 
 
+def timing_summary(root, seconds=15, *, window=True, status="pass"):
+    step = {"status": status, "seconds": seconds, "log": "test.log"}
+    if window:
+        step.update(started=1000, finished=2000)
+    summary = root / "summary.json"
+    summary.write_text(json.dumps({"worktree": str(root), "steps": {"test": step}}))
+    return summary
+
+
+def timing_record(root, name="1-1000", *, finished=1500, wall=12, user=31):
+    directory = root / ".cache/pytest-timing"
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / f"{name}.json"
+    path.write_text(
+        json.dumps({"run": name, "started_ns": 1000_000_000_000, "finished_ns": finished * 10**9, "wall": wall, "user": user, "system": 1})
+    )
+    return path
+
+
 @pytest.mark.parametrize(("seconds", "wait"), [(620, 451), (169, 0), (168, 0)])
 def test_test_step_reports_wait_and_cpu(tmp_path, capsys, seconds, wait):
-    (tmp_path / "test.log").write_text("ogy-test-time: tests wall 169.000s, cpu user 800.250s sys 2.000s\n")
-    summary = tmp_path / "summary.json"
-    summary.write_text(json.dumps({"steps": {"test": {"status": "pass", "seconds": seconds, "log": "test.log"}}}))
-    assert main(["--summary", str(summary)]) == 0
+    timing_record(tmp_path, wall=169, user=800.25)
+    assert main(["--summary", str(timing_summary(tmp_path, seconds))]) == 0
     assert capsys.readouterr().out == f"test step {seconds}s = slot wait {wait}s + tests 169s (cpu user 800.25s)\n"
 
 
 def test_multiple_pytest_stages_are_added(tmp_path, capsys):
-    log = tmp_path / "test.log"
-    log.write_text("ogy-test-time: tests wall 10s, cpu user 30s sys 1s\nogy-test-time: tests wall 2s, cpu user 1s sys 0s\n")
-    summary = tmp_path / "summary.json"
-    summary.write_text(json.dumps({"steps": {"test": {"status": "pass", "seconds": 15, "log": str(log)}}}))
-    assert main(["--summary", str(summary)]) == 0
+    timing_record(tmp_path, wall=10, user=30)
+    timing_record(tmp_path, "2-1000", wall=2, user=1)
+    timing_record(tmp_path, "old", finished=999, wall=999, user=999)
+    timing_record(tmp_path, "future", finished=2001, wall=999, user=999)
+    assert main(["--summary", str(timing_summary(tmp_path))]) == 0
     assert capsys.readouterr().out == "test step 15s = slot wait 3s + tests 12s (cpu user 31s)\n"
 
 
-@pytest.mark.parametrize("fallback_owner", ["current", "main", "missing"])
-def test_default_summary_follows_worktree_and_common_directory(tmp_path, fallback_owner):
-    common = tmp_path / "main/.git"
-    own = common / "worktrees/lane"
-    own.mkdir(parents=True)
-    (own / "commondir").write_text("../..")
-    checkout = tmp_path / "lane"
+@pytest.mark.parametrize("layout", ["main", "linked"])
+@pytest.mark.parametrize("owner", ["current", "other", "missing"])
+def test_default_summary_validates_both_paths(tmp_path, layout, owner):
+    checkout = tmp_path / "checkout"
     checkout.mkdir()
-    (checkout / ".git").write_text(f"gitdir: {own}\n")
-    for root in (own, common):
+    common = tmp_path / "main/.git" if layout == "linked" else checkout / ".git"
+    own = common / "worktrees/lane" if layout == "linked" else common
+    own.mkdir(parents=True)
+    if layout == "linked":
+        (own / "commondir").write_text("../..")
+        (checkout / ".git").write_text(f"gitdir: {own}\n")
+    for root in {own, common}:
         (root / "gate-logs").mkdir()
-        (root / "gate-logs/summary.json").write_text("{}")
-    older = own / "gate-logs/summary.json"
-    newer = common / "gate-logs/summary.json"
-    os.utime(older, ns=(1, 1))
-    os.utime(newer, ns=(2, 2))
-    owner = {"current": {"worktree": str(checkout)}, "main": {"worktree": str(common.parent)}, "missing": {}}[fallback_owner]
-    newer.write_text(json.dumps(owner))
-    assert newest_summary(checkout) == older
-    older.unlink()
-    if fallback_owner == "current":
-        assert newest_summary(checkout) == newer
+        body = {"current": {"worktree": str(checkout)}, "other": {"worktree": str(tmp_path)}, "missing": {}}[owner]
+        (root / "gate-logs/summary.json").write_text(json.dumps(body))
+    if owner == "current":
+        assert newest_summary(checkout) == own / "gate-logs/summary.json"
+        if layout == "linked":
+            (own / "gate-logs/summary.json").unlink()
+            assert newest_summary(checkout) == common / "gate-logs/summary.json"
     else:
         with pytest.raises(ValueError, match="no gate summary found for this worktree"):
             newest_summary(checkout)
 
 
-def test_session_cpu_includes_controller_and_reaped_workers(monkeypatch, capsys):
-    config = type("Config", (), {"stash": {session_timing.STARTED: session_timing.Started(100, os.times_result((1, 2, 3, 4, 0)))}})()
-    monkeypatch.setattr(session_timing.time, "monotonic", lambda: 110)
-    monkeypatch.setattr(session_timing.os, "times", lambda: os.times_result((2, 4, 8, 7, 0)))
-    session_timing.pytest_unconfigure(cast("pytest.Config", config))
-    assert capsys.readouterr().out == "ogy-test-time: tests wall 10.000s, cpu user 6.000s sys 5.000s\n"
+@pytest.mark.parametrize("problem", ["missing", "old", "future", "no-window", "running", "malformed", "bad-window", "reversed-window"])
+def test_unverified_timing_is_unknown(tmp_path, capsys, problem):
+    record = timing_record(tmp_path, finished={"old": 999, "future": 2001}.get(problem, 1500))
+    if problem == "missing":
+        record.unlink()
+    if problem == "malformed":
+        record.write_text("{")
+    # Compact can omit this line or replay it twice. Neither is timing evidence.
+    (tmp_path / "test.log").write_text("ogy-test-time: tests wall 999s, cpu user 999s sys 1s\n" * 2)
+    summary = timing_summary(tmp_path, window=problem != "no-window", status="running" if problem == "running" else "pass")
+    if problem in {"bad-window", "reversed-window"}:
+        body = json.loads(summary.read_text())
+        body["steps"]["test"]["finished"] = "invalid" if problem == "bad-window" else 999
+        summary.write_text(json.dumps(body))
+    assert main(["--summary", str(summary)]) == 0
+    assert capsys.readouterr().out == "test step 15s = tests time unknown\n"
 
 
-def test_failed_session_timing_survives_gate_compaction(pytester):
+@pytest.mark.parametrize("outcome", ["warnings", "failure"])
+@pytest.mark.parametrize("workers", [0, 2])
+def test_outer_timing_file_survives_compact(pytester, monkeypatch, outcome, workers):
+    monkeypatch.delenv("OGY_PYTEST_TIMING_OWNER", raising=False)
     pytester.makeconftest('pytest_plugins = ["tests.session_timing"]')
-    pytester.makepyfile('import pytest\n@pytest.mark.parametrize("case", range(6))\ndef test_failure(case):\n    assert case < 0\n')
-    result = pytester.runpytest_inprocess("-p", "no:randomly", "-q")
-    result.assert_outcomes(failed=6)
-    lines = result.stdout.lines
-    timing = [line for line in lines if line.startswith("ogy-test-time:")]
-    assert len(timing) == 1
-    assert lines.index(timing[0]) > next(i for i, line in enumerate(lines) if "6 failed" in line)
+    pytester.makepyfile(
+        'import warnings\ndef test_case():\n    warnings.warn("example")\n'
+        + ("    assert False\n" if outcome == "failure" else "    assert True\n")
+    )
+    result = pytester.runpytest_inprocess("-n", str(workers), "-p", "no:randomly", "-W", "default", "-q")
+    result.assert_outcomes(**{"failed" if outcome == "failure" else "passed": 1})
     shown = []
-    compact = Compact(shown.append, pytester.path / "failed.log")
-    for line in lines:
+    compact = Compact(shown.append, pytester.path / "compact.log")
+    for line in result.stdout.lines:
         compact.feed(line + "\n")
     compact.finish()
-    assert timing[0] + "\n" in shown
+    records = list((pytester.path / ".cache/pytest-timing").glob("*.json"))
+    assert len(records) == 1
+    record = json.loads(records[0].read_text())
+    assert record["run"] == records[0].stem
+    assert record["finished_ns"] >= record["started_ns"]
+    assert record["wall"] > 0
+    assert not list(records[0].parent.glob("*.tmp"))
 
 
-def test_traceback_timing_literal_is_ignored(tmp_path, capsys):
-    (tmp_path / "test.log").write_text(
-        '> log.write_text("ogy-test-time: tests wall 999s, cpu user 999s sys 1s")\n'
-        "E   AssertionError: ogy-test-time: tests wall 999s, cpu user 999s sys 1s\n"
-        "ogy-test-time: tests wall 2s, cpu user 3s sys 1s\n"
-    )
-    summary = tmp_path / "summary.json"
-    summary.write_text(json.dumps({"steps": {"test": {"status": "FAIL", "seconds": 5, "log": "test.log"}}}))
-    assert main(["--summary", str(summary)]) == 0
-    assert capsys.readouterr().out == "test step 5s = slot wait 3s + tests 2s (cpu user 3s)\n"
+def test_nested_inline_session_writes_no_timing(pytester):
+    assert os.environ.get("OGY_PYTEST_TIMING_OWNER")
+    pytester.makeconftest('pytest_plugins = ["tests.session_timing"]')
+    pytester.makepyfile("def test_case(): pass")
+    result = pytester.runpytest_inprocess("-p", "no:randomly", "-q")
+    result.assert_outcomes(passed=1)
+    assert not (pytester.path / ".cache/pytest-timing").exists()
+    assert not any(line.startswith("ogy-test-time:") for line in result.stdout.lines)
+
+
+def test_worker_session_writes_no_timing(pytester, monkeypatch):
+    monkeypatch.delenv("OGY_PYTEST_TIMING_OWNER", raising=False)
+    pytester.makeconftest("""
+        pytest_plugins = ["tests.session_timing"]
+        def pytest_configure(config):
+            config.workerinput = {}
+    """)
+    pytester.makepyfile("def test_case(): pass")
+    pytester.runpytest_inprocess("-p", "no:randomly", "-q").assert_outcomes(passed=1)
+    assert not (pytester.path / ".cache/pytest-timing").exists()
+
+
+def test_session_cpu_and_atomic_publication(tmp_path, monkeypatch, capsys):
+    """Only a complete controller-plus-reaped-worker record becomes visible."""
+    started = session_timing.Started(100, os.times_result((1, 2, 3, 4, 0)), 1000, "123-1000")
+    config = SimpleNamespace(stash={session_timing.STARTED: started}, rootpath=tmp_path)
+    monkeypatch.setattr(session_timing.time, "monotonic", lambda: 110)
+    monkeypatch.setattr(session_timing.time, "time_ns", lambda: 2000)
+    monkeypatch.setattr(session_timing.os, "times", lambda: os.times_result((2, 4, 8, 7, 0)))
+    monkeypatch.setenv(session_timing.OWNER, started.run)
+    replace = Path.replace
+    publications = []
+
+    def publish(source, target):
+        assert source.suffix == ".tmp"
+        assert not target.exists()
+        publications.append(json.loads(source.read_text()))
+        return replace(source, target)
+
+    monkeypatch.setattr(Path, "replace", publish)
+    session_timing.pytest_unconfigure(cast("pytest.Config", config))
+    assert capsys.readouterr().out == "ogy-test-time: tests wall 10.000s, cpu user 6.000s sys 5.000s\n"
+    record = json.loads((tmp_path / ".cache/pytest-timing/123-1000.json").read_text())
+    assert publications == [record]
+    assert record == {"run": "123-1000", "started_ns": 1000, "finished_ns": 2000, "wall": 10, "user": 6, "system": 5}
+    assert session_timing.OWNER not in os.environ
 
 
 def test_help_and_unknown_flag(capsys):
@@ -100,13 +171,3 @@ def test_help_and_unknown_flag(capsys):
     assert "--summary" in capsys.readouterr().out
     with pytest.raises(SystemExit, match="2"):
         main(["--unknown"])
-
-
-@pytest.mark.parametrize("status", ["skipped", "running", "pass"])
-def test_missing_timing_is_an_error(tmp_path, capsys, status):
-    (tmp_path / "test.log").write_text("older run without timing\n")
-    summary = tmp_path / "summary.json"
-    summary.write_text(json.dumps({"steps": {"test": {"status": status, "seconds": 10, "log": "test.log"}}}))
-    with pytest.raises(SystemExit, match="1"):
-        main(["--summary", str(summary)])
-    assert "gate-times:" in capsys.readouterr().err

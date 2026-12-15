@@ -1635,39 +1635,46 @@ handoff.
 
 Gate CPU lane (ogy-bl3m, ogy-pmla, ogy-osfw, ogy-wkke), 2026-12-15:
 **untested as an agent eval**. Primary engineering metric: shell `time` user CPU,
-including all eight workers, with frozen inputs and unchanged assertions.
+including all eight workers. Frozen golden bytes are unchanged; assertions and
+input isolation were strengthened. The earlier claim of unchanged assertions
+did not establish unchanged coverage: warmed snapshots and identity-cached
+findings could hide command regressions.
 Adopt at ≥20% reduction for the three-file run and >50% for frozen CLI t1.
 Original baseline: astgrep/web/build-hash-order 101.864s; corrected after-review
-run 56.948s (-44.1%, 37 passes). Frozen CLI t1: 22.718s → 10.782s
-(-52.5%, 1 pass). Fresh pre-review measurements were 52.084s and 12.077s,
-respectively: independent hash inputs cost 9.3% against that optimized lane;
-both original CPU adoption thresholds still pass. These are single engineering
-measurements, including startup and all workers, rather than agent evals. Profiling identified
-repeated YAML loads, per-address snapshot construction and repeated source parsing;
-CLI also repeated full checks and dependency closures for the same revision.
-All golden files remain untouched, and the CLI test additionally checks the shared
-snapshot was not mutated. The real checker is cached by snapshot identity and
-each golden call asserts that it receives the expected snapshot. Each hash
-comparison deep-copies a pristine parsed baseline, including mutable fields and
-ontology caches. Group regression (ogy-osfw): 9.726s user before, failing
-with gw0/gw1, versus 11.160s after, passing on one worker. Timing suite (ogy-wkke):
-10.523s user for 10 new cases; no previous equivalent exists to time. Fabricated
-620s step minus 169s tests yields 451s waiting; multiple pytest stages and a
-negative remainder are covered. Instrumentation includes controller and reaped
-worker CPU and also works without xdist. After review, timing is emitted after
-all summaries; a six-failure nested run proves it survives real gate compaction.
-Summary discovery prefers the current worktree and validates any common-directory
-fallback's worktree field; timing matches complete lines, excluding traceback literals.
-The group regression exercises real plugin registration and a control on the other
-worker. In-memory reversions of summary selection, timing hook placement, regex
-anchoring and plugin registration all fail their regressions (3/1/1/1 cases).
-CLI parse cases use private fixture copies with committed history.
-Final combined verification: **144 passes**, 61.575s user CPU, across exactly
-`test_astgrep`, `test_web`, `test_build_hash_order`, `test_v3_cli`, `test_gate_times`
-and `test_xdist_group`, using `uv run --frozen --no-sync pytest -n 8 -p no:randomly -q`.
-The previous 155-pass claim was incorrect: those six modules had 140 cases;
-two extra summary parameters and two new timing regressions now add four.
-Nested failure/control cases are excluded from the top-level count.
-Lint passes; typecheck has zero errors and three existing warnings; ogy check ok.
-Owner's bare gate and a live queued gate remain unverified. No agent
-quality metric was measured; wall measurements are not the performance verdict.
+run 56.948s (-44.1%, 37 passes); this arm was not changed or remeasured here.
+The earlier CLI 22.718s → 10.782s result used unsafe shared snapshots and is
+superseded. Second-review same-machine measurements (one no-cache control, two
+safe cached runs; no statistical confidence claim):
+
+| CLI t1 arm, same frozen byte comparisons | User CPU | Pytest wall |
+|---|---:|---:|
+| Unsafe optimized, before these fixes | 9.060s | 1.72s |
+| No-cache control, same golden command loop with `frozen_readers` bypassed | 19.621s | 12.50s |
+| Fresh command snapshots, full-content caches | 10.639s; repeat 9.733s | 2.48s; repeat 2.14s |
+
+The safe arm saves **45.8–50.4% CPU** against the contemporaneous control and
+costs 7.4–17.4% against the unsafe optimized arm. Wall time is under half; the
+strict CPU threshold is **not reliably established**. Comparison to historical
+22.718s would show 53.2–57.2% CPU savings, but is not a contemporary control.
+Reaching the CPU threshold consistently requires reducing snapshot copying,
+content serialization, rendering or eight-worker startup, while retaining cold
+command inputs and distinct-input real checks. The temporary control plugin was
+removed after measurement. No production v3 or golden files changed.
+
+Each CLI load deep-copies a pristine parse. Checker and dependency-path caches
+use serialized full snapshot content, including fields excluded from equality
+and retained history, rather than identity. Mutation tests reject a cold-show
+failure and a flow-only readiness check; another test proves distinct inputs
+execute the real checker. Grouped IDs are restored before execution/reporting;
+real JUnit XML preserves plain and parameterized names and matches failures RED.
+
+Timing now comes from atomic `.cache/pytest-timing/<pid>-<start-ns>.json` records,
+never log text. Nested inline sessions and workers write nothing; real serial
+and xdist controllers each publish exactly one record through warnings/failures
+and Compact. Summary discovery validates worktree ownership on both paths.
+Only records finishing within the summary's explicit test-step window count.
+The installed runner lacks that window; it therefore reports `tests time unknown`.
+Per-step timestamps and a live queued-gate validation remain owed by ogy-wkke.
+Final focused counts and lint/typecheck results are recorded in the ledger.
+The coordinator's bare `just check` remains unrun here; no Git operations were
+performed. No agent quality metric was measured.

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 import time
@@ -9,26 +10,54 @@ from dataclasses import dataclass
 
 import pytest
 
+OWNER = "OGY_PYTEST_TIMING_OWNER"
+
 
 @dataclass(frozen=True)
 class Started:
     wall: float
     cpu: os.times_result
+    epoch_ns: int
+    run: str
 
 
 STARTED = pytest.StashKey[Started]()
 
 
 def pytest_sessionstart(session: pytest.Session) -> None:
-    session.config.stash[STARTED] = Started(time.monotonic(), os.times())
+    # Inherited by xdist/subprocesses, and visible to pytester's inline sessions.
+    if OWNER in os.environ or hasattr(session.config, "workerinput"):
+        return
+    epoch_ns = time.time_ns()
+    run = f"{os.getpid()}-{epoch_ns}"
+    os.environ[OWNER] = run
+    session.config.stash[STARTED] = Started(time.monotonic(), os.times(), epoch_ns, run)
 
 
 @pytest.hookimpl(trylast=True)
 def pytest_unconfigure(config: pytest.Config) -> None:
     if STARTED not in config.stash:
-        return  # --help and collection setup errors may never start a session.
+        return  # Nested sessions, --help and collection setup errors write nothing.
     started = config.stash[STARTED]
     finished = os.times()
     user = finished.user + finished.children_user - started.cpu.user - started.cpu.children_user
     system = finished.system + finished.children_system - started.cpu.system - started.cpu.children_system
-    sys.stdout.write(f"ogy-test-time: tests wall {time.monotonic() - started.wall:.3f}s, cpu user {user:.3f}s sys {system:.3f}s\n")
+    wall = time.monotonic() - started.wall
+    record = {
+        "run": started.run,
+        "started_ns": started.epoch_ns,
+        "finished_ns": time.time_ns(),
+        "wall": wall,
+        "user": user,
+        "system": system,
+    }
+    directory = config.rootpath / ".cache/pytest-timing"
+    try:
+        directory.mkdir(parents=True, exist_ok=True)
+        temporary = directory / f"{started.run}.tmp"
+        temporary.write_text(json.dumps(record) + "\n", encoding="utf-8")
+        temporary.replace(directory / f"{started.run}.json")
+    finally:
+        if os.environ.get(OWNER) == started.run:
+            del os.environ[OWNER]
+    sys.stdout.write(f"ogy-test-time: tests wall {wall:.3f}s, cpu user {user:.3f}s sys {system:.3f}s\n")
