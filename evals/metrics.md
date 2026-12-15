@@ -10,6 +10,51 @@ Record: ogy-3pvwr.
 **Untested as an agent eval**. Metric: check-report false passes and order-dependent results. Before: a dropped move on a non-strong stay passed, and two lenses sharing a `new:` id failed in one report order. After: both fail or pass by content (4 deterministic cases). No agent-performance metric measured. See [ledger](ledger.md).
 Record: ogy-szf0z.
 
+### ogy-31e11-cli-renewal CLI area renewal observations (2026-12-15)
+
+Untested as an agent eval. Engineering adoption requires zero wrong renewal or
+authority verdicts in both layouts. The obsolete test failed twice before repair;
+both replacement cases pass through CLI review, owner switch and delegated answer.
+The review and retained event include `later`; only the successor grant remains
+eligible for both original and later members. The 211-case focused suite passes
+in 29.11 seconds; lint, typecheck, architecture and ogy check pass. The final
+requested v3/MCP/retirement suite passes 3,918 cases in 372.72 seconds, four workers.
+No agent-performance metric measured.
+
+This corrects the earlier ogy-31e11-reviewed-members observation that slice 25
+renewal remained future work. The merged transition supports a different option,
+so the fixture has two equivalent area-grant options. The fabricated history path
+is deleted. Coordinator full gate/replay and legacy ogy-q9yzy remain.
+
+Record: ogy-31e11-cli-renewal.
+
+
+### ogy-31e11-reviewed-members Reviewed area boundary observations (2026-12-15)
+
+**Untested as an agent eval**. Engineering adoption requires zero stale area-grant
+acceptances after decision creation or movement, with unchanged files on R2 and
+successful fresh owner and delegated answers in both layouts. Seven initial
+regressions were red; the final cases pass. Alternative and empty-area grants also
+show and retain their exact selected membership. No agent-performance metric is
+measured.
+
+This corrects the earlier ogy-31e11 observation that membership was captured only
+at answer time and never during review. Membership is now computed once per
+rendered review, including the lock-held re-render, and retained without another
+writer computation. The counting guard observes the initial review and lock-held
+review, with no third capture by the writer. Retained event membership equals the
+decoded reviewed mapping, which is checked against the fingerprinted display lines.
+
+Eight process-local mutations produce 28 expected failures; two initially stale
+import bindings in the mutation harness were corrected before the counted probes.
+The first broad run exposed four test expectations at the wrong refusal boundary;
+the event decoder already rejected the tampering, and the assertions now check it.
+The final requested suite passes all 3,832 cases in 275.68 seconds. Lint, types,
+architecture and ogy check pass; caps hold and existing goldens are unchanged.
+Coordinator full gate/replay, slice 25 renewal and the legacy ogy-q9yzy follow-up
+remain. No historical observation is replaced in place.
+
+Record: ogy-31e11-reviewed-members.
 ### ogy-qma3, ogy-03yw Reviewed answer switches, slice 25 (2026-12-15)
 
 Reviewed switches (`ogy-qma3`, including `ogy-03yw`, 2026-12-15): **untested as
@@ -2450,3 +2495,26 @@ and memo suites. The final speedup file passes all seven scenarios (the
 reviewed-signature scenario was added while the larger suite was running).
 Ruff lint/format and pyrefly pass; changed source files and functions meet
 the 400/80-line caps. The final findings dump again passes `cmp` with exit 0.
+
+### ogy-31e11 Area grant boundary observations (2026-12-15)
+
+Untested as an agent eval. Engineering adoption requires zero authority expansion
+from later area membership, successful original-member and explicit-target agent
+answers, and renewed owner membership covering the newcomer. Both storage layouts
+run the same scenarios; the frozen T1 fixture now includes a post-grant same-area
+arrival. Twelve process-local mutations produced 44 expected failures in total, with
+four passing controls in the current-membership and explicit-target runs. These
+are regression observations, not agent performance measurements or a comparison
+of elicitation arms. No prior metric or observation is replaced.
+
+Membership capture is asserted once per grant answer and never during review.
+Seal edits fail without resealing; malformed and unknown identities fail history
+validation even after resealing. Historical removal remains readable through
+retained decision identities. Final observations: 122 authority cases pass;
+the 274-case focused CLI/review/authority/retirement run passes with unchanged
+goldens; all 3,818 requested v3/MCP/retirement cases pass in 253.59 seconds.
+Lint, typecheck, architecture and ogy check pass. Coordinator full gate and replay
+remain; no agent-comparison metric was measured.
+
+Record: ogy-31e11.
+

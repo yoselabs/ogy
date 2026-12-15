@@ -13,6 +13,113 @@ Change: `check_report.py` requires the Agreed without strong line to name the it
 Verdict: hold. A PN-04 (P4 waiver) rerun on Sonnet is owed to see an agent write the line; no agent run was made here.
 Record: ogy-szf0z.
 
+### ogy-31e11-cli-renewal Exercise renewal through the merged CLI (2026-12-15)
+
+Question: does a reviewed owner CLI switch renew an area grant for a later member?
+Primary engineering metric: wrong renewal or authority verdicts; adopt at zero in
+entries and facts. Untested as an agent eval; deterministic regression only.
+
+The old test failed in both layouts after the slice 25 merge because it expected
+the obsolete switching diagnostic. The replacement gives the fixture two options
+granting the same area, answers the first, creates `later` with CLI put, and uses
+CLI review and answer to switch to the second. The printed review lists `later`
+and the displaced grant; the retained membership includes `later`, the new grant
+covers both members, and the old event covers neither. A delegated CLI answer for
+`later` succeeds. No fabricated renewal event, manual seal or history replacement
+remains in this scenario. Same-option answers are refused by the existing transition.
+
+Both renewal cases pass; the requested focused suite passes 211 cases in 29.11
+seconds. Lint, typecheck, architecture and ogy check pass. The final requested
+v3/MCP/retirement suite passes all 3,918 cases in 372.72 seconds (four workers).
+Design and roadmap now describe the exposed CLI switch. This corrects the earlier
+ogy-31e11 and ogy-31e11-reviewed-members claims that CLI renewal was unavailable.
+No production code, authority rule, goldens or new test files changed.
+
+WHAT ELSE: coordinator full gate/replay and existing legacy membership follow-up
+ogy-q9yzy. No Git operations or just check; bead stays in progress for coordinator.
+
+Record: ogy-31e11-cli-renewal.
+
+
+### ogy-31e11-reviewed-members Area grant review boundaries (2026-12-15)
+
+**Untested as an agent eval**; deterministic regression only. Question: can an
+area grant authorize a decision the owner did not see in the reviewed membership?
+Primary engineering metric: stale-review acceptances; adopt at zero, with fresh
+review authorization, sorted membership and explicit empty membership preserved
+in both entries and facts layouts. This corrects the earlier ogy-31e11 boundary:
+membership must be captured by review, not computed separately by the writer.
+
+Seven initial regressions failed before the fix: creation and move accepted stale
+fingerprints in both layouts, alternative/empty membership was invisible, and
+resealed membership from another area loaded in both layouts. The review now
+computes every option's area membership once, displays it, and retains the same
+mapping on its receipt card. The lock-held re-render binds those lines to the
+submitted fingerprint; the answer writer reads its selected mapping without
+recomputation. History compares retained membership directly with the decoded
+reviewed mapping; receipt decoding also checks that the mapping matches its lines.
+The first tampering tests expected refusal at history loading; decoding already
+refuses them, so those tests now assert that earlier boundary.
+
+Eight process-local mutations yield 28 expected failures: omit displayed membership
+(4), omit the newcomer (4), omit empty areas (4), recompute in the writer (2), skip
+retained comparison (2), skip display/mapping comparison (4), omit unchosen options
+(4), and select another option's membership (4). Initial alias-binding mistakes in
+two mutation probes were corrected before counting these results. Harness:
+`/tmp/review_area_mutations.py`; no worktree source was mutated. Fresh owner and
+delegated newcomer answers, empty-area choices and both alternatives pass.
+
+Final validation: `just lint`, `just typecheck`, `just arch`, `just ogy check` and
+all 3,832 requested v3/MCP/retirement cases pass (275.68 seconds). The first broad
+run had only the four already-corrected tampering assertions red; the final run
+uses the corrected assertions. Changed files satisfy the source/function/test caps.
+No goldens changed: existing frozen review cards have no area grants. No new test
+file, v1-retirement row, authority rule, publication or snapshot-opening change;
+no Git operation or `just check`.
+
+WHAT ELSE: coordinator full gate/replay. CLI renewal now uses slice 25's reviewed switch
+(see ogy-31e11-cli-renewal). Legacy
+receipts without reviewed membership, including pre-fix sealed membership without
+the new displayed mapping, remain on ogy-q9yzy; no upgrade path added. The optional
+Astra retained-membership comparison is included, so no new bead is needed for it.
+
+Record: ogy-31e11-reviewed-members.
+### ogy-76nev v3 test seed bases are built once per worker (2026-12-15)
+
+**Untested as an agent eval**; test setup only. Question: can the v3 test files stop
+rebuilding the same seed base for every test without weakening what each test
+proves? Primary engineering metric: CPU seconds of the eight touched files at four
+workers (min of 3) with the same 956 tests and assertions; adopt when every context
+a test built in (inside a Git repository, an existing empty folder, an absent path
+with and without an existing parent) still builds for real or from an image made in
+that same state, and tests share only frozen bytes and modes.
+Result: 154 s to 106 s CPU for those files (loaded machine; wall 44 s to 32 s at
+four workers). `tests/snapshot_templates.py` holds the cache; `tests/test_snapshot_templates.py`
+proves the three contexts (removing the repository or the missing-parent branch fails it).
+Astra rounds 1 and 2 each found a context the cache had lost (repository, missing
+parent; the first also the existing empty folder); all three are restored and tested.
+No model comparison or performance claim beyond tests.
+Record: ogy-76nev.
+
+### ogy-u5f62 publication kill sweeps fork each child from one helper (2026-12-15)
+
+**Untested as an agent eval**; test machinery only. Question: can the publication
+kill-at-every-boundary and recovery sweeps stop paying a fresh Python start (an
+import of ogy) per boundary without losing a boundary or a hard stop? Primary
+engineering metric: wall and CPU seconds of `tests/test_v3_publication.py` at
+four workers (min of 3), with the same child iterations and boundary-kind lists;
+adopt when the iterations are 432 before and after, the sweep bodies and boundary
+code are byte-identical, a broken recovery still fails all four sweeps, and the
+helper leaves no process behind.
+Design: one spawned helper per test (`tests/publication_process.py`) imports ogy
+once and forks a grandchild per request; the grandchild ends in `os._exit` and arms
+its own 60 s alarm; one reaper owns each pid. Public multiprocessing and os APIs
+only: a preloaded forkserver ran faster but needed Python 3.15 private lifecycle
+APIs and an owned socket directory, and was rejected. Astra round 1 found four
+lifecycle bugs, all in signal handling (a process-group kill, a stale-pid kill,
+a leaked helper, a racing one-second alarm); the signal machinery was removed.
+Result: see the PR for the measured seconds. No model comparison or performance claim beyond tests.
+Record: ogy-u5f62.
 ### ogy-qma3, ogy-03yw Reviewed answer switches, slice 25 (2026-12-15)
 
 Reviewed answer switches (ogy-qma3, v3 slice 25, including ogy-03yw,
@@ -460,7 +567,7 @@ all became green. T1 adds an outside-target decision after an area grant and kee
 inside-target control; exclusion already worked. Explicit supersession guards decision
 choice and prescribed fields; a same-batch grant attempt leaves files unchanged. Owner
 grant then delegated agent choice runs through the real CLI; owner authority over an
-agent answer is accepted (general switching remains slice 25).
+agent answer is accepted (the general switch transaction is provided by slice 25).
 
 Mutation probes change only process memory: bypass the named `require` or compile one
 removed eligibility predicate, then run its exact pytest scenario. All nine detected:
@@ -3482,3 +3589,44 @@ in `tests/test_convert_exact.py`; see `evals/convert/README.md` ("Round 8").
 | (untested) 2026-12-15 | ogy-xbjqv, Astra authority round 1: changed reviewed inputs revoke live grants in display and activation; earlier receipts remain readable | none: deterministic CLI, review and writer-lock scenarios in both layouts; no agent comparison | Both duration repros and the unchosen-fill control failed first in both layouts. A condition-only companion exposed missing condition uses in retained dependency membership and also failed first in both layouts. Authority now invokes the dependency comparison extracted from review_history through an injected predicate, preserving acyclic imports and one comparison. Unchanged and unrelated-input controls pass; selected-option binding ignores fills retained only for other alternatives. All 100 authority cases pass, with pinned stale R2, displayed R3 and effective-grant R3 diagnostics and unchanged files after refusal. Seven process-local mutations produce 60 expected failures, including two selected-sets failures with the fill still consumed by a sibling option. | Engineering adoption: zero unauthorized grants, preserved historical receipts, controls and mutations pass their expectations. Untested as an agent eval. Final lint, typecheck, arch and ogy check pass; all 3,618 requested v3/MCP tests pass in 196.42 seconds. No Git or just check; publication.py and snapshot open path untouched. Coordinator full gate and replay remain. |
 
 | (untested) 2026-12-15 | ogy-wm93, ogy-1boa, ogy-vwxo: share option construction, qualified-part scans and projection sources in the existing check scope; remove candidate_options | none: deterministic counting, mutation and frozen-input timing; no agent comparison | At 651 entries, CPU samples before 5.79 / 5.64 / 5.44 seconds, after 4.02 / 3.40 / 3.95; minima 5.44 → 3.40 (37.5% lower). All 1,005 sorted finding lines, details and identities compare byte-identical with sp/before651.txt (cmp exit 0). The counting tests in tests/test_v3_check_speedups.py fail when old repeated-work behavior is restored: 58 option builds instead of one, serialization with no reservations, 11–13 serializations per unchanged entry with reservations, 12 source enumerations per snapshot and 12 source builds per unchanged decision. Derived order and shared alias edits are covered too. | Adopt if findings stay identical, unchanged entries build once per operation per check and minimum CPU falls; met. Untested as an agent eval. | Constructor and mutation callers were searched in src/ogy/v3 and tests/test_v3*: edit_options/patch_record share mutable aliases, so options use the check scope rather than a persistent Record cache. No existing tests or KB changed; full gate, Git and bead closure remain with the coordinator. | Scratchpad sp/speedups-after651.txt; mutation plugin /tmp/speedups_mutations.py. |
+
+### ogy-31e11 Freeze area grants at owner answer time (2026-12-15)
+
+Question: can an area grant grow without a new owner answer? Primary engineering
+metric: unauthorized later members (adopt at zero), with original-member and
+explicit-target answers preserved. Untested as an agent eval; deterministic
+scenarios only, in `tests/test_v3_authority.py`, entries and facts.
+
+The initial focused run was red (18 failures, including fixture setup errors
+corrected before green). The T1 same-area arrival failed directly on old behavior.
+Tests cover new and moved-in decisions, moved-out and removed members, retained
+membership integrity, legacy denial, exact R2/R3 refusals, unchanged files after
+refusal, and initially a reviewed historical renewal. After the slice 25 merge,
+ogy-31e11-cli-renewal replaces the fabricated successor with a real reviewed CLI
+switch followed by a delegated CLI answer.
+The first broad run passed 3,813 cases and found five failures: two removal-test
+calls already corrected during that run, and three unchanged goldens detecting
+empty membership on ordinary answers. The writer now stores membership only for
+area-target options; goldens were not edited.
+
+Twelve process-local mutations were caught: removing the frozen boundary (8 failures),
+ignoring current area membership (2), dropping explicit targets (4), omitting
+capture (8), excluding membership from the seal (2), skipping known-identity
+validation (2), skipping list-shape validation (2), omitting the newcomer from
+renewal (2), ignoring removed decision liveness (2), and computing membership
+twice (2), bypassing live activation validation (4), and suppressing the specific
+membership diagnostic (6). Positive controls passed in the current-area and explicit-target runs.
+Mutation harness: `/tmp/area_freeze_mutations.py`; source files were never mutated.
+
+WHAT ELSE: coordinator full gate and replay. CLI renewal is covered by
+ogy-31e11-cli-renewal through slice 25's reviewed switch.
+Legacy membership renewal is recorded on P3 `ogy-q9yzy`; no upgrade path added.
+Final validation: `just lint`, `just typecheck`, `just arch` and `just ogy check`
+pass. The requested `pytest tests/test_v3*.py tests/test_mcp_v3.py
+tests/test_v1_deletion_waves.py -n 4` run passes all 3,818 cases in 253.59 seconds.
+The 274-case focused CLI/review/authority/retirement run also passes, with unchanged
+goldens. Source/function/test caps and both new eval record boundaries pass.
+No Git operations, `just check`, v1 edits, publication or snapshot-opening changes.
+
+Record: ogy-31e11.
+

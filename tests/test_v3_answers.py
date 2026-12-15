@@ -6,6 +6,9 @@ from typing import cast
 
 import any_yaml
 import pytest
+from tests.snapshot_templates import copy_template
+from tests.test_v3_authority import area_grant, command_answer, command_put
+from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import persist_snapshot, shop
 from tests.test_v3_review_cards import delegate
 from tests.v3_records import record_answer
@@ -13,8 +16,9 @@ from tests.v3_records import record_answer
 from ogy.v3 import answers, writer
 from ogy.v3.answers import answer_batch
 from ogy.v3.assignments import effective_answers
-from ogy.v3.history_events import answer_binding
+from ogy.v3.history_events import answer_binding, read_event, seal_answer
 from ogy.v3.model import Record, Value, record_data
+from ogy.v3.receipt_records import receipt_meaning
 from ogy.v3.receipts import locked_review
 from ogy.v3.review_cards import review_cards
 from ogy.v3.snapshot import base_path, load
@@ -24,6 +28,84 @@ from ogy.v3.writer import save_batch
 
 def files(root):
     return {str(path.relative_to(root)): path.read_bytes() for path in root.rglob("*") if path.is_file()}
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("arrival", ["new", "move"])
+def test_area_grant_answer_uses_visibly_reviewed_membership(tmp_path, capsys, layout, arrival):
+    """ogy-31e11: Given a review, arrivals invalidate it before authority can expand."""
+    root = tmp_path / layout
+    area_grant(root, answered=False)
+    fields = {"area": "work", "options": [{"id": "keep"}]}
+    if arrival == "move":
+        command_put(root, {"members": [{"address": "decision/c", "create": fields}], "inspection": {"absent": ["decision/c"]}})
+    stale = review_cards(load(root), ["decision/grant"])
+    if arrival == "move":
+        command_put(root, inspected(load(root), "decision/c", "move", {"area": "shop"}))
+    else:
+        fields["area"] = "shop"
+        command_put(root, {"members": [{"address": "decision/c", "create": fields}], "inspection": {"absent": ["decision/c"]}})
+    before = files(root)
+    capsys.readouterr()
+    assert command_answer(root, "decision/grant", "allow", meaning=stale.fingerprint) == 3
+    assert "R2: review changed; display it again" in capsys.readouterr().out
+    assert files(root) == before
+    fresh = review_cards(load(root), ["decision/grant"])
+    assert "Area grant allow area/shop decisions: decision/c, decision/policy" in fresh.render()
+    assert fresh.fingerprint != stale.fingerprint
+    assert command_answer(root, "decision/grant", "allow", meaning=fresh.fingerprint) == 0
+    current = load(root)
+    permission = next(key for key, event in current.history.events.items() if event.text("operation") == "answer")
+    assert current.history.events[permission].child("area_members").strings("area/shop") == ["decision/c", "decision/policy"]
+    assert command_answer(root, "decision/c", "keep", by="agent", delegated=permission) == 0
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("chosen", ["empty", "both"])
+def test_area_grant_review_shows_each_option_and_empty_area(tmp_path, layout, chosen):
+    """ogy-31e11: Every alternative exposes its boundary, including empty areas."""
+    snapshot = shop()
+    snapshot.add(Record({"kind": "area", "id": "empty", "area": "empty"}))
+    snapshot.add(Record({"kind": "area", "id": "shop", "area": "shop"}))
+    snapshot.entries["decision/policy"].write(
+        "options",
+        [
+            {"id": "empty", "delegates": {"targets": ["area/empty"]}},
+            {"id": "both", "delegates": {"targets": ["area/shop", "area/empty"]}},
+        ],
+    )
+    display = review_cards(snapshot, ["decision/policy"])
+    for line in ("empty area/empty decisions: none", "both area/empty decisions: none", "both area/shop decisions: decision/policy"):
+        assert f"Area grant {line}" in display.render()
+    root = tmp_path / layout
+    persist_snapshot(root, snapshot)
+    assert command_answer(root, "decision/policy", chosen) == 0
+    current = load(root)
+    assert not current.errors
+    event = next(event for event in current.history.events.values() if event.text("operation") == "answer")
+    expected = {"area/empty": [], **({"area/shop": ["decision/policy"]} if chosen == "both" else {})}
+    assert event.child("area_members").data == expected
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("damage", ["membership", "display"])
+def test_area_grant_receipt_boundary_matches_its_display(tmp_path, layout, damage):
+    """ogy-31e11: Resealing structured membership cannot change what the owner saw."""
+    root = tmp_path / layout
+    permission = area_grant(root)
+    snapshot = load(root)
+    event = record_data(snapshot.history.events[permission])
+    receipt = Record(event).child("receipt").data
+    card = Record(receipt).child("display").records("cards")[0].data
+    if damage == "membership":
+        card["area_members"] = {"allow": {"area/shop": ["decision/revoke"]}}
+    else:
+        card["lines"] = [line for line in Record(card).strings("lines") if not line.startswith("  Area grant ")]
+    receipt["display"] = {"header": Record(receipt).child("display").text("header"), "cards": [card]}
+    receipt["meaning"] = receipt_meaning(receipt)
+    event["receipt"] = receipt
+    with pytest.raises(ValueError, match="reviewed area membership differs from display"):
+        read_event(permission, seal_answer(permission, event))
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
@@ -301,15 +383,20 @@ def test_every_choice_is_final_before_any_answer_is_sealed(tmp_path, monkeypatch
     assert not sealed
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
-def test_fresh_t1_notification_and_bound_deadline_answer_batch(tmp_path, layout):
-    root = copytree(Path("evals/T1-capture/sol/entries"), tmp_path / layout)
+def timed_capture(root: Path, _variant: str) -> None:
+    copytree(Path("evals/T1-capture/sol/entries"), root)
     copy2(Path("evals/T1-capture/sol/base.yml"), base_path(root))
     snapshot = load(root)
     options = [record_data(option) for option in snapshot.entries["decision/result-timing"].options()]
     options[0]["sets"] = {"parameter/follow-up-deadline": {"value": {"fill": "duration"}, "unit": "seconds"}}
     snapshot.entries["decision/result-timing"].write("options", cast("Value", options))
     persist_snapshot(root, snapshot)
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_fresh_t1_notification_and_bound_deadline_answer_batch(tmp_path, layout):
+    root = tmp_path / layout
+    copy_template(root, timed_capture)
     cards = ["decision/result-responsibility", "decision/result-timing"]
     fills: dict[str, dict[str, Value]] = {"decision/result-timing": {"duration": 600}}
     display = review_cards(load(root), cards, fills=fills)
@@ -388,16 +475,12 @@ def test_reviewed_removal_retains_content_and_reserves_identity_once(tmp_path, l
 @pytest.mark.parametrize("option", ["bounded", "unbounded", "exception"])
 def test_every_t1_timing_option_uses_the_same_displayed_fills(tmp_path, layout, option):
     """ogy-yijj: fills belong to the whole displayed decision, even for an unchosen branch."""
-    root = copytree(Path("evals/T1-capture/sol/entries"), tmp_path / layout)
-    copy2(Path("evals/T1-capture/sol/base.yml"), base_path(root))
+    root = tmp_path / layout
+    copy_template(root, timed_capture)
     snapshot = load(root)
     timing = snapshot.entries["decision/result-timing"]
-    options = [record_data(item) for item in timing.options()]
-    options[0]["sets"] = {"parameter/follow-up-deadline": {"value": {"fill": "duration"}, "unit": "seconds"}}
-    timing.write("options", cast("Value", options))
-    persist_snapshot(root, snapshot)
     fills: dict[str, Value] = {"duration": 600}
-    display = review_cards(load(root), [timing.address], fills={timing.address: fills})
+    display = review_cards(snapshot, [timing.address], fills={timing.address: fills})
     result = answer_batch(
         root,
         [{"decision": timing.address, "option": option, "fills": fills}],
