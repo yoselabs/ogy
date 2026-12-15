@@ -228,8 +228,8 @@ V3_WRITES = {"put"}  # the v3 verbs that change files; check and show (and the v
 
 
 def v3_annotations(name: str) -> ToolAnnotations:
-    """The four hints of a v3 tool: `put` saves a batch (unless `preview`), every other verb reads."""
-    writes = name in V3_WRITES
+    """`put` and verbs declaring RECORDS_ANSWERS write; other v3 tools read."""
+    writes = name in V3_WRITES or getattr(v3_cli.MODULES.get(name), "RECORDS_ANSWERS", False)
     return ToolAnnotations(readOnlyHint=not writes, destructiveHint=writes, idempotentHint=not writes, openWorldHint=False)
 
 

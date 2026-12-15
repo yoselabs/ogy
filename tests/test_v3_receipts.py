@@ -299,7 +299,7 @@ def test_live_stale_review_refuses_with_fresh_card_fingerprints(tmp_path, change
             any_yaml.replace(tmp_path / "history/events" / f"{key}.yml", record_data(entry))
     with (
         pytest.raises(ReceiptError, match="R2: review changed; display it again") as refused,
-        locked_review(tmp_path, ["decision/policy"], display.fingerprint),
+        locked_review(tmp_path, ["decision/policy"], display.fingerprint, by="owner"),
     ):
         pytest.fail("must refuse")
     assert "decision/policy" in refused.value.card_fingerprints
@@ -454,7 +454,7 @@ def test_target_decision_review_survives_reversed_history_discovery(tmp_path, mo
     assert displays[0].cards[0].lines == displays[1].cards[0].lines
     assert displays[0].fingerprint == displays[1].fingerprint
     monkeypatch.setattr(receipts_module, "load_locked", lambda root: snapshots[1])
-    with locked_review(root, ["decision/reviewer"], displays[0].fingerprint):
+    with locked_review(root, ["decision/reviewer"], displays[0].fingerprint, by="owner"):
         pass
 
 
@@ -601,13 +601,13 @@ def test_new_effective_decision_consequence_refuses_a_stale_review(tmp_path, lay
         assert Status.WAITING in labels and Status.PARKED in labels
     with (
         pytest.raises(ReceiptError, match="R2: review changed; display it again"),
-        locked_review(root, ["decision/policy"], original.fingerprint),
+        locked_review(root, ["decision/policy"], original.fingerprint, by="owner"),
     ):
         pytest.fail("new effective consequences must invalidate the old review")
     fresh = review_cards(after, ["decision/policy"])
     assert fresh.cards[0].lines != original.cards[0].lines
     assert map_at(build_receipt(fresh), "targets")["decision/schedule"] != map_at(build_receipt(original), "targets")["decision/schedule"]
-    with locked_review(root, ["decision/policy"], fresh.fingerprint):
+    with locked_review(root, ["decision/policy"], fresh.fingerprint, by="owner"):
         pass
 
 
@@ -637,7 +637,7 @@ def test_locked_review_refuses_an_empty_answer_selection(tmp_path, layout):
     root = tmp_path / layout
     snapshot = write_shop(root)
     empty = review_cards(snapshot, [])
-    with pytest.raises(ReceiptError, match="empty"), locked_review(root, [], empty.fingerprint):
+    with pytest.raises(ReceiptError, match="empty"), locked_review(root, [], empty.fingerprint, by="owner"):
         pytest.fail("an answer selection must contain a decision")
 
 

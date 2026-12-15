@@ -1,5 +1,23 @@
 # OGY eval metrics: what each one told us
 
+V3 answer speaker (ogy-vnxu / ogy-3h4h, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: silent owner attribution after omitted `by`; adoption
+requires zero across test-only answer/reply CLI verbs and generated MCP tools.
+Observed: 12/12 adapter matrix cases pass (absent/agent/owner), plus required-speaker
+signature and two speaker/weak-trust display cases. All 15 new cases had observed
+behavioral failures before implementation (MCP runner setup errors excluded; its
+corrected run failed for absent schema `by`). Optional enum assertions follow the
+generator's nullable schema. Removing the one shared owner/delegation check causes
+2/2 intended history refusal failures, including the retained null-member control;
+the original refusal no longer survives removal because of a second rule copy.
+Two frozen show outputs failed first, then were regenerated with one disclosure
+line each. Restored v3 plus MCP suite: 2,981 passed with four workers; final hint
+policy extraction: 40 focused cases passed. Lint, typecheck, architecture and KB
+check pass; full gate intentionally left to coordinator. Audit coverage: 25 paths,
+all with verdicts (10 FIXED-HERE, 13 FILED, 2 RETIRES-WITH-v1), 15 v1 follow-ups
+and one independent AD-09 agent eval (ogy-zaqw). These are deterministic measures;
+no agent-performance or authenticated-identity result is claimed.
+
 S10 refusal audit (ogy-k3lg, 2026-12-15): **untested as an agent eval**.
 Metric: intended-validator omission failures, with zero survivors required.
 Observed process-local failures: approved meaning 12/12, effective result 8/8,
