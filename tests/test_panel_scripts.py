@@ -543,3 +543,54 @@ def test_a_new_row_cannot_borrow_its_verdict_from_its_own_name():
     report = "Synthesis: new rows 1 of 1, splits 0 of 0, strong 0 of 0, moves changed 0\nNew items:\nnew: payment holds (a, add; falls)\n"
     result = checker.check(grilled, report)
     assert any("payment holds" in e for e in result["errors"])
+
+
+_EMPTY = (
+    "Synthesis: splits 0 of 0, strong 0 of 0, moves changed 0, new rows 0 of 0\n"
+    "Single and open:\n| item | lens | move | settle |\n|---|---|---|---|\n"
+)
+
+
+def _example_errors(_why: str, old: str, new: str) -> list[str]:
+    checker, grilled, report = _example()
+    assert old in report, old
+    return checker.check(grilled, report.replace(old, new))["errors"]  # type: ignore[attr-defined]
+
+
+def test_a_count_denominator_with_a_thousands_separator_fails():
+    assert _example_errors("count", "strong 4 of 4", "strong 4 of 4,000")
+
+
+def test_a_new_row_cannot_borrow_the_verdict_of_a_second_tuple_on_its_line():
+    assert _example_errors("verdict", "widens; holds)", "widens; falls), new: other (intent-engineer, widens; holds)")
+
+
+def test_a_strong_item_whose_lenses_chose_different_moves_cannot_drop_out_of_moves_differ():
+    checker, grilled, report = _example()
+    lines = [ln for ln in report.splitlines() if not ln.startswith("| F2 ") or "(strong)" not in ln]
+    assert len(lines) < len(report.splitlines())
+    errors = checker.check(grilled, "\n".join(lines) + "\n")["errors"]  # type: ignore[attr-defined]
+    assert any("F2" in e for e in errors)
+
+
+def test_a_single_reading_cannot_hide_behind_its_open_lens():
+    checker = _load("check_report")
+    rows = [{"lens": "a", "move": "stops", "direction": "change"}, {"lens": "b", "move": "blocked", "direction": "open"}]
+    grilled = {"items": [{"id": "X", "agreement": "single, 1 open", "rows": rows}]}
+    report = _EMPTY + "| X | b | open (blocked) | x |\n"
+    assert any("X" in e for e in checker.check(grilled, report)["errors"])
+
+
+def test_stops_does_not_match_partly_stops():
+    checker = _load("check_report")
+    rows = [{"lens": "a", "move": "stops", "direction": "change"}]
+    grilled = {"items": [{"id": "X", "agreement": "single", "rows": rows}]}
+    report = _EMPTY + "| X | a | change (partly stops) | x |\n"
+    assert any("X" in e for e in checker.check(grilled, report)["errors"])
+
+
+def test_a_recommendation_cannot_supply_a_missing_move_in_decisions():
+    checker = _load("check_report")
+    swapped = REPORT.replace("| S1 | keep or remove? | a keep | b remove | keep |", "| S1 | keep or remove? | a keep | b | remove |")
+    assert swapped != REPORT
+    assert any("S1" in e for e in checker.check(GRILLED, swapped)["errors"])

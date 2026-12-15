@@ -26,11 +26,11 @@ SECTIONS = {
     "New items:": "new",
 }
 COUNTS = {
-    "splits": re.compile(r"(?<![\w-])splits (\d+) of (\d+)(?!\d|\.\d)"),
-    "strong": re.compile(r"(?<![\w-])strong (\d+) of (\d+)(?!\d|\.\d)"),
-    "new rows": re.compile(r"(?<![\w-])new rows (\d+) of (\d+)(?!\d|\.\d)"),
+    "splits": re.compile(r"(?<![\w-])splits (\d+) of (\d+)(?!\d|[.,]\d)"),
+    "strong": re.compile(r"(?<![\w-])strong (\d+) of (\d+)(?!\d|[.,]\d)"),
+    "new rows": re.compile(r"(?<![\w-])new rows (\d+) of (\d+)(?!\d|[.,]\d)"),
 }
-MOVES_CHANGED = re.compile(r"(?<![\w-])moves changed (\d+)(?!\d|\.\d)")
+MOVES_CHANGED = re.compile(r"(?<![\w-])moves changed (\d+)(?!\d|[.,]\d)")
 
 
 def sections(text: str) -> tuple[str, dict[str, list[str]]]:
@@ -84,13 +84,18 @@ def _standing(item: Json) -> list[Json]:
     return [r for r in item["rows"] if not r.get("fallen")]
 
 
+def _move(move: str) -> str:
+    """A move as a whole word: `stops` is not `partly stops`, and `stay` is not `stays`."""
+    return rf"(?<![\w-])(?<!partly ){re.escape(move)}(?![\w-])"
+
+
 def _paired(rows: list[Json], text: str) -> bool:
     """Every row's move stands after its own lens and before any other lens named in the text."""
     lenses = {r["lens"] for r in rows}
     for r in rows:
         guard = "|".join(re.escape(x) for x in lenses if x != r["lens"])
         gap = rf"(?:(?!{guard}).)*?" if guard else r".*?"
-        if not re.search(rf"{re.escape(r['lens'])}{gap}{re.escape(r['move'])}", text, flags=re.DOTALL):
+        if not re.search(rf"{re.escape(r['lens'])}{gap}{_move(r['move'])}", text, flags=re.DOTALL):
             return False
     return True
 
@@ -136,7 +141,7 @@ def _decision_rows(grilled: Json, decisions: list[tuple[str, list[str]]], errors
         it = splits.get(item)
         if it is not None and not _filled(cells, 5):
             errors.append(f"Decisions row {item} is not filled: question, both positions and the recommendation are needed")
-        elif it is not None and not _paired(_standing(it), " ".join(cells)):
+        elif it is not None and not _paired(_standing(it), " ".join(cells[:-1])):
             errors.append(f"Decisions row {item} does not give each lens's own move: a position was changed")
     return missing
 
@@ -147,12 +152,23 @@ def _single_rows(grilled: Json, single: list[tuple[str, list[str]]], errors: lis
     alone = {i for i, it in by_id.items() if it["agreement"].startswith(("single", "open"))}
     listed = {i for i, _ in single}
     errors += [f"single or open reading {i} is not under Single and open" for i in sorted(alone - listed)]
+    covered: dict[str, set[str]] = {}
     for item, cells in single:
         it = by_id.get(item)
         if it is None:
             errors.append(f"Single and open lists {item}, which grilled.json does not have")
-        elif not (_filled(cells, 4) and any(r["lens"] in cells[1] and r["move"] in cells[2] for r in _standing(it))):
-            errors.append(f"Single and open row {item} must be filled and give a lens that stands on it with its own move")
+            continue
+        hit = [r["lens"] for r in _standing(it) if _filled(cells, 4) and _paired([r], " ".join(cells[1:3]))]
+        covered.setdefault(item, set()).update(hit)
+        if not hit:
+            errors.append(f"Single and open row {item} must be filled and give a lens that took a position with its own move")
+    for item in sorted(alone & listed):
+        gone = [r["lens"] for r in _standing(by_id[item]) if r["move"] != "blocked" and r["lens"] not in covered.get(item, set())]
+        errors += [
+            f"Single and open lists {item} but not {lens}'s position on it"
+            for lens in gone
+            if by_id[item]["agreement"].startswith("single")
+        ]
 
 
 def _verdict(row: Json) -> str:
@@ -172,7 +188,7 @@ def _new_rows(grilled: Json, lines: list[str], errors: list[str]) -> tuple[int, 
             continue
         pool.remove(hit)
         tail = rf"{re.escape(row['lens'])}\s*,\s*{re.escape(row['move'])}\s*;\s*{re.escape(_verdict(row))}\s*\)"
-        if not re.search(tail, hit):
+        if not re.search(tail, hit) or len(re.findall(r";\s*(?:holds|weakened|falls|ungrilled)\s*\)", hit)) != 1:
             errors.append(f"new row {row['item']} lacks its lens, move or grilling verdict `{_verdict(row)}`")
         else:
             graded += 1
@@ -226,6 +242,13 @@ def check(grilled: Json, text: str) -> Json:
     missing_strong = [i for i in strong if i not in listed]
     errors += [f"strong agreement {i} is not in Strong or Agreements, moves differ" for i in missing_strong]
     _strong_rows(grilled, table_ids(found["strong"]), errors)
+    differing = {i for i, _ in table_ids(found["differ"])}
+    by_id = {it["id"]: it for it in items}
+    errors += [
+        f"{i} is strong but its lenses chose different moves: it must also be in moves differ"
+        for i, _ in table_ids(found["strong"])
+        if i in by_id and i not in differing and "moves differ" in by_id[i]["agreement"]
+    ]
     _differ_rows(grilled, table_ids(found["differ"]), errors)
     _single_rows(grilled, table_ids(found["single"]), errors)
     actual = {
