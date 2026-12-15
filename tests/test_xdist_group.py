@@ -51,6 +51,26 @@ def test_grouped_crash_retry_cannot_prove_green(pytester: pytest.Pytester, phase
     assert junit.outcome("test_grouped.py::test_case0", parsed)[0] != junit.Outcome.GREEN
 
 
+@pytest.mark.parametrize("char", ["@", "[", "]"])
+def test_group_name_with_xdist_separator_is_refused(pytester: pytest.Pytester, char: str) -> None:
+    """ogy-4cbh: A group name xdist would split or merge fails collection, naming test and group."""
+    pytester.makeconftest('pytest_plugins = ["tests.xdist_groups"]')
+    pytester.makepyfile(
+        test_named=f"""
+        import pytest
+
+        @pytest.mark.xdist_group({"db" + char + "east"!r})
+        def test_named():
+            pass
+        """
+    )
+    result = pytester.runpytest_inprocess("-p", "no:randomly", "-q")
+    assert result.ret != pytest.ExitCode.OK
+    message = result.stderr.str()
+    assert "test_named.py::test_named" in message
+    assert f"xdist_group name 'db{char}east'" in message
+
+
 def test_marker_group_executes_on_one_worker(pytester: pytest.Pytester) -> None:
     assert "tests.xdist_groups" in conftest.pytest_plugins
     pytester.makeconftest('pytest_plugins = ["tests.xdist_groups"]')
@@ -101,7 +121,7 @@ def test_grouped_failure_keeps_junit_identity(pytester: pytest.Pytester) -> None
 
 
 @pytest.mark.parametrize("parameterized", [False, True])
-@pytest.mark.parametrize("grouped", [None, "shared", "db@east", "worker[1]"])
+@pytest.mark.parametrize("grouped", [None, "shared"])
 def test_grouped_teardown_crash_keeps_junit_identity(pytester: pytest.Pytester, parameterized: bool, grouped: str | None) -> None:
     """ogy-fslp: A controller crash report overrides the worker's green call."""
     pytester.makeconftest(
