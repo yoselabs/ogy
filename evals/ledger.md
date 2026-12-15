@@ -2948,3 +2948,4 @@ sentinels are listed (never coerced), non-`doc:`/`code:` sources are kept verbat
 and the inventory has one exactness rule (exact path, exact identity, exact removal event) with Astra's reproductions as damage controls
 in `tests/test_convert_exact.py`; see `evals/convert/README.md` ("Round 8").
 | (untested) 2026-12-15 | gate queue: `GATE_SLOTS` defaults to 1 in the justfile (gate-runner's own flock queue, default 5 gates at once); no second lock built | none: configuration | `just --command` shows GATE_SLOTS 1, and 3 when overridden; no before/after gate timing taken, the box was loaded. |
+| (untested) 2026-12-15 | ogy-13eh (28b read-back part): `show --view readback [--where session]` lists every answer event with who, state, paraphrase, where, delegation and note, from history alone | none: deterministic | No eval ran; four tests cover agent and owner answers, the session filter, repeat output and usage errors. |
