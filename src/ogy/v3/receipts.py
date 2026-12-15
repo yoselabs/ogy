@@ -35,6 +35,9 @@ def locked_review(
     fills: dict[str, dict[str, Value]] | None = None,
 ) -> Generator[dict[str, Value]]:
     """Keep the writer lock through receipt validation and the caller's answer publication."""
+    if not addresses:
+        code, message = "R3", "answer selection must not be empty"
+        raise ReceiptError(code, message, {})
     with acquire(root, "ogy v3 answer review"):
         snapshot = load_locked(root)
         if snapshot.errors:

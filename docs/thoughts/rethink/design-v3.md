@@ -583,7 +583,8 @@ receipt-bearing displays derive from durable history. `receipts.locked_review` h
 the writer lock while re-rendering the working copy, comparing the submitted
 fingerprint and checking the selected card's displayed authority basis. Its caller
 keeps the lock through answer publication (slice 23). A revision review cannot match
-the working-copy header. Display alone still stores nothing (C8).
+the working-copy header. Empty answer selections are refused before taking the lock.
+Display alone still stores nothing (C8).
 
 The answer event retains `receipt` inline: the five members below plus
 `display: {header, cards: [{id, lines}]}`. The display is retained content, not a sixth
@@ -598,6 +599,9 @@ evidence: its lines are fingerprinted, never parsed against today's schema or
 re-rendered. Reviewed-option lines retain the full bound option alongside its
 computed consequences. Effective prescriptions are sorted where their list is
 built, so displayed text and fingerprints share one order across discovery orders.
+The effective baseline also includes surviving `defers`, `accepts` and `delegates`
+consequences from effective choices, ordered with the prescriptions; a newly
+effective consequence changes both the displayed baseline and its binding.
 Targets use the effective view while before is literal, so their non-null hashes
 need not be equal. The existing effect validator ties selected effects to after.
 Only a pending answer may retain a proposed create as absent on both sides; it

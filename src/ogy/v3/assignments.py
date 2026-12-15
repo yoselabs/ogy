@@ -95,6 +95,13 @@ def effective_content(snapshot: Snapshot, address: str) -> Value:
         for item in prescriptions(snapshot)
         if item.decision == address
     ]
+    effective.extend(
+        {"answer": answer.id, "field": field, "value": answer.option.value(field)}
+        for answer in effective_answers(snapshot)
+        if answer.decision == address
+        for field in ("defers", "accepts", "delegates")
+        if answer.option.has(field)
+    )
     return {
         **{key: value for key, value in entry.data.items() if key not in {"options", "proposal"}},
         "effective": sorted(effective, key=fingerprint),

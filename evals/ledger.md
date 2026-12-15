@@ -1,5 +1,31 @@
 # OGY eval ledger
 
+Slice 21 round 4 (ogy-c0oh, S9/A4, 2026-12-15): **untested as an agent eval**.
+Question: does a newly effective consequence of an explicitly displayed decision
+invalidate review, and can an empty answer selection reach receipt publication?
+Primary metric: receipt freshness/member regression failures; adopt at zero plus
+bare `just check` exit 0. Tests cover both layouts without processes or recomputing
+the submitted fingerprint. The deferral reproduction imports `decision/schedule`'s
+answer, confirms `decision/policy` changes from waiting to waiting/parked, and
+requires R2 for the original three-day review. `accepts` and `delegates` cases
+exercise the same omission; grants target another area so authority changes cannot
+mask the baseline check. Six cases verify deterministic consequence order, and
+two refuse empty selections before yielding. Fresh review fingerprints remain usable.
+
+Ten cases failed at the intended old behavior before the fixes. After correcting
+the acceptance fixture, removing the new consequence projection reproduced its four
+failures too; the fix was restored. Early work-subject and acceptance-shape setup
+errors are excluded. All 14 new cases and the 257-case receipt/review/inspection
+run pass. Surviving consequences join prescriptions in the existing sorted
+effective baseline; `locked_review` refuses empty selections before locking.
+The first bare gate found only two CLI golden mismatches (4,115 tests passed).
+S9 requires eight decision-meaning lines to include effective acceptances:
+`tests/golden/v3/overlay/accepted.json` changes two and `overlay/second.json`
+changes six. Regeneration checks that every other line and exit code is unchanged;
+the frozen review goldens do not change.
+S10 pending activation and grant displacement remain outside this change. No model
+arms or agent-quality measurement ran. Final bare-gate results are at handoff.
+
 Slice 21 round 3 (ogy-c0oh, C16, 2026-12-15): **untested as an agent eval**.
 Question: can unchanged reviewed meaning survive either discovery order, while
 the receipt binds the whole selected option without parsing retained text?

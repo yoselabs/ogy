@@ -25,6 +25,7 @@ from ogy.v3.review_display import build_receipt
 from ogy.v3.snapshot import Context, LoadError, Snapshot, load
 from ogy.v3.storage import read_baseline
 from ogy.v3.storage_lock import acquire
+from ogy.v3.work import Status, computed_work
 from ogy.v3.writer import save_batch
 
 if TYPE_CHECKING:
@@ -532,3 +533,79 @@ def test_pending_create_preserves_absence_through_reload(tmp_path, layout):
     assert not loaded.errors
     assert "parameter/new" not in effective_snapshot(loaded).entries
     assert not effective_answers(loaded)
+
+
+def consequence_option(field: str) -> dict[str, Value]:
+    consequences: dict[str, Value] = {
+        "defers": ["decision/policy"],
+        "delegates": {"targets": ["area/other"], "when": {"text": "Only reversible changes."}},
+        "accepts": [
+            {"call": "flow/worker#steps/work", "reviewed": {"id": "work"}, "obligations": [{"kind": "description", "result": "results"}]}
+        ],
+    }
+    return {"id": "later", field: consequences[field]}
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("field", ["defers", "accepts", "delegates"])
+def test_new_effective_decision_consequence_refuses_a_stale_review(tmp_path, layout, field):
+    snapshot = shop()
+    snapshot.add(Record({"kind": "area", "id": "shop", "area": "shop", "says": "Shop."}))
+    snapshot.entries["decision/policy"].write("applies_to", ["decision/schedule"])
+    snapshot.add(Record({"kind": "decision", "id": "schedule", "area": "shop", "options": [consequence_option(field)]}))
+    root = tmp_path / layout
+    persist_snapshot(root, snapshot)
+    before = load(root)
+    original = review_cards(before, ["decision/policy"])
+    initial_labels = next(item.labels for item in computed_work(before, []).items if item.subject == "decision/policy#proposal/three")
+    assert Status.WAITING in initial_labels and Status.PARKED not in initial_labels
+    baseline = read_baseline(root)
+    event = record_answer(before, "decision/schedule", "later", identity="scheduled")
+    if field == "defers":
+        content: dict[str, Value] = {ref: record_data(entry) for ref, entry in before.history.content.items()}
+        imported = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"scheduled": record_data(event)}, content=content)
+        assert imported.can_save, imported.findings
+    else:
+        persist_snapshot(root, before)
+    after = load(root)
+    assert not after.errors
+    if field == "defers":
+        labels = next(item.labels for item in computed_work(after, []).items if item.subject == "decision/policy#proposal/three")
+        assert Status.WAITING in labels and Status.PARKED in labels
+    with pytest.raises(ReceiptError, match="R2"), locked_review(root, ["decision/policy"], original.fingerprint):
+        pytest.fail("new effective consequences must invalidate the old review")
+    fresh = review_cards(after, ["decision/policy"])
+    assert fresh.cards[0].lines != original.cards[0].lines
+    assert map_at(build_receipt(fresh), "targets")["decision/schedule"] != map_at(build_receipt(original), "targets")["decision/schedule"]
+    with locked_review(root, ["decision/policy"], fresh.fingerprint):
+        pass
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("field", ["defers", "accepts", "delegates"])
+def test_effective_decision_consequences_have_one_discovery_order(tmp_path, layout, field):
+    snapshot = shop()
+    snapshot.entries["decision/policy"].write("applies_to", ["decision/schedule"])
+    snapshot.add(Record({"kind": "decision", "id": "schedule", "area": "shop", "options": [consequence_option(field)]}))
+    for identity in ("alpha", "beta"):
+        record_answer(snapshot, "decision/schedule", "later", identity=identity)
+    root = tmp_path / layout
+    persist_snapshot(root, snapshot)
+    snapshot = load(root)
+    assert not snapshot.errors
+    original = review_cards(snapshot, ["decision/policy"])
+    history = snapshot.history
+    snapshot.history = History(dict(reversed(list(history.events.items()))), history.content, history.baseline)
+    reordered = review_cards(snapshot, ["decision/policy"])
+    assert original.cards[0].lines == reordered.cards[0].lines
+    assert original.fingerprint == reordered.fingerprint
+    assert field in next(line for line in original.cards[0].lines if line.startswith("    decision/schedule:"))
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_locked_review_refuses_an_empty_answer_selection(tmp_path, layout):
+    root = tmp_path / layout
+    snapshot = write_shop(root)
+    empty = review_cards(snapshot, [])
+    with pytest.raises(ReceiptError, match="empty"), locked_review(root, [], empty.fingerprint):
+        pytest.fail("an answer selection must contain a decision")
