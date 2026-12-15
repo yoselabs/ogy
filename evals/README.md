@@ -1,7 +1,7 @@
 # OGY eval suite: how to run an eval
 
-Status: **proposed** protocol, distilled from E8-E10. Every eval updates the [ledger](ledger.md) and the
-[metrics](metrics.md) record before it counts as done.
+Status: **proposed** protocol, distilled from E8-E10. Every eval adds its ledger and metrics record files (step 8)
+before it counts as done.
 
 ## Steps
 

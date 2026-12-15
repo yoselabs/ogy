@@ -336,7 +336,7 @@ Elicitation is split across these three parts:
 - the skill holds its procedure: find, derive, group, ask at most 7, read back;
 - the checker computes the queue: which slots wait on which decision, and their ranks.
 
-A change to the ontology or the skill names its eval in the [ledger](evals/ledger.md), or is marked untested.
+A change to the ontology or the skill names its eval in [evals/records/ledger/](evals/records/ledger), or is marked untested.
 
 ## Origin
 

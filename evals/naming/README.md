@@ -36,8 +36,9 @@ every arm: only the map and the glossary differ.
 
 1. Pin the arms: fill the table above. Check the B and C columns of [key.md](key.md) against the printed maps and
    correct them. Check the exercise still uses no kind name of the B map.
-2. Build the inputs: `evals/naming/prepare.sh A eval-before`, then the same for `B <commit>` and `C <commit>`. It
-   writes `inputs/<arm>.md` and records the full commits in `inputs/arms.txt`.
+2. Build the inputs: this design's `prepare.sh` is retired (its inputs `inputs/A.md` and `inputs/arms.txt` stay as recorded).
+   [v2/prepare.sh](v2/README.md) builds an arm from a commit and adds the C0 filter and the neutrality check; it reads
+   v2's own exercise.
 3. Run: a fresh agent per run, with no memory of this repository, started in an empty folder. At least 3 runs per
    arm (8 to match the protocol), the same model for every run, all arms on the same day, arms interleaved. Output
    to `runs/<arm><n>.md` (`A1.md`, `B3.md`).

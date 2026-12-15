@@ -1732,8 +1732,8 @@ Round 2 adds thirty closure comparisons (five gap variants, six mutations), incl
 transitive and cyclic decision references, and structural flow findings. Fifteen failures were observed before
 the closure fix. This remains untested as an agent eval; no capture metric changed.
 
-Status: **record**, kept current by every eval. One row per metric. "Moved" = the arms differed beyond scorer noise
-(±1 on most counts, see [protocol](README.md)). Add a row before using a new metric; update the row after every eval.
+Status: **record**, frozen: new rows are files under `evals/records/metrics/`. One row per metric. "Moved" = the arms differed beyond scorer noise
+(±1 on most counts, see [protocol](README.md)).
 
 Read-only v3 checker slice 1 review fixes (2026-12-12, ogy-rhpn) are untested as an agent eval. CLI regressions cover
 outside initiation, immediate acknowledgement, option-local link resolution, proposal selection, duration shape,
