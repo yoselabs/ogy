@@ -5,9 +5,10 @@ The scripts are loaded in process and driven through their main() with sys.argv 
 
 import importlib.util
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
@@ -17,6 +18,9 @@ if TYPE_CHECKING:
 PANEL = Path(__file__).resolve().parents[1] / "skills" / "panel"
 ARCH = "minimalist-architect"
 LANG = "language-designer"
+
+
+Json = dict[str, Any]  # pyrefly: ignore[explicit-any]
 
 
 def _load(name: str) -> ModuleType:
@@ -509,15 +513,15 @@ def test_the_filled_example_passes_check_report_against_its_grilled_json():
     assert result["checked"] == {"splits": [2, 2], "strong": [4, 4], "new rows": [2, 2]}
 
 
-def _example() -> tuple[ModuleType, dict[str, object], str]:
+def _example() -> tuple[ModuleType, Json, str]:
     checker = _load("check_report")
     return checker, json.loads((PANEL / "example-grilled.json").read_text()), (PANEL / "example-report.md").read_text()
 
 
 def test_a_single_reading_whose_move_was_changed_fails():
     checker, grilled, report = _example()
-    assert "change (lost)" in report
-    result = checker.check(grilled, report.replace("change (lost)", "stay (carried)"))
+    assert "lost (change)" in report
+    result = checker.check(grilled, report.replace("lost (change)", "carried (stay)"))
     assert any("I1" in e for e in result["errors"])
 
 
@@ -620,3 +624,43 @@ def test_a_new_row_cannot_borrow_the_verdict_of_a_second_new_item_on_its_line():
     assert old in REPORT
     result = checker.check(GRILLED, REPORT.replace(old, "new: extra (a, add), new: other (a, add; holds)"))
     assert any("extra" in e for e in result["errors"])
+
+
+def test_strong_cannot_take_an_open_lens_move_as_the_shared_move():
+    checker, grilled, report = _example()
+    f4 = next(it for it in grilled["items"] if it["id"] == "F4")
+    f4["agreement"] = "agree-stay, 1 open"
+    f4["rows"].append({"lens": "adversary", "move": "blocked", "direction": "open"})
+    report = report.replace("| F4 refs | stay |", "| F4 refs | blocked |")
+    assert any("F4" in e and "move was changed" in e for e in checker.check(grilled, report)["errors"])
+
+
+def test_a_move_swapped_into_the_neighbouring_cell_of_moves_differ_fails():
+    checker, grilled, report = _example()
+    old = "builder-agent-advocate misleads: the message asks for her words, else status draft. | builder-agent-advocate (text only)."
+    new = "builder-agent-advocate helps: the message asks for her words, else status draft. | builder-agent-advocate misleads (text only)."
+    assert old in report
+    assert any("F2" in e for e in checker.check(grilled, report.replace(old, new))["errors"])
+
+
+def test_one_single_row_cannot_stand_for_two_lenses():
+    checker, grilled, report = _example()
+    i1 = next(it for it in grilled["items"] if it["id"] == "I1")
+    i1["agreement"] = "single, 1 open"
+    i1["rows"].append({"lens": "adversary", "move": "untested", "direction": "open"})
+    report = report.replace("| intent-engineer | lost (change) |", "| intent-engineer, adversary | untested, lost |")
+    errors = checker.check(grilled, report)["errors"]
+    assert any("I1" in e for e in errors)
+
+
+@pytest.mark.parametrize("move", ["neutral", "widens", "misleads", "costs", "partly stops", "ritual", "blocked"])
+def test_every_move_in_the_example_report_is_compared_with_grilled_json(move: str):
+    checker, grilled, report = _example()
+    other = "helps" if move != "helps" else "neutral"
+    lines = report.splitlines()
+    hit = [n for n, ln in enumerate(lines) if ln.startswith("|") and re.search(rf"(?<![\w-]){move}(?![\w-])", ln)]
+    assert hit, move
+    for n in hit:
+        mutated = lines.copy()
+        mutated[n] = re.sub(rf"(?<![\w-]){move}(?![\w-])", other, lines[n])
+        assert checker.check(grilled, "\n".join(mutated) + "\n")["errors"], (move, lines[n])

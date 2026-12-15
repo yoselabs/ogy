@@ -16,10 +16,10 @@ merge_panel.py grill MERGED_JSON GRILL_FILE... > grilled.json
     is kept under `fallen` with the reason.
 merge_panel.py render MERGED_JSON > merged.md
 merge_panel.py check-report GRILLED_JSON PANEL_REPORT_MD
-    The synthesis check as code: every split is a decision, every strong flag is in the Strong table and no move was changed, new rows
-    carry their grilling verdict, and the Synthesis line states each count. A check the report skipped fails. Exit 1 with the errors.
-    It checks structure, counts and that each lens keeps its own move (single readings too); it does not judge prose: a wrong
-    recommendation, reason or evidence quote in a filled cell is the reader's to check.
+    The synthesis check as code, a parse-and-compare: the report is parsed into rows, cells and (lens, move) positions, the expected
+    structure is derived from grilled.json, and every difference is an error (a split not in Decisions, a lens with another move than
+    its own, a new row without its own verdict, a count not stated or not equal, a row or cell that does not parse). Free prose is
+    not parsed and not judged. Exit 1 with the errors.
 """
 
 import importlib.util
