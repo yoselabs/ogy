@@ -4,6 +4,7 @@ import json
 import os
 import re
 import shutil
+import tempfile
 from copy import deepcopy
 from dataclasses import dataclass
 from functools import cache
@@ -25,9 +26,23 @@ lazy from ogy.declared import Declared
 lazy from ogy.model import Address
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping, Sequence
+    from collections.abc import Callable, Iterator, Mapping, Sequence
 
 pytest_plugins = ["tests.v3_protection", "tests.session_timing", "tests.xdist_groups"]
+
+
+@pytest.fixture(scope="session", autouse=True)
+def private_temporary_folder(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
+    """The session's own temporary folder (`TMPDIR`, `tempfile`): a test that makes a `tmp*` folder and leaves it fails the session at
+    its end, instead of filling the shared RAM disk (ogy-x2sn). Under xdist each worker has its own."""
+    folder = tmp_path_factory.mktemp("temporary")
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("TMPDIR", str(folder))
+        patch.setattr(tempfile, "tempdir", str(folder))
+        yield folder
+    left = sorted(path.name for path in folder.iterdir())
+    assert not left, f"tests left {len(left)} entries in the temporary folder (use tmp_path, or clean up): {left[:10]}"
+
 
 REASON = "constitution/principle/reason"  # the principle a test decision cites in `because` (decision-names-its-reasons)
 SOURCE = "code:app.py#lend"  # the repository fixture's one Python file

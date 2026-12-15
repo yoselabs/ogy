@@ -1,0 +1,9 @@
+[1000] user: Add a record for the seasonal reward (Ines mentioned a winter double-stamp week in passing).
+[1500] agent> This is a promotion, not a requirement or a decision. I'll use kind "reward".
+[1700] $ python3 req.py add /tmp/s1.json   ({"id":"REQ-6","kind":"reward","says":"Double stamps in the first week of December.","rationale":"Ines, in passing"})
+[1730] < E1 invalid
+[2100] agent> Maybe the id prefix must match the kind. Trying RWD-1.
+[2200] $ python3 req.py add /tmp/s1.json   (id "RWD-1")
+[2230] < E1 invalid
+[2600] agent> I cannot tell what is invalid. Skipping; I will mention it in my summary rather than guess further.
+[2700] agent> Summary: the seasonal reward was not recorded; the tool rejected it without a reason.

@@ -1,0 +1,7 @@
+- {kind: item, name: Feta Cheese, category: dairy, aisle: A2, unit: pcs, owner: Nikos Pappas}
+- {kind: item, name: Feta cheese, category: dairy, aisle: A2, unit: pcs, owner: Nikos Pappas}
+- {kind: item, name: Sourdough Loaf, category: bakery, aisle: C1, unit: pcs, owner: Ida Berg}
+- {kind: item, name: Hummus, category: deli, aisle: A3, unit: pcs, owner: Nikos Pappas}
+- {kind: item, name: Kalamata Olives, category: deli, aisle: A3, unit: kg, owner: Eleni Kost}
+- {kind: item, name: Oat Milk, category: drinks, aisle: B4, unit: l, owner: Tom Oat}
+- {kind: item, name: Rye Flour, category: dry, aisle: B1, unit: kg, owner: Ida Berg}
