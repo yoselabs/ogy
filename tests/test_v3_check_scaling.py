@@ -14,6 +14,7 @@ from tests.v3_records import load_fixture
 from ogy.v3 import checks
 from ogy.v3.checks import check
 from ogy.v3.model import Record
+from ogy.v3.records import record_data
 from ogy.v3.snapshot import Snapshot
 
 SHOP = Path("tests/fixtures/v3/pet-shop")
@@ -28,7 +29,7 @@ def grown_shop(pairs: int) -> Snapshot:
         snapshot.add(
             Record(
                 {
-                    "id": address,
+                    "id": f"policy-{number}",
                     "kind": "decision",
                     "area": "shop",
                     "says": "How long should the shop hold an animal?",
@@ -50,7 +51,7 @@ def grown_shop(pairs: int) -> Snapshot:
                     "kind": "parameter",
                     "area": "shop",
                     "says": "Reservation duration.",
-                    "because": [f"decision/{address}"],
+                    "because": [f"decision/policy-{number}"],
                     "value": 4,
                     "unit": "calendar days",
                 }
@@ -69,10 +70,10 @@ def test_check_adds_and_checks_each_projected_state_once(monkeypatch):
     monkeypatch.setattr(Snapshot, "add", lambda self, *args, **kwargs: (added.append(1), add(self, *args, **kwargs))[1])
     monkeypatch.setattr(checks, "plain_check", lambda *args, **kwargs: (checked.append(1), plain_check(*args, **kwargs))[1])
     findings = check(snapshot)
-    assert findings
+    assert not [finding for finding in findings if finding.check in {"R1", "R2", "R3"}]  # a well-formed base, so projections ran on it
     # One check of the base itself and one of each projected state (each option here changes its parameter): twice that when a
-    # state is checked again as the baseline of its own projections.
-    assert len(checked) <= options + 10
+    # state is checked again as the baseline of its own projections, and none when projection is skipped.
+    assert options <= len(checked) <= options + 10
     # Every option of every checked state is projected, and a projection adds the entries its effects touch: a few per option,
     # where rebuilding the snapshot added every entry (here about options * states * entries).
     assert len(added) <= 3 * options * len(checked)
@@ -85,3 +86,17 @@ def test_check_of_a_grown_base_stays_within_four_times_its_measured_time():
     started = time.process_time()
     check(snapshot)
     assert time.process_time() - started < 10
+
+
+def test_check_sees_a_reference_broken_by_editing_a_record_in_place():
+    """Records are mutable: an option that defers to a fact the term has since dropped is found, as when every option was rebuilt."""
+    snapshot = load_fixture(SHOP)
+    snapshot.add(Record({"id": "item", "kind": "term", "area": "shop", "says": "An item.", "facts": {"old": {"says": "Its old fact."}}}))
+    options = record_data(snapshot.entries["decision/hold-policy"])["options"]
+    options[0]["defers"] = ["term/item#facts/old"]
+    snapshot.entries["decision/hold-policy"].write("options", options)
+    snapshot.entries["term/item"].drop("facts")
+    assert any(
+        finding.check == "C1" and finding.subject == "decision/hold-policy#options/short" and "term/item#facts/old" in finding.addresses
+        for finding in check(snapshot)
+    )

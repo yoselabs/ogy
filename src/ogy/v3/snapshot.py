@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import stat
+from contextlib import contextmanager
 from copy import copy
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, cast
@@ -34,7 +35,7 @@ from ogy.v3.reservations import removed_identities
 from ogy.v3.storage_lock import reading
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Generator, Iterable
 
 
 @dataclass(frozen=True)
@@ -85,6 +86,7 @@ class Snapshot:
     history: History = field(default_factory=History)
     hypothetical: bool = False
     observed_files: frozenset[Path] = field(default_factory=frozenset, repr=False, compare=False)
+    index_trusted: bool = field(default=False, init=False, repr=False, compare=False)
     effective_view: EffectiveView | None = field(default=None, init=False, repr=False, compare=False)
     answer_source: tuple[tuple[EffectiveAnswer, ...] | None, History] | None = field(default=None, init=False, repr=False, compare=False)
 
@@ -96,9 +98,27 @@ class Snapshot:
         for address, entry in entries.items():
             self.add(entry, address)
 
+    @contextmanager
+    def trusted_index(self) -> Generator[Snapshot]:
+        """Rebuild the subject index from the entries now and let `derive` trust it until the block ends: records are mutable, so
+        an index is only known to match its entries while nobody edits them, as during one check."""
+        entries = self.entries
+        self.entries = {}
+        self.subjects = {}
+        for address, entry in entries.items():
+            self.add(entry, address)
+        self.index_trusted = True
+        try:
+            yield self
+        finally:
+            self.index_trusted = False
+
     def derive(self, entries: dict[str, Record], touched: Iterable[str], **changes: object) -> Snapshot:
         """This snapshot with `entries` and `changes` in place of its own, as `replace` would build it, but adding only the `touched`
-        entries (the only ones that differ from this snapshot's) instead of every entry again (ogy-e9kc)."""
+        entries (the only ones that differ from this snapshot's) instead of every entry again (ogy-e9kc). A snapshot that was not
+        inside `trusted_index` is rebuilt in full, since its entries may have changed under its index."""
+        if not self.index_trusted:
+            return replace(self, entries=entries, subjects={}, **changes)
         derived = copy(self)
         derived.entries, derived.subjects = entries, dict(self.subjects)
         derived.effective_view = derived.answer_source = None

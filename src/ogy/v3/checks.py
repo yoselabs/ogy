@@ -80,12 +80,13 @@ def check(
             hypothetical=False,
         )
     inherited = inherited if mode == "candidate" and inherited is not None and inherited.hypothetical else None
-    findings = plain_check(snapshot, stored=mode != "projection", inherited=inherited)
-    if any(error.subject_collision for error in snapshot.errors) or duplicate_answer_ids(snapshot.answers or ()):
-        return findings
-    findings += check_links(snapshot, once_per_snapshot(plain_check), projection_options=projection_sources)
-    if snapshot.approval_claims:
-        # Independent comparisons retain nested failures hidden by an ancestor's other failure.
-        findings += check_proposed_claims(snapshot)
-        findings += check_links(snapshot, once_per_snapshot(check_proposed_claims), projection_options=projection_sources)
-    return sorted(set(findings))
+    with snapshot.trusted_index():  # its options are projected many times: each adds only what it changes (ogy-e9kc)
+        findings = plain_check(snapshot, stored=mode != "projection", inherited=inherited)
+        if any(error.subject_collision for error in snapshot.errors) or duplicate_answer_ids(snapshot.answers or ()):
+            return findings
+        findings += check_links(snapshot, once_per_snapshot(plain_check), projection_options=projection_sources)
+        if snapshot.approval_claims:
+            # Independent comparisons retain nested failures hidden by an ancestor's other failure.
+            findings += check_proposed_claims(snapshot)
+            findings += check_links(snapshot, once_per_snapshot(check_proposed_claims), projection_options=projection_sources)
+        return sorted(set(findings))
