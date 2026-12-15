@@ -9,8 +9,6 @@ from typing import TYPE_CHECKING, Protocol, cast
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from ogy.v3.model import Record
-
 
 @dataclass
 class Trust:
@@ -41,7 +39,7 @@ def record_options[T](record: object, compute: Callable[[], T]) -> T:
     return memoised(scope, record, ("options",), compute)
 
 
-def per_record[T](snapshot: Scoped, record: Record, key: tuple[object, ...], compute: Callable[[], T]) -> T:
+def per_record[T](snapshot: Scoped, record: object, key: tuple[object, ...], compute: Callable[[], T]) -> T:
     """Reuse pure work only within a live check; retaining the record prevents identity reuse."""
     scope = snapshot.index_trust
     if scope is None or not scope.valid:
