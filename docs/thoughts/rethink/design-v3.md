@@ -528,8 +528,9 @@ slice 21's recomputation under the answer writer lock. Nothing is stored between
 `review` and `answer`; the answer event then retains the display and fingerprint
 as its receipt (coordinator decision C8, 2026-12-15; ogy-c0oh).
 
-Each card shows the question, context fields, effective answers with their
-surviving prescriptions, pending answers, proposal and effective target baselines.
+Each card shows the question, options and effects with the proposal marked on its
+option, then context, effective answers with their surviving prescriptions,
+pending answers, authority and effective target baselines.
 Sparse effects show before and after: omissions preserve fields, null fields remove
 fields, null targets remove entries, and creates show absence. Unchanged values
 are labelled unchanged. Empty nested mappings show their projected result.
@@ -555,6 +556,37 @@ display are in `tests/test_v3_review_cards.py`; no agent evaluation was run.
 
 ### Durable tool records
 
+Slice 22 exposes `review [directory] [--cards decision/id ... | --all]` and focused
+entry `show`. The default review derives unanswered, pending and reopened cards;
+an explicit selection preserves exactly its order, and `--all` includes settled
+questions. Both commands print the same display fingerprint through the existing
+receipt builder. No display writes an event, assent, receipt or review round.
+Focused YAML show includes recorded-choice history, resolved from immutable
+pre-choice content, and the same rendered review. Recorded alternatives, accepted
+obligations, paraphrases, notes and receipt fingerprints remain visible after
+candidate edits. Changes to selected options, question meaning and reviewed
+dependency baselines reopen cards; a chosen effect is compared with its recorded
+after-image so activation itself does not reopen its question.
+
+Dependency selection is per question, including references in surviving and pending
+choices after candidate alternatives are removed. Reopening compares dependency
+membership as well as current meaning, so a new completion reopens the caller's
+question. Batch receipt targets remain a union; membership and focused lookup
+recover each question's own references from its retained before-image and reviewed
+option. No dependency is assigned to another question merely by sharing a receipt.
+Recorded fills bind candidate and reviewed options through the same field binder
+before comparison, preserving equivalence between an unchanged marker and its value.
+
+The baseline section combines call consequences with remaining target fields,
+retaining full call and result details without repeating covered raw targets.
+It distinguishes immediate returns, handling and eventual results, and labels
+transfers directly, and asks "Call or transfer?" beside those consequences (P1).
+Authored Unicode line separators are escaped; focused show keeps exactly the
+renderer's LF boundaries. Local history does not authenticate the speaker. Frozen T1
+review binds exactly the displayed ordered questions and supplies no handling
+policy from labels. Deterministic coverage: `tests/test_v3_cli_review.py` and
+`tests/test_v3_review_cards.py`; ledger slice 22, untested as an agent eval.
+
 #### Tool-bound receipts (agreed, slice 21; coordinator decisions C15/C16, 2026-12-15)
 
 Acceptance boundary (C16): a receipt binds the answer to what the owner reviewed:
@@ -573,7 +605,8 @@ refused as a missing basis under R3.
 
 A card fingerprint derives from `{header, identity, lines}` without its position.
 The display fingerprint derives from `{header, cards, targets, effects, authority}`,
-where `cards` is the ordered list of identities and derived card fingerprints.
+where `cards` is the ordered list of identities, derived card fingerprints and
+each card's exact target membership.
 `answer` submits the ordered selection and one display fingerprint. A refusal reports
 fresh per-card fingerprints so the caller can identify what changed.
 
@@ -587,7 +620,14 @@ the working-copy header. Empty answer selections are refused before taking the l
 Display alone still stores nothing (C8).
 
 The answer event retains `receipt` inline: the five members below plus
-`display: {header, cards: [{id, lines}]}`. The display is retained content, not a sixth
+`display: {header, cards: [{id, lines, targets}]}`. Each card retains its issued target
+identities; their union must equal receipt `targets`. Reopening reads that historical
+membership without reconstructing it from the current graph or parsing display text.
+Every retained reference receives the same current dependency closure as a new one.
+Every completed card line passes through `exact` once at the immutable card boundary
+to escape line separators before hashing, so authored references cannot add questions.
+An answered fill changed from five to six reopens because its proposed value changed.
+The display is retained content, not a sixth
 member counted in §10, and does not go in the entry-only `history/content` store.
 `validate_history` validates receipts on load and import without re-rendering:
 recompute card fingerprints and meaning from retained content; check card order and
@@ -596,8 +636,9 @@ matching absence; compare the selected effect fingerprint with the whole bound
 option resolved from its immutable before decision, delegation included; and check
 the event's delegated basis against retained authority. The retained display is
 evidence: its lines are fingerprinted, never parsed against today's schema or
-re-rendered. Reviewed-option lines retain the full bound option alongside its
-computed consequences. Effective prescriptions are sorted where their list is
+re-rendered. Reviewed-option lines and separate acceptance lines retain the full
+bound option alongside its computed consequences, with one accepted obligation
+per line. Effective prescriptions are sorted where their list is
 built, so displayed text and fingerprints share one order across discovery orders.
 The effective baseline also includes surviving `defers`, `accepts` and `delegates`
 consequences from effective choices, ordered with the prescriptions; a newly
@@ -793,7 +834,14 @@ Prior art opened: [Git revisions](https://git-scm.com/docs/git-rev-parse) and
 tables for one kind or all, with nested shapes), `impact` (reasons that explain the entry, kept apart from the entries that
 cite it as a reason or reference it) and `diff` (entries added, removed or changed from `--against <revision>` to the selected
 snapshot). Each is read-only and prints the snapshot header, except the bare `schema`, which reads no snapshot; an explicit
-`--repo` or `--rev` (even `--rev .`) makes it load and validate one first. History, read-back, areas and proposed meaning are slice 28b.
+`--repo` or `--rev` (even `--rev .`) makes it load and validate one first. Areas, history views and proposed meaning are the rest of slice 28b, after the switch.
+
+**Read-back (agreed, slice 28b first part; bead ogy-13eh).** `show --view readback <directory> [--where <session>]` lists every answer
+event in history, oldest first: when, who gave it (owner or agent), the decision, the option as it was when chosen, its state
+(`effective`, `pending` or `not effective`), the live paraphrase (`said`), where it was said, the delegation basis for an
+agent answer, and any note, under a first line `Recorded: N answers, M with a note, K by the agent`. `--where` keeps one session's
+answers (the `where` text exactly). It reads only sealed answer events, no verb and no stored "already shown" position, so a
+repeat after resumption prints the same. Removals and conversions are not read back yet.
 
 **Find (agreed, slice 29a; bead ogy-4ndm).** `find <directory> <word>...` prints one line per hit: `current` (a live entry),
 `removed` (an entry any effective event retired as a whole, by the same loss calculation that reserves its identity, with its recovered text, reason, operation and event) or

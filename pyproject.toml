@@ -395,6 +395,16 @@ ignore_imports = ["ogy.v3.* -> ogy.v3.*"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
+# Owner-approved exception: the entry module imports v1 for the C18 input check (v1's own check must be clean before a run).
+# The converter and v1 are deleted together (ogy-1hpq), so nothing outlives v1 on this import.
+name = "The v1 to v3 converter reads raw YAML and imports only ogy.v3; only its entry module imports v1, for the input check"
+type = "forbidden"
+source_modules = ["ogy.convert"]
+forbidden_modules = ["ogy.*"]
+ignore_imports = ["ogy.convert.* -> ogy.convert.*", "ogy.convert.* -> ogy.v3.*", "ogy.convert.__main__ -> ogy.*"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
 name = "Only the immutable v3 Git adapter imports git-porcelain"
 type = "forbidden"
 source_modules = ["ogy.v3"]
@@ -426,7 +436,7 @@ layers = ["ogy.__main__", "ogy.entry", "ogy.web", "ogy.mcp_server", "ogy.cli", "
 [[tool.importlinter.contracts]]
 name = "The v3 dispatcher sits above its independent verb modules"
 type = "layers"
-layers = ["ogy.v3.cli", "ogy.v3.cli_check | ogy.v3.cli_find | ogy.v3.cli_put | ogy.v3.cli_show"]
+layers = ["ogy.v3.cli", "ogy.v3.cli_check | ogy.v3.cli_find | ogy.v3.cli_put | ogy.v3.cli_review | ogy.v3.cli_show"]
 
 [[tool.importlinter.contracts]]
 name = "No import cycles between the modules of ogy"

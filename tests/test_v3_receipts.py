@@ -92,7 +92,7 @@ def write_shop(root: Path) -> Snapshot:
 
 def persist_snapshot(root, snapshot):
     for address, entry in snapshot.entries.items():
-        any_yaml.replace(root / f"{address}.yml", record_data(entry))
+        any_yaml.replace(root / f"{address}.yml", literal_data(record_data(entry)))
     used = set()
     for identity, event in snapshot.history.events.items():
         any_yaml.replace(root / "history/events" / f"{identity}.yml", literal_data(record_data(event)))
@@ -188,6 +188,7 @@ def test_historical_receipt_tampering_is_refused(change):
         list_at(receipt, "display", "cards").reverse()
     elif change == "missing-target":
         del map_at(receipt, "targets")["parameter/hold"]
+        list_at(receipt, "display", "cards", 0, "targets").remove("parameter/hold")
     elif change == "baseline":
         map_at(receipt, "targets")["parameter/hold"] = fingerprint({"value": 3})
     elif change == "effect":
@@ -338,6 +339,7 @@ def test_missing_target_and_reordered_display_fail_even_when_resealed():
         snapshot, event = reviewed_account()
         if change == "target":
             del map_at(event, "receipt", "targets")["parameter/hold"]
+            list_at(event, "receipt", "display", "cards", 0, "targets").remove("parameter/hold")
         else:
             list_at(event, "receipt", "display", "cards").reverse()
         map_at(event, "receipt")["meaning"] = receipt_meaning(map_at(event, "receipt"))

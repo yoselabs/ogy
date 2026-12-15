@@ -14,6 +14,7 @@ from ogy.v3.assignments import effective_snapshot
 from ogy.v3.checks import check
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history import extend_history
+from ogy.v3.history_events import seal_answer
 from ogy.v3.history_write import resolve_history
 from ogy.v3.model import EffectiveAnswer, Record, Value, record_data
 from ogy.v3.review_cards import review_cards
@@ -26,6 +27,20 @@ from ogy.v3.writer import save_batch
 CREATED: dict[str, Value] = {"area": "work", "value": 7, "unit": "days", "because": ["pain/need"]}
 FRESH = "parameter/fresh"
 LAYOUTS = pytest.mark.parametrize("layout", ["entries", "facts"])
+
+
+def resealed(events):
+    """The answer events as the writer boundary seals them: every edit above changes the content the binding covers."""
+    return {
+        key: seal_answer(key, {name: item for name, item in event.items() if name != "binding"})
+        if event.get("operation") == "answer"
+        else event
+        for key, event in events.items()
+    }
+
+
+def save(root, baseline, batch, *, events=None, **kwargs):
+    return save_batch(root, baseline, batch, events=resealed(events or {}), **kwargs)
 
 
 def shop(root, *, sets=None):
@@ -56,7 +71,7 @@ def create_member(entry=CREATED) -> Value:
 
 def saved_creation(root, **kwargs):
     baseline = shop(root)
-    result = save_batch(root, baseline, create_member(), events={"accepted": creation(baseline.snapshot, **kwargs)})
+    result = save(root, baseline, create_member(), events={"accepted": creation(baseline.snapshot, **kwargs)})
     assert result.can_save, result.findings
     return load(root)
 
@@ -78,12 +93,12 @@ def test_2_pending_answer_without_member_keeps_the_entry_absent_and_a_pending_cr
     root = tmp_path / layout
     baseline = shop(root)
     pending = creation(baseline.snapshot, pending=True)
-    refused = save_batch(root, baseline, create_member(), events={"accepted": pending})
+    refused = save(root, baseline, create_member(), events={"accepted": pending})
     assert not refused.can_save
     event = account(baseline.snapshot, chose="choose", pending=True, include_duration=False)
     event["before"] = {**cast("dict[str, Value]", event["before"]), FRESH: None}
     event["after"] = {**cast("dict[str, Value]", event["after"]), FRESH: None}
-    kept = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"waiting": event})
+    kept = save(root, baseline, {"members": [], "inspection": {}}, events={"waiting": event})
     assert kept.can_save, kept.findings
     assert FRESH not in load(root).entries
 
@@ -93,7 +108,7 @@ def test_3_move_afterwards_keeps_live_and_effective_area_in_agreement(tmp_path, 
     root = tmp_path / layout
     saved_creation(root)
     baseline = read_baseline(root)
-    moved = save_batch(root, baseline, inspected(baseline.snapshot, FRESH, "move", {"area": "shop"}))
+    moved = save(root, baseline, inspected(baseline.snapshot, FRESH, "move", {"area": "shop"}))
     assert moved.can_save, moved.findings
     loaded = load(root)
     assert record_data(loaded.entries[FRESH])["area"] == "shop"
@@ -108,7 +123,7 @@ def test_4_a_label_edit_of_the_creating_option_stays_clean(tmp_path, layout):
     saved_creation(root)
     baseline = read_baseline(root)
     options: Value = [{"id": "choose", "label": "Create it", "sets": {FRESH: CREATED}}]
-    edited = save_batch(root, baseline, inspected(baseline.snapshot, "decision/policy", "patch", {"options": options}))
+    edited = save(root, baseline, inspected(baseline.snapshot, "decision/policy", "patch", {"options": options}))
     assert not [finding for finding in edited.findings if finding.check == "R1"]
     assert not r1(load(root))
 
@@ -120,10 +135,10 @@ def test_5_a_fill_on_another_field_passes_creation_and_move(tmp_path, layout):
     baseline = shop(root, sets={FRESH: filled})
     entry = {**CREATED, "value": 7}
     event = creation(baseline.snapshot, entry=entry, fills={"amount": 7})
-    created = save_batch(root, baseline, create_member(entry), events={"accepted": event})
+    created = save(root, baseline, create_member(entry), events={"accepted": event})
     assert created.can_save, created.findings
     after = read_baseline(root)
-    moved = save_batch(root, after, inspected(after.snapshot, FRESH, "move", {"area": "shop"}))
+    moved = save(root, after, inspected(after.snapshot, FRESH, "move", {"area": "shop"}))
     assert moved.can_save, moved.findings
     assert not r1(load(root))
 
@@ -149,7 +164,7 @@ def test_7_two_imported_creations_of_one_target_are_refused_by_name(tmp_path, la
     baseline = shop(root)
     first = creation(baseline.snapshot)
     second = {**first, "at": "2026-12-14T13:00:00+00:00"}
-    result = save_batch(root, baseline, create_member(), events={"first": first, "second": second})
+    result = save(root, baseline, create_member(), events={"first": first, "second": second})
     assert not result.can_save
     assert any(FRESH in finding.text for finding in result.findings), result.findings
 
@@ -159,14 +174,14 @@ def test_8_a_value_patch_of_the_created_entry_is_refused_as_on_an_ordinary_answe
     root = tmp_path / layout
     saved_creation(root)
     baseline = read_baseline(root)
-    patched = save_batch(root, baseline, inspected(baseline.snapshot, FRESH, "patch", {"value": 9}))
+    patched = save(root, baseline, inspected(baseline.snapshot, FRESH, "patch", {"value": 9}))
     other = tmp_path / f"{layout}-ordinary"
     seed(other)
     plain = read_baseline(other)
     event = account(plain.snapshot)
-    assert save_batch(other, plain, {"members": [], "inspection": {}}, events={"accepted": event}).can_save
+    assert save(other, plain, {"members": [], "inspection": {}}, events={"accepted": event}).can_save
     after = read_baseline(other)
-    ordinary = save_batch(other, after, inspected(after.snapshot, "parameter/duration", "patch", {"value": 9}))
+    ordinary = save(other, after, inspected(after.snapshot, "parameter/duration", "patch", {"value": 9}))
     assert patched.can_save is ordinary.can_save
 
 
@@ -197,11 +212,11 @@ def test_retained_creation_never_overwrites_an_out_of_band_live_edit(tmp_path, l
     root = tmp_path / layout
     saved_creation(root)
     initial = read_baseline(root)
-    assert save_batch(root, initial, inspected(initial.snapshot, FRESH, "move", {"area": "shop"})).can_save
+    assert save(root, initial, inspected(initial.snapshot, FRESH, "move", {"area": "shop"})).can_save
     any_yaml.replace(root / "parameter/fresh.yml", {"kind": "parameter", "id": "fresh", **CREATED, "area": "shop", "value": 9})
     baseline = read_baseline(root)
     before = contents(root)
-    result = save_batch(root, baseline, inspected(baseline.snapshot, "area/work", "patch", {"says": "Updated work."}))
+    result = save(root, baseline, inspected(baseline.snapshot, "area/work", "patch", {"says": "Updated work."}))
     assert not result.can_save, result.findings
     assert contents(root) == before
     assert load(root).entries[FRESH].value("value") == 9
@@ -218,7 +233,7 @@ def test_second_answer_to_the_creating_option_cannot_reuse_its_placement_exempti
     event["before"] = {**cast("dict[str, Value]", event["before"]), FRESH: fingerprint(before)}
     event["after"] = {**cast("dict[str, Value]", event["after"]), FRESH: fingerprint(after)}
     original = contents(root)
-    result = save_batch(root, baseline, inspected(baseline.snapshot, FRESH, "patch", {"says": after["says"]}), events={"second": event})
+    result = save(root, baseline, inspected(baseline.snapshot, FRESH, "patch", {"says": after["says"]}), events={"second": event})
     assert not result.can_save, result.findings
     assert any(f.check == "R1" for f in result.findings)
     assert contents(root) == original
@@ -230,7 +245,7 @@ def test_ordinary_patch_cannot_move_a_created_entry(tmp_path, layout):
     saved_creation(root)
     baseline = read_baseline(root)
     before = contents(root)
-    result = save_batch(root, baseline, inspected(baseline.snapshot, FRESH, "patch", {"area": "shop"}))
+    result = save(root, baseline, inspected(baseline.snapshot, FRESH, "patch", {"area": "shop"}))
     assert not result.can_save, result.findings
     assert any(f.check == "R3" for f in result.findings)
     assert contents(root) == before
@@ -248,7 +263,7 @@ def test_explicit_answer_cannot_borrow_another_decisions_creation_event_id(tmp_p
 @LAYOUTS
 def test_save_capable_preview_uses_incoming_creation_history_in_storage_check(tmp_path, layout):
     baseline = shop(tmp_path / layout)
-    history = extend_history(baseline.snapshot.history, {"accepted": creation(baseline.snapshot)}, {})
+    history = extend_history(baseline.snapshot.history, resealed({"accepted": creation(baseline.snapshot)}), {})
     preview = preview_batch(baseline.snapshot, create_member(), preview_only=True, creation_history=history)
     assert preview.snapshot is not None, preview.findings
     saving = preview_batch(baseline.snapshot, create_member(), preview_only=False, creation_history=history)
@@ -261,7 +276,7 @@ def test_import_validation_reconstructs_initial_placement_in_its_intermediate_pr
     baseline = shop(tmp_path / layout)
     snapshot = baseline.snapshot
     events: dict[str, Value] = {"accepted": creation(snapshot)}
-    combined = extend_history(snapshot.history, events, {})
+    combined = extend_history(snapshot.history, resealed(events), {})
     preview = preview_batch(snapshot, create_member(), preview_only=True, creation_history=combined)
     assert preview.snapshot is not None, preview.findings
     history = resolve_history(snapshot, preview.snapshot, combined)
@@ -283,7 +298,7 @@ def test_import_validation_reconstructs_initial_placement_in_its_intermediate_pr
 @LAYOUTS
 def test_direct_link_checks_receive_incoming_creation_history(tmp_path, monkeypatch, layout):
     baseline = shop(tmp_path / layout)
-    history = extend_history(baseline.snapshot.history, {"accepted": creation(baseline.snapshot)}, {})
+    history = extend_history(baseline.snapshot.history, resealed({"accepted": creation(baseline.snapshot)}), {})
     projected = []
     original = links.option_snapshot
 
@@ -321,6 +336,6 @@ def test_new_answer_can_add_an_unprescribed_field_without_replacing_created_mean
     ref = fingerprint(after)
     event["before"] = {**cast("dict[str, Value]", event["before"]), FRESH: fingerprint(before)}
     event["after"] = {**cast("dict[str, Value]", event["after"]), FRESH: ref}
-    result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"description": event}, content={ref: after})
+    result = save(root, baseline, {"members": [], "inspection": {}}, events={"description": event}, content={ref: after})
     assert result.can_save, result.findings
     assert record_data(load(root).entries[FRESH]) == after

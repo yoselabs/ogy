@@ -4,7 +4,7 @@ from dataclasses import replace
 from typing import cast
 
 import pytest
-from tests.test_v3_answer_creation import CREATED, FRESH, LAYOUTS, create_member, creation, saved_creation, shop
+from tests.test_v3_answer_creation import CREATED, FRESH, LAYOUTS, create_member, creation, resealed, save, saved_creation, shop
 from tests.test_v3_history_review import account
 from tests.test_v3_mutations import inspected
 
@@ -14,7 +14,6 @@ from ogy.v3.inspections import binding_value
 from ogy.v3.model import Value, record_data
 from ogy.v3.storage import read_baseline
 from ogy.v3.transactions import preview_batch
-from ogy.v3.writer import save_batch
 
 
 def inputs(root, case):
@@ -49,7 +48,7 @@ def inputs(root, case):
     elif case in {"stale", "updated"}:
         view = snapshot
         if case == "updated":
-            view = replace(snapshot, history=extend_history(snapshot.history, events, content).reviewed(snapshot.entries))
+            view = replace(snapshot, history=extend_history(snapshot.history, resealed(events), content).reviewed(snapshot.entries))
         assert isinstance(batch, dict) and isinstance(batch["inspection"], dict)
         batch["inspection"]["bindings"] = [{"address": "decision/policy", "seen": fingerprint(binding_value(view, "decision/policy"))}]
     elif case == "value":
@@ -79,9 +78,9 @@ def inputs(root, case):
 def test_imported_history_and_bindings_have_writer_verdict(tmp_path, layout, case, message):
     root = tmp_path / layout
     baseline, batch, events, content = inputs(root, case)
-    history = extend_history(baseline.snapshot.history, events, content)
+    history = extend_history(baseline.snapshot.history, resealed(events), content)
     preview = preview_batch(baseline.snapshot, batch, preview_only=False, creation_history=history)
-    saved = save_batch(root, baseline, batch, events=events, content=content)
+    saved = save(root, baseline, batch, events=events, content=content)
     assert saved.can_save == (not message), saved.findings
     assert preview.can_save == saved.can_save, preview.findings
     assert sorted(f.text for f in preview.findings) == sorted(f.text for f in saved.findings)
@@ -94,8 +93,8 @@ def test_imported_history_and_bindings_have_writer_verdict(tmp_path, layout, cas
 def test_save_bound_preview_agrees_for_all_creation_inputs(tmp_path, layout, case):
     root = tmp_path / layout
     baseline, batch, events, content = inputs(root, case)
-    history = extend_history(baseline.snapshot.history, events, content)
+    history = extend_history(baseline.snapshot.history, resealed(events), content)
     preview = preview_batch(baseline.snapshot, batch, preview_only=False, creation_history=history)
-    saved = save_batch(root, baseline, batch, events=events, content=content)
+    saved = save(root, baseline, batch, events=events, content=content)
     assert preview.can_save == saved.can_save, (preview.findings, saved.findings)
     assert sorted(f.text for f in preview.findings) == sorted(f.text for f in saved.findings)

@@ -4,7 +4,7 @@ from typing import cast
 
 import any_yaml
 import pytest
-from tests.test_v3_answer_creation import CREATED, FRESH, LAYOUTS, create_member, creation, saved_creation, shop
+from tests.test_v3_answer_creation import CREATED, FRESH, LAYOUTS, create_member, creation, resealed, save, saved_creation, shop
 from tests.test_v3_history_review import account, seed
 from tests.test_v3_mutations import inspected
 from tests.test_v3_writer import contents
@@ -18,7 +18,6 @@ from ogy.v3.model import Value, record_data
 from ogy.v3.snapshot import load
 from ogy.v3.storage import read_baseline
 from ogy.v3.transactions import preview_batch
-from ogy.v3.writer import save_batch
 
 
 def describe(root):
@@ -39,7 +38,7 @@ def describe(root):
     ref = fingerprint(after)
     event["before"] = {**cast("dict[str, Value]", event["before"]), FRESH: fingerprint(before)}
     event["after"] = {**cast("dict[str, Value]", event["after"]), FRESH: ref}
-    result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"description": event}, content={ref: after})
+    result = save(root, baseline, {"members": [], "inspection": {}}, events={"description": event}, content={ref: after})
     assert result.can_save, result.findings
 
 
@@ -49,12 +48,12 @@ def test_later_answer_description_is_never_restored_over_live_edit(tmp_path, lay
     saved_creation(root)
     describe(root)
     baseline = read_baseline(root)
-    assert save_batch(root, baseline, inspected(baseline.snapshot, FRESH, "move", {"area": "shop"})).can_save
+    assert save(root, baseline, inspected(baseline.snapshot, FRESH, "move", {"area": "shop"})).can_save
     live = {**record_data(load(root).entries[FRESH]), "says": "Live description."}
     any_yaml.replace(root / "parameter/fresh.yml", live)
     baseline = read_baseline(root)
     before = contents(root)
-    result = save_batch(root, baseline, inspected(baseline.snapshot, "area/work", "patch", {"says": "Updated work."}))
+    result = save(root, baseline, inspected(baseline.snapshot, "area/work", "patch", {"says": "Updated work."}))
     assert not result.can_save, result.findings
     assert contents(root) == before
     assert load(root).entries[FRESH].text("says") == "Live description."
@@ -71,7 +70,7 @@ def test_replay_never_treats_a_live_revert_as_initial_application(tmp_path, layo
     any_yaml.replace(root / "parameter/fresh.yml", live)
     baseline = read_baseline(root)
     before = contents(root)
-    result = save_batch(root, baseline, inspected(baseline.snapshot, "area/work", "patch", {"says": "Updated work."}))
+    result = save(root, baseline, inspected(baseline.snapshot, "area/work", "patch", {"says": "Updated work."}))
     assert not result.can_save, result.findings
     assert contents(root) == before
 
@@ -93,14 +92,14 @@ def test_replay_never_restores_existing_target_of_answer_over_live_edit(tmp_path
         baseline = read_baseline(root)
         event = account(baseline.snapshot)
         batch = {"members": [], "inspection": {}}
-    assert save_batch(root, baseline, batch, events={"accepted": event}).can_save
+    assert save(root, baseline, batch, events={"accepted": event}).can_save
     reviewed = record_data(load(root).entries["parameter/duration"])
     any_yaml.replace(root / f"history/content/{fingerprint(reviewed)}.yml", reviewed)
     live = {**reviewed, "value": 9}
     any_yaml.replace(root / "parameter/duration.yml", live)
     baseline = read_baseline(root)
     before = contents(root)
-    result = save_batch(root, baseline, inspected(baseline.snapshot, "area/work", "patch", {"says": "Updated work."}))
+    result = save(root, baseline, inspected(baseline.snapshot, "area/work", "patch", {"says": "Updated work."}))
     assert not result.can_save, result.findings
     assert contents(root) == before
     assert load(root).entries["parameter/duration"].value("value") == 9
@@ -112,7 +111,7 @@ def test_authored_initial_placement_must_match_recorded_creation(tmp_path, layou
     baseline = shop(root)
     recorded = {"kind": "parameter", "id": "fresh", **CREATED}
     before = contents(root)
-    result = save_batch(
+    result = save(
         root,
         baseline,
         create_member({**CREATED, "area": "shop"}),
@@ -135,9 +134,9 @@ def test_preview_refuses_second_answer_placement_like_writer(tmp_path, layout):
     event["before"] = {**cast("dict[str, Value]", event["before"]), FRESH: fingerprint(before)}
     event["after"] = {**cast("dict[str, Value]", event["after"]), FRESH: fingerprint(after)}
     batch = inspected(baseline.snapshot, FRESH, "patch", {"says": after["says"]})
-    history = extend_history(baseline.snapshot.history, {"second": event}, {fingerprint(after): after})
+    history = extend_history(baseline.snapshot.history, resealed({"second": event}), {fingerprint(after): after})
     preview = preview_batch(baseline.snapshot, batch, preview_only=False, creation_history=history)
-    written = save_batch(root, baseline, batch, events={"second": event})
+    written = save(root, baseline, batch, events={"second": event})
     assert not written.can_save, written.findings
     assert not preview.can_save, preview.findings
     assert any("area cannot be written through sets" in finding.text for finding in preview.findings), preview.findings
@@ -150,10 +149,10 @@ def test_preview_refuses_incoming_creation_over_authored_value_like_writer(tmp_p
     event = creation(baseline.snapshot)
     recorded = {"kind": "parameter", "id": "fresh", **CREATED}
     content: dict[str, Value] = {fingerprint(recorded): recorded}
-    history = extend_history(baseline.snapshot.history, {"accepted": event}, content)
+    history = extend_history(baseline.snapshot.history, resealed({"accepted": event}), content)
     batch = create_member({**CREATED, "value": 9})
     preview = preview_batch(baseline.snapshot, batch, preview_only=False, creation_history=history)
-    written = save_batch(root, baseline, batch, events={"accepted": event}, content=content)
+    written = save(root, baseline, batch, events={"accepted": event}, content=content)
     assert not written.can_save, written.findings
     assert not preview.can_save, preview.findings
 
@@ -164,7 +163,15 @@ def test_superseding_duplicate_creation_reports_integrity_finding(tmp_path, caps
     root = tmp_path / layout
     loaded = saved_creation(root)
     first = record_data(loaded.history.events["accepted"])
-    second = {**first, "at": "2026-12-14T13:00:00+00:00", "supersedes": [{"event": "accepted", "target": FRESH, "fields": [["value"]]}]}
+    second = resealed(
+        {
+            "second": {
+                **first,
+                "at": "2026-12-14T13:00:00+00:00",
+                "supersedes": [{"event": "accepted", "target": FRESH, "fields": [["value"]]}],
+            }
+        }
+    )["second"]
     any_yaml.replace(root / "history/events/second.yml", second)
     snapshot = load(root)
     assert not snapshot.errors
@@ -187,7 +194,7 @@ def test_ordinary_live_revert_is_not_a_first_application(tmp_path, layout, conve
     event = account(baseline.snapshot, chose="three")
     result = {**original, "value": 3}
     event["after"] = {**cast("dict[str, Value]", event["after"]), "parameter/duration": fingerprint(result)}
-    assert save_batch(
+    assert save(
         root, baseline, {"members": [], "inspection": {}}, events={"accepted": event}, content={fingerprint(result): result}
     ).can_save
     baseline = read_baseline(root)
@@ -197,7 +204,7 @@ def test_ordinary_live_revert_is_not_a_first_application(tmp_path, layout, conve
         member = batch["members"][0]
         assert isinstance(member, dict)
         member["reason"] = "Describe the duration."
-    assert save_batch(root, baseline, batch).can_save
+    assert save(root, baseline, batch).can_save
     if conversion:
         converted = record_data(load(root).entries["parameter/duration"])
         any_yaml.replace(root / f"history/content/{fingerprint(converted)}.yml", converted)
@@ -205,7 +212,7 @@ def test_ordinary_live_revert_is_not_a_first_application(tmp_path, layout, conve
     baseline = read_baseline(root)
     assert not baseline.snapshot.errors
     before = contents(root)
-    saved = save_batch(root, baseline, inspected(baseline.snapshot, "area/work", "patch", {"says": "Updated."}))
+    saved = save(root, baseline, inspected(baseline.snapshot, "area/work", "patch", {"says": "Updated."}))
     assert not saved.can_save, saved.findings
     assert contents(root) == before
     assert load(root).entries["parameter/duration"].value("value") == 5
@@ -216,7 +223,7 @@ def test_retained_creation_cannot_be_recreated_in_another_area(tmp_path, layout)
     root = tmp_path / layout
     saved_creation(root)
     baseline = read_baseline(root)
-    assert save_batch(root, baseline, inspected(baseline.snapshot, FRESH, "patch", {"says": "Described."})).can_save
+    assert save(root, baseline, inspected(baseline.snapshot, FRESH, "patch", {"says": "Described."})).can_save
     (root / "parameter/fresh.yml").unlink()
     baseline = read_baseline(root)
     before = contents(root)
@@ -224,7 +231,7 @@ def test_retained_creation_cannot_be_recreated_in_another_area(tmp_path, layout)
     for history in (None, baseline.snapshot.history):
         preview = preview_batch(baseline.snapshot, batch, preview_only=False, creation_history=history)
         assert not preview.can_save, preview.findings
-    assert not save_batch(root, baseline, batch).can_save
+    assert not save(root, baseline, batch).can_save
     assert contents(root) == before
 
 
@@ -237,11 +244,11 @@ def test_imported_creation_cannot_replace_existing_live_entry_in_preview(tmp_pat
     any_yaml.replace(root / "parameter/fresh.yml", {**recorded, "value": 9})
     baseline = read_baseline(root)
     content: dict[str, Value] = {fingerprint(recorded): recorded}
-    history = extend_history(baseline.snapshot.history, {"accepted": event}, content)
+    history = extend_history(baseline.snapshot.history, resealed({"accepted": event}), content)
     batch: Value = {"members": [], "inspection": {}}
     before = contents(root)
     preview = preview_batch(baseline.snapshot, batch, preview_only=False, creation_history=history)
-    saved = save_batch(root, baseline, batch, events={"accepted": event}, content=content)
+    saved = save(root, baseline, batch, events={"accepted": event}, content=content)
     assert not saved.can_save, saved.findings
     assert not preview.can_save, preview.findings
     assert any("outside its recorded transition" in f.text for f in preview.findings)
@@ -253,7 +260,15 @@ def test_readiness_reports_duplicate_creation_without_raising(tmp_path, capsys, 
     root = tmp_path / layout
     loaded = saved_creation(root)
     first = record_data(loaded.history.events["accepted"])
-    second = {**first, "at": "2026-12-14T13:00:00+00:00", "supersedes": [{"event": "accepted", "target": FRESH, "fields": [["value"]]}]}
+    second = resealed(
+        {
+            "second": {
+                **first,
+                "at": "2026-12-14T13:00:00+00:00",
+                "supersedes": [{"event": "accepted", "target": FRESH, "fields": [["value"]]}],
+            }
+        }
+    )["second"]
     any_yaml.replace(root / "history/events/second.yml", second)
     assert run(["check", str(root), "--ready", "flow/order"]) == 3
     output = capsys.readouterr().out
@@ -279,7 +294,7 @@ def test_unrelated_creation_does_not_block_first_step_application(tmp_path, layo
     baseline = read_baseline(root)
     batch = inspected(baseline.snapshot, "area/work", "patch", {"says": "Updated."})
     preview = preview_batch(baseline.snapshot, batch)
-    saved = save_batch(root, baseline, batch)
+    saved = save(root, baseline, batch)
     assert preview.can_save, preview.findings
     assert saved.can_save, saved.findings
     assert load(root).entries["flow/f"].records("steps")[0].text("id") == "work"
