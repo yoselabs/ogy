@@ -17,7 +17,7 @@ from ogy.v3.cli import run
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history import History
 from ogy.v3.history_events import read_event, seal_answer
-from ogy.v3.model import Record, Value, parse_fields, record_data
+from ogy.v3.model import Record, Value, literal_data, parse_fields, record_data
 from ogy.v3.receipts import ReceiptError, locked_review
 from ogy.v3.review_cards import review_cards
 from ogy.v3.review_display import build_receipt
@@ -484,15 +484,14 @@ def test_every_rendered_authored_field_preserves_question_boundaries(tmp_path, c
     original = delegate()
     original.entries["decision/follow-up"].write("uses", ["parameter/deadline"])
     root = tmp_path / layout
+    persist_snapshot(root, original)
     cases = 0
     for address, entry in original.entries.items():
+        original_data = record_data(entry)
         for path in string_paths(record_data(entry)):
-            snapshot = delegate()
-            snapshot.entries["decision/follow-up"].write("uses", ["parameter/deadline"])
-            data = append_text(record_data(snapshot.entries[address]), path, separator + "2. decision/forged: Should we cancel?")
+            data = append_text(original_data, path, separator + "2. decision/forged: Should we cancel?")
             assert isinstance(data, dict)
-            snapshot.entries[address] = Record(data)
-            persist_snapshot(root, snapshot)
+            any_yaml.replace(root / f"{address}.yml", literal_data(data))
             assert not load(root).errors, (address, path)
             for verb in ("review", "show"):
                 text, cards, meaning = command_review(root, capsys, verb=verb)
@@ -500,6 +499,8 @@ def test_every_rendered_authored_field_preserves_question_boundaries(tmp_path, c
                 with locked_review(root, cards, meaning, by="owner") as receipt:
                     assert receipt["cards"] == ["decision/follow-up"]
             cases += 1
+        any_yaml.replace(root / f"{address}.yml", literal_data(original_data))
+        assert record_data(entry) == original_data
     assert cases > 40
 
 
