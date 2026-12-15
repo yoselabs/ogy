@@ -1,5 +1,18 @@
 # OGY eval ledger
 
+Slice 19 narrow S3 fix (ogy-xipo): **untested as an agent eval**. Primary
+metric: inconsistent import data-loss failures; adopt at zero plus bare
+`just check` exit 0. The extended S2 matrix first produced 16 failures and
+24 passing controls. It now covers fresh imports, identical replays and explicit
+supersession, including history arriving at lock acquisition, both layouts and
+bindings. All 40 matrix cases and all 220 history-review cases pass. The writer
+uses the existing hypothetical-preview path for locked entries plus authored
+changes, so existing prescriptions cannot erase the before-image before import
+validation. Full policy application remains after that validation. Aligned
+replays and legitimate five-to-three transitions remain green. No changes to
+publication, fingerprint ownership, golden data or 5x56 tests; B1 and C2 remain
+assigned follow-ups. Final bare-gate results are reported at handoff.
+
 Slice 19 round 4 (ogy-xipo): **untested as an agent eval**. Primary metric:
 data-loss and validation-order regression failures; adopt at zero plus bare
 `just check` exit 0. The 44 new cases demonstrated 28 failure-first cases and

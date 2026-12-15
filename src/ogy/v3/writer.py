@@ -18,7 +18,7 @@ from ogy.v3.history_events import references, require
 from ogy.v3.history_write import prepare_history, resolve_history, retained_history
 from ogy.v3.inspections import unpack_batch
 from ogy.v3.links import Finding
-from ogy.v3.model import record_data, shape_error
+from ogy.v3.model import Record, record_data, shape_error
 from ogy.v3.mutations import operation_events
 from ogy.v3.part_ids import identity_registry, normalize_allocations
 from ogy.v3.protection import check_history
@@ -90,8 +90,8 @@ def prepare_locked(
         return current, BatchPreview(None, tuple(protected))
     authority = current
     if events or content:
-        # Carried assertions are checked only after imported reservations and references exist.
-        literal = preview_batch(current, unpack_batch(batch)[0], preview_only=True)
+        # Keep authored content intact until import validation; existing policy must not repair it first.
+        literal = preview_batch(option_snapshot(current, Record({"sets": {}})), unpack_batch(batch)[0], preview_only=True)
         if literal.snapshot is None:
             return current, literal
         history = resolve_history(current, literal.snapshot, combined)

@@ -515,26 +515,58 @@ def test_inspected_durable_prescriptions_detect_conflicts_before_locked_projecti
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
 @pytest.mark.parametrize("binding", [False, True])
-def test_unchanged_import_cannot_discard_different_live_content(tmp_path, layout, binding):
-    """S2: the actual unit is not part of the import's claimed no-change transition."""
+@pytest.mark.parametrize("context", ["fresh", "replay", "supersede", "replay-at-lock", "supersede-at-lock"])
+@pytest.mark.parametrize("aligned", [False, True])
+def test_unchanged_import_cannot_discard_different_live_content(tmp_path, monkeypatch, layout, binding, context, *, aligned):
+    """S2/S3: existing policy cannot erase the live before-image used to validate an import."""
     root = tmp_path / layout
     seed(root, options=[{"id": "strip", "sets": {"parameter/duration": {"unit": None}}}])
-    live: dict[str, Value] = {"kind": "parameter", "id": "duration", "area": "work", "value": 5, "unit": "days"}
-    retained = {key: value for key, value in live.items() if key != "unit"}
+    retained: dict[str, Value] = {"kind": "parameter", "id": "duration", "area": "work", "value": 5}
+    live = dict(retained) if aligned else {**retained, "unit": "days"}
     any_yaml.replace(root / "parameter/duration.yml", live)
     baseline = read_baseline(root)
     event = account(baseline.snapshot, chose="strip")
     ref = fingerprint(retained)
     for side in ("before", "after"):
         event[side] = {"decision/policy": fingerprint(record_data(baseline.snapshot.entries["decision/policy"])), "parameter/duration": ref}
+
+    def install():
+        any_yaml.replace(root / "history/events/strip.yml", event)
+        any_yaml.replace(root / "history/content" / f"{ref}.yml", retained)
+
+    if context in {"replay", "supersede"}:
+        install()
+        baseline = read_baseline(root)
+    original = writer.acquire
+    before = []
+
+    def acquire(*args):
+        if context.endswith("-at-lock"):
+            install()
+        before.append(contents(tmp_path))
+        return original(*args)
+
+    monkeypatch.setattr(writer, "acquire", acquire)
+    incoming = dict(event)
+    key = "strip"
+    if context.startswith("supersede"):
+        key = "replacement"
+        incoming["supersedes"] = [
+            {"event": "strip", "target": target, "fields": []} for target in ("decision/policy", "parameter/duration")
+        ]
+    path: Value = ["value"] if aligned else ["unit"]
+    value: Value = 5 if aligned else "days"
     batch: Value = {
         "members": [],
-        "inspection": {"bindings": [{"address": "parameter/duration", "path": ["unit"], "seen": fingerprint("days")}] if binding else []},
+        "inspection": {"bindings": [{"address": "parameter/duration", "path": path, "seen": fingerprint(value)}] if binding else []},
     }
-    before = contents(tmp_path)
-    saved = save_batch(root, baseline, batch, events={"strip": event}, content={ref: retained})
-    assert not saved.can_save and any(f.check == "R1" for f in saved.findings), saved.findings
-    assert contents(tmp_path) == before
+    saved = save_batch(root, baseline, batch, events={key: incoming}, content={ref: retained})
+    assert saved.can_save is aligned, saved.findings
+    if not aligned:
+        assert any(f.check == "R1" for f in saved.findings)
+        assert contents(tmp_path) == before[-1]
+    else:
+        assert record_data(load(root).entries["parameter/duration"]) == retained
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
