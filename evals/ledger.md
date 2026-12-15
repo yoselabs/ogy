@@ -1,5 +1,33 @@
 # OGY eval ledger
 
+### ogy-31e11-cli-renewal Exercise renewal through the merged CLI (2026-12-15)
+
+Question: does a reviewed owner CLI switch renew an area grant for a later member?
+Primary engineering metric: wrong renewal or authority verdicts; adopt at zero in
+entries and facts. Untested as an agent eval; deterministic regression only.
+
+The old test failed in both layouts after the slice 25 merge because it expected
+the obsolete switching diagnostic. The replacement gives the fixture two options
+granting the same area, answers the first, creates `later` with CLI put, and uses
+CLI review and answer to switch to the second. The printed review lists `later`
+and the displaced grant; the retained membership includes `later`, the new grant
+covers both members, and the old event covers neither. A delegated CLI answer for
+`later` succeeds. No fabricated renewal event, manual seal or history replacement
+remains in this scenario. Same-option answers are refused by the existing transition.
+
+Both renewal cases pass; the requested focused suite passes 211 cases in 29.11
+seconds. Lint, typecheck, architecture and ogy check pass. The final requested
+v3/MCP/retirement suite passes all 3,918 cases in 372.72 seconds (four workers).
+Design and roadmap now describe the exposed CLI switch. This corrects the earlier
+ogy-31e11 and ogy-31e11-reviewed-members claims that CLI renewal was unavailable.
+No production code, authority rule, goldens or new test files changed.
+
+WHAT ELSE: coordinator full gate/replay and existing legacy membership follow-up
+ogy-q9yzy. No Git operations or just check; bead stays in progress for coordinator.
+
+Record: ogy-31e11-cli-renewal.
+
+
 ### ogy-31e11-reviewed-members Area grant review boundaries (2026-12-15)
 
 **Untested as an agent eval**; deterministic regression only. Question: can an
@@ -36,7 +64,8 @@ No goldens changed: existing frozen review cards have no area grants. No new tes
 file, v1-retirement row, authority rule, publication or snapshot-opening change;
 no Git operation or `just check`.
 
-WHAT ELSE: coordinator full gate/replay; CLI renewal remains slice 25. Legacy
+WHAT ELSE: coordinator full gate/replay. CLI renewal now uses slice 25's reviewed switch
+(see ogy-31e11-cli-renewal). Legacy
 receipts without reviewed membership, including pre-fix sealed membership without
 the new displayed mapping, remain on ogy-q9yzy; no upgrade path added. The optional
 Astra retained-membership comparison is included, so no new bead is needed for it.
@@ -489,7 +518,7 @@ all became green. T1 adds an outside-target decision after an area grant and kee
 inside-target control; exclusion already worked. Explicit supersession guards decision
 choice and prescribed fields; a same-batch grant attempt leaves files unchanged. Owner
 grant then delegated agent choice runs through the real CLI; owner authority over an
-agent answer is accepted (general switching remains slice 25).
+agent answer is accepted (the general switch transaction is provided by slice 25).
 
 Mutation probes change only process memory: bypass the named `require` or compile one
 removed eligibility predicate, then run its exact pytest scenario. All nine detected:
@@ -3523,9 +3552,9 @@ The initial focused run was red (18 failures, including fixture setup errors
 corrected before green). The T1 same-area arrival failed directly on old behavior.
 Tests cover new and moved-in decisions, moved-out and removed members, retained
 membership integrity, legacy denial, exact R2/R3 refusals, unchanged files after
-refusal, and a reviewed historical renewal. The CLI explicitly refuses a second
-answer until slice 25; renewal is therefore exercised with a sealed reviewed
-owner successor and explicit supersession, then a real delegated CLI answer.
+refusal, and initially a reviewed historical renewal. After the slice 25 merge,
+ogy-31e11-cli-renewal replaces the fabricated successor with a real reviewed CLI
+switch followed by a delegated CLI answer.
 The first broad run passed 3,813 cases and found five failures: two removal-test
 calls already corrected during that run, and three unchanged goldens detecting
 empty membership on ordinary answers. The writer now stores membership only for
@@ -3540,7 +3569,8 @@ twice (2), bypassing live activation validation (4), and suppressing the specifi
 membership diagnostic (6). Positive controls passed in the current-area and explicit-target runs.
 Mutation harness: `/tmp/area_freeze_mutations.py`; source files were never mutated.
 
-WHAT ELSE: coordinator full gate and replay; CLI renewal remains slice 25.
+WHAT ELSE: coordinator full gate and replay. CLI renewal is covered by
+ogy-31e11-cli-renewal through slice 25's reviewed switch.
 Legacy membership renewal is recorded on P3 `ogy-q9yzy`; no upgrade path added.
 Final validation: `just lint`, `just typecheck`, `just arch` and `just ogy check`
 pass. The requested `pytest tests/test_v3*.py tests/test_mcp_v3.py

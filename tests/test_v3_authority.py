@@ -667,28 +667,43 @@ def test_area_grant_intersects_retained_and_current_membership(tmp_path, layout,
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])
 def test_reviewed_area_renewal_covers_new_members(tmp_path, capsys, layout):
+    """ogy-31e11: A reviewed owner switch renews membership through the real CLI."""
     root = tmp_path / layout
-    permission = area_grant(root)
+    area_grant(root, answered=False)
     snapshot = load(root)
-    snapshot.add(Record({"kind": "decision", "id": "later", "area": "shop", "options": [{"id": "keep"}]}))
+    grant = snapshot.entries["decision/grant"]
+    option = record_data(grant.options()[0])
+    grant.write("options", [option, {**option, "id": "renew"}])
     persist_snapshot(root, snapshot)
-    assert command_answer(root, "decision/grant", "allow") == 3
-    assert "already answered: decision/grant; switching is slice 25" in capsys.readouterr().out
-    # Slice 25 is not exposed yet: prepare a fresh reviewed owner successor through
-    # the live builder, then retain explicit supersession of the original answer.
-    previous = snapshot.history
-    snapshot.history = History({}, previous.content)
-    renewal = record_data(record_answer(snapshot, "decision/grant", "allow", identity="renewed"))
-    renewal["supersedes"] = [{"event": permission, "target": "decision/grant", "fields": [["options", "allow"]]}]
-    snapshot.history = History(
-        {**previous.events, "renewed": read_event("renewed", seal_answer("renewed", renewal))}, snapshot.history.content
+    assert command_answer(root, "decision/grant", "allow") == 0
+    permission = next(answer.id for answer in effective_answers(load(root)) if answer.decision == "decision/grant")
+    command_put(
+        root,
+        {
+            "members": [{"address": "decision/later", "create": {"area": "shop", "options": [{"id": "keep"}]}}],
+            "inspection": {"absent": ["decision/later"]},
+        },
     )
-    snapshot.effective_view = None
-    persist_snapshot(root, snapshot)
-    assert not load(root).errors
-    assert "renewed" in card_authority(load(root), "decision/later").child("grants").data
     assert permission not in card_authority(load(root), "decision/later").child("grants").data
-    assert command_answer(root, "decision/later", "keep", by="agent", delegated="renewed") == 0
+    capsys.readouterr()
+    assert run(["review", str(root), "--cards", "decision/grant"]) == 0
+    output = capsys.readouterr().out
+    display = review_cards(load(root), ["decision/grant"])
+    assert display.fingerprint in output
+    assert "Area grant renew area/shop decisions: decision/later, decision/policy" in output
+    assert f"Displaces {permission} option allow:" in output
+    assert command_answer(root, "decision/grant", "renew", meaning=display.fingerprint) == 0
+    current = load(root)
+    assert not current.errors
+    renewed = next(answer.id for answer in effective_answers(current) if answer.decision == "decision/grant")
+    assert renewed != permission
+    assert current.history.events[renewed].child("area_members").strings("area/shop") == ["decision/later", "decision/policy"]
+    for decision in ("decision/later", "decision/policy"):
+        grants = card_authority(current, decision).child("grants").data
+        assert renewed in grants
+        assert permission not in grants
+    assert command_answer(root, "decision/later", "keep", by="agent", delegated=renewed) == 0
+    assert not load(root).errors
 
 
 @pytest.mark.parametrize("layout", ["entries", "facts"])

@@ -531,8 +531,9 @@ History decoding checks mapping/list shape and canonical identities, and validat
 requires exactly the reviewed area targets and decisions known in current or retained
 entry content (so later removal remains valid history). Legacy events without this
 member load but grant no area coverage, with an explicit refusal diagnostic. Only a
-new reviewed owner answer captures a wider membership; the CLI's second-answer path
-still awaits slice 25, with historical-successor coverage tested at function level.
+new reviewed owner answer captures a wider membership. Slice 25 exposes renewal
+through a reviewed CLI switch to a different option granting the same area;
+re-answering the same option is refused.
 
 1. `put` edits the candidate. Builders see effective policy by default. Show a pending replacement alongside it. A proposal recommends, an answer selects, and only effective answers activate effects.
 2. `review` or a focused `show` displays current meaning, ordered cards, options, proposal, consequences, targets and authority, and prints the display fingerprint. Nothing is stored between `review` and `answer` (coordinator decision C8, 2026-12-15). A batch yes covers precisely those cards. A bare yes cannot select a changing queue. Clarify ambiguous replies.
