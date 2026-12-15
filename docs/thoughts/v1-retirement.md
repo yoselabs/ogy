@@ -161,7 +161,8 @@ overlap. Groups:
 | changeslater | Dropped: it checks timestamp order, which explicit supersession replaces (C9d). |
 | decidedstamp | Dropped, with the generated `decided` stamp (see outdated-decided). |
 | optionput (`optionput.py`) | Its refusals of a missing `decided` line and of missing reasons inside option effects: dropped (`decided` is derived; reasons inside effects are C4a). |
-| kindtrial, optionpairs | Dropped with options trial; v3 does not refuse an option for its effects. |
+| kindtrial | Validates proposed kind-field declarations in memory and refuses newly introduced kind lint problems. Dropped with kind-file declarations; v3 has a fixed schema in code. |
+| optionpairs | Dropped with options trial; v3 does not refuse an option for its effects. |
 | astoday | Status-quo options must name their `keeps` evidence: dropped with `keeps`, or a C1c successor (not built). **(not in §9)** |
 | delegation | R3: authority and delegation scope. |
 | followup | Dropped: a promised follow-up is a pending decision in v3. **(not in §9)** |
@@ -251,6 +252,13 @@ Each group dies with the verb, kind or mechanism it serves. Where a job survives
 | Build ledger family: `astgrep.py`, `astoday.py`, `built.py`, `buildparts.py`, `builtmigrate.py`, `citations.py`, `evidence.py`, `evidencecheck.py`, `junit.py`, `proofreceipt.py`, `restamp.py`, `statement.py`, `moved.py`, `captured.py`, `stamping.py`, `stampsrc.py`, `stampverb.py`, `receipts.py`, `tracker.py` | Cut (section 5). |
 | Hooks and agents: `agenthooks.py`, `hookedit.py`, `hookowed.py`, `hooks.py`, `prek.py` | Adapters over v3 `check` (section 5). |
 | Kind tooling: `kindmap.py`, `kindexample.py`, `kindtext.py`, `kindinput.py`, `kindlint*.py`, `kindreasons.py`, `kindchange.py` | Go with `kinds` (generated help from the v3 schema). |
+| `brief.py`, `briefchange.py` | design-v3 §9 `work` and `show`: computed work and focused views replace build-change briefs; build-ledger details are cut with §9 `stamp`. |
+| `kindlint.py`, `kindlint_change.py` | design-v3 §9 `kinds` and `migrate`: generated help from the schema and converter batches replace kind-file declarations and migration lints. |
+| `kindtrial.py` | Validates proposed kind-field declarations in memory and refuses newly introduced kind lint problems (`kindtrial.py:68`). Dropped with kind-file declarations; design-v3 §9 `kinds` replaces them with the schema in code. |
+| `trial.py`, `trialleak.py` | design-v3 §9 `put`: `trial.py:87` applies changed option effects in scratch repositories and refuses new findings. Scratch option-effect trials and leaked-trial-answer detection are dropped, because v3 saves incomplete candidates. **(not in §9)** the trial checks themselves have no explicit §9 row. |
+| `removal.py` | design-v3 §9 `remove`, `review` and `answer`: withdrawal preview and approved removal replace direct removal. |
+| `removalcost.py` | Computes surviving backlinks for proposed null effects before approval (`removalcost.py:42-59`), excluding entries removed by the same option. The review obligation survives retirement: design-v3 §9 `review` and `answer` must disclose those effects before approval. |
+| `removed.py`, `removed_moves.py` | design-v3 §9 `history` and `move`: durable history over stable identity replaces removed ledgers and their address rewrites. **(not in §9)** the ledger rewrite mechanism has no explicit §9 row. |
 
 ## Order (proposal, for the owner to change)
 
@@ -260,20 +268,34 @@ stamping and evidence; `snapshot.py` imports `built.Parts`; `web/cache.py` and `
 
 1. Phase 4: `ogy` points at v3 (the tests that still read the repository's v1 data, `tests/test_astgrep.py`, `tests/test_task_head.py`, `tests/test_kind_reasons.py`, `tests/test_inspect.py`, `tests/test_web.py` and `tests/test_web_standing.py`, move to the converted KB or go in this PR; so do `[project.scripts]` in `pyproject.toml` and `src/ogy/__main__.py`, which both route through the v1 `entry.py`: the switch itself is a phase 4 change) and the converter converts ogy's own KB; v1 is then read only through the converter. The same PR
    moves the adapters that call the retired `hook` verb (`justfile` `kb` recipe, `.config/pre-commit-config.yaml`) onto v3 `check`.
+   Importer targets: `ogy.entry`, `ogy.__main__`.
 2. Phase 5: (a) skills rewritten; (b) MCP adapter on six verbs beside the v1 adapter; (c) the owner's decision on the board and the
    HTML export, then one PR that removes `entry.py`'s board import, the board, the `ops.py` HTML export and their core imports;
    (d) tracker runner with its tests and the `ops`/`commands` imports; (e) build ledger family with every consumer in the same PR
    (`snapshot.py`, `cli.py`, `commands.py`, `ops.py`, `check.py`, `lints.py`, `held.py`, `show.py`, `history.py`, `capture.py`,
    `workcause.py` import it); (f) v1 kinds, fixtures and the AGENTS.md rules; (g) the final deletion of v1 commands, `ogy.cli` and `entry.py` (the console script and `__main__.py` already point at v3 since phase 4). Each PR also updates the import-linter contracts and `[project.scripts]` for the modules it removes, and
    rewires the other consumers it finds (`tests/conftest.py`, `review.py`, `optionput.py` import ledger code).
+   Importer targets: `ogy.entry`, `ogy.cli`, `ogy.commands`, `ogy.ops`, `ogy.tracker`, `ogy.built`, `ogy.ontology`, `ogy.web`.
 3. In each PR, delete the matching `COMMANDS` names, kind files, fixtures, test files and AGENTS.md lines, so no step leaves two
    versions of one thing.
+   Importer targets: `ogy.commandnames`, `ogy.kinds`.
 
 ## Keeping this list true
 
-Two checks would stop it drifting before phase 5 and are proposed as a bead, not built here: a test that every name in
-`commandnames.COMMANDS`, every `Problem` and `Status` value, every kind file and every `src/ogy/*.py` appears in this file, and
-an import-graph check per removal step (what still imports the module being deleted).
+`tests/test_v1_retirement_inventory.py` checks every command, `Problem` and `Status` value, kind filename and top-level Python
+module against complete comma-separated names in its own inventory section's table first column (modules only in section 9).
+Wildcards, destination columns and prose substrings cannot cover a name.
+It runs in the normal pytest gate under `just check`.
+
+Run `just v1-importers ogy.cli` before removing a module, or `just v1-importers 2` for the named Importer targets of Order step 2.
+Step targets are the named boundaries above, not a transitive dependency closure; check each additional module before deleting it.
+The stdlib-only `tools/v1_importers.py` scans Python imports in `src/`, `tests/` and `tools/`, including relative and lazy imports.
+It prints sorted unique file paths and exits 0; add `--none-ok` to fail with exit 1 while importers remain.
+`--root` selects a different repository and must be a directory containing at least one of `src/`, `tests/` or `tools/`.
+A step's Importer targets declaration must be one complete backticked, comma-separated list on one line; malformed declarations
+and invalid roots exit 2. Invalid Python fails the scan rather than being skipped. Imports inside strings and dynamic
+imports are outside the AST import scan; `from` names are conservatively treated as possible submodules as well as attributes.
+`tests/test_v1_importers.py` exercises `main()` in process on fabricated trees, including help and removal-gate exit codes, in `just check`.
 
 ## What this list does not decide
 

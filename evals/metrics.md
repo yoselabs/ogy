@@ -1632,3 +1632,15 @@ excluded. This supports regression coverage, not an agent-quality claim.
 Scope, no-binding behavior and fingerprint ownership are recorded in the
 [ledger](ledger.md) under Slice 20 (ogy-njo7). Final gate result is reported at
 handoff.
+
+V1 retirement inventory (ogy-51ln, 2026-12-15) is **untested as an agent eval**.
+Primary engineering metric: a name removed from the document causes an inventory-test failure.
+Adopt when the scratch mutation fails, restoration passes, and importer tests, lint and types are clean.
+Observed: the original brief-row mutation failed naming `brief.py` and `briefchange.py`.
+Review regressions then produced 18 failures: cross-section/prose/partial-name coverage,
+invalid scan roots and incomplete target declarations. The stricter section-scoped inventory
+exposed the missing explicit `trial.py` module; its disposition is now documented separately
+from kind-field declaration validation. All 52 focused cases pass after fixes.
+Fabricated-tree tests exercise ordinary, relative and Python 3.15 lazy imports, numbered steps,
+malformed target lists, missing/empty/non-directory roots, help, unknown flags and removal-gate
+exit codes through `main()` in process. No agent metric was measured.

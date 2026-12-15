@@ -1,0 +1,130 @@
+"""In-process removal gates over a fabricated repository (ogy-51ln)."""
+
+from __future__ import annotations
+
+import ast
+lazy from pathlib import Path
+
+import pytest
+from tools.v1_importers import main
+
+
+def write(root: Path, name: str, text: str) -> None:
+    path = root / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "import ogy.cli",
+        "import os, ogy.cli as command",
+        "from ogy import cli as command",
+        "from ogy.cli import main",
+        "from ogy.cli.child import main",
+        "from . import cli",
+        "from .cli import main",
+        "lazy import ogy.cli",
+        "lazy from ogy import cli",
+        "lazy from .cli import main",
+        "if False:\n    import ogy.cli",
+    ],
+)
+def test_main_lists_all_import_forms(tmp_path: Path, capsys: pytest.CaptureFixture[str], source: str) -> None:
+    ast.parse(source)  # Python 3.15 parses lazy imports without rewriting their source.
+    write(tmp_path, "src/ogy/consumer.py", source)
+    write(tmp_path, "tests/consumer.py", "from ogy import cli\nimport ogy.cli")
+    write(tmp_path, "tools/consumer.py", "from ogy.cli import *")
+    write(tmp_path, "src/ogy/unrelated.py", 'import ogy.client\ns = "import ogy.cli"\n# import ogy.cli')
+    write(tmp_path, "elsewhere/ignored.py", "import ogy.cli")
+    assert main(["ogy.cli", "--root", str(tmp_path)]) == 0
+    assert capsys.readouterr().out.splitlines() == ["src/ogy/consumer.py", "tests/consumer.py", "tools/consumer.py"]
+    assert main(["ogy.cli", "--root", str(tmp_path), "--none-ok"]) == 1
+
+
+@pytest.mark.parametrize("filename", ["src/ogy/nested/consumer.py", "src/ogy/nested/__init__.py"])
+def test_parent_relative_imports_resolve_from_the_package(tmp_path: Path, capsys: pytest.CaptureFixture[str], filename: str) -> None:
+    write(tmp_path, filename, "from .. import cli\nlazy from ..cli import main")
+    assert main(["ogy.cli", "--root", str(tmp_path)]) == 0
+    assert capsys.readouterr().out.splitlines() == [filename]
+
+
+def test_step_uses_only_its_documented_targets(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    write(
+        tmp_path,
+        "docs/thoughts/v1-retirement.md",
+        "## Order (proposal)\n\n1. First.\n   Importer targets: `ogy.cli`, `ogy.model`.\n"
+        "2. Second.\n   Importer targets: `ogy.receipts`.\n\n## Keeping this list true\n`ogy.other`\n",
+    )
+    write(tmp_path, "src/ogy/one.py", "from .cli import run")
+    write(tmp_path, "tests/two.py", "from ogy import model")
+    write(tmp_path, "tools/three.py", "import ogy.receipts")
+    assert main(["1", "--root", str(tmp_path), "--none-ok"]) == 1
+    assert capsys.readouterr().out.splitlines() == ["src/ogy/one.py", "tests/two.py"]
+    assert main(["2", "--root", str(tmp_path)]) == 0
+    assert capsys.readouterr().out.splitlines() == ["tools/three.py"]
+    with pytest.raises(SystemExit) as unknown:
+        main(["3", "--root", str(tmp_path)])
+    assert unknown.value.code == 2
+
+
+def test_none_ok_is_green_after_the_last_import_is_removed(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    write(tmp_path, "src/ogy/consumer.py", "import ogy.client")
+    assert main(["ogy.cli", "--root", str(tmp_path), "--none-ok"]) == 0
+    assert capsys.readouterr().out == ""
+
+
+@pytest.mark.parametrize("shape", ["missing", "empty", "file", "src-file"])
+def test_invalid_scan_roots_are_refused(tmp_path: Path, capsys: pytest.CaptureFixture[str], shape: str) -> None:
+    root = tmp_path / "root"
+    if shape == "file":
+        root.write_text("not a repository", encoding="utf-8")
+    elif shape != "missing":
+        root.mkdir()
+        if shape == "src-file":
+            (root / "src").touch()
+    with pytest.raises(SystemExit) as refused:
+        main(["ogy.cli", "--root", str(root), "--none-ok"])
+    assert refused.value.code == 2
+    assert "root" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        "`ogy.cli`, ogy.model.",
+        "`ogy.cli`,\n   `ogy.model`.",
+        "`ogy.cli`\n   `ogy.model`.",
+        "`ogy.cli`,",
+        "`ogy.cli`, `ogy.model",
+        "`ogy.cli` garbage.",
+        "`ogy.cli`.\n   Importer targets: `ogy.model`.",
+    ],
+)
+def test_malformed_step_targets_are_refused(tmp_path: Path, capsys: pytest.CaptureFixture[str], declaration: str) -> None:
+    write(tmp_path, "src/ogy/consumer.py", "import ogy.client")
+    write(tmp_path, "docs/thoughts/v1-retirement.md", f"## Order\n1. First.\n   Importer targets: {declaration}\n")
+    with pytest.raises(SystemExit) as refused:
+        main(["1", "--root", str(tmp_path), "--none-ok"])
+    assert refused.value.code == 2
+    assert "Importer targets" in capsys.readouterr().err
+
+
+def test_invalid_python_is_reported_instead_of_skipped(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    write(tmp_path, "tests/broken.py", "def broken(")
+    with pytest.raises(SystemExit) as broken:
+        main(["ogy.cli", "--root", str(tmp_path), "--none-ok"])
+    assert broken.value.code == 2
+    assert "broken.py" in capsys.readouterr().err
+
+
+def test_help_and_unknown_flags_work_without_reading_a_tree(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as helped:
+        main(["--help"])
+    assert helped.value.code == 0
+    assert "--none-ok" in capsys.readouterr().out
+    for flag in ["--unknown", "--none"]:
+        with pytest.raises(SystemExit) as refused:
+            main(["ogy.cli", flag])
+        assert refused.value.code == 2
