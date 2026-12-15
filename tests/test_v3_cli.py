@@ -2,9 +2,15 @@
 
 import json
 import os
+import pickle
 from collections import Counter
+from copy import deepcopy
+from functools import cache
+from io import BytesIO
 from pathlib import Path
 from shutil import copyfile, copytree
+from stat import S_IFMT
+from types import MappingProxyType
 
 import any_yaml
 import pytest
@@ -12,6 +18,7 @@ from git_porcelain import run_git
 from tests.conftest import commit, init_repo
 from tests.v3_records import write_answer
 
+from ogy.v3 import cli as cli_module
 from ogy.v3 import snapshot as snapshot_module
 from ogy.v3.cli import check, run
 from ogy.v3.snapshot import load, read_context, working_paths
@@ -25,6 +32,14 @@ FROZEN = [
     "t1",
     *(f"overlay/{path.stem}" for path in sorted((PROJECT / "tests/fixtures/v3/gap-decisions").glob("*.yml"))),
 ]
+
+
+def snapshot_content(snapshot):
+    stream = BytesIO()
+    encoder = pickle.Pickler(stream)
+    encoder.dispatch_table = {MappingProxyType: lambda value: (dict, (dict(value),))}
+    encoder.dump(snapshot)
+    return stream.getvalue()
 
 
 def copy_frozen_fixture(source: Path, destination: Path) -> Path:
@@ -58,6 +73,22 @@ def frozen_cli_commands(root: Path) -> list[list[str]]:
     ]
 
 
+def frozen_readers(monkeypatch):
+    """Share a loaded snapshot; cold copies plus disk assertions guard every command."""
+    parsed = cache(cli_module.load)
+    monkeypatch.setattr(cli_module, "load", lambda *args, **kwargs: deepcopy(parsed(*args, **kwargs)))
+    return parsed
+
+
+def fixture_content(root: Path) -> dict[Path, tuple[int, bytes | str | None]]:
+    content = {}
+    for path in root.rglob("*"):
+        kind = S_IFMT(path.lstat().st_mode)
+        value = str(path.readlink()) if path.is_symlink() else path.read_bytes() if path.is_file() else None
+        content[path.relative_to(root)] = (kind, value)
+    return content
+
+
 @pytest.mark.parametrize("fixture", FROZEN)
 def test_frozen_cli_output(repo, monkeypatch, capsys, fixture):
     """ogy-8uky: One golden per command fixes check/readiness/show bytes at working copy and a fixture commit."""
@@ -66,14 +97,19 @@ def test_frozen_cli_output(repo, monkeypatch, capsys, fixture):
     if overlay:
         source = PROJECT / "tests/fixtures/v3/gap-decisions" / f"{Path(fixture).name}.yml"
     root = copy_frozen_fixture(source, repo / "fixture")
+    disk_before = fixture_content(repo / "fixture")
     sha = commit(repo, "frozen v3 CLI fixture")
     monkeypatch.chdir(repo)
     cases = json.loads((GOLDENS / fixture).with_suffix(".json").read_text(encoding="utf-8"))
     assert [case["args"] for case in cases] == frozen_cli_commands(root)
+    frozen_load = frozen_readers(monkeypatch)
     for revision in (".",) if overlay else (".", "HEAD"):
+        snapshot = frozen_load(root, revision=revision, repository=None)
+        before = snapshot_content(snapshot)
         for case in cases:
             argv = [*case["args"], str(root), "--rev", revision]
             code = run(argv)
+            assert fixture_content(repo / "fixture") == disk_before, f"fixture content changed: {argv}"
             captured = capsys.readouterr()
             expected = "".join(case["stdout"])
             for marker, value in (
@@ -84,6 +120,7 @@ def test_frozen_cli_output(repo, monkeypatch, capsys, fixture):
             ):
                 expected = expected.replace(marker, value)
             assert (code, captured.out, captured.err) == (case["exit"], expected, case["stderr"]), argv
+        assert snapshot_content(snapshot) == before
 
 
 @pytest.fixture
@@ -93,6 +130,124 @@ def selected_repo(repo):
     entry.write_text("kind: area\nid: constitution\narea: constitution\n")
     sha = commit(repo, "v3 repository selection")
     return repo, sha
+
+
+@pytest.mark.parametrize("mutation", ["cold-show", "flow-only-check"])
+def test_frozen_cli_detects_command_regressions(repo, monkeypatch, capsys, mutation):
+    """ogy-pmla: Frozen bytes reject regressions hidden by warmed or identity-cached inputs."""
+    module = cli_module.cli_show if mutation == "cold-show" else cli_module.cli_check
+    invoke = module.invoke
+
+    def broken(snapshot, args, baseline=None):
+        if mutation == "cold-show" and snapshot.effective_view is None:
+            return 4
+        if mutation == "flow-only-check" and args.ready:
+            entries = snapshot.entries
+            snapshot.entries = {key: value for key, value in entries.items() if key.startswith("flow/")}
+            try:
+                return invoke(snapshot, args, baseline)
+            finally:
+                snapshot.entries = entries
+        return invoke(snapshot, args, baseline)
+
+    monkeypatch.setattr(module, "invoke", broken)
+    with pytest.raises(AssertionError):
+        test_frozen_cli_output(repo, monkeypatch, capsys, "delegate-handled")
+
+
+def test_frozen_readers_check_every_cold_command(monkeypatch, tmp_path):
+    """ogy-pmla: Each command checks cold input and receives every derived mutation."""
+    checker = cli_module.cli_check.check
+    calls = []
+
+    def recording(snapshot):
+        calls.append(snapshot_content(snapshot))
+        return checker(snapshot)
+
+    monkeypatch.setattr(cli_module.cli_check, "check", recording)
+    frozen_readers(monkeypatch)
+    source = PROJECT / "tests/fixtures/v3/delegate-handled"
+    root = copy_frozen_fixture(source, tmp_path / "private")
+    loader = cli_module.load
+
+    def private_load(path, **kwargs):
+        assert path == root and path != source
+        return loader(path, **kwargs)
+
+    monkeypatch.setattr(cli_module, "load", private_load)
+    first = cli_module.load(root, revision=".", repository=None)
+    second = cli_module.load(root, revision=".", repository=None)
+    assert first is not second
+    assert first.effective_view is second.effective_view is None
+    expected = cli_module.cli_check.check(first)
+    assert cli_module.cli_check.check(second) == expected
+    assert len(calls) == 2
+    assert first.effective_view is not None and second.effective_view is not None
+    assert first.answer_source is not None and second.answer_source is not None
+    cli_module.cli_check.check(first)
+    assert len(calls) == 3
+    first.entries = {key: value for key, value in first.entries.items() if key.startswith("flow/")}
+    assert cli_module.cli_check.check(first) == checker(deepcopy(first))
+    assert len(calls) == 4
+    cold = cli_module.load(root, revision=".", repository=None)
+    assert cold.effective_view is cold.answer_source is None
+    assert len(cold.entries) > len(first.entries)
+
+
+def test_frozen_cli_detects_checker_mutation_after_findings(repo, monkeypatch, capsys):
+    """ogy-pmla: Readiness sees checker side effects even when findings are unchanged."""
+    checker = cli_module.cli_check.check
+    calls = []
+
+    def broken(snapshot):
+        findings = checker(snapshot)
+        calls.append(snapshot)
+        if len(calls) > 1 and snapshot.effective_view is not None:
+            snapshot.entries = {key: value for key, value in snapshot.entries.items() if not key.startswith("flow/")}
+        return findings
+
+    monkeypatch.setattr(cli_module.cli_check, "check", broken)
+    with pytest.raises(AssertionError):
+        test_frozen_cli_output(repo, monkeypatch, capsys, "delegate-handled")
+
+
+@pytest.mark.parametrize("mutation", ["delete", "directory", "symlink", "replace-directory"])
+def test_frozen_cli_detects_checker_deleting_flow_on_disk(repo, monkeypatch, capsys, mutation):
+    """ogy-fslp: Shared loading must not hide a checker deleting working-copy input."""
+    checker = cli_module.cli_check.check
+    deleted = []
+
+    def broken(snapshot):
+        findings = checker(snapshot)
+        if not deleted:
+            path = repo / "fixture/removed.yml"
+            if mutation == "delete":
+                path = next((repo / "fixture/flow").glob("*.yml"))
+                path.unlink()
+            elif mutation == "directory":
+                path.mkdir()
+            elif mutation == "symlink":
+                path.symlink_to("missing")
+            else:
+                path = repo / "fixture/empty"
+                path.rmdir()
+                path.symlink_to("missing", target_is_directory=True)
+            deleted.append(path)
+        return findings
+
+    monkeypatch.setattr(cli_module.cli_check, "check", broken)
+    if mutation == "replace-directory":
+        original_copy = copy_frozen_fixture
+
+        def with_empty(source, destination):
+            root = original_copy(source, destination)
+            (root / "empty").mkdir()
+            return root
+
+        monkeypatch.setattr("tests.test_v3_cli.copy_frozen_fixture", with_empty)
+    with pytest.raises(AssertionError, match="fixture content changed"):
+        test_frozen_cli_output(repo, monkeypatch, capsys, "delegate-handled")
+    assert deleted
 
 
 @pytest.mark.parametrize("before", [False, True])
