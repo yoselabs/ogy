@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from collections import Counter
 from pathlib import Path
 from shutil import copyfile, copytree
@@ -25,6 +26,11 @@ FROZEN = [
     "t1",
     *(f"overlay/{path.stem}" for path in sorted((PROJECT / "tests/fixtures/v3/gap-decisions").glob("*.yml"))),
 ]
+
+
+def normalize_display_fingerprint(text: str) -> str:
+    """The display hash binds the resolved revision; card bytes stay frozen across fixture commits."""
+    return re.sub(r"(Display fingerprint: )[a-f0-9]{64}", r"\1@DISPLAY@", text)
 
 
 def copy_frozen_fixture(source: Path, destination: Path) -> Path:
@@ -83,7 +89,7 @@ def test_frozen_cli_output(repo, monkeypatch, capsys, fixture):
                 ("@REQUESTED@", " | requested revision: HEAD" if revision == "HEAD" else ""),
             ):
                 expected = expected.replace(marker, value)
-            assert (code, captured.out, captured.err) == (case["exit"], expected, case["stderr"]), argv
+            assert (code, normalize_display_fingerprint(captured.out), captured.err) == (case["exit"], expected, case["stderr"]), argv
 
 
 @pytest.fixture

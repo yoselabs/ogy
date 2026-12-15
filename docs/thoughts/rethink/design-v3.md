@@ -528,8 +528,9 @@ slice 21's recomputation under the answer writer lock. Nothing is stored between
 `review` and `answer`; the answer event then retains the display and fingerprint
 as its receipt (coordinator decision C8, 2026-12-15; ogy-c0oh).
 
-Each card shows the question, context fields, effective answers with their
-surviving prescriptions, pending answers, proposal and effective target baselines.
+Each card shows the question, options and effects with the proposal marked on its
+option, then context, effective answers with their surviving prescriptions,
+pending answers, authority and effective target baselines.
 Sparse effects show before and after: omissions preserve fields, null fields remove
 fields, null targets remove entries, and creates show absence. Unchanged values
 are labelled unchanged. Empty nested mappings show their projected result.
@@ -554,6 +555,26 @@ mapping insertion order and unrelated entries do not. Tests and the frozen T1 go
 display are in `tests/test_v3_review_cards.py`; no agent evaluation was run.
 
 ### Durable tool records
+
+Slice 22 exposes `review [directory] [--cards decision/id ... | --all]` and focused
+entry `show`. The default review derives unanswered, pending and reopened cards;
+an explicit selection preserves exactly its order, and `--all` includes settled
+questions. Both commands print the same display fingerprint through the existing
+receipt builder. No display writes an event, assent, receipt or review round.
+Focused YAML show includes recorded-choice history, resolved from immutable
+pre-choice content, and the same rendered review. Recorded alternatives, accepted
+obligations, paraphrases, notes and receipt fingerprints remain visible after
+candidate edits. Changes to selected options, question meaning and reviewed
+dependency baselines reopen cards; a chosen effect is compared with its recorded
+after-image so activation itself does not reopen its question.
+
+The baseline section combines call consequences with remaining target fields,
+retaining full call and result details without repeating covered raw targets.
+It distinguishes immediate returns, handling and eventual results, and labels
+transfers directly. Local history does not authenticate the speaker. Frozen T1
+review binds exactly the displayed ordered questions and supplies no handling
+policy from labels. Deterministic coverage: `tests/test_v3_cli_review.py` and
+`tests/test_v3_review_cards.py`; ledger slice 22, untested as an agent eval.
 
 #### Tool-bound receipts (agreed, slice 21; coordinator decisions C15/C16, 2026-12-15)
 
@@ -596,8 +617,9 @@ matching absence; compare the selected effect fingerprint with the whole bound
 option resolved from its immutable before decision, delegation included; and check
 the event's delegated basis against retained authority. The retained display is
 evidence: its lines are fingerprinted, never parsed against today's schema or
-re-rendered. Reviewed-option lines retain the full bound option alongside its
-computed consequences. Effective prescriptions are sorted where their list is
+re-rendered. Reviewed-option lines and separate acceptance lines retain the full
+bound option alongside its computed consequences, with one accepted obligation
+per line. Effective prescriptions are sorted where their list is
 built, so displayed text and fingerprints share one order across discovery orders.
 The effective baseline also includes surviving `defers`, `accepts` and `delegates`
 consequences from effective choices, ordered with the prescriptions; a newly

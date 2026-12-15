@@ -1,5 +1,34 @@
 # OGY eval ledger
 
+Slice 22 review and focused show (ogy-m8j4, 2026-12-15): **untested as an agent eval**.
+Question: do both commands expose the same exact review binding, reopened meanings
+and recorded choices without creating assent or a stored round? Primary engineering
+metric: review/show regression failures; adopt at zero plus bare `just check` exit 0.
+The deterministic scenarios in `tests/test_v3_cli_review.py` cover both storage
+layouts, read-only help and unknown flags, exact T1 selection, history-backed
+accepted obligations, changed selected options and settled questions available
+through explicit selection and their targets. `tests/test_v3_review_cards.py`
+continues to own the consequence goldens. The corrected failure-first run produced
+27 failures and 10 passing parser controls, with no setup errors. An earlier broad
+run encountered `/tmp` inode exhaustion and a conflicting fixture identity; those
+errors are excluded from the evidence. The T1 entries-layout base path was also
+corrected after the first integrated run. A later focused run passes 159 cases and
+reproduces four new losses in collapsed baselines: missing, unknown and empty
+outcomes, and a literal recipient named absent. The formatter now retains those
+distinctions. Final bare `just check` passes: 4,178 pytest cases and 38 shell cases,
+with types, lint, architecture and size green. `just install` and `ogy check` pass.
+
+Display goldens: `tests/golden/v3/review-delegate.txt`, `review-t1.txt`, and the
+inline shop golden in `tests/test_v3_review_cards.py`; CLI show records in
+`tests/golden/v3/pet-shop.json`, `t1.json`, `overlay/accepted.json`,
+`overlay/parameter-reason.json` and `overlay/second.json`. Exactly 23 show records
+change; generation checks every check/readiness record, exit and stderr unchanged.
+The current display hash uses a marker because it includes the fixture commit;
+real fingerprint equality and lock-held acceptance remain independently tested.
+The four-verb MCP contract includes review through the existing parser adapter.
+All 41 public-display and collapsed-baseline cases pass in the final suite.
+No model arms or comprehension claims.
+
 Slice 21 round 4 (ogy-c0oh, S9/A4, 2026-12-15): **untested as an agent eval**.
 Question: does a newly effective consequence of an explicitly displayed decision
 invalidate review, and can an empty answer selection reach receipt publication?

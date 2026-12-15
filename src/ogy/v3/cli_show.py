@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 import any_yaml
 
 from ogy.v3.model import literal_data, record_data
+from ogy.v3.review_output import show_review
 
 if TYPE_CHECKING:
     import argparse
@@ -33,5 +34,5 @@ def invoke(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseli
     if entry is None:
         sys.stdout.write(f"not found: {args.address}\n")
         return 4
-    sys.stdout.write(any_yaml.dump(literal_data(record_data(entry))))
+    sys.stdout.write(any_yaml.dump(literal_data({**record_data(entry), **show_review(snapshot, args.address)})))
     return 0

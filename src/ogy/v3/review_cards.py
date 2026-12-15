@@ -15,7 +15,10 @@ from ogy.v3.inspections import binding_value
 from ogy.v3.model import Record, parse_fields, validate
 from ogy.v3.readiness import exact
 from ogy.v3.records import record_data, thaw_value
+from ogy.v3.review_baselines import baseline_lines, call_lines
 from ogy.v3.review_display import ReviewCard, ReviewDisplay
+from ogy.v3.review_history import recorded_choices, review_changes
+from ogy.v3.review_metadata import metadata_lines
 from ogy.v3.schema import COMMON, KINDS, SHAPES
 from ogy.v3.values import Unresolved, Value, binding_marker, is_missing, same_literal
 
@@ -110,44 +113,6 @@ def fill_hints(value: Value, form: str) -> Iterator[str]:
             yield from fill_hints(child, nested)
 
 
-def call_lines(snapshot: Snapshot, targets: set[str]) -> tuple[str, ...]:
-    lines = []
-    for address, entry in sorted(snapshot.entries.items()):
-        if entry.text("kind") != "flow":
-            continue
-        for step in entry.records("steps"):
-            subject = f"{address}#steps/{step.text('id')}"
-            if address not in targets and subject not in targets:
-                continue
-            callee = step.text("to")
-            if not step.has("to") and mode(step) != "call":
-                continue
-            recipient = callee or exact(step.value("to"))
-            lines.append(f"{subject}: call -> {recipient}; waits={exact(step.value('waits'))}")
-            lines.append("Call or transfer? call")
-            lines.extend(
-                f"{'Handling' if outcome.strings('covers') or outcome.has('after') else 'Immediate'}: "
-                f"{address}#outcomes/{step.text('id')}/{outcome.text('id')} -> {exact(outcome.value('to'))}"
-                + (f"; writes={exact(outcome.value('writes'))}" if outcome.has("writes") else "")
-                for outcome in step.records("outcomes")
-            )
-            results = sorted(snapshot.completions(callee))
-            lines.extend(f"Eventual: {result} -> {exact(snapshot.subjects[result].value('to'))}" for result in results)
-            if not results:
-                lines.append("Eventual: unknown (recipient alone does not declare a result)")
-        # A destination flow transfers responsibility; a Step.to invokes a call.
-        for step in entry.records("steps"):
-            subject = f"{address}#steps/{step.text('id')}"
-            if address not in targets and subject not in targets:
-                continue
-            for outcome in step.records("outcomes"):
-                transfer = outcome.child("to").text("flow")
-                if transfer:
-                    lines.append(f"{subject}/{outcome.text('id')}: transfer -> {transfer}")
-                    lines.append("Call or transfer? transfer")
-    return tuple(lines)
-
-
 def relevant_targets(entry: Record, options: tuple[Record, ...]) -> set[str]:
     targets = set(entry.strings("applies_to")) | set(entry.strings("uses"))
     for option in options:
@@ -187,13 +152,41 @@ def answer_lines(snapshot: Snapshot, address: str) -> list[str]:
             data = {**record_data(answer.option), "sets": thaw_value(option.sets())}
             if not data["sets"]:
                 data.pop("sets")
-            lines.append(f"    {answer.id}: {exact(data)}")
+            lines.append(f"    {answer.id}: {exact({key: value for key, value in data.items() if key != 'accepts'})}")
+            lines.extend(metadata_lines({"accepts": data["accepts"]}, "      ") if "accepts" in data else [])
+            lines.extend(interaction_lines(snapshot, answer.id))
     if len(lines) == 1:
         lines[0] += " none"
     pending = [answer for answer in pending_answers(snapshot) if answer.decision == address]
     lines.append("  Pending answers:" + ("" if pending else " none"))
-    lines.extend(f"    {answer.id}: {exact(record_data(answer.option))}" for answer in pending)
+    for answer in pending:
+        data = record_data(answer.option)
+        lines.append(f"    {answer.id}: {exact({key: value for key, value in data.items() if key != 'accepts'})}")
+        lines.extend(metadata_lines({"accepts": data["accepts"]}, "      ") if "accepts" in data else [])
+        lines.extend(interaction_lines(snapshot, answer.id))
+    current = {answer.id for answer in (*effective_answers(snapshot), *pending)}
+    for value in recorded_choices(snapshot, (address,)):
+        if isinstance(value, dict) and value.get("id") not in current:
+            record = Record(value)
+            option = record.child("option")
+            content = {key: item for key, item in option.data.items() if key != "accepts"}
+            lines.append(f"  Earlier recorded choice {record.text('id')}: {exact(content)}")
+            lines.extend(metadata_lines({"sets": thaw_value(option.sets())}, "    ") if option.has("sets") else [])
+            lines.extend(metadata_lines({"accepts": option.value("accepts")}, "    ") if option.has("accepts") else [])
+            lines.extend(interaction_lines(snapshot, record.text("id")))
     return lines
+
+
+def interaction_lines(snapshot: Snapshot, identity: str) -> list[str]:
+    event = snapshot.history.events.get(identity)
+    if event is None:
+        return []
+    metadata = {key: value for key, value in event.data.items() if key not in {"before", "after", "receipt"}}
+    return [
+        "      Recorded interaction:",
+        *metadata_lines(metadata, "        "),
+        f"      Receipt fingerprint: {event.child('receipt').text('meaning')}",
+    ]
 
 
 def metadata(option: Record) -> dict[str, Value]:
@@ -209,7 +202,7 @@ def card_authority(snapshot: Snapshot, identity: str, entry: Record) -> Record:
     return Record({"owner": "owner", "grants": grants}, readonly=True)
 
 
-def option_lines(active: Snapshot, options: tuple[Record, ...], targets: set[str], calls: tuple[str, ...]) -> list[str]:
+def option_lines(active: Snapshot, options: tuple[Record, ...], targets: set[str], calls: tuple[str, ...], proposal: Value) -> list[str]:
     effects = [option_effects(active, option) for option in options]
     common = tuple(effect for effect in effects[0] if all(effect in branch for branch in effects[1:])) if effects else ()
     shared = (
@@ -223,14 +216,19 @@ def option_lines(active: Snapshot, options: tuple[Record, ...], targets: set[str
     )
     lines = ["  Common effects:" + ("" if common or shared else " none")]
     lines.extend(f"    {effect.line()}" for effect in common)
-    lines.extend(f"    {key}: {exact(value)}" for key, value in sorted(shared.items()))
+    lines.extend(metadata_lines(shared, "    "))
+    proposed = Record(proposal).text("chose") if isinstance(proposal, dict) else ""
     for option, branch in zip(options, effects, strict=True):
-        lines.append(f"  Option {option.text('id')}: {exact(option.value('label'))}")
-        lines.append(f"    Reviewed option: {exact(record_data(option))}")
+        marker = " [proposed]" if proposed == option.text("id") else ""
+        lines.append(f"  Option {option.text('id')}: {exact(option.value('label'))}{marker}")
+        if marker:
+            lines.append(f"    Proposal: {exact(proposal)}")
+        content = {key: value for key, value in record_data(option).items() if key != "accepts"}
+        lines.append(f"    Reviewed option: {exact(content)}")
         additional = [effect for effect in branch if effect not in common]
         lines.extend(f"    {effect.line()}" for effect in additional)
         extra = {key: value for key, value in metadata(option).items() if key not in shared}
-        lines.extend(f"    {key}: {exact(value)}" for key, value in sorted(extra.items()))
+        lines.extend(metadata_lines(extra, "    "))
         sets = thaw_value(option.sets())
         unresolved = not isinstance(sets, dict) or binding_marker(sets) is not None
         if unresolved:
@@ -245,6 +243,8 @@ def option_lines(active: Snapshot, options: tuple[Record, ...], targets: set[str
                 lines.append("      none")
     if not options:
         lines.append("  Options: none")
+    if not is_missing(proposal) and not any(option.text("id") == proposed for option in options):
+        lines.append(f"  Unmatched proposal: {exact(proposal)}")
     return lines
 
 
@@ -279,23 +279,27 @@ def review_cards(
             related.update(call_targets(option_snapshot(active, option), targets))
         targets.update(related)
         details = {key: value for key, value in entry.data.items() if key not in {"id", "kind", "says", "proposal"}}
-        lines = [f"{address}: {exact(entry.value('says'))}", f"  Question details: {exact(details)}", *answer_lines(snapshot, address)]
+        lines = [f"{address}: {exact(entry.value('says'))}"]
+        changes = review_changes(snapshot, address)
+        if changes and any(answer.decision == address for answer in effective_answers(snapshot)):
+            lines.append("  Reopened:")
+            lines.extend(f"    {exact(change)}" for change in changes)
+        calls = call_lines(active, targets)
+        lines.extend(option_lines(active, options, targets, calls, entry.value("proposal")))
+        lines.append(f"  Question details: {exact(details)}")
+        lines.extend(answer_lines(snapshot, address))
         authority = card_authority(snapshot, address, entry)
         lines.append(f"  Authority: {exact(authority.data)}")
-        lines.append(f"  Proposal: {exact(entry.value('proposal'))}")
-        lines.append("  Targets (effective baseline; omitted fields stay unchanged):" + ("" if targets else " none"))
-        lines.extend(f"    {target}: {exact(binding_value(active, target))}" for target in sorted(targets))
-        calls = call_lines(active, targets)
-        if calls:
-            lines.append("  Calls now:")
-            lines.extend(f"    {line}" for line in calls)
-        lines.extend(option_lines(active, options, targets, calls))
+        lines.extend(baseline_lines(active, targets))
         baselines = []
         for target in sorted(targets):
             value = binding_value(active, target)
             baselines.append((target, None if is_missing(value) else fingerprint(value)))
         effects = tuple((f"{address}#{option.text('id')}", fingerprint(record_data(option))) for option in options)
         cards.append(ReviewCard(address, tuple(lines), tuple(baselines), effects, authority))
-    header = snapshot.context.header() + f"constitution: {snapshot.context.constitution}\n"
+    header = (
+        snapshot.context.header()
+        + f"constitution: {snapshot.context.constitution}\nLocal trust: history does not authenticate the speaker.\n"
+    )
     history_backed = snapshot.answers is None and not snapshot.approval_claims and not snapshot.hypothetical and not snapshot.errors
     return ReviewDisplay(header, tuple(cards), history_backed)

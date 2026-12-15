@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from ogy.v3 import cli_check, cli_put, cli_show
+from ogy.v3 import cli_check, cli_put, cli_review, cli_show
 from ogy.v3.cli_check import check, explanation, plain_check
 from ogy.v3.git_reader import GitError, SnapshotUsageError, repository_root
 from ogy.v3.links import Finding
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
 
-MODULES = {module.NAME: module for module in (cli_check, cli_show, cli_put)}
+MODULES = {module.NAME: module for module in (cli_check, cli_show, cli_put, cli_review)}
 
 
 def parser(*, repository: bool = False) -> argparse.ArgumentParser:
