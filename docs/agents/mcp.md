@@ -20,7 +20,7 @@ package. ``.`` = the folder holding the `pyproject.toml` that declares `fastmcp`
 
 ```bash
 just check                          # includes the contract and stdio tests
-uv run pytest tests/contracts -q    # tool-list contracts
+uv run pytest tests/contracts -q    # the tool-list snapshot and property tests
 uv run fastmcp inspect <file.py>:mcp --format mcp   # what a client would see, as JSON
 ```
 
@@ -52,7 +52,7 @@ uv run fastmcp inspect <file.py>:mcp --format mcp   # what a client would see, a
 |---|---|
 | Server object, tool registration, error mapping, annotations | one module (`<pkg>/mcp/server.py`): an adapter, no domain rules |
 | Domain logic | the core package, importable and testable without `fastmcp` |
-| Contract tests, snapshot | `tests/contracts/test_tool_list.py` and `tests/contracts/test_v3_tool_list.py` cover the tool lists and their snapshots. |
+| Contract tests, snapshot | `tests/contracts/` (`test_tool_list.py`, `<name>.snapshot.json`) |
 | Stdio smoke test | `tests/test_stdio_serves.py` |
 
 ## Traps

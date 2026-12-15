@@ -8,12 +8,14 @@ from typing import cast
 
 import any_yaml
 import pytest
+from tests.v3_schema import fields_of
 
 from ogy.v3.checks import check
 from ogy.v3.model import validate_entry
 from ogy.v3.records import record_data
-from ogy.v3.schema import COMMON, KINDS, SHAPES, Reference
+from ogy.v3.schema import SHAPES, Reference
 from ogy.v3.snapshot import load
+from ogy.v3.storage_lock import marked_root
 from ogy.v3.values import FillValue, Unresolved, Value
 from ogy.v3.work import Status, computed_work
 
@@ -26,16 +28,16 @@ UNEXERCISED = {
 }
 
 
-def fields_of(shape: str) -> dict[str, str]:
-    return {**COMMON, **SHAPES[shape]} if shape in KINDS else SHAPES[shape]
-
-
 def filled(value: Value) -> bool:
+    if isinstance(value, (Unresolved, FillValue)):
+        return False
+    if isinstance(value, str):
+        return bool(value.strip())
     if isinstance(value, dict):
         return any(filled(item) for item in value.values())
     if isinstance(value, list):
         return any(filled(item) for item in value)
-    return not isinstance(value, (Unresolved, FillValue)) and value is not None and value not in ("", [], {})
+    return value is not None
 
 
 def exercised(data: dict[str, Value], shape: str) -> set[str]:
@@ -61,13 +63,13 @@ def exercised(data: dict[str, Value], shape: str) -> set[str]:
     return found
 
 
-def fixture_coverage() -> set[str]:
-    paths = sorted(ROOT.rglob("*.yml"))
+def fixture_coverage(root: Path = ROOT) -> set[str]:
+    paths = sorted(root.rglob("*.yml"))
     assert paths, "No v3 fixture entries discovered"
     found: set[str] = set()
     for path in paths:
         # The put manifest and generated history are not authored schema entries.
-        if path.name == "base.yml" or ".ogy" in path.relative_to(ROOT).parts:
+        if ".ogy" in path.relative_to(root).parts or (path.name == "base.yml" and marked_root(path.parent) is not None):
             continue
         raw = cast("Value", any_yaml.load_plain(path.read_text(encoding="utf-8")))
         entry = validate_entry(raw)
@@ -92,11 +94,39 @@ def test_every_v3_kind_and_field_is_exercised_or_listed() -> None:
 
 @pytest.mark.parametrize(
     "value,expected",
-    [(False, True), (0, True), ([], False), ({}, False), ([Unresolved.UNKNOWN], False), ({"name": FillValue("name")}, False)],
+    [
+        (False, True),
+        (0, True),
+        ("value", True),
+        (" \t\n", False),
+        ([], False),
+        ({}, False),
+        ([" ", "\t"], False),
+        ({"name": "\n"}, False),
+        ([" ", "value"], True),
+        ([Unresolved.UNKNOWN], False),
+        ({"name": FillValue("name")}, False),
+    ],
 )
 def test_only_concrete_content_exercises_a_field(value: Value, expected: bool) -> None:
     """Unknown-only containers cannot satisfy coverage; false and zero are real values."""
     assert filled(value) is expected
+
+
+@pytest.mark.parametrize("layout", ["flat", "entries"])
+def test_an_entry_named_base_is_exercised(tmp_path: Path, layout: str) -> None:
+    """A base marker is skipped, while pain/base.yml contributes its concrete fields."""
+    base = tmp_path / "library"
+    base.mkdir()
+    (base / "base.yml").write_bytes((ROOT / "tool-library/base.yml").read_bytes())
+    root = base
+    if layout == "entries":
+        root = base / "entries"
+        root.mkdir()
+    pain = root / "pain"
+    pain.mkdir()
+    (pain / "base.yml").write_text("kind: pain\nid: base\narea: library\nsays: Borrowers cannot find tools.\n")
+    assert "pain.says" in fixture_coverage(base)
 
 
 def test_tool_library_findings_and_work_are_written_down(tmp_path: Path) -> None:

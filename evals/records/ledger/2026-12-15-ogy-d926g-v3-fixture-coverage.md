@@ -26,8 +26,19 @@ and missing, stale and nonexistent exemptions. Independent uncaught scratch runs
 `git diff -- src` is empty. No existing fixture or v1 test changed. The deletion-wave
 guard accepts the v3-only imports, so no retirement row change is needed.
 
+Round-1 review adds three scratch probes: accepting whitespace-only strings
+(three failures, scalar/list/map), counting an empty list (one failure), and
+skipping every file named base.yml (two failures, flat and entries layouts).
+Each probe exited 1 and its test file was restored byte-for-byte: 3/3 additional
+mutations detected, 9/9 with the six earlier cases. The ordinary pain/base.yml
+entry counts while the actual format marker is excluded using production
+marked_root classification. One v3-safe fields_of helper returns independent
+field maps for both coverage and fingerprint tests; their assertions are unchanged.
+
 Validation: targeted coverage, deletion-wave, eval-merge and v3-check tests; whole-repo
 ruff, pyrefly and lint-imports. The full gate is intentionally unrun under the worker's
 scope. Verdict: adopt the v3 fixture coverage gate; AGENTS.md names both gates while v1
 still exists. No further coverage gaps were found beyond the explicit exemptions.
+The review's expanded four-worker fixture/fingerprint/contracts/retirement/eval-merge/
+MCP suite passes 174 tests; declared-item coverage counts remain unchanged.
 Record: ogy-d926g.

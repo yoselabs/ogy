@@ -245,7 +245,7 @@ The blueprint renders `docs/agents/` whole from the any-knowledge templates; the
   proposal; only the owner answers.
 - Layers (import-linter, `[tool.importlinter]` in `pyproject.toml`, `just arch`): entry (`ogy.__main__`, `ogy.entry`) -> adapter
   (`ogy.mcp_server` and `ogy.v3.mcp_server`, the only modules importing fastmcp, mcp, argparse_mcp) -> CLI (`ogy.cli`) -> commands (`ogy.commands`) ->
-  operations and the other `ogy.*` modules (acyclic siblings). A new module is placed in the map on purpose.
+  operations and the other `ogy.*` modules (acyclic siblings). A new module is placed in the map on purpose; the v3 MCP contract is `tests/contracts/test_v3_tool_list.py`.
 - Every command answers `--help` with its usage and changes nothing, and refuses an unknown flag (ADR 0025): `parse_args`, never
   `parse_known_args`; keep `add_help`. Each console script has a test running it with `--help`.
 - bd in a git worktree resolves the main checkout's `.beads`, not the worktree's, unless `BEADS_DIR` is set

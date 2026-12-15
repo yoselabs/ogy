@@ -17,13 +17,34 @@ and its row A remain in `docs/thoughts/v1-retirement.md:304`.
   to include `<base>`. Keep `[positional-arguments]`
   on `ogy`. The module entry already calls the same CLI main at
   `src/ogy/v3/__main__.py:3-6`.
+- **At the switch — stamp and hook consumers:** `justfile:49-69` calls the
+  retired `ogy stamp`; retire that recipe with its built-line job, rather than
+  passing it to the six-verb parser. `justfile:95-110` defines `kb` and wires it
+  into `check-extra`; move the staged/landing check job to the v3 check adapter.
+  Change both hook consumers in the same phase 4 PR:
+  `.config/pre-commit-config.yaml:105-112` (`just ogy hook pre-commit`) and
+  `.config/pre-commit-config.yaml:137-142` (the pre-push `just kb` entry).
+  Preserve the staged and landing guarantees through the adapter; do not leave
+  a hook calling a deleted verb. This is the order in
+  `docs/thoughts/v1-retirement.md:270-274`.
+- **At the switch — module launcher:** `src/ogy/__main__.py:1-7` must point
+  at v3 in phase 4, alongside the console script, as assigned by
+  `docs/thoughts/v1-retirement.md:245` and `:270-274`. It must stop importing
+  `ogy.entry` before row A; its later row A deletion is a separate step below.
 - **At the switch — public usage name:** `src/ogy/v3/cli.py:30`, change
   `prog="ogy3"` to `prog="ogy"`; `src/ogy/v3/mcp_server.py:118` currently
   names its server `ogy3`, so rename that display identity to `ogy` too.
   Update the usage-prefix assertion in `tests/test_mcp_v3.py:321` and regenerate
   both surfaces of `tests/contracts/ogy3.snapshot.json:1` with
   `OGY_UPDATE_SNAPSHOT=1 uv run --frozen --no-sync pytest tests/contracts/test_v3_tool_list.py`.
-  Review the diff; retain one v3 snapshot file and its one test implementation.
+  Update mode deliberately fails: read the diff and rerun without the flag.
+  Retain one v3 snapshot file and its one test implementation. The v3 contract
+  is `tests/contracts/test_v3_tool_list.py`; reusable contract properties live
+  in `tests/contracts/properties.py`, which imports no v1 modules.
+  Also regenerate all eight `tests/golden/v3-help/*.txt` files (root,
+  root-repository and the six verbs); their generator/assertions are
+  `tests/test_v3_help_frozen.py:19-35`. Update the show usage assertions in
+  `tests/test_v3_show_readback.py:99` and `:106`.
 - **At the switch — import layers:** replace the contract at
   `pyproject.toml:430-433` named "Entry points sit above the command layer,
   which sits above the operations"; its layers name `ogy.__main__`, `ogy.entry`,
@@ -33,7 +54,7 @@ and its row A remain in `docs/thoughts/v1-retirement.md:304`.
   Remove the obsolete v1 ordering contract instead of leaving two versions of
   the CLI architecture. Keep the independent-v3 ban at `pyproject.toml:388-394`
   while v1 remains to be deleted; it proves v3 survives that deletion.
-- **At the switch — agent command instructions:** `AGENTS.md:131-205` contains
+- **At the switch — agent command instructions:** `AGENTS.md:125-206` contains
   the generated OGY block for v1, including glossary/kinds/status, the old
   address/put format, reply rounds, move/remove/migrate, work and dropped.
   Replace that block with the converted base's v3 capture instructions: schema
@@ -48,20 +69,30 @@ and its row A remain in `docs/thoughts/v1-retirement.md:304`.
   moves to the context view; kind discovery moves to the schema view; work and
   dropped handoff moves to v3 check/context/review, preserving live answer
   read-back. Do not retain commands the six-verb parser does not offer.
+  Rewrite the owning `src/ogy/ontologies/software/agents.md` template in the
+  same switch PR (it exists and holds the glossary-first/v1 command text).
+  `.config/blueprint.toml:32-38` owns the generated command, scenario,
+  glossary-path and hot-file references; update it before rendering agent docs.
 - **At the switch — agent architecture text:** `AGENTS.md:246-248`, replace
   entry → v1 adapter → `ogy.cli` → `ogy.commands` → operations with
   `ogy.v3.__main__` → `ogy.v3.mcp_server` → `ogy.v3.cli` → the six verb modules
   → `ogy.v3.speaker`, matching the import contract. The only MCP adapter after
   row A is `ogy.v3.mcp_server`.
-- **At the switch — README usage and MCP:** `README.md:17-59`, replace v1
+- **At the switch — README usage and MCP:** `README.md:17-62`, replace v1
   setup/configuration, command arguments and the command table with the six
   v3 verbs (`check`, `show`, `find`, `put`, `answer`, `review`) and their actual
-  directory/batch forms. `README.md:68` advertises init installing `ogy mcp`;
+  directory/batch forms (the command table is `README.md:38-62`).
+  `README.md:64-73` advertises init installing `ogy mcp`;
   remove that v1 setup promise. `README.md:228-240`, replace `ogy mcp` and its
   JSON example with `python -I -m ogy.v3.mcp_server`; remove the board/`ogy serve`
   and HTTP `/mcp/` startup promise. The pinned `build_v3(repo)` API is retained,
   but it does not itself supply the removed board launcher. `README.md:320`,
   retain `just ogy <args>` as the checkout recipe, now documented as v3.
+  Rewrite the live v1 writing, layout, migration and ontology instructions at
+  `README.md:75-225` and `:244-307`, including field names, evidence, built
+  lines, glossary storage and kind-file migrations. The board notice at
+  `README.md:241-242` follows the owner's board disposition; remove it with a
+  retired board, or rewrite it for the kept transport's actual guarantees.
 - **At the switch — agent docs:** `docs/agents/testing.md:34` and
   `docs/agents/python.md:68`, replace `ogy.cli.run` with `ogy.v3.cli.run` and
   use the v3 temporary-base fixtures. `docs/agents/python.md:35`, give
@@ -69,16 +100,26 @@ and its row A remain in `docs/thoughts/v1-retirement.md:304`.
   `just ogy glossary` with `just ogy show --view context <base>` and point to
   the converted glossary layout. These are all current matches in
   `docs/agents/` for `just ogy`, `ogy.cli`, `ogy mcp`, `ogy.entry`.
-  Update the owning blueprint templates when rendering these docs; a render
-  must not restore the old names.
+  Update `.config/blueprint.toml:32-38` and the owning blueprint templates
+  when rendering these docs; a render must not restore the old names. Generated
+  `docs/agents/mcp.md` stays template-owned; the v3 contract pointer is here and
+  in AGENTS.md's existing architecture/MCP bullet, not a hand edit to that file.
 - **At the switch — skills:** `skills/ogy-capture/SKILL.md:9-27`, replace
   glossary/kinds discovery with schema/context; at `:57-87`, replace the v1
   starter-card JSON and move step with the reviewed v3 batch flow; at `:94-106`
   and `:121-148`, replace history/work/remove and old put fields with v3
-  inspection, batch and context forms; at `:173-204` and `:245`, replace v1
-  reply rounds and fingerprint flags with the current v3 review/answer form.
+  inspection, batch and context forms; at `:173-204`, replace v1
+  reply rounds and fingerprint flags with the current v3 review/answer form;
+  at `:245`, replace the saved-round owner-question procedure.
   `skills/ogy-build/SKILL.md:21-44` and `:54-78`, replace v1 proof/built/work,
   stamp and dropped commands with the converted v3 proof and inspection flow.
+  Include the store-adapter contract at `skills/ogy-capture/SKILL.md:92-106`:
+  find/history/glossary/kinds/work and put/answer/reply must describe v3's
+  actual views and writes. `skills/elicit/SKILL.md:44-45` and `:66-72` delegate
+  discovery and writing to that adapter; preserve that separation and keep
+  its pointer current. The build skill's store-facing loop and stamping at
+  `skills/ogy-build/SKILL.md:33-65` must follow the surviving proof job rather
+  than inventing a replacement stamp command.
   Search skills' examples as well: the four literal CLI/module search patterns
   have no hits under `skills/` today, but bare v1 `ogy` commands do occur there.
   These are procedure rewrites for ogy-4uvz, not a command-name substitution.
@@ -88,11 +129,31 @@ and its row A remain in `docs/thoughts/v1-retirement.md:304`.
   the final `"ogy", "mcp"` arguments with just `"ogy.v3.mcp_server"`;
   keep `uv run --frozen --no-sync python -I -m` and the server key `ogy`.
   V3's six-verb CLI has no `mcp` subcommand (`src/ogy/v3/cli.py:26-39`).
+  `tests/test_stdio_serves.py:27` launches the old module with `mcp`; port the
+  smoke scenario to the v3 server before deleting its v1 test with row A.
+  `tests/test_init.py:38-41` pins the generated glossary block and MCP default
+  arguments; update or retire those setup assertions with their v1 init job,
+  rather than allowing a generator to recreate the old launcher.
+- **At the switch — tracker disposition:** `justfile:71-74` runs
+  `tools/ogy_beads.py`, whose input is v1 `ogy work --tracker`. Bead ogy-byni6
+  owns the port/retire disposition; its current coordinator notes specify
+  **port**, preserving the owner's existing tracker-sync answers. Port the
+  recipe, runner and consumers before removing the v1 work/tracker
+  implementation, using the v3 work list and a fake tracker in the test.
+  If the owner changes that disposition to retire, remove the recipe, runner,
+  tests, tracker-only dependencies and docs together. Do not route the old
+  invocation into v3 unchanged.
+- **Documentation disposition:** `docs/guidance.md` and `examples/README.md`
+  are live instructions, not historical mentions. Rewrite guidance for v3;
+  rewrite the examples index for converted cases or drop it with retired
+  examples. This follows `docs/thoughts/v1-retirement.md:219-225`, which keeps
+  eval records and thoughts as history. Preserve historical observations and
+  citations there; audit live command recipes separately from historical names.
 
 ## With row A deletion
 
 - **With row A deletion — legacy entry modules:** remove
-  `src/ogy/__main__.py:1-7`, which imports `ogy.entry`, and
+  `src/ogy/__main__.py:1-7`, after its phase 4 rerouting, and
   `src/ogy/entry.py:1-10`, which wires the v1 CLI, board and MCP.
   Keep `src/ogy/v3/__main__.py:1-6`; the switched recipe uses it directly.
   Remove the v1 CLI/adapter/board modules and their tests named in row A;
@@ -106,8 +167,8 @@ and its row A remain in `docs/thoughts/v1-retirement.md:304`.
 - **With row A deletion — v1 contract:** delete
   `tests/contracts/test_tool_list.py:1` and `tests/contracts/ogy.snapshot.json:1`.
   Keep `tests/contracts/test_v3_tool_list.py:1` and its two-surface snapshot.
-  In `docs/agents/mcp.md:55`, drop the deleted test's name, retaining the v3
-  contract sentence. Remove row A from the retirement table only with its
+  Update the owning MCP documentation template when dropping the v1 test's
+  name; never hand edit the rendered `docs/agents/mcp.md`. Remove row A from the retirement table only with its
   listed module/test deletions; the new v3 test imports no v1 module and needs
   no deletion row.
 - **With row A deletion — banned APIs:** inspect

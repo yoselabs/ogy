@@ -14,7 +14,10 @@ check/show/find/review; writes are put/answer. All four hints are required;
 readOnly/destructive/idempotent are checked against that classification and
 openWorld is false. Each input schema is closed. Pinned properties, required
 arguments and descriptions omit repo/rev. The snapshot update remains opt-in
-with OGY_UPDATE_SNAPSHOT=1.
+with OGY_UPDATE_SNAPSHOT=1; it writes, then fails and asks for diff review and
+a rerun without the flag. Normal mode compares without writing. The live
+surface fixture pins NO_COLOR/PYTHON_COLORS and removes FORCE_COLOR because
+the adapter's argparse usage generation is colour-sensitive; src is unchanged.
 
 Nine separate scratch edits immediately before `server.add_tool(tool)` in
 `src/ogy/v3/mcp_server.py` each failed the intended property test:
@@ -36,14 +39,27 @@ after restoration. The compact serialized lists are 9,957 bytes (stdio) and
 7,971 bytes (HTTP), with 12,500 and 10,000-byte budgets (25.54% and 25.45%
 headroom). The combined formatted snapshot file is 32,316 bytes.
 
-Validation: the requested four-worker contract/retirement/eval-merge/v1-MCP/v3-MCP
-suite passes 106 tests, including both new eval records. Ruff check and format
+Round-1 review adds three test-only scratch mutations: allowing update mode
+to pass (one failure), bypassing normal comparison (one failure), and removing
+the colour pin under FORCE_COLOR=1 (two failures: snapshot and pinned repo/rev
+description). All three were detected, then restored byte-for-byte. Combined
+with the nine earlier probes: 12/12 detected, zero escapes. The v3 contract
+passes 13 cases, including update-mode and normal-mode regressions, also with
+FORCE_COLOR=1. Shared description/name, four-hint and closed-schema assertions
+now live in one v3-safe helper used by both contracts; the v1 snapshot is unchanged.
+
+Validation: the requested four-worker fixture/fingerprint/contract/retirement/
+eval-merge/v1-MCP/v3-MCP suite passes 174 tests. Ruff check and format
 check pass across the repository;
 pyrefly reports zero errors; lint-imports keeps all eight contracts. The new
 test imports no v1 module, so the unchanged deletion-wave table needs no row.
-V1's contract, script target, recipes and import layers remain unchanged.
-`docs/agents/mcp.md` names both contracts once; the standalone switch checklist
-records verified current-tree pointers and separates switch edits from row A.
+V1's contract keeps the same assertions through the shared helper; script
+target, recipes and import layers remain unchanged. `docs/agents/mcp.md` is
+restored byte-for-byte from origin/main; the v3 contract pointer lives in the
+existing AGENTS.md MCP/layer bullet and standalone switch checklist. The
+checklist's 72 line references were verified against the tree; it includes
+stamp/hooks, generated-text owners, goldens, usage/setup consumers, the phase 4
+module switch, tracker port disposition and live versus historical docs.
 
 Verdict: adopt this pre-switch contract. No full gate, commits, Git mutations,
 publication or bead closure were performed.

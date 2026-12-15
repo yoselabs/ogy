@@ -9,6 +9,12 @@ stale exemption, nonexistent exemption). Uncaught scratch probes for a new param
 field and a removed Source.revision exemption both exited 1 with the missing name.
 The passing regression cases repeat those mutations in process with automatic cleanup.
 
+Round-1 review: 3/3 further scratch mutations detected (9/9 cumulatively):
+whitespace accepted (three scalar/list/map failures), empty list accepted (one
+failure), and all base.yml files skipped (two flat/entries-layout failures).
+All scratch files were restored byte-for-byte. These extend the original six
+probes above; the expanded requested suite passes 174 tests.
+
 Fixture coverage: 7/7 kinds, 22/22 shapes, 116/119 fields concretely exercised; 3/119
 fields explicitly exempted with reasons. Before the new seven-entry put-written base,
 91/119 fields were exercised; the increment is 25 concrete fields, with no existing
