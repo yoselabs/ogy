@@ -8,13 +8,15 @@ from ogy.v3.history_events import references
 from ogy.v3.qualified_ids import retired_keys
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     from ogy.v3.history import History
-    from ogy.v3.model import Record
+    from ogy.v3.model import Record, Value
 
 
-def removed_identities(history: History, entries: dict[str, Record]) -> tuple[frozenset[str], frozenset[tuple[str, str]]]:
-    keys: set[tuple[str, str]] = set()
-    for event in history.events.values():
+def retirements(history: History, entries: dict[str, Record]) -> Iterator[tuple[str, str, dict[str, Value], set[tuple[str, str]]]]:
+    """The one loss calculation: (event, address, content before, retired keys) for each effective transition that loses identities."""
+    for key, event in history.events.items():
         if event.text("condition") == "pending":
             continue
         afters = references(event.value("after"))
@@ -24,5 +26,10 @@ def removed_identities(history: History, entries: dict[str, Record]) -> tuple[fr
             after = afters[address]
             old = history.resolve(address, ref, entries)
             new = history.resolve(address, after, entries) if isinstance(after, str) else None
-            keys.update(retired_keys(address, old, new))
+            if retired := retired_keys(address, old, new):
+                yield key, address, old, retired
+
+
+def removed_identities(history: History, entries: dict[str, Record]) -> tuple[frozenset[str], frozenset[tuple[str, str]]]:
+    keys = {key for _, _, _, retired in retirements(history, entries) for key in retired}
     return frozenset(identity for scope, identity in keys if scope == "entries"), frozenset(key for key in keys if key[0] != "entries")

@@ -771,6 +771,19 @@ Prior art opened: [Git revisions](https://git-scm.com/docs/git-rev-parse) and
 | find | Search by words or stable ids across live and removed entries and answers. Distinguish current, superseded, rejected and removed hits. |
 | check | Diagnose integrity and work or test named claims against built checks. Unconditionally disclose all six agreed but unbuilt checks; source inspection and verification are not built. |
 
+**Builder show views (agreed, slice 28a; bead ogy-qfen).** `show` takes `--view`: `entry` (default, one address), `context`
+(constitution, glossary terms and work counts; the directory is the only argument), `schema` (generated from the schema
+tables for one kind or all, with nested shapes), `impact` (reasons that explain the entry, kept apart from the entries that
+cite it as a reason or reference it) and `diff` (entries added, removed or changed from `--against <revision>` to the selected
+snapshot). Each is read-only and prints the snapshot header, except the bare `schema`, which reads no snapshot; an explicit
+`--repo` or `--rev` (even `--rev .`) makes it load and validate one first. History, read-back, areas and proposed meaning are slice 28b.
+
+**Find (agreed, slice 29a; bead ogy-4ndm).** `find <directory> <word>...` prints one line per hit: `current` (a live entry),
+`removed` (an entry any effective event retired as a whole, by the same loss calculation that reserves its identity, with its recovered text, reason, operation and event) or
+`answer` (a recorded answer, found by its paraphrase, labelled effective, pending or not effective, with the decision, option, who recorded it and the event). Every word must occur,
+ignoring case, in an entry's text, id or address, or in the answer; no hits print `no hits` and exit 0. Superseded and rejected
+hits and the six help contracts are slice 29b.
+
 Identical anonymous siblings are R1 and require explicit ids; initial ids are seeded from content with child order ignored,
 and callers carry returned ids forward (`software/ontology/decision/v3-anonymous-identity`).
 Anonymous steps, outcomes, options and flow entries inside option effects are R1; effects must name explicit ids for the
