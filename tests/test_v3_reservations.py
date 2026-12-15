@@ -77,7 +77,7 @@ def test_each_historical_image_has_the_same_global_identity_rule_as_live_check(
     absent: dict[str, Value] = dict.fromkeys(bodies)
     before = refs if side == "before" else absent
     after = refs if side == "after" or operation == "put" else absent
-    event = account(operation, before, after)
+    event = account(operation, before, after, identity="image")
     content: dict[str, Value] = {fingerprint(body): body for body in bodies.values()}
     original = contents(root)
     result = save_batch(root, read_baseline(root), {"members": [], "inspection": {}}, events={"image": event}, content=content)
