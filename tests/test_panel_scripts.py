@@ -1,0 +1,389 @@
+"""Regressions for the stage-7 panel script findings (skills/panel/merge_panel.py and route_items.py).
+
+The scripts are loaded in process and driven through their main() with sys.argv patched.
+"""
+
+import importlib.util
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+import pytest
+
+if TYPE_CHECKING:
+    from types import ModuleType
+
+PANEL = Path(__file__).resolve().parents[1] / "skills" / "panel"
+ARCH = "minimalist-architect"
+LANG = "language-designer"
+
+
+def _load(name: str) -> ModuleType:
+    spec = importlib.util.spec_from_file_location(f"panel_{name}", PANEL / f"{name}.py")
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+SCRIPTS = {"merge_panel.py": _load("merge_panel"), "route_items.py": _load("route_items")}
+
+
+@dataclass
+class Result:
+    returncode: int
+    stdout: str
+    stderr: str
+
+
+class TestPanelScripts:
+    @pytest.fixture(autouse=True)
+    def _scratch(self, tmp_path, monkeypatch, capsys):
+        self.root = tmp_path
+        self.serial = 0
+        self.monkeypatch = monkeypatch
+        self.capsys = capsys
+        monkeypatch.setenv("PANEL_ROUTING_LOG", str(tmp_path / "routing-log.jsonl"))
+
+    def write(self, name, value):
+        path = self.root / name
+        path.write_text(value if isinstance(value, str) else json.dumps(value))
+        return path
+
+    def cli(self, script, *args, ok=True):
+        self.monkeypatch.setattr("sys.argv", [script, *map(str, args)])
+        self.capsys.readouterr()
+        code = 0
+        try:
+            SCRIPTS[script].main()
+        except SystemExit as exit_:
+            code = exit_.code
+        captured = self.capsys.readouterr()
+        stderr = captured.err
+        if isinstance(code, str):  # sys.exit("message") prints the message to stderr and exits 1
+            stderr += code
+            code = 1
+        result = Result(code or 0, captured.out, stderr)
+        if ok:
+            assert result.returncode == 0, result.stdout + result.stderr
+        else:
+            assert result.returncode != 0, result.stdout + result.stderr
+        return result
+
+    def routing(self, scopes=None, registry=None):
+        scopes = scopes or {"X": [ARCH, LANG]}
+        data: dict[str, object] = {
+            "items": [
+                {"id": key, "type": "field", "roles": [{"role": role, "why": "type field"} for role in names]}
+                for key, names in scopes.items()
+            ]
+        }
+        if registry:
+            data["registry"] = str(registry)
+        return self.write("routing.json", data)
+
+    def row(self, item="X", **changes):
+        row = {
+            "rank": "new" if item.startswith("new:") else "1",
+            "item": item,
+            "finding": "The guard rejects invalid input, preserving the record.",
+            "move": "keep",
+            "evidence": 'schema.py:12: "reject invalid input"',
+            "risk": "Removing the guard could corrupt the record.",
+            "impact": "high",
+            "confidence": "high",
+        }
+        row.update(changes)
+        return row
+
+    def lens(self, role=ARCH, rows=None, n=None, m=None):
+        rows = rows if rows is not None else [self.row()]
+        count = sum(not r["item"].startswith("new:") for r in rows)
+        cols = ("rank", "item", "finding", "move", "evidence", "risk", "impact", "confidence")
+        text = (
+            f"Lens: {role}\nInventory: fixture v1\n"
+            f"Coverage: examined {count if n is None else n} of {count if m is None else m} items; not examined: none\n"
+            "| " + " | ".join(cols) + " |\n|" + "---|" * 8 + "\n"
+        )
+        text += "".join("| " + " | ".join(r[c] for c in cols) + " |\n" for r in rows)
+        self.serial += 1
+        return self.write(f"lens-{self.serial}.md", text)
+
+    def validate(self, routing, lens, *args, ok=True):
+        return json.loads(self.cli("merge_panel.py", "validate", routing, lens, *args, ok=ok).stdout)
+
+    def merge(self, routing, *lenses):
+        return json.loads(self.cli("merge_panel.py", "merge", routing, *lenses).stdout)
+
+    def grill(self, merged, answers=None):
+        if answers is None:
+            answers = {it["id"]: {r["lens"]: self.attack() for r in it["rows"]} for it in merged["items"]}
+        return json.loads(self.cli("merge_panel.py", "grill", self.write("merged.json", merged), self.write("grill.json", answers)).stdout)
+
+    @staticmethod
+    def attack(verdict="holds"):
+        return {
+            "verdict": verdict,
+            "why": "Tried malformed input; the guard rejected it.",
+            "evidence": "schema.py:12 and a malformed-input replay",
+            "confidence": "high",
+        }
+
+    def test_01_invalid_files_and_incomplete_lens_unions_are_excluded(self):
+        routing = self.routing()
+        bad = self.lens(rows=[self.row(impact="banana")])
+        merged = self.merge(routing, bad, self.lens(LANG))
+        item = merged["items"][0]
+        assert [r["lens"] for r in item["rows"]] == [LANG]
+        assert item["missing_lenses"] == [ARCH]
+        problems = json.dumps(merged["problems"])
+        assert "banana" in problems
+        assert "no row" in problems
+        assert "X" in problems
+        assert not self.grill(merged)["items"][0]["strong"]
+
+        routing = self.routing({"X": [ARCH, LANG], "Y": [ARCH]})
+        merged = self.merge(routing, self.lens(), self.lens(LANG))
+        assert [r["lens"] for r in merged["items"][0]["rows"]] == [LANG]
+        assert "Y" in json.dumps(merged["problems"])
+        assert merged["items"][1]["missing_lenses"] == [ARCH]
+
+        # A completely absent third lens must be reported and block strong.
+        routing = self.routing({"X": [ARCH, LANG, "product-designer"]})
+        merged = self.merge(routing, self.lens(), self.lens(LANG))
+        assert "product-designer" in json.dumps(merged["problems"])
+        assert not self.grill(merged)["items"][0]["strong"]
+
+    def test_02_duplicate_rows_cannot_be_agreement(self):
+        routing = self.routing({"X": [ARCH]})
+        duplicate = self.lens(rows=[self.row(), self.row()])
+        assert "more than one row" in str(self.validate(routing, duplicate, ok=False))
+        for lenses in ((duplicate,), (self.lens(), self.lens())):
+            merged = self.merge(routing, *lenses)
+            assert merged["items"][0]["rows"] == []
+            assert "more than one row" in json.dumps(merged["problems"])
+            assert not self.grill(merged)["items"][0]["strong"]
+
+    @pytest.mark.parametrize(
+        ("cell", "value"), [("move", "garbage"), ("impact", "banana"), ("confidence", "banana"), ("evidence", ""), ("rank", "2")]
+    )
+    def test_03_new_rows_with_a_bad_cell_are_refused(self, cell, value):
+        routing = self.routing({"X": [ARCH]})
+        lens = self.lens(rows=[self.row(), self.row("new: guard", **{cell: value})])
+        assert cell in str(self.validate(routing, lens, ok=False))
+
+    def test_03_new_rows_are_validated_and_grilled(self):
+        routing = self.routing({"X": [ARCH]})
+        misplaced = self.lens(rows=[self.row("new: guard"), self.row()])
+        assert "precede" in str(self.validate(routing, misplaced, ok=False))
+        duplicate = self.lens(rows=[self.row(), self.row("new: guard"), self.row("new: guard")])
+        assert "more than one row" in str(self.validate(routing, duplicate, ok=False))
+        lens = self.lens(rows=[self.row(), self.row("new: guard")])
+        assert self.validate(routing, lens)["errors"] == []
+        merged = self.merge(routing, lens)
+        grilled = self.grill(merged)
+        assert f"new: guard/{ARCH}" in grilled["ungrilled"]
+        new = next(i for i in grilled["items"] if i["id"] == "_new")
+        assert not new.get("strong", False)
+        for verdict in ("holds", "weakened", "falls"):
+            grilled = self.grill(merged, {"X": {ARCH: self.attack()}, "new: guard": {ARCH: self.attack(verdict)}})
+            assert grilled["ungrilled"] == []
+            new = next(i for i in grilled["items"] if i["id"] == "_new")
+            assert new["new"][0]["grill"]["verdict"] == verdict
+            assert new["new"][0].get("fallen", False) == (verdict == "falls")
+            rendered = self.cli("merge_panel.py", "render", self.write("grilled.json", grilled)).stdout
+            assert f"; {verdict}" in rendered
+
+    @pytest.mark.parametrize(("n", "m"), [(0, 1), (1, 999), (1, 2)])
+    def test_04_both_coverage_counts_match_batch_scope(self, n, m):
+        routing = self.routing({"X": [ARCH], "Y": [ARCH]})
+        assert "Coverage" in str(self.validate(routing, self.lens(n=n, m=m), "--ids", "X", ok=False))
+
+    def test_04_whole_and_batch_coverage(self):
+        routing = self.routing({"X": [ARCH], "Y": [ARCH]})
+        assert "Coverage" in str(self.validate(routing, self.lens(m=1), ok=False))
+        assert self.validate(routing, self.lens(), "--ids", "X")["errors"] == []
+
+    @pytest.mark.parametrize("risk", ["low", "high"])
+    def test_05_item_risk_can_only_raise_run_risk(self, risk):
+        inventory = self.write("inventory.jsonl", "\n".join(json.dumps({"id": r, "type": "field", "risk": r}) for r in ("low", "high")))
+        routed = json.loads(self.cli("route_items.py", "route", inventory, "--risk", risk).stdout)
+        for item in routed["items"]:
+            expected = "high" if "high" in (risk, item["id"]) else "low"
+            assert item["risk"] == expected
+            names = {r["role"] for r in item["roles"]}
+            assert ("adversary" in names) == (expected == "high")
+            assert ("experimental-scientist" in names) == (expected == "high")
+
+    @pytest.mark.parametrize("verdict", ["weakened", "holds"])
+    def test_06_weakened_does_not_certify_strong(self, verdict):
+        merged = self.merge(self.routing(), self.lens(), self.lens(LANG))
+        grilled = self.grill(merged, {"X": {ARCH: self.attack(), LANG: self.attack(verdict)}})
+        assert grilled["items"][0]["strong"] == (verdict == "holds")
+
+    def test_07_rows_must_be_in_lens_and_batch_scope(self):
+        routing = self.routing({"X": [ARCH], "Y": [LANG], "Z": [ARCH]})
+        output = self.validate(routing, self.lens(rows=[self.row(), self.row("Y"), self.row("Z")]), ok=False)
+        assert "outside" in str(output)
+        output = self.validate(routing, self.lens(rows=[self.row(), self.row("Z")]), "--ids", "X", ok=False)
+        assert "outside" in str(output)
+
+    @pytest.mark.parametrize("cell", ["finding", "evidence"])
+    @pytest.mark.parametrize("value", ["", "-", "TBD", "<quote with location>", "..."])
+    def test_08_required_cells_reject_empty_and_placeholder_values(self, cell, value):
+        routing = self.routing({"X": [ARCH]})
+        assert cell in str(self.validate(routing, self.lens(rows=[self.row(**{cell: value})]), ok=False))
+
+    @pytest.mark.parametrize("suffix", ["jsonl", "md"])
+    @pytest.mark.parametrize("defect", ["duplicate", "missing type"])
+    def test_09_intake_rejects_invalid_inventories(self, suffix, defect):
+        rows = [{"id": "X", "type": "field"}, {"id": "X", "type": "check"}] if defect == "duplicate" else [{"id": "X", "type": " "}]
+        text = (
+            "\n".join(map(json.dumps, rows))
+            if suffix == "jsonl"
+            else ("| id | type |\n|---|---|\n" + "".join(f"| {r['id']} | {r['type']} |\n" for r in rows))
+        )
+        result = self.cli("route_items.py", "route", self.write(f"inventory.{suffix}", text), ok=False)
+        assert defect in result.stderr
+
+    def test_09_intake_and_classifier_reject_invalid_inputs(self):
+        self.write("inventory.jsonl", "")
+        self.write("inventory.md", "")
+        result = self.cli("route_items.py", "route", self.root, ok=False)
+        assert "directory" in result.stderr
+        assert "inventory.jsonl" in result.stderr
+        assert "inventory.md" in result.stderr
+        inventory = self.write("unmatched.jsonl", json.dumps({"id": "X", "type": "unknown type"}))
+        routing = self.write("routing.json", self.cli("route_items.py", "route", inventory).stdout)
+        before = routing.read_text()
+        classifier = self.write("classifier.json", {"X": {"roles": [], "why": "No matching role"}})
+        result = self.cli("route_items.py", "log", routing, classifier, ok=False)
+        assert "nonempty" in result.stderr
+        assert routing.read_text() == before
+        assert not (self.root / "routing-log.jsonl").exists()
+
+    def test_log_reports_the_routing_log_path_as_the_caller_spelled_it(self):
+        inventory = self.write("unmatched.jsonl", json.dumps({"id": "X", "type": "unknown type"}))
+        routing = self.write("routing.json", self.cli("route_items.py", "route", inventory).stdout)
+        classifier = self.write("classifier.json", {"X": {"roles": [ARCH], "why": "a field"}})
+        self.monkeypatch.chdir(self.root)
+        self.monkeypatch.setenv("PANEL_ROUTING_LOG", "./spelled.jsonl")
+        result = self.cli("route_items.py", "log", routing, classifier)
+        assert "logged to ./spelled.jsonl" in result.stdout
+
+    def test_10_custom_registry_survives_the_pipeline(self):
+        reg = json.loads((PANEL / "roles.json").read_text())
+        reg["settings"]["batch_size"] = 1
+        reg["roles"].append({"name": "custom", "prompt": "Review the field.", "types": ["field"], "moves": {"retain": "stay"}})
+        registry = self.write("custom-roles.json", reg)
+        inventory = self.write("inventory.jsonl", "\n".join(json.dumps({"id": i, "type": "field"}) for i in ("X", "Y")))
+        routing = self.write(
+            "routing.json", self.cli("route_items.py", "route", inventory, "--roles", registry, "--only", f"{ARCH},custom").stdout
+        )
+        assert json.loads(self.cli("route_items.py", "batches", routing, "custom").stdout) == [["X"], ["Y"]]
+        lenses = []
+        for item in ("X", "Y"):
+            for role, move in ((ARCH, "keep"), ("custom", "retain")):
+                lens = self.lens(role, [self.row(item, move=move)])
+                assert self.validate(routing, lens, "--ids", item)["errors"] == []
+                lenses.append(lens)
+        merged = self.merge(routing, *lenses)
+        assert merged["problems"] == []
+        grilled = self.grill(merged)
+        assert all(i["strong"] for i in grilled["items"])
+        rendered = self.cli("merge_panel.py", "render", self.write("grilled.json", grilled)).stdout
+        assert "custom" in rendered
+        assert "retain" in rendered
+        assert "(strong)" in rendered
+
+    def test_11_intent_engineer_receives_mechanisms_and_aliases(self):
+        reg = json.loads((PANEL / "roles.json").read_text())
+        types = {"check", "field", "default", "command", "eval"}
+        types.update(alias for alias, target in reg["aliases"].items() if target in types)
+        inventory = self.write("inventory.jsonl", "\n".join(json.dumps({"id": str(n), "type": t}) for n, t in enumerate(sorted(types))))
+        routed = json.loads(self.cli("route_items.py", "route", inventory, "--risk", "medium").stdout)
+        for item in routed["items"]:
+            assert "intent-engineer" in {r["role"] for r in item["roles"]}, item["type"]
+
+    @pytest.mark.parametrize("routed_roles", [[ARCH], [LANG]])
+    def test_12_explicit_ids_define_scope_independently_of_routing(self, routed_roles):
+        routing = self.routing({"X": routed_roles, "Y": [LANG]})
+        lens = self.lens(rows=[self.row(), self.row("Y")])
+        assert self.validate(routing, lens, "--ids", "X,Y")["errors"] == []
+        outside = self.validate(routing, lens, "--ids", "X", ok=False)
+        assert "item `Y` is outside" in str(outside)
+        missing = self.validate(routing, self.lens(), "--ids", "X,Y", ok=False)
+        assert "no row for ['Y']" in str(missing)
+        unknown = self.validate(routing, self.lens(rows=[self.row("UNKNOWN")]), "--ids", "UNKNOWN", ok=False)
+        assert "not an inventory id" in str(unknown)
+
+    def check_registry(self, mutate, *, ok):
+        reg = json.loads((PANEL / "roles.json").read_text())
+        mutate(reg["roles"])
+        registry = self.write("check-roles.json", reg)
+        return json.loads(self.cli("route_items.py", "check", "--roles", registry, ok=ok).stdout)
+
+    def test_check_reports_an_external_skill_as_external_not_missing(self):
+        out = self.check_registry(lambda roles: None, ok=True)
+        assert out["errors"] == []
+        assert out["external"] == ["ontology-engineer: iorlas-wip:ontology-designer"]
+
+    def test_check_refuses_a_malformed_external_name(self):
+        def bad(roles):
+            next(r for r in roles if r.get("external"))["skill"] = "ontology-designer"
+
+        out = self.check_registry(bad, ok=False)
+        assert any("not a plugin-qualified name" in e for e in out["errors"])
+
+    def test_check_still_fails_on_a_missing_local_skill(self):
+        def gone(roles):
+            roles[0]["skill"] = "no-such-skill"
+
+        out = self.check_registry(gone, ok=False)
+        assert any("no-such-skill has no SKILL.md" in e for e in out["errors"])
+
+    def test_an_external_role_accepts_its_unqualified_skill_name_as_lens(self):
+        routing = self.routing({"X": ["ontology-engineer"]})
+        out = self.validate(routing, self.lens(role="ontology-designer"))
+        assert out["lens"] == "ontology-engineer"
+        assert out["errors"] == []
+
+    def test_a_prompt_only_role_is_not_a_lens_alias(self):
+        reg = json.loads((PANEL / "roles.json").read_text())
+        # exactly one prompt-only role: with several, an ambiguous match would hide the bug
+        reg["roles"] = [r for r in reg["roles"] if r.get("skill")] + [
+            {"name": "requirements-engineer", "prompt": "Review.", "types": ["field"], "moves": {"keep": "stay"}}
+        ]
+        registry = self.write("prompt-only-roles.json", reg)
+        routing = self.routing({"X": ["requirements-engineer"]}, registry=registry)
+        out = self.validate(routing, self.lens(role="None"), ok=False)
+        assert any("not a role" in e for e in out["errors"])
+
+    def test_check_does_not_treat_the_string_false_as_external(self):
+        def textual(roles):
+            next(r for r in roles if r.get("external"))["external"] = "false"
+
+        out = self.check_registry(textual, ok=False)
+        assert out["external"] == []
+        assert any("iorlas-wip:ontology-designer has no SKILL.md" in e for e in out["errors"])
+
+    def test_well_formed_output_validates_cleanly(self):
+        routing = self.routing({"X": [ARCH], "Y": [ARCH]})
+        output = self.validate(routing, self.lens(rows=[self.row(), self.row("Y")]))
+        assert output == {"lens": ARCH, "rows": 2, "errors": []}
+
+    def test_normal_merge_grill_and_render(self):
+        merged = self.merge(self.routing(), self.lens(), self.lens(LANG))
+        assert merged["problems"] == []
+        assert merged["items"][0]["agreement"] == "agree-stay"
+        assert merged["items"][0]["missing_lenses"] == []
+        assert not self.grill(merged, {})["items"][0]["strong"]
+        grilled = self.grill(merged)
+        assert grilled["ungrilled"] == []
+        assert grilled["items"][0]["strong"]
+        rendered = self.cli("merge_panel.py", "render", self.write("grilled.json", grilled)).stdout
+        assert "agree-stay (strong)" in rendered
+        assert ARCH in rendered
+        assert LANG in rendered

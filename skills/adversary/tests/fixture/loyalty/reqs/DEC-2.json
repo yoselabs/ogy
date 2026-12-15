@@ -1,0 +1,11 @@
+{
+  "id": "DEC-2",
+  "kind": "decision",
+  "says": "Points expire after 12 months without a visit.",
+  "rationale": "accounting liability",
+  "status": "approved",
+  "by": "ines",
+  "date": "2026-09-14",
+  "supersedes": "DEC-1",
+  "reason": "n/a"
+}

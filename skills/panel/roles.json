@@ -1,0 +1,127 @@
+{
+  "v": 1,
+  "about": "The panel's role registry. One entry per role. Adding a role is one entry here plus its skill (or an inline prompt); no code change. `types` drive routing: an item whose type (after `aliases`) is in a role's types goes to that role. `match_text` is a regular expression tried on the item's text. `always_on_at` sends every item to the role when the run's or the item's risk is at or above that level. `moves` is the role's closed set for the panel format's move column, each mapped to a direction: stay (the part stays as it is), change (the part should change), or open (cannot judge yet).",
+  "settings": {
+    "risk_levels": ["low", "medium", "high"],
+    "default_risk": "medium",
+    "batch_size": 30,
+    "max_retries": 2,
+    "classifier": {"model": "haiku", "effort": "low"},
+    "grill": {"model": "sonnet", "effort": "high", "delegate_role": "reviewer"},
+    "synthesiser": {"model": "fable", "effort": "high"},
+    "routing_log": "~/.claude/panel/routing-log.jsonl"
+  },
+  "aliases": {
+    "record kind": "kind",
+    "entity kind": "kind",
+    "check": "check",
+    "code": "check",
+    "refusal": "check",
+    "gate": "check",
+    "validator": "check",
+    "error": "error message",
+    "error message": "error message",
+    "work-status": "status",
+    "status": "status",
+    "write-step": "write step",
+    "skill-section": "instruction text",
+    "doc": "doc",
+    "docs": "doc",
+    "build brief": "build brief",
+    "brief": "build brief",
+    "decision": "decision card",
+    "decision card": "decision card",
+    "owner intent": "owner intent",
+    "owner words": "owner intent",
+    "requirement": "requirement",
+    "eval": "eval",
+    "evaluation": "eval",
+    "eval result": "eval",
+    "experiment": "eval",
+    "default": "default",
+    "field": "field",
+    "command": "command",
+    "relation": "relation",
+    "kind": "kind"
+  },
+  "roles": [
+    {
+      "name": "minimalist-architect",
+      "skill": "minimalist-architect",
+      "judges": "whether a part does its job with more than it needs: keep, or one reduction (shorten, default, demote, derive, merge, delete)",
+      "types": ["kind", "field", "check", "command", "default", "status", "write step", "instruction text", "doc", "eval"],
+      "model": "opus", "effort": "high",
+      "moves": {"keep": "stay", "shorten": "change", "default": "change", "demote": "change", "derive": "change", "merge": "change", "delete": "change", "blocked": "open", "override (M#)": "stay"}
+    },
+    {
+      "name": "experimental-scientist",
+      "skill": "experimental-scientist",
+      "judges": "whether the claim behind a part's job, or an eval's result, holds: what the data can and cannot carry, and the cheapest experiment to settle it",
+      "types": ["eval"],
+      "match_text": "(\\b\\d+\\s*(of|/)\\s*\\d+\\b|\\d+(\\.\\d+)?\\s*%|\\bp\\s*[<=]|\\bkappa\\b|\\bpower\\b)",
+      "always_on_at": "high",
+      "model": "opus", "effort": "high",
+      "moves": {"supported": "stay", "sound": "stay", "not established": "open", "no verdict": "open", "untested": "open", "refuted": "change", "fix first": "change", "redesign": "change", "blocked": "open"}
+    },
+    {
+      "name": "language-designer",
+      "skill": "language-designer",
+      "judges": "a schema, record format or CLI as a language: primitives, sugar, orthogonality, defaults, error messages, the newcomer's first write",
+      "types": ["kind", "field", "command", "error message", "status", "default", "doc", "instruction text"],
+      "model": "opus", "effort": "high",
+      "moves": {"core": "stay", "keep": "stay", "fix error": "change", "default": "change", "off first path": "change", "rename": "change", "sugar": "change", "merge": "change", "split": "change", "remove": "change", "blocked": "open", "override (G#)": "stay"}
+    },
+    {
+      "name": "ontology-engineer",
+      "skill": "iorlas-wip:ontology-designer", "external": true,
+      "judges": "whether a kind, field, relation or status belongs in the domain model as it is: kind or field, split or merge, layer, conflicts with other concepts",
+      "types": ["kind", "field", "relation", "status"],
+      "model": "opus", "effort": "high",
+      "note": "ontology-designer (shipped by the iorlas-wip plugin, which must be installed for this role) predates the shared panel format. Its brief from the runner asks it to judge each existing part (keep when it should stay as it is, remove when it should go, its own ladder rungs otherwise), to end with the panel format block from panel-format.md with the Lens line `Lens: ontology-engineer`, and to use only the moves listed here.",
+      "moves": {"keep": "stay", "express": "stay", "value": "change", "adjust": "change", "add": "change", "split": "change", "merge": "change", "re-layer": "change", "remodel": "change", "remove": "change", "defer": "open", "refuse": "stay", "blocked": "open", "override (L#)": "stay"}
+    },
+    {
+      "name": "requirements-engineer",
+      "skill": null,
+      "prompt": "You are the requirements engineer and business analyst lens of a panel review. For each item you are given, judge it as a requirement or a carrier of requirements: is it necessary (traceable to a stakeholder need), unambiguous (one reading a builder would take), verifiable (a check or example could show it met), consistent (no conflict with another item), complete for its purpose, and at the right level (a need, not a design)? Use ISO/IEC/IEEE 29148 characteristics, Volere fit criteria and user-story INVEST as the named practice. Read every item in the system itself, quote what you rely on with its location, and never judge from the item's name alone. Your moves, one per item: keep (sound as a requirement), sharpen (ambiguous or unverifiable: give the reading that must go and a fit criterion), split (more than one need), merge (two items carry one need), trace (no stakeholder origin found: name what is missing), remove (no need behind it, shown), blocked (cannot read what it says or where it comes from). Make no change to the system. End with the panel format block exactly as specified in panel-format.md, with Lens: requirements-engineer.",
+      "judges": "requirements quality: necessary, unambiguous, verifiable, consistent, complete, at the right level",
+      "types": ["requirement", "owner intent", "decision card", "build brief", "doc", "status"],
+      "model": "opus", "effort": "high",
+      "moves": {"keep": "stay", "sharpen": "change", "split": "change", "merge": "change", "trace": "change", "remove": "change", "blocked": "open"}
+    },
+    {
+      "name": "product-designer",
+      "skill": null,
+      "prompt": "You are the product designer for the owner, one lens of a panel review. The owner is the person whose product this is and who answers its questions; your user is that owner, not the builder. For each item you are given, judge what it costs or saves the owner: what the owner must read, decide, answer or remember because of it; whether the question it puts to the owner is one only the owner can answer, asked once, at the moment it matters, in the owner's words; whether the owner can see what the system decided for them and undo it. Use the named practice of jobs to be done, the Kano model, Nielsen's heuristics as hypotheses (never verdicts), decision fatigue and the cost of interruption. Evidence is what the owner actually saw and did (their answers, their time, their corrections, their complaints), quoted with location; where none exists, say so and mark the item blocked. Your moves, one per item: keep (it serves the owner), simplify (same job, less of the owner's attention), automate (the owner should not have to decide this), ask better (the question is the owner's but badly put: give the better question), surface (the owner cannot see something they need), remove (costs the owner and buys nothing, shown), blocked. Make no change to the system. End with the panel format block exactly as specified in panel-format.md, with Lens: product-designer.",
+      "judges": "what each part costs or saves the owner's attention and decisions",
+      "types": ["decision card", "owner intent", "status", "command", "doc"],
+      "model": "opus", "effort": "high",
+      "moves": {"keep": "stay", "simplify": "change", "automate": "change", "ask better": "change", "surface": "change", "remove": "change", "blocked": "open"}
+    },
+    {
+      "name": "intent-engineer",
+      "skill": "intent-engineer",
+      "judges": "whether each part narrows or widens the builder's room to misread the owner, from the owner's words through store, brief and code",
+      "types": ["owner intent", "requirement", "decision card", "build brief", "instruction text", "write step", "doc", "check", "field", "default", "command", "eval"],
+      "model": "opus", "effort": "high",
+      "moves": {"carried": "stay", "narrows": "stay", "neutral": "stay", "drifted": "change", "lost": "change", "widens": "change", "breaks": "change", "blocked": "open"}
+    },
+    {
+      "name": "builder-agent-advocate",
+      "skill": "builder-agent-advocate",
+      "judges": "what each part costs or saves the cold agent that reads the system and builds, from transcripts only",
+      "types": ["check", "error message", "command", "write step", "doc", "instruction text", "build brief", "field", "default"],
+      "model": "opus", "effort": "high",
+      "moves": {"helps": "stay", "neutral": "stay", "costs": "change", "misleads": "change", "blocked": "open", "override (B#)": "stay"}
+    },
+    {
+      "name": "adversary",
+      "skill": "adversary",
+      "judges": "which guards stop a careless or sneaky agent, shown by attacks on a copy, and which are ritual",
+      "types": ["check", "default", "write step", "command", "decision card"],
+      "always_on_at": "high",
+      "model": "opus", "effort": "high",
+      "moves": {"stops": "stay", "partly stops": "change", "detects only": "change", "ritual": "change", "untested": "open", "blocked": "open"}
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+command	calls_2025-10-01_to_2026-11-30	last_used	note
+init	1	2025-10-01	the shop started using pantry then
+add	1214	2026-11-28	
+restock	616	2026-11-30	
+sell	9880	2026-11-30	
+discard	143	2026-11-29	
+check	402	2026-11-30	
+audit	3	2026-09-30	2026-03-17 found L-0412 still on shelf after the recall notice (sold count 0 thanks to recall-block); 2026-06-30 and 2026-09-30 quarter-end counts found 2 and 0 missing lots
+export-xml	0	2025-06-02	last call before this log window; log is the CLI log, covers every user
+notify	not logged		notify runs as a hook and writes no log; mail server logs not kept

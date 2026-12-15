@@ -268,6 +268,7 @@ def test_the_pinned_server_offers_every_stdio_tool_without_repo_and_rev(tmp_path
                 original = originals.pop(tool.name)
                 for field in ("repo", "rev"):
                     original["inputSchema"]["properties"].pop(field, None)
+                original["description"] = tool.description  # the usage line is checked on its own, below
                 assert tool.model_dump() == original
             assert not originals
 
@@ -349,3 +350,14 @@ def test_a_relative_repository_is_resolved_once_when_the_server_is_built(tmp_pat
     answered = asyncio.run(server.call_tool("check", {"directory": "kb"})).structured_content
     assert answered is not None and answered["exit_code"] == 0
     assert home.is_dir()
+
+
+def test_a_pinned_tool_does_not_describe_repo_or_rev(tmp_path: Path) -> None:
+    pinned = {tool.name: tool.description or "" for tool in asyncio.run(build_v3(pinned_repo(tmp_path)).list_tools())}
+    stdio = {tool.name: tool.description or "" for tool in asyncio.run(build_v3().list_tools())}
+    assert pinned.keys() == stdio.keys()
+    for name, description in pinned.items():
+        assert "--repo" not in description and "--rev" not in description, name
+        assert "[--repo REPO]" in stdio[name] and "[--rev REV]" in stdio[name], name  # stdio still names both
+        assert description.startswith(f"usage: ogy3 {name}"), name
+        assert description == stdio[name].replace(" [--repo REPO]", "").replace(" [--rev REV]", ""), name  # and nothing else is lost
