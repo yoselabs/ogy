@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
-from tests.conftest import python
+from tests.v1_fixtures import python
 
 from ogy import built
 from ogy.kindinput import Picked

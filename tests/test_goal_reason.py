@@ -5,8 +5,8 @@ never the reason: a goal only an AI's proposal explains stays owed until the own
 import json
 lazy from pathlib import Path
 
-from tests.conftest import REASON
 from tests.test_writes import w
+from tests.v1_fixtures import REASON
 
 from ogy import cli, ops
 from ogy.target import Target

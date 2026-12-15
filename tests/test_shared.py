@@ -7,7 +7,8 @@ from dataclasses import dataclass
 from typing import override
 lazy from pathlib import Path
 
-from tests.conftest import SOURCE, Kb, commit, write
+from tests.conftest import commit
+from tests.v1_fixtures import SOURCE, Kb, write
 
 from ogy import ops, writes
 from ogy.model import Problem

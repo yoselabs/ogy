@@ -13,7 +13,7 @@ from ogy.review import review
 lazy from ogy.ontology import Ontology
 
 if TYPE_CHECKING:
-    from conftest import Kb
+    from tests.v1_fixtures import Kb
 
 type Make = Callable[[Mapping[str, str | None] | None], Kb]
 

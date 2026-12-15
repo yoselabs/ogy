@@ -6,8 +6,9 @@ a report that names no proof, or a skip with no reason, writes nothing. Reports 
 import json
 from typing import TYPE_CHECKING
 
-from tests.conftest import CODE, SOURCE, commit
+from tests.conftest import commit
 from tests.test_writes import w
+from tests.v1_fixtures import CODE, SOURCE
 
 from ogy import built, cli, ops
 from ogy.marks import waits_for
@@ -134,7 +135,7 @@ def _edit_says(repo: Path, address: str, says: str) -> None:
 
 
 def _seen(repo: Path, address: str) -> str:
-    from tests.conftest import seen  # noqa: PLC0415
+    from tests.v1_fixtures import seen  # noqa: PLC0415
 
     return seen(repo, address)
 

@@ -6,7 +6,8 @@ lazy from pathlib import Path
 
 import any_yaml
 from git_porcelain import run_git
-from tests.conftest import IDENTITY, SOURCE, commit, ogy, write
+from tests.conftest import IDENTITY, commit
+from tests.v1_fixtures import SOURCE, ogy, write
 
 from ogy import cli, ops
 from ogy.model import Problem

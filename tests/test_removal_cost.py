@@ -5,7 +5,7 @@ import json
 lazy from pathlib import Path
 
 from starlette.testclient import TestClient
-from tests.conftest import REASON, write
+from tests.v1_fixtures import REASON, write
 
 from ogy import ops
 from ogy.receipts import Status

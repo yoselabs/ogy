@@ -6,7 +6,8 @@ lazy from pathlib import Path
 
 import pytest
 from process_lock import ProcessLock
-from tests.conftest import AGREED, GOOD, SOURCE, Kb, commit, ogy
+from tests.conftest import commit
+from tests.v1_fixtures import AGREED, GOOD, SOURCE, Kb, ogy
 
 from ogy import built, cli, ops, removal
 from ogy.check import check

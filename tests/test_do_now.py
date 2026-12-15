@@ -8,7 +8,8 @@ lazy from collections.abc import Callable, Mapping
 lazy from pathlib import Path
 
 import pytest
-from tests.conftest import REASON, Kb, init_repo, ogy, write
+from tests.conftest import init_repo
+from tests.v1_fixtures import REASON, Kb, ogy, write
 
 from ogy import cli, ops
 from ogy.donow import STARTER, DoNow, do_now, scope_of

@@ -255,6 +255,8 @@ builtins-allowed-modules = ["types"]
 runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 
 [tool.ruff.lint.per-file-ignores]
+# The globally registered v1 fixture plugin loads v1 only when a legacy helper runs.
+"tests/v1_fixtures.py" = ["PLC0415"]
 # Rollback aggregates all restoration failures before raising; no independent path is skipped.
 "src/ogy/v3/publication*.py" = ["BLE001"]
 # The record codec shares its module with the representation it serializes; readers get typed accessors only.
