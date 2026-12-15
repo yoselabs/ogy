@@ -85,22 +85,31 @@ def removed_entries(snapshot: Snapshot) -> list[tuple[str, str, dict[str, Value]
     return sorted(found)
 
 
+def content_texts(address: str, data: dict[str, Value]) -> list[str]:
+    return [address, *sorted(parts_of(address, data)), *strings(data)]
+
+
 def earlier_wordings(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
-    """Live entries found by what an effective event took out of them: a retired part, or wording it replaced."""
+    """Live entries found by what an effective event took out of them: a retired part (`removed part`) or replaced wording (`earlier`).
+
+    A transition is credited only when the whole query matched the content before it, no longer matches the content after it and
+    does not match the live entry; an event's own metadata, or text it left in place, credits it with nothing."""
     hits = []
     for key, address, old, new in transitions(snapshot.history, snapshot.entries):
         entry = snapshot.entries.get(address)
         if entry is None or new is None:
             continue
-        event = snapshot.history.events[key]
-        why = event.text("reason") or event.text("said") or event.text("note")
+        before, after = content_texts(address, old), content_texts(address, new)
+        if not matches(words, *before) or matches(words, *after) or matches(words, *content_texts(address, record_data(entry))):
+            continue
         gone = sorted(part_address(*part) for part in retired_keys(address, old, new))
-        if matches(words, address, key, why, *sorted(parts_of(address, old)), *strings(old)) and not matches(
-            words, address, *sorted(parts_of(address, record_data(entry))), *strings(record_data(entry))
-        ):
-            replaced = f"retired {', '.join(gone)}" if gone else "replaced"
-            detail = f"{replaced} {event.text('at')} by {event.text('by')} ({event.text('operation')}): {why} (event {key})"
-            hits.append(Hit("removed part" if gone else "earlier", address, summary(old, words), detail))
+        vanished = [word for word in words if not matches((word,), *after)]
+        part = any(matches((word,), *gone) for word in vanished)
+        event = snapshot.history.events[key]
+        what = f"retired {', '.join(gone)}" if part else "replaced"
+        why = event.text("reason") or event.text("said") or event.text("note")
+        detail = f"{what} {event.text('at')} by {event.text('by')} ({event.text('operation')}): {why} (event {key})"
+        hits.append(Hit("removed part" if part else "earlier", address, summary(old, words), detail))
     return hits
 
 

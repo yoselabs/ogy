@@ -215,7 +215,9 @@ def build_edits(tmp_path: Path, _unused: str) -> None:
     seven: Value = {"id": "seven", "sets": {"parameter/duration": {"value": 7}}}
     options = policy["options"]
     assert isinstance(options, list)
-    earlier: dict[str, Value] = {**need, "says": "Obsolete zeppelin wording."}
+    earlier: dict[str, Value] = {**need, "says": "Obsolete zeppelin wording.", "wanted": "Quiet."}
+    first: dict[str, Value] = {**earlier, "wanted": "Calm."}
+    interim: dict[str, Value] = {**need, "says": "Interim wording."}
     wider: dict[str, Value] = {**policy, "options": [*options, seven]}
     events: dict[str, Value] = {
         key: {
@@ -228,7 +230,9 @@ def build_edits(tmp_path: Path, _unused: str) -> None:
             reason_field: reason,
         }
         for key, operation, address, old, new, reason_field, reason in (
-            ("reworded", "put", "pain/need", earlier, need, "note", "Plain words."),
+            ("retuned", "put", "pain/need", first, earlier, "note", "Another wish."),
+            ("reworded", "put", "pain/need", earlier, interim, "note", "Plain words."),
+            ("settled", "put", "pain/need", interim, need, "note", "Settled."),
             ("narrowed", "remove", "decision/policy", wider, policy, "reason", "Drop the long hold."),
         )
     }
@@ -237,7 +241,7 @@ def build_edits(tmp_path: Path, _unused: str) -> None:
         read_baseline(tmp_path),
         {"members": [], "inspection": {}},
         events=events,
-        content={fingerprint(earlier): earlier, fingerprint(wider): wider},
+        content={fingerprint(first): first, fingerprint(earlier): earlier, fingerprint(interim): interim, fingerprint(wider): wider},
     )
     assert saved.can_save, saved.findings
 
@@ -270,3 +274,35 @@ def test_words_still_in_the_live_entry_are_not_reported_as_earlier(edited):
     """Only wording the live entry no longer has counts as earlier; a current hit is not repeated."""
     statuses = {line.split(":")[0] for line in lines(edited, "need")}
     assert statuses == {"current"}
+
+
+def test_only_the_event_that_took_a_word_out_is_credited(edited):
+    """Of consecutive edits to one entry, a word is credited to the one that removed it (ogy-qm5g)."""
+    zeppelin = [line for line in lines(edited, "zeppelin") if line.startswith("earlier:")]
+    assert len(zeppelin) == 1
+    assert "(event reworded)" in zeppelin[0]
+    interim = [line for line in lines(edited, "interim") if line.startswith("earlier:")]
+    assert len(interim) == 1
+    assert "(event settled)" in interim[0]
+
+
+def test_a_decision_search_is_not_credited_to_unrelated_events(edited):
+    """The narrowing event is the only one that took the option out; the rewording events name no option."""
+    hits = [line for line in lines(edited, "seven") if line.startswith(("earlier:", "removed part:"))]
+    assert len(hits) == 1
+    assert "(event narrowed)" in hits[0]
+
+
+def test_answers_do_not_make_earlier_hits(root):
+    """An answer's before and after content is the same for unchanged targets, so its paraphrase finds only the answer."""
+    assert {line.split(":")[0] for line in lines(root, "reviewed option")} == {"answer"}
+
+
+def test_a_word_that_survives_the_edit_is_not_credited_to_it(edited):
+    """The whole query must stop matching at the event: `retuned` kept every word, so it is never named (ogy-qm5g)."""
+    for query in (("zeppelin",), ("obsolete", "zeppelin"), ("wording",), ("wording", "quiet")):
+        named = [line for line in lines(edited, *query) if line.startswith(("earlier:", "removed part:"))]
+        assert all("(event retuned)" not in line for line in named), query
+    assert any("(event reworded)" in line for line in lines(edited, "obsolete", "zeppelin"))
+    assert not any("(event reworded)" in line for line in lines(edited, "wording"))
+    assert any("(event settled)" in line for line in lines(edited, "wording"))
