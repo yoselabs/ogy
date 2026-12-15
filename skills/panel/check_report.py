@@ -23,11 +23,11 @@ SECTIONS = {
     "New items:": "new",
 }
 COUNTS = {
-    "splits": re.compile(r"splits (\d+) of (\d+)"),
-    "strong": re.compile(r"strong (\d+) of (\d+)"),
-    "new rows": re.compile(r"new rows (\d+) of (\d+)"),
+    "splits": re.compile(r"(?<![\w-])splits (\d+) of (\d+)(?!\d)"),
+    "strong": re.compile(r"(?<![\w-])strong (\d+) of (\d+)(?!\d)"),
+    "new rows": re.compile(r"(?<![\w-])new rows (\d+) of (\d+)(?!\d)"),
 }
-MOVES_CHANGED = re.compile(r"moves changed (\d+)")
+MOVES_CHANGED = re.compile(r"(?<![\w-])moves changed (\d+)(?!\d)")
 
 
 def sections(text: str) -> tuple[str, dict[str, list[str]]]:
@@ -55,20 +55,34 @@ def table_ids(lines: list[str]) -> list[tuple[str, list[str]]]:
     return [(r[0].split(" ")[0], r) for r in rows if r and r[0] and r[0] != "item" and not set(r[0]) <= set("-: ")]
 
 
+def _once(pattern: re.Pattern[str], synthesis: str, label: str, errors: list[str]) -> re.Match[str] | None:
+    found = list(pattern.finditer(synthesis))
+    if not found:
+        errors.append(f"Synthesis line does not state `{label}`: that check was skipped")
+    elif len(found) > 1:
+        errors.append(f"Synthesis line states `{label}` {len(found)} times: state each count once")
+        return None
+    return found[0] if len(found) == 1 else None
+
+
 def _counts(synthesis: str, errors: list[str]) -> dict[str, tuple[int, int]]:
     out: dict[str, tuple[int, int]] = {}
     for name, pattern in COUNTS.items():
-        m = pattern.search(synthesis)
+        m = _once(pattern, synthesis, f"{name} N of N", errors)
         if m:
             out[name] = (int(m.group(1)), int(m.group(2)))
-        else:
-            errors.append(f"Synthesis line does not state `{name} N of N`: that check was skipped")
-    m = MOVES_CHANGED.search(synthesis)
-    if not m:
-        errors.append("Synthesis line does not state `moves changed 0`: that check was skipped")
-    elif m.group(1) != "0":
+    m = _once(MOVES_CHANGED, synthesis, "moves changed 0", errors)
+    if m and m.group(1) != "0":
         errors.append(f"Synthesis line says moves changed {m.group(1)}: a synthesiser may not change a move")
     return out
+
+
+def _standing(item: Json) -> list[Json]:
+    return [r for r in item["rows"] if not r.get("fallen")]
+
+
+def _filled(cells: list[str], width: int) -> bool:
+    return len(cells) >= width and all(cells[:width])
 
 
 def _strong_rows(grilled: Json, strong: list[tuple[str, list[str]]], errors: list[str]) -> None:
@@ -77,12 +91,62 @@ def _strong_rows(grilled: Json, strong: list[tuple[str, list[str]]], errors: lis
         it = by_id.get(item)
         if it is None or not it.get("strong"):
             errors.append(f"Strong table lists {item}, which grilled.json does not flag strong")
-        elif len(cells) > 1 and cells[1] not in {x for r in it["rows"] if not r.get("fallen") for x in (r["move"], r.get("direction"))}:
+        elif not _filled(cells, 4):
+            errors.append(f"Strong table row {item} is not filled: it needs the move, the lenses and the strongest evidence")
+        elif cells[1] not in {x for r in _standing(it) for x in (r["move"], r.get("direction"))}:
             errors.append(f"Strong table gives {item} the move `{cells[1]}`, which no standing lens row has: a move was changed")
+
+
+def _differ_rows(grilled: Json, differ: list[tuple[str, list[str]]], errors: list[str]) -> None:
+    by_id = {it["id"]: it for it in grilled["items"] if it["id"] != "_new"}
+    for item, cells in differ:
+        it = by_id.get(item)
+        text = " ".join(cells)
+        if it is None:
+            errors.append(f"moves-differ table lists {item}, which grilled.json does not have")
+        elif not _filled(cells, 3) or not all(r["lens"] in text for r in _standing(it) if r["move"] != "blocked"):
+            errors.append(f"moves-differ row {item} must be filled and name every lens that took a position")
+        elif "(strong)" in cells[0] and not it.get("strong"):
+            errors.append(f"moves-differ table marks {item} strong, which grilled.json does not")
+        elif it.get("strong") and len({r["move"] for r in _standing(it)}) < 2:
+            errors.append(f"moves-differ table lists {item}, whose lenses chose one move: it belongs in Strong")
+
+
+def _decision_rows(grilled: Json, decisions: list[tuple[str, list[str]]], errors: list[str]) -> list[str]:
+    splits = {it["id"]: it for it in grilled["items"] if it["id"] != "_new" and it["agreement"].startswith("split")}
+    rows = dict(decisions)
+    errors += [f"Decisions lists {item}, which grilled.json does not give as a split" for item in rows if item not in splits]
+    missing = [i for i in splits if i not in rows]
+    errors += [f"split {i} is not in Decisions" for i in missing]
+    for item, cells in rows.items():
+        it = splits.get(item)
+        if it is not None and not _filled(cells, 5):
+            errors.append(f"Decisions row {item} is not filled: question, both positions and the recommendation are needed")
+        elif it is not None and not all(any(r["lens"] in c and r["move"] in c for c in cells) for r in _standing(it)):
+            errors.append(f"Decisions row {item} does not give each lens's own move: a position was changed")
+    return missing
 
 
 def _verdict(row: Json) -> str:
     return str(row.get("grill", {}).get("verdict", ""))
+
+
+def _new_rows(grilled: Json, lines: list[str], errors: list[str]) -> tuple[int, int]:
+    """New rows with their own line carrying item, lens, move and verdict; each line serves one row."""
+    rows: list[Json] = next((it["new"] for it in grilled["items"] if it["id"] == "_new"), [])
+    pool = [ln for ln in lines if ln.strip()]
+    graded = 0
+    for row in rows:
+        hit = next((ln for ln in pool if row["item"] in ln), "")
+        if not hit:
+            errors.append(f"new row {row['item']} is not under New items")
+            continue
+        pool.remove(hit)
+        if not (_verdict(row) and _verdict(row) in hit and row["lens"] in hit and row["move"] in hit):
+            errors.append(f"new row {row['item']} lacks its lens, move or grilling verdict `{_verdict(row)}`")
+        else:
+            graded += 1
+    return graded, len(rows)
 
 
 def check(grilled: Json, text: str) -> Json:
@@ -94,28 +158,21 @@ def check(grilled: Json, text: str) -> Json:
     items = [it for it in grilled["items"] if it["id"] != "_new"]
     splits = [it["id"] for it in items if it["agreement"].startswith("split")]
     strong = [it["id"] for it in items if it.get("strong")]
-    decided = {i for i, _ in table_ids(found["decisions"])}
+    missing_splits = _decision_rows(grilled, table_ids(found["decisions"]), errors)
     # a strong agreement whose lenses chose different fixes sits in the "moves differ" table, marked (strong)
     listed = {i for i, _ in table_ids(found["strong"])} | {i for i, _ in table_ids(found["differ"])}
-    missing_splits = [i for i in splits if i not in decided]
     missing_strong = [i for i in strong if i not in listed]
-    errors += [f"split {i} is not in Decisions" for i in missing_splits]
     errors += [f"strong agreement {i} is not in Strong or Agreements, moves differ" for i in missing_strong]
     _strong_rows(grilled, table_ids(found["strong"]), errors)
-    new_rows: list[Json] = next((it["new"] for it in grilled["items"] if it["id"] == "_new"), [])
-    new_text = "\n".join(found["new"])
-    new_listed = sum(1 for r in new_rows if r["item"] in new_text)
-    new_graded = sum(1 for r in new_rows if r["item"] in new_text and _verdict(r) and _verdict(r) in new_text)
+    _differ_rows(grilled, table_ids(found["differ"]), errors)
     actual = {
         "splits": (len(splits) - len(missing_splits), len(splits)),
         "strong": (len(strong) - len(missing_strong), len(strong)),
-        "new rows": (new_graded, len(new_rows)),
+        "new rows": _new_rows(grilled, found["new"], errors),
     }
     for name, got in actual.items():
-        if name in claimed and claimed[name] != got:
+        if name in claimed and (claimed[name] != got or got[0] != got[1]):
             errors.append(f"Synthesis says {name} {claimed[name][0]} of {claimed[name][1]}; grilled.json gives {got[0]} of {got[1]}")
-    if new_listed < len(new_rows):
-        errors.append(f"{len(new_rows) - new_listed} new rows of grilled.json are not under New items")
     return {"checked": {k: list(v) for k, v in actual.items()}, "errors": errors}
 
 

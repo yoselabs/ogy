@@ -451,12 +451,38 @@ class TestCheckReport:
         assert code == 1
         assert any("new rows 1 of 1; grilled.json gives 0 of 1" in e for e in out["errors"])
 
+    @pytest.mark.parametrize(
+        ("old", "new"),
+        [
+            ("; holds", ""),
+            ("new rows 1 of 1", "new rows 0 of 1"),
+            ("| G1 | merge | a, b | x:1 |", "| G1 |"),
+            ("| S1 | keep or remove? | a keep | b remove | keep |", "| S1 |"),
+            ("b remove", "b keep"),
+            ("(a, add; holds)", "(b, remove; holds)"),
+            ("moves changed 0", "moves changed 0, moves changed 2"),
+            ("splits 1 of 1", "unsplits 1 of 1"),
+            ("Strong:", "Agreements, moves differ:"),
+        ],
+    )
+    def test_an_altered_or_hollow_report_fails(self, tmp_path, monkeypatch, capsys, old, new):
+        assert old in REPORT
+        code, out = self.run(tmp_path, monkeypatch, capsys, REPORT.replace(old, new))
+        assert code == 1, out
+        assert out["errors"]
 
-def test_the_filled_example_states_every_synthesis_count_and_names_its_sections():
+    def test_two_new_rows_need_a_line_each(self, tmp_path, monkeypatch, capsys):
+        grilled = json.loads(json.dumps(GRILLED))
+        grilled["items"][2]["new"].append({"item": "new: other", "lens": "a", "move": "add", "grill": {"verdict": "holds"}})
+        report = REPORT.replace("new rows 1 of 1", "new rows 2 of 2")
+        code, out = self.run(tmp_path, monkeypatch, capsys, report, grilled)
+        assert code == 1
+        assert any("new: other is not under New items" in e for e in out["errors"])
+
+
+def test_the_filled_example_passes_check_report_against_its_grilled_json():
     checker = _load("check_report")
-    text = (PANEL / "example-report.md").read_text()
-    errors: list[str] = []
-    synthesis, found = checker.sections(text)
-    checker._counts(synthesis, errors)
-    assert errors == []
-    assert all(found[name] for name in ("strong", "differ", "decisions", "single", "new"))
+    grilled = json.loads((PANEL / "example-grilled.json").read_text())
+    result = checker.check(grilled, (PANEL / "example-report.md").read_text())
+    assert result["errors"] == []
+    assert result["checked"] == {"splits": [2, 2], "strong": [4, 4], "new rows": [2, 2]}

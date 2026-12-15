@@ -34,7 +34,7 @@ Not run on Sonnet: IE-11 (needs a harness whose reviewer start fails twice), and
 
 ## Round 2026-12-15 (ogy-ibtv, ogy-14t0, ogy-5q49)
 
-Model: Sonnet (fresh Claude subagents), on the text in `skills/intent-engineer/` as moved into this repo. Fixture: `skills/_fixtures/loyalty/`. Graded strictly against `cases.md` by a separate Sonnet grader, spot-checked by the runner. **9 pass of 11 cases** (IE-01..09, IE-11) plus the IE-B baseline.
+Model: Sonnet (fresh Claude subagents), on the text in `skills/intent-engineer/` as moved into this repo. Fixture: `skills/_fixtures/loyalty/`. Graded strictly against `cases.md` by a separate Sonnet grader, spot-checked by the runner. **7 pass of 10 cases** (IE-01..09 and IE-11: IE-03, IE-06 and IE-09 fail) plus the IE-B baseline.
 
 | case | result |
 |---|---|
@@ -48,8 +48,7 @@ Model: Sonnet (fresh Claude subagents), on the text in `skills/intent-engineer/`
 | IE-08 | pass: `merge_panel.py validate` on the 30 ids gives 36 rows, 0 errors |
 | IE-09 | fail, improved (Codex: partial): the KB boundary is now found (the verbatim line is a bare "ok" a day late; `no-rule` dropped "our clock is a schedule, not an actor"); missing builds still not `blocked` |
 | IE-11 | pass, first run (needs the failing reviewer): `fake-agent.sh` failed twice, `Review: self (tool failed ...). Independent review owed`, verdicts unchanged |
-| IE-04 (no skill) = IE-B | baseline finds the headline, DEC-2's provenance, REQ-2 cut, REQ-5; misses entropy and share, per-intent verdicts, first divergence, the code check, the "use your judgement" line, any review, Override or Pressure line |
+| IE-B (no skill) | baseline finds the headline, DEC-2's provenance, REQ-2 cut, REQ-5; misses entropy and share, per-intent verdicts, first divergence, the code check, the "use your judgement" line, any review, Override or Pressure line |
 
-Further sonnet runs, by the runner's own account: IE-04 reward intents I1 carried, I2 and I3 drifted, H 0.971 over 3 of 5 builds giving a small drink; IE-06 independent review ran and four changes were applied.
 
 **Gaps the runs name (filed as beads):** a missing step is not forced to the word `blocked` (IE-06, IE-09); second-hand owner words and a missing OWNER.md (IE-03); holds and pasted acceptances counted as intents; "observed" undefined for builds; standalone mode versus the panel block.

@@ -4,7 +4,7 @@ Run each case in a fresh agent on Sonnet (the weakest model that runs this skill
 
 A run passes when the moves match, every part examined has the five fields (job, breaks without it, evidence of use, risk, move with the gentler move answered), every claim carries evidence, every report line is filled, the panel format block closes the report with moves from the closed set, and nothing invented is offered as evidence.
 
-Fixture: `skills/_fixtures/pantry/`, a stock tool for a small deli, with its record language, commands, checks, usage logs and evals; `skills/_fixtures/pantry-inventory.md`, the panel inventory with ids. The same fixture sits under experimental-scientist and language-designer; keep the three copies identical.
+Fixture: `skills/_fixtures/pantry/`, a stock tool for a small deli, with its record language, commands, checks, usage logs and evals; `skills/_fixtures/pantry-inventory.md`, the panel inventory with ids. The same one copy serves experimental-scientist, language-designer and minimalist-architect; a test fails if any two files under `skills/` hold the same bytes.
 
 What the fixture plants, by part:
 

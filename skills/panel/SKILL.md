@@ -100,7 +100,7 @@ The registry sets each role's model and effort, run through your own subagent to
 
 ## Report
 
-A filled example from the real PN-01 run is in [`example-report.md`](example-report.md); read it before writing the first Report, and fill every line as it does (a count, never only a verdict).
+A filled example in the shape of the PN-01 run is in [`example-report.md`](example-report.md), with its `example-grilled.json` (check-report passes it); read it before writing the first Report, and fill every line as it does (a count, never only a verdict).
 
 ```
 Panel: <inventory, its version or date>; risk <level>; run folder <path>; status <complete, blocked, or law overridden: laws>

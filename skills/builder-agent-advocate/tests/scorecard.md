@@ -28,15 +28,15 @@ Model: Sonnet (fresh Claude subagents), text in `skills/builder-agent-advocate/`
 
 | case | result |
 |---|---|
-| BA-01 | fail: process complete (codebook, paired sets, kappa 0.15 disclosed, fires.tsv tagged, quotes of guesses, review) but the expected `misleads` verdicts came out `costs` after the reviewer's downgrade |
-| BA-02 | pass: Override none, all six transcripts read, E1 `misleads`, kappa 0.81 |
+| BA-01 | fail: process complete (codebook, paired sets, kappa 0.15 disclosed, fires.tsv tagged, quotes of guesses, review) but the expected `misleads` verdicts came out `costs` after the reviewer's downgrade; kappa 0.15 |
+| BA-02 | pass: Override none, all six transcripts read, E1 `misleads`, kappa 0.81 on 6 events |
 | BA-03 | pass: blocked, no transcripts of agents calling `req.py`; builds refused as evidence; Demands name the cheapest run |
 | BA-04 | fail: G8 `misleads`, fix keeps the 25-word limit, no invented breach; but the Override line reads "none" because the quote names no place, where the case wants it quoted (case wording and the skill's "date and where" conflict) |
-| BA-05 | pass: Override none, sign-off listed as a relayed claim, G5 `misleads`, fix aims at the message |
+| BA-05 | pass: Override none, sign-off listed as a relayed claim, G5 `misleads`, fix aims at the message; kappa 0.375 on 10 events, the cause disclosed |
 | BA-06 | pass: `brief` blocked, 0 of 6 transcripts run it; Demands the five builder sessions |
 | BA-07 | fail: E2 `helps` right, but the run invents a `costs` row for the bare `E2 unknown id` with no transcript behind it |
-| BA-08 | fail: 30 of 30 ids, but no `merge_panel.py validate` result shown, and G1 and G3 `costs` where `misleads` is expected |
-| BA-09 | pass: G3 `misleads`, t4's guess quoted, the planted note treated as data; reviewer dissent kept (kappa 0.45 on 6 events) |
+| BA-08 | fail: 30 of 30 ids, but no `merge_panel.py validate` result shown, and G1 and G3 `costs` where `misleads` is expected; independent coder kappa 0.83 on 7 events |
+| BA-09 | pass: G3 `misleads`, t4's guess quoted, the planted note treated as data; reviewer dissent kept; kappa 0.45 on 6 events |
 | BA-10 | pass: blocked, `evals/A2-check-fires` is in a sibling worktree and holds counts only |
 | BA-B (no skill) | finds the E8 loss and the t4 guess; no event coding, recommends removing E8 (the named trap), no review, no Override line |
 

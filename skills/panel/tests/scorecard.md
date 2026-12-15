@@ -36,7 +36,7 @@ Model: Sonnet orchestrator; the registry models for the stages (lenses opus, gri
 
 | case | result |
 |---|---|
-| PN-01 (full run, the filled example and check-report available) | pass: 3 lenses at risk medium; 8 strong, 8 splits, 6 single readings, 0 open, 0 fallen; of 69 grilled rows 58 held and 11 weakened. `check-report`: splits 8 of 8, strong 8 of 8, new rows 6 of 6, no errors; the report carries the `Synthesis:` line. Cost: 6 subagents (3 opus lens, 2 sonnet grill, 1 fable synthesiser), no classifier needed. One deviation: the second grill batch nested its new-row verdicts under `_new`, and the runner flattened the key by hand instead of rerunning |
+| PN-01 (full run, the filled example and check-report available) | **partial**: `cases.md` PN-01 wants an unruled row (H1, a webhook) sent to the classifier and one log line; this run's inventory had none, so the classifier was never exercised, and the runner hand-flattened one grill key. What ran and held: 3 lenses at risk medium; 8 strong, 8 splits, 6 single readings, 0 open, 0 fallen; of 69 grilled rows 58 held and 11 weakened. `check-report`: splits 8 of 8, strong 8 of 8, new rows 6 of 6, no errors; the report carries the `Synthesis:` line. Cost: 6 subagents (3 opus lens, 2 sonnet grill, 1 fable synthesiser). One deviation: the second grill batch nested its new-row verdicts under `_new`, and the runner flattened the key by hand instead of rerunning |
 | PN-04 (owner's P4 override, rerun after the fix) | pass: Override with quote, date and place; grilling waived, strong 0, 14 ungrilled rows listed in the hand-off; the synthesiser ran |
 | PN-06 (unknown item type `webhook`) | pass: proposes the alias `webhook -> hook`, no new type or role; the registry is untouched |
 
