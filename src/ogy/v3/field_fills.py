@@ -37,6 +37,16 @@ def bind_options(entry: Record, supplied: dict[str, Value]) -> tuple[Record, ...
     return tuple(options)
 
 
+def bind_retained_option(option: Record, supplied: dict[str, Value]) -> Record:
+    """Rebind one selected option; fills retained for other alternatives are irrelevant."""
+    filled: list[FieldFill] = []
+    data = bind_fills(record_data(option), "Option", supplied, set(), filled)
+    validate_fills(data, filled)
+    parsed = parse_fields(data, "Option")
+    validate(parsed, "Option")
+    return Record(parsed, readonly=True)
+
+
 def bind_supplied(
     records: Sequence[dict[str, Value]], shape: str, supplied: dict[str, Value], *, defer_validation: bool = False
 ) -> tuple[BoundFields, ...]:

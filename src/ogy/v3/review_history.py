@@ -18,6 +18,8 @@ from ogy.v3.values import is_missing
 from ogy.v3.work import decision_work
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from ogy.v3.model import EffectiveAnswer
     from ogy.v3.snapshot import Snapshot
 
@@ -62,6 +64,23 @@ def answer_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAnswer
     new_options: list[Value] = [record_data(option) for option in options]
     if not same_literal(old, new) or not same_literal(old_options, new_options):
         reasons.add(f"question meaning differs from {answer.id}")
+    return reasons | dependency_changes(snapshot, active, answer)
+
+
+def reviewed_inputs(snapshot: Snapshot) -> Callable[[EffectiveAnswer], bool]:
+    """Supply live authority with the same dependency comparison used by reopened reviews."""
+    active = effective_snapshot(snapshot)
+    return lambda answer: not dependency_changes(snapshot, active, answer)
+
+
+def dependency_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAnswer) -> set[str]:
+    """Compare reviewed membership and baselines, accounting for the answer's own writes."""
+    address = answer.decision
+    entry = snapshot.entries[address]
+    event = snapshot.history.events.get(answer.id)
+    if event is None:
+        return set()
+    reasons: set[str] = set()
     previous = retained_targets(event, address)
     current_targets = question_targets(active, entry)
     if current_targets != previous:
