@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from ogy.v3.model import KINDS, Record, literal_data, parse_fields, record_data, shape_error, validate, validate_field
-from ogy.v3.schema import COMMON, SHAPES
+from ogy.v3.schema import COMMON, IDENTITY, SHAPES
 from ogy.v3.values import Value, binding_marker
 
 if TYPE_CHECKING:
@@ -89,7 +89,7 @@ def bind_fills(
         form = fields[key]
         location = f"{path}.{key}"
         marker = binding_marker(value)
-        if key in {"id", "kind", "area"} and marker is not None:
+        if key in IDENTITY and marker is not None:
             validate_field(value, form, location, identity=True)
         if marker is not None:
             bound[key] = literal_data(marker)

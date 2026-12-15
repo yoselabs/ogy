@@ -10,6 +10,7 @@ from ogy.v3.identities import collision_key
 from ogy.v3.model import record_data
 from ogy.v3.qualified_ids import entry_keys, part_address, retired_keys
 from ogy.v3.reservations import retirements, transitions
+from ogy.v3.schema import IDENTITY
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -55,7 +56,7 @@ def summary(data: dict[str, Value], words: tuple[str, ...]) -> str:
     says = data.get("says")
     if isinstance(says, str) and says.strip():
         return says
-    authored = [text for text in strings({key: value for key, value in data.items() if key not in {"id", "kind", "area"}}) if text.strip()]
+    authored = [text for text in strings({key: value for key, value in data.items() if key not in IDENTITY}) if text.strip()]
     return next(
         (text for text in authored if any(word.casefold() in text.casefold() for word in words)), authored[0] if authored else "(no says)"
     )

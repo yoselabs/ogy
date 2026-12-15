@@ -55,7 +55,7 @@ def configure(parser: argparse.ArgumentParser) -> None:
         action=Once,
         help="entry: print one entry; context: constitution, glossary and work counts (target: directory); "
         "schema: generated schema of one kind or `all`; impact: reasons and reverse impact of an entry; "
-        "diff: entries added, removed or changed since --against (target: directory); "
+        "diff: entries and answers added, removed or changed since --against (target: directory); "
         "readback: every recorded answer with its paraphrase, speaker, delegation and note (target: directory)",
     )
     parser.add_argument("--where", action=Once, metavar="session", help="with --view readback: only answers recorded in this session text")
