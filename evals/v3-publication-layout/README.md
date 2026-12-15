@@ -39,7 +39,7 @@ path`; the four normal-layout controls passed. Green: all eight scenarios pass.
 Mutation: removing only the publication pre-check makes both repro cases fail
 again (2/2); the call was restored.
 
-Final validation: `just lint`, `just typecheck`, `just arch` (8 contracts), and
+Initial validation: `just lint`, `just typecheck`, `just arch` (8 contracts), and
 `just ogy check` pass. The v3, MCP v3, publication-process, contracts and eval-merge
 selection passes 4,610 tests with `-n 4` in 320.62 seconds. Two simultaneous
 publication/publication-process runs pass 110 tests each with `-n 4` and separate
@@ -61,25 +61,43 @@ now live in the separate layout module, together with seven new cases:
 child publication beside an unmarked direct parent, the same attempt with the
 parent's disk image and retained undo captured immediately before envelope
 installation, and fresh/project/sibling/KB/fixture controls. The parent guard
-uses the reader's `working_paths` function through an injected callback; no
-second document recognizer is introduced. The regular format-data predicate
+uses the reader's `working_paths` and `read_entry` functions through injected
+callbacks; no second document recognizer is introduced. The regular format-data predicate
 is shared with marker discovery. Guidance permits removal only for an empty
 directory or temporary atomic-write residue; otherwise it says to move it aside.
 
 Adoption requires both child repros to fail with the parent check removed,
 all layout cases to pass with it restored, and the requested explicit checks
 and concurrent publication runs to pass with independent private TMPDIRs.
-**Untested:** the current checkout contains unresolved merge-conflict markers
-in `src/ogy/v3/publication.py:130–135`. `just ogy glossary` and the private-TMPDIR
-four-worker layout run both fail on that SyntaxError before tests can collect.
-This is an execution blocker, not the required behavioral red. No green or
-mutation result is claimed for this follow-up. Git/merge resolution and the
-comparison of `test_v3_publication.py` against origin/main belong to the
-coordinator. The conflict was reported without attempting Git operations or
-resolving it. Remaining checks, waiting count and dropped read-back cannot run
-until imports work. Recovery code is unchanged; ogy-sqlcp remains the WHAT ELSE
-follow-up for existing inaccessible journals.
+The initial attempt was blocked at import by merge-conflict markers; the
+coordinator resolved them. That failure is preserved in the parent-publication
+records and is not behavioral red. The first executable run exposed three
+legitimate-case refusals: discovery alone counted sibling batch YAML as base
+documents. Reusing `read_entry` as well fixes that classification; the project
+control now includes unrelated `.yml`, `.yaml`, JSON and Markdown files.
 
-`just lint`, `just typecheck`, `just arch`, `just ogy check` and `just ogy dropped`
-were attempted and also fail on the same conflict. Draft-specific lint findings
-were corrected from that output; no full lint rerun is claimed.
+Red and deletion mutation: removing only the parent check makes both dispatcher
+repros fail at the refusal assertion, `assert 0 == 3`; both puts incorrectly
+report `candidate saved atomically`. Restoring the check gives 15/15 layout
+cases passing. The retained-undo case preserves the parent's disk image and
+journal byte-for-byte during child refusal, then shows the original area and
+checks the parent successfully, recovering and removing its journal.
+
+Legitimate probes pass: a fresh `<dir>/entries`, populated marked entries base,
+unrelated parent project files, a nested base with a sibling base two levels
+up, a docs/kb-shaped hierarchy, and a populated real v3 pet-shop fixture.
+`just lint`, `just typecheck`, all eight `just arch` contracts, `just ogy check`
+and its landing variant pass. Two simultaneous publication selections (including
+layout, journal and process tests) pass 223 cases each with `-n 4`, separate
+private TMPDIRs and lock namespaces, in 47.53 and 47.72 seconds.
+The broad v3, MCP v3, publication/process/layout, contracts and eval-merge
+selection passes 4,739 tests with `-n 4` in 421.50 seconds. After adding the
+supplemental record pair, the eval-merge selection passes 131 cases.
+
+Shelf's read-only regular-blob comparison confirms `test_v3_publication.py`
+is byte-identical to origin/main (792 lines). The separate layout module is
+218 lines and is listed in `docs/thoughts/v1-retirement.md`. Source caps:
+storage lock 349 lines, publication 174; longest functions 42 and 50 lines.
+Longest layout-test function: 51 lines. No recovery code changes or workspace
+Git mutations; `just check` remains the coordinator's gate. WHAT ELSE remains
+ogy-sqlcp's inspection/reconciliation of already inaccessible journals.

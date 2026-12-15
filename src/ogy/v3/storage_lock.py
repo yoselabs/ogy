@@ -12,7 +12,7 @@ from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from time import monotonic, time
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import any_yaml
 from content_digest import digest
@@ -89,16 +89,35 @@ def layout_root(directory: Path, directories: AbstractSet[Path] = frozenset()) -
     return entries if entries in directories or (inspected is not None and stat.S_ISDIR(inspected.st_mode)) else directory
 
 
-def validate_publication_root(root: Path, changes: Mapping[Path, Value], discover: Callable[[Path], AbstractSet[Path]]) -> None:
+def parent_has_documents(
+    root: Path, discover: Callable[[Path], AbstractSet[Path]], recognize: Callable[[Value, Path, Path], object]
+) -> bool:
+    """Use the reader's discovery and entry recognition, ignoring unrelated project YAML."""
+    parent = root.parent
+    for path in discover(parent):
+        if path == base_path(root) or path.is_relative_to(root):
+            continue
+        try:
+            recognize(cast("Value", any_yaml.load_plain(path.read_text(encoding="utf-8"))), path, parent)
+        except UnicodeError, ValueError, any_yaml.YAMLError:
+            continue
+        return True
+    return False
+
+
+def validate_publication_root(
+    root: Path,
+    changes: Mapping[Path, Value],
+    discover: Callable[[Path], AbstractSet[Path]],
+    recognize: Callable[[Value, Path, Path], object],
+) -> None:
     """Refuse a publication whose resulting layout would rename the locked root."""
     envelope = base_path(root)
     marked = format_marker(changes[envelope]) if envelope in changes else marked_root(envelope.parent) is not None
     if not marked:
         return
     parent = envelope.parent
-    if parent != root and (
-        marked_root(parent) == parent or any(path != envelope and not path.is_relative_to(root) for path in discover(parent))
-    ):
+    if parent != root and (marked_root(parent) == parent or parent_has_documents(root, discover, recognize)):
         message = (
             f"{root}: ambiguous layout: envelope in parent {parent} would conceal existing parent base documents; "
             "publish through the existing base after resolving the conflicting entries/ layout"

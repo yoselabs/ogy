@@ -87,6 +87,7 @@ def test_entries_publication_keeps_unrelated_surroundings(tmp_path, monkeypatch,
         (parent / "README.md").write_text("Project documentation.")
         (parent / "settings.json").write_text("{}")
         (parent / "notes.yaml").write_text("project: unrelated\n")
+        (parent / "project.yml").write_text("project: unrelated\n")
     elif surroundings == "sibling":
         sibling = tmp_path / "project/other/entries"
         batch = tmp_path / "sibling.yml"
