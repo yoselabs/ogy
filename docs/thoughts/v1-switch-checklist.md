@@ -148,10 +148,10 @@ switch consumer; port or retire it with the phase 4 conversion in that inventory
   supersedes the 2026-12-04 sync answers and the coordinator's earlier "port"
   note; v3 gets no tracker feed (ogy-wx2yq closed as not needed). Delete, in
   one change on the v1-deletion branch (ogy-slr7m), with no PR before the
-  switch: `tools/ogy_beads.py` (262 lines), `tests/test_ogy_beads.py` (482
+  switch: `tools/ogy_beads.py` (262 lines), `tests/test_ogy_beads.py` (455
   lines), the `tasks` recipe at `justfile:71-74`, the dev dependencies
   `any-tracker` and `beads-client` at `pyproject.toml:53-54`, their sources at
-  `pyproject.toml:61-62`, the deptry ignore at `pyproject.toml:296-297`, and the
+  `pyproject.toml:61-62`, the deptry ignore at `pyproject.toml:299-300`, and the
   two packages in `uv.lock` (regenerate with `uv lock`, never by hand). Then
   `src/ogy/tracker.py` (227 lines) with `ogy work --tracker`/`--held`
   (`src/ogy/cli.py:125-135`, `src/ogy/commands.py:20` and `:104-109`,
@@ -163,13 +163,8 @@ switch consumer; port or retire it with the phase 4 conversion in that inventory
   `textwork.py`, `kindreasons.py` and `src/ogy/convert/tracker.py` also name
   the tracker: follow `docs/thoughts/v1-retirement.md` row 5 and the
   deletion-wave guard for their rows). README.md:47 documents `work --tracker`;
-  drop that row. Two things must survive: (1) the repository-wide
-  `allow_abbrev` guard that lives in `tests/test_ogy_beads.py:276-349`
-  (`test_all_parser_constructors_disable_abbreviations` and its helpers) moves to a new
-  home, as `docs/thoughts/v1-retirement.md:194` already demands, before that file is
-  deleted; the `test_tracker_parser_refuses_abbreviated_flags` case goes with
-  the runner; (2) `tests/test_target.py:9` imports `tip` from
-  `tools.ogy_beads`: move that helper or its test first. The KB entries
+  drop that row; both survivors were re-homed by ogy-v3y08: deleting tools/ogy_beads.py and tests/test_ogy_beads.py needs no further edit.
+  The KB entries
   that cite the runner (`product/inspection/interface/tasks-runner`, decisions
   `sync-log`, `task-identity`, `task-and-work-disagree`,
   `software/cli/decision/work-to-tracker`, and the `code:tools/ogy_beads.py`
