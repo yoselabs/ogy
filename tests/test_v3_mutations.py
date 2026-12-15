@@ -5,6 +5,7 @@ from typing import cast
 
 import any_yaml
 import pytest
+from tests.snapshot_templates import copy_template
 from tests.test_v3_writer import contents, creates
 from tests.v3_records import write_answer
 
@@ -26,7 +27,11 @@ def inspected(snapshot: Snapshot, address: str, operation: str, fields: Value, *
     }
 
 
-def seed(root):
+def seed(root: Path) -> None:
+    copy_template(root, build_seed)
+
+
+def build_seed(root: Path, _variant: str) -> None:
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     any_yaml.replace(root / "area/shop.yml", {"id": "shop", "kind": "area", "area": "shop", "says": "Shop."})
 
