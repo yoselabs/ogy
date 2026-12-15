@@ -2215,6 +2215,53 @@ cases failed before wiring the real verb; the focused suite then passed 63 cases
 The synthetic answer/reply test verbs and their stand-in owner boundary are gone.
 cli_answer.py is the one adapter; speaker.py remains the one policy module.
 
+ogy-fb2wl / ogy-fqcen / ogy-2udme (2026-12-15): **untested as an agent eval**.
+Primary engineering metric: unsafe publication/restoration paths accepted. Adopt at
+zero with both layouts preserving the other base's acknowledged edit, relative
+repository and parent-link identity scenarios passing, and bare `just check` green.
+The failure-first run produced 16 publication failures and four locked-review
+failures; four answer identity controls passed. Exhaustive kill coverage includes
+temporary siblings of the entries-layout envelope and withdrawal of a live entry.
+One destination validator guards publication, undo retention, rollback and recovery;
+one physical base identity guards review and answer. No agent-quality metric measured.
+The first full focused run passed 155 cases and failed two completion comparisons
+because each withdrawal generated a fresh identity and clock value. These are
+excluded from safety evidence. Reusing `fixture_event` fixes only those values;
+both publication kill sweeps then pass with the complete candidate comparison intact.
+The first bare gate passed all 5,477 selected tests; it refused seven lint issues,
+which were corrected from its log. Final bare-gate result is reported at handoff.
+
+ogy-fb2wl Astra round 1 (2026-12-15): **untested as an agent eval**.
+Primary engineering metric: overlapping marked working copies accepted before
+locking, undo retention or publication. Adopt at zero, with the acknowledged 417
+entry preserved in both layouts, rejected redirected cleanup surviving garbage
+collection, physical-parent selection demonstrated and bare `just check` green.
+The failure-first run had 13 failures and one automatic-cleanup teardown warning;
+eight identity controls passed. CLI cases reproduce interruption immediately after
+undo retention and concurrent rollback, then require refusal before any lock.
+Ancestor, descendant, arbitrary-directory and shared entries-envelope cases are
+covered. An ordinary `parameter/base.yml` entry remains readable as an entry.
+Both temporary-directory creators disable implicit deletion; explicit checked
+cleanup remains the only cleanup path. The repaired alias cases use distinct
+physical and lexical bases: a process-local lexical-normalization mutation fails
+all four alias cases, with four ordinary controls passing. After preserving YAML
+error detail, all 231 focused identity, snapshot and answer tests pass. No agent
+metric was measured; final gate result is reported at handoff.
+The first full gate exposed 30 integration regressions: early discovery failures
+escaped the writer's refusal boundary, and external envelope symlinks lost their
+repository-containment diagnostic. Existing tests remain unchanged. The writer
+now returns a refusal for failed identity or lock preparation; a non-regular
+format file reserves scope without reading through it. All 71 targeted cases in
+the CLI, history, storage-lock and publication suites pass after these corrections.
+Late-parent registration adds eight cases. Four failed before revalidation:
+concurrent rollback erased the acknowledged entry in both layouts or discarded
+the stale child's undo. The shared destination check now invokes the same base
+identity check before mutations and restorations. All 79 targeted cases pass;
+no second overlap policy was added. Tests clean their own retained undo records.
+Two further cases observed reads of an external format file before repository
+containment was checked. Containment now precedes ownership discovery and is
+checked again for the resolved identity. All 89 targeted regressions pass.
+
 Authority Astra round 1, ogy-xbjqv (2026-12-15): **untested as an agent eval**.
 Engineering metric: unauthorized live grants after reviewed input changes, with
 unchanged inputs and unrelated edits as controls. Adopt at zero unauthorized

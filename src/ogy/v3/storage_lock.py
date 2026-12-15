@@ -9,10 +9,11 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import any_yaml
 from content_digest import digest
 from process_lock import LockHeldError, ProcessLock
 
-from ogy.v3.path_inspection import inspect_path
+from ogy.v3.path_inspection import base_path, inspect_path
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -22,15 +23,60 @@ class BusyError(OSError):
     """A working-copy operation already holds this base's lock; retry after it finishes."""
 
 
+def marked_root(directory: Path) -> Path | None:
+    """Distinguish the existing format file from an ordinary entry named base.yml."""
+    marker = directory / "base.yml"
+    metadata = inspect_path(marker, follow_symlinks=False)
+    if metadata is None:
+        return None
+    # Reserve a non-regular marker's scope without reading through a link.
+    if stat.S_ISREG(metadata.st_mode):
+        try:
+            data = any_yaml.load_plain(marker.read_text(encoding="utf-8"))
+        except (UnicodeError, any_yaml.YAMLError) as error:
+            message = f"cannot establish base boundary from format file: {marker}: {error}"
+            raise ValueError(message) from error
+        if not isinstance(data, dict) or "format" not in data:
+            return None
+    entries = directory / "entries"
+    inspected = inspect_path(entries, follow_symlinks=False)
+    return entries if inspected is not None and stat.S_ISDIR(inspected.st_mode) else directory
+
+
 def working_root(root: Path, repository: Path | None = None) -> Path:
-    """One physical identity, resolving symlinks before their following parent components."""
+    """Return one physical base identity; refuse overlapping marked working copies."""
     requested = repository / root if repository is not None else root
     try:
-        return requested.resolve(strict=True)
+        identity = requested.resolve(strict=True)
     except FileNotFoundError:
         # Only unresolved paths need an absence probe; existing roots are classified under the lock.
         inspect_path(requested)
-        return requested.resolve()
+        identity = requested.resolve()
+    # The entries layout owns its sibling envelope, so inspect its parent too.
+    for directory in (identity, *identity.parents):
+        other = marked_root(directory)
+        if other is not None and other != identity and (identity.is_relative_to(other) or other.is_relative_to(identity)):
+            message = f"nested base roots overlap: {identity} and {other}"
+            raise ValueError(message)
+    pending = [identity]
+    while pending:
+        directory = pending.pop()
+        metadata = inspect_path(directory, follow_symlinks=False)
+        if metadata is None or not stat.S_ISDIR(metadata.st_mode):
+            continue
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                path = directory / entry.name
+                metadata = inspect_path(path, follow_symlinks=False)
+                if metadata is None:
+                    message = f"cannot establish base boundary; path disappeared: {path}"
+                    raise ValueError(message)
+                if stat.S_ISDIR(metadata.st_mode):
+                    pending.append(path)
+                elif entry.name == "base.yml" and directory != base_path(identity).parent and marked_root(directory) is not None:
+                    message = f"nested base inside working copy: {directory}"
+                    raise ValueError(message)
+    return identity
 
 
 def lock_path(root: Path) -> Path:

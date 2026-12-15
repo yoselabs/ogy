@@ -41,7 +41,7 @@ def locked_review(
     if not addresses:
         code, message = "R3", "answer selection must not be empty"
         raise ReceiptError(code, message, {})
-    root = working_copy_root(root)
+    root = working_copy_root(root, repository)
     with acquire(root, "ogy v3 answer review"):
         snapshot = load_locked(root, repository=repository) if repository is not None else load_locked(root)
         if snapshot.errors:
