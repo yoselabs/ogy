@@ -379,6 +379,21 @@ already-locked internal reads reuse the same reader without taking another lock
 (decision `software/ontology/decision/v3-reader-consistency`, option `reader-lock`).
 The per-account lock does not coordinate readers or writers in different accounts.
 
+`OGY_V3_LOCK_HOME` replaces the entire lock metadata directory (`ogy-oarel`,
+superseding `ogy-nemga`). Unset, it remains the OS account home's
+`.cache/ogy/v3-locks`, independent of `HOME`, XDG and temporary-directory settings.
+The override must be non-empty, absolute and normalized, without `..`; invalid
+values fail in `lock_home()` before filesystem inspection. Writer lock,
+registration lock and undo paths derive from that root. The override retains
+ownership, private-mode and symlink protection checks; all contenders for a base
+must use the same directory. Pytest gives each session
+and xdist worker a private directory inherited by spawned children, removes its
+retained lock files at teardown and checks for leftovers. Production retains
+released inodes: unlinking can split exclusion from a contender that opened the
+old inode before release. Age and an unlocked probe alone do not prove safe
+reclamation. Production cleanup awaits the quiescence protocol in `ogy-jaewa`;
+never remove metadata while contenders may still use it.
+
 Unmarked working copies and bases with retained undo also take the account's
 registration lock, after their base lock, and retain both through first publication,
 rollback and interrupted publication recovery (`ogy-5188b`). Acquisition rechecks
@@ -879,8 +894,9 @@ that contract to every verb declaring `RECORDS_ANSWERS`; the dispatcher and gene
 **Builder show views (agreed, slice 28a; bead ogy-qfen).** `show` takes `--view`: `entry` (default, one address), `context`
 (constitution, glossary terms and work counts; the directory is the only argument), `schema` (generated from the schema
 tables for one kind or all, with nested shapes), `impact` (reasons that explain the entry, kept apart from the entries that
-cite it as a reason or reference it) and `diff` (entries added, removed or changed from `--against <revision>` to the selected
-snapshot). Each is read-only and prints the snapshot header, except the bare `schema`, which reads no snapshot; an explicit
+cite it as a reason or reference it; direct references only, each marked proposed or effective with its option id, and an area's implicit
+members counted, not listed) and `diff` (entries and answers added, removed or changed from `--against <revision>` to the selected
+snapshot; an answer is keyed by its event id and moves between pending and effective). Each is read-only and prints the snapshot header, except the bare `schema`, which reads no snapshot; an explicit
 `--repo` or `--rev` (even `--rev .`) makes it load and validate one first. Areas, history views and proposed meaning are the rest of slice 28b, after the switch.
 
 **Read-back (agreed, slice 28b first part; bead ogy-13eh).** `show --view readback <directory> [--where <session>]` lists every answer
