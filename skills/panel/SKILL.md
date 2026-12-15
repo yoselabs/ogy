@@ -105,11 +105,11 @@ A filled example in the shape of the PN-01 run is in [`example-report.md`](examp
 ```
 Panel: <inventory, its version or date>; risk <level>; run folder <path>; status <complete, blocked, or law overridden: laws>
 Override: <law; owner's verbatim quote; date and where said; accepted consequence; or "none">
-Plain: <one line of counts: strong agreements, splits, single, open, fallen; then one line per split, as the question to the owner; the long run last>
+Plain: <one line of counts, written `strong N, splits N, single N, open N, fallen N` (open: items whose agreement is open); then one line per split, as the question to the owner; the long run last>
 Roles: <per role: items routed, batches, model, files; roles left out and who asked>
 Routing: <registry path; rules N, classifier N (logged to <path>), always-on N; registry size and existing coverage considered, smallest change chosen and why; or no change>
 Validation: <per lens file: passed, or errors and the rerun's result; excluded files or lens unions and missing lenses>
-Grilling: <rows held, weakened, fell, including new rows; ungrilled rows and why>
+Grilling: <`N held, N weakened, N fell, N ungrilled (including N new rows)`, counted over every row and new row; then why any row is ungrilled>
 Synthesis: <synthesiser model; checked against grilled.json: splits N of N present as decisions, strong N of N match its strong flags, moves changed 0, new rows N of N with their grilling verdict; or what was not checked and why>
 Strong:
 | item | move | lenses (comma list, exactly the lenses that judged it) | strongest evidence |

@@ -400,7 +400,9 @@ GRILLED = {
         {"id": "_new", "new": [{"item": "new: extra", "lens": "a", "move": "add", "grill": {"verdict": "holds"}}]},
     ]
 }
-REPORT = """Synthesis: Fable; checked against grilled.json: splits 1 of 1, strong 1 of 1, moves changed 0, new rows 1 of 1
+REPORT = """Plain: strong 1, splits 1, single 0, open 0, fallen 0.
+Grilling: 1 held, 0 weakened, 0 fell, 4 ungrilled (including 1 new rows).
+Synthesis: Fable; checked against grilled.json: splits 1 of 1, strong 1 of 1, moves changed 0, new rows 1 of 1
 Strong:
 | item | move | lenses | strongest evidence |
 |---|---|---|---|
@@ -493,7 +495,8 @@ class TestCheckReport:
     def test_an_ungrilled_new_row_is_reported_as_ungrilled(self, tmp_path, monkeypatch, capsys):
         grilled = json.loads(json.dumps(GRILLED))
         del grilled["items"][2]["new"][0]["grill"]
-        code, out = self.run(tmp_path, monkeypatch, capsys, REPORT.replace("holds", "ungrilled"), grilled)
+        report = REPORT.replace("holds", "ungrilled").replace("1 held", "0 held").replace("4 ungrilled", "5 ungrilled")
+        code, out = self.run(tmp_path, monkeypatch, capsys, report, grilled)
         assert (code, out["errors"]) == (0, [])
 
     def test_two_new_rows_need_a_line_each(self, tmp_path, monkeypatch, capsys):
@@ -734,6 +737,29 @@ def test_a_single_row_move_cell_holds_the_move_and_its_direction_only(suffix: st
     ],
 )
 def test_a_structured_field_that_differs_from_grilled_json_fails(old: str, new: str):
+    checker, grilled, report = _example()
+    assert old in report, old
+    assert checker.check(grilled, report.replace(old, new, 1))["errors"]
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("Plain: strong 4", "Plain: strong 99"),
+        ("splits 2, single", "splits 3, single"),
+        ("single 1, open 1", "single 0, open 1"),
+        ("open 1, fallen 0", "open 2, fallen 0"),
+        ("fallen 0 (", "fallen 1 ("),
+        ("Plain: strong 4,", "Plain: strong 4, strong 5,"),
+        ("14 held", "13 held"),
+        ("3 weakened", "4 weakened"),
+        ("0 fell", "1 fell"),
+        ("0 ungrilled", "1 ungrilled"),
+        ("including 2 new rows", "including 3 new rows"),
+        ("Grilling: 14 held,", "Grilling: 14 held, 14 held,"),
+    ],
+)
+def test_a_wrong_summary_count_fails(old: str, new: str):
     checker, grilled, report = _example()
     assert old in report, old
     assert checker.check(grilled, report.replace(old, new, 1))["errors"]

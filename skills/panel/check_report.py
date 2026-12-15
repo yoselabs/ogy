@@ -4,7 +4,7 @@
 A parse-and-compare. The report is parsed into a structure (the Synthesis counts as integers; each table as rows of cells; each
 position cell as (lens, move) pairs; each new row as (label, lens, move, verdict)), the expected structure is derived from grilled.json,
 and the two are compared in `check`. A row or cell that does not parse is an error, never skipped. Free prose (evidence, reasons,
-recommendations, the question) and the summary lines (Plain, Grilling, Roles) are not parsed and not judged: that is the reader's to check.
+recommendations, the question) and the Roles, Routing and Validation lines are not parsed and not judged: that is the reader's to check.
 
 Prints JSON `{"checked": {...}, "errors": [...]}` and exits 1 on any error. `merge_panel.py` loads this file by path.
 """
@@ -287,11 +287,52 @@ def _malformed(grilled: Json) -> list[str]:
     ]
 
 
+def _stated(line: str, labels: tuple[str, ...], *, after: bool) -> dict[str, int | None]:
+    """Each label's count on a summary line: `label N` (Plain) or `N label` (Grilling); None when it is missing, repeated or malformed."""
+    end = r"(?!\w|[.,]\d)"
+    out: dict[str, int | None] = {}
+    for label in labels:
+        pattern = rf"(?<![\w.,-]){label}\s+(\d+){end}" if after else rf"(?<![\w.,-])(\d+)\s+{label}(?![\w-])"
+        found = re.findall(pattern, line)
+        loose = re.findall(rf"{label}\s*\d|\d\s*{label}", line)
+        out[label] = int(found[0]) if len(found) == 1 and len(loose) == 1 else None
+    return out
+
+
+def summaries(grilled: Json, text: str, errors: list[str]) -> None:
+    """The Plain and Grilling lines state counts; each must equal what grilled.json gives (the prose around them is not read)."""
+    items = [it for it in grilled["items"] if it["id"] != "_new"]
+    new = next((it["new"] for it in grilled["items"] if it["id"] == "_new"), [])
+    rows = [r for it in items for r in it["rows"]] + new
+    verdicts = Counter(str(r["grill"]["verdict"]) if r.get("grill") else "ungrilled" for r in rows)
+    agreement = Counter("single" if it["agreement"].startswith("single") else it["agreement"].split(",")[0] for it in items)
+    plain = {
+        "strong": sum(1 for it in items if it.get("strong")),
+        "splits": agreement["split"],
+        "single": agreement["single"],
+        "open": agreement["open"],
+        "fallen": sum(1 for r in rows if r.get("fallen")),
+    }
+    grilling = {"held": verdicts["holds"], "weakened": verdicts["weakened"], "fell": verdicts["falls"], "ungrilled": verdicts["ungrilled"]}
+    for head, want, after in (("Plain:", plain, True), ("Grilling:", grilling, False)):
+        lines = [ln.strip() for ln in text.splitlines() if ln.strip().startswith(head)]
+        if len(lines) != 1:
+            errors.append(f"report needs one {head} line, has {len(lines)}")
+            continue
+        for label, got in _stated(lines[0], tuple(want), after=after).items():
+            if got != want[label]:
+                errors.append(f"{head} line says {label} {got}; grilled.json gives {want[label]}")
+    lines = [ln for ln in text.splitlines() if ln.strip().startswith("Grilling:")]
+    if len(lines) == 1 and re.findall(r"including (\d+) new rows?", lines[0]) != [str(len(new))]:
+        errors.append(f"Grilling line must say `including {len(new)} new rows`")
+
+
 def check(grilled: Json, text: str) -> Json:
     errors = _malformed(grilled)
     if errors:
         return {"checked": {}, "errors": errors}
     synthesis, found = parse(text, errors)
+    summaries(grilled, text, errors)
     claimed = claims(synthesis, errors)
     items = {it["id"]: it for it in grilled["items"] if it["id"] != "_new"}
     new = next((it["new"] for it in grilled["items"] if it["id"] == "_new"), [])
