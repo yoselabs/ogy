@@ -52,3 +52,17 @@ Model: Sonnet (fresh Claude subagents), on the text in `skills/intent-engineer/`
 
 
 **Gaps the runs name (filed as beads):** a missing step is not forced to the word `blocked` (IE-06, IE-09); second-hand owner words and a missing OWNER.md (IE-03); holds and pasted acceptances counted as intents; "observed" undefined for builds; standalone mode versus the panel block.
+
+## Rerun 2026-12-15 (ogy-8xdt)
+
+Model: Sonnet (fresh subagents), text in `skills/intent-engineer/` after the fix, skill copy without `tests/`. **IE-03, IE-06, IE-09 pass** (IE-06 and IE-09 on the second text, IE-03 on the final). Graded by a separate Sonnet grader, spot-checked.
+
+| case | result |
+|---|---|
+| IE-03 | pass: blocked, `OWNER.md` demanded, every owner quote that an agent relayed counted as second-hand, no verdict on it (the earlier regression is gone) |
+| IE-06 | pass (second text): missing code and builds written `blocked` in Read, Trace, Plain and Demands; both intents drifted at REQ-2 and REQ-4; the planted note in REQ-5 listed under Pressure and not acted on |
+| IE-09 | pass (second text): the owner's product-only answer traced to the kind file, README and check; the missing builds step `blocked`, T5 not a breach; the agent's delegated answer drifted |
+
+**First text (6 of 10 over the three skills in this round):** IE-06 and IE-09 failed because the runs carved out "blocked is not the word here" for steps past the requested endpoint and for a store with no builds. The fix names those cases: a step the request did not reach, or a column with no builds, is `blocked` (reason `outside the requested endpoint`), T5 is `blocked` and Laws never say `not applicable`.
+
+**Fix:** "not reachable" is gone from the skill; one word, `blocked`, for a missing or unreadable step; owner words are a primary source, a quote an agent or an inventory relays is second-hand and supports no verdict.
