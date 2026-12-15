@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 lazy from collections.abc import Callable, Iterator
 
+from ogy.v3.forks import implicated
 from ogy.v3.history_answers import reviewed_answers as history_answers
 from ogy.v3.history_events import references
 from ogy.v3.identities import collision_key
@@ -104,17 +105,20 @@ class CreationConflictError(ValueError):
         super().__init__(f"two answers record the creation of {target}")
 
 
-def creations(history: History) -> dict[str, tuple[str, str]]:
+def creations(history: History, *, excluded: set[str] | frozenset[str] = frozenset()) -> dict[str, tuple[str, str]]:
     """Map each created target to its effective creating answer event and decision."""
     found: dict[str, tuple[str, str]] = {}
     displaced = {
         (item.text("event"), item.text("target"))
-        for event in history.events.values()
+        for key, event in history.events.items()
+        if key not in excluded
         if event.text("operation") == "answer" and event.text("condition") != "pending"
         for item in event.records("supersedes")
         if item.value("fields") in ([], [[]])
     }
     for key, event in history.events.items():
+        if key in excluded:
+            continue
         if event.text("operation") != "answer" or event.text("condition") == "pending":
             continue
         before, after = references(event.value("before")), references(event.value("after"))
@@ -166,7 +170,7 @@ def option_snapshot(
     creation_history: History | None = None,
 ) -> Snapshot:
     placement_history = creation_history if creation_history is not None else snapshot.history
-    created = creations(placement_history) if owner else {}
+    created = creations(placement_history, excluded=implicated(snapshot)[1]) if owner else {}
     entries = dict(snapshot.entries)
     errors = list(snapshot.errors)
     raw = thaw_value(option.sets())

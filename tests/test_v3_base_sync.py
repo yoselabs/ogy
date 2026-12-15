@@ -31,7 +31,8 @@ def test_merged_independent_fact_refuses_switch_without_writing(tmp_path, layout
     assert len(load(root).history.events) == 1
     copytree(session / "history", root / "history", dirs_exist_ok=True)
     before = contents(root)
-    assert any(f"fork for {TARGET}" in error.text for error in load(root).errors)
+    assert TARGET in load(root).forks
+    assert not load(root).errors
     assert load(root).entries[TARGET].child("facts").child("age").text("says") == "Age in years."
     assert contents(root) == before
 

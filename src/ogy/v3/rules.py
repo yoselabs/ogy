@@ -62,6 +62,7 @@ class Rule(StrEnum):
     ENTRY_ID = "R1.entry-id"
     ENTRY_SHAPE = "R1.entry-shape"
     LOAD_ERROR = "R1.load-error"
+    HISTORY_FORK = "R1.history-fork"
     OPTION_DEPTH = "R1.option-depth"
     PATCH_TARGET = "R1.patch-target"
     SUBJECT_ID = "R1.subject-id"
@@ -79,6 +80,8 @@ class Rule(StrEnum):
 
     @property
     def policy(self) -> DiagnosticPolicy:
+        if self == Rule.HISTORY_FORK:
+            return DiagnosticPolicy("integrity", "owner", "Resolve the history fork; until resolve exists, revert one side with Git.")
         return POLICIES[self.check]
 
     @property

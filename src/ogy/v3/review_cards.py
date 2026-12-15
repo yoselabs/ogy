@@ -10,6 +10,7 @@ from ogy.v3.authority import authority
 from ogy.v3.candidates import option_snapshot
 from ogy.v3.field_fills import bind_options
 from ogy.v3.fingerprints import fingerprint
+from ogy.v3.forks import fork_lines, implicated
 from ogy.v3.inspections import binding_value
 from ogy.v3.model import Record
 from ogy.v3.readiness import exact
@@ -105,6 +106,8 @@ def fill_hints(value: Value, form: str) -> Iterator[str]:
 
 def answer_lines(snapshot: Snapshot, address: str) -> list[str]:
     lines = ["  Current effective answers:"]
+    if address in implicated(snapshot)[0]:
+        lines = ["  Unanswered [history fork]", *(f"  {line}" for line in fork_lines(snapshot)), *lines]
     paired = sorted(surviving_answers(snapshot), key=lambda pair: pair[0].id)
     for answer, (_, option) in paired:
         if answer.decision == address:
@@ -129,7 +132,13 @@ def answer_lines(snapshot: Snapshot, address: str) -> list[str]:
             record = Record(value)
             option = record.child("option")
             content = {key: item for key, item in option.data.items() if key != "accepts"}
-            state = " [superseded]" if record.text("condition") == "pending" else ""
+            state = (
+                " [forked]"
+                if record.text("id") in implicated(snapshot)[1]
+                else " [superseded]"
+                if record.text("condition") == "pending"
+                else ""
+            )
             lines.append(f"  Earlier recorded choice {record.text('id')}{state}: {exact(content)}")
             lines.extend(metadata_lines({"sets": thaw_value(option.sets())}, "    ") if option.has("sets") else [])
             lines.extend(metadata_lines({"accepts": option.value("accepts")}, "    ") if option.has("accepts") else [])
@@ -183,6 +192,8 @@ def grant_members(snapshot: Snapshot, options: tuple[Record, ...]) -> Record:
 
 
 def switch_lines(snapshot: Snapshot, address: str, option: Record) -> tuple[list[str], Snapshot]:
+    if snapshot.forks:
+        return ["    Answer unavailable: history fork; resolve it first."], option_snapshot(snapshot, option, address)
     predecessors = [a for a in effective_answers(snapshot) if a.decision == address]
     pending = [a for a in pending_answers(snapshot) if a.decision == address]
     if (not predecessors and not pending) or (len(predecessors) == 1 and predecessors[0].option.text("id") == option.text("id")):
@@ -314,5 +325,11 @@ def review_cards(
         snapshot.context.header()
         + f"constitution: {snapshot.context.constitution}\nLocal trust: history does not authenticate the speaker.\n"
     )
-    history_backed = snapshot.answers is None and not snapshot.approval_claims and not snapshot.hypothetical and not snapshot.errors
+    history_backed = (
+        snapshot.answers is None
+        and not snapshot.approval_claims
+        and not snapshot.hypothetical
+        and not snapshot.errors
+        and not snapshot.forks
+    )
     return ReviewDisplay(header, tuple(cards), history_backed)

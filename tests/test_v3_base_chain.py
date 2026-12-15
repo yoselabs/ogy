@@ -44,7 +44,7 @@ def test_put_over_prescribed_leaf_is_refused_and_noop_writes_no_event(tmp_path, 
 
 
 @LAYOUTS
-def test_two_successors_of_one_target_head_are_refused_on_load(tmp_path, layout):
+def test_two_successors_of_one_target_head_are_recorded_on_load(tmp_path, layout):
     root = tmp_path / layout
     seed(root, shop())
     assert choose(root, "three").can_save
@@ -54,7 +54,8 @@ def test_two_successors_of_one_target_head_are_refused_on_load(tmp_path, layout)
     event = loaded.history.events[key]
     assert event.text("operation") == "put"
     any_yaml.replace(root / "history/events/fork.yml", record_data(event))
-    assert any("fork for parameter/hold" in error.text for error in load(root).errors)
+    assert "parameter/hold" in load(root).forks
+    assert not load(root).errors
 
 
 @LAYOUTS
