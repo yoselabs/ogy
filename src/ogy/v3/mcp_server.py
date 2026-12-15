@@ -115,10 +115,10 @@ def _guarded(
             if pinned and (error := _read(parser._actions, normalize, values)[1]) and _read(parser._actions, normalize, caller)[1] is None:
                 message = f"usage error: {error}; HTTP supplies directory, so pass directory instead of address"
                 raise ToolError(message)
-        _contain_batch(values, repo)
         # CLI calls redirect process streams; serialize across server instances.
         with _CALL_LOCK:
             if parser is not None and run is not None:
+                _contain_batch(values, repo)
                 code, lines = run([name, *_argv(parser, values)])
                 return ToolResult(exit_code=code, output="\n".join(lines))
             return fn(**values)
