@@ -3,14 +3,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Protocol, cast
 
 lazy from ogy.v3.model import Record
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-
-    from ogy.v3.snapshot import Snapshot
 
 
 @dataclass
@@ -25,7 +23,13 @@ class Trust:
         return Trust(valid=False)
 
 
-def per_record[T](snapshot: Snapshot, record: Record, key: tuple[object, ...], compute: Callable[[], T]) -> T:
+class Scoped(Protocol):
+    """What `per_record` needs of a snapshot: the scope of the check it belongs to, if any."""
+
+    index_trust: Trust | None
+
+
+def per_record[T](snapshot: Scoped, record: Record, key: tuple[object, ...], compute: Callable[[], T]) -> T:
     """Reuse pure work only within a live check; retaining the record prevents identity reuse."""
     scope = snapshot.index_trust
     if scope is None or not scope.valid:
