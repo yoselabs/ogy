@@ -73,14 +73,14 @@ def resolve_group(members: list[V1Entry], plan: Plan) -> None:
     if len(members) == 1:
         plan.accepted[members[0].address] = f"{host_kind(members[0])}/{members[0].ident}"
         return
-    if kinds == ["decision", "rule"]:
-        decision = next(m for m in members if m.kind == "decision")
-        rule = next(m for m in members if m.kind == "rule")
+    decision = next((m for m in members if m.kind == "decision"), None)
+    rule = next((m for m in members if m.kind == "rule"), None)
+    if kinds == ["decision", "rule"] and decision is not None and rule is not None and decision.ident == rule.ident:
         plan.accepted[decision.address] = f"decision/{decision.ident}"
         plan.merged[rule.address] = f"decision/{decision.ident}"
         plan.pairs += 1
         return
-    reason = "one id, several v1 entries; only a rule and a decision merge, so no entry is invented for the others"
+    reason = "one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others"
     for member in members:
         plan.refused[member.address] = reason
     plan.refusals.append(Refusal(members[0].ident, tuple(sorted(m.address for m in members)), reason))

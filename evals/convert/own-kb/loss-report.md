@@ -8,10 +8,11 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 - history events built: 82; retained content: 82
 - rule and decision pairs merged: 41
 - id clashes refused: 14
-- identity rows by status: converted 2081, folded 4, lost 39, merged 125, refused 48, removed 136
+- identity rows by status: converted 2081, folded 4, lost 36, merged 125, refused 51, removed 136
 - top-level fields (partial: read, part of it has no home) by status: awaiting-4b 589, converted 1906, lost 1105, partial 347, refused 145
 - loss rows: 2254; reviewed readings: 1826
 - built files not carried: 147 (299 lines)
+- unread inputs: 0
 
 ## awaiting phase 4b (owner decision)
 
@@ -45,10 +46,9 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 
 | §9 row that cuts it | entries | first three |
 |---|---|---|
-| id clash refused (coordinator decision 2026-12-15): one id, several v1 entries; only a rule and a decision merge, so no entry is invented for the others | 30 | constitution/principle/deterministic-first, constitution/principle/error-first, constitution/principle/made-for-minds … |
-| §9 commands, remove: Merged. put withdrawal/removal preview; a removed id stays reserved. | 18 | constitution/principle/missing-is-computed, product/language/rule/shared-entries-home, product/review/rule/review-delegation … |
+| id clash refused (coordinator decision 2026-12-15): one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others | 30 | constitution/principle/deterministic-first, constitution/principle/error-first, constitution/principle/made-for-minds … |
+| §9 commands, remove: Merged. put withdrawal/removal preview; a removed id stays reserved. | 21 | constitution/principle/missing-is-computed, product/language/rule/shared-entries-home, product/review/guard/all-round-names-its-cards … |
 | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. the removed part has no qualified key in v3, or its owner was not converted | 5 | product/capture/entity/entry/attr/says, product/capture/entity/entry/attr/src, product/review/entity/decision/attr/answers … |
-| §9 kinds, case: Merged. Automatic guarded outcome. the v1 kind has no v3 identity to keep reserved | 3 | product/review/guard/all-round-names-its-cards, software/mcp/guard/reply-names-its-round, software/writes/guard/write-lock-free |
 | §9 kinds, dependency: Merged / cut. Outside behavior → actor. Package pins → manifest, no duplicate entries. | 4 | software/mcp/dependency/argparse-mcp, software/mcp/dependency/fastmcp, software/storage/dependency/shelf … |
 | §9 kinds, dependency: Merged / cut. Outside behavior → actor. Package pins → manifest, no duplicate entries. the v1 kind has no v3 identity to keep reserved | 1 | software/viewing/dependency/lit-html |
 | §9 kinds, end: Merged. Explicit labelled completion destination and call outcome coverage. the removed part has no qualified key in v3, or its owner was not converted | 1 | product/setup/workflow/init-repository/end/refused |

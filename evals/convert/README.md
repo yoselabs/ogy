@@ -70,3 +70,16 @@ it is not part of the evidence (a follow-up bead).
 - A decision that cannot be built refuses its merged rule with it; neither stays `merged`.
 - `tests/test_convert_inputs.py` holds a hand-written inventory of the fixture's entries, answer-bearing decisions and ledger item; each must
   appear in the identity map or the loss list, whatever the converter's own discovery found.
+
+## Recheck 2 (PR 93)
+
+- Directory entries whose type cannot be told are named as unread, like unreadable directories; the default summary prints every unread
+  path (`unread inputs: N`).
+- A rule and a decision merge only when their ids are identical; ids that differ in case are a refused clash.
+- A removed part needs a legal owner chain (a state under an entity, a case under a step under a workflow, ...), the right address depth
+  and a whole parent envelope; the ledger must hold a real list of items.
+- A start, schedule, event, options or steps value that cannot be read is a named loss, not a converted field. A decision build that fails
+  takes its rows back and the merge count is taken after construction.
+- The fixture inventory in `tests/test_convert_inputs.py` lists all 44 live entries and the ledger item, resolves each destination, and has a
+  negative control that omits `product/shared`.
+- Still open as beads: YAML syntax errors, an unreferenced workflow end, check coverage disclosure, owner chain from the live ontology.

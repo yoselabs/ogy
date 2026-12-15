@@ -192,8 +192,39 @@ def workflow_of(parent: str, kind: str) -> str:
     return parent.split("/step/", maxsplit=1)[0] if kind in {"case", "choice"} else parent
 
 
+PART_OF = {
+    "attribute": ("entity",),
+    "state": ("entity",),
+    "transition": ("entity",),
+    "end": ("workflow",),
+    "step": ("workflow",),
+    "choice": ("step",),
+    "case": ("step",),
+    "timeout": ("step",),
+    "option": ("decision",),
+    "answer": ("decision",),
+    "proposal": ("decision",),
+    "input": ("interface",),
+    "workaround": ("dependency",),
+    "effect": ("choice", "case", "timeout"),
+}
+
+
+def chain_problem(parts: list[str], depth: int) -> str | None:
+    """Walk an address from its tail: every part sits under an owner of a kind that may hold it, down to a whole entry at `depth`."""
+    kind = OLD_NAMES.get(parts[-2], parts[-2])
+    if kind not in PART_OF:
+        return None if len(parts) == depth else "a whole entry's address has a part's depth, or its owner is no v1 owner"
+    if len(parts) < depth + 2:
+        return "a part's address has no owner above it"
+    owner = OLD_NAMES.get(parts[-4], parts[-4])
+    if owner not in PART_OF[kind]:
+        return f"a {kind} is not part of a {owner}"
+    return chain_problem(parts[:-2], depth)
+
+
 def address_problem(item: dict[str, Value], home: str) -> str | None:
-    """The address must lie in the ledger's own home at the depth of its kind, and a part names its immediate parent."""
+    """The address lies in the ledger's own home, its kind and owner chain are legal, and a part's parent envelope is whole."""
     ident = item.get("id")
     if not isinstance(ident, str) or not isinstance(item.get("kind"), str):
         return "the item has no id or no kind"
@@ -202,12 +233,27 @@ def address_problem(item: dict[str, Value], home: str) -> str | None:
         return "the item's address does not lie in the ledger's own area"
     if OLD_NAMES.get(parts[-2], parts[-2]) != kind_of(item):
         return "the item's kind disagrees with its address"
+    problem = chain_problem(parts, len(home.split("/")) + 2)
     parent = item.get("parent")
+    if problem or (parent is None) != (kind_of(item) not in PART_OF):
+        return problem or "a part names no parent, or a whole entry names one"
     if parent is None:
-        return None if len(parts) == len(home.split("/")) + 2 else "a whole entry's address has a part's depth"
-    if not isinstance(parent, dict) or parent.get("address") != ident.rsplit("/", 2)[0] or len(parts) <= len(home.split("/")) + 2:
-        return "the item's parent is not the immediate owner named by its address"
-    return None
+        return None
+    return parent_problem(parent, ident)
+
+
+def parent_problem(parent: Value, ident: str) -> str | None:
+    ok = (
+        isinstance(parent, dict)
+        and set(parent) == {"address", "key", "position"}
+        and isinstance(parent["key"], str)
+        and isinstance(parent["position"], int)
+        and not isinstance(parent["position"], bool)
+        and parent["position"] >= 0
+    )
+    if not ok:
+        return "the parent is not {address, key, position}"
+    return None if parent["address"] == ident.rsplit("/", 2)[0] else "the parent address is not the address without its last two segments"  # type: ignore[index]
 
 
 def stamp_of(raw: Value) -> datetime | None:

@@ -12,6 +12,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 - top-level fields (partial: read, part of it has no home) by status: awaiting-4b 6, converted 71, lost 53, partial 15, refused 37
 - loss rows: 107; reviewed readings: 27
 - built files not carried: 19 (50 lines)
+- unread inputs: 0
 - v3 check findings on the converted base: 47 (CALL_HANDLING 4, CALL_TIMING 1, DATA_REASON 1, ENTRY_LINK 1, FLOW_START 3, KNOWN_REASON 16, MISSING_ALTERNATIVES 7, PARAMETER_CONSUMER 1, ROOTED_REASON 1, STEP_ACTION 6, STEP_REACHABILITY 4, TIMER_DURATION 1, UNANSWERED_PAIN 1)
 
 ## awaiting phase 4b (owner decision)
@@ -36,7 +37,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 
 | §9 row that cuts it | entries | first three |
 |---|---|---|
-| id clash refused (coordinator decision 2026-12-15): one id, several v1 entries; only a rule and a decision merge, so no entry is invented for the others | 8 | product/lending/actor/member, product/lending/decision/late-fee, product/lending/decision/reply-wait … |
+| id clash refused (coordinator decision 2026-12-15): one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others | 8 | product/lending/actor/member, product/lending/decision/late-fee, product/lending/decision/reply-wait … |
 | §9 kinds, dependency: Merged / cut. Outside behavior → actor. Package pins → manifest, no duplicate entries. | 1 | software/lending/dependency/mailer |
 | §9 kinds, goal: Merged. pain.wanted. Distinct remedy results may be policy decisions. No converted pain hosts this goal's `wanted`. | 1 | product/lending/goal/tools-reach-members |
 | §9 kinds, handler: Cut. Code owns implementation. Optional `verify` declares a contract; its check is deferred. | 2 | software/lending/handler/lend, software/lending/handler/send-reminder |
@@ -57,7 +58,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 | delegates | §9 kinds, option: Merged. decision.options. Field delegates: no §9 row names this field; the kind row is cited | 1 | product/lending/decision/fee-details |
 | derived | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. Field derived: no §9 row names this field; the kind row is cited | 1 | product/lending/entity/tool |
 | effects | §9 kinds, effect: Merged. Outcome/step writes, moves and destinations. Database transaction detail → code. Only a state move has an outcome field; this effect has no v3 home. | 5 | product/lending/workflow/borrow |
-| event | §9 kinds, workflow: Kept. Renamed flow. Field event: The trigger names no converted parameter or transition. | 1 | product/lending/workflow/close-loan |
+| event | §9 kinds, workflow: Kept. Renamed flow. Field event: The event names no converted transition. | 1 | product/lending/workflow/close-loan |
 | for | §9 kinds, goal: Merged. pain.wanted. Distinct remedy results may be policy decisions. Field for: No converted pain hosts this goal. | 1 | product/lending/goal/tools-reach-members |
 | form | §9 kinds, interface: Merged. Flow entries for starts and interactions. Detailed screen composition → design/code. Field form: §9 kinds, interface: Detailed screen composition → design/code. | 4 | product/lending/interface/borrow-cli |
 | hash | §9 kinds, rule: Merged. Applicable policy decision. Literal values → parameter. Field hash: A ledger bookkeeping field; the v1 revision in Git still holds it. | 1 | product/lending/rule/old-reminder-rule |

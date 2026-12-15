@@ -244,19 +244,15 @@ def entry_of(tr: Tracker, ctx: Context, host: str, start: str | None, who: Value
     if timer and timer.startswith("parameter/"):
         entries.append({"id": "schedule", "kind": "schedule", "source": timer, **({"to": first} if first else {})})
         if event:
-            tr.lose(
-                "event",
-                "A flow with a schedule and an event trigger keeps the schedule; the event is not restated.",
-            )
-    elif moved is not None:
-        entries.append({"id": "event", "kind": "event", "source": moved[1], **({"to": first} if first else {})})
-        tr.partial(
-            "event",
-            str(event),
-            "v3 names the state a transition enters, not the transition itself.",
-        )
-    elif schedule or event:
-        tr.lose("schedule" if schedule else "event", "The trigger names no converted parameter or transition.")
+            tr.lose("event", "A flow with a schedule and an event trigger keeps the schedule; the event is not restated.")
+    else:
+        if schedule:
+            tr.lose("schedule", "The schedule names no converted parameter.")
+        if moved is not None:
+            entries.append({"id": "event", "kind": "event", "source": moved[1], **({"to": first} if first else {})})
+            tr.partial("event", str(event), "v3 names the state a transition enters, not the transition itself.")
+        elif event:
+            tr.lose("event", "The event names no converted transition.")
     if not entries and first:
         source = who if isinstance(who, str) and who.startswith("actor/") else "unknown"
         entries.append({"id": "start", "kind": "start", "source": source, "to": first})
@@ -269,10 +265,14 @@ def convert_workflow(tr: Tracker, ctx: Context, host: str) -> dict[str, Value]:
     ends = ends_of(tr, ctx)
     ctx.ends[host] = ends
     raw = mapping(tr.take("steps"))
+    if not raw and tr.has("steps"):
+        tr.lose("steps", "The steps are not a mapping of step key to step.")
     names = set(raw)
     built = {key: step_of(tr, ctx, key, body, steps=names, ends=ends, host=host) for key, body in raw.items()}
     marker, start = local(tr.take("start"), tr.address)
     declared = start if isinstance(start, str) and start in names and marker != "end" else None
+    if start is not None and declared is None:
+        tr.lose("start", "The declared start names no step of the flow.")
     order = ([declared] if declared else []) + [key for key in built if key != declared]
     data["steps"] = value([built[key] for key in order])
     entries = entry_of(tr, ctx, host, declared, built[declared].get("who") if declared else None)

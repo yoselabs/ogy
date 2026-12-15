@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | constitution/principle/members-first | decision/members-first | converted |  |  |
 | product/lending/actor/mail-relay | actor/mail-relay | converted |  |  |
-| product/lending/actor/member | - | refused |  | one id, several v1 entries; only a rule and a decision merge, so no entry is invented for the others |
+| product/lending/actor/member | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
 | product/lending/actor/owner | actor/owner | converted |  |  |
 | product/lending/actor/reminder-bot | actor/reminder-bot | converted |  |  |
 | product/lending/area/lending | area/lending | converted |  |  |
@@ -15,9 +15,9 @@
 | product/lending/decision/fee-rounding | decision/fee-rounding | converted |  |  |
 | product/lending/decision/fee-rounding/option/down | decision/fee-rounding#options/down | converted | options |  |
 | product/lending/decision/fee-rounding/option/up | decision/fee-rounding#options/up | converted | options |  |
-| product/lending/decision/late-fee | - | refused |  | one id, several v1 entries; only a rule and a decision merge, so no entry is invented for the others |
-| product/lending/decision/reply-wait | - | refused |  | one id, several v1 entries; only a rule and a decision merge, so no entry is invented for the others |
-| product/lending/entity/loan | - | refused |  | one id, several v1 entries; only a rule and a decision merge, so no entry is invented for the others |
+| product/lending/decision/late-fee | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| product/lending/decision/reply-wait | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| product/lending/entity/loan | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
 | product/lending/entity/tool | term/tool | converted |  |  |
 | product/lending/entity/tool/attribute/out | term/tool#facts/out | converted | facts |  |
 | product/lending/entity/tool/attribute/parts | term/tool#facts/parts | converted | facts |  |
@@ -28,10 +28,10 @@
 | product/lending/interface/leave-button | flow/borrow#entries/leave-button | merged | entries | interaction entry on flow/borrow#steps/ask |
 | product/lending/interface/loans-report | - | lost |  | serves no converted step |
 | product/lending/pain/buying-rare-tools | pain/buying-rare-tools | converted |  |  |
-| product/lending/quantity/late-fee | - | refused |  | one id, several v1 entries; only a rule and a decision merge, so no entry is invented for the others |
+| product/lending/quantity/late-fee | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
 | product/lending/quantity/max-loans | parameter/max-loans | converted |  |  |
 | product/lending/quantity/remind-every | parameter/remind-every | converted |  |  |
-| product/lending/quantity/reply-wait | - | refused |  | one id, several v1 entries; only a rule and a decision merge, so no entry is invented for the others |
+| product/lending/quantity/reply-wait | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
 | product/lending/rule/agent-decides-fee-details | decision/agent-decides-fee-details | converted |  |  |
 | product/lending/rule/at-most-max-loans | decision/at-most-max-loans | converted |  |  |
 | product/lending/rule/fees-round-up | decision/fees-round-up | converted |  |  |
@@ -72,8 +72,8 @@
 | product/lending/workflow/remind/step/call/case/otherwise | flow/remind#outcomes/call/otherwise | converted | outcomes |  |
 | product/lending/workflow/remind/step/call/case/sent | flow/remind#outcomes/call/sent | converted | outcomes |  |
 | product/shared/area/shared | area/shared | converted |  |  |
-| product/shared/term/loan | - | refused |  | one id, several v1 entries; only a rule and a decision merge, so no entry is invented for the others |
-| product/shared/term/member | - | refused |  | one id, several v1 entries; only a rule and a decision merge, so no entry is invented for the others |
+| product/shared/term/loan | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| product/shared/term/member | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
 | software/lending/area/lending | area/lending | folded |  | area of the same name in the other layer |
 | software/lending/decision/mailer | decision/mailer | converted |  |  |
 | software/lending/decision/mailer/option/service | decision/mailer#options/service | converted | options |  |

@@ -92,6 +92,8 @@ def sets_of(tr: Tracker, ctx: Context, option: str, raw: Value) -> dict[str, Val
 def options_of(tr: Tracker, ctx: Context, host: str) -> list[dict[str, Value]]:
     found: list[dict[str, Value]] = []
     raw = tr.take("options")
+    if raw and not isinstance(raw, dict):
+        tr.lose("options", "The options are not a mapping of option id to option, so none could be read.")
     for key, body in mapping(raw).items():
         sub = Tracker(mapping(body), tr.address, "option", ctx.sink, f"options.{key}.")
         option: dict[str, Value] = {"id": key}

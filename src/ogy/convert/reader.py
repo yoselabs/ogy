@@ -73,18 +73,32 @@ def entries_of(layer: str, area: str, tail: tuple[str, ...], data: object, *, re
 
 
 def yaml_files(root: Path, unread: list[tuple[str, str]]) -> list[Path]:
-    """Every .yml file under the root, sorted. A directory that cannot be read is named as unread; a root that cannot be read,
-    or that does not exist, refuses the run (an unreadable base is not an empty one)."""
+    """Every .yml file under the root, sorted. A directory that cannot be listed, or an entry whose type cannot be told, is named as
+    unread; a root that cannot be listed, or that does not exist, refuses the run (an unreadable base is not an empty one)."""
     if not root.is_dir():
         message = f"{root} is not a directory"
         raise NotADirectoryError(message)
-
-    def refuse_or_list(error: OSError) -> None:
-        if Path(str(error.filename)) == root:
-            raise error
-        unread.append((Path(str(error.filename)).relative_to(root).as_posix(), f"directory could not be read: {error.strerror}"))
-
-    found = [Path(base) / name for base, _, names in os.walk(root, onerror=refuse_or_list) for name in names if name.endswith(".yml")]
+    found: list[Path] = []
+    pending = [root]
+    while pending:
+        folder = pending.pop()
+        try:
+            with os.scandir(folder) as listing:
+                children = list(listing)
+        except OSError as error:
+            if folder == root:
+                raise
+            unread.append((folder.relative_to(root).as_posix(), f"directory could not be read: {error.strerror}"))
+            continue
+        for child in children:
+            path = Path(child.path)
+            try:
+                if child.is_dir():
+                    pending.append(path)
+                elif child.name.endswith(".yml"):
+                    found.append(path)
+            except OSError as error:
+                unread.append((path.relative_to(root).as_posix(), f"could not be classified: {error.strerror}"))
     return sorted(found)
 
 
@@ -112,10 +126,10 @@ def read_v1(root: Path) -> V1Read:
             continue
         if tail == (REMOVED,):
             items = data.get("items") if isinstance(data, dict) else None
-            if not isinstance(data, dict) or data.get("format") != 1 or not isinstance(items or [], list):
+            if not isinstance(data, dict) or data.get("format") != 1 or not isinstance(items, list):
                 unread.append((rel, "a removed ledger that is not format 1 with an item list"))
                 continue
-            for position, item in enumerate(items or []):
+            for position, item in enumerate(items):
                 if isinstance(item, dict):
                     removed.append((f"{layer}/{area}" if layer else area, item))
                 else:

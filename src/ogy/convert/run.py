@@ -39,18 +39,29 @@ def goal_pains(entries: list[V1Entry], plan: Plan) -> dict[str, str]:
     return found
 
 
-def fail(out: Conversion, plan: Plan, entry: V1Entry, rules: dict[str, V1Entry], error: Exception) -> None:
-    """A build that raised: the entry, and the rule merged into it, are refused and listed; neither stays `merged`."""
+def under(address: str, failed: set[str]) -> bool:
+    return any(address == f or address.startswith(f + "/") for f in failed)
+
+
+def fail(out: Conversion, ctx: Context, entry: V1Entry, rules: dict[str, V1Entry], error: Exception) -> None:
+    """A build that raised: the entry, and the rule merged into it, are refused and listed whole; whatever the half-built mapper
+    reported for them is taken back, so neither stays `merged` and no row points into a destination that was never written."""
+    plan = ctx.plan
     members = [entry] + ([rules[entry.ident]] if entry.kind == "decision" and entry.ident in rules else [])
     why = f"could not be read: {error}"
+    failed = {member.address for member in members}
     for member in members:
         plan.accepted.pop(member.address, None)
         plan.merged.pop(member.address, None)
         plan.refused[member.address] = why
     out.unread.append((entry.address, why))
-    failed = {member.address for member in members}
-    out.identity_map[:] = [row for row in out.identity_map if row.v1 not in failed]
+    ctx.rows[:] = [row for row in ctx.rows if not under(row.v1, failed)]
+    ctx.sink.losses[:] = [loss for loss in ctx.sink.losses if not under(loss.v1, failed)]
+    ctx.sink.notes[:] = [note for note in ctx.sink.notes if not under(note.v1, failed)]
+    ctx.sink.fields[:] = [row for row in ctx.sink.fields if not under(row.v1, failed)]
+    out.identity_map[:] = [row for row in out.identity_map if not under(row.v1, failed)]
     out.identity_map.extend(IdentityRow(address, None, REFUSED, why) for address in sorted(failed))
+    ctx.sink.fields.extend(FieldRow(member.address, name, REFUSED) for member in members for name in member.data)
 
 
 def account_unconverted(entry: V1Entry, ctx: Context, plan: Plan, out: Conversion) -> None:
@@ -112,7 +123,7 @@ def convert_kb(root: Path) -> Conversion:
         try:
             out.entries[plan.accepted[entry.address]] = build(entry, ctx, plan.accepted[entry.address], rules)
         except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError) as error:
-            fail(out, plan, entry, rules, error)
+            fail(out, ctx, entry, rules, error)
     for entry in read.entries:
         if entry.address in plan.refused:
             account_unconverted(entry, ctx, plan, out)
@@ -131,6 +142,7 @@ def convert_kb(root: Path) -> Conversion:
         elif entry.address not in plan.merged and entry.address not in plan.accepted:
             account_unconverted(entry, ctx, plan, out)
     finish(out, ctx, read.removed)
+    out.merged_pairs = sum(1 for v3 in plan.merged.values() if v3 in out.entries)
     return out
 
 
