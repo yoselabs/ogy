@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import ClassVar
 
+from ogy.v3.check_scope import record_options
 from ogy.v3.values import FillValue, Unresolved, Value, is_known, same_literal
 
 type ReadOnlyValue = (
@@ -81,6 +82,9 @@ class Record:
         return freeze_value(self.__stored.get("sets", {}))
 
     def options(self) -> tuple[Record, ...]:
+        return record_options(self, self.build_options)
+
+    def build_options(self) -> tuple[Record, ...]:
         value = self.__stored.get("options", [])
         return tuple(Record(item, readonly=True) for item in value if isinstance(item, dict)) if isinstance(value, list) else ()
 
