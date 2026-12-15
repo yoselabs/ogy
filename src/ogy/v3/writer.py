@@ -6,7 +6,6 @@ from dataclasses import replace
 lazy from pathlib import Path
 
 import any_yaml
-from process_lock import LockHeldError
 
 from ogy.v3.candidates import reviewed_history
 from ogy.v3.checks import check
@@ -71,13 +70,8 @@ def save_batch(
         repository = repository_root(source.repository).resolve() if source.repository is not None else None
         require_contained(root, repository)
         lock = acquire(root, "ogy v3 put")
-    except (LockHeldError, OSError, ValueError) as error:
-        message = (
-            f"base busy: another reader or writer holds {error.path}; retry after it finishes"
-            if isinstance(error, LockHeldError)
-            else str(error)
-        )
-        return refused(source, message)
+    except (OSError, ValueError) as error:
+        return refused(source, str(error))
     with lock:
         return save_locked(root, source, batch, events if events is not None else {}, content if content is not None else {})
 

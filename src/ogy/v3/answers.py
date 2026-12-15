@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from process_lock import LockHeldError
-
 from ogy.v3.field_fills import bind_options
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_events import new_event, require
@@ -16,6 +14,7 @@ from ogy.v3.receipts import ReceiptError, locked_review
 from ogy.v3.records import thaw_value
 from ogy.v3.rules import Rule
 from ogy.v3.snapshot import Snapshot, load_locked, working_copy_root
+from ogy.v3.storage_lock import BusyError
 from ogy.v3.transactions import BatchPreview
 from ogy.v3.transitions import answer_transition
 from ogy.v3.values import binding_marker
@@ -148,5 +147,5 @@ def answer_batch(
     except ReceiptError as error:
         rule = {"R2": Rule.INSPECTED_TARGET, "R3": Rule.ASSENT}[error.code]
         return BatchPreview(None, (Finding(rule, "answer", str(error), occurrence=("answer", "receipt"), snapshot=Snapshot().context),))
-    except (ValueError, LockHeldError) as error:
+    except (ValueError, BusyError) as error:
         return refused(Snapshot(), str(error))
