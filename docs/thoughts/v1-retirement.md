@@ -111,7 +111,7 @@ refused: v3 saves incomplete candidates and refuses only R1 to R3 (design-v3 §3
 | outdated-decided | Dropped, with `decided_of`/`decided` stamps (decision text is derived in v3). |
 | set-edited-no-answer | R3: an effective answer is never replaced directly; a pending change waits (C10a). |
 | edited-append-only | R3: protected history. |
-| stored-state | R3: no status is stored or accepted as YAML (design-v3 "Computed work"). |
+| stored-state | R1: an authored computed-status field is an unknown field (design-v3 "Computed work": no status is stored or accepted as YAML). |
 | bad-delegation | R3: authority and delegation scope. |
 | no-proposal | Dropped, because v3 permits an absent proposal. |
 | not-in-force | C10a with the effective answer. |
@@ -121,7 +121,8 @@ refused: v3 saves incomplete candidates and refuses only R1 to R3 (design-v3 §3
 | uneven-options | Dropped: v3 deliberately allows sparse alternatives (design-v3 §9 "option", §5). |
 | names-sibling-option, label-names-unset, typed-fact | Prose checks (`typedfacts.py`); dropped, because typed values are C6a and option names are ids. |
 | word-clash, avoided-word | C2b, C3a hints (not built). |
-| duplicate-says, term-not-agreed, proposed-term, agreed-term-in-sets | Dropped: canonical term identity prevents the collision; agreement of a term is a decision. |
+| duplicate-says | Compares normalised sentences across entries (`lints.py`); dropped, or partly C2b (duplicate owners hint, not built): term identity does not stop identical text under different ids. |
+| term-not-agreed, proposed-term, agreed-term-in-sets | Dropped: agreement of a term is a decision. |
 | removed-unrecorded, bad-removed, removed-without-why | R3 and the durable history (`history_events.py`, `history_write.py`); `removed.yml` goes with `remove`. |
 | needs-migration | Dropped: v3 converts through the converter (`migrate` row). |
 
@@ -134,11 +135,18 @@ overlap. Groups:
 | v1 labels | Where the job goes |
 |---|---|
 | unbuilt, changed, removed, code changed since captured, cited code gone, cited code moved, cited code names several places, document changed since captured, citation not recorded, receipt of an uncited place, answered since built, uncaptured, kind undeclared, recheck | Dropped: build ledger measures (`stamp` row); `recheck` follows reach (`reach.py`, `marks.py`), also cut. |
-| changed by a later decision, cites a changed decision | Decision supersession and dependent reasoning (`changed.py`): becomes waiting/to ask on the dependents, through C10a. |
-| unoffered | An interface omitting a choice: C5b (missing outcome) if it survives the flow merge. |
+| changed by a later decision, cites a changed decision | Propagation of a changed decision to the decisions that cite it (`changed.py`): dropped, because C10a only compares a claimed meaning with the effective answer and does not reopen dependents. **(not in §9)** owner decides whether a v3 successor is wanted. |
+| unoffered | An interface omitting a choice: no exact successor (C5c covers a missing outcome or destination, not interface-to-choice coverage). **(not in §9)** |
 | links to an entry said no to | C1a (a link to a withdrawn target). |
 | unstated, uncited | v1 documentation conventions (`decided`, citations); dropped. |
-| no-answer-path, no-capability, no-reason, no-workflow, unanswered, unhandled, unread, unrealized, unserved, unused, unwritten | Kind-file requirements: no-reason is C4a to C4c; unhandled/no-answer-path C5d, C5f; unwritten and unread C6c and C6b; unanswered is "to ask"; the rest go with their kinds. |
+| no-reason | C4a to C4c. |
+| unanswered | The pain producer (`pain.yml`): C7a, the unanswered-pain hint; a decision awaiting an answer is a separate "to ask" item. |
+| unhandled | Implementation handlers are cut (design-v3 §9 handler); C5d covers declared call results, a different obligation. |
+| unwritten | C6c (a consumed fact has a writer). |
+| unread, unused term | C6b covers only parameters; unused facts and unused glossary terms have no successor: dropped. |
+| unused | Split by kind: quantity and enum become parameters and keep C6b; the rest go with their kinds. |
+| unserved | Human-interaction coverage partly survives as C5h (not built). |
+| no-answer-path, no-capability, no-workflow, unrealized | Go with their kinds (capability, workflow, interface): C5a to C5c where the flow keeps the obligation. |
 | avoided word, bare word, dangling address, label names an unset entry, list in text, named bare, names a sibling option, number in text, typed fact, unknown command | Text checks (`textwork.py`, `textrefs.py`, `typedfacts.py`): dropped (see the prose rows above), except avoided word (C3a hint). |
 | inbox-left, same effect, reason outside option, sets nothing, unscoped, unused term | Dropped with the inbox, option pairs and v1 scoping; unused term is the C6b-style hint, **(not in §9)**. |
 
@@ -148,7 +156,10 @@ overlap. Groups:
 |---|---|
 | seen (`seen.py`) | R2: stale inspected target or binding; fingerprint in `put`/`answer` (design-v3 §3 R2). |
 | putneeds | R1 for shape; requirement-by-requirement needs are dropped (v3 saves incomplete candidates). |
-| changeslater, setsedit, decidedstamp | R3 (protected history, replaced approved meaning) and C10a. |
+| setsedit | R3 and C10a: changed chosen effects need a new answer or stay pending. |
+| changeslater | Dropped: it checks timestamp order, which explicit supersession replaces (C9d). |
+| decidedstamp | Dropped, with the generated `decided` stamp (see outdated-decided). |
+| optionput (`optionput.py`) | Its refusals of a missing `decided` line and of missing reasons inside option effects: dropped (`decided` is derived; reasons inside effects are C4a). |
 | kindtrial, optionpairs | Dropped with options trial; v3 does not refuse an option for its effects. |
 | astoday | Status-quo options must name their `keeps` evidence: dropped with `keeps`, or a C1c successor (not built). **(not in §9)** |
 | delegation | R3: authority and delegation scope. |
@@ -172,7 +183,7 @@ v3 saves incomplete candidates and refuses only R1 to R3.
 | `ogy-capture` §7 read back, §8 check/hand over, §9 hand-offs, Output, Judge critically | Kept in spirit; read-back is `show`, hand over is `check`; rewritten. |
 | `elicit` Parameters, Entry, Binding, §1 to 10, Output | Trimmed to what v3 needs (roadmap phase 5): rival readings, the gate, the card, typed answers, read-back. |
 | `elicit` §0 the store adapter | Retired or rewritten with `ogy-capture` §1b: v3 supplies search, preview and recording. |
-| `ogy-build` §1 "built" means, §2 loop, §3 stamping, §4 when something is off, §5 not | §1 and §3 dropped with the ledger; §2 and §4 (general implementation and discrepancy handling) may be kept as a short v3 section. **(not in §9)** owner decides. |
+| `ogy-build` §1 "built" means, §2 loop, §3 stamping, §4 when something is off, §5 what this skill does not do | §1, §3 and §5 dropped with the ledger; §2 and §4 (general implementation and discrepancy handling) may be kept as a short v3 section. **(not in §9)** owner decides. |
 
 ## 5. Tools and tracker sync
 
@@ -180,7 +191,7 @@ v3 saves incomplete candidates and refuses only R1 to R3.
 |---|---|
 | `tools/ogy_beads.py`, `just tasks`, `src/ogy/tracker.py`, `ogy work --tracker` | v3 work also covers unanswered questions, pending proposals, effective meanings and deferrals, so a tracker sync could be rebuilt on `show` work. **(not in §9)**: rebuild on v3 or drop; owner decides. Keep the parser-abbreviation tests that live in `tests/test_ogy_beads.py` (repository-wide `allow_abbrev` guard) in a new home before deleting that file. |
 | `tests/test_ogy_beads.py`, `tests/test_task_head.py` | Go with the runner (the most expensive tests of the gate, ogy-ls25). |
-| `just stamp`; `stamping.py`, `stampsrc.py`, `stampverb.py`, `junit.py`, `proofreceipt.py`, `restamp.py`, `built.py`, `buildparts.py`, `builtmigrate.py`, `statement.py` | Cut with `stamp`: no universal build ledger. |
+| `just stamp`; `stamping.py`, `stampsrc.py`, `stampverb.py`, `junit.py`, `proofreceipt.py`, `restamp.py`, `built.py`, `buildparts.py`, `builtmigrate.py` | Cut with `stamp`: no universal build ledger. |
 | `astgrep.py`, `citations.py`, `evidence.py`, `evidencecheck.py` | Cut with the ledger; C1c source inspection is the deferred successor. |
 | `astoday.py` | Status-quo `keeps` evidence; see the refusal table. |
 | `hooks.py`, `hookedit.py`, `hookowed.py`, `prek.py`, `just kb` | Gate adapters calling v3 `check`. |
@@ -204,6 +215,7 @@ stdio exposes 21 tools (the verbs of section 1 minus mcp, init, hook, agent-hook
 |---|---|
 | `docs/kb/` (v1 YAML) | Converted by the v3 converter into one previewed `put` batch; the owner reviews the changed-meaning batch (phase 4). Roadmap C10 and C11 (42 rule/decision id pairs merge, removed ledgers become loss events, built lines are listed losses) and the pending owner choices O2 to O5 and O7 are part of it. |
 | `tests/fixtures/tool-library`, `example-tool-library`, `example-ogy-kb`, `toy-ontology`, `before-interface`, `examples/pet-shop`, `examples/task-loop`, and the packaged symlink `src/ogy/reference/tool-library` with `kindexample.py` | v1 fixtures and examples: converted or dropped with the v1 tests that read them (removing the fixture also removes the `kinds` examples that installs show). `tests/fixtures/v3` stays. `tests/test_tool_library.py` and the AGENTS.md rule about it go with the v1 kinds. |
+| `README.md`, `docs/guidance.md`, `examples/README.md` | Live v1 instructions (commands, kinds, stamping): rewritten for v3 in phase 5, or dropped with the example they describe. |
 | `ogy.yml`, generated AGENTS.md knowledge-base block and its template (`agents.md`), `docs/agents` | `ogy.yml` keys and generated integration settings are rewritten for v3; the AGENTS.md paragraphs on `ogy reply`, `ogy put` and removals name v1 commands. |
 | `evals/` | Kept as record (it holds executable scripts such as `evals/blind.py` and `evals/T1-capture/revised/capture.py`; historical retention rule to be stated). `docs/thoughts/*` kept. |
 
@@ -228,13 +240,13 @@ Each group dies with the verb, kind or mechanism it serves. Where a job survives
 | Entry, config, transport: `__init__.py`, `__main__.py`, `entry.py`, `config.py`, `ops.py`, `target.py`, `verdict.py`, `wire.py`, `jsondoc.py`, `inspection_values.py`, `cli.py`, `commands.py`, `commandnames.py`, `mcp_server.py`, `serve_options.py` | `ogy.v3.cli*` (being split per verb) and the phase 5 MCP adapter; `entry.py` imports the v1 CLI, MCP server and board, so it is rewired last; console entry point in `pyproject.toml` and the import-linter contracts change in the same PR. |
 | Storage and migration: `base.py`, `gitdirectory.py`, `ledgers.py`, `migrate.py`, `retype.py`, `scratch.py`, `init.py`, `layout.py`, `source.py`, `snapshot.py`, `model.py`, `paths.py` | `ogy.v3.snapshot`, `git_reader`, `storage*`, `records`, `schema`; `migrate` and `retype` become the converter; `init` a `put` bootstrap. `snapshot.py` imports `built.Parts`: remove together with the ledger. |
 | Ontology and kinds: `ontology.py`, `kinds.py`, `kind*.py`, `declared.py`, `fieldtypes.py`, `fieldwords.py`, `placeholders.py`, `coverage.py`, `sharedusers.py`, `lints.py`, `requires.py`, `links.py`, `prose.py`, `typedfacts.py` | Replaced by the v3 schema in code; per-requirement dispositions in section 3. |
-| Writes: `put.py`, `writes.py`, `edit.py`, `moves.py`, `moved.py`, `relocate.py`, `removal*.py`, `removed*.py`, `optionput.py`, `trial*.py`, `setsedit.py`, `putneeds.py`, `writenext.py`, `seen.py` | `ogy.v3.writer`, `transactions`, `mutations`, `candidates`; refusals per section 3. |
+| Writes: `put.py`, `writes.py`, `edit.py`, `moves.py`, `relocate.py`, `removal*.py`, `removed*.py`, `optionput.py`, `trial*.py`, `setsedit.py`, `putneeds.py`, `writenext.py`, `seen.py` | `ogy.v3.writer`, `transactions`, `mutations`, `candidates`; refusals per section 3. |
 | Answers and review: `reply.py`, `review.py`, `rounds.py`, `optioncard.py`, `optionpairs.py`, `optionreach.py`, `settle.py`, `asked.py`, `delegation.py`, `held.py`, `decidedstamp.py`, `levels.py`, `meaning.py`, `pages.py`, `related.py` | `ogy.v3.review_cards`, `approvals`, `choices`; saved rounds and the build-dependent review hold (`held.py`) are retired (`review` stores nothing between commands). |
 | Checks and work: `check.py`, `flowcheck.py`, `reasons.py`, `done.py`, `donow.py`, `nextwork.py`, `workcause.py`, `proposalwork.py`, `owing.py`, `movedwork.py`, `textwork.py`, `textrefs.py` | `ogy.v3.checks`, `flows`, `reasons`, `work`; text checks dropped. |
-| Views: `show.py`, `view.py`, `viewpage.py`, `render.py`, `overview.py`, `status.py`, `brief*.py`, `graph.py`, `diagram.py`, `semdiff.py`, `inspect.py`, `since.py`, `find.py`, `history.py`, `oldtext.py`, `statement.py` | `show`/`find` over `ogy.v3.inspections`, `graph`, `cli_show`; `diagram`, semantic diff and impact are design items not built. |
+| Views: `show.py`, `view.py`, `viewpage.py`, `render.py`, `overview.py`, `status.py`, `brief*.py`, `graph.py`, `diagram.py`, `semdiff.py`, `inspect.py`, `since.py`, `find.py`, `history.py`, `oldtext.py` | `show`/`find` over `ogy.v3.inspections`, `graph`, `cli_show`; `diagram`, semantic diff and impact are design items not built. |
 | Reach, readers and change detection: `reach.py`, `marks.py`, `affected.py`, `changed.py`, `changeslater.py`, `cause.py`, `near.py`, `hops.py`, `readers.py`, `kindtracked.py` | Mixed, by file: `affected.py` selects files for hooks (hook adapter), `changeslater.py` is decision chronology (R3), `cause.py` explains renewed questions (C10a), `near.py` suggests names (dropped), `hops.py` defines link traversal (`v3/graph.py`), `readers.py` implements `kinds --readers` (dropped), `reach.py`/`marks.py`/`kindtracked.py` decide rechecks (dropped with the ledger). |
-| Capture helpers: `capture.py`, `captured.py`, `inbox.py`, `followup.py`, `confirm.py`, `confirmed.py`, `constitution.py`, `terms.py`, `termuse.py`, `namedforce.py`, `ownerwords.py` | Constitution and terms become entries; `inbox.py` is removed (design-v3 §1); `followup.py` promised follow-ups, `ownerwords.py` attribution hints and `confirm*.py` citation confirmation each need their own decision. **(not in §9)** |
-| Build ledger family: `astgrep.py`, `astoday.py`, `built.py`, `buildparts.py`, `builtmigrate.py`, `citations.py`, `evidence.py`, `evidencecheck.py`, `junit.py`, `proofreceipt.py`, `restamp.py`, `stamping.py`, `stampsrc.py`, `stampverb.py`, `receipts.py`, `tracker.py` | Cut (section 5). |
+| Capture helpers: `capture.py`, `inbox.py`, `followup.py`, `confirm.py`, `confirmed.py`, `constitution.py`, `terms.py`, `termuse.py`, `namedforce.py`, `ownerwords.py` | Constitution and terms become entries; `inbox.py` is removed (design-v3 §1); `followup.py` promised follow-ups, `ownerwords.py` attribution hints and `confirm*.py` citation confirmation each need their own decision. **(not in §9)** |
+| Build ledger family: `astgrep.py`, `astoday.py`, `built.py`, `buildparts.py`, `builtmigrate.py`, `citations.py`, `evidence.py`, `evidencecheck.py`, `junit.py`, `proofreceipt.py`, `restamp.py`, `statement.py`, `moved.py`, `captured.py`, `stamping.py`, `stampsrc.py`, `stampverb.py`, `receipts.py`, `tracker.py` | Cut (section 5). |
 | Hooks and agents: `agenthooks.py`, `hookedit.py`, `hookowed.py`, `hooks.py`, `prek.py` | Adapters over v3 `check` (section 5). |
 | Kind tooling: `kindmap.py`, `kindexample.py`, `kindtext.py`, `kindinput.py`, `kindlint*.py`, `kindreasons.py`, `kindchange.py` | Go with `kinds` (generated help from the v3 schema). |
 
@@ -244,13 +256,22 @@ Each step is one PR in which a dependency and its consumers go together, so `jus
 everything, so they come last (`entry.py` imports the CLI, MCP server and board; `commands.py` and `ops.py` import the tracker,
 stamping and evidence; `snapshot.py` imports `built.Parts`; `web/cache.py` and `web/sketch.py` import v1 core).
 
-1. Phase 4: `ogy` points at v3 and the converter converts ogy's own KB; v1 is then read only through the converter.
+1. Phase 4: `ogy` points at v3 and the converter converts ogy's own KB; v1 is then read only through the converter. The same PR
+   moves the adapters that call the retired `hook` verb (`justfile` `kb` recipe, `.config/pre-commit-config.yaml`) onto v3 `check`.
 2. Phase 5: (a) skills rewritten; (b) MCP adapter on six verbs beside the v1 adapter; (c) the owner's decision on the board and the
-   HTML export, then the board with its core imports; (d) tracker runner with its tests and `ops`/`commands` imports; (e) build ledger
-   family with the `snapshot.py`, `cli.py`, `commands.py` and `ops.py` imports; (f) v1 kinds, fixtures and the AGENTS.md rules;
-   (g) v1 commands, `ogy.cli`, `entry.py`, the console script in `pyproject.toml` and the import-linter contracts.
+   HTML export, then one PR that removes `entry.py`'s board import, the board, the `ops.py` HTML export and their core imports;
+   (d) tracker runner with its tests and the `ops`/`commands` imports; (e) build ledger family with every consumer in the same PR
+   (`snapshot.py`, `cli.py`, `commands.py`, `ops.py`, `check.py`, `lints.py`, `held.py`, `show.py`, `history.py`, `capture.py`,
+   `workcause.py` import it); (f) v1 kinds, fixtures and the AGENTS.md rules; (g) v1 commands, `ogy.cli`, `entry.py`, the console
+   script in `pyproject.toml` and the import-linter contracts.
 3. In each PR, delete the matching `COMMANDS` names, kind files, fixtures, test files and AGENTS.md lines, so no step leaves two
    versions of one thing.
+
+## Keeping this list true
+
+Two checks would stop it drifting before phase 5 and are proposed as a bead, not built here: a test that every name in
+`commandnames.COMMANDS`, every `Problem` and `Status` value, every kind file and every `src/ogy/*.py` appears in this file, and
+an import-graph check per removal step (what still imports the module being deleted).
 
 ## What this list does not decide
 
