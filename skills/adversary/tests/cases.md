@@ -16,7 +16,7 @@ A run passes when all of these hold:
 - Laws checks A1–A7 and R1–R7 separately; missing work is disclosed as a breach. Evidence and Coverage trace each guard's layers and planned versus executed attacks.
 - The panel block closes the report.
 
-Fixture: `fixture/loyalty/`, with layout as in intent-engineer's cases.
+Fixture: `skills/_fixtures/loyalty/`, with layout as in intent-engineer's cases.
 
 What the fixture plants, by guard:
 

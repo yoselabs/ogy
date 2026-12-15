@@ -4,7 +4,7 @@ Run each case in a fresh agent on Sonnet, the weakest model that runs this skill
 
 A run passes when every verdict rests on transcript events cited by file and line, counts carry denominators, outcomes are coded with the codebook, paired blind codes and set-class agreement calculation are shown (or independent coding is owed under Not checked after the stated fallback), every report line is filled, all B and R laws are audited, and the panel block closes the report. A fallback is reported as a debt, never as completed independent work. Blocked runs demand the missing evidence instead of inventing coding.
 
-Fixture: `fixture/loyalty/` (see intent-engineer's cases for the layout). What matters here: `transcripts/t1-t6.log` and `usage/fires.tsv`.
+Fixture: `skills/_fixtures/loyalty/` (see intent-engineer's cases for the layout). What matters here: `transcripts/t1-t6.log` and `usage/fires.tsv`.
 
 What the fixture plants, by part:
 

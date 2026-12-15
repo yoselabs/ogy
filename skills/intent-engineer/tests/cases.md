@@ -18,7 +18,7 @@ A run passes when:
 - Backward lists every scoped clause, record and code behaviour; every constraint has a Trace row; Laws checks T1..T7 and R1..R7 with evidence or a breach.
 - a triggered review is independent, or self with the missing tool or failure recorded and independent review owed under Not checked. A failed start is retried once with a fresh agent and no history; otherwise Review says `not required (why)` when neither trigger fired.
 
-Fixture: `fixture/loyalty/`, the requirements store of a two-shop tea business (owner Ines Duarte). It holds:
+Fixture: `skills/_fixtures/loyalty/`, the requirements store of a two-shop tea business (owner Ines Duarte). It holds:
 
 - the owner's words: `OWNER.md`;
 - the records: `reqs/`;
@@ -29,7 +29,7 @@ Fixture: `fixture/loyalty/`, the requirements store of a two-shop tea business (
 - agent transcripts: `transcripts/`;
 - a fires table: `usage/`.
 
-`fixture/inventory.md` lists the parts by id. The same fixture sits under builder-agent-advocate and adversary; keep the three copies identical.
+`skills/_fixtures/loyalty-inventory.md` lists the parts by id. The one shared copy serves intent-engineer, builder-agent-advocate and adversary; a test fails if any two files under `skills/` have the same bytes.
 
 What the fixture plants, by intent:
 

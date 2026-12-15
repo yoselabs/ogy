@@ -1,8 +1,0 @@
-{
-  "id": "REQ-3",
-  "kind": "requirement",
-  "says": "Staff cannot stamp their own card.",
-  "rationale": "Ines: it happened at her last place.",
-  "status": "approved",
-  "rule": "stamp.staff_id != card.owner_id"
-}
