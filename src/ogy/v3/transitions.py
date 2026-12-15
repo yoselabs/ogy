@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import effective_answers, effective_snapshot, pending_answers, prescribed_fields, prescriptions
 from ogy.v3.candidates import option_snapshot, reviewed_history
@@ -60,54 +60,25 @@ def content(snapshot: Snapshot, target: str) -> Value:
     return record_data(entry) if entry is not None else Unresolved.MISSING
 
 
-def flattened(value: Value, path: tuple[str, ...] = ()) -> dict[tuple[str, ...], Value]:
-    """Nonempty mappings contribute children; {} is the literal EMPTY sentinel."""
-    if is_missing(value):
-        return {}
-    if isinstance(value, dict) and value:
-        return {leaf: item for key, child in value.items() for leaf, item in flattened(child, (*path, key)).items()}
-    return {path: value}
-
-
-def rebuilt(leaves: dict[tuple[str, ...], Value]) -> Value:
-    """Children win over EMPTY; no surviving path means an absent target."""
-    result: Value = Unresolved.MISSING
-    # Validation elsewhere refuses mixed scalar/mapping types at one path.
-    for path, value in sorted(leaves.items()):
-        if is_missing(value):
-            continue
-        if not path:
-            result = {} if isinstance(value, dict) else value
-            continue
-        if is_missing(result):
-            result = {}
-        parent = cast("dict[str, Value]", result)
-        for key in path[:-1]:
-            child = parent.setdefault(key, {})
-            parent = cast("dict[str, Value]", child)
-        parent[path[-1]] = {} if isinstance(value, dict) else value
-    return result
-
-
-def restored_leaves(
-    live: dict[tuple[str, ...], Value], chain: list[tuple[dict[tuple[str, ...], Value], dict[tuple[str, ...], Value]]]
-) -> dict[tuple[str, ...], Value]:
-    """Undo each leaf timeline only as far as its first gap."""
-    paths = set(live).union(*(set(side) for pair in chain for side in pair))
-    result: dict[tuple[str, ...], Value] = {}
-    for path in paths:
-        current = live.get(path, Unresolved.MISSING)
-        for before, after in chain:
-            if not same_literal(current, after.get(path, Unresolved.MISSING)):
-                break
-            current = before.get(path, Unresolved.MISSING)
-        result[path] = current
+def carried(base: Value, old: Value, new: Value) -> Value:
+    """Carry the change from `old` to `new` onto `base`; absent, an empty mapping and a value are distinct states."""
+    if same_literal(old, new):
+        return base
+    if not isinstance(new, dict):
+        return new
+    result = dict(base) if isinstance(base, dict) else {}
+    previous = old if isinstance(old, dict) else {}
+    for key in previous.keys() | new.keys():
+        child = carried(result.get(key, Unresolved.MISSING), previous.get(key, Unresolved.MISSING), new.get(key, Unresolved.MISSING))
+        if is_missing(child):
+            result.pop(key, None)
+        else:
+            result[key] = child
     return result
 
 
 def restored_value(snapshot: Snapshot, event_id: str, target: str) -> Value:
-    """Unwind one predecessor chain, preserving edits between each pair of events."""
-    live = flattened(content(snapshot, target))
+    """The target as if the predecessor chain never happened: its first before-image plus every edit made outside the chain."""
     chain = []
     visited = set()
     while event_id not in visited:
@@ -117,8 +88,7 @@ def restored_value(snapshot: Snapshot, event_id: str, target: str) -> Value:
         images = []
         for side in ("before", "after"):
             ref = event.child(side).value(target)
-            image = snapshot.history.resolve(target, ref, snapshot.entries) if isinstance(ref, str) else Unresolved.MISSING
-            images.append(flattened(image))
+            images.append(snapshot.history.resolve(target, ref, snapshot.entries) if isinstance(ref, str) else Unresolved.MISSING)
         chain.append((images[0], images[1]))
         previous = []
         for edge in event.records("supersedes"):
@@ -134,7 +104,12 @@ def restored_value(snapshot: Snapshot, event_id: str, target: str) -> Value:
     else:
         message = "ambiguous effective predecessor: cycle"
         raise ValueError(message)
-    return rebuilt(restored_leaves(live, chain))
+    restored, seen = chain[-1][0], chain[-1][0]
+    for before, after in reversed(chain):
+        # Whatever happened between two chain events was not the answer's doing: carry it over.
+        restored = carried(restored, seen, before)
+        seen = after
+    return carried(restored, seen, content(snapshot, target))
 
 
 def restored_entries(snapshot: Snapshot, predecessor: str) -> dict[str, Record]:
