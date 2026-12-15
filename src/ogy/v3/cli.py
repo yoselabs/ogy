@@ -45,7 +45,14 @@ def parser(*, repository: bool = False) -> argparse.ArgumentParser:
 def run(argv: Sequence[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     options = argv[: argv.index("--")] if "--" in argv else argv
-    args = parser(repository=any(arg == "--repo" or arg.startswith("--repo=") for arg in options)).parse_args(argv)
+    root = parser(repository=any(arg == "--repo" or arg.startswith("--repo=") for arg in options))
+    args = root.parse_args(argv)
+    if usage := MODULES[args.command].normalize(args):
+        root.error(usage)
+    args.explicit_snapshot = any(arg in {"--repo", "--rev"} or arg.startswith(("--repo=", "--rev=")) for arg in options)
+    if (text := MODULES[args.command].static(args)) is not None:
+        sys.stdout.write(text)
+        return 0
     try:
         repository = None
         if args.repo is not None:
