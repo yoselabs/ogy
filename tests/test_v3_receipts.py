@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING, cast
 
 import any_yaml
 import pytest
-from process_lock import LockHeldError
 from tests.test_v3_review_cards import shop as review_shop
 from tests.test_v3_writer import creates
 from tests.v3_records import record_answer
@@ -25,7 +24,7 @@ from ogy.v3.review_cards import review_cards
 from ogy.v3.review_display import build_receipt
 from ogy.v3.snapshot import Context, LoadError, Snapshot, load
 from ogy.v3.storage import read_baseline
-from ogy.v3.storage_lock import acquire
+from ogy.v3.storage_lock import BusyError, acquire
 from ogy.v3.values import FillValue, Unresolved
 from ogy.v3.work import Status, computed_work
 from ogy.v3.writer import save_batch
@@ -265,7 +264,7 @@ def test_live_authority_checks_the_displayed_basis(tmp_path, by, delegated, allo
     if allowed:
         with locked_review(tmp_path, ["decision/policy"], display.fingerprint, by=by, delegated=delegated) as receipt:
             assert map_at(receipt, "authority", "decision/policy", "grants", "permission")["when"] == {"text": "Only reversible changes."}
-            with pytest.raises(LockHeldError):
+            with pytest.raises(BusyError, match="base busy"):
                 acquire(tmp_path, "another writer")
     else:
         expected = "owner answers cannot claim delegated authority" if by == "owner" else "missing displayed authority basis"

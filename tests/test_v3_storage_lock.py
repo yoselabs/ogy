@@ -659,7 +659,7 @@ def test_shared_readers_overlap_and_release_on_process_exit(tmp_path, layout, *,
         assert receive(parent) == "reading"
         with storage_lock.reading(root):
             assert process.is_alive()
-            with pytest.raises(storage_lock.LockHeldError), storage_lock.acquire(root, "writer"):
+            with pytest.raises(storage_lock.BusyError), storage_lock.acquire(root, "writer"):
                 pytest.fail("writer entered during reads")
         if killed:
             process.kill()
@@ -686,7 +686,7 @@ def test_many_nested_readers_and_unwind_errors(tmp_path, layout):
     with ExitStack() as readers:
         for _ in range(65):
             readers.enter_context(storage_lock.reading(root))
-        with pytest.raises(storage_lock.LockHeldError), storage_lock.acquire(root, "nested writer"):
+        with pytest.raises(storage_lock.BusyError), storage_lock.acquire(root, "nested writer"):
             pytest.fail("writer entered during same-process reads")
         with storage_lock.reading(other):
             pass
@@ -694,7 +694,7 @@ def test_many_nested_readers_and_unwind_errors(tmp_path, layout):
         message = "read failed"
         raise ValueError(message)
     with storage_lock.acquire(root, "writer"):
-        with pytest.raises(storage_lock.LockHeldError), storage_lock.acquire(root, "nested writer"):
+        with pytest.raises(storage_lock.BusyError), storage_lock.acquire(root, "nested writer"):
             pass
         with pytest.raises(storage_lock.BusyError, match="base busy: another reader or writer holds"), storage_lock.reading(root):
             pass

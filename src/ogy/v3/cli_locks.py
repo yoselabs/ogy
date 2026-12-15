@@ -29,7 +29,11 @@ def configure(parser: argparse.ArgumentParser) -> None:
         metavar="SECONDS",
         help="minimum file age; default: 86400 seconds; 0 includes freshly used files",
     )
-    parser.add_argument("--dry-run", action="store_true", help="observe eligible files without changing metadata")
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="preserve metadata; briefly takes exclusive locks and can transiently cause busy results",
+    )
 
 
 def normalize(args: argparse.Namespace) -> str | None:

@@ -140,7 +140,7 @@ def registration_needed(root: Path, path: Path) -> bool:
 
 
 @contextmanager
-def flock_lock(path: Path, *, shared: bool = True) -> Generator[None]:
+def flock_lock(path: Path, *, shared: bool = True) -> Generator[os.stat_result]:
     """Supply shared mode and a read-only exclusive probe missing from shelf (ogy-sjk4v).
 
     Shared holders write no record; fd identity replaces the writer's nonce check.
@@ -158,7 +158,7 @@ def flock_lock(path: Path, *, shared: bool = True) -> Generator[None]:
             current = inspect_path(path)
             if current is None or (opened.st_dev, opened.st_ino) != (current.st_dev, current.st_ino):
                 continue
-            yield
+            yield opened
             return
         finally:
             os.close(fd)
@@ -210,24 +210,23 @@ def acquire(root: Path, label: str, *, shared: bool = False) -> ExitStack:
     root = working_root(root)
     path = lock_path(root)
     prepare_home(path.parent)
-    with ExitStack() as locks:
-        locks.enter_context(base_locks(root, path, label, shared=shared))
-        # First-save recovery can remove an already-published marker; reserve its boundary too.
-        if registration_needed(root, path):
-            locks.enter_context(verified_lock(path.with_name("registration.lock"), label, timeout=None))
-        # A contender may have registered a containing base since our first boundary scan.
-        working_root(root)
-        return locks.pop_all()
+    try:
+        with ExitStack() as locks:
+            locks.enter_context(base_locks(root, path, label, shared=shared))
+            # First-save recovery can remove an already-published marker; reserve its boundary too.
+            if registration_needed(root, path):
+                locks.enter_context(verified_lock(path.with_name("registration.lock"), label, timeout=None))
+            # A contender may have registered a containing base since our first boundary scan.
+            working_root(root)
+            return locks.pop_all()
+    except LockHeldError as error:
+        message = f"base busy: another reader or writer holds {error.path}; retry after it finishes"
+        raise BusyError(message) from error
 
 
 @contextmanager
 def reading(root: Path) -> Generator[None]:
-    try:
-        lock = acquire(root, "ogy v3 read", shared=True)
-    except LockHeldError as error:
-        message = f"base busy: another reader or writer holds {error.path}; retry after it finishes"
-        raise BusyError(message) from error
-    with lock:
+    with acquire(root, "ogy v3 read", shared=True):
         yield
 
 
@@ -246,9 +245,9 @@ class PruneResult:
 def prune(*, min_age_seconds: float = 86400, dry_run: bool = False) -> PruneResult:
     """Reclaim old unheld lock metadata, streaming the namespace and retaining undo.
 
-    Age is sampled before acquisition, which itself refreshes the holder record's
-    mtime. Dry runs only probe ownership and leave records untouched. No active holder is
-    broken; a pre-opened contender must pass verified_lock before it enters work.
+    Both modes compare a read-only exclusive probe's descriptor with the original
+    age sample. Dry runs preserve records but can transiently make commands busy.
+    No active holder is broken; pre-opened contenders must verify pathname identity.
     """
     if not 0 <= min_age_seconds < float("inf"):
         message = "minimum lock age must be finite and nonnegative"
@@ -271,24 +270,17 @@ def prune(*, min_age_seconds: float = 86400, dry_run: bool = False) -> PruneResu
             if before.st_mtime > cutoff:
                 result.fresh += 1
                 continue
-            if dry_run:
-                try:
-                    with flock_lock(path, shared=False):
-                        result.eligible += 1
-                except LockHeldError, BusyError:
-                    result.busy += 1
-                except FileNotFoundError:
-                    result.changed += 1
-                continue
             try:
-                with verified_lock(path, "ogy v3 locks prune"):
-                    after = inspect_path(path, follow_symlinks=False)
-                    if after is None or (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):
+                with flock_lock(path, shared=False) as opened:
+                    if (before.st_dev, before.st_ino) != (opened.st_dev, opened.st_ino):
                         result.changed += 1
                         continue
                     result.eligible += 1
-                    path.unlink()
-                    result.removed += 1
+                    if not dry_run:
+                        path.unlink()
+                        result.removed += 1
             except LockHeldError, BusyError:
                 result.busy += 1
+            except FileNotFoundError:
+                result.changed += 1
     return result

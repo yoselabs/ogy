@@ -377,9 +377,13 @@ Within this boundary, a working-copy read sees a complete old or new base, or an
 explicit busy result. Established bases without undo take nonblocking shared
 `flock(LOCK_SH)` on the same `<digest>.lock` inode every writer locks exclusively
 (`ogy-bcmm7`). Readers overlap without a fixed capacity, including nested reads
-with independently opened descriptors in one process. The kernel excludes ALL
-writer versions, including pre-upgrade `ProcessLock.acquire_exclusive` writers;
-the upgrade boundary for read/write exclusion is enforced by the shared inode.
+with independently opened descriptors in one process. Binaries from before this
+change, which used reader slots (PR #156 only, merged 2026-12-15), must have exited
+before a new binary writes; every later version excludes all other versions through
+one kernel lock. The coordinator accepted this one-time upgrade boundary because
+v3 has no long-lived processes yet: v3 runs as short-lived CLI commands and MCP
+still serves v1. Pre-slot `ProcessLock.acquire_exclusive` writers are excluded by
+the shared inode in either acquisition order.
 Writers retain their exclusive lock through publication and rollback. Readers
 never wait on writers; contention retains the existing busy text and exit code 3.
 Nested writes, including a write inside a shared read, are refused. Writer
@@ -416,13 +420,16 @@ if missing or replaced, with the same eight-attempt bound. This is the shared
 path's identity check alongside `ogy-jaewa`'s exclusive nonce handshake.
 Normal release retains base and registration metadata.
 `ogy3 locks prune [--older-than SECONDS] [--dry-run]` streams recognized lock files,
-samples mtime against a default one-day cutoff, acquires nonblocking through that
-same helper, skips held or replaced candidates, and unlinks while holding verified
+samples mtime against a default one-day cutoff, takes a read-only nonblocking
+exclusive flock through the fd/path identity helper, skips held or replaced candidates, and unlinks while holding verified
 ownership. Undo siblings and unknown files are never pruned. Counts report scanned,
 eligible, removed, busy, fresh and changed files. Dry runs use a read-only,
 nonblocking exclusive flock probe, so shared readers also count as busy; shelf's
 shared probe cannot detect shared holders. No file is created, written or unlinked;
-holder bytes and mtime remain unchanged. `--older-than 0`
+holder bytes and mtime remain unchanged. The dry-run probe takes a real exclusive
+lock for an instant, so it can transiently cause busy results in other commands.
+Both modes compare the opened descriptor's device and inode against the original
+age sample and count a replacement as changed, preserving it. `--older-than 0`
 includes freshly used files. Age is an eligibility sample before acquisition, not proof of
 safety. Stop all older ogy binaries before the first prune: every concurrent contender
 must perform identity verification. Then prune may run beside current readers,
