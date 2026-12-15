@@ -1,0 +1,110 @@
+"""What a removed v1 item looked like, rebuilt as far as v3 can hold it: through the same mappers as a live entry."""
+
+from __future__ import annotations
+
+from copy import deepcopy
+
+from ogy.convert.build import build
+from ogy.convert.decisions import sets_of
+from ogy.convert.flows import outcome, step_of
+from ogy.convert.links import Context
+from ogy.convert.model import AWAITING, REMOVED, IdentityRow, Loss, Note
+from ogy.convert.reader import V1Entry
+from ogy.convert.rows import cut_row
+from ogy.convert.tracker import Sink, Tracker, show
+from ogy.v3.model import validate_entry
+lazy from ogy.v3.values import Value
+
+
+def scratch(ctx: Context) -> Context:
+    """A context of its own: a removed item reports its losses, but registers no live transition, row or field."""
+    return Context(ctx.plan, Sink(), ctx.goal_pain, dict(ctx.transitions))
+
+
+def adopt(ctx: Context, inner: Context) -> None:
+    """Move what the scratch run learned into the real sink: losses and nested notes; rows become removed identities."""
+    ctx.sink.losses.extend(inner.sink.losses)
+    ctx.sink.notes.extend(inner.sink.notes)
+    ctx.sink.notes.extend(
+        Note(row.v1, "awaiting phase 4b (owner decision)", row.name) for row in inner.sink.fields if row.status == AWAITING
+    )
+    for row in inner.rows:
+        ctx.rows.append(IdentityRow(row.v1, row.v3, REMOVED, "part of a removed entry; its key stays reserved", row.part))
+
+
+def whole_content(item: dict[str, Value], kind: str, host: str, area: str, ctx: Context) -> dict[str, Value]:
+    """The removed entry as v3 would hold it: its snapshot through the live mappers; refused, it falls back to its sentence."""
+    ident = str(item["id"]).rsplit("/", 1)[-1]
+    inner = scratch(ctx)
+    snapshot = item.get("snapshot")
+    entry = V1Entry(str(item["id"]), "", area, kind, ident, dict(snapshot) if isinstance(snapshot, dict) else {})
+    content = build(entry, inner, f"{host}/{ident}", {})
+    content["area"] = area
+    try:
+        validate_entry(content)
+    except ValueError as error:
+        ctx.sink.losses.append(
+            Loss(str(item["id"]), "snapshot", cut_row(kind, "", f"The snapshot does not restate as a v3 entry ({error})."), show(snapshot))
+        )
+        return {}
+    adopt(ctx, inner)
+    return content
+
+
+def part_body(item: dict[str, Value], owner: dict[str, Value], ctx: Context, *, scope: str, key: str) -> tuple[Value, Context]:
+    """One removed part as its v3 owner holds it, through the live mappers on a scratch context."""
+    inner = scratch(ctx)
+    snapshot = item.get("snapshot")
+    body = dict(snapshot) if isinstance(snapshot, dict) else {}
+    address = str(item["id"])
+    host = f"{owner['kind']}/{owner['id']}"
+    if scope in {"facts", "states"}:
+        sub = Tracker(body, address, "state", inner.sink)
+        found: dict[str, Value] = {"says": sub.take("says")} if sub.has("says") else {"says": str(item.get("said") or key)}
+        sub.wait("agreed")
+        sub.finish()
+        return found, inner
+    if scope == "steps":
+        names = {str(step["id"]) for step in owner.get("steps", [])} | {key}  # type: ignore[union-attr]
+        return step_of(Tracker({}, address, "workflow", inner.sink), inner, key, body, steps=names, ends={}, host=host), inner
+    if scope == "options":
+        sub = Tracker(body, address, "option", inner.sink)
+        option: dict[str, Value] = {"id": key, "label": sub.take("label") if sub.has("label") else key}
+        if sub.has("sets"):
+            sets = sets_of(Tracker({}, address, "decision", inner.sink), inner, key, sub.take("sets"))
+            if sets:
+                option["sets"] = sets
+        sub.wait("decided", "decided_of")
+        sub.finish()
+        return option, inner
+    names = {str(step["id"]) for step in owner.get("steps", [])}  # type: ignore[union-attr]
+    kind = "case" if item.get("kind") == "case" else "choice"
+    return outcome(Tracker({}, address, "step", inner.sink), inner, key, body, kind=kind, steps=names, ends={}, host=host), inner
+
+
+def restore(
+    owner: dict[str, Value], item: dict[str, Value], ctx: Context, *, scope: str, key: str, step: str | None
+) -> dict[str, Value] | None:
+    """The owner as it was before the part left, or None when a live part already holds the key."""
+    result = deepcopy(owner)
+    body, inner = part_body(item, owner, ctx, scope=scope, key=key)
+    position = int((item.get("parent") or {}).get("position", 0))  # type: ignore[union-attr, arg-type]
+    if scope in {"facts", "states"}:
+        group = result.setdefault(scope, {})
+        if key in group:  # type: ignore[operator]
+            return None
+        group[key] = body  # type: ignore[index]
+    else:
+        members = result.setdefault(scope, []) if scope != "outcomes" else _step(result, step)
+        if members is None or any(member.get("id") == key for member in members):  # type: ignore[union-attr]
+            return None
+        members.insert(min(position, len(members)), body)  # type: ignore[union-attr, arg-type]
+    adopt(ctx, inner)
+    return result
+
+
+def _step(owner: dict[str, Value], step: str | None) -> list[dict[str, Value]] | None:
+    for candidate in owner.get("steps", []):  # type: ignore[union-attr]
+        if candidate.get("id") == step:  # type: ignore[union-attr]
+            return candidate.setdefault("outcomes", [])  # type: ignore[union-attr, return-value]
+    return None

@@ -1,0 +1,104 @@
+"""Raw v1 YAML read by file position alone. The layout is written out here; no v1 module is imported."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+lazy from pathlib import Path
+
+import any_yaml
+
+lazy from ogy.v3.values import Value
+
+LIST_FILES = {
+    "actors.yml": "actor",
+    "goals.yml": "goal",
+    "pains.yml": "pain",
+    "capabilities.yml": "capability",
+    "quantities.yml": "quantity",
+    "enums.yml": "enum",
+    "settings.yml": "setting",
+    "glossary.yml": "term",
+    "principles.yml": "principle",
+}
+FILE_KINDS = frozenset({"decision", "rule", "workflow", "entity", "interface", "handler", "dependency"})
+BUILT = "built"
+REMOVED = "removed.yml"
+AREA = "area.yml"
+
+
+@dataclass(frozen=True)
+class V1Entry:
+    address: str
+    layer: str
+    area: str
+    kind: str
+    ident: str
+    data: dict[str, Value]
+
+
+@dataclass(frozen=True)
+class V1Read:
+    entries: list[V1Entry]
+    removed: list[tuple[str, dict[str, Value]]]
+    built_files: int
+    built_lines: int
+    unread: list[tuple[str, str]]
+
+
+def home_of(parts: tuple[str, ...]) -> tuple[str, str, tuple[str, ...]] | None:
+    """Layer, area and the rest of a path below the knowledge base, or None when no entry file can sit there."""
+    if parts[0] == "constitution" and len(parts) == 2:
+        return "", "constitution", parts[1:]
+    if parts[0] in {"product", "software"} and len(parts) >= 3:
+        return parts[0], parts[1], parts[2:]
+    return None
+
+
+def entries_of(layer: str, area: str, tail: tuple[str, ...], data: object, *, rel: str, unread: list[tuple[str, str]]) -> list[V1Entry]:
+    prefix = f"{layer}/{area}" if layer else area
+    if tail == (AREA,) and isinstance(data, dict):
+        return [V1Entry(f"{prefix}/area/{area}", layer, area, "area", area, data)]
+    if len(tail) == 1 and tail[0] in LIST_FILES and isinstance(data, list):
+        kind = LIST_FILES[tail[0]]
+        items = [item for item in data if isinstance(item, dict) and isinstance(item.get("id"), str)]
+        if len(items) != len(data):
+            unread.append((rel, "a list item without an id"))
+        return [V1Entry(f"{prefix}/{kind}/{item['id']}", layer, area, kind, str(item["id"]), item) for item in items]
+    if len(tail) == 2 and tail[0] in FILE_KINDS and isinstance(data, dict):
+        ident = tail[1].removesuffix(".yml")
+        return [V1Entry(f"{prefix}/{tail[0]}/{ident}", layer, area, tail[0], ident, data)]
+    unread.append((rel, "no v1 entry file sits at this path"))
+    return []
+
+
+def read_v1(root: Path) -> V1Read:
+    entries: list[V1Entry] = []
+    removed: list[tuple[str, dict[str, Value]]] = []
+    unread: list[tuple[str, str]] = []
+    built_files = built_lines = 0
+    for path in sorted(root.rglob("*.yml")):
+        parts = path.relative_to(root).parts
+        rel = "/".join(parts)
+        if parts[0] == BUILT:
+            built_files += 1
+            built_lines += len(path.read_text().splitlines())
+            continue
+        home = home_of(parts)
+        if home is None:
+            unread.append((rel, "outside <layer>/<area>"))
+            continue
+        layer, area, tail = home
+        data = any_yaml.load(path.read_text())
+        if tail == (REMOVED,):
+            items = data.get("items") if isinstance(data, dict) else None
+            if not isinstance(data, dict) or data.get("format") != 1 or not isinstance(items or [], list):
+                unread.append((rel, "a removed ledger that is not format 1 with an item list"))
+                continue
+            for position, item in enumerate(items or []):
+                if isinstance(item, dict):
+                    removed.append((f"{layer}/{area}" if layer else area, item))
+                else:
+                    unread.append((f"{rel}#items/{position}", "a removed item that is no mapping"))
+            continue
+        entries.extend(entries_of(layer, area, tail, data, rel=rel, unread=unread))
+    return V1Read(entries, removed, built_files, built_lines, unread)

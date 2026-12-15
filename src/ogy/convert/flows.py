@@ -1,0 +1,244 @@
+"""capability and workflow -> flow; interface -> flow entries. Effects other than a state move have no home."""
+
+from __future__ import annotations
+
+from ogy.convert.coerce import mapping, value, words
+from ogy.convert.common import common, reasons
+from ogy.convert.model import CONVERTED, MERGED, IdentityRow, Loss
+from ogy.convert.rows import cut_row
+from ogy.convert.tracker import Tracker, show
+lazy from ogy.convert.links import Context
+lazy from ogy.v3.values import Value
+
+
+def convert_capability(tr: Tracker, ctx: Context) -> dict[str, Value]:
+    tr.wait("agreed")
+    data = common(tr, ctx)
+    realized = reasons(tr, ctx, "realizes")
+    if realized:
+        data["because"] = list(dict.fromkeys([*data.get("because", []), *realized]))  # type: ignore[list-item]
+    return data
+
+
+def condition_of(tr: Tracker, ctx: Context, raw: Value) -> dict[str, Value] | None:
+    """A guard: text, parameters it uses and facts or states it reads; any other link is a listed partial loss."""
+    if not isinstance(raw, dict):
+        return None
+    sub = Tracker(raw, tr.address, "case", ctx.sink, f"{tr.path}when.")
+    found: dict[str, Value] = {}
+    if sub.has("text"):
+        found["text"] = sub.take("text")
+    uses: list[str] = []
+    reads: list[str] = []
+    dropped: list[str] = []
+    for link in words(sub.take("reads")):
+        target = ctx.ref(link)
+        if target is not None and target.startswith("parameter/"):
+            uses.append(target)
+        elif target is not None and target.startswith("term/") and "#" in target:
+            reads.append(target)
+        else:
+            dropped.append(link)
+    sub.partial(
+        "reads", value(dropped), "A guard reads parameters, facts or states in v3; this target is none of those or is not converted."
+    )
+    if uses:
+        found["uses"] = value(uses)
+    if reads:
+        found["reads"] = value(reads)
+    sub.finish()
+    return found or None
+
+
+def destination(ctx: Context, then: Value, host: str, steps: set[str], ends: dict[str, str]) -> dict[str, Value] | None:
+    """A qualified v3 destination for a v1 `then`: a step of this flow, an end, another flow or a qualified step."""
+    if not isinstance(then, str):
+        return None
+    if then in steps:
+        return {"step": f"{host}#steps/{then}"}
+    if then in ends:
+        return {"complete": ends[then]}
+    target = ctx.ref(then)
+    if target is None:
+        return None
+    if target.startswith("flow/") and "#steps/" in target:
+        return {"step": target}
+    return {"flow": target} if target.startswith("flow/") and "#" not in target else None
+
+
+def moves_of(tr: Tracker, ctx: Context, effects: Value) -> list[dict[str, Value]]:
+    """A `move` effect that names a transition becomes a Move; a creation move has no `from`; other effects have no home."""
+    moves: list[dict[str, Value]] = []
+    for index, raw in enumerate(effects if isinstance(effects, list) else []):
+        effect = raw if isinstance(raw, dict) else {}
+        on = str(effect.get("on", ""))
+        if effect.get("do") == "move" and on in ctx.transitions:
+            origin, target = ctx.transitions[on]
+            ctx.performed.add(on)
+            moves.append({"from": value(origin), "to": target} if origin else {"to": target})
+        else:
+            why = "Only a state move has an outcome field; this effect has no v3 home."
+            ctx.sink.losses.append(Loss(tr.address, f"{tr.path}effects.{index}", cut_row("effect", "", why), show(effect)))
+    return moves
+
+
+def place(sub: Tracker, ctx: Context, host: str, steps: set[str], ends: dict[str, str]) -> Value:
+    """Where an outcome leads; a `then` with no v3 destination is a listed loss and the outcome leads `unknown`."""
+    then = sub.take("then")
+    found = destination(ctx, then, host, steps, ends)
+    if found is None:
+        sub.lose("then", "The destination is no step or end of this flow and no converted flow; v3 names it `unknown`.")
+    return found if found is not None else "unknown"
+
+
+def outcome(
+    tr: Tracker, ctx: Context, key: str, body: Value, kind: str, *, steps: set[str], ends: dict[str, str], host: str
+) -> dict[str, Value]:
+    sub = Tracker(body if isinstance(body, dict) else {}, tr.address, kind, ctx.sink, f"{tr.path}{kind}s.{key}.")
+    found: dict[str, Value] = {"id": key, "label": sub.take("label") if sub.has("label") else key}
+    sub.take("order")
+    found["to"] = place(sub, ctx, host, steps, ends)
+    when = condition_of(sub, ctx, sub.take("when"))
+    if when:
+        found["when"] = when
+    moves = moves_of(sub, ctx, sub.take("effects"))
+    if moves:
+        found["moves"] = value(moves)
+    sub.finish()
+    return found
+
+
+def priority(item: tuple[str, Value]) -> tuple[int, float]:
+    """v1 tries cases by their numeric `order`; the case with no `when` (`otherwise`) is last."""
+    name, body = item
+    order = body.get("order") if isinstance(body, dict) else None
+    if isinstance(order, int | float) and not isinstance(order, bool):
+        return (0, float(order))
+    return (2, 0.0) if name == "otherwise" else (1, 0.0)
+
+
+def timeout_outcome(tr: Tracker, ctx: Context, raw: Value, *, steps: set[str], ends: dict[str, str], host: str) -> dict[str, Value]:
+    sub = Tracker(raw if isinstance(raw, dict) else {}, tr.address, "timeout", ctx.sink, f"{tr.path}timeout.")
+    found: dict[str, Value] = {"id": "timeout", "label": "Timeout"}
+    after = ctx.ref(str(sub.take("after")))
+    if after and after.startswith("parameter/"):
+        found["after"] = after
+    else:
+        found["after"] = "unknown"
+        sub.lose("after", "The timer is no converted parameter; v3 names it `unknown`.")
+    found["to"] = place(sub, ctx, host, steps, ends)
+    moves = moves_of(sub, ctx, sub.take("effects"))
+    if moves:
+        found["moves"] = value(moves)
+    sub.finish()
+    return found
+
+
+def tail_of(
+    sub: Tracker,
+    ctx: Context,
+    step: dict[str, Value],
+    outcomes: list[dict[str, Value]],
+    *,
+    seen: set[str],
+    groups: tuple[object, object],
+    scope: tuple[set[str], dict[str, str], str],
+) -> None:
+    """The timeout outcome, when its id is free, and the selection mode the step's cases and choices imply."""
+    cases, choices = groups
+    steps, ends, host = scope
+    key = sub.path.removeprefix("steps.").rstrip(".")
+    if sub.has("timeout"):
+        if "timeout" in seen:
+            sub.lose("timeout", "A v1 choice or case already uses the outcome id `timeout`; v3 would hold two, and no id is invented.")
+        else:
+            outcomes.append(timeout_outcome(sub, ctx, sub.take("timeout"), steps=steps, ends=ends, host=host))
+            ctx.rows.append(IdentityRow(f"{sub.address}/step/{key}/timeout", f"{host}#outcomes/{key}/timeout", CONVERTED, part="outcomes"))
+    if outcomes:
+        step["outcomes"] = value(outcomes)
+    if "to" in step:
+        step["mode"] = "call"
+    elif choices:
+        step["mode"] = "unknown" if cases else "choice"
+    elif cases:
+        step["mode"] = "automatic"
+
+
+def step_of(flow: Tracker, ctx: Context, key: str, body: Value, *, steps: set[str], ends: dict[str, str], host: str) -> dict[str, Value]:
+    sub = Tracker(body if isinstance(body, dict) else {}, flow.address, "step", ctx.sink, f"steps.{key}.")
+    step: dict[str, Value] = {"id": key}
+    actor = ctx.ref(str(sub.take("actor"))) if sub.has("actor") else None
+    if actor and actor.startswith("actor/"):
+        step["who"] = actor
+    else:
+        step["who"] = "unknown"
+        sub.lose("actor", "The actor is not a converted v3 actor; v3 names it `unknown`.")
+    if sub.has("says"):
+        step["does"] = sub.take("says")
+    called = ctx.ref(str(sub.take("calls"))) if sub.has("calls") else None
+    if called and called.startswith("flow/") and "#" not in called:
+        step["to"] = called
+    elif sub.has("calls"):
+        sub.lose("calls", "The called workflow is not a converted flow.")
+    outcomes: list[dict[str, Value]] = []
+    sub.wait("agreed")
+    cases, choices = mapping(sub.take("cases")), mapping(sub.take("choices"))
+    seen: set[str] = set()
+    for group, kind in ((sorted(cases.items(), key=priority), "case"), (list(choices.items()), "choice")):
+        for name, item in group:
+            outcomes.append(outcome(sub, ctx, name, item, kind=kind, steps=steps, ends=ends, host=host))
+            seen.add(name)
+            ctx.rows.append(
+                IdentityRow(f"{flow.address}/step/{key}/{kind}/{name}", f"{host}#outcomes/{key}/{name}", CONVERTED, part="outcomes")
+            )
+    tail_of(sub, ctx, step, outcomes, seen=seen, groups=(cases, choices), scope=(steps, ends, host))
+    sub.finish()
+    ctx.rows.append(IdentityRow(f"{flow.address}/step/{key}", f"{host}#steps/{key}", CONVERTED, part="steps"))
+    return step
+
+
+def ends_of(tr: Tracker, ctx: Context) -> dict[str, str]:
+    ends: dict[str, str] = {}
+    for key, body in (tr.take("ends") or {}).items():  # type: ignore[union-attr]
+        sub = Tracker(body if isinstance(body, dict) else {}, tr.address, "end", ctx.sink, f"ends.{key}.")
+        ends[str(key)] = str(sub.take("says", key))
+        sub.wait("agreed")
+        sub.finish()
+        ctx.rows.append(IdentityRow(f"{tr.address}/end/{key}", None, MERGED, "an end is the text of a `complete` destination", "ends"))
+    return ends
+
+
+def entry_of(tr: Tracker, ctx: Context, host: str, start: str | None, who: Value = None) -> list[dict[str, Value]]:
+    """How the flow starts: a schedule, an event, or its declared start step; the source it names is kept when v3 can name it."""
+    first = f"{host}#steps/{start}" if start else None
+    schedule, event = tr.take("schedule"), tr.take("event")
+    entries: list[dict[str, Value]] = []
+    timer = ctx.ref(schedule) if isinstance(schedule, str) else None
+    moved = ctx.transitions.get(str(event))
+    if timer and timer.startswith("parameter/"):
+        entries.append({"id": "schedule", "kind": "schedule", "source": timer, **({"to": first} if first else {})})
+    elif moved is not None:
+        entries.append({"id": "event", "kind": "event", "source": moved[1], **({"to": first} if first else {})})
+    elif schedule or event:
+        tr.lose("schedule" if schedule else "event", "The trigger names no converted parameter or transition.")
+    if not entries and first:
+        source = who if isinstance(who, str) and who.startswith("actor/") else "unknown"
+        entries.append({"id": "start", "kind": "start", "source": source, "to": first})
+    return entries
+
+
+def convert_workflow(tr: Tracker, ctx: Context, host: str) -> dict[str, Value]:
+    tr.wait("agreed")
+    data = common(tr, ctx)
+    ends = ends_of(tr, ctx)
+    raw = mapping(tr.take("steps"))
+    names = set(raw)
+    built = {key: step_of(tr, ctx, key, body, steps=names, ends=ends, host=host) for key, body in raw.items()}
+    start = tr.take("start")
+    declared = start if isinstance(start, str) and start in names else None
+    order = ([declared] if declared else []) + [key for key in built if key != declared]
+    data["steps"] = value([built[key] for key in order])
+    entries = entry_of(tr, ctx, host, declared, built[declared].get("who") if declared else None)
+    if entries:
+        data["entries"] = value(entries)
+    return data

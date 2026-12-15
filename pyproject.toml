@@ -387,6 +387,14 @@ ignore_imports = ["ogy.v3.* -> ogy.v3.*"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
+name = "The v1 to v3 converter reads raw YAML and imports only ogy.v3, so it outlives v1"
+type = "forbidden"
+source_modules = ["ogy.convert"]
+forbidden_modules = ["ogy.*"]
+ignore_imports = ["ogy.convert.* -> ogy.convert.*", "ogy.convert.* -> ogy.v3.*"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
 name = "Only the immutable v3 Git adapter imports git-porcelain"
 type = "forbidden"
 source_modules = ["ogy.v3"]

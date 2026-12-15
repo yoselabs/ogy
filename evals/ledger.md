@@ -2172,3 +2172,12 @@ Round 3 parallel validation also exposed contention between static fixture reads
 Those tests now read private fixture copies through the real reader, retaining
 disposable repositories where repository selection is under test. Golden data
 and production locking semantics stay unchanged.
+
+v1 to v3 converter dry run, phase 4a (2026-12-15, ogy-0hdb, ogy-h4zr): **untested as an agent eval**; deterministic
+only. Evidence in `evals/convert/` (loss report, identity map and built events for `docs/kb` and the tool-library fixture;
+protocol in that README). Proved by `tests/test_convert.py` and `tests/test_convert_review.py`: the dry run writes nothing, every top-level v1 field has one
+status, owner answers wait for phase 4b, a rule and a decision of one id merge, any other clash is refused with no id invented,
+removed ledgers become valid loss events rebuilt from their snapshots (removed states, steps with outcomes, cases), part removals
+chain by UTC instant, malformed ledger items are listed, a merged rule's option effect is a listed loss, not a deleted
+decision, flow links are qualified and typed, no local id is invented, a removed id reused by a live entry is refused. Next: phase 4b needs the owner's
+answers on entity/term and principle/decision clashes and on how v1 answers enter v3.

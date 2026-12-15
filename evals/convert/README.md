@@ -1,0 +1,59 @@
+# v1 to v3 converter dry run (phase 4a, ogy-0hdb, ogy-h4zr)
+
+**Untested as an agent eval**: a deterministic dry run. Question: can a raw v1 knowledge base be read and mapped to v3 with
+every entry, part and field accounted for, and what has no v3 home? Primary metric: **accounting**, the share of v1
+top-level fields with exactly one status (converted, partial, lost, refused or awaiting phase 4b); `partial` means the
+field was read and part of it has no home, and each dropped part is a row in `loss-detail.md`. A status is a claim the
+tests check on synthetic cases, not proof that nothing was lost. Adoption rule: 100 percent, the
+converter writes nothing into the knowledge base, and every converted entry passes `validate_entry`.
+
+Run (read only; the only files written go to `--out`):
+
+```bash
+uv run python -m ogy.convert docs/kb --out evals/convert/own-kb
+uv run python -m ogy.convert tests/fixtures/tool-library/docs/kb --check --out evals/convert/tool-library
+```
+
+| Run | v3 entries | invalid | events | pairs merged | clashes refused | fields: converted / lost / refused / awaiting 4b |
+|---|---:|---:|---:|---:|---:|---|
+| `own-kb` (docs/kb, v1) | 651 | 0 | 75 | 41 | 14 | 2205 converted / 48 partial / 1105 lost / 145 refused / 589 awaiting |
+| `tool-library` (fixture) | 25 | 0 | 1 | 0 | 4 | 83 converted / 3 partial / 53 lost / 37 refused / 6 awaiting |
+
+Files per run: `loss-report.md` (summary by §9 row), `loss-detail.md` (every loss, one row each, with address, field path
+and what was lost), `identity-map.md` (v1 address to v3 identity, parts and options included; one v1 address may map to
+several rows), `events.yml` (the loss events and retained content the removed ledgers become). The fixture run also ran the v3
+check over the converted entries: 47 findings (v3 classes 28 as owner work and 19 as agent work): missing reasons and
+alternatives, no `area/constitution` entry, flows whose start entity was refused in a clash. The same check on the 651 entries of `own-kb` did not finish in ten minutes and was stopped;
+it is not part of the evidence (a follow-up bead).
+
+## Reading
+
+- Conversion is conservative: **no id is invented, no owner answer converted.** Rule and decision pairs of one id merge; every
+  other clash is refused whole and listed.
+- `docs/kb` has **41** clean rule/decision pairs. The coordinator counted 42: the 42nd (`rigid-where-checked`) is a rule, a
+  decision and a principle of one id, so the whole group is refused, not merged.
+- Removed ledgers: 117 items; 75 became `remove` events (whole entries rebuilt from their snapshot through the live mappers,
+  and the parts `facts`, `states`, `steps` with their outcomes, `options`, `cases` and `choices`, ordered by UTC instant);
+  the rest are listed (a cut v1 kind has no v3 identity to reserve, an owner removed itself, a removed id reused by a
+  live entry is refused, a malformed item is refused or listed unread). v1 recorded no attribution, so `by` is `agent`, `where` is `unknown`.
+- Built lines (`built/`, 147 files in `own-kb`) are a listed loss.
+- Slice 17 qualified-loss `put` events (the second input class of ogy-h4zr) occur only in a base that already carries v3
+  history; no v1 base has one, so none is converted here (follow-up).
+
+- Option effects: an effect on a rule that merged into a decision, a goal removal, and two effects landing on one v3 entry that
+  overlap are listed losses, never restated as a different effect (a rule patch would have rewritten the decision's question,
+  a null would have deleted the decision). A goal's `says` patch becomes the pain's `wanted`.
+- Flows: references are qualified (`flow/x#steps/s`); the declared start step is placed first (v3 enters the first stored
+  step); a start entry takes the start step's actor as source, a `schedule` or `event` trigger becomes a schedule or event
+  entry; a choice step gets mode `choice`, a case step `automatic` with cases in `order` and the fallback last, a call step `call`;
+  a creation transition is a Move with no `from`; guard parameters go to `uses`, facts and states to `reads`.
+- No local id is invented: a second interface entry of one flow, and a timeout beside a choice named `timeout`, are listed gaps.
+
+## Owner questions this run raises (none answered here)
+
+1. Entity and term of one id (`entry`, `decision`, `review-round`, `loan`, `member`): the same refusal as other clashes, or merge like rule and decision?
+2. Principle and decision of one id (5 groups): refuse both, or keep the decision and make the principle a settled option?
+3. A layer is not carried: one area name in two layers folds into one v3 area (5 cases); the layers principle is open.
+4. Attribution of converted removals (`by: agent`).
+5. A dependency with no pin read as an outside actor, a pinned one cut; a setting is cut. The §9 row says "merged / cut" without a test.
+6. A rule with no decision of its id becomes a decision whose `says` is the rule sentence, with no options (59 cases).
