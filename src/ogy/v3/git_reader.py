@@ -26,6 +26,11 @@ class NonRegularBlobError(ValueError):
     """A historical file read was refused before decoding."""
 
 
+def repository_path(path: Path, repository: Path | None = None) -> Path:
+    """A lexical repository address, unaffected by the checkout's symlink targets."""
+    return Path(os.path.normpath((repository / path if repository is not None else path).absolute()))
+
+
 def repository_root(start: Path, *, inspected: bool = False) -> Path:
     """Discover a validated work tree from a directory, never from ambient Git overrides."""
     if not inspected:
@@ -124,16 +129,15 @@ def containing_repository(root: Path) -> Path | None:
 
 def head_event_files(root: Path, repository: Path | None) -> dict[Path, bytes]:
     """HEAD is an integrity anchor, not a second reservation database."""
-    owner = containing_repository(root.resolve())
+    owner = containing_repository(root)
     if repository is not None and owner is None:
         message = f"storage repository unavailable for {root}"
         raise ValueError(message)
     repository = owner
     if repository is None:
         return {}
-    storage = root.resolve()
     try:
-        reader = RevisionReader.open("HEAD", targets=(storage,), start=repository)
+        reader = RevisionReader.open("HEAD", targets=(root,), start=repository)
     except InspectionError:
         raise
     except ValueError:
@@ -145,7 +149,7 @@ def head_event_files(root: Path, repository: Path | None) -> dict[Path, bytes]:
                 return {}  # A genuinely unborn branch has no committed events yet.
         raise
     tree = reader.tree()
-    relative = storage.relative_to(reader.root)
+    relative = root.relative_to(reader.root)
     prefix = (relative / "history" / "events").as_posix() + "/"
     paths = [path for path in tree.files if path.startswith(prefix) and path.endswith(".yml")]
     result: dict[Path, bytes] = {}
