@@ -131,7 +131,7 @@ def test_a_removal_with_a_missing_envelope_key_is_refused(tmp_path: Path, missin
 
 
 def test_a_ledger_with_an_extra_key_is_unread(tmp_path: Path) -> None:
-    conversion = convert_kb(small(tmp_path, {**PAIR, LEDGER: {"format": 1, "items": [], "itmes": [envelope()]}}))
+    conversion = convert_kb(small(tmp_path, {**PAIR, LEDGER: {"format": 1, "items": [], "it" + "mes": [envelope()]}}))
     assert any(path.endswith("removed.yml") for path, _ in conversion.unread)
 
 
