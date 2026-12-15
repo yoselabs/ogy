@@ -1,5 +1,37 @@
 # OGY eval ledger
 
+### ogy-ihzq Pending answers preserve effective policy (2026-12-15)
+
+Deterministic regression only; **untested as an agent eval**. Question: can a
+conditional answer wait without changing policy, then close through the one
+reviewed answer transaction? Primary engineering metric: discrepancies in
+effective values, pending work, immutable accounts, displayed clarification
+edges and non-history bytes. Adoption requires zero discrepancies in both
+layouts, green v3 and eval-merge tests, ruff and pyrefly.
+
+The first new-suite run was red: 44 failed, 12 passed. The expanded scenario
+suite covers first assent, five/pending-three/three/five, rejection, hedges,
+unresolved fills, absent creates, nulls, independent edits, authority, mixed
+batches, stale reviews, exact clarification edges and pending image tampering.
+The final pending suite passes 64 cases (17 test functions), and both fresh
+capture cases pass. The targeted regression run passed 194 cases; ruff check,
+ruff format and pyrefly passed. The full v3 run finished with 4,102 passes and
+seven failures described below; eval-merge validation passes all 28 cases. Literal
+publication tests first exposed lost comments and an added absent envelope;
+history-only publication now uses the existing staging/verify/rollback path.
+No source functions were added or deleted. Only the answer-help golden changes;
+review goldens are unchanged.
+
+Verdict: hold full-suite adoption. Existing authority and reservation tests
+accept unequal pending images, and the CLI input-path tripwire lacks the new
+flags. Their three test files are outside the brief's permitted edit scope;
+an exception was requested and the repair is tracked as ogy-gjxd5. No legacy
+codec or hidden parser path was added to make them pass. Pending correction
+semantics are tracked as ogy-cnbfl; ogy-x0xzn has a comment narrowing its scope
+to the remaining named refusals. No bead was closed or updated; no Git operation
+or just check ran. Astra replay remains untested.
+Record: ogy-ihzq.
+
 ### ogy-xnsw0, ogy-xnsw0r2 Leaf timelines stop at the first gap (2026-12-15)
 
 Deterministic regression only; **untested as an agent eval**. Question: do

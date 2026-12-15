@@ -184,16 +184,15 @@ def test_switch_null_removes_exactly_its_target_and_reserves_once(tmp_path, layo
 
 
 @LAYOUTS
-def test_pending_answer_is_refused_by_name(tmp_path, layout):
+def test_unconditional_choice_closes_pending_answer(tmp_path, layout):
     root = tmp_path / layout
     snapshot = shop()
     record_answer(snapshot, "decision/policy", "three", pending=True)
     persist_snapshot(root, snapshot)
-    before = files(root)
     result = choose(root, "five")
-    assert not result.can_save
-    assert any("pending answer" in f.text for f in result.findings)
-    assert files(root) == before
+    assert result.can_save, result.findings
+    assert load(root).entries["parameter/hold"].value("value") == 5
+    assert len(effective_answers(load(root))) == 1
 
 
 @LAYOUTS

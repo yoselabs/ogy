@@ -44,6 +44,8 @@ BATCH_FREE_ARGUMENTS = {
         "--fills",
         "--by",
         "--delegated",
+        "--pending",
+        "--note",
     },
 }
 
