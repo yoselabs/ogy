@@ -1,5 +1,37 @@
 # OGY eval ledger
 
+Slice 26 Astra round 2 (`ogy-clfxq`, `ogy-xbjqv`, 2026-12-15): **untested as an agent eval**.
+Question: do live grants require a surviving covering target and compare filled
+granting options with their retained binding? Primary engineering metric: authority
+refusal/control failures; adopt at zero with each disabled validator detected and
+earlier receipts still readable. No model comparison or owner answers recorded.
+The CLI repro accepted an agent answer after owner-approved area removal and after
+inspected withdrawal in both layouts; unchanged filled grants disappeared from review.
+Regressions were observed red before implementation. The earlier T1 area and
+receipt-display controls had no area entry: each now creates its target instead of
+relying on dangling authority.
+The single rule in `authority.py` now uses small helpers for live targets and bound
+option comparison; no publication, snapshot-opening, assignments or v1 changes.
+Thirty added cases cover stale/fresh fingerprints with pinned R2/R3 diagnostics,
+byte-identical refusals, stale renderers under the lock, absent decision targets,
+wrong-kind area targets, independent explicit decision targets, historical receipts,
+and changed sets, fill names, delegation targets and conditions. Retained effective
+removal excludes both a source and a target left present in an interrupted snapshot;
+pending removals preserve eligibility. Seven process-local mutations caused 58
+expected failures: unchecked target (16), authored option instead
+of bound comparison (2), unchecked option (8), requiring both covering targets (2),
+omitted live activation validation (24), ignored retirement (4), and pending removal
+treated as retirement (2). Every new scenario detects its mutation;
+production files were never mutated. Temporary plugin: `/tmp/ogy_authority_mutations.py`.
+All 66 authority cases pass. Lint, typecheck (zero errors), architecture (8/8) and KB
+check pass. The final requested v3/MCP suite passes 3,584 cases with four workers in
+162.33 seconds. The first broad run exposed the receipt fixture's absent target;
+its three cases pass after adding the area. Coordinator full gate and replay remain owed.
+WHAT ELSE already tracked: `ogy-31e11` freezes same-area membership at grant time;
+`ogy-nafq9` requires retained grant-event references on load and fresh import.
+`ogy-doxzc` still needs publication/snapshot crash-recovery replay; its pure authority
+guard now rejects retired sources and targets even if their entry remains present.
+
 Slice 26 Astra round 1 (`ogy-vdhc`, 2026-12-15): **untested as an agent eval**.
 Question: can an effective answer confer live authority after its granting decision
 or chosen option disappears or changes? Adoption rule: zero accepted stale grants,

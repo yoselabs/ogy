@@ -1,5 +1,21 @@
 # OGY eval metrics: what each one told us
 
+Slice 26 Astra round 2 (`ogy-clfxq`, `ogy-xbjqv`, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: live authority refusal/control failures. Adoption rule:
+zero failures in both layouts, readable earlier delegated receipts, and detection of
+every disabled guard, followed by coordinator gate/replay. Initial command repros
+accepted delegated writes through removed/withdrawn areas; filled grants were absent
+from review. Thirty new cases exercise those failures, sibling target/option changes,
+retired entries left present and pending removals. Seven process-local mutations
+yield 58 expected failures (16 target, 2 binding, 8 option comparison,
+2 independent-target control, 24 live activation, 4 ignored retirement, 2 pending
+removal treated as retirement). Lint, types,
+architecture and KB check pass. All 66 authority cases and 3,584 v3/MCP cases pass
+(four workers, 162.33 seconds for the full suite). Coordinator gate/replay remain owed. No agent
+performance measured; same-area membership and missing retained grant events remain
+`ogy-31e11` and `ogy-nafq9`; interrupted-removal crash/recovery replay remains
+`ogy-doxzc`. See the corresponding [ledger entry](ledger.md).
+
 Slice 26 Astra round 1 (`ogy-vdhc`, 2026-12-15): **untested as an agent eval**.
 Primary engineering metric: accepted revoked-source grants, with adoption requiring
 zero and readable historical delegated receipts. Ten behavioral failures became green;
