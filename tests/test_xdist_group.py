@@ -71,6 +71,27 @@ def test_group_name_with_xdist_separator_is_refused(pytester: pytest.Pytester, c
     assert f"xdist_group name 'db{char}east'" in message
 
 
+@pytest.mark.parametrize("marker", ['"db@east"', '"db@east", name="safe"'])
+def test_refused_group_name_is_reported_under_loadgroup(pytester: pytest.Pytester, marker: str) -> None:
+    """ogy-4cbh: The refusal reaches the controller as a diagnostic, not an internal error."""
+    pytester.makeconftest('pytest_plugins = ["tests.xdist_groups"]')
+    pytester.makepyfile(
+        test_named="""
+        import pytest
+
+        @pytest.mark.xdist_group(MARKER)
+        def test_named():
+            pass
+        """.replace("MARKER", marker)
+    )
+    result = pytester.runpytest_inprocess("-n", "2", "--dist=loadgroup", "-p", "no:randomly", "-q")
+    output = result.stdout.str() + result.stderr.str()
+    assert result.ret != pytest.ExitCode.OK
+    assert "INTERNALERROR" not in output
+    assert "ValueError" not in output
+    assert "xdist_group name 'db@east'" in output
+
+
 def test_marker_group_executes_on_one_worker(pytester: pytest.Pytester) -> None:
     assert "tests.xdist_groups" in conftest.pytest_plugins
     pytester.makeconftest('pytest_plugins = ["tests.xdist_groups"]')
