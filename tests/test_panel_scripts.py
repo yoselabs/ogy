@@ -463,6 +463,10 @@ class TestCheckReport:
             ("moves changed 0", "moves changed 0, moves changed 2"),
             ("splits 1 of 1", "unsplits 1 of 1"),
             ("Strong:", "Agreements, moves differ:"),
+            ("Synthesis: Fable;", "Synthesis: moves changed 2\nSynthesis: Fable;"),
+            ("moves changed 0", "moves changed 0.5"),
+            ("| S1 | keep or remove? |", "| S1 | x | a remove | b keep | remove |\n| S1 | keep or remove? |"),
+            ("new: extra", "new: extra-2"),
         ],
     )
     def test_an_altered_or_hollow_report_fails(self, tmp_path, monkeypatch, capsys, old, new):
@@ -470,6 +474,20 @@ class TestCheckReport:
         code, out = self.run(tmp_path, monkeypatch, capsys, REPORT.replace(old, new))
         assert code == 1, out
         assert out["errors"]
+
+    @pytest.mark.parametrize("drop", ["id", "agreement", "rows"])
+    def test_a_malformed_grilled_item_is_an_error_not_a_crash(self, tmp_path, monkeypatch, capsys, drop):
+        grilled = json.loads(json.dumps(GRILLED))
+        del grilled["items"][0][drop]
+        code, out = self.run(tmp_path, monkeypatch, capsys, REPORT, grilled)
+        assert code == 1
+        assert any("lacks" in e for e in out["errors"])
+
+    def test_an_ungrilled_new_row_is_reported_as_ungrilled(self, tmp_path, monkeypatch, capsys):
+        grilled = json.loads(json.dumps(GRILLED))
+        del grilled["items"][2]["new"][0]["grill"]
+        code, out = self.run(tmp_path, monkeypatch, capsys, REPORT.replace("holds", "ungrilled"), grilled)
+        assert (code, out["errors"]) == (0, [])
 
     def test_two_new_rows_need_a_line_each(self, tmp_path, monkeypatch, capsys):
         grilled = json.loads(json.dumps(GRILLED))

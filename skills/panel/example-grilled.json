@@ -48,7 +48,7 @@
   },
   {
    "id": "F2",
-   "agreement": "agree-change",
+   "agreement": "agree-change, moves differ",
    "strong": true,
    "rows": [
     {
@@ -71,12 +71,12 @@
   },
   {
    "id": "G3",
-   "agreement": "agree-change",
+   "agreement": "agree-change, moves differ",
    "strong": true,
    "rows": [
     {
      "lens": "intent-engineer",
-     "move": "misleads",
+     "move": "widens",
      "direction": "change",
      "grill": {
       "verdict": "holds"
@@ -106,7 +106,7 @@
    "rows": [
     {
      "lens": "intent-engineer",
-     "move": "stay",
+     "move": "neutral",
      "direction": "stay",
      "grill": {
       "verdict": "holds"
@@ -114,7 +114,7 @@
     },
     {
      "lens": "builder-agent-advocate",
-     "move": "change",
+     "move": "costs",
      "direction": "change",
      "grill": {
       "verdict": "weakened"
@@ -128,7 +128,7 @@
    "rows": [
     {
      "lens": "adversary",
-     "move": "change",
+     "move": "partly stops",
      "direction": "change",
      "grill": {
       "verdict": "holds"
@@ -136,7 +136,7 @@
     },
     {
      "lens": "intent-engineer",
-     "move": "stay",
+     "move": "neutral",
      "direction": "stay",
      "grill": {
       "verdict": "weakened"
@@ -160,7 +160,7 @@
   },
   {
    "id": "H1",
-   "agreement": "single",
+   "agreement": "open",
    "rows": [
     {
      "lens": "intent-engineer",

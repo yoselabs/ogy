@@ -27,7 +27,7 @@ COUNTS = {
     "strong": re.compile(r"(?<![\w-])strong (\d+) of (\d+)(?!\d)"),
     "new rows": re.compile(r"(?<![\w-])new rows (\d+) of (\d+)(?!\d)"),
 }
-MOVES_CHANGED = re.compile(r"(?<![\w-])moves changed (\d+)(?!\d)")
+MOVES_CHANGED = re.compile(r"(?<![\w-])moves changed (\d+)(?!\d|\.\d)")
 
 
 def sections(text: str) -> tuple[str, dict[str, list[str]]]:
@@ -38,7 +38,7 @@ def sections(text: str) -> tuple[str, dict[str, list[str]]]:
         plain = line.lstrip("# ").rstrip(":")
         head = next((k for k in SECTIONS if line.startswith(k) or plain.startswith(k.rstrip(":"))), "")
         if line.startswith("Synthesis:"):
-            synthesis, current = line, ""
+            synthesis, current = (f"{synthesis} {line} [a second Synthesis line follows]" if synthesis else line), ""
         elif head:
             current = SECTIONS[head]
             found[current].append(line[len(head) :] if line.startswith(head) else "")
@@ -128,7 +128,8 @@ def _decision_rows(grilled: Json, decisions: list[tuple[str, list[str]]], errors
 
 
 def _verdict(row: Json) -> str:
-    return str(row.get("grill", {}).get("verdict", ""))
+    """The grilling verdict; a row with no grill block is `ungrilled` (an owner's P4 override), which a report must say."""
+    return str(row.get("grill", {}).get("verdict", "")) or "ungrilled"
 
 
 def _new_rows(grilled: Json, lines: list[str], errors: list[str]) -> tuple[int, int]:
@@ -137,23 +138,48 @@ def _new_rows(grilled: Json, lines: list[str], errors: list[str]) -> tuple[int, 
     pool = [ln for ln in lines if ln.strip()]
     graded = 0
     for row in rows:
-        hit = next((ln for ln in pool if row["item"] in ln), "")
+        hit = next((ln for ln in pool if re.search(rf"(?<![\w-]){re.escape(row['item'])}(?![\w-])", ln)), "")
         if not hit:
             errors.append(f"new row {row['item']} is not under New items")
             continue
         pool.remove(hit)
-        if not (_verdict(row) and _verdict(row) in hit and row["lens"] in hit and row["move"] in hit):
+        if not (_verdict(row) in hit and row["lens"] in hit and row["move"] in hit):
             errors.append(f"new row {row['item']} lacks its lens, move or grilling verdict `{_verdict(row)}`")
         else:
             graded += 1
     return graded, len(rows)
 
 
+def _malformed(grilled: Json) -> list[str]:
+    items = grilled.get("items")
+    if not isinstance(items, list):
+        return ["grilled.json has no `items` list"]
+    bad = [str(it.get("id", i)) if isinstance(it, dict) else str(i) for i, it in enumerate(items)]
+    return [
+        f"grilled.json item {name} lacks `id`, `agreement` or a list of `rows` (or `new`)"
+        for name, it in zip(bad, items, strict=True)
+        if not isinstance(it, dict)
+        or "id" not in it
+        or not (isinstance(it.get("new"), list) if it.get("id") == "_new" else "agreement" in it and isinstance(it.get("rows"), list))
+    ]
+
+
+def _duplicates(found: dict[str, list[str]], errors: list[str]) -> None:
+    for name in ("strong", "differ", "decisions"):
+        ids = [i for i, _ in table_ids(found[name])]
+        errors += [f"{name} table lists {i} more than once" for i in sorted({i for i in ids if ids.count(i) > 1})]
+
+
 def check(grilled: Json, text: str) -> Json:
-    errors: list[str] = []
+    errors = _malformed(grilled)
+    if errors:
+        return {"checked": {}, "errors": errors}
     synthesis, found = sections(text)
     if not synthesis:
         errors.append("report has no Synthesis line")
+    if "[a second Synthesis line follows]" in synthesis:
+        errors.append("report has more than one Synthesis line")
+    _duplicates(found, errors)
     claimed = _counts(synthesis, errors)
     items = [it for it in grilled["items"] if it["id"] != "_new"]
     splits = [it["id"] for it in items if it["agreement"].startswith("split")]
