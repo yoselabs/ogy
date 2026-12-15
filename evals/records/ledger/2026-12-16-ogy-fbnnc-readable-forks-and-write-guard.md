@@ -81,4 +81,8 @@ Publication staging retains strict history validation; the v1 converter is a dry
 The authoritative guard follows the locked reload, before preparation; preview and receipt validation reuse refuse_forks for matching diagnostics.
 
 The resolve command is ogy-kpd6m and is not built. Until it exists, the owner must revert one conflicting side with Git.
+Astra round 1: two readers fixed (the fork closure now includes agent answers resting on a forked grant, and a forked
+decision's card shows no grants; two unit tests). Filed as beads, not built: a concurrent legitimate pending observation
+beside an independent put still leaves the snapshot unreadable (ogy-8pdmr), spurious R1 on competing creations (ogy-weq0s),
+diff hiding a fork (ogy-rxtvo), wording of forked pending records (ogy-dumv5).
 Record: ogy-fbnnc.

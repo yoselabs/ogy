@@ -2,11 +2,13 @@
 
 from pathlib import Path
 from shutil import copytree
+from types import SimpleNamespace
 
 import any_yaml
 import pytest
 from tests.test_v3_base_evidence import create, seed
 from tests.test_v3_mutations import inspected
+from tests.test_v3_receipts import shop
 from tests.test_v3_switches import choose
 from tests.test_v3_switches_chain import patch
 from tests.test_v3_switches_oracle import TARGET, ask
@@ -19,12 +21,13 @@ from ogy.v3.checks import check
 from ogy.v3.cli import run
 from ogy.v3.find import render, search
 from ogy.v3.fingerprints import fingerprint
+from ogy.v3.forks import implicated
 from ogy.v3.history import validate_history
 from ogy.v3.history_chain import head
 from ogy.v3.history_events import new_event
-from ogy.v3.model import record_data
+from ogy.v3.model import Record, record_data
 from ogy.v3.publication import stage_candidate
-from ogy.v3.review_cards import review_cards
+from ogy.v3.review_cards import card_authority, review_cards
 from ogy.v3.review_display import build_receipt
 from ogy.v3.review_output import show_review
 from ogy.v3.rules import Rule
@@ -342,3 +345,29 @@ def test_publication_staging_keeps_strict_history_validation(tmp_path, layout):
     with pytest.raises(ValueError, match="fork"):
         stage_candidate(root, {}, set(), snapshot, tuple(check(snapshot)))
     assert contents(root) == before
+
+
+def test_a_fork_closure_includes_agent_answers_resting_on_a_forked_grant():
+    events = {
+        "grant-a": Record({"operation": "answer", "before": {"decision/grant": "a"}, "choice": {"decision": "decision/grant"}}),
+        "agent": Record(
+            {
+                "operation": "answer",
+                "before": {"decision/policy": "p", "term/animal": "t"},
+                "choice": {"decision": "decision/policy"},
+                "delegated": "decision/grant",
+            }
+        ),
+        "other": Record({"operation": "answer", "before": {"decision/else": "e"}, "choice": {"decision": "decision/else"}}),
+    }
+    snapshot = SimpleNamespace(forks={"decision/grant": ("grant-a", "grant-b")}, history=SimpleNamespace(events=events))
+    targets, keys = implicated(snapshot)
+    assert {"decision/grant", "decision/policy", "term/animal"} <= targets
+    assert {"agent"} <= keys
+    assert "other" not in keys
+
+
+def test_a_forked_decision_card_shows_no_grants():
+    snapshot = shop()
+    snapshot.forks["decision/policy"] = ("x", "y")
+    assert card_authority(snapshot, "decision/policy").child("grants").data == {}

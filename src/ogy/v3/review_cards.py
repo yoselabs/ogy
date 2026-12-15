@@ -163,6 +163,8 @@ def metadata(option: Record) -> dict[str, Value]:
 
 
 def card_authority(snapshot: Snapshot, identity: str) -> Record:
+    if identity in implicated(snapshot)[0]:
+        return Record({"owner": "owner", "grants": {}}, readonly=True)  # a forked decision lends no authority
     return authority(
         identity,
         area=snapshot.entries[identity].text("area"),
