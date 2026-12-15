@@ -1601,3 +1601,15 @@ Round 3 parallel validation also exposed contention between static fixture reads
 Those tests now read private fixture copies through the real reader, retaining
 disposable repositories where repository selection is under test. Golden data
 and production locking semantics stay unchanged.
+
+
+Slice 20 cross-call freshness (ogy-njo7), 2026-12-15: **untested as an agent
+eval**. Primary metric: deterministic cross-call freshness regression failures.
+Adoption rule: zero failures, a killed mutation in both layouts, and bare
+`just check` exit 0. Observed: 12/12 new CLI cases pass on slice 19 unchanged;
+omitting reviewed prescriptions from binding resolution yields 2/2 stale-save
+failures with 4/4 controls passing. Initial malformed-fixture failures are
+excluded. This supports regression coverage, not an agent-quality claim.
+Scope, no-binding behavior and fingerprint ownership are recorded in the
+[ledger](ledger.md) under Slice 20 (ogy-njo7). Final gate result is reported at
+handoff.
