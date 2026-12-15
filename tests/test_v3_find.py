@@ -189,3 +189,10 @@ def test_find_help_changes_nothing(capsys):
         run(["find", "--help"])
     assert exited.value.code == 0
     assert "words" in capsys.readouterr().out
+
+
+def test_blank_says_does_not_hide_recovered_text():
+    """A whitespace-only says falls back to the authored text that matched, or the first authored text."""
+    data = {"kind": "pain", "says": " \n ", "wanted": "Increase capacity"}
+    assert find.summary(data, ("supply", "capacity")) == "Increase capacity"
+    assert find.summary(data, ("supply",)) == "Increase capacity"

@@ -53,9 +53,9 @@ def strings(value: Value, *, named: bool = False) -> Iterable[str]:
 def summary(data: dict[str, Value], words: tuple[str, ...]) -> str:
     """The entry's says; without one, the first authored text that matched."""
     says = data.get("says")
-    if isinstance(says, str) and says:
+    if isinstance(says, str) and says.strip():
         return says
-    authored = list(strings({key: value for key, value in data.items() if key not in {"id", "kind", "area"}}))
+    authored = [text for text in strings({key: value for key, value in data.items() if key not in {"id", "kind", "area"}}) if text.strip()]
     return next(
         (text for text in authored if any(word.casefold() in text.casefold() for word in words)), authored[0] if authored else "(no says)"
     )
