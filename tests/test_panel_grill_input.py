@@ -125,13 +125,13 @@ def test_grill_input_never_overwrites_a_file_another_run_created_after_the_check
 
 def _routed(run, tmp_path, *, merged_routing=True):
     inventory = tmp_path / "inventory.jsonl"
-    inventory.write_text(json.dumps({"id": "X", "type": "field"}))
+    inventory.write_text("\n".join(json.dumps({"id": i, "type": "field"}) for i in ("X", "Y")))
     registry = _registry(tmp_path, 1)
     routing = tmp_path / "routing.json"
     routing.write_text(run("route", inventory, "--roles", registry, "--only", "adversary"))
     merged = tmp_path / "merged.json"
-    row = {"id": "X", "rows": [_row("X", "adversary", "stops")], "new": []}
-    merged.write_text(json.dumps({"routing": str(routing), "items": [row]}) if merged_routing else json.dumps({"items": [row]}))
+    rows = [{"id": i, "rows": [_row(i, "adversary", "stops")], "new": []} for i in ("X", "Y")]
+    merged.write_text(json.dumps({"routing": str(routing), "items": rows}) if merged_routing else json.dumps({"items": rows}))
     return merged, routing, registry
 
 
@@ -155,9 +155,21 @@ def test_grill_input_refuses_cleanly_when_the_recorded_registry_is_gone(run, tmp
 
 def test_grill_input_without_a_recorded_routing_uses_the_roles_option_and_a_readable_recorded_registry_wins(run, tmp_path):
     merged, _routing, registry = _routed(run, tmp_path, merged_routing=False)
-    assert len(json.loads(run("grill-input", merged, tmp_path, "--roles", registry))) == 1
-    (tmp_path / "input-grill-1.json").unlink()
+    assert len(json.loads(run("grill-input", merged, tmp_path, "--roles", registry))) == 2  # two items, batch size 1
+    for stale in tmp_path.glob("input-grill-*.json"):
+        stale.unlink()
     merged, _routing, _ = _routed(run, tmp_path)
     (tmp_path / "other").mkdir()
     other = _registry(tmp_path / "other", 5)  # a different explicit registry; the recorded one (size 1) still decides
-    assert len(json.loads(run("grill-input", merged, tmp_path, "--roles", other))) == 1
+    assert len(json.loads(run("grill-input", merged, tmp_path, "--roles", other))) == 2  # the recorded size 1 decides; size 5 would give 1
+
+
+@pytest.mark.parametrize("which", ["routing", "registry"])
+def test_grill_input_refuses_cleanly_when_the_recorded_file_is_not_json(run, tmp_path, which):
+    merged, routing, registry = _routed(run, tmp_path)
+    target = routing if which == "routing" else registry
+    target.write_text('{"truncated": ', encoding="utf-8")
+    said = run("grill-input", merged, tmp_path, "--roles", registry, ok=False)
+    assert str(target) in said
+    assert "Traceback" not in said
+    assert not list(tmp_path.glob("input-grill-*.json"))

@@ -313,8 +313,10 @@ def _recorded_batch_size(merged: Json, fallback: str) -> int:
         recorded = _load(path).get("registry") if path else None
         path = recorded or fallback
         size: int = load_roles(path)["settings"]["batch_size"]
-    except OSError as err:
-        sys.exit(f"refused, nothing written: cannot read {path} ({err.strerror}); rerun the merge, or restore the recorded file")
+    except (OSError, ValueError, KeyError, TypeError) as err:
+        sys.exit(
+            f"refused, nothing written: cannot use {path} ({err.__class__.__name__}: {err}); rerun the merge, or restore the recorded file"
+        )
     return size
 
 
