@@ -1,5 +1,6 @@
 """Owner grants and activation authority share one live rule (ogy-vdhc)."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -12,14 +13,346 @@ from ogy.v3 import receipts
 from ogy.v3.answers import answer_batch
 from ogy.v3.assignments import effective_answers
 from ogy.v3.authority import authority
+from ogy.v3.cli import run
 from ogy.v3.history import History, validate_history
 from ogy.v3.history_events import read_event, seal_answer
-from ogy.v3.model import Record, Value, record_data
+from ogy.v3.model import Record, Value, literal_data, record_data
 from ogy.v3.receipts import ReceiptError, locked_review
 from ogy.v3.review_cards import card_authority, review_cards
+from ogy.v3.review_history import review_changes, reviewed_inputs
 from ogy.v3.snapshot import load
 from ogy.v3.storage import read_baseline
 from ogy.v3.writer import save_batch
+
+
+def command_answer(root, decision, option, *, by="owner", delegated=None, fills=None, meaning=None):
+    supplied = {decision: fills} if fills else None
+    display = review_cards(load(root), [decision], fills=supplied)
+    arguments = ["answer", str(root), decision, option, "--seen", meaning or display.fingerprint, "--said", "Use this choice.", "--by", by]
+    if delegated:
+        arguments.extend(["--delegated", delegated])
+    if fills:
+        arguments.extend(["--fills", json.dumps(fills)])
+    return run(arguments)
+
+
+def command_put(root, batch):
+    path = root.parent / "batch.json"
+    path.write_text(json.dumps(literal_data(batch)), encoding="utf-8")
+    assert run(["put", str(root), "--file", str(path)]) == 0
+
+
+def area_grant(root, *, explicit=False, filled=False):
+    snapshot = granted_shop()
+    snapshot.history = History()
+    snapshot.add(Record({"kind": "area", "id": "work", "area": "work"}))
+    snapshot.add(Record({"kind": "area", "id": "shop", "area": "shop"}))
+    snapshot.entries["parameter/hold"].write("area", "work")
+    grant = snapshot.entries["decision/grant"]
+    grant.write("area", "work")
+    targets: list[Value] = ["area/shop", *(["decision/policy"] if explicit else [])]
+    option: dict[str, Value] = {"id": "allow", "delegates": {"targets": targets, "when": {"text": "Reversible only."}}}
+    if filled:
+        snapshot.add(Record({"kind": "parameter", "id": "unrelated", "area": "work", "value": 1}))
+        option["sets"] = {"parameter/unrelated": {"value": {"fill": "duration"}}}
+    sibling: list[Value] = [{"id": "other", "sets": {"parameter/unrelated": {"value": {"fill": "duration"}}}}] if filled else []
+    grant.write("options", [option, *sibling])
+    snapshot.add(Record({"kind": "decision", "id": "revoke", "area": "work", "options": [{"id": "stop", "sets": {"area/shop": None}}]}))
+    persist_snapshot(root, snapshot)
+    assert command_answer(root, "decision/grant", "allow", fills={"duration": 7} if filled else None) == 0
+    return next(key for key, event in load(root).history.events.items() if event.text("operation") == "answer")
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("loss", ["remove", "withdraw"])
+@pytest.mark.parametrize("prior_answer", [False, True])
+def test_area_target_must_remain_live_for_review_and_activation(tmp_path, capsys, monkeypatch, *, layout, loss, prior_answer):
+    """ogy-clfxq: Given a live area grant, removal revokes new choices but preserves receipts."""
+    root = tmp_path / layout
+    permission = area_grant(root)
+    assert permission in card_authority(load(root), "decision/policy").child("grants").data
+    if prior_answer:
+        assert command_answer(root, "decision/policy", "three", by="agent", delegated=permission) == 0
+    stale = review_cards(load(root), ["decision/policy"])
+    if loss == "remove":
+        assert command_answer(root, "decision/revoke", "stop") == 0
+    else:
+        command_put(root, inspected(load(root), "area/shop", "withdraw", {"reason": "Retire shop."}))
+    capsys.readouterr()
+    current = load(root)
+    assert not current.errors
+    assert "area/shop" not in current.entries
+    assert sum(event.text("by") == "agent" and event.text("operation") == "answer" for event in current.history.events.values()) == int(
+        prior_answer
+    )
+    fresh = review_cards(current, ["decision/policy"])
+    before = files(root)
+    for meaning, diagnostic in (
+        (stale.fingerprint, "R2: review changed; display it again"),
+        (fresh.fingerprint, "R3: missing displayed authority basis for decision/policy"),
+    ):
+        assert command_answer(root, "decision/policy", "three", by="agent", delegated=permission, meaning=meaning) == 3
+        assert diagnostic in capsys.readouterr().out
+        assert files(root) == before
+    assert not card_authority(current, "decision/policy").child("grants").data
+    monkeypatch.setattr(receipts, "review_cards", lambda *args, **kwargs: stale)
+    with (
+        pytest.raises(ReceiptError, match=f"R3: missing effective owner grant for decision/policy: {permission}"),
+        locked_review(root, ["decision/policy"], stale.fingerprint, by="agent", delegated=permission),
+    ):
+        pytest.fail("removed area must not authorize activation")
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_explicit_decision_target_survives_area_removal(tmp_path, layout):
+    """Given independent area and decision targets, losing one leaves the other usable."""
+    root = tmp_path / layout
+    permission = area_grant(root, explicit=True)
+    assert command_answer(root, "decision/revoke", "stop") == 0
+    assert permission in card_authority(load(root), "decision/policy").child("grants").data
+    assert command_answer(root, "decision/policy", "three", by="agent", delegated=permission) == 0
+    assert not load(root).errors
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize(
+    "target,loss",
+    [("decision/policy", "withdraw"), ("area/shop", "kind-changed"), ("area/shop", "retired-entry"), ("decision/grant", "retired-entry")],
+)
+def test_grant_covering_target_requires_current_entry_of_its_kind(tmp_path, layout, target, loss):
+    """ogy-clfxq siblings: absent decision and wrong-kind area cannot cover a choice."""
+    root = tmp_path / layout
+    permission = area_grant(root, explicit=target.startswith("decision/"))
+    snapshot = load(root)
+    displayed = card_authority(snapshot, "decision/policy")
+    if loss == "withdraw":
+        command_put(root, inspected(snapshot, target, "withdraw", {"reason": "Retire policy."}))
+        snapshot = load(root)
+        # Isolate the explicit decision target after the independent area path disappears.
+        command_put(root, inspected(snapshot, "area/shop", "withdraw", {"reason": "Retire independent area target."}))
+        snapshot = load(root)
+    elif loss == "retired-entry":
+        retained = snapshot.entries[target]
+        command_put(root, inspected(snapshot, target, "withdraw", {"reason": "Retire authority entry."}))
+        snapshot = load(root)
+        # An interrupted publication can leave a file after history records its retirement.
+        snapshot.entries[target] = retained
+    else:
+        # Hostile in-memory input: an address must not authenticate an entry of another kind.
+        snapshot.entries[target] = Record({"kind": "term", "id": "shop", "area": "work"})
+    block = authority(
+        "decision/policy",
+        area="shop",
+        live=True,
+        answers=effective_answers(snapshot),
+        events=snapshot.history.events,
+        entries=snapshot.entries,
+        unchanged_inputs=reviewed_inputs(snapshot),
+    )
+    assert permission not in block.child("grants").data
+    with pytest.raises(ValueError, match=f"missing effective owner grant for decision/policy: {permission}"):
+        authority(
+            "decision/policy",
+            area="shop",
+            live=True,
+            answers=effective_answers(snapshot),
+            events=snapshot.history.events,
+            entries=snapshot.entries,
+            unchanged_inputs=reviewed_inputs(snapshot),
+            displayed=displayed,
+            event=Record({"by": "agent", "delegated": permission}),
+        )
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_pending_area_removal_does_not_retire_live_grant(tmp_path, layout):
+    """Given a pending removal account, the still-live area remains an owner grant target."""
+    root = tmp_path / layout
+    permission = area_grant(root)
+    snapshot = load(root)
+    event = record_data(record_answer(snapshot, "decision/revoke", "stop", identity="pending-removal", pending=True))
+    after = event["after"]
+    assert isinstance(after, dict)
+    after["area/shop"] = None
+    snapshot.history = History(
+        {**snapshot.history.events, "pending-removal": read_event("pending-removal", seal_answer("pending-removal", event))},
+        snapshot.history.content,
+    )
+    persist_snapshot(root, snapshot)
+    assert not load(root).errors
+    assert permission in card_authority(load(root), "decision/policy").child("grants").data
+    assert command_answer(root, "decision/policy", "three", by="agent", delegated=permission) == 0
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_filled_grant_option_keeps_review_and_activation_authority(tmp_path, layout):
+    """ogy-xbjqv: Given an unrelated filled effect, an unchanged owner grant still works."""
+    root = tmp_path / layout
+    permission = area_grant(root, filled=True)
+    current = load(root)
+    assert not current.errors
+    assert current.entries["parameter/unrelated"].value("value") == 7
+    assert permission in card_authority(current, "decision/policy").child("grants").data
+    assert command_answer(root, "decision/policy", "three", by="agent", delegated=permission) == 0
+    assert not load(root).errors
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("change", ["sets", "delegates", "targets", "fill-name"])
+def test_filled_grant_rejects_later_option_changes(tmp_path, capsys, monkeypatch, layout, change):
+    """Given a bound owner grant, changing its option or Grant revokes live authority."""
+    root = tmp_path / layout
+    permission = area_grant(root, filled=True)
+    stale = review_cards(load(root), ["decision/policy"])
+    assert permission in card_authority(load(root), "decision/policy").child("grants").data
+    option = record_data(next(iter(load(root).entries["decision/grant"].options())))
+    if change == "sets":
+        option["sets"] = {"parameter/unrelated": {"value": 9}}
+    elif change == "fill-name":
+        option["sets"] = {"parameter/unrelated": {"value": {"fill": "other"}}}
+    elif change == "targets":
+        option["delegates"] = {"targets": ["area/shop", "decision/revoke"], "when": {"text": "Reversible only."}}
+    else:
+        option["delegates"] = {"targets": ["area/shop"], "when": {"text": "A different condition."}}
+    sibling = record_data(load(root).entries["decision/grant"].options()[1])
+    command_put(root, inspected(load(root), "decision/grant", "convert", {"options": [option, sibling]}, reason="Revise grant."))
+    capsys.readouterr()
+    current = load(root)
+    assert not current.errors
+    assert not card_authority(current, "decision/policy").child("grants").data
+    fresh = review_cards(current, ["decision/policy"])
+    before = files(root)
+    for meaning, diagnostic in (
+        (stale.fingerprint, "R2: review changed; display it again"),
+        (fresh.fingerprint, "R3: missing displayed authority basis for decision/policy"),
+    ):
+        assert command_answer(root, "decision/policy", "three", by="agent", delegated=permission, meaning=meaning) == 3
+        assert diagnostic in capsys.readouterr().out
+        assert files(root) == before
+    monkeypatch.setattr(receipts, "review_cards", lambda *args, **kwargs: stale)
+    with (
+        pytest.raises(ReceiptError, match=f"R3: missing effective owner grant for decision/policy: {permission}"),
+        locked_review(root, ["decision/policy"], stale.fingerprint, by="agent", delegated=permission),
+    ):
+        pytest.fail("changed granting option must not authorize activation")
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+def test_unchosen_fill_replacement_preserves_selected_grant(tmp_path, layout):
+    """Given a literal selected grant, replacing an unchosen fill with its literal keeps authority."""
+    root = tmp_path / layout
+    snapshot = granted_shop()
+    snapshot.history = History()
+    grant = snapshot.entries["decision/grant"]
+    chosen = record_data(grant.options()[0])
+    sibling: dict[str, Value] = {"id": "other", "sets": {"parameter/hold": {"value": {"fill": "n"}}}}
+    grant.write("options", [chosen, sibling])
+    persist_snapshot(root, snapshot)
+    assert command_answer(root, "decision/grant", "allow", fills={"n": 7}) == 0
+    permission = next(iter(load(root).history.events))
+    sibling["sets"] = {"parameter/hold": {"value": 7}}
+    command_put(root, inspected(load(root), "decision/grant", "convert", {"options": [chosen, sibling]}, reason="Bind alternative."))
+    assert permission in card_authority(load(root), "decision/policy").child("grants").data
+    assert command_answer(root, "decision/policy", "three", by="agent", delegated=permission) == 0
+    assert not load(root).errors
+
+
+def conditional_grant(root, field, dependency="written"):
+    snapshot = granted_shop()
+    snapshot.history = History()
+    snapshot.add(Record({"kind": "parameter", "id": "duration", "area": "shop", "value": 7, "unit": "hours"}))
+    snapshot.add(Record({"kind": "parameter", "id": "unrelated", "area": "shop", "value": 1}))
+    snapshot.entries["decision/grant"].write(
+        "options",
+        [
+            {
+                "id": "allow",
+                "sets": {"parameter/duration": {field: {"fill": "duration"}}},
+                "delegates": {
+                    "targets": ["decision/policy"],
+                    "when": {
+                        "text": "Only select a report horizon no longer than parameter/duration as approved here.",
+                        "uses": ["parameter/duration"],
+                    },
+                },
+            }
+        ],
+    )
+    if dependency != "written":
+        option = record_data(snapshot.entries["decision/grant"].options()[0])
+        option.pop("sets")
+        if dependency == "decision":
+            option["delegates"] = {"targets": ["decision/policy"], "when": {"text": "Respect the reviewed duration."}}
+            snapshot.entries["decision/grant"].write("uses", ["parameter/duration"])
+        snapshot.entries["decision/grant"].write("options", [option])
+    snapshot.entries["decision/policy"].write(
+        "options",
+        [
+            {"id": "week", "sets": {"parameter/hold": {"value": 7, "unit": "days"}}},
+            {"id": "month", "sets": {"parameter/hold": {"value": 30, "unit": "days"}}},
+        ],
+    )
+    if field == "value" or dependency != "written":
+        snapshot.entries["parameter/duration"].write("unit", "days")
+    persist_snapshot(root, snapshot)
+    fills = {"duration": "days" if field == "unit" else 7} if dependency == "written" else None
+    assert command_answer(root, "decision/grant", "allow", fills=fills) == 0
+    return next(iter(load(root).history.events))
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("field,dependency", [("unit", "written"), ("value", "written"), ("unit", "condition"), ("unit", "decision")])
+@pytest.mark.parametrize("prior_answer", [False, True])
+def test_changed_reviewed_grant_input_revokes_display_and_activation(
+    tmp_path, capsys, monkeypatch, *, layout, field, dependency, prior_answer
+):
+    """Given a reviewed condition, a changed amount or unit revokes new answers, preserving old receipts."""
+    root = tmp_path / layout
+    permission = conditional_grant(root, field, dependency)
+    if prior_answer:
+        assert command_answer(root, "decision/policy", "week", by="agent", delegated=permission) == 0
+    stale = review_cards(load(root), ["decision/policy"])
+    changed = "value" if field == "unit" else "unit"
+    command_put(
+        root,
+        inspected(load(root), "parameter/duration", "patch", {changed: {"fill": "n"}}, fills={"n": 30 if changed == "value" else "years"}),
+    )
+    current = load(root)
+    assert not current.errors
+    assert f"parameter/duration changed since {permission}" in review_changes(current, "decision/grant")
+    assert sum(event.text("by") == "agent" for event in current.history.events.values()) == int(prior_answer)
+    fresh = review_cards(current, ["decision/policy"])
+    before = files(root)
+    capsys.readouterr()
+    for meaning, diagnostic in (
+        (stale.fingerprint, "R2: review changed; display it again"),
+        (fresh.fingerprint, "R3: missing displayed authority basis for decision/policy"),
+    ):
+        if prior_answer:
+            continue  # CLI refuses a second answer before reaching authority validation.
+        assert command_answer(root, "decision/policy", "month", by="agent", delegated=permission, meaning=meaning) == 3
+        assert diagnostic in capsys.readouterr().out
+        assert files(root) == before
+    assert not card_authority(current, "decision/policy").child("grants").data
+    monkeypatch.setattr(receipts, "review_cards", lambda *args, **kwargs: stale)
+    with (
+        pytest.raises(ReceiptError, match=f"R3: missing effective owner grant for decision/policy: {permission}"),
+        locked_review(root, ["decision/policy"], stale.fingerprint, by="agent", delegated=permission),
+    ):
+        pytest.fail("changed reviewed inputs must not authorize activation")
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("field,dependency", [("unit", "written"), ("value", "written"), ("unit", "condition"), ("unit", "decision")])
+@pytest.mark.parametrize("change_unrelated", [False, True])
+def test_unchanged_reviewed_grant_inputs_keep_authority(tmp_path, layout, field, dependency, change_unrelated):
+    root = tmp_path / layout
+    permission = conditional_grant(root, field, dependency)
+    if change_unrelated:
+        command_put(root, inspected(load(root), "parameter/unrelated", "patch", {"value": 30}))
+    assert permission in card_authority(load(root), "decision/policy").child("grants").data
+    assert command_answer(root, "decision/policy", "week", by="agent", delegated=permission) == 0
+    assert not load(root).errors
 
 
 def retire_grant(root, loss):
@@ -175,6 +508,7 @@ def test_revoked_grant_is_rechecked_live_even_with_stale_display(tmp_path, monke
 @pytest.mark.parametrize("layout", ["entries", "facts"])
 def test_t1_area_grant_excludes_added_decision_outside_targets(tmp_path, layout):
     snapshot = load_fixture(Path("evals/T1-capture/sol/entries"))
+    snapshot.add(Record({"kind": "area", "id": "shop", "area": "shop"}))
     snapshot.add(
         Record(
             {
@@ -233,7 +567,13 @@ def test_owner_authority_can_replace_agent_and_cannot_use_its_own_grant(tmp_path
     snapshot = load(root)
     assert not snapshot.errors
     authority(
-        "decision/policy", live=True, events=snapshot.history.events, answers=effective_answers(snapshot), event=Record({"by": "owner"})
+        "decision/policy",
+        live=True,
+        events=snapshot.history.events,
+        answers=effective_answers(snapshot),
+        event=Record({"by": "owner"}),
+        entries=snapshot.entries,
+        unchanged_inputs=reviewed_inputs(snapshot),
     )
     assert not card_authority(snapshot, "decision/grant").child("grants").data
 

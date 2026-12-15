@@ -1,5 +1,34 @@
 # OGY eval metrics: what each one told us
 
+Slice 26 Astra round 2 (`ogy-clfxq`, `ogy-xbjqv`, 2026-12-15): **untested as an agent eval**.
+Primary engineering metric: live authority refusal/control failures. Adoption rule:
+zero failures in both layouts, readable earlier delegated receipts, and detection of
+every disabled guard, followed by coordinator gate/replay. Initial command repros
+accepted delegated writes through removed/withdrawn areas; filled grants were absent
+from review. Thirty new cases exercise those failures, sibling target/option changes,
+retired entries left present and pending removals. Seven process-local mutations
+yield 58 expected failures (16 target, 2 binding, 8 option comparison,
+2 independent-target control, 24 live activation, 4 ignored retirement, 2 pending
+removal treated as retirement). Lint, types,
+architecture and KB check pass. All 66 authority cases and 3,584 v3/MCP cases pass
+(four workers, 162.33 seconds for the full suite). Coordinator gate/replay remain owed. No agent
+performance measured; same-area membership and missing retained grant events remain
+`ogy-31e11` and `ogy-nafq9`; interrupted-removal crash/recovery replay remains
+`ogy-doxzc`. See the corresponding [ledger entry](ledger.md).
+
+Combined imported-history protection (`ogy-curj8`, 2026-12-15): **untested as an
+agent eval**. Primary engineering metric: incorrect protection verdicts or
+preview/save disagreements; adoption requires zero and the single bare gate green.
+Corrected failure-first baseline: 10 failures / 24 cases; repaired agreement and
+unchanged history-review run: 250 passes. Both layouts and both conflicting import
+orders are covered. Removed two writer-only protection calls and the save-only
+retained-event-as-import classification; one shared protection entry point owns
+the combined-history verdict. Eight replay diagnostic regressions were caught and
+fixed without editing existing tests. Ruff and types pass; full v3: 3,680 passed
+with four workers in 174.96 seconds. KB check passes; the single bare `just check`
+exits 0 (5,621 Python tests, 38 shell checks). Final agreement failures: 0 / 24.
+No agent-performance metric or model comparison measured. See [ledger](ledger.md).
+
 Slice 26 Astra round 1 (`ogy-vdhc`, 2026-12-15): **untested as an agent eval**.
 Primary engineering metric: accepted revoked-source grants, with adoption requiring
 zero and readable historical delegated receipts. Ten behavioral failures became green;
@@ -2184,6 +2213,26 @@ claims refuse without writes, and the bare gate passes. Sixteen integration
 cases failed before wiring the real verb; the focused suite then passed 63 cases.
 The synthetic answer/reply test verbs and their stand-in owner boundary are gone.
 cli_answer.py is the one adapter; speaker.py remains the one policy module.
+
+Authority Astra round 1, ogy-xbjqv (2026-12-15): **untested as an agent eval**.
+Engineering metric: unauthorized live grants after reviewed input changes, with
+unchanged inputs and unrelated edits as controls. Adopt at zero unauthorized
+grants, preserved historical receipts, and detected mutations in both layouts.
+The two duration repros and unchosen-fill control failed first in both layouts;
+the condition-only dependency companion then failed first in both layouts.
+All 100 authority scenarios pass. Seven process-local mutations are detected:
+skip live input comparison (16 failures), ignore selected sets (2), enforce
+unused fills from unchosen alternatives (2), skip shared baseline comparison
+(16), omit condition uses from membership (4), bypass activation input comparison
+(16), and compare own writes against the pre-answer baseline (4). Total: 60
+expected failures; unchanged and unrelated-input controls survive the permissive
+mutations. The selected-sets case retains the fill in a sibling option, so its
+mutation failures prove sets comparison independently of unused-fill refusal.
+No English condition evaluation or agent-performance result is claimed.
+Final validation: `just lint`, `just typecheck`, `just arch` and `just ogy check`
+pass; `uv run pytest tests/test_v3*.py tests/test_mcp_v3.py -n 4` passes all
+3,618 cases in 196.42 seconds. The coordinator retains the full gate and replay;
+no `just check` or Git operations were run in this round.
 
 ogy-wm93, ogy-1boa, ogy-vwxo (2026-12-15): **untested as an agent eval**.
 Engineering adoption rule: byte-identical findings, one build per unchanged

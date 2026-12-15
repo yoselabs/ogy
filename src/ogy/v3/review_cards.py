@@ -17,7 +17,7 @@ from ogy.v3.records import record_data, thaw_value
 from ogy.v3.review_baselines import baseline_lines, call_lines
 from ogy.v3.review_dependencies import question_targets
 from ogy.v3.review_display import ReviewCard, ReviewDisplay
-from ogy.v3.review_history import recorded_choices, review_changes
+from ogy.v3.review_history import recorded_choices, review_changes, reviewed_inputs
 from ogy.v3.review_metadata import metadata_lines
 from ogy.v3.schema import COMMON, KINDS, SHAPES
 from ogy.v3.values import Unresolved, Value, binding_marker, is_missing, same_literal
@@ -162,6 +162,7 @@ def card_authority(snapshot: Snapshot, identity: str) -> Record:
         answers=effective_answers(snapshot),
         events=snapshot.history.events,
         entries=snapshot.entries,
+        unchanged_inputs=reviewed_inputs(snapshot),
     )
 
 
