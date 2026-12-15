@@ -46,6 +46,7 @@ if [ -e "$dir/scores/$name.md" ]; then
 fi
 mkdir -p "$dir/scores" "$dir/guesses" "$dir/meta"
 work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT # the folder holds the run's own copies; what matters was copied out below
 cp "$here/key.md" "$here/rubric.md" "$here/exercise.md" "$work/"
 for id in $ids; do cp "$dir/blind/$id.md" "$work/"; done
 ls "$work" >"$dir/meta/$name.files"
