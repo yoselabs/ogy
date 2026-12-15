@@ -297,10 +297,29 @@ def test_a_pinned_call_cannot_name_another_repository_or_revision_or_leave_it(tm
 
     asyncio.run(scenario())
     server = build_v3(home)
-    checked = asyncio.run(server.call_tool("check", {"directory": "kb"})).structured_content
-    assert checked is not None and checked["exit_code"] == 0 and str(home.resolve()) not in str(tmp_path / "other")
     previewed = asyncio.run(server.call_tool("put", {"directory": "kb", "file": ".batch/ok.json", "preview": True})).structured_content
     assert previewed is not None and previewed["exit_code"] == 0 and "preview valid" in str(previewed["output"])
+
+
+def test_a_pinned_directory_may_be_spelled_any_way_inside_the_repository_or_left_out(tmp_path: Path) -> None:
+    home = pinned_repo(tmp_path)
+    next(path for path in sorted((home / "kb").rglob("*.yml")) if path.parent.name == "term").unlink()  # the pinned copy differs
+    server = build_v3(home)
+
+    async def check(directory: str) -> str:
+        answered = (await server.call_tool("check", {"directory": directory})).structured_content
+        assert answered is not None
+        return str(answered["output"])
+
+    async def scenario() -> list[str]:
+        return [await check(spelling) for spelling in ("kb", "./kb", "kb/", str(home / "kb"), "kb/../kb")]
+
+    reads = asyncio.run(scenario())
+    assert len(set(reads)) == 1  # every spelling reads the same entries
+    direct = asyncio.run(build_v3().call_tool("check", {"directory": str(home / "kb")})).structured_content
+    outside = asyncio.run(build_v3().call_tool("check", {"directory": str(tmp_path / "other")})).structured_content
+    assert direct is not None and outside is not None
+    assert reads[0] == direct["output"] != outside["output"]  # the pinned copy's own answer, not the other copy's
 
 
 def test_a_pinned_server_reads_its_own_working_copy_whatever_the_process_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -309,4 +328,14 @@ def test_a_pinned_server_reads_its_own_working_copy_whatever_the_process_directo
     (tmp_path / "other" / "flow" / flow.name).unlink()  # the copy the process runs in no longer holds this flow
     monkeypatch.chdir(tmp_path / "other")
     answered = asyncio.run(build_v3(home).call_tool("show", {"address": f"flow/{flow.stem}", "directory": "kb"})).structured_content
+    assert answered is not None and answered["exit_code"] == 0 and flow.stem in str(answered["output"])
+
+
+def test_a_pinned_show_without_a_directory_reads_the_repository_itself(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / "home").mkdir()
+    home = init_repo(tmp_path / "home")
+    copytree(PET_SHOP, home, dirs_exist_ok=True)  # the entries sit at the top of the repository
+    monkeypatch.chdir(tmp_path)
+    flow = next(path for path in sorted(home.rglob("*.yml")) if path.parent.name == "flow")
+    answered = asyncio.run(build_v3(home).call_tool("show", {"address": f"flow/{flow.stem}"})).structured_content
     assert answered is not None and answered["exit_code"] == 0 and flow.stem in str(answered["output"])

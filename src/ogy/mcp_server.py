@@ -21,7 +21,7 @@ Built here: decision software/cli/decision/agent-view-projection.
 import contextlib
 import io
 import threading
-from functools import wraps
+from functools import partial, wraps
 from pathlib import Path
 from typing import Literal, Protocol
 lazy from collections.abc import Callable, Sequence
@@ -51,7 +51,13 @@ _CALL_LOCK = threading.RLock()
 HTTP_FORBIDDEN = frozenset({"repo", "rev", "ontology", "file"})
 
 
-def _guarded(fn: Callable[..., object], *, pinned: bool, forbidden: frozenset[str] = HTTP_FORBIDDEN) -> Callable[..., object]:
+def _guarded(
+    fn: Callable[..., object],
+    *,
+    pinned: bool,
+    forbidden: frozenset[str] = HTTP_FORBIDDEN,
+    rewrite: Callable[[dict[str, object]], None] | None = None,
+) -> Callable[..., object]:
     # object: argparse-mcp owns the generated callable's signature and result model.
     @wraps(fn)
     def call(**values: object) -> object:
@@ -59,6 +65,8 @@ def _guarded(fn: Callable[..., object], *, pinned: bool, forbidden: frozenset[st
             names = ", ".join(sorted(forbidden))
             message = f"HTTP tools are pinned; {names} are forbidden"
             raise ToolError(message)
+        if pinned and rewrite is not None:
+            rewrite(values)
         # argparse-mcp also redirects stderr: serialize the complete dependency call, across server instances.
         with _CALL_LOCK:
             return fn(**values)
@@ -259,25 +267,23 @@ def _run_v3(argv: Sequence[str]) -> cli.Result:
 V3_PINNED_FORBIDDEN = frozenset({"repo", "rev"})
 
 
-def _pinned_run_v3(repo: Path, argv: Sequence[str]) -> cli.Result:
-    """A call over HTTP: the repository and the working copy are the server's; `directory` (resolved against the repository) and a
-    batch file must stay inside it."""
-    if any(arg.split("=", 1)[0] in {"--repo", "--rev"} for arg in argv):
-        message = "HTTP tools are pinned; repo and rev are forbidden"
-        raise ToolError(message)
-    home = repo.resolve()
-    argv = [argv[0], "--repo", str(home), "--rev", ".", *argv[1:]]
-    try:
-        args = v3_cli.parser().parse_args(argv)
-    except SystemExit as stop:
-        message = f"usage error ({stop.code})"
-        raise ToolError(message) from stop
-    directory = (home / args.directory).resolve()
+def _pin_directory(home: Path, values: dict[str, object]) -> None:
+    """The `directory` of a call over HTTP: read against the repository (the repository itself when absent), and held inside it,
+    symlinks resolved. Done on the tool's own values, before argparse-mcp builds the argv."""
+    given = values.get("directory")
+    directory = (home / str(given)).resolve() if given is not None else home
     if not directory.is_relative_to(home):
         message = "directory must stay inside the repository (including symlink targets)"
         raise ToolError(message)
-    last = len(argv) - 1 - argv[::-1].index(str(args.directory))  # the positional, the last token that spells it
-    return _run_v3([*argv[:last], str(directory), *argv[last + 1 :]])
+    values["directory"] = str(directory)
+
+
+def _pinned_run_v3(repo: Path, argv: Sequence[str]) -> cli.Result:
+    """A call over HTTP: the repository and the working copy are the server's (`directory` and a batch file are held inside it)."""
+    if any(arg.split("=", 1)[0] in {"--repo", "--rev"} for arg in argv):
+        message = "HTTP tools are pinned; repo and rev are forbidden"
+        raise ToolError(message)
+    return _run_v3([argv[0], "--repo", str(repo.resolve()), "--rev", ".", *argv[1:]])
 
 
 def build_v3(repo: Path | None = None) -> FastMCP:
@@ -293,7 +299,12 @@ def build_v3(repo: Path | None = None) -> FastMCP:
 
     for tool in tools_from_parser(top, run, usage=cli.USAGE):
         if isinstance(tool, FunctionTool):
-            tool.fn = _guarded(tool.fn, pinned=repo is not None, forbidden=V3_PINNED_FORBIDDEN)
+            tool.fn = _guarded(
+                tool.fn,
+                pinned=repo is not None,
+                forbidden=V3_PINNED_FORBIDDEN,
+                rewrite=partial(_pin_directory, repo.resolve()) if repo is not None else None,
+            )
         if repo is not None:
             for field in V3_PINNED_FORBIDDEN:
                 tool.parameters["properties"].pop(field, None)
