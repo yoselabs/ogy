@@ -258,14 +258,13 @@ Each step is one PR in which a dependency and its consumers go together, so `jus
 everything, so they come last (`entry.py` imports the CLI, MCP server and board; `commands.py` and `ops.py` import the tracker,
 stamping and evidence; `snapshot.py` imports `built.Parts`; `web/cache.py` and `web/sketch.py` import v1 core).
 
-1. Phase 4: `ogy` points at v3 (the tests that still read v1 data, `tests/test_astgrep.py` and `tests/test_task_head.py`, move to the converted KB or go in this PR) and the converter converts ogy's own KB; v1 is then read only through the converter. The same PR
+1. Phase 4: `ogy` points at v3 (the tests that still read the repository's v1 data, `tests/test_astgrep.py`, `tests/test_task_head.py`, `tests/test_kind_reasons.py`, `tests/test_inspect.py`, `tests/test_web.py` and `tests/test_web_standing.py`, move to the converted KB or go in this PR; so do `[project.scripts]` in `pyproject.toml` and `src/ogy/__main__.py`, which both route through the v1 `entry.py`: the switch itself is a phase 4 change) and the converter converts ogy's own KB; v1 is then read only through the converter. The same PR
    moves the adapters that call the retired `hook` verb (`justfile` `kb` recipe, `.config/pre-commit-config.yaml`) onto v3 `check`.
 2. Phase 5: (a) skills rewritten; (b) MCP adapter on six verbs beside the v1 adapter; (c) the owner's decision on the board and the
    HTML export, then one PR that removes `entry.py`'s board import, the board, the `ops.py` HTML export and their core imports;
    (d) tracker runner with its tests and the `ops`/`commands` imports; (e) build ledger family with every consumer in the same PR
    (`snapshot.py`, `cli.py`, `commands.py`, `ops.py`, `check.py`, `lints.py`, `held.py`, `show.py`, `history.py`, `capture.py`,
-   `workcause.py` import it); (f) v1 kinds, fixtures and the AGENTS.md rules; (g) v1 commands, `ogy.cli`, `entry.py`, the console
-   script in `pyproject.toml`). Each PR also updates the import-linter contracts and `[project.scripts]` for the modules it removes, and
+   `workcause.py` import it); (f) v1 kinds, fixtures and the AGENTS.md rules; (g) the final deletion of v1 commands, `ogy.cli` and `entry.py` (the console script and `__main__.py` already point at v3 since phase 4). Each PR also updates the import-linter contracts and `[project.scripts]` for the modules it removes, and
    rewires the other consumers it finds (`tests/conftest.py`, `review.py`, `optionput.py` import ledger code).
 3. In each PR, delete the matching `COMMANDS` names, kind files, fixtures, test files and AGENTS.md lines, so no step leaves two
    versions of one thing.
