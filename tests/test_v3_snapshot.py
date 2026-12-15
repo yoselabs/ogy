@@ -18,7 +18,8 @@ from tests.v3_records import write_answer
 from ogy.v3 import git_reader
 from ogy.v3 import snapshot as reader
 from ogy.v3.candidates import option_snapshot
-from ogy.v3.cli import check, run
+from ogy.v3.checks import check
+from ogy.v3.cli import run
 from ogy.v3.graph import dependency_paths, step_graph
 from ogy.v3.model import Record, Unresolved, Value, literal_data, same_literal
 from ogy.v3.records import record_data

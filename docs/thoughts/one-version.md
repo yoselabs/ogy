@@ -191,6 +191,9 @@ Label `one-version`, each discovered from ogy-9c1q; closing a bead marks its row
 
 - Tests: D-A11 (ogy-x0xx0), D-A12 (ogy-rxul8), D-A15 (ogy-ntvfr), D-A16 (ogy-7hint), D-A17 (ogy-1e476), D-A19 (ogy-mr3hk), D-A21 (ogy-gekl1): one shared fixture each. D-A10 (ogy-on7yw) is kept: the fixture builder is an independent oracle for `answer_data`, so merging it would let the test compute its expectation with the code it checks.
 
+- D-A35 (ogy-9iqbg): `tools/v1_importers.file_imports` is the one file-level import reader; the deletion-wave test calls it.
+- D-A22 (ogy-z1cze), tests half: the twelve test files that imported `check`, `plain_check` and `explanation` through the CLI now import them from `ogy.v3.checks` and `ogy.v3.readiness`; the tests that patch or invoke the command keep `cli`. Still owed to lane C: drop the re-export at `cli.py:11,20` and `cli_check.py` `__all__` (no source or tool imports it; nothing else uses the names).
+
 ## Status
 
 Beads: see the `one-version` label (`bd list -l one-version`). The trivial rows of the 'now' group are fixed by the sweep PR where marked in its description; the rest are beads with acceptance criteria. Rows that die at the switch are removed by the v1-deletion branch (ogy-slr7m) following `docs/thoughts/v1-switch-checklist.md`.

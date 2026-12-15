@@ -165,6 +165,13 @@ def direct_target(root: Path, target: str) -> set[str]:
     raise ValueError(message)
 
 
+def file_imports(root: Path, path: Path) -> set[str]:
+    """The modules one Python file imports, resolved against its package: a `src/` file's package drops the `src` folder."""
+    relative = path.relative_to(root)
+    parts = relative.parts[1:] if relative.parts[0] == "src" else relative.parts
+    return imported_names(ast.parse(path.read_text(encoding="utf-8"), filename=str(relative)), parts[:-1])
+
+
 def importers(root: Path, targets: set[str]) -> list[str]:
     """Return sorted, unique relative paths; a file that does not parse fails the scan."""
     if not stat.S_ISDIR(root.stat().st_mode):
@@ -187,10 +194,7 @@ def importers(root: Path, targets: set[str]) -> list[str]:
         scanned = True
         for path in python_paths(scan_root):
             relative = path.relative_to(root)
-            parts = relative.parts[1:] if folder == "src" else relative.parts
-            package = parts[:-1]
-            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(relative))
-            names = imported_names(tree, package)
+            names = file_imports(root, path)
             if any(name == target or name.startswith(target + ".") for target in targets for name in names):
                 found.append(relative.as_posix())
     if not scanned:
