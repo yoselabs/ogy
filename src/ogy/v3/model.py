@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from typing import Never
 
 from ogy.v3.records import Record, record_data
-from ogy.v3.schema import COMMON, KINDS, REQUIRED, SHAPES, Reference
+from ogy.v3.schema import COMMON, IDENTITY, KINDS, REQUIRED, SHAPES, Reference
 from ogy.v3.values import FillValue, Unresolved, Value, fill_marker, is_known, same_literal
 
 
@@ -146,7 +146,7 @@ def parse_fields(data: dict[str, Value], shape: str, *, patch: bool = False) -> 
     parsed = dict(data)
     for key, value in data.items():
         form = fields.get(key, "")
-        if (patch or form == "patches") and form and key not in {"id", "kind", "area"} and (marker := fill_marker(value)) is not None:
+        if (patch or form == "patches") and form and key not in IDENTITY and (marker := fill_marker(value)) is not None:
             parsed[key] = marker
         elif admits_unknown(form) and same_literal(value, "unknown"):
             parsed[key] = Unresolved.UNKNOWN
@@ -179,13 +179,13 @@ def validate(value: Value, shape: str, path: str = "entry") -> None:
         shape_error(f"{path}: expected {shape} mapping", path)
         return
     fields = {**COMMON, **SHAPES[shape]} if shape in KINDS else SHAPES[shape]
-    required = {"id", "kind", "area"} if shape in KINDS else REQUIRED.get(shape, set())
+    required = IDENTITY if shape in KINDS else REQUIRED.get(shape, set())
     for key in sorted(required - value.keys()):
         shape_error(f"{path}.{key}: missing required field", f"{path}.{key}")
     for key, item in value.items():
         if key not in fields:
             shape_error(f"{path}.{key}: unknown field")
-        validate_field(item, fields[key], f"{path}.{key}", identity=key in {"id", "kind", "area"})
+        validate_field(item, fields[key], f"{path}.{key}", identity=key in IDENTITY)
     if shape == "Option" and value.get("id") in ("unknown", Unresolved.UNKNOWN):
         shape_error(f"{path}.id: unknown is a reserved option id", f"{path}.id")
     if shape == "Destination" and len(value) != 1:
@@ -321,4 +321,4 @@ def validate_patch(patch: dict[str, Value], shape: str, path: str = "entry") -> 
                         shape_error(f"{location}/{name}: expected mapping", f"{location}/{name}")
                     validate_patch(item, form[4:], f"{location}/{name}")
         else:
-            validate_field(value, form, location, identity=key in {"id", "kind", "area"})
+            validate_field(value, form, location, identity=key in IDENTITY)

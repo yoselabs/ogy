@@ -11,6 +11,7 @@ from ogy.v3.history_events import require
 from ogy.v3.identities import collision_key
 from ogy.v3.model import Record, Value, record_data
 from ogy.v3.records import thaw_value
+from ogy.v3.schema import IDENTITY
 from ogy.v3.values import Unresolved, is_missing, same_literal
 
 if TYPE_CHECKING:
@@ -120,7 +121,7 @@ def restored_entries(snapshot: Snapshot, predecessor: str) -> dict[str, Record]:
         if isinstance(value, dict):
             live = content(snapshot, target)
             if isinstance(live, dict):
-                value = {**{key: item for key, item in live.items() if key in {"id", "kind", "area"}}, **value}
+                value = {**{key: item for key, item in live.items() if key in IDENTITY}, **value}
             entries[target] = Record(value)
         elif is_missing(value):
             entries.pop(target, None)
