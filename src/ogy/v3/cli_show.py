@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 import any_yaml
 
 from ogy.v3 import show_readback, show_views
+from ogy.v3.fingerprints import fingerprint
 from ogy.v3.git_reader import GitError, SnapshotUsageError
 from ogy.v3.model import KINDS, literal_data, record_data
 from ogy.v3.review_output import show_review
@@ -122,7 +123,11 @@ def render(snapshot: Snapshot, args: argparse.Namespace) -> str | None:
         case "schema":
             return show_views.schema_view(args.address)
     entry = snapshot.entries.get(args.address)
-    return any_yaml.dump(literal_data({**record_data(entry), **show_review(snapshot, args.address)})) if entry else None
+    if entry is None:
+        return None
+    return f"Entry fingerprint: {fingerprint(record_data(entry))}\n" + any_yaml.dump(
+        literal_data({**record_data(entry), **show_review(snapshot, args.address)})
+    )
 
 
 def invoke(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseline | None = None) -> int:
