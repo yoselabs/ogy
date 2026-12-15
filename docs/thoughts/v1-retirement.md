@@ -296,10 +296,14 @@ It prints sorted unique file paths and exits 0; add `--none-ok` to fail with exi
 The Order section and numbered step must each occur exactly once, with exactly one Importer targets declaration:
 one complete backticked, comma-separated list on one line. Declaration-like lines with different case or spacing are refused.
 Direct targets must be Python module names with identifier segments and an existing source module or package under `src/`.
-Ambiguous or malformed declarations, invalid roots, symlinks and directory enumeration or entry-classification errors exit 2.
+Ambiguous or malformed declarations, invalid roots and directory enumeration or entry-classification errors exit 2.
+Symlinked files and directories are not source here: the scanner explicitly skips them without following them,
+including the packaged `src/ogy/reference/tool-library` link. A leading `src.` in an import names the same module;
+an explicit `.__init__` target names its package. Imports under `tests` and `tools` retain their own module names.
 A file that does not parse fails the scan rather than being skipped; AST parsing does not validate compilation. Imports inside strings and dynamic
 imports are outside the AST import scan; `from` names are conservatively treated as possible submodules as well as attributes.
-`tests/test_v1_importers.py` exercises `main()` in process on fabricated trees, including help and removal-gate exit codes, in `just check`.
+`tests/test_v1_importers.py` exercises `main()` in process on fabricated trees and the real checkout,
+including help and removal-gate exit codes, in `just check`.
 
 ## What this list does not decide
 

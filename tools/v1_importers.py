@@ -16,14 +16,19 @@ lazy from collections.abc import Iterator
 def step_targets(root: Path, step: str) -> set[str]:
     """Read the explicit Importer targets line of a numbered Order step."""
     text = (root / "docs/thoughts/v1-retirement.md").read_text(encoding="utf-8")
-    orders = re.findall(r"^## Order\b[^\n]*\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
+    headings = list(re.finditer(r"^[^\S\n]*##[^\S\n]+[^\n]*(?:\n|\Z)", text, re.MULTILINE))
+    orders = [
+        (heading, text[heading.end() : headings[index + 1].start() if index + 1 < len(headings) else len(text)])
+        for index, heading in enumerate(headings)
+        if re.match(r"## order\b", " ".join(heading[0].split()).casefold())
+    ]
     message = f"Order step {step} has no valid Importer targets declaration: expected one step and one complete backticked list on one line"
-    if len(orders) != 1:
+    if len(orders) != 1 or not re.match(r"^## Order\b", orders[0][0][0]):
         raise ValueError(message)
-    blocks = re.findall(rf"^{re.escape(step)}\. (.*?)(?=^\d+\. |\Z)", orders[0], re.MULTILINE | re.DOTALL)
+    blocks = re.findall(rf"^{re.escape(step)}\. (.*?)(?=^\d+\. |\Z)", orders[0][1], re.MULTILINE | re.DOTALL)
     if len(blocks) != 1:
         raise ValueError(message)
-    candidates = re.findall(r"^[ \t]*importer targets[ \t]*:[^\n]*", blocks[0], re.MULTILINE | re.IGNORECASE)
+    candidates = [line for line in blocks[0].splitlines() if re.match(r"importer targets *:", " ".join(line.split()).casefold())]
     declarations = re.findall(r"^[ \t]*Importer targets:([^\n]*)", blocks[0], re.MULTILINE)
     module = r"`ogy(?:\.[A-Za-z_]\w*)+`"
     if len(candidates) != 1 or len(declarations) != 1 or not re.fullmatch(rf" {module}(?:, {module})*\.[ \t]*", declarations[0]):
@@ -45,16 +50,15 @@ def imported_names(tree: ast.AST, package: tuple[str, ...]) -> set[str]:
             base = ".".join((*prefix, *((node.module or "").split(".") if node.module else ())))
             names.add(base)
             names.update(f"{base}.{alias.name}" for alias in node.names if alias.name != "*")
-    return names
+    return {name.removeprefix("src.") for name in names}
 
 
 def python_paths(root: Path) -> Iterator[Path]:
-    """Enumerate directly: entry classification and enumeration errors must propagate."""
+    """Skip symlinks (not source); propagate classification and enumeration errors."""
     with os.scandir(root) as entries:
         for entry in entries:
             if entry.is_symlink():
-                message = f"Ambiguous scan path: symlink {entry.path}"
-                raise ValueError(message)
+                continue
             if entry.is_dir():
                 yield from python_paths(Path(entry.path))
             elif entry.name.endswith(".py"):
@@ -87,9 +91,12 @@ def importers(root: Path, targets: set[str]) -> list[str]:
         message = f"Invalid root {root}: expected a directory containing src/, tests/ or tools/"
         raise ValueError(message)
     found: list[str] = []
+    targets = {target.removesuffix(".__init__") for target in targets}
     scanned = False
     for folder in ("src", "tests", "tools"):
         scan_root = root / folder
+        if scan_root.is_symlink():
+            continue
         try:
             mode = scan_root.stat().st_mode
         except FileNotFoundError:

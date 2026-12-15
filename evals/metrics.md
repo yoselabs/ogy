@@ -1664,3 +1664,16 @@ Fabricated-tree tests exercise ordinary, relative and Python 3.15 lazy imports, 
 malformed/duplicate target lists and steps, missing/empty/non-directory roots, enumeration
 errors, parse-only Python validation, help, unknown flags and removal-gate
 exit codes through `main()` in process. No agent metric was measured.
+
+Fourth review (ogy-51ln, 2026-12-15): 20 additional cases, 16 observed failures
+before fixes and four passing controls; now 122 focused cases pass. Failures cover
+three symlink shapes and the real checkout, four ordinary/lazy `src.ogy` import forms,
+two whitespace-disguised declarations, two disguised duplicate Order headings,
+one explicit package `.__init__` target and three indented Markdown section endings.
+The controls retain refusal of two other duplicate heading spellings and separation
+of `tests`/`tools` relative imports. Symlinks are not source and are explicitly
+skipped; enumeration and classification errors still propagate. Isolated-python
+real-checkout scans for `ogy.cli` and step 1 exit 0 and print known importers;
+the corresponding `just ... --none-ok` gates exit 1 because importers remain.
+Ruff lint/format pass; pyrefly reports zero errors and three v3 CLI test warnings.
+This is deterministic regression validation, **untested as an agent eval**.

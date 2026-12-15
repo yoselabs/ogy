@@ -78,7 +78,7 @@ def missing_names(text: str, names: set[str], group: str = "modules") -> list[st
         "Status values": r"### Work labels\b",
         "modules": r"## 9\. Every top-level v1 module\b",
     }[group]
-    section = re.search(rf"^{heading}[^\n]*\n(.*?)(?=^#{{1,6}} |\Z)", unfenced_text(text), re.MULTILINE | re.DOTALL)
+    section = re.search(rf"^ {{0,3}}{heading}[^\n]*\n(.*?)(?=^ {{0,3}}#{{1,6}}[ \t]|\Z)", unfenced_text(text), re.MULTILINE | re.DOTALL)
     found: set[str] = set()
     for first_column in table_first_columns(section[1]) if section else []:
         column = first_column.split(":", 1)[1] if group == "modules" and ":" in first_column else first_column
@@ -101,6 +101,12 @@ def test_substrings_prose_and_destination_columns_do_not_count(text: str) -> Non
 @pytest.mark.parametrize("text", ["| cli.py, model.py | job |", "| `cli.py` | job |"])
 def test_literal_names_count(text: str) -> None:
     assert missing_names("## 9. Every top-level v1 module\n" + TABLE_HEADER + text, {"cli.py"}) == []
+
+
+@pytest.mark.parametrize("spaces", [1, 2, 3])
+def test_indented_heading_ends_inventory_section(spaces: int) -> None:
+    text = "## 9. Every top-level v1 module\n" + " " * spaces + "## Archived entries\n" + TABLE_HEADER + "| `cli.py` | job |\n"
+    assert missing_names(text, {"cli.py"}) == ["cli.py"]
 
 
 @pytest.mark.parametrize(

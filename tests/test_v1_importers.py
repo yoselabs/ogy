@@ -43,6 +43,10 @@ def target_module(tmp_path: Path) -> None:
         "lazy from . import cli",
         "lazy from .cli import main",
         "if False:\n    import ogy.cli",
+        "import src.ogy.cli",
+        "from src.ogy import cli",
+        "lazy import src.ogy.cli",
+        "lazy from src.ogy import cli",
     ],
 )
 def test_main_lists_all_import_forms(tmp_path: Path, capsys: pytest.CaptureFixture[str], source: str) -> None:
@@ -196,7 +200,9 @@ def test_entry_classification_errors_refuse_incomplete_scans(tmp_path: Path, mon
     assert refused.value.code == 2
 
 
-@pytest.mark.parametrize("prefix", ["Importer targets :", "importer targets:", "IMPORTER TARGETS  :"])
+@pytest.mark.parametrize(
+    "prefix", ["Importer targets :", "importer targets:", "IMPORTER TARGETS  :", "Importer  targets:", "Importer\ttargets:"]
+)
 def test_declaration_like_lines_cannot_hide_before_a_valid_declaration(tmp_path: Path, prefix: str) -> None:
     write(tmp_path, "src/ogy/consumer.py", "import ogy.client")
     write(tmp_path, "docs/thoughts/v1-retirement.md", f"## Order\n2. Second.\n   {prefix} `ogy.model`.\n   Importer targets: `ogy.cli`.\n")
@@ -205,16 +211,50 @@ def test_declaration_like_lines_cannot_hide_before_a_valid_declaration(tmp_path:
     assert refused.value.code == 2
 
 
-def test_multiple_order_sections_are_ambiguous(tmp_path: Path) -> None:
+@pytest.mark.parametrize("heading", ["## Order", "##  Order", "##\tOrder", "## order", "  ## Order"])
+def test_multiple_order_sections_are_ambiguous(tmp_path: Path, heading: str) -> None:
     write(tmp_path, "src/ogy/consumer.py", "import ogy.model")
     write(
         tmp_path,
         "docs/thoughts/v1-retirement.md",
-        "## Order\n2. First.\n   Importer targets: `ogy.cli`.\n## Order\n2. Other.\n   Importer targets: `ogy.model`.\n",
+        f"## Order\n2. First.\n   Importer targets: `ogy.cli`.\n{heading}\n2. Other.\n   Importer targets: `ogy.model`.\n",
     )
     with pytest.raises(SystemExit) as refused:
         main(["2", "--root", str(tmp_path), "--none-ok"])
     assert refused.value.code == 2
+
+
+@pytest.mark.parametrize("shape", ["file", "directory", "broken"])
+def test_symlinks_are_not_source(tmp_path: Path, capsys: pytest.CaptureFixture[str], shape: str) -> None:
+    write(tmp_path, "src/ogy/consumer.py", "import ogy.cli")
+    target = tmp_path / "outside"
+    if shape == "file":
+        target.write_text("invalid python (", encoding="utf-8")
+    elif shape == "directory":
+        write(tmp_path, "outside/broken.py", "invalid python (")
+    (tmp_path / "src/ogy/linked.py").symlink_to(target, target_is_directory=shape == "directory")
+    assert main(["ogy.cli", "--root", str(tmp_path), "--none-ok"]) == 1
+    assert capsys.readouterr().out.splitlines() == ["src/ogy/consumer.py"]
+
+
+def test_real_repository_scan_finds_known_importers(capsys: pytest.CaptureFixture[str]) -> None:
+    root = Path(__file__).resolve().parents[1]
+    assert main(["ogy.cli", "--root", str(root), "--none-ok"]) in {0, 1}
+    assert {"src/ogy/entry.py", "src/ogy/mcp_server.py"} <= set(capsys.readouterr().out.splitlines())
+
+
+def test_explicit_package_init_target_finds_package_imports(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    write(tmp_path, "src/ogy/web/__init__.py", "")
+    write(tmp_path, "src/ogy/consumer.py", "import ogy.web")
+    assert main(["ogy.web.__init__", "--root", str(tmp_path), "--none-ok"]) == 1
+    assert capsys.readouterr().out.splitlines() == ["src/ogy/consumer.py"]
+
+
+@pytest.mark.parametrize("folder", ["tests", "tools"])
+def test_relative_imports_outside_source_are_not_ogy_modules(tmp_path: Path, capsys: pytest.CaptureFixture[str], folder: str) -> None:
+    write(tmp_path, f"{folder}/consumer.py", "from . import cli\nfrom .ogy import cli")
+    assert main(["ogy.cli", "--root", str(tmp_path), "--none-ok"]) == 0
+    assert capsys.readouterr().out == ""
 
 
 @pytest.mark.parametrize("target", ["ogy/cli.py", "1.", "ogy..cli", "ogy.missing", "ogy.cli-extra", "ogy.1cli"])
