@@ -24,6 +24,57 @@ from ogy.v3.values import FillValue, Unresolved, Value
 SHOP = Path("tests/fixtures/v3/pet-shop")
 
 
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("binding", [False, True])
+@pytest.mark.parametrize("change", ["reviewed", "candidate", "unrelated"])
+def test_cross_call_save_checks_only_carried_reviewed_meaning(tmp_path, capsys, layout, binding, change):
+    """ogy-njo7: Given a CLI preview, a later save refuses changed carried meaning only."""
+    root = tmp_path / layout
+    copytree(SHOP, root)
+    decision = "decision/hold-policy"
+    write_answer(root, decision, "long", identity="first")
+    snapshot = load(root)
+    any_yaml.replace(root / "parameter/hold.yml", {**record_data(snapshot.entries["parameter/hold"]), "value": 5})
+    snapshot = load(root)
+    batch: Value = {
+        "members": [{"address": "area/shop", "patch": {"says": "Updated shop."}}],
+        "inspection": {
+            "targets": [{"address": "area/shop", "seen": fingerprint(record_data(snapshot.entries["area/shop"]))}],
+            "bindings": [{"address": decision, "seen": fingerprint(binding_value(snapshot, decision))}] if binding else [],
+        },
+    }
+    batch_file = tmp_path / "batch.yml"
+    any_yaml.replace(batch_file, batch)
+    assert run(["put", str(root), "--preview", "--file", str(batch_file)]) == 0
+    assert "preview valid" in capsys.readouterr().out
+    if change == "reviewed":
+        write_answer(root, decision, "short", identity="second")
+        event_path = root / "history/events/second.yml"
+        event = record_data(load(root).history.events["second"])
+        event["supersedes"] = [{"event": "first", "target": "parameter/hold", "fields": []}]
+        any_yaml.replace(event_path, literal_data(event))
+        any_yaml.replace(root / "parameter/hold.yml", {**record_data(snapshot.entries["parameter/hold"]), "value": 3})
+    elif change == "candidate":
+        options = [record_data(option) for option in snapshot.entries[decision].options()]
+        options[1]["sets"] = {"parameter/hold": {"value": 2, "unit": "calendar days"}}
+        any_yaml.replace(root / "decision/hold-policy.yml", {**record_data(snapshot.entries[decision]), "options": options})
+    else:
+        any_yaml.replace(root / "actor/clerk.yml", {**record_data(snapshot.entries["actor/clerk"]), "says": "Shop clerk."})
+    before = {path: path.read_bytes() for path in tmp_path.rglob("*.yml")}
+    refused = binding and change == "reviewed"
+    assert run(["put", str(root), "--file", str(batch_file)]) == (3 if refused else 0)
+    output = capsys.readouterr().out
+    if refused:
+        assert "R2 decision/hold-policy" in output
+        assert "displayed binding is missing or stale" in output
+        assert {path: path.read_bytes() for path in tmp_path.rglob("*.yml")} == before
+    else:
+        assert "candidate saved atomically" in output
+        saved = load(root)
+        assert saved.entries["area/shop"].text("says") == "Updated shop."
+        assert saved.entries["parameter/hold"].value("value") == (3 if change == "reviewed" else 5)
+
+
 def hypothetical_base(case):
     snapshot = shop()
     if case in {"data-only", "round-trip"}:
