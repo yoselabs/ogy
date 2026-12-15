@@ -9,6 +9,11 @@ import '.config/blueprint/shell.just'
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
+# One gate at a time on the box: gate-runner's gate slots are a flock under ~/.cache/gate-leases that every worktree shares, a waiting gate
+# names the holder and since when, and the kernel frees a killed holder's slot. Its default is 5 gates at once; this is the one place the
+# repo lowers it (override per run: GATE_SLOTS=2 just check).
+export GATE_SLOTS := env("GATE_SLOTS", "1")
+
 # Install the locked environment.
 install:
     uv sync --frozen

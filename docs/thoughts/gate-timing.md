@@ -38,3 +38,17 @@ xdist writes `_nodeid`. The regression records a marked pair's worker IDs and
 checks equality after both workers exit. Remove the bridge after an xdist
 upgrade makes that regression pass without it. This note is repo-owned;
 `docs/agents/testing.md` remains blueprint-rendered.
+
+## One gate at a time on the box (ogy-gate-queue)
+
+The machine-wide queue already exists in gate-runner and is not built twice here: `gate_runner steps` takes a gate slot, an
+`any_lease` flock under `~/.cache/gate-leases` that every worktree of the account shares; a waiting gate prints who holds it
+(the agent session, else repo and branch) and since when; the kernel frees the slot of a killed holder at once; the test step takes a
+second slot of one, so two pytest runs never overlap; and the worker pool is sized to the work and the free RAM, capped at 8
+(`gate_runner/plan.py DEFAULT_CAP`), below cores minus 2 on a 14-core box. What overloaded the box was the default of 5 gates at
+once (`UNSCANNED_SLOTS`), whose lint, typecheck, arch and size steps ran together, plus bare `uv run pytest` runs outside any slot.
+
+The repo's one change is `export GATE_SLOTS := env("GATE_SLOTS", "1")` in the justfile: gates queue one by one across all worktrees;
+`GATE_SLOTS=2 just check` overrides it for one run. Not measured: a single gate alone before and after, because the box was loaded by
+other lanes and a gate alone cannot be isolated from them; the number to record is the step line `gate-times` prints on a quiet box.
+Bare `pytest` outside `just check` and `just test` still takes no slot.
