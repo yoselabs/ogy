@@ -74,6 +74,10 @@ Estimate: 2 to 4 Sonnet sessions, so it stops for the owner first.
 - The 5 computed statuses.
 - The three barriers: save, hand over, readiness claim.
 - `put`, `answer`, `review`, `find`.
+- Storage race `ogy-5188b`: unmarked scopes compose base then registration locking
+  through first save and recovery; marked unrelated bases retain concurrency.
+  Both layouts cover validation-to-replacement/restoration pauses and surviving 417;
+  deterministic validation is recorded in `evals/ledger.md`, coordinator gate pending.
 - Authority: the review receipt, the gap rule (decision 2), delegation, and the 24 history members.
 - Bounded slice 26 (`ogy-vdhc`): one `authority` function rejects agent grants, owner-answer
   replacement and delegation without a live effective owner grant; review and activation
