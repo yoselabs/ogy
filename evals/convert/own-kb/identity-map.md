@@ -2,6 +2,7 @@
 
 | v1 address | v3 identity | status | part | note |
 |---|---|---|---|---|
+| constitution | area/constitution | converted |  | the v1 layer folder; v3 names its constitution area |
 | constitution/principle/deterministic-first | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
 | constitution/principle/earned-on-a-real-case | decision/earned-on-a-real-case | converted |  |  |
 | constitution/principle/error-first | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
@@ -1916,6 +1917,10 @@
 | software/ontology/decision/v3-layers-principle | decision/v3-layers-principle | converted |  |  |
 | software/ontology/decision/v3-layers-principle/option/remove | decision/v3-layers-principle#options/remove | converted | options |  |
 | software/ontology/decision/v3-layers-principle/option/reword | decision/v3-layers-principle#options/reword | converted | options |  |
+| software/ontology/decision/v3-ontology-area-id | decision/v3-ontology-area-id | converted |  |  |
+| software/ontology/decision/v3-ontology-area-id/option/areas-renamed | decision/v3-ontology-area-id#options/areas-renamed | converted | options |  |
+| software/ontology/decision/v3-ontology-area-id/option/refused | decision/v3-ontology-area-id#options/refused | converted | options |  |
+| software/ontology/decision/v3-ontology-area-id/option/terms-renamed | decision/v3-ontology-area-id#options/terms-renamed | converted | options |  |
 | software/ontology/decision/v3-parameter-line | decision/v3-parameter-line | converted |  |  |
 | software/ontology/decision/v3-parameter-line/option/config-too | decision/v3-parameter-line#options/config-too | converted | options |  |
 | software/ontology/decision/v3-parameter-line/option/keep | decision/v3-parameter-line#options/keep | converted | options |  |
@@ -1941,6 +1946,10 @@
 | software/ontology/decision/v3-retire-sync-board | decision/v3-retire-sync-board | converted |  |  |
 | software/ontology/decision/v3-retire-sync-board/option/port | decision/v3-retire-sync-board#options/port | converted | options |  |
 | software/ontology/decision/v3-retire-sync-board/option/retire | decision/v3-retire-sync-board#options/retire | converted | options |  |
+| software/ontology/decision/v3-switch-slices | decision/v3-switch-slices | converted |  |  |
+| software/ontology/decision/v3-switch-slices/option/all | decision/v3-switch-slices#options/all | converted | options |  |
+| software/ontology/decision/v3-switch-slices/option/narrow | decision/v3-switch-slices#options/narrow | converted | options |  |
+| software/ontology/decision/v3-switch-slices/option/start-after-answer | decision/v3-switch-slices#options/start-after-answer | converted | options |  |
 | software/ontology/decision/v3-working-copy-accounts | decision/v3-working-copy-accounts | converted |  |  |
 | software/ontology/decision/v3-working-copy-accounts/option/one-account | decision/v3-working-copy-accounts#options/one-account | converted | options |  |
 | software/ontology/decision/v3-working-copy-accounts/option/shared-copies | decision/v3-working-copy-accounts#options/shared-copies | converted | options |  |

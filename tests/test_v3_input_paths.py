@@ -121,7 +121,9 @@ def test_a_path_the_help_documents_is_tested(capsys):
     # find takes words and a directory only: no file option, and its help names no standard input.
     assert not file_options("find")
     assert "stdin" not in " ".join(subparser("find").format_help().lower().split())
-    assert set(cli.MODULES) == {"check", "show", "put", "review", "find", "answer"}, (
+    assert not file_options("locks")  # Account metadata is selected by OGY_V3_LOCK_HOME, never by an input file.
+    assert "stdin" not in " ".join(subparser("locks").format_help().lower().split())
+    assert set(cli.MODULES) == {"check", "show", "put", "review", "find", "answer", "locks"}, (
         "a verb was added: test every input path its help documents here (answer: ogy-tk6v)"
     )
 

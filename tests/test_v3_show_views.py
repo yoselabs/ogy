@@ -7,7 +7,7 @@ from shutil import copytree
 import pytest
 from tests.conftest import commit, init_repo
 from tests.test_v3_receipts import granted_shop
-from tests.v3_records import record_answer
+from tests.v3_records import record_answer, write_answer
 
 from ogy.v3 import show_views
 from ogy.v3.cli import run
@@ -189,12 +189,25 @@ def test_diff_sees_typed_changes(shop, tmp_path, change):
     assert "changed:\n  parameter/hold: value" in show_views.diff_view(load(shop), load(other))
 
 
-def test_context_lists_constitutional_decisions(shop, capsys):
-    """The constitution's own decisions open the context with their state."""
+@pytest.fixture
+def principle_shop(shop):
     (shop / "area/constitution.yml").write_text("id: constitution\nkind: area\narea: constitution\nsays: Principles.\n")
     (shop / "decision/be-kind.yml").write_text(
-        "id: be-kind\nkind: decision\narea: constitution\nsays: Be kind?\noptions:\n- id: yes\n  label: Yes.\n"
+        "id: be-kind\nkind: decision\narea: constitution\nsays: Be kind?\noptions:\n- id: yes\n  label: Yes.\n- id: no\n  label: No.\n"
     )
+    return shop
+
+
+@pytest.fixture
+def effective_pending_principle_shop(principle_shop):
+    write_answer(principle_shop, "decision/be-kind", "yes", identity="effective-kindness")
+    write_answer(principle_shop, "decision/be-kind", "no", identity="pending-kindness", pending=True)
+    return principle_shop
+
+
+def test_context_lists_constitutional_decisions(principle_shop, capsys):
+    """The constitution's own decisions open the context with their state."""
+    shop = principle_shop
     assert run(["show", "--view", "context", str(shop)]) == 0
     text = capsys.readouterr().out
     assert "principles:\n  decision/be-kind: Be kind? (unanswered)" in text
@@ -202,6 +215,11 @@ def test_context_lists_constitutional_decisions(shop, capsys):
         assert run(["show", address, str(shop)]) == 0
         seen = capsys.readouterr().out.split("Entry fingerprint: ", 1)[1].splitlines()[0]
         assert f"Entry fingerprint: {seen}" in text
+
+
+def test_context_lists_effective_and_pending_principle(effective_pending_principle_shop, capsys):
+    assert run(["show", "--view", "context", str(effective_pending_principle_shop)]) == 0
+    assert "decision/be-kind: Be kind? (Yes.; pending: No.)" in capsys.readouterr().out
 
 
 def test_diff_against_invalid_revision_is_a_usage_error(shop, capsys):
@@ -267,8 +285,8 @@ def test_views_leave_the_tree_unchanged(shop, capsys):
     assert before == {path: path.read_bytes() for path in shop.rglob("*") if path.is_file()}
 
 
-def test_impact_names_the_decision_that_owns_a_nested_effect(shop):
-    """An option effect on another entry's part is attributed to its decision, not to the part's owner."""
+@pytest.fixture
+def nested_effect_shop(shop):
     decision = shop / "decision/hold-policy.yml"
     decision.write_text(
         decision.read_text().replace(
@@ -277,7 +295,12 @@ def test_impact_names_the_decision_that_owns_a_nested_effect(shop):
             1,
         )
     )
-    snapshot = load(shop)
+    return shop
+
+
+def test_impact_names_the_decision_that_owns_a_nested_effect(nested_effect_shop):
+    """An option effect on another entry's part is attributed to its decision, not to the part's owner."""
+    snapshot = load(nested_effect_shop)
     text = impact_text(snapshot, "actor/clerk")
     assert "decision/hold-policy" in text.partition("referenced by:")[2]
 

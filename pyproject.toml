@@ -264,6 +264,8 @@ runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 "src/ogy/v3/publication*.py" = ["BLE001"]
 # The record codec shares its module with the representation it serializes; readers get typed accessors only.
 "src/ogy/v3/records.py" = ["SLF001"]
+# argparse exposes positional order only through its actions; mirror the parser used by argparse-mcp.
+"src/ogy/v3/mcp_server.py" = ["SLF001"]
 # One relaxation list, shared with every consumer. A test asserts, uses magic numbers and fake tokens, binds a boolean
 # positionally, reaches into the private of the thing it tests, and prints its report: all of that is what a test is for.
 # TID251: tests are pytest, set repositories up with raw git (conftest) and read the CLI parser's subcommands (test_mcp);
@@ -438,7 +440,7 @@ layers = ["ogy.__main__", "ogy.entry", "ogy.web", "ogy.mcp_server", "ogy.v3.mcp_
 [[tool.importlinter.contracts]]
 name = "The v3 MCP adapter sits above the dispatcher and its independent verb modules"
 type = "layers"
-layers = ["ogy.v3.mcp_server", "ogy.v3.cli", "ogy.v3.cli_answer | ogy.v3.cli_check | ogy.v3.cli_find | ogy.v3.cli_put | ogy.v3.cli_review | ogy.v3.cli_show", "ogy.v3.speaker"]
+layers = ["ogy.v3.mcp_server", "ogy.v3.cli", "ogy.v3.cli_answer | ogy.v3.cli_check | ogy.v3.cli_find | ogy.v3.cli_locks | ogy.v3.cli_put | ogy.v3.cli_review | ogy.v3.cli_show", "ogy.v3.speaker"]
 
 [[tool.importlinter.contracts]]
 name = "No import cycles between the modules of ogy"

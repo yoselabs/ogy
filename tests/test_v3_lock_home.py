@@ -1,14 +1,307 @@
 """Private lock namespaces isolate sessions without changing base identity."""
 
 import os
+from concurrent.futures import ThreadPoolExecutor
 from multiprocessing import get_context
+from pathlib import Path
+from threading import Event
 from types import SimpleNamespace
 
+import any_yaml
 import pytest
 from tests import conftest
 
 from ogy.v3 import storage_lock
+from ogy.v3.cli import run
 from ogy.v3.storage_lock import acquire, lock_path
+
+
+def isolated_home(tmp_path, monkeypatch):
+    folder = tmp_path / "locks"
+    folder.mkdir(mode=0o700)
+    monkeypatch.setenv("OGY_V3_LOCK_HOME", str(folder))
+    return folder
+
+
+def aged(path):
+    path.touch()
+    os.utime(path, (1, 1))
+
+
+@pytest.mark.parametrize("suffix", [".lock", ".gate", ".read-0", "registration.lock"])
+def test_prune_only_removes_old_unheld_metadata(tmp_path, monkeypatch, suffix):
+    """ogy-jaewa: held writer, gate, slot and registration survive; undo is never metadata."""
+    folder = isolated_home(tmp_path, monkeypatch)
+    held = folder / (suffix if suffix == "registration.lock" else "a" * 64 + suffix)
+    old, fresh, undo = (folder / ("b" * 64 + ext) for ext in (".lock", ".gate", ".undo"))
+    aged(old)
+    fresh.touch()
+    aged(undo)
+    with storage_lock.verified_lock(held, "held"):
+        os.utime(held, (1, 1))
+        observed = storage_lock.prune(dry_run=True)
+        assert observed.eligible == 1 and observed.busy == 1 and observed.fresh == 1
+        assert observed.removed == 0 and old.exists()
+        result = storage_lock.prune()
+        assert result.removed == 1 and result.busy == 1 and result.fresh == 1
+        assert held.exists() and fresh.exists() and undo.exists() and not old.exists()
+        with pytest.raises(storage_lock.LockHeldError):
+            storage_lock.verified_lock(held, "still excluded")
+    assert storage_lock.prune(min_age_seconds=0).removed == 2
+    assert undo.exists()
+
+
+def opening_contender(path, connection):
+    """Pause after open, before the dependency flocks, without touching its private API."""
+    original = os.open
+    paused = False
+
+    def opening(candidate, flags, *args, **kwargs):
+        nonlocal paused
+        fd = original(candidate, flags, *args, **kwargs)
+        if Path(candidate) == path and not paused:
+            paused = True
+            connection.send("opened")
+            assert connection.poll(20)
+            connection.recv()
+        return fd
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(os, "open", opening)
+        try:
+            with storage_lock.verified_lock(path, "contender"):
+                connection.send("held")
+                assert connection.poll(20)
+                connection.recv()
+        except storage_lock.LockHeldError:
+            connection.send("busy")
+    connection.close()
+
+
+@pytest.mark.parametrize("replacement", [False, True])
+def test_open_before_prune_cannot_admit_an_orphaned_holder(tmp_path, monkeypatch, *, replacement):
+    """ogy-jaewa: a pre-opened inode must retry at the path after prune unlinks it."""
+    folder = isolated_home(tmp_path, monkeypatch)
+    path = folder / ("a" * 64 + ".lock")
+    aged(path)
+    context = get_context("spawn")
+    parent, child = context.Pipe()
+    process = context.Process(target=opening_contender, args=(path, child))
+    try:
+        process.start()
+        child.close()
+        assert parent.poll(20) and parent.recv() == "opened"
+        assert storage_lock.prune().removed == 1
+        assert not path.exists()
+        if replacement:
+            with storage_lock.verified_lock(path, "new inode holder"):
+                parent.send("continue")
+                assert parent.poll(20) and parent.recv() == "busy"
+        else:
+            parent.send("continue")
+            assert parent.poll(20) and parent.recv() == "held"
+            assert path.exists()
+            with pytest.raises(storage_lock.LockHeldError):
+                storage_lock.verified_lock(path, "excluded")
+            parent.send("release")
+        process.join(20)
+        assert process.exitcode == 0
+    finally:
+        if process.is_alive():
+            process.kill()
+        process.join(20)
+        parent.close()
+        child.close()
+
+
+def test_identity_retry_is_bounded_and_releases_every_handle(tmp_path, monkeypatch):
+    folder = isolated_home(tmp_path, monkeypatch)
+    path = folder / ("a" * 64 + ".lock")
+    monkeypatch.setattr(storage_lock, "holder", lambda path: None)
+    with pytest.raises(storage_lock.BusyError, match="identity"):
+        storage_lock.verified_lock(path, "disappearing")
+    with storage_lock.ProcessLock.acquire_exclusive(path):
+        pass
+
+
+def test_prune_rechecks_identity_before_unlink(tmp_path, monkeypatch):
+    folder = isolated_home(tmp_path, monkeypatch)
+    path = folder / ("a" * 64 + ".lock")
+    aged(path)
+    entered, resume = Event(), Event()
+    original = storage_lock.verified_lock
+
+    def acquiring(candidate, *args, **kwargs):
+        if candidate == path:
+            entered.set()
+            assert resume.wait(20)
+        return original(candidate, *args, **kwargs)
+
+    monkeypatch.setattr(storage_lock, "verified_lock", acquiring)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        pending = pool.submit(storage_lock.prune)
+        try:
+            assert entered.wait(20)
+            path.unlink()
+            with original(path, "concurrent holder"):
+                resume.set()
+                assert pending.result(timeout=20).busy == 1
+                assert path.exists()
+        finally:
+            resume.set()
+
+
+def test_prune_skips_a_replaced_candidate_even_when_unheld(tmp_path, monkeypatch):
+    folder = isolated_home(tmp_path, monkeypatch)
+    path = folder / ("a" * 64 + ".lock")
+    aged(path)
+    original = storage_lock.verified_lock
+
+    def acquiring(candidate, *args, **kwargs):
+        # Retain the old inode through replacement, so the filesystem cannot reuse its id.
+        with candidate.open("rb"):
+            candidate.unlink()
+            candidate.touch()
+            return original(candidate, *args, **kwargs)
+
+    monkeypatch.setattr(storage_lock, "verified_lock", acquiring)
+    result = storage_lock.prune()
+    assert result.changed == 1 and result.removed == 0
+    assert path.exists()
+
+
+def test_every_protocol_lock_checks_a_fresh_nonce(tmp_path, monkeypatch):
+    """ogy-jaewa: writer, gate, all slots and registration share the verified handshake."""
+    folder = isolated_home(tmp_path, monkeypatch)
+    root = tmp_path / "facts"
+    path = lock_path(root)
+    original = storage_lock.ProcessLock.acquire_exclusive
+    observed, nonces = set(), set()
+
+    def acquiring(candidate, **kwargs):
+        nonce = kwargs["meta"]["nonce"]
+        assert nonce not in nonces
+        nonces.add(nonce)
+        observed.add(candidate)
+        return original(candidate, **kwargs)
+
+    monkeypatch.setattr(storage_lock.ProcessLock, "acquire_exclusive", acquiring)
+    with acquire(root, "first save"):
+        pass
+    root.mkdir()
+    any_yaml.replace(root / "base.yml", {"format": "ogy-v3"})
+    with storage_lock.reading(root):
+        pass
+    assert observed == {
+        path,
+        path.with_suffix(".gate"),
+        folder / "registration.lock",
+        *(path.with_suffix(f".read-{index}") for index in range(storage_lock.READER_SLOTS)),
+    }
+
+
+@pytest.mark.parametrize("age", [-1, float("nan"), float("inf")])
+def test_prune_bad_age_does_not_access_metadata(monkeypatch, age):
+    def unexpected():
+        pytest.fail("bad age accessed the filesystem")
+
+    monkeypatch.setattr(storage_lock, "lock_home", unexpected)
+    with pytest.raises(ValueError, match="age"):
+        storage_lock.prune(min_age_seconds=age)
+
+
+def holding_metadata(path, connection):
+    with storage_lock.verified_lock(path, "killable holder"):
+        connection.send("held")
+        assert connection.poll(20)
+        connection.recv()
+
+
+def test_killed_holder_can_be_pruned(tmp_path, monkeypatch):
+    """ogy-jaewa: SIGKILL releases the kernel lock without requiring stale-holder breaking."""
+    folder = isolated_home(tmp_path, monkeypatch)
+    path = folder / "registration.lock"
+    context = get_context("spawn")
+    parent, child = context.Pipe()
+    process = context.Process(target=holding_metadata, args=(path, child))
+    try:
+        process.start()
+        child.close()
+        assert parent.poll(20) and parent.recv() == "held"
+        os.utime(path, (1, 1))
+        assert storage_lock.prune().busy == 1
+        assert path.exists()
+        process.kill()
+        process.join(20)
+        assert process.exitcode == -9
+        assert storage_lock.prune().removed == 1
+        assert not path.exists()
+    finally:
+        if process.is_alive():
+            process.kill()
+        process.join(20)
+        parent.close()
+        child.close()
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ["--help"],
+        ["prune", "--help"],
+        ["prune", "--unknown"],
+        ["prune", "--older-than", "nan"],
+        ["prune", "--older-than", "-1"],
+        ["prune", "--rev", "."],
+        ["prune", "--repo", "."],
+    ],
+)
+def test_lock_command_help_and_usage_do_not_access_metadata(monkeypatch, capsys, arguments):
+    def unexpected():
+        pytest.fail("help or bad usage accessed metadata")
+
+    monkeypatch.setattr(storage_lock, "lock_home", unexpected)
+    with pytest.raises(SystemExit) as error:
+        run(["locks", *arguments])
+    assert error.value.code == (0 if "--help" in arguments else 2)
+    if "--help" in arguments:
+        assert "--older-than" in capsys.readouterr().out
+
+
+def test_lock_command_dry_run_then_prune_reports_counts(tmp_path, monkeypatch, capsys):
+    """ogy-jaewa: maintenance needs no base and leaves undo and unknown files untouched."""
+    folder = isolated_home(tmp_path, monkeypatch)
+    path = folder / ("a" * 64 + ".lock")
+    undo = folder / ("a" * 64 + ".undo")
+    unknown = folder / "unknown.lock"
+    for candidate in (path, undo, unknown):
+        aged(candidate)
+    with storage_lock.verified_lock(path, "released holder"):
+        pass
+    os.utime(path, (1, 1))
+    before, record = path.stat(), path.read_bytes()
+    assert run(["locks", "prune", "--dry-run"]) == 0
+    assert capsys.readouterr().out == "locks dry run: scanned 1, eligible 1, removed 0, busy 0, fresh 0, changed 0\n"
+    assert path.exists() and undo.exists() and unknown.exists()
+    after = path.stat()
+    assert (after.st_mtime_ns, after.st_ctime_ns, after.st_ino, after.st_size) == (
+        before.st_mtime_ns,
+        before.st_ctime_ns,
+        before.st_ino,
+        before.st_size,
+    )
+    assert path.read_bytes() == record
+    assert run(["locks", "prune"]) == 0
+    golden = Path(__file__).parent / "golden" / "v3" / "locks-prune.txt"
+    assert capsys.readouterr().out == golden.read_text()
+    assert not path.exists() and undo.exists() and unknown.exists()
+
+
+def test_dry_run_does_not_create_a_missing_namespace(tmp_path, monkeypatch):
+    folder = tmp_path / "absent"
+    monkeypatch.setenv("OGY_V3_LOCK_HOME", str(folder))
+    assert storage_lock.prune(dry_run=True).scanned == 0
+    assert not folder.exists()
 
 
 def test_session_lock_path_stays_in_private_folder(tmp_path, private_lock_folder):
