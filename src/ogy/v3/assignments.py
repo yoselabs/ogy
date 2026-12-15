@@ -8,14 +8,14 @@ from typing import TYPE_CHECKING
 
 from ogy.v3.candidates import (
     OptionProjection,
-    candidate_options,
-    decision_body,
+    creations,
     option_snapshot,
     reviewed_history,
 )
+from ogy.v3.check_scope import per_record, per_snapshot
 from ogy.v3.directed_graph import cyclic_components
 from ogy.v3.fingerprints import fingerprint
-from ogy.v3.links import Finding, walk
+from ogy.v3.links import Finding, walked
 from ogy.v3.model import (
     EffectiveAnswer,
     EffectiveView,
@@ -42,7 +42,7 @@ def build_effective_view(snapshot: Snapshot) -> EffectiveView:
     reviewed = reviewed_history(snapshot)
     answers = read_answers(reviewed)
     cycles = supersession_cycles(answers)
-    fields = surviving_prescriptions(answers, cycles)
+    fields = surviving_prescriptions(answers, cycles, placed(snapshot))
     answers = surviving_choices(answers, cycles, fields)
     pending = tuple(sorted((answer for answer in reviewed if not answer.effective), key=lambda answer: answer.id))
     return EffectiveView(answers, frozenset(cycles), tuple(fields), tuple(reconstruct_options(answers, fields)), pending)
@@ -145,14 +145,16 @@ def proposed_prescriptions(snapshot: Snapshot) -> list[Prescription]:
     for answer in effective_answers(snapshot):
         original = snapshot.selection_origins.get(answer.decision)
         current = snapshot.entries.get(answer.decision)
-        before = [option for option in candidate_options(original) if option.text("id") == answer.option.text("id")] if original else []
-        after = [option for option in candidate_options(current) if option.text("id") == answer.option.text("id")] if current else []
+        before = [option for option in original.options() if option.text("id") == answer.option.text("id")] if original else []
+        after = [option for option in current.options() if option.text("id") == answer.option.text("id")] if current else []
         rewritten = len(before) == len(after) == 1 and before[0] != after[0]
         proposed.append(replace(answer, option=after[0]) if rewritten else answer)
-    return surviving_prescriptions(tuple(proposed), set(projection(snapshot).cycles))
+    return surviving_prescriptions(tuple(proposed), set(projection(snapshot).cycles), placed(snapshot))
 
 
-def surviving_prescriptions(answers: tuple[EffectiveAnswer, ...], cycles: set[frozenset[str]]) -> list[Prescription]:
+def surviving_prescriptions(
+    answers: tuple[EffectiveAnswer, ...], cycles: set[frozenset[str]], placed: frozenset[tuple[str, str, str]] = frozenset()
+) -> list[Prescription]:
     displaced = [
         (supersession.answer, supersession.target, path)
         for answer in answers
@@ -167,14 +169,19 @@ def surviving_prescriptions(answers: tuple[EffectiveAnswer, ...], cycles: set[fr
         if isinstance(effects, dict)
         for target, patch in effects.items()
         for path, value in prescribed_fields(patch)
+        if not (path == ("area",) and (answer.id, answer.decision, target) in placed)
         if not any(old == answer.id and address == target and path[: len(field)] == field for old, address, field in displaced)
     ]
 
 
+def placed(snapshot: Snapshot) -> frozenset[tuple[str, str, str]]:
+    return frozenset((event, decision, target) for target, (event, decision) in creations(snapshot.history).items())
+
+
 def effective_snapshot(snapshot: Snapshot) -> Snapshot:
     """Apply the full surviving prescription view through the shared option projection."""
-    for _, option in prescribed_options(snapshot):
-        snapshot = option_snapshot(snapshot, option)
+    for answer, (owner, option) in zip(effective_answers(snapshot), prescribed_options(snapshot), strict=True):
+        snapshot = option_snapshot(snapshot, option, owner, answer=answer.id)
     return snapshot
 
 
@@ -203,17 +210,32 @@ def reconstruct_options(answers: tuple[EffectiveAnswer, ...], fields: list[Presc
 
 def projection_sources(snapshot: Snapshot) -> Iterator[OptionProjection]:
     """One source list for checks and inspection, preserving candidate and prescription origins."""
+    yield from per_snapshot(snapshot, ("projection-sources",), lambda: tuple(build_projection_sources(snapshot)))
+
+
+def build_projection_sources(snapshot: Snapshot) -> Iterator[OptionProjection]:
     answers = effective_answers(snapshot)
-    reviewed: dict[tuple[str, str], list[OptionProjection]] = {}
+    reviewed: dict[str, list[OptionProjection]] = {}
     for answer in answers:
-        reviewed.setdefault((answer.decision, answer.option.text("id")), []).append(OptionProjection(answer.decision, answer.option))
+        reviewed.setdefault(answer.decision, []).append(OptionProjection(answer.decision, answer.option))
     for owner, entry in snapshot.entries.items():
         if entry.text("kind") == "decision":
-            for option in candidate_options(entry):
-                item = OptionProjection(owner, option)
-                parents = reviewed.get(item.choice, [])
-                yield OptionProjection(owner, option, reviewed=any(item.same_effect(parent) for parent in parents))
+            parents = reviewed.get(owner, [])
+            signature = tuple((parent.choice, fingerprint(thaw_value(parent.option.sets()))) for parent in parents)
+            yield from per_record(
+                snapshot,
+                entry,
+                ("projection-sources", owner, signature),
+                lambda owner=owner, entry=entry, parents=parents: entry_sources(owner, entry, parents),
+            )
     yield from reviewed_sources(snapshot)
+
+
+def entry_sources(owner: str, entry: Record, parents: list[OptionProjection]) -> tuple[OptionProjection, ...]:
+    return tuple(
+        OptionProjection(owner, option, reviewed=any(OptionProjection(owner, option).same_effect(parent) for parent in parents))
+        for option in entry.options()
+    )
 
 
 def reviewed_sources(snapshot: Snapshot) -> Iterator[OptionProjection]:
@@ -230,16 +252,16 @@ def live_decision_references(snapshot: Snapshot) -> Iterator[tuple[str, str, Lin
     for address, entry in snapshot.entries.items():
         if entry.text("kind") != "decision":
             continue
-        active = decision_body(entry) if address in answered else entry
-        for subject, link in walk(active, "decision", address, address):
+        for subject, link in walked(snapshot, entry, "decision", address, address, body=address in answered):
             yield address, subject, link
     for answer in answers:
-        active = Record({key: value for key, value in answer.option.data.items() if key != "sets"})
         subject = f"{answer.decision}#options/{answer.option.text('id')}"
-        for local, link in walk(active, "Option", answer.decision, subject, occurrence=("options", answer.option.text("id"))):
+        for local, link in walked(
+            snapshot, answer.option, "Option", answer.decision, subject, occurrence=("options", answer.option.text("id")), body=True
+        ):
             yield answer.decision, local, link
     for decision, option in prescribed_options(snapshot):
-        for subject, link in walk(option, "Option", decision, decision):
+        for subject, link in walked(snapshot, option, "Option", decision, decision):
             yield decision, subject, link
 
 

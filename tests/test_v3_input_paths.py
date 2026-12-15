@@ -12,19 +12,40 @@ from shutil import copytree
 
 import any_yaml
 import pytest
+from tests.test_v3_receipts import persist_snapshot, shop
 from tests.v3_records import load_fixture
 
 from ogy.v3 import cli
 from ogy.v3.cli import run
 from ogy.v3.inspections import fingerprint
 from ogy.v3.records import record_data
+from ogy.v3.review_cards import review_cards
+from ogy.v3.snapshot import load
 
 SHOP = Path("tests/fixtures/v3/pet-shop")
-TESTED_FILE_OPTIONS = {"put": {"--file"}}  # the file-taking options below that have a test; `answer` has no v3 verb yet
-TESTED_STANDARD_INPUT = {"put": False}  # no help line documents standard input, so none is tested
+TESTED_FILE_OPTIONS = {"put": {"--file"}, "review": set(), "answer": {"--file"}}
+TESTED_STANDARD_INPUT = {"put": False, "review": False, "answer": False}
 # Every argument of a verb, classified: input paths are tested below; the rest read no batch. A new argument fails the tripwire until
 # it is added here, on one side or the other.
-BATCH_FREE_ARGUMENTS = {"put": {"-h", "--help", "--preview", "--repo", "--rev", "directory"}}
+BATCH_FREE_ARGUMENTS = {
+    "put": {"-h", "--help", "--preview", "--repo", "--rev", "directory"},
+    "review": {"-h", "--help", "--repo", "--rev", "directory", "--cards", "--all", "--fills"},
+    "answer": {
+        "-h",
+        "--help",
+        "--repo",
+        "--rev",
+        "directory",
+        "decision",
+        "option",
+        "--seen",
+        "--said",
+        "--where",
+        "--fills",
+        "--by",
+        "--delegated",
+    },
+}
 
 
 def subparser(name: str) -> argparse.ArgumentParser:
@@ -87,10 +108,10 @@ def test_put_saves_a_batch_given_as_a_file(tmp_path, capsys, option, suffix):
 
 def test_a_path_the_help_documents_is_tested(capsys):
     """Given a verb's help, every file option and every mention of standard input has a test in this file."""
-    for name in ("put",):
-        assert file_options(name) == TESTED_FILE_OPTIONS[name], f"{name}: a file option was added or removed; test it here"
+    for name, tested_options in TESTED_FILE_OPTIONS.items():
+        assert file_options(name) == tested_options, f"{name}: a file option was added or removed; test it here"
         arguments = {a.option_strings[0] if a.option_strings else a.dest for a in subparser(name)._actions}
-        unknown = arguments - BATCH_FREE_ARGUMENTS[name] - TESTED_FILE_OPTIONS[name]
+        unknown = arguments - BATCH_FREE_ARGUMENTS[name] - tested_options
         assert not unknown, f"{name}: new argument(s) {sorted(unknown)}; if one takes input, test its path here, then classify it"
         text = " ".join(subparser(name).format_help().lower().split())
         documents_stdin = bool(re.search(r"stdin|standard input|piped|(^|\s)'?-'?(\s|$|[,.;)])", text))
@@ -98,7 +119,7 @@ def test_a_path_the_help_documents_is_tested(capsys):
     # find takes words and a directory only: no file option, and its help names no standard input.
     assert not file_options("find")
     assert "stdin" not in " ".join(subparser("find").format_help().lower().split())
-    assert set(cli.MODULES) == {"check", "show", "put", "find"}, (
+    assert set(cli.MODULES) == {"check", "show", "put", "review", "find", "answer"}, (
         "a verb was added: test every input path its help documents here (answer: ogy-tk6v)"
     )
 
@@ -112,4 +133,22 @@ def test_put_refuses_a_dash_file_cleanly_while_standard_input_is_undocumented(tm
     assert run(["put", str(root), "--preview", "--file", "-"]) == 3
     assert "R1 batch" in capsys.readouterr().out
     assert sys.stdin.tell() == 0  # not read
+    assert tree(root) == before
+
+
+@pytest.mark.parametrize("layout", ["entries", "facts"])
+@pytest.mark.parametrize("suffix", [".yml", ".json"])
+def test_answer_reads_a_choice_file_before_checking_speaker_authority(tmp_path, capsys, layout, suffix):
+    root = tmp_path / layout
+    persist_snapshot(root, shop())
+    display = review_cards(load(root), ["decision/policy"])
+    path = tmp_path / f"choices{suffix}"
+    choices = [{"decision": "decision/policy", "option": "three", "said": "Use three days."}]
+    if suffix == ".json":
+        path.write_text(json.dumps(choices), encoding="utf-8")
+    else:
+        any_yaml.replace(path, choices)
+    before = tree(root)
+    assert run(["answer", str(root), "--file", str(path), "--seen", display.fingerprint]) == 3
+    assert "missing displayed authority" in capsys.readouterr().out
     assert tree(root) == before

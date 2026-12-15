@@ -262,7 +262,7 @@ runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 
 [tool.ruff.lint.per-file-ignores]
 # Rollback aggregates all restoration failures before raising; no independent path is skipped.
-"src/ogy/v3/publication.py" = ["BLE001"]
+"src/ogy/v3/publication*.py" = ["BLE001"]
 # The record codec shares its module with the representation it serializes; readers get typed accessors only.
 "src/ogy/v3/records.py" = ["SLF001"]
 # One relaxation list, shared with every consumer. A test asserts, uses magic numbers and fake tokens, binds a boolean
@@ -270,6 +270,8 @@ runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 # TID251: tests are pytest, set repositories up with raw git (conftest) and read the CLI parser's subcommands (test_mcp);
 # keep subprocess out of tests by review.
 "tests/**" = ["ANN", "ARG", "S101", "S104", "S105", "S106", "PLR2004", "PLR0915", "PYI034", "TRY300", "TRY301", "FBT001", "SLF", "INP", "T201", "TID251"]
+# Seeded property patches are reproducible test data, not cryptography.
+"tests/test_v3_incremental_equals_full.py" = ["S311"]
 # evals/: pre-registered protocol scripts, run as `python3 -I <script>`, never imported. Their hyphenated names are cited by the
 # protocol's own documents, so the files stay as named (INP001: not a package). The two blind.py shuffle with a seeded
 # random.Random so a blinding is reproducible (S311: not cryptography).
@@ -395,6 +397,16 @@ ignore_imports = ["ogy.v3.* -> ogy.v3.*"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
+# Owner-approved exception: the entry module imports v1 for the C18 input check (v1's own check must be clean before a run).
+# The converter and v1 are deleted together (ogy-1hpq), so nothing outlives v1 on this import.
+name = "The v1 to v3 converter reads raw YAML and imports only ogy.v3; only its entry module imports v1, for the input check"
+type = "forbidden"
+source_modules = ["ogy.convert"]
+forbidden_modules = ["ogy.*"]
+ignore_imports = ["ogy.convert.* -> ogy.convert.*", "ogy.convert.* -> ogy.v3.*", "ogy.convert.__main__ -> ogy.*"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
 name = "Only the immutable v3 Git adapter imports git-porcelain"
 type = "forbidden"
 source_modules = ["ogy.v3"]
@@ -426,7 +438,7 @@ layers = ["ogy.__main__", "ogy.entry", "ogy.web", "ogy.mcp_server", "ogy.cli", "
 [[tool.importlinter.contracts]]
 name = "The v3 dispatcher sits above its independent verb modules"
 type = "layers"
-layers = ["ogy.v3.cli", "ogy.v3.cli_check | ogy.v3.cli_find | ogy.v3.cli_put | ogy.v3.cli_show"]
+layers = ["ogy.v3.cli", "ogy.v3.cli_answer | ogy.v3.cli_check | ogy.v3.cli_find | ogy.v3.cli_put | ogy.v3.cli_review | ogy.v3.cli_show", "ogy.v3.speaker"]
 
 [[tool.importlinter.contracts]]
 name = "No import cycles between the modules of ogy"

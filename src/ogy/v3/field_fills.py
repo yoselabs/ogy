@@ -6,7 +6,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from ogy.v3.model import KINDS, literal_data, parse_fields, shape_error, validate_field
+from ogy.v3.model import KINDS, Record, literal_data, parse_fields, record_data, shape_error, validate, validate_field
 from ogy.v3.schema import COMMON, SHAPES
 from ogy.v3.values import Value, binding_marker
 
@@ -26,6 +26,25 @@ class FieldFill:
 class BoundFields:
     data: dict[str, Value]
     supplied: tuple[FieldFill, ...]
+
+
+def bind_options(entry: Record, supplied: dict[str, Value]) -> tuple[Record, ...]:
+    options = []
+    for bound in bind_supplied([record_data(option) for option in entry.options()], "Option", supplied):
+        parsed = parse_fields(bound.data, "Option")
+        validate(parsed, "Option")
+        options.append(Record(parsed, readonly=True))
+    return tuple(options)
+
+
+def bind_retained_option(option: Record, supplied: dict[str, Value]) -> Record:
+    """Rebind one selected option; fills retained for other alternatives are irrelevant."""
+    filled: list[FieldFill] = []
+    data = bind_fills(record_data(option), "Option", supplied, set(), filled)
+    validate_fills(data, filled)
+    parsed = parse_fields(data, "Option")
+    validate(parsed, "Option")
+    return Record(parsed, readonly=True)
 
 
 def bind_supplied(

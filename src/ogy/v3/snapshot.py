@@ -1,4 +1,4 @@
-"""Load a v3 snapshot without touching the supplied files."""
+"""Load a v3 snapshot, recovering interrupted working-copy publication under its lock."""
 
 from __future__ import annotations
 
@@ -12,7 +12,8 @@ lazy from pathlib import Path
 
 import any_yaml
 
-from ogy.v3.git_reader import GitError, RevisionReader, containing_repository, head_event_files, repository_root
+from ogy.v3.check_scope import Trust, active_trust
+from ogy.v3.git_reader import GitError, RevisionReader, containing_repository, head_event_files, repository_path, repository_root
 from ogy.v3.history import History, decode_history, validate_history
 from ogy.v3.history_answers import reviewed_answers
 from ogy.v3.identities import collision_key
@@ -24,15 +25,15 @@ from ogy.v3.model import (
     Record,
     ShapeError,
     Value,
-    record_data,
     shape_error,
     text_matches,
     validate_entry,
 )
-from ogy.v3.path_inspection import inspect_path
-from ogy.v3.qualified_ids import part_address, part_keys
+from ogy.v3.path_inspection import base_path, discovery_error, entry_path, inspect_path
+from ogy.v3.publication_recovery import recover_publication
+from ogy.v3.qualified_ids import part_address, reused_part_keys, subject_items
 from ogy.v3.reservations import removed_identities
-from ogy.v3.storage_lock import reading
+from ogy.v3.storage_lock import reading, working_root
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable
@@ -50,35 +51,11 @@ class Context:
 
 
 @dataclass
-class Trust:
-    """Whether the subject index of the snapshots that share this object may be taken as matching their entries."""
-
-    valid: bool = True
-
-    def __deepcopy__(self, memo: dict[int, object]) -> Trust:
-        """A deep copy is a snapshot kept apart from the check that vouched for its index: it is never trusted."""
-        return Trust(valid=False)
-
-
-@dataclass
 class LoadError:
     subject: str
     text: str
     field_path: str = ""
     subject_collision: bool = False
-
-
-def subject_items(address: str, entry: Record) -> list[tuple[str, Record]]:
-    """The entry and each of its facts, states, steps and outcomes under their qualified subject."""
-    subjects = [(address, entry)]
-    for group in ("facts", "states"):
-        for key, part in entry.mapping(group).items():
-            subjects.append((f"{address}#{group}/{key}", part))
-    for step in entry.records("steps"):
-        identity = step.text("id")
-        subjects.append((f"{address}#steps/{identity}", step))
-        subjects.extend((f"{address}#outcomes/{identity}/{outcome.text('id')}", outcome) for outcome in step.records("outcomes"))
-    return subjects
 
 
 @dataclass
@@ -97,6 +74,7 @@ class Snapshot:
     history: History = field(default_factory=History)
     hypothetical: bool = False
     observed_files: frozenset[Path] = field(default_factory=frozenset, repr=False, compare=False)
+    storage_root: Path | None = field(default=None, repr=False, compare=False)
     index_trust: Trust | None = field(default=None, init=False, repr=False, compare=False)
     effective_view: EffectiveView | None = field(default=None, init=False, repr=False, compare=False)
     answer_source: tuple[tuple[EffectiveAnswer, ...] | None, History] | None = field(default=None, init=False, repr=False, compare=False)
@@ -111,24 +89,23 @@ class Snapshot:
 
     @contextmanager
     def trusted_index(self) -> Generator[Snapshot]:
-        """A detached copy whose subject index is rebuilt from the entries now, which `derive` trusts until the block ends: records
-        are mutable, so an index is only known to match its entries while nobody edits them, as during one check. This snapshot is left
-        as it was, except for the effective view the check computed on the copy (readers reuse it)."""
+        """Trust a detached index and pure record work until the block ends, even on failure; records must remain unchanged.
+        Only the computed effective view is retained by this snapshot."""
         detached = replace(self)
         detached.index_trust = Trust()
+        token = active_trust.set(detached.index_trust)
         try:
             yield detached
         finally:
+            active_trust.reset(token)
             detached.index_trust.valid = False
+            detached.index_trust.memo.clear()
             self.effective_view = detached.effective_view or self.effective_view
             self.answer_source = detached.answer_source or self.answer_source
 
     def derive(self, entries: dict[str, Record], touched: Iterable[str], **changes: object) -> Snapshot:
-        """This snapshot with `entries` and `changes` in place of its own, as `replace` would build it, but adding only the `touched`
-        entries (the only ones that differ from this snapshot's) instead of every entry again (ogy-e9kc). A snapshot outside
-        `trusted_index` is rebuilt in full, since its entries may have changed under its index; so is an entry under an empty address,
-        which `add` files under its own; so is a patch whose entries share a subject, since which of them `add` keeps depends on the
-        order they come in."""
+        """Index only touched entries during a check (ogy-e9kc). Rebuild outside `trusted_index`, for empty addresses, or subjects whose
+        survivor depends on insertion order."""
         touched = list(touched)
         if self.index_trust is None or not self.index_trust.valid or not all(touched):
             return replace(self, entries=entries, subjects={}, **changes)
@@ -169,8 +146,7 @@ class Snapshot:
         """A qualified identity remains reserved across placement changes."""
         return [
             LoadError(part_address(scope, identity), "removed qualified identity cannot be reused")
-            for address, entry in self.entries.items()
-            for scope, identity in part_keys(record_data(entry), entry.text("kind"), address, effects=False) & self.reserved_parts
+            for scope, identity in reused_part_keys(self)
         ]
 
     def completions(self, address: str) -> set[str]:
@@ -184,29 +160,42 @@ class Snapshot:
         return [entry for entry in self.entries.values() if entry.text("kind") == "flow"]
 
 
-def base_path(root: Path) -> Path:
-    return root.parent / "base.yml" if root.name == "entries" else root / "base.yml"
-
-
-def entry_path(root: Path, address: str) -> Path:
-    return root / f"{address}.yml"
+def working_copy_root(root: Path, repository: Path | None = None) -> Path:
+    """Validate the requested scope before following links; return the one physical storage identity."""
+    requested = repository / root if repository is not None else root
+    # This path selects repository scope only; it is never used for storage or locks.
+    owner = working_repository(repository_path(requested), repository)
+    require_contained(requested, owner)
+    identity = working_root(requested)
+    require_contained(identity, owner)
+    return identity
 
 
 def load(root: Path, *, revision: str = ".", repository: Path | None = None, bootstrap: bool = False) -> Snapshot:
     if revision != ".":
         return load_locked(root, revision=revision, repository=repository, bootstrap=bootstrap)
-    target = (repository / root) if repository is not None else root
-    with reading(target):
-        return load_locked(root, repository=repository, bootstrap=bootstrap)
-
-
-def load_locked(root: Path, *, revision: str = ".", repository: Path | None = None, bootstrap: bool = False) -> Snapshot:
-    """Internal reader: caller holds the working-copy lock or owns an isolated staging directory."""
-    snapshot = Snapshot(context=Context(revision="." if revision == "." else None, requested_revision=revision), repository=repository)
     try:
-        if repository is not None:
-            root = repository / root
-        root = Path(os.path.normpath(root.absolute()))
+        target = working_copy_root(root, repository)
+    except (OSError, ValueError, GitError) as error:
+        return Snapshot(errors=[LoadError(str(root), str(error))], repository=repository, storage_root=root)
+    with reading(target):
+        return load_locked(target, repository=repository, bootstrap=bootstrap)
+
+
+def load_locked(
+    root: Path, *, revision: str = ".", repository: Path | None = None, bootstrap: bool = False, recover: bool = True
+) -> Snapshot:
+    """Internal reader: caller supplies the canonical working-copy root under its lock, or an isolated staging root."""
+    snapshot = Snapshot(
+        context=Context(revision="." if revision == "." else None, requested_revision=revision), repository=repository, storage_root=root
+    )
+    try:
+        if revision != ".":
+            # A Git tree path must not follow the checkout's symlinks.
+            root = repository_path(root, repository)
+            snapshot.storage_root = root
+        if revision == "." and recover:
+            recover_publication(root)
         files = snapshot_files(root, revision, snapshot, bootstrap=bootstrap)
     except (OSError, UnicodeError, ValueError, GitError, any_yaml.YAMLError) as error:
         snapshot.errors.append(LoadError(str(root), str(error)))
@@ -286,11 +275,6 @@ def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: 
             if files.get(path) != content:
                 shape_error(f"immutable history event at HEAD is missing or changed: {path}")
     return files
-
-
-def discovery_error(error: OSError) -> None:
-    message = f"snapshot discovery failed: {error}"
-    raise ValueError(message) from error
 
 
 def classify_root(root: Path, *, bootstrap: bool) -> bool:

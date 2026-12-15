@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history_keys import address_key, content_key, event_key, require
-from ogy.v3.model import Record, Value, record_data, validate
+from ogy.v3.model import EffectiveAnswer, Record, Value, record_data, validate
 from ogy.v3.records import thaw_value
+lazy from ogy.v3.authority import authority
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping
 
 
 def card_fingerprint(header: str, identity: str, lines: Value) -> str:
@@ -17,7 +21,11 @@ def card_fingerprint(header: str, identity: str, lines: Value) -> str:
 def receipt_meaning(data: dict[str, Value]) -> str:
     display = Record(data).child("display")
     cards: list[Value] = [
-        {"identity": card.text("id"), "fingerprint": card_fingerprint(display.text("header"), card.text("id"), card.value("lines"))}
+        {
+            "identity": card.text("id"),
+            "fingerprint": card_fingerprint(display.text("header"), card.text("id"), card.value("lines")),
+            "targets": card.value("targets"),
+        }
         for card in display.records("cards")
     ]
     return fingerprint(
@@ -48,9 +56,16 @@ def read_receipt(value: Value) -> Record:
     raw_cards = cast("list[Value]", display.value("cards"))
     require(len(display.records("cards")) == len(raw_cards), "invalid retained card records")
     for card in display.records("cards"):
-        require(set(record_data(card)) == {"id", "lines"} and isinstance(card.value("id"), str), "invalid retained card")
+        require(set(record_data(card)) == {"id", "lines", "targets"} and isinstance(card.value("id"), str), "invalid retained card")
         lines = card.value("lines")
         require(isinstance(lines, list) and all(isinstance(line, str) for line in lines), "invalid retained lines")
+        targets = card.value("targets")
+        require(isinstance(targets, list) and all(isinstance(target, str) for target in targets), "invalid retained card targets")
+        require(len(card.strings("targets")) == len(set(card.strings("targets"))), "duplicate retained card target")
+    require(
+        {target for card in display.records("cards") for target in card.strings("targets")} == set(receipt.child("targets").data),
+        "retained card targets differ from receipt targets",
+    )
     for subject, ref in receipt.child("targets").data.items():
         require(isinstance(subject, str) and bool(subject) and (ref is None or content_key(ref)), "invalid receipt subject baseline")
     for key, ref in receipt.child("effects").data.items():
@@ -77,19 +92,39 @@ def read_authority(blocks: Record) -> None:
                 require(fingerprint(content) == grant["fingerprint"], "grant content differs from fingerprint")
 
 
-def validate_authority(receipt: Record, decision: str, by: str, delegated: str | None) -> None:
-    require(by in {"owner", "agent"}, "unknown answer identity")
+def validate_authority(
+    receipt: Record,
+    decision: str,
+    by: str,
+    delegated: str | None,
+    *,
+    area: str = "",
+    live: bool = False,
+    answers: tuple[EffectiveAnswer, ...] = (),
+    option: Record | None = None,
+    event: Record | None = None,
+    events: Mapping[str, Record] | None = None,
+    entries: Mapping[str, Record] | None = None,
+    unchanged_inputs: Callable[[EffectiveAnswer], bool] | None = None,
+) -> None:
     block = receipt.child("authority").child(decision)
     require(bool(block.data), f"missing authority for {decision}")
-    if by == "owner":
-        require(delegated is None, "owner answers cannot claim delegated authority")
-    else:
-        require(
-            delegated is not None and delegated in record_data(block.child("grants")), f"missing displayed authority basis for {decision}"
-        )
+    account = event or Record({"by": by, **({"delegated": delegated} if delegated is not None else {})})
+    authority(
+        decision,
+        area=area,
+        live=live,
+        answers=answers,
+        event=account,
+        option=option,
+        displayed=block,
+        events=events,
+        entries=entries,
+        unchanged_inputs=unchanged_inputs,
+    )
 
 
-def validate_receipt(event: Record, option: Record) -> None:
+def validate_receipt(event: Record, option: Record, *, events: Mapping[str, Record] | None = None) -> None:
     receipt = read_receipt(event.value("receipt"))
     display = receipt.child("display")
     identities = [card.text("id") for card in display.records("cards")]
@@ -119,4 +154,4 @@ def validate_receipt(event: Record, option: Record) -> None:
                 "invalid pending absence",
             )
     delegated = event.text("delegated") if event.has("delegated") else None
-    validate_authority(receipt, decision, event.text("by"), delegated)
+    validate_authority(receipt, decision, event.text("by"), delegated, option=option, event=event, events=events)

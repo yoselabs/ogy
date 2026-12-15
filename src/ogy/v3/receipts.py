@@ -5,12 +5,14 @@ from __future__ import annotations
 from contextlib import contextmanager
 from typing import TYPE_CHECKING
 
+from ogy.v3.assignments import effective_answers
 from ogy.v3.model import Record, Value
 from ogy.v3.receipt_records import validate_authority
 from ogy.v3.review_display import build_receipt
+from ogy.v3.review_history import reviewed_inputs
 from ogy.v3.storage_lock import acquire
 lazy from ogy.v3.review_cards import review_cards
-lazy from ogy.v3.snapshot import load_locked
+lazy from ogy.v3.snapshot import load_locked, working_copy_root
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Sequence
@@ -30,16 +32,18 @@ def locked_review(
     addresses: Sequence[str],
     meaning: str,
     *,
-    by: str = "owner",
+    by: str,
     delegated: str | None = None,
     fills: dict[str, dict[str, Value]] | None = None,
+    repository: Path | None = None,
 ) -> Generator[dict[str, Value]]:
     """Keep the writer lock through receipt validation and the caller's answer publication."""
     if not addresses:
         code, message = "R3", "answer selection must not be empty"
         raise ReceiptError(code, message, {})
+    root = working_copy_root(root, repository)
     with acquire(root, "ogy v3 answer review"):
-        snapshot = load_locked(root)
+        snapshot = load_locked(root, repository=repository) if repository is not None else load_locked(root)
         if snapshot.errors:
             code = "R3"
             raise ReceiptError(code, "history-backed working copy required: " + "; ".join(error.text for error in snapshot.errors), {})
@@ -51,7 +55,18 @@ def locked_review(
             raise ReceiptError(code, message, fresh)
         try:
             for address in addresses:
-                validate_authority(Record(receipt), address, by, delegated)
+                validate_authority(
+                    Record(receipt),
+                    address,
+                    by,
+                    delegated,
+                    area=snapshot.entries[address].text("area"),
+                    live=True,
+                    answers=effective_answers(snapshot),
+                    events=snapshot.history.events,
+                    entries=snapshot.entries,
+                    unchanged_inputs=reviewed_inputs(snapshot),
+                )
         except ValueError as error:
             code = "R3"
             raise ReceiptError(code, str(error), fresh) from error

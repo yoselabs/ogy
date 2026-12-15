@@ -21,7 +21,7 @@ from ogy.mcp_server import build, build_v3
 from ogy.v3 import cli as v3_cli
 
 PET_SHOP = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop"
-VERBS = {"check", "show", "put", "find"}  # the verbs the v3 parser has now; answer and review join it as they are built
+VERBS = {"check", "show", "put", "review", "find", "answer"}
 
 
 def tool_schemas() -> dict[str, dict]:
@@ -54,10 +54,10 @@ def test_tools_take_the_repository_and_revision_and_require_their_positionals() 
     assert set(schemas["put"]["required"]) == {"directory", "file"}
 
 
-def test_annotations_mark_only_put_as_writing() -> None:
+def test_annotations_mark_put_and_answer_as_writing() -> None:
     tools = asyncio.run(build_v3().list_tools())
     assert all(tool.annotations is not None for tool in tools)
-    assert {tool.name for tool in tools if tool.annotations and not tool.annotations.readOnlyHint} == {"put"}
+    assert {tool.name for tool in tools if tool.annotations and not tool.annotations.readOnlyHint} == {"put", "answer"}
 
 
 def test_show_answers_like_the_cli(tmp_path: Path) -> None:
