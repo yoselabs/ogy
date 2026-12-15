@@ -2187,8 +2187,10 @@ ogy-wm93, ogy-1boa, ogy-vwxo (2026-12-15): **untested as an agent eval**.
 Engineering adoption rule: byte-identical findings, one build per unchanged
 record and operation within a check, one source enumeration per snapshot,
 and lower minimum CPU time over three runs of the same 651-entry input.
-Before `process_time` samples: 5.79 / 5.64 / 5.44 seconds; after:
-4.02 / 3.40 / 3.95 seconds. Minima 5.44 → 3.40 seconds, 37.5% lower.
+Before `process_time` samples: 5.47 / 5.73 / 5.33 seconds; after:
+2.80 / 2.81 / 3.08 seconds (lane E, same machine, back to back).
+Minima 5.33 → 2.80 seconds, 47% lower. The builder's own run on a busier
+machine read 5.44 → 3.40.
 All 1,005 sorted findings, details and identities match `sp/before651.txt`
 byte for byte (`cmp` exit 0); no goldens changed.
 
