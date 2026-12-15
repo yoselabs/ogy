@@ -1,5 +1,6 @@
 """Builder show views: opening context, schemas, reverse impact and snapshot differences (ogy-qfen, 28a)."""
 
+from dataclasses import replace
 from pathlib import Path
 from shutil import copytree
 
@@ -8,6 +9,7 @@ from tests.conftest import commit, init_repo
 
 from ogy.v3 import show_views
 from ogy.v3.cli import run
+from ogy.v3.model import EffectiveAnswer, Record
 from ogy.v3.snapshot import load
 
 POND = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop"
@@ -207,3 +209,26 @@ def test_views_leave_the_tree_unchanged(shop, capsys):
         assert run(["show", *argv]) == 0
     capsys.readouterr()
     assert before == {path: path.read_bytes() for path in shop.rglob("*") if path.is_file()}
+
+
+def test_impact_names_the_decision_that_owns_a_nested_effect(shop):
+    """An option effect on another entry's part is attributed to its decision, not to the part's owner."""
+    decision = shop / "decision/hold-policy.yml"
+    decision.write_text(
+        decision.read_text().replace(
+            "    parameter/hold:\n      value: 3\n      unit: calendar days\n",
+            "    term/animal:\n      facts:\n        contact:\n          source: actor/clerk\n",
+            1,
+        )
+    )
+    snapshot = load(shop)
+    text = impact_text(snapshot, "actor/clerk")
+    assert "decision/hold-policy" in text.partition("referenced by:")[2]
+
+
+def test_context_shows_an_effective_choice_without_a_label():
+    """The option id stands in for a missing label; the state is never unanswered while an effective answer exists."""
+    snapshot = load(POND)
+    snapshot.answers = (EffectiveAnswer("a1", "decision/hold-policy", Record({"id": "short"})),)
+    snapshot.context = replace(snapshot.context, constitution="area/shop")
+    assert "decision/hold-policy: How long should the shop hold an animal? (short)" in show_views.context_view(snapshot)

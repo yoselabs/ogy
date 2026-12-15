@@ -30,7 +30,7 @@ def context_view(snapshot: Snapshot) -> str:
         for name, entry in sorted(snapshot.entries.items())
         if entry.text("kind") == "term"
     ]
-    answered = {answer.decision: answer.option.text("label") for answer in effective_answers(snapshot)}
+    answered = {answer.decision: (answer.option.text("label") or answer.option.text("id")) for answer in effective_answers(snapshot)}
     pending = {answer.decision: f"pending: {answer.option.text('label')}" for answer in pending_answers(snapshot)}
     principles = [
         f"{name}: {entry.text('says')} ({answered.get(name) or pending.get(name, 'unanswered')})"
@@ -85,10 +85,9 @@ def impact_view(snapshot: Snapshot, address: str) -> str | None:
     reasons = sorted(entry.strings("because")) + (["unknown"] if raw is not None and not is_known(raw) else [])
     grounds: set[str] = set()
     referenced: set[str] = set()
-    for _, subject, link in live_references(snapshot):
+    for source, _subject, link in live_references(snapshot):
         if link.target.partition("#")[0] != address:
             continue
-        source = subject.partition("#")[0]
         if link.role == "reason":
             grounds.add(source)
         else:
