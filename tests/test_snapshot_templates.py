@@ -19,13 +19,13 @@ def make(counter: list[tuple[str, bool, bool]]):
     return build
 
 
-def test_a_destination_in_a_repository_is_built_for_real_each_time(repo: Path) -> None:
+def test_a_destination_in_a_repository_is_built_for_real_each_time(git_repo: Path) -> None:
     calls: list[tuple[str, bool, bool]] = []
     build = make(calls)
     for name in ("one", "two"):
-        (repo / name).mkdir()  # the parent exists: only the repository decides
-        copy_template(repo / name / "facts", build, "inside")
-        assert (repo / name / "facts/a.yml").read_text() == "a: 1\n"
+        (git_repo / name).mkdir()  # the parent exists: only the repository decides
+        copy_template(git_repo / name / "facts", build, "inside")
+        assert (git_repo / name / "facts/a.yml").read_text() == "a: 1\n"
     assert len(calls) == 2
 
 

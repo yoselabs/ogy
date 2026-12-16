@@ -79,16 +79,16 @@ def fixture_content(root: Path) -> dict[Path, tuple[int, bytes | str | None]]:
 
 
 @pytest.mark.parametrize("fixture", FROZEN)
-def test_frozen_cli_output(repo, monkeypatch, capsys, fixture):
+def test_frozen_cli_output(git_repo, monkeypatch, capsys, fixture):
     """ogy-8uky: One golden per command fixes check/readiness/show bytes at working copy and a fixture commit."""
     source = T1 if fixture == "t1" else PROJECT / "tests/fixtures/v3" / fixture
     overlay = fixture.startswith("overlay/")
     if overlay:
         source = PROJECT / "tests/fixtures/v3/gap-decisions" / f"{Path(fixture).name}.yml"
-    root = copy_frozen_fixture(source, repo / "fixture")
-    disk_before = fixture_content(repo / "fixture")
-    sha = commit(repo, "frozen v3 CLI fixture")
-    monkeypatch.chdir(repo)
+    root = copy_frozen_fixture(source, git_repo / "fixture")
+    disk_before = fixture_content(git_repo / "fixture")
+    sha = commit(git_repo, "frozen v3 CLI fixture")
+    monkeypatch.chdir(git_repo)
     cases = json.loads((GOLDENS / fixture).with_suffix(".json").read_text(encoding="utf-8"))
     assert [case["args"] for case in cases] == frozen_cli_commands(root)
     frozen_load = frozen_readers(monkeypatch)
@@ -98,12 +98,12 @@ def test_frozen_cli_output(repo, monkeypatch, capsys, fixture):
         for case in cases:
             argv = [*case["args"], str(root), "--rev", revision]
             code = run(argv)
-            assert fixture_content(repo / "fixture") == disk_before, f"fixture content changed: {argv}"
+            assert fixture_content(git_repo / "fixture") == disk_before, f"fixture content changed: {argv}"
             captured = capsys.readouterr()
             expected = "".join(case["stdout"])
             for marker, value in (
                 ("@FIXTURE@", str(root)),
-                ("@REPO@", str(repo)),
+                ("@REPO@", str(git_repo)),
                 ("@REV@", sha if revision == "HEAD" else "."),
                 ("@REQUESTED@", " | requested revision: HEAD" if revision == "HEAD" else ""),
             ):
@@ -113,7 +113,7 @@ def test_frozen_cli_output(repo, monkeypatch, capsys, fixture):
 
 
 @pytest.mark.parametrize("mutation", ["cold-show", "flow-only-check"])
-def test_frozen_cli_detects_command_regressions(repo, monkeypatch, capsys, mutation):
+def test_frozen_cli_detects_command_regressions(git_repo, monkeypatch, capsys, mutation):
     """ogy-pmla: Frozen bytes reject regressions hidden by warmed or identity-cached inputs."""
     module = cli_module.cli_show if mutation == "cold-show" else cli_module.cli_check
     invoke = module.invoke
@@ -132,7 +132,7 @@ def test_frozen_cli_detects_command_regressions(repo, monkeypatch, capsys, mutat
 
     monkeypatch.setattr(module, "invoke", broken)
     with pytest.raises(AssertionError):
-        test_frozen_cli_output(repo, monkeypatch, capsys, "delegate-handled")
+        test_frozen_cli_output(git_repo, monkeypatch, capsys, "delegate-handled")
 
 
 def test_frozen_readers_check_every_cold_command(monkeypatch, tmp_path):
@@ -174,7 +174,7 @@ def test_frozen_readers_check_every_cold_command(monkeypatch, tmp_path):
     assert len(cold.entries) > len(first.entries)
 
 
-def test_frozen_cli_detects_checker_mutation_after_findings(repo, monkeypatch, capsys):
+def test_frozen_cli_detects_checker_mutation_after_findings(git_repo, monkeypatch, capsys):
     """ogy-pmla: Readiness sees checker side effects even when findings are unchanged."""
     checker = cli_module.cli_check.check
     calls = []
@@ -188,11 +188,11 @@ def test_frozen_cli_detects_checker_mutation_after_findings(repo, monkeypatch, c
 
     monkeypatch.setattr(cli_module.cli_check, "check", broken)
     with pytest.raises(AssertionError):
-        test_frozen_cli_output(repo, monkeypatch, capsys, "delegate-handled")
+        test_frozen_cli_output(git_repo, monkeypatch, capsys, "delegate-handled")
 
 
 @pytest.mark.parametrize("mutation", ["delete", "directory", "symlink", "replace-directory"])
-def test_frozen_cli_detects_checker_deleting_flow_on_disk(repo, monkeypatch, capsys, mutation):
+def test_frozen_cli_detects_checker_deleting_flow_on_disk(git_repo, monkeypatch, capsys, mutation):
     """ogy-fslp: Shared loading must not hide a checker deleting working-copy input."""
     checker = cli_module.cli_check.check
     deleted = []
@@ -200,16 +200,16 @@ def test_frozen_cli_detects_checker_deleting_flow_on_disk(repo, monkeypatch, cap
     def broken(snapshot):
         findings = checker(snapshot)
         if not deleted:
-            path = repo / "fixture/removed.yml"
+            path = git_repo / "fixture/removed.yml"
             if mutation == "delete":
-                path = next((repo / "fixture/flow").glob("*.yml"))
+                path = next((git_repo / "fixture/flow").glob("*.yml"))
                 path.unlink()
             elif mutation == "directory":
                 path.mkdir()
             elif mutation == "symlink":
                 path.symlink_to("missing")
             else:
-                path = repo / "fixture/empty"
+                path = git_repo / "fixture/empty"
                 path.rmdir()
                 path.symlink_to("missing", target_is_directory=True)
             deleted.append(path)
@@ -226,7 +226,7 @@ def test_frozen_cli_detects_checker_deleting_flow_on_disk(repo, monkeypatch, cap
 
         monkeypatch.setattr("tests.test_v3_cli.copy_frozen_fixture", with_empty)
     with pytest.raises(AssertionError, match="fixture content changed"):
-        test_frozen_cli_output(repo, monkeypatch, capsys, "delegate-handled")
+        test_frozen_cli_output(git_repo, monkeypatch, capsys, "delegate-handled")
     assert deleted
 
 
@@ -401,13 +401,13 @@ def main_working_files(root, revision, snapshot, *, bootstrap=False):
 
 @pytest.mark.parametrize("explicit", [False, True])
 @pytest.mark.parametrize("oddity", ["ordinary", "yaml-directory", "yaml-directory-link", "hidden-yaml", "nested-yaml", "external-yaml"])
-def test_working_walk_matches_main_selection(repo, tmp_path, monkeypatch, capsys, *, explicit, oddity):
+def test_working_walk_matches_main_selection(git_repo, tmp_path, monkeypatch, capsys, *, explicit, oddity):
     """ogy-ciho: Given odd paths, preserve main's selection and exits except for external YAML containment."""
-    entries = repo / "entries"
+    entries = git_repo / "entries"
     area = entries / "area"
     area.mkdir(parents=True)
     (area / "constitution.yml").write_text("kind: area\nid: constitution\narea: constitution\n")
-    (repo / "base.yml").write_text("format: ogy-v3\nconstitution: area/constitution\n")
+    (git_repo / "base.yml").write_text("format: ogy-v3\nconstitution: area/constitution\n")
     (entries / "nested/deeper").mkdir(parents=True)
     for name in ("notes.md", ".hidden", "nested/deeper/ignored.yaml"):
         (entries / name).write_text("not an entry")
@@ -415,9 +415,9 @@ def test_working_walk_matches_main_selection(repo, tmp_path, monkeypatch, capsys
     outside.write_text("kind: area\nid: outside\narea: outside\n")
     (entries / "readme.md").symlink_to(outside)
     (entries / "internal.txt").symlink_to(area / "constitution.yml")
-    (entries / "dangling.txt").symlink_to(repo / "missing")
-    (repo / "linked.yml").write_text("kind: area\nid: linked\narea: linked\n")
-    (area / "linked.yml").symlink_to(repo / "linked.yml")
+    (entries / "dangling.txt").symlink_to(git_repo / "missing")
+    (git_repo / "linked.yml").write_text("kind: area\nid: linked\narea: linked\n")
+    (area / "linked.yml").symlink_to(git_repo / "linked.yml")
     (entries / "alias").symlink_to(area, target_is_directory=True)
     outside_directory = tmp_path.with_name(tmp_path.name + "-directory")
     outside_directory.mkdir()
@@ -433,9 +433,9 @@ def test_working_walk_matches_main_selection(repo, tmp_path, monkeypatch, capsys
         (entries / "nested/deeper/entry.yml").write_text("not an entry")
     elif oddity == "external-yaml":
         (area / "outside.yml").symlink_to(outside)
-    assert working_paths(entries, repo) == set(entries.rglob("*.yml"))
-    monkeypatch.chdir(repo)
-    argv = ["check", "entries", "--rev", ".", *(["--repo", str(repo)] if explicit else [])]
+    assert working_paths(entries, git_repo) == set(entries.rglob("*.yml"))
+    monkeypatch.chdir(git_repo)
+    argv = ["check", "entries", "--rev", ".", *(["--repo", str(git_repo)] if explicit else [])]
     with monkeypatch.context() as main:
         main.setattr(snapshot_module, "snapshot_files", main_working_files)
         expected = run(argv)

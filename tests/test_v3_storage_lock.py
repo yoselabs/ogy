@@ -203,12 +203,12 @@ def test_containing_base_is_refused_before_lock_or_write(tmp_path, monkeypatch, 
 
 
 @LAYOUTS
-def test_base_identity_never_reads_format_outside_selected_repository(repo, monkeypatch, layout):
+def test_base_identity_never_reads_format_outside_selected_repository(git_repo, monkeypatch, layout):
     """ogy-fb2wl Astra 1: ownership discovery preserves the repository's read boundary."""
-    outside = repo.with_name(repo.name + "-outside")
+    outside = git_repo.with_name(git_repo.name + "-outside")
     root = outside / layout
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
-    alias = repo / "alias"
+    alias = git_repo / "alias"
     alias.symlink_to(root, target_is_directory=True)
     reads = []
     original = Path.read_text
@@ -219,7 +219,7 @@ def test_base_identity_never_reads_format_outside_selected_repository(repo, monk
         return original(path, *args, **kwargs)
 
     monkeypatch.setattr(Path, "read_text", read)
-    snapshot = load(alias, repository=repo)
+    snapshot = load(alias, repository=git_repo)
     assert snapshot.errors and "outside repository" in snapshot.errors[0].text
     assert not reads
 
