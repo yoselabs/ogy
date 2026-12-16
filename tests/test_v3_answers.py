@@ -119,24 +119,24 @@ def test_area_grant_receipt_boundary_matches_its_display(tmp_path, damage):
 
 @pytest.mark.parametrize("operation", ["review", "answer"])
 @pytest.mark.parametrize("alias", [False, True])
-def test_relative_repository_and_parent_alias_share_answer_identity(repo, monkeypatch, operation, alias):
-    """ogy-fqcen: review and answer resolve --repo and parent links exactly like readers."""
-    root = repo / "entries"
+def test_relative_repository_and_parent_alias_share_answer_identity(git_repo, monkeypatch, operation, alias):
+    """ogy-fqcen: review and answer resolve --git_repo and parent links exactly like readers."""
+    root = git_repo / "entries"
     persist_snapshot(root, shop())
     meaning = review_cards(load(root), ["decision/policy"]).fingerprint
-    monkeypatch.chdir(repo.parent)
-    selected = Path(repo.name)
+    monkeypatch.chdir(git_repo.parent)
+    selected = Path(git_repo.name)
     spelling = Path("entries")
     if alias:
-        physical = repo / "physical"
+        physical = git_repo / "physical"
         (physical / "nested").mkdir(parents=True)
-        (repo / "link").symlink_to(physical / "nested", target_is_directory=True)
+        (git_repo / "link").symlink_to(physical / "nested", target_is_directory=True)
         physical_shop = shop()
         physical_shop.entries["parameter/hold"].write("value", 417)
         persist_snapshot(physical / "entries", physical_shop)
         root = physical / "entries"
         meaning = review_cards(load(root), ["decision/policy"]).fingerprint
-        assert meaning != review_cards(load(repo / "entries"), ["decision/policy"]).fingerprint
+        assert meaning != review_cards(load(git_repo / "entries"), ["decision/policy"]).fingerprint
         spelling = Path("link") / ".." / "entries"
     if operation == "review":
         with locked_review(spelling, ["decision/policy"], meaning, by="owner", repository=selected) as receipt:
@@ -153,7 +153,7 @@ def test_relative_repository_and_parent_alias_share_answer_identity(repo, monkey
         assert result.can_save, result.findings
         assert load(root).entries["parameter/hold"].value("value") == 3
         if alias:
-            assert load(repo / "entries").entries["parameter/hold"].value("value") != 3
+            assert load(git_repo / "entries").entries["parameter/hold"].value("value") != 3
 
 
 def test_effective_fixture_uses_the_production_answer_builder(monkeypatch):

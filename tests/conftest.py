@@ -121,3 +121,21 @@ def commit(repo: Path, message: str) -> str:
     run_git(repo, *IDENTITY, "add", "-A", ambient=os.environ)
     run_git(repo, *IDENTITY, "commit", "-q", "-m", message, ambient=os.environ)
     return run_git(repo, "rev-parse", "HEAD", ambient=os.environ).strip()
+
+
+@pytest.fixture
+def git_repo(tmp_path: Path) -> Path:
+    """A Git repository with one commit and nothing of any ontology: the v3 tests lay out their own entries."""
+    init_repo(tmp_path)
+    (tmp_path / "README.md").write_text("a repository\n")
+    commit(tmp_path, "first")
+    return tmp_path
+
+
+@pytest.fixture
+def selected_repo(git_repo: Path) -> tuple[Path, str]:
+    """`git_repo` with a v3 constitution entry committed, and that commit."""
+    entry = git_repo / "entries/area/constitution.yml"
+    entry.parent.mkdir(parents=True)
+    entry.write_text("kind: area\nid: constitution\narea: constitution\n")
+    return git_repo, commit(git_repo, "v3 repository selection")
