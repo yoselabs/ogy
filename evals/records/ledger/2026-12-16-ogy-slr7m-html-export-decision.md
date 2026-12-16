@@ -16,4 +16,5 @@ is a proposal, not an answer.
 
 Verdict: adopt; waits on the owner.
 A second decision, `software/ontology/decision/v3-starter-card` (options plain-decision, port, drop; proposal plain-decision), covers the starter card the v3 capture skill dropped; the other five dropped mechanisms are in deferred bead ogy-3kty8.
+A third decision, `software/ontology/decision/v3-owner-inputs-delegation` (options owner-decides, fable-decides; proposal fable-decides), asks whether the coordinator may answer three waiting v3 decisions under delegation; unanswered.
 Record: ogy-slr7m.
