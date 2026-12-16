@@ -9,6 +9,7 @@ from tests.test_convert import small
 
 from ogy.convert import convert_kb
 from ogy.convert.coerce import mapping, sequence
+from ogy.convert.plan import converted_context
 from ogy.v3.answers import answer_batch
 from ogy.v3.history_events import read_event
 from ogy.v3.review_cards import review_cards
@@ -335,3 +336,9 @@ def test_an_owner_answer_beside_an_agents_says_so(tmp_path: Path) -> None:
     owner, delegated = (row.reason for row in conversion.answers)
     assert "owner answer" in owner
     assert "delegation" in delegated
+
+
+def test_the_answer_receipts_name_the_constitution_area_the_base_will_have(tmp_path: Path) -> None:
+    """The snapshot an event is built against reads the converted `base.yml` (area/principles), never v3's default area/constitution."""
+    assert convert_kb(kb(tmp_path), history=history()).events
+    assert converted_context().constitution == "area/principles"

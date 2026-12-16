@@ -5,26 +5,26 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 ## Summary
 
 - v3 entries built: 667 (invalid: 0)
-- history events built: 249; retained content: 245
-- owner answers: 172 emitted as answer events, 413 listed (history cannot establish them)
+- history events built: 248; retained content: 243
+- owner answers: 171 emitted as answer events, 414 listed (history cannot establish them)
 - rule and decision pairs merged: 41
 - id clashes refused: 13
 - identity rows by status: converted 2130, folded 5, lost 44, merged 125, refused 45, removed 93
-- top-level fields (partial: read, part of it has no home) by status: awaiting-4b 438, converted 2126, lost 1125, partial 349, refused 136
+- top-level fields (partial: read, part of it has no home) by status: awaiting-4b 439, converted 2125, lost 1125, partial 349, refused 136
 - loss rows: 2317; reviewed readings: 1898
 - built files not carried: 147 (299 lines)
 - unaccounted values: 0
 - unread inputs: 0
-- v3 check findings on the converted base: 831 (CALL_DESCRIPTION 2, CALL_HANDLING 8, CALL_TIMING 2, DATA_REASON 2, ENTRY_LINK 143, FLOW_START 25, KNOWN_REASON 357, MISSING_ALTERNATIVES 66, PARAMETER_CONSUMER 11, ROOTED_REASON 197, STEP_ACTION 12, STEP_REACHABILITY 2, SUBJECT_ID 3, UNANSWERED_PAIN 1)
+- v3 check findings on the converted base: 823 (CALL_DESCRIPTION 2, CALL_HANDLING 8, CALL_TIMING 2, DATA_REASON 2, ENTRY_LINK 143, FLOW_START 25, KNOWN_REASON 350, MISSING_ALTERNATIVES 66, PARAMETER_CONSUMER 11, ROOTED_REASON 197, STEP_ACTION 12, STEP_REACHABILITY 2, SUBJECT_ID 2, UNANSWERED_PAIN 1)
 
 ## awaiting phase 4b (owner decision)
 
-438 top-level fields hold owner agreements or answers; none was converted.
+439 top-level fields hold owner agreements or answers; none was converted.
 
 | field | count |
 |---|---|
 | agreed | 177 |
-| answers | 261 |
+| answers | 262 |
 
 933 nested owner answers (option `decided`, step and attribute `agreed`) wait the same way; 860 option `decided_of` fingerprints wait with them.
 

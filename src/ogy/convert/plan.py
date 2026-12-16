@@ -6,7 +6,9 @@ from dataclasses import dataclass, field
 
 from ogy.convert.model import CONVERTED, FOLDED, MERGED, REFUSED, IdentityRow, Refusal
 from ogy.v3.identities import collision_key
+from ogy.v3.snapshot import Context, validate_context
 lazy from ogy.convert.reader import V1Entry
+lazy from ogy.v3.values import Value
 
 HOSTS = {
     "actor": "actor",
@@ -31,6 +33,17 @@ V3_AREAS = {
 def v3_area(name: str) -> str:
     """The v3 id of a v1 area name: only the two areas that share a word with a term are renamed."""
     return V3_AREAS.get(name, name)
+
+
+BASE: dict[str, Value] = {
+    "format": "ogy-v3",
+    "constitution": f"area/{v3_area('constitution')}",
+}  # the converted base's base.yml; every snapshot the converter builds reads it
+
+
+def converted_context() -> Context:
+    """The v3 context of the converted base: the same `base.yml` the output holds, so a receipt names the constitution area it will have."""
+    return validate_context(BASE)
 
 
 def v3_ident(entry: V1Entry) -> str:

@@ -14,6 +14,7 @@ from dataclasses import replace
 from ogy.convert.answer_proof import DELEGATED, Candidate, Sources, Step, candidate, converted_option, instant
 from ogy.convert.coerce import mapping, sequence
 from ogy.convert.model import AWAITING, CONVERTED, AnswerRow, Conversion, FieldRow, V1History
+from ogy.convert.plan import converted_context
 from ogy.convert.sentinels import strip
 from ogy.convert.track import plain
 from ogy.v3.answers import answer_data, selections
@@ -113,7 +114,9 @@ def replay(out: Conversion, found: list[Candidate], rows: dict[str, str]) -> set
             records[address] = validate_entry(strip(data), address)
         except ValueError:
             continue
-    base = Snapshot(entries={a: r for a, r in records.items() if a not in created})  # each chain starts here: chains share no entry
+    base = Snapshot(
+        entries={a: r for a, r in records.items() if a not in created}, context=converted_context()
+    )  # each chain starts here: chains share no entry
     content: dict[str, Value] = {}
     events: dict[str, Value] = {}
     emitted: set[str] = set()
