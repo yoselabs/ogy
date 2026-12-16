@@ -20,7 +20,7 @@ it is clean; the fixture needs an `ogy.yml` naming its evidence suffixes, as its
 
 | Run | v3 entries | invalid | events | pairs merged | clashes refused | fields: converted / lost / refused / awaiting 4b |
 |---|---:|---:|---:|---:|---:|---|
-| `own-kb` (docs/kb, v1) | 661 | 0 | 253 | 41 | 14 | 2034 converted / 347 partial / 1114 lost / 145 refused / 504 awaiting |
+| `own-kb` (docs/kb, v1) | 661 | 0 | 249 | 41 | 14 | 2034 converted / 347 partial / 1114 lost / 145 refused / 504 awaiting |
 | `tool-library` (fixture) | 25 | 0 | 1 | 0 | 4 | 71 converted / 15 partial / 53 lost / 37 refused / 6 awaiting |
 
 Files per run: `loss-report.md` (summary by §9 row), `loss-detail.md` (every loss, one row each, with address, field path

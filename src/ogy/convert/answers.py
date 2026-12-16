@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from ogy.convert.answer_proof import Candidate, Sources, Step, candidate, converted_option, instant
+from ogy.convert.answer_proof import DELEGATED, Candidate, Sources, Step, candidate, converted_option, instant
 from ogy.convert.coerce import mapping, sequence
 from ogy.convert.model import AWAITING, CONVERTED, AnswerRow, Conversion, FieldRow, V1History
 from ogy.convert.sentinels import strip
@@ -134,6 +134,13 @@ def replay(out: Conversion, found: list[Candidate], rows: dict[str, str]) -> set
     return emitted
 
 
+def reason_of(reason: str, answer: dict[str, Value]) -> str:
+    """The reason an answer is listed: an owner answer listed because another answer of its decision was an agent's says so."""
+    if reason == DELEGATED and "delegated" not in answer:
+        return "an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole"
+    return reason
+
+
 def emit_answers(out: Conversion, entries: list[V1Entry], plan: Plan, history: V1History | None) -> None:
     """Add one answer event per v1 owner answer history proves, and one listed row for each answer it does not."""
     decisions = [e for e in entries if e.kind == "decision" and mapping(plain(e.data)).get("answers")]
@@ -150,8 +157,11 @@ def emit_answers(out: Conversion, entries: list[V1Entry], plan: Plan, history: V
     clashing(found, rows, out.entries)
     emitted = replay(out, [item for item in found if item.entry.address not in rows], rows)
     for entry in decisions:
-        count = len(sequence(mapping(plain(entry.data)).get("answers")))
-        out.answers.extend(AnswerRow(entry.address, i, entry.address in emitted, rows.get(entry.address, "")) for i in range(count))
+        answers = sequence(mapping(plain(entry.data)).get("answers"))
+        out.answers.extend(
+            AnswerRow(entry.address, i, entry.address in emitted, reason_of(rows.get(entry.address, ""), mapping(answers[i])))
+            for i in range(len(answers))
+        )
         if entry.address in emitted:
             out.fields[:] = [
                 FieldRow(r.v1, r.name, CONVERTED) if (r.v1, r.name, r.status) == (entry.address, "answers", AWAITING) else r

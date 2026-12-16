@@ -1,6 +1,6 @@
 # Owner answers
 
-## emitted as a v3 answer event: 176
+## emitted as a v3 answer event: 172
 
 - product/capture/decision/code-is-an-entry (answer 1)
 - product/capture/decision/dont-know-answer (answer 1)
@@ -36,7 +36,6 @@
 - product/review/decision/challenged-ground-asked-first (answer 1)
 - product/review/decision/confirm-hedged-answers (answer 1)
 - product/review/decision/delegation-is-checked (answer 1)
-- product/review/decision/language-rule-triage-delegation (answer 1)
 - software/checks/decision/outdated-decided (answer 1)
 - software/checks/decision/shared-used-by-one (answer 1)
 - software/cli/decision/agent-view-projection (answer 1)
@@ -116,12 +115,10 @@
 - software/ontology/decision/principle-check-before-adding (answer 1)
 - software/ontology/decision/program-actor-direction (answer 1)
 - software/ontology/decision/proportion-home (answer 1)
-- software/ontology/decision/proposal-history (answer 1)
 - software/ontology/decision/readers-are-rechecked (answer 1)
 - software/ontology/decision/reason-changed-is-work (answer 1)
 - software/ontology/decision/reason-one-home (answer 1)
 - software/ontology/decision/removal-waits-for-the-answer (answer 1)
-- software/ontology/decision/rows-are-a-family (answer 1)
 - software/ontology/decision/rule-proof-reach (answer 1)
 - software/ontology/decision/satisfier-reaches-its-rule (answer 1)
 - software/ontology/decision/sets-and-parts (answer 1)
@@ -145,7 +142,6 @@
 - software/ontology/decision/v3-history-layout (answer 1)
 - software/ontology/decision/v3-html-export (answer 1)
 - software/ontology/decision/v3-layers-principle (answer 1)
-- software/ontology/decision/v3-owner-inputs-delegation (answer 1)
 - software/ontology/decision/v3-parameter-line (answer 1)
 - software/ontology/decision/v3-proposed-sections (answer 1)
 - software/ontology/decision/v3-reader-consistency (answer 1)
@@ -179,7 +175,7 @@
 - software/writes/decision/write-prints-all-owed (answer 1)
 - software/writes/decision/write-refuses-any-new-finding (answer 1)
 
-## the question or an option was edited after the answer: the options the owner saw are not the converted ones: 225
+## the question or an option was edited after the answer: the options the owner saw are not the converted ones: 216
 
 - product/capture/decision/from-pain-to-built (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - product/capture/decision/from-pain-to-built (answer 2): the question or an option was edited after the answer: the options the owner saw are not the converted ones
@@ -198,9 +194,7 @@
 - product/inspection/decision/card-area (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - product/inspection/decision/card-readings (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - product/inspection/decision/card-readings (answer 2): the question or an option was edited after the answer: the options the owner saw are not the converted ones
-- product/inspection/decision/contextual-view-structure (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - product/inspection/decision/decision-statement (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
-- product/inspection/decision/derived-relations-declared (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - product/inspection/decision/design-waits-in-do-now (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - product/inspection/decision/detail-sentence (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - product/inspection/decision/do-now (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
@@ -217,15 +211,9 @@
 - product/inspection/decision/relayed-why (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - product/inspection/decision/task-identity (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - product/inspection/decision/task-identity (answer 2): the question or an option was edited after the answer: the options the owner saw are not the converted ones
-- product/inspection/decision/view-command-contract (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
-- product/inspection/decision/view-command-contract (answer 2): the question or an option was edited after the answer: the options the owner saw are not the converted ones
-- product/inspection/decision/view-delivery (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
-- product/inspection/decision/view-delivery (answer 2): the question or an option was edited after the answer: the options the owner saw are not the converted ones
-- product/inspection/decision/viewer-is-an-interface (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - product/inspection/decision/why-chain-on-board (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - product/inspection/decision/why-chain-on-board (answer 2): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - product/inspection/decision/why-chain-on-board (answer 3): the question or an option was edited after the answer: the options the owner saw are not the converted ones
-- product/inspection/decision/zoom-bands (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - product/language/decision/because-term (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - product/language/decision/because-term (answer 2): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - product/language/decision/word-senses (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
@@ -250,12 +238,8 @@
 - product/review/decision/re-ask-card-shows-drops (answer 2): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - product/review/decision/removal-cost-on-card (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - product/review/decision/removal-cost-on-card (answer 2): the question or an option was edited after the answer: the options the owner saw are not the converted ones
-- product/review/decision/review-delegation (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
-- product/review/decision/review-delegation (answer 2): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - product/review/decision/second-model-reads (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - product/review/decision/second-model-reads (answer 2): the question or an option was edited after the answer: the options the owner saw are not the converted ones
-- product/review/decision/structural-delegation (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
-- product/review/decision/structural-delegation (answer 2): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - product/review/decision/why-own-letter (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - software/checks/decision/check-every-commit (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - software/checks/decision/check-every-commit (answer 2): the question or an option was edited after the answer: the options the owner saw are not the converted ones
@@ -341,6 +325,7 @@
 - software/ontology/decision/preventive-detection (answer 3): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - software/ontology/decision/principle-own-card (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - software/ontology/decision/product-layer-name (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/proposal-history (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - software/ontology/decision/proposal-is-written (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - software/ontology/decision/re-ask-conditions (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - software/ontology/decision/readiness-computed (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
@@ -348,6 +333,7 @@
 - software/ontology/decision/reason-is-owed (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - software/ontology/decision/repository-kinds (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - software/ontology/decision/repository-kinds (answer 2): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/rows-are-a-family (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - software/ontology/decision/rule-constrains (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - software/ontology/decision/rule-constrains (answer 2): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - software/ontology/decision/rule-triage-delegation (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
@@ -365,6 +351,7 @@
 - software/ontology/decision/term-names (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - software/ontology/decision/term-names (answer 2): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - software/ontology/decision/unused-actor-entity-handler (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
+- software/ontology/decision/v3-owner-inputs-delegation (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - software/ontology/decision/what-a-new-kb-starts-with (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - software/ontology/decision/which-kinds-need-proof (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - software/ontology/decision/which-kinds-need-proof (answer 2): the question or an option was edited after the answer: the options the owner saw are not the converted ones
@@ -407,92 +394,92 @@
 - software/writes/decision/set-edited-with-no-answer (answer 2): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 - software/writes/decision/who-may-say-yes (answer 1): the question or an option was edited after the answer: the options the owner saw are not the converted ones
 
-## answered under a delegation: an agent's answer, not the owner's: 85
+## an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole: 46
 
-- product/language/decision/area-word (answer 1): answered under a delegation: an agent's answer, not the owner's
+- product/language/decision/area-word (answer 1): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- product/language/decision/glossary-is-in-the-ontology (answer 1): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- product/language/decision/glossary-is-in-the-ontology (answer 2): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- product/language/decision/glossary-is-in-the-ontology (answer 4): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- product/language/decision/glossary-per-layer (answer 1): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- product/language/decision/glossary-per-layer (answer 2): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- product/language/decision/glossary-per-layer (answer 4): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- product/language/decision/shared-entries-home (answer 1): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- product/language/decision/shared-entries-home (answer 2): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- product/language/decision/shared-entries-home (answer 4): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- product/language/decision/shared-entries-home (answer 6): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- product/language/decision/term-shape (answer 1): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- product/language/decision/terms-are-types (answer 1): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/checks/decision/glossary-keeps-only-distinctions (answer 2): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/cli/decision/citations-outside-python (answer 2): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/cli/decision/no-views (answer 2): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/cli/decision/no-views (answer 3): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/ontology/decision/actor-layers (answer 1): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/ontology/decision/actor-layers (answer 2): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/ontology/decision/actor-layers (answer 3): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/ontology/decision/actor-program (answer 2): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/ontology/decision/area-entry (answer 1): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/ontology/decision/area-entry (answer 2): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/ontology/decision/constitution-home (answer 1): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/ontology/decision/constitution-home (answer 3): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/ontology/decision/dependency-choice-is-a-decision (answer 2): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/ontology/decision/goal-realized-by-capability (answer 2): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/ontology/decision/goal-realized-by-capability (answer 3): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/ontology/decision/graph-rules-declared (answer 1): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/ontology/decision/guide-kind (answer 1): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/ontology/decision/handler-performs-rows-without-effect (answer 2): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/ontology/decision/list-attr-of (answer 1): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/ontology/decision/list-attr-of (answer 2): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/ontology/decision/rule-linked-by-follower (answer 1): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/ontology/decision/rule-linked-by-follower (answer 2): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/ontology/decision/rule-linked-by-follower (answer 4): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/ontology/decision/smaller-next-step (answer 1): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/packaging/decision/one-package-now (answer 1): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/setup/decision/init-hook-owner (answer 2): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/storage/decision/glossary-yaml-only (answer 1): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/storage/decision/glossary-yaml-only (answer 2): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/storage/decision/glossary-yaml-only (answer 4): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/storage/decision/moving-entries (answer 1): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/storage/decision/moving-entries (answer 2): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/storage/decision/moving-entries (answer 4): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+- software/storage/decision/questions-live-in-decisions (answer 1): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
+
+## answered under a delegation: an agent's answer, not the owner's: 36
+
 - product/language/decision/area-word (answer 2): answered under a delegation: an agent's answer, not the owner's
-- product/language/decision/glossary-is-in-the-ontology (answer 1): answered under a delegation: an agent's answer, not the owner's
-- product/language/decision/glossary-is-in-the-ontology (answer 2): answered under a delegation: an agent's answer, not the owner's
 - product/language/decision/glossary-is-in-the-ontology (answer 3): answered under a delegation: an agent's answer, not the owner's
-- product/language/decision/glossary-is-in-the-ontology (answer 4): answered under a delegation: an agent's answer, not the owner's
 - product/language/decision/glossary-is-in-the-ontology (answer 5): answered under a delegation: an agent's answer, not the owner's
-- product/language/decision/glossary-per-layer (answer 1): answered under a delegation: an agent's answer, not the owner's
-- product/language/decision/glossary-per-layer (answer 2): answered under a delegation: an agent's answer, not the owner's
 - product/language/decision/glossary-per-layer (answer 3): answered under a delegation: an agent's answer, not the owner's
-- product/language/decision/glossary-per-layer (answer 4): answered under a delegation: an agent's answer, not the owner's
 - product/language/decision/glossary-per-layer (answer 5): answered under a delegation: an agent's answer, not the owner's
-- product/language/decision/shared-entries-home (answer 1): answered under a delegation: an agent's answer, not the owner's
-- product/language/decision/shared-entries-home (answer 2): answered under a delegation: an agent's answer, not the owner's
 - product/language/decision/shared-entries-home (answer 3): answered under a delegation: an agent's answer, not the owner's
-- product/language/decision/shared-entries-home (answer 4): answered under a delegation: an agent's answer, not the owner's
 - product/language/decision/shared-entries-home (answer 5): answered under a delegation: an agent's answer, not the owner's
-- product/language/decision/shared-entries-home (answer 6): answered under a delegation: an agent's answer, not the owner's
-- product/language/decision/term-shape (answer 1): answered under a delegation: an agent's answer, not the owner's
 - product/language/decision/term-shape (answer 2): answered under a delegation: an agent's answer, not the owner's
-- product/language/decision/terms-are-types (answer 1): answered under a delegation: an agent's answer, not the owner's
 - product/language/decision/terms-are-types (answer 2): answered under a delegation: an agent's answer, not the owner's
 - software/checks/decision/glossary-keeps-only-distinctions (answer 1): answered under a delegation: an agent's answer, not the owner's
-- software/checks/decision/glossary-keeps-only-distinctions (answer 2): answered under a delegation: an agent's answer, not the owner's
 - software/cli/decision/citations-outside-python (answer 1): answered under a delegation: an agent's answer, not the owner's
-- software/cli/decision/citations-outside-python (answer 2): answered under a delegation: an agent's answer, not the owner's
 - software/cli/decision/no-views (answer 1): answered under a delegation: an agent's answer, not the owner's
-- software/cli/decision/no-views (answer 2): answered under a delegation: an agent's answer, not the owner's
-- software/cli/decision/no-views (answer 3): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/actor-layers (answer 1): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/actor-layers (answer 2): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/actor-layers (answer 3): answered under a delegation: an agent's answer, not the owner's
 - software/ontology/decision/actor-layers (answer 4): answered under a delegation: an agent's answer, not the owner's
 - software/ontology/decision/actor-program (answer 1): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/actor-program (answer 2): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/area-entry (answer 1): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/area-entry (answer 2): answered under a delegation: an agent's answer, not the owner's
 - software/ontology/decision/area-entry (answer 3): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/constitution-home (answer 1): answered under a delegation: an agent's answer, not the owner's
 - software/ontology/decision/constitution-home (answer 2): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/constitution-home (answer 3): answered under a delegation: an agent's answer, not the owner's
 - software/ontology/decision/constitution-home (answer 4): answered under a delegation: an agent's answer, not the owner's
 - software/ontology/decision/dependency-choice-is-a-decision (answer 1): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/dependency-choice-is-a-decision (answer 2): answered under a delegation: an agent's answer, not the owner's
 - software/ontology/decision/goal-realized-by-capability (answer 1): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/goal-realized-by-capability (answer 2): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/goal-realized-by-capability (answer 3): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/graph-rules-declared (answer 1): answered under a delegation: an agent's answer, not the owner's
 - software/ontology/decision/graph-rules-declared (answer 2): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/guide-kind (answer 1): answered under a delegation: an agent's answer, not the owner's
 - software/ontology/decision/guide-kind (answer 2): answered under a delegation: an agent's answer, not the owner's
 - software/ontology/decision/handler-performs-rows-without-effect (answer 1): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/handler-performs-rows-without-effect (answer 2): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/list-attr-of (answer 1): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/list-attr-of (answer 2): answered under a delegation: an agent's answer, not the owner's
 - software/ontology/decision/list-attr-of (answer 3): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/proposal-sets (answer 1): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/proposal-sets (answer 2): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/proposal-sets (answer 3): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/rule-linked-by-follower (answer 1): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/rule-linked-by-follower (answer 2): answered under a delegation: an agent's answer, not the owner's
 - software/ontology/decision/rule-linked-by-follower (answer 3): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/rule-linked-by-follower (answer 4): answered under a delegation: an agent's answer, not the owner's
 - software/ontology/decision/rule-linked-by-follower (answer 5): answered under a delegation: an agent's answer, not the owner's
-- software/ontology/decision/smaller-next-step (answer 1): answered under a delegation: an agent's answer, not the owner's
 - software/ontology/decision/smaller-next-step (answer 2): answered under a delegation: an agent's answer, not the owner's
 - software/ontology/decision/v3-ontology-area-id (answer 1): answered under a delegation: an agent's answer, not the owner's
 - software/ontology/decision/v3-repeat-safety (answer 1): answered under a delegation: an agent's answer, not the owner's
 - software/ontology/decision/v3-starter-card (answer 1): answered under a delegation: an agent's answer, not the owner's
 - software/ontology/decision/withdraw-keeps-empty-mapping (answer 1): answered under a delegation: an agent's answer, not the owner's
-- software/packaging/decision/one-package-now (answer 1): answered under a delegation: an agent's answer, not the owner's
 - software/packaging/decision/one-package-now (answer 2): answered under a delegation: an agent's answer, not the owner's
 - software/setup/decision/init-hook-owner (answer 1): answered under a delegation: an agent's answer, not the owner's
-- software/setup/decision/init-hook-owner (answer 2): answered under a delegation: an agent's answer, not the owner's
-- software/storage/decision/glossary-yaml-only (answer 1): answered under a delegation: an agent's answer, not the owner's
-- software/storage/decision/glossary-yaml-only (answer 2): answered under a delegation: an agent's answer, not the owner's
 - software/storage/decision/glossary-yaml-only (answer 3): answered under a delegation: an agent's answer, not the owner's
-- software/storage/decision/glossary-yaml-only (answer 4): answered under a delegation: an agent's answer, not the owner's
 - software/storage/decision/glossary-yaml-only (answer 5): answered under a delegation: an agent's answer, not the owner's
-- software/storage/decision/moving-entries (answer 1): answered under a delegation: an agent's answer, not the owner's
-- software/storage/decision/moving-entries (answer 2): answered under a delegation: an agent's answer, not the owner's
 - software/storage/decision/moving-entries (answer 3): answered under a delegation: an agent's answer, not the owner's
-- software/storage/decision/moving-entries (answer 4): answered under a delegation: an agent's answer, not the owner's
-- software/storage/decision/questions-live-in-decisions (answer 1): answered under a delegation: an agent's answer, not the owner's
 - software/storage/decision/questions-live-in-decisions (answer 2): answered under a delegation: an agent's answer, not the owner's
 
 ## the effect on is a deletion, a part or has no v3 entry (a listed loss): 35
@@ -552,6 +539,25 @@
 - software/ontology/decision/changed-by-is-shown (answer 1): software/ontology/rule/changed-decision-says-so existed before the answer or was not created by it: its independent content needs the next step
 - software/ontology/decision/claims-name-what-was-shown (answer 1): software/ontology/rule/claim-names-what-was-shown existed before the answer or was not created by it: its independent content needs the next step
 
+## the decision was moved: its history before the move is not followed, so the question the owner answered cannot be proven: 16
+
+- product/inspection/decision/contextual-view-structure (answer 1): the decision was moved: its history before the move is not followed, so the question the owner answered cannot be proven
+- product/inspection/decision/derived-relations-declared (answer 1): the decision was moved: its history before the move is not followed, so the question the owner answered cannot be proven
+- product/inspection/decision/view-command-contract (answer 1): the decision was moved: its history before the move is not followed, so the question the owner answered cannot be proven
+- product/inspection/decision/view-command-contract (answer 2): the decision was moved: its history before the move is not followed, so the question the owner answered cannot be proven
+- product/inspection/decision/view-delivery (answer 1): the decision was moved: its history before the move is not followed, so the question the owner answered cannot be proven
+- product/inspection/decision/view-delivery (answer 2): the decision was moved: its history before the move is not followed, so the question the owner answered cannot be proven
+- product/inspection/decision/viewer-is-an-interface (answer 1): the decision was moved: its history before the move is not followed, so the question the owner answered cannot be proven
+- product/inspection/decision/zoom-bands (answer 1): the decision was moved: its history before the move is not followed, so the question the owner answered cannot be proven
+- product/review/decision/review-delegation (answer 1): the decision was moved: its history before the move is not followed, so the question the owner answered cannot be proven
+- product/review/decision/review-delegation (answer 2): the decision was moved: its history before the move is not followed, so the question the owner answered cannot be proven
+- product/review/decision/structural-delegation (answer 1): the decision was moved: its history before the move is not followed, so the question the owner answered cannot be proven
+- product/review/decision/structural-delegation (answer 2): the decision was moved: its history before the move is not followed, so the question the owner answered cannot be proven
+- product/work-flow/decision/change-scatter (answer 1): the decision was moved: its history before the move is not followed, so the question the owner answered cannot be proven
+- software/ontology/decision/proposal-sets (answer 1): the decision was moved: its history before the move is not followed, so the question the owner answered cannot be proven
+- software/ontology/decision/proposal-sets (answer 2): the decision was moved: its history before the move is not followed, so the question the owner answered cannot be proven
+- software/ontology/decision/proposal-sets (answer 3): the decision was moved: its history before the move is not followed, so the question the owner answered cannot be proven
+
 ## the decision has no converted entry: 14
 
 - product/inspection/decision/overlap-read (answer 1): the decision has no converted entry
@@ -598,12 +604,11 @@
 - software/writes/decision/edits-only-through-ogy (answer 1): software/writes/rule/agents-edit-only-through-ogy was not left as the option prescribes: an independent edit rode in the answer commit
 - software/writes/decision/null-means-no (answer 1): software/writes/rule/null-in-sets-is-no was not left as the option prescribes: an independent edit rode in the answer commit
 
-## the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created: 8
+## the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created: 7
 
 - product/inspection/decision/map-layers (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
 - product/inspection/decision/map-modes (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
 - product/inspection/decision/next-step-after-entry (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
-- product/work-flow/decision/change-scatter (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
 - software/ontology/decision/note-facts-and-record-facts (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
 - software/ontology/decision/pain-owes-rival-answers (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
 - software/ontology/decision/starter-card-reason (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
@@ -617,3 +622,7 @@
 ## v3 could not replay the answers: replaying the answers does not reproduce the converted: 1
 
 - product/language/decision/term-sources (answer 1): v3 could not replay the answers: replaying the answers does not reproduce the converted decision/term-use-is-computed
+
+## the chosen option carries meaning v3 does not hold here (delegates, declares or keeps): 1
+
+- product/review/decision/language-rule-triage-delegation (answer 1): the chosen option carries meaning v3 does not hold here (delegates, declares or keeps)

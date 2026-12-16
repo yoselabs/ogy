@@ -86,6 +86,10 @@ class V1History(Protocol):
         unreadable revision is no proof that the file was absent."""
         ...
 
+    def moved(self, path: str) -> bool:
+        """True when the file came to this path by a move (`ogy move`), so its history before the move is not this path's."""
+        ...
+
 
 @dataclass(frozen=True)
 class AnswerRow:
