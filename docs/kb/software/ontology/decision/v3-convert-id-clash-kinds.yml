@@ -1,0 +1,21 @@
+because:
+- software/ontology/decision/v3-convert-v1-answers
+question: v1 holds an entity and a term of one id, and a principle and a decision of one id (5 groups); v3 ids are global. What does the conversion do with each pair?
+context: Roadmap class A, 10 decisions. Today both sides of a pair are refused (evals/convert/README.md, owner questions 1 and 2). A rule and a decision of one id already merge into one decision (41 pairs).
+options:
+  merge:
+    label: Merge each pair into one v3 entry that keeps the id and carries both sentences
+    decided: An entity and a term, or a principle and a decision, of one id convert as one v3 entry with both sentences.
+    decided_of: 42a7b69fb3ca
+  refuse:
+    label: Refuse both sides of the pair, as today, and list them for you
+    decided: An entity and a term, or a principle and a decision, of one id are refused whole and listed for the owner.
+    decided_of: 1e984b2a6e72
+  rename:
+    label: One side keeps the id; you name a new v3 id for the other, pair by pair
+    decided: In a pair of one id, one side keeps it and the owner names a new v3 id for the other.
+    decided_of: 69c62b3fc31f
+proposal:
+  chose: merge
+  why: A pair of one id names one concept twice; merging keeps both sentences and invents no id, as the rule and decision pairs show.
+  heard: 'The coordinator relayed that this id rule is the gap behind class A (10 decisions); lean: merge both.'

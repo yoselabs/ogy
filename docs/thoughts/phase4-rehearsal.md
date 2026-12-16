@@ -83,8 +83,8 @@ None is a crash, a refused write or a lost entry. Everything is a hole the v3 ch
    answers on the owner's behalf. The card needs the `ontology` area to exist first (ogy-ryebb): a grant binds an area, and
    188 of the 429 answered decisions (52 of the changed ones) sit there. I did not run slice 26, so I cannot confirm the grant refuses an area with no entry; check before the card.
 2. **One sitting for the changed-meaning batch**: the 159 decisions in the 18 areas of the table (the three largest hold 89: `software/ontology`, `product/review`, `software/writes`), after Fable has passed them.
-   Class A needs a word on the clash rule (README owner questions 1 to 3) and class C is a yes or no to the agent's pending proposal.
-3. **Not a card, but needed first**: O5 (the layers principle) and the clash rule; the converter cannot issue the review until ogy-f52eu is built.
+   Class A waits on the id-clash decision (`software/ontology/decision/v3-convert-id-clash-kinds`, proposed; README owner questions 1 and 2) and class C is a yes or no to the agent's pending proposal (O4 is answered: owner-wins).
+3. **Not a card, but needed first**: the clash rule (proposed, unanswered). O5 is answered (reword) and the areas are renamed `kind-model` and `principles` (`v3-ontology-area-id`); the converter cannot issue the review until ogy-f52eu is built.
 
 Assumption to confirm: the 270 unchanged answers are carried by the same delegation (Fable's one card); if each needs the owner's own yes, that is a third batch.
 
