@@ -20,6 +20,7 @@ from ogy.kinds import NAME, Holds, Kind, Shape
 from ogy.layout import Place, locate
 from ogy.ops import run_check
 from ogy.target import KB_DIR, Target
+from ogy.v3.model import literal_data
 from ogy.verdict import RefusalError
 lazy from ogy.ontology import Ontology
 lazy from ogy.v3.values import Value
@@ -164,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
         (out / "identity-map.md").write_text(render_identity_map(conversion))
         (out / "answers.md").write_text(render_answers(conversion))
         any_yaml.replace(out / "base.yml", BASE)
-        any_yaml.replace(out / "events.yml", {"events": conversion.events, "content": conversion.content})
+        any_yaml.replace(out / "events.yml", literal_data({"events": conversion.events, "content": conversion.content}))
     sys.stdout.write(render_summary(conversion, findings))
     return 1 if conversion.unread or conversion.unaccounted() else 0
 
