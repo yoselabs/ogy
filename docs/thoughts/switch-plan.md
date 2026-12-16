@@ -49,3 +49,35 @@ Regenerate, never hand-edit: the `AGENTS.md` blocks above come from the blueprin
 
 ## What is not mechanical
 
+
+## The switch sequence (one sitting)
+
+Inputs: pull requests #198 (`ogy mcp` served by v3, ogy-4uvz) and #199 (`ogy-capture` against the v3 verbs, ogy-6eboo), held open; the
+converted knowledge base from lane D; the deletion tree (a staged working tree plus `v1-deletion-whole.patch`, 573 files, built on #198).
+Steps, each leaving the tree green except where it says otherwise:
+
+1. **Gate on main.** `git fetch`, main's last commit has a green `just check`; no open PR but #198 and #199 touches `src/ogy/entry.py`,
+   `skills/ogy-capture/` or `docs/thoughts/switch-plan.md`.
+2. **Merge #198, then #199** (rebase each on main first; one bare `just check` each; `ogy mcp` then serves the v3 tools).
+3. **Convert the knowledge base** (lane D, ogy-1hpq): run the converter on `docs/kb`, accept it with the owner, commit the converted base
+   under `docs/kb/entries/`. `just ogy3 check docs/kb` is clean. From here the pre-commit hook `kb-staged-check` and the `kb` recipe
+   (the v3 check of `docs/kb`) pass; before it they cannot, which is why the deletion cannot be committed earlier.
+4. **Commit the deletion** on a branch off that main: `git apply --index v1-deletion-whole.patch` (or the worktree), then the edits the
+   patch does not carry (below), one commit, bare `just check` green including `just kb`.
+5. **Merge the deletion pull request.** Then `bd close` the rows of `ogy-slr7m`, `ogy-reta1`, `ogy-byni6`, `ogy-gysjm` and `ogy-1hpq`.
+
+What the patch carries: rows 0 and A to G (every v1 module, 573 files under `src/ogy`, `tests/`, `tools/`, `ui/`), the v1 kind files, the
+`ogy-build` skill, `tools/ogy_beads.py` with its recipe and dev dependencies, the board front end (`ui/`), the `stamp` and `v1-importers`
+recipes, the retirement guards (`tests/test_v1_deletion_waves.py`, `test_v1_importers.py`), unused dependencies, the import-linter
+contracts, and a new `tests/test_entry.py` and `tests/test_mcp_v3.py` protocol pin. Entry: `ogy.entry` dispatches `ogy mcp` to the v3 server and
+everything else to the v3 CLI.
+
+What it does not carry yet (step 4 adds these; none is mechanical): the sentences in `AGENTS.md`, `README.md`, `docs/agents/` and the
+blueprint templates that name v1 verbs (`just ogy glossary`, `ogy kinds`, `reply`, `stamp`, `work`), the `just ogy3` recipe folded into
+`just ogy`, `examples/pet-shop` (a v1 base, its v1 tests deleted), `docs/thoughts/` pages that describe v1 (kept as history unless the
+owner says otherwise), the `--help` names `ogy3` in the v3 parser (`prog`), and the open decisions of this page (`v3-starter-card`,
+`v3-repeat-safety`).
+
+Checks after the merge: `just check` bare on main; `just ogy check docs/kb`; `ogy mcp` answers `tools/list` with the six v3 tools (the
+`tests/test_mcp_v3.py` pin); `uv run ogy --help` shows `check show put review find answer`; `grep -rn "ogy\.\(cli\|ops\|kinds\|model\)" src tests
+tools` finds nothing; `bd ready` shows no bead that names a deleted file.
