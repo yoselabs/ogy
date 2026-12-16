@@ -154,15 +154,15 @@ Label `one-version`, each discovered from ogy-9c1q; closing a bead marks its row
 - D-A36: ogy-yr0tv
 - D-A37: ogy-g9hw2
 - D-B6: ogy-z4c2b: done (skills/panel/panel-format.md is the source; `just lens-text` generates the six copies)
-- D-B10: ogy-2mm1h
+- D-B10: ogy-2mm1h: left (design-v3.md section 9 is the spec tests/test_v3_allocation.py reads; the retirement file is covered by tests/test_v1_retirement_inventory.py)
 - D-B18: ogy-wrcyl
 - D-B19: ogy-8w6pp
-- D-B23: ogy-0ey7h
-- D-B24: ogy-i03r7
-- D-B26: ogy-ka0hd
+- D-B23: ogy-0ey7h: left (each lens's move set is its own closed set)
+- D-B24: ogy-i03r7: left (review triggers and fresh-context needs differ per lens)
+- D-B26: ogy-ka0hd: left (the CONTEXT/ADR text is right for every other consumer; ogy's AGENTS.md override is the declared place)
 - D-B27: ogy-mnm01: done (one recording procedure, evals/README.md)
-- D-B28: ogy-lf82e
-- D-B31: ogy-ex9v7
+- D-B28: ogy-lf82e: left (the unconditional kb call on push is deliberate)
+- D-B31: ogy-ex9v7: done (src/ogy/v3/schema.py ENTRY_SOURCES is the one declaration; Entry.kind is its keys)
 - D-B34: ogy-re0ng: done (skills/panel/lens-authority.md; experimental-scientist keeps its own wording)
 - D-B35: ogy-3ms4p: done (ogy-capture refers to elicit for the rules)
 - D-B36: ogy-7dzrc
