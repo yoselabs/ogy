@@ -11,8 +11,8 @@ from itertools import pairwise
 
 import any_yaml
 
-from ogy.convert.answer_targets import created_targets
-from ogy.convert.answer_types import Candidate, Sources, Step, kb_path, raw_entry
+from ogy.convert.answer_targets import created_targets, holds_patch
+from ogy.convert.answer_types import Candidate, Sources, Step, current_target, kb_path, raw_entry
 from ogy.convert.coerce import mapping, sequence, value
 from ogy.convert.track import plain
 from ogy.v3.model import same_literal
@@ -29,13 +29,22 @@ LEGACY_ANSWER = frozenset({"from"})  # v1 wrote it once and dropped it; any othe
 SHARED = "the answer shares its commit with another answer: what each one changed cannot be told apart"
 
 
-def as_shown(data: dict[str, Value]) -> dict[str, Value]:
-    """What the owner chose between: the question and every option with all its meaning fields (`delegates`, `declares` and `keeps` count
-    beside `label` and `sets`). The receipt of an event keeps the decision as the converter holds it, so every option must read as the owner
-    saw it. The proposal, the reasons, the context and the title were not assented to, and a later rewording of them leaves the answer in
-    force."""
-    shown = {key: {k: v for k, v in mapping(body).items() if k not in OPTION_NOTES} for key, body in mapping(data.get("options")).items()}
-    return {"question": data.get("question"), "options": value(shown)}
+def as_shown(data: dict[str, Value], *, settled: str | None = None) -> dict[str, Value]:
+    """What the owner read: the question, every option with all its fields (`label`, `decided`, `sets`, `keeps`, `delegates`, `declares`;
+    only the `decided_of` fingerprint is derived) and the proposal. The receipt of an event keeps the decision as the converter holds it, so
+    all of it must read as the owner saw it. `settled` names the option the answer chose: its `decided` line is written with the answer, so
+    it is left out when the decision before the answer is compared with the decision in the answer's commit."""
+    shown = {
+        key: {k: v for k, v in mapping(body).items() if k not in OPTION_NOTES - {"decided"} and not (k == "decided" and key == settled)}
+        for key, body in mapping(data.get("options")).items()
+    }
+    return {"question": data.get("question"), "options": value(shown), "proposal": value(data.get("proposal"))}
+
+
+def unstated(then: Value, now: Value) -> dict[str, Value]:
+    """The option as it reads today, without a `decided` line the option did not yet have when the owner answered: a line added later is the
+    record of an agreement, not a change of what the owner read; a line that was there and was reworded or dropped stays a difference."""
+    return {k: v for k, v in mapping(now).items() if k != "decided" or "decided" in mapping(then)}
 
 
 def stood(then: dict[str, Value], now: dict[str, Value]) -> tuple[str, ...] | None:
@@ -45,7 +54,9 @@ def stood(then: dict[str, Value], now: dict[str, Value]) -> tuple[str, ...] | No
     mine, held = mapping(seen["options"]), mapping(today["options"])
     if not same_literal(seen["question"], today["question"]) or not mine.keys() <= held.keys():
         return None
-    if any(not same_literal(value(mine[key]), value(held[key])) for key in mine):
+    if not same_literal(seen["proposal"], today["proposal"]):
+        return None
+    if any(not same_literal(value(mine[key]), value(unstated(mine[key], held[key]))) for key in mine):
         return None
     return tuple(mine) if mine.keys() != held.keys() else ()
 
@@ -130,7 +141,32 @@ def judged(entry: V1Entry, src: Sources) -> Candidate | str:
             steps = []  # the run that ends the decision starts after an answer that is not proven
         else:
             steps.append(replace(got, index=index))
-    return Candidate(entry, str(v3), tuple(steps), notes)
+    item = Candidate(entry, str(v3), tuple(steps), notes)
+    return drifted(item, src) or item
+
+
+def drifted(item: Candidate, src: Sources) -> str:
+    """Why a target the owner's answers created or confirmed no longer reads as the last of them left it, whatever v3 can tell apart; empty
+    when each still does. A later change (an agent's, or an edit) must not be attributed to the owner's answer."""
+    last: dict[str, dict[str, Value]] = {}
+    for step in item.owned:
+        last.update(step.held)
+    for target, patch in last.items():
+        if not holds_patch(current_target(src.current, target), patch):
+            return f"{target} reads otherwise today than the owner's answer left it: a later change would be attributed to the owner"
+    return ""
+
+
+def options_seen(then: dict[str, Value], parent: dict[str, Value] | None, data: dict[str, Value], chose: str) -> tuple[str, ...] | str:
+    """The options the owner saw (see `stood`), or why what the owner saw is not the converted decision."""
+    shown = stood(then, data)
+    if shown is None:
+        return "the question, an option, its decided line or the proposal was edited after the answer: not what the owner saw"
+    if parent is None:
+        return "the answer commit also created the decision: what the owner saw before it cannot be compared"
+    if not same_literal(as_shown(parent, settled=chose), as_shown(then, settled=chose)):
+        return "the answer commit also edited the question, an option or the proposal: what the owner saw is not what it holds"
+    return shown
 
 
 def step_proof(item: Candidate, data: dict[str, Value], index: int, rev: str, src: Sources) -> Step | str:
@@ -144,16 +180,13 @@ def step_proof(item: Candidate, data: dict[str, Value], index: int, rev: str, sr
         or kept(owners(sequence(then.get("answers")))) != kept(owners(answers[: index + 1]))
     ):
         return "Git does not show this answer as the current one at its commit"
-    shown = stood(then, data)
-    if shown is None or (parent is not None and not same_literal(as_shown(parent), as_shown(then))):
-        return "the question or an option was edited after the answer: the options the owner saw are not the converted ones"
+    shown = options_seen(then, parent, data, str(answer.get("chose")))
+    if isinstance(shown, str):
+        return shown
     chosen = mapping(mapping(then.get("options")).get(str(answer.get("chose"))))
     if not chosen.keys() <= HELD_OPTION | OPTION_NOTES:
         return "the chosen option carries meaning v3 does not hold here (delegates, declares or keeps)"
     sets = mapping(chosen.get("sets"))
     if not sets:
         return Step(answer, (), rev, shown=shown)
-    proposal = then.get("proposal")
-    if proposal is not None and (parent is None or parent.get("proposal") != proposal):
-        return "the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created"
     return created_targets(Step(answer, (), rev, shown=shown), sets, item, src)

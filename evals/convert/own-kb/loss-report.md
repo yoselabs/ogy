@@ -5,26 +5,26 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 ## Summary
 
 - v3 entries built: 668 (invalid: 0)
-- history events built: 359; retained content: 379
-- owner answers: 282 emitted as answer events, 303 listed (history cannot establish them)
+- history events built: 251; retained content: 275
+- owner answers: 174 emitted as answer events, 411 listed (history cannot establish them)
 - rule and decision pairs merged: 41
 - id clashes refused: 13
 - identity rows by status: converted 2134, folded 5, lost 44, merged 125, refused 45, removed 93
-- top-level fields (partial: read, part of it has no home) by status: awaiting-4b 351, converted 2217, lost 1126, partial 349, refused 136
-- loss rows: 2318; reviewed readings: 1908
+- top-level fields (partial: read, part of it has no home) by status: awaiting-4b 429, converted 2139, lost 1126, partial 349, refused 136
+- loss rows: 2318; reviewed readings: 1911
 - built files not carried: 147 (299 lines)
 - unaccounted values: 0
 - unread inputs: 0
-- v3 check findings on the converted base: 824 (CALL_DESCRIPTION 2, CALL_HANDLING 8, CALL_TIMING 2, DATA_REASON 2, ENTRY_LINK 143, FLOW_START 25, KNOWN_REASON 350, MISSING_ALTERNATIVES 66, PARAMETER_CONSUMER 11, ROOTED_REASON 198, STEP_ACTION 12, STEP_REACHABILITY 2, SUBJECT_ID 2, UNANSWERED_PAIN 1)
+- v3 check findings on the converted base: 822 (CALL_DESCRIPTION 2, CALL_HANDLING 8, CALL_TIMING 2, DATA_REASON 2, ENTRY_LINK 143, FLOW_START 25, KNOWN_REASON 350, MISSING_ALTERNATIVES 66, PARAMETER_CONSUMER 11, ROOTED_REASON 198, STEP_ACTION 12, STEP_REACHABILITY 2, UNANSWERED_PAIN 1)
 
 ## awaiting phase 4b (owner decision)
 
-351 top-level fields hold owner agreements or answers; none was converted.
+429 top-level fields hold owner agreements or answers; none was converted.
 
 | field | count |
 |---|---|
 | agreed | 177 |
-| answers | 174 |
+| answers | 252 |
 
 936 nested owner answers (option `decided`, step and attribute `agreed`) wait the same way; 863 option `decided_of` fingerprints wait with them.
 
@@ -250,8 +250,12 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 - 18 x a case's `order` is its position among the outcomes
 - 5 x area of the same name in the other layer folded into one v3 area (the layers principle is open)
 - 4 x dependency read as an outside actor (nature program); the §9 row also allows a cut
-- 4 x recorded as the owner's; the paraphrase says delegated to Fable; the owner said on 2026-12-16 that he gave it himself (owner, 2026-12-16)
+- 3 x recorded as the owner's; the paraphrase says delegated to Fable; the owner said on 2026-12-16 that he gave it himself (owner, 2026-12-16)
 - 78 x rule became a decision whose says is the rule sentence; it has no options yet
+- 1 x the agent answered areas-renamed under software/ontology/decision/v3-owner-inputs-delegation on 2026-12-16 (paraphrase: Fable: name the areas kind-model and principles; terms keep their words); v1 proposed areas-renamed, and the proposal's why, kept as written, explains that option, not areas-renamed
+- 1 x the agent answered drop under software/ontology/decision/v3-owner-inputs-delegation on 2026-12-16 (paraphrase: Fable: repeat safety is not required in v3; the v1 obligation ends at the switch, the no-answer path stays); v1 proposed port, and the proposal's why, kept as written, explains that option, not drop
+- 1 x the agent answered keep under software/ontology/decision/v3-owner-inputs-delegation on 2026-12-16 (paraphrase: Fable: withdraw keeps the empty mapping, as the v3 design says); v1 proposed keep, and the proposal's why, kept as written, explains that option, not keep
+- 1 x the agent answered plain-decision under software/ontology/decision/v3-owner-inputs-delegation on 2026-12-16 (paraphrase: Fable: no inbox in v3; an unclear sentence is just a normal decision with its readings as options); v1 proposed plain-decision, and the proposal's why, kept as written, explains that option, not plain-decision
 
 ## Not read
 

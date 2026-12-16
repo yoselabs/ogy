@@ -10,6 +10,7 @@ import any_yaml
 
 from ogy.convert.coerce import mapping, sequence
 from ogy.convert.reader import AREA, LIST_FILES
+from ogy.convert.track import plain
 lazy from ogy.convert.model import Conversion, V1History
 lazy from ogy.convert.plan import Plan
 lazy from ogy.convert.reader import V1Entry
@@ -36,6 +37,7 @@ class Step:
     answer: dict[str, Value]
     created: tuple[str, ...]
     rev: str = ""  # the commit that wrote the answer
+    held: tuple[tuple[str, dict[str, Value]], ...] = ()  # the v1 target and the whole patch of each target it created or confirmed
     confirmed: tuple[str, ...] = ()  # targets the answer found written and held as the option prescribes: neither created nor changed
     index: int = 0  # the answer's place among the decision's answers
     shown: tuple[str, ...] = ()  # the ids of the options the owner saw when options were added since; empty when they saw all of today's
@@ -70,6 +72,17 @@ def kb_file(address: str) -> tuple[str, str | None] | None:
     return (f"{base}/{AREA}", None) if kind == "area" else (f"{base}/{kind}/{ident}.yml", None)
 
 
+PARTS = {"step": "steps", "end": "ends"}  # the nested v1 kinds of a workflow file that an option can set, and the list that holds them
+
+
+def kb_part(address: str) -> tuple[str, tuple[str, str]] | None:
+    """A workflow's step or end as (the workflow's address, (its list, its key)); None for any other address."""
+    parts = address.split("/")
+    if "#" in address or len(parts) != 6 or parts[2] != "workflow" or parts[4] not in PARTS:
+        return None
+    return "/".join(parts[:4]), (PARTS[parts[4]], parts[5])
+
+
 def kb_path(address: str) -> str | None:
     found = kb_file(address)
     return found[0] if found else None
@@ -85,6 +98,30 @@ def raw_entry(history: V1History, rev: str, address: str) -> dict[str, Value] | 
             next((item for item in data if isinstance(item, dict) and item.get("id") == found[1]), None) if isinstance(data, list) else None
         )
     return data if isinstance(data, dict) else None
+
+
+def dive(host: dict[str, Value] | None, key: tuple[str, str]) -> dict[str, Value] | None:
+    found = mapping(host.get(key[0])).get(key[1]) if host is not None else None
+    return found if isinstance(found, dict) else None
+
+
+def readable(address: str) -> bool:
+    """The address names an entry or a workflow part the proof can read from Git."""
+    return kb_path(address) is not None or kb_part(address) is not None
+
+
+def raw_target(history: V1History, rev: str, address: str) -> dict[str, Value] | None:
+    """The entry or workflow part as it was at `rev`; None when it was not there."""
+    part = kb_part(address)
+    return raw_entry(history, rev, address) if part is None else dive(raw_entry(history, rev, part[0]), part[1])
+
+
+def current_target(current: Mapping[str, V1Entry], address: str) -> dict[str, Value] | None:
+    """The entry or workflow part as the knowledge base holds it now; None when it is not there."""
+    part = kb_part(address)
+    entry = current.get(address if part is None else part[0])
+    data = mapping(plain(entry.data)) if entry is not None else None
+    return data if part is None or data is None else dive(data, part[1])
 
 
 def converted_option(out: Conversion, v3: str, chose: Value) -> dict[str, Value]:

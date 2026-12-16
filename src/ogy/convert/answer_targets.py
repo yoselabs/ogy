@@ -6,9 +6,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from ogy.convert.answer_types import Candidate, Sources, Step, converted_option, kb_path, raw_entry
+from ogy.convert.answer_types import Candidate, Sources, Step, converted_option, current_target, raw_entry, raw_target, readable
 from ogy.convert.coerce import mapping, value
-from ogy.convert.track import plain
 from ogy.v3.model import same_literal
 lazy from ogy.v3.values import Value
 
@@ -37,12 +36,12 @@ def unchanged(before: dict[str, Value], after: dict[str, Value], target: str, se
 
 def skipped(target: str, patch: Value, step: Step, src: Sources) -> str:
     """Why a target the converted option does not hold cannot be skipped; empty when Git shows it as the option prescribes."""
-    if kb_path(target) is None:
-        return ""
-    if not holds_patch(raw_entry(src.history, step.rev, target), patch):
+    if not readable(target):
+        return f"{target} is a part the proof cannot read from Git"
+    if not holds_patch(raw_target(src.history, step.rev, target), patch):
         return f"{target} was not left as the option prescribes: an independent edit rode in the answer commit"
-    now = src.current.get(target)
-    if patch is not None and now is not None and not holds_patch(mapping(plain(now.data)), patch):
+    now = current_target(src.current, target)
+    if patch is not None and now is not None and not holds_patch(now, patch):
         return f"{target} no longer reads as the option prescribes"
     return ""
 
@@ -103,13 +102,16 @@ def created_targets(step: Step, sets: dict[str, Value], item: Candidate, src: So
     ask = Ask(step, item, src, sets, holds)
     created: list[str] = []
     confirmed: list[str] = []
+    held: list[tuple[str, dict[str, Value]]] = []
     for target, patch in sets.items():
         verdict = judge(target, patch, ask)
         if isinstance(verdict, str):
             return verdict
         kind, v3 = verdict
+        if kind in {"create", "confirm"}:
+            held.append((target, mapping(patch)))
         if kind == "create" and v3 not in item.created:
             created.append(v3)
         elif kind == "confirm":
             confirmed.append(v3)
-    return replace(step, created=tuple(created), confirmed=tuple(confirmed))
+    return replace(step, created=tuple(created), confirmed=tuple(confirmed), held=tuple(held))
