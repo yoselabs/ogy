@@ -316,20 +316,35 @@ def test_a_retained_pending_answer_keeps_its_target_answerable_after_the_option_
 
 
 @LAYOUTS
-def test_a_decision_is_evidence_only_when_an_option_names_it(tmp_path, layout):
+def test_a_decision_is_evidence_like_any_entry_and_a_whole_map_fill_covers_it(tmp_path, layout):
     root = tmp_path / layout
     seed(root, {}, {"facts": {"age": {"says": "Age."}}})
     create(root, {"decision/other": {"area": "shop", "says": "Original.", "options": [{"id": "keep"}, {"id": "drop"}]}})
     create(
         root, {"decision/third": {"area": "shop", "options": [{"id": "x", "sets": {"decision/other": {"says": "Edited."}}}, {"id": "y"}]}}
     )
-    named = answerable(load(root))
-    assert named.covers("decision/other")
-    assert not named.covers("decision/policy")
+    assert "decision/other" in (answerable(load(root)) or set())
     patch(root, "decision/third", {"options": [{"id": "x", "sets": {"fill": "changes"}}, {"id": "y"}]})
-    wild = answerable(load(root))
-    assert wild.covers(TARGET)
-    assert not wild.covers("decision/policy")  # a whole-map fill does not make an unrelated decision evidence
+    assert answerable(load(root)) is None
+    before = set(load(root).history.events)
+    patch(root, "decision/other", {"says": "Changed."})
+    assert len(load(root).history.events.keys() - before) == 1
+
+
+@LAYOUTS
+def test_two_answers_of_one_decision_fork_even_when_only_one_carries_a_base(tmp_path, layout):
+    root, session = tmp_path / layout, tmp_path / "session" / layout
+    seed(root, {})
+    create(root, {"decision/other": {"area": "shop", "says": "Original.", "options": [{"id": "keep"}, {"id": "drop"}]}})
+    patch(root, "decision/policy", {"options": [{"id": "apply", "sets": {"decision/other": {"says": "Edited."}}}, {"id": "omit"}]})
+    copytree(root, session)
+    assert ask(session, "other:keep", pending=False).can_save
+    patch(root, "decision/other", {"says": "Changed."})
+    assert ask(root, "other:drop", pending=False).can_save
+    copytree(session / "history", root / "history", dirs_exist_ok=True)
+    merged = load(root)
+    assert not merged.errors, merged.errors
+    assert "decision/other" in merged.forks
 
 
 @LAYOUTS

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
 from ogy.v3.field_fills import bind_options
@@ -28,35 +27,26 @@ class Snapshot(Protocol):
     def history(self) -> Events: ...
 
 
-@dataclass(frozen=True)
-class Answerable:
-    """Entries whose independent edits need evidence: those an option names, those a retained answer touched, and, under an
-    unresolved whole-map fill, every other entry that is not a decision (a decision is evidence only when an option names it)."""
+def answerable(snapshot: Snapshot) -> frozenset[str] | None:
+    """Return the entries whose independent edits need evidence, or None when an unresolved whole-map fill can name any entry.
 
-    named: frozenset[str]
-    wild: bool = False
-
-    def covers(self, address: str) -> bool:
-        return address in self.named or (self.wild and not address.startswith("decision/"))
-
-
-def answerable(snapshot: Snapshot) -> Answerable:
-    named: set[str] = set()
-    wild = False
+    Targets of retained answers (pending ones too) stay answerable after their option is edited or removed. A decision is
+    covered like any entry, but an answer only observes its own decision, so that one is not evidence.
+    """
+    targets: set[str] = {
+        target
+        for event in snapshot.history.events.values()
+        if event.text("operation") == "answer"
+        for target in event.child("before").data
+        if target != event.child("choice").text("decision")
+    }
     for entry in snapshot.entries.values():
         if entry.text("kind") != "decision":
             continue
         for option in bind_options(entry, {}):
             effects = thaw_value(option.sets())
-            wild |= binding_marker(effects) is not None
+            if binding_marker(effects) is not None:
+                return None
             if isinstance(effects, dict):
-                named.update(effects)
-    # A retained answer's targets stay evidence after its option is edited or removed; its own decision is only observed.
-    named.update(
-        target
-        for event in snapshot.history.events.values()
-        if event.text("operation") == "answer"
-        for target in event.child("before").data
-        if target != event.child("choice").text("decision") and not target.startswith("decision/")
-    )
-    return Answerable(frozenset(named), wild)
+                targets.update(effects)
+    return frozenset(targets)

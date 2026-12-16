@@ -226,8 +226,11 @@ def validate_history(history: History, entries: dict[str, Record], *, forks: dic
 def validate_order(index: HistoryIndex, closure: dict[str, set[str]], forks: dict[str, tuple[str, ...]] | None) -> None:
     for target, participants in sorted(index.participants.items()):
         for left, right in combinations(sorted(participants), 2):
-            if (left in index.observers.get(target, ())) != (right in index.observers.get(target, ())):
-                continue  # an observation and an edit commute: the observation changes nothing
+            observers = index.observers.get(target, ())
+            if (left in observers) != (right in observers) and not any(
+                index.events[key].record.child("choice").text("decision") == target for key in (left, right)
+            ):
+                continue  # an observation and an edit commute; two answers of one decision never do
             if right not in closure[left] and left not in closure[right]:
                 require(forks is not None, f"history conflict: fork for {target}: {left} and {right} need explicit supersession")
                 if forks is not None:
