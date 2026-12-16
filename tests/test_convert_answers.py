@@ -246,7 +246,9 @@ def test_a_chain_is_listed_whole_when_one_answer_is_unproven(tmp_path: Path) -> 
 def test_a_target_edited_between_two_answers_lists_the_chain(tmp_path: Path) -> None:
     conversion = convert_kb(chain_kb(tmp_path), history=chain_history(between=True))
     assert conversion.events == {}
-    assert all("edited between" in row.reason for row in conversion.answers)
+    first, second = conversion.answers
+    assert "edited between" in second.reason
+    assert "superseded by the owner's answer 2" in first.reason
 
 
 def test_a_delegation_removed_from_an_answer_since_still_lists_it(tmp_path: Path) -> None:
@@ -329,13 +331,73 @@ def test_malformed_history_is_listed_not_raised(tmp_path: Path) -> None:
     assert "could not be read or parsed" in conversion.answers[0].reason
 
 
-def test_an_owner_answer_beside_an_agents_says_so(tmp_path: Path) -> None:
-    agent = {**SWITCH, "delegated": "product/shop/decision/grant"}
-    root = small(tmp_path, {HOLD: {**ASKED, "answers": [ANSWER, agent]}, HOLD_QUANTITY: [{**QUANTITY, "is": 3}]})
+AGENT = {**SWITCH, "delegated": "product/shop/decision/grant"}
+
+
+def test_an_agents_answer_whose_option_changes_the_targets_leaves_the_owners_answer_listed_and_no_proposal(tmp_path: Path) -> None:
+    root = small(tmp_path, {HOLD: {**ASKED, "answers": [ANSWER, AGENT]}, HOLD_QUANTITY: [{**QUANTITY, "is": 3}]})
     conversion = convert_kb(root, history=chain_history())
-    owner, delegated = (row.reason for row in conversion.answers)
-    assert "owner answer" in owner
-    assert "delegation" in delegated
+    owner, agent = (row.reason for row in conversion.answers)
+    assert conversion.events == {}
+    assert "could not replay" in owner
+    assert "agent answer under product/shop/decision/grant: not carried" in agent
+    assert "proposal" not in conversion.entries["decision/hold"]
+
+
+CHOICE = {"question": "Keep it small?", "options": {"yes": {"label": "Yes"}, "no": {"label": "No"}}}
+OWNER_YES = {"chose": "yes", "said": "Yes.", "at": "2026-12-02T10:00:00+00:00", "where": "ai:claude/s"}
+
+
+def choice_history(answers: Sequence[Mapping[str, object]], *, lost: int | None = None) -> V1History:
+    """One commit per answer of a choice-only decision; commit `lost` has no decision in it."""
+    files: dict[str, Mapping[str, object]] = {}
+    for number in range(1, len(answers) + 1):
+        files[f"c{number}"] = {} if lost == number else {HOLD: {**CHOICE, "answers": answers[:number]}}
+        files[f"c{number}^"] = {HOLD: {**CHOICE, "answers": answers[: number - 1]}}
+    return Fake(files, {HOLD: [(f"c{number}", 1) for number in range(1, len(answers) + 1)]})
+
+
+def test_an_agents_answer_that_sets_what_the_owners_set_writes_nothing(tmp_path: Path) -> None:
+    agent = {**OWNER_YES, "at": "2026-12-09T10:00:00+00:00", "delegated": "product/shop/decision/grant"}
+    root = small(tmp_path, {HOLD: {**CHOICE, "answers": [OWNER_YES, agent]}})
+    conversion = convert_kb(root, history=choice_history([OWNER_YES, agent]))
+    assert len(conversion.events) == 1
+    owner, listed = conversion.answers
+    assert owner.emitted and not listed.emitted
+    assert "no v3 effect" in listed.reason
+    assert "proposal" not in conversion.entries["decision/hold"]
+
+
+def test_an_agents_answer_alone_is_the_decisions_pending_proposal(tmp_path: Path) -> None:
+    agent = {**OWNER_YES, "chose": "no", "delegated": "product/shop/decision/grant"}
+    asked = {**CHOICE, "proposal": {"chose": "yes", "why": "Small is easy."}}
+    root = small(tmp_path, {HOLD: {**asked, "answers": [agent]}})
+    fake = Fake({"c1": {HOLD: {**asked, "answers": [agent]}}, "c1^": {HOLD: asked}}, {})
+    conversion = convert_kb(root, history=fake)
+    assert conversion.events == {}
+    proposal = mapping(conversion.entries["decision/hold"]["proposal"])
+    assert proposal["chose"] == "no"
+    assert "Answered by the agent under product/shop/decision/grant on 2026-12-02" in str(proposal["why"])
+    assert "v1 proposed yes" in str(proposal["why"])
+    assert "pending proposal" in conversion.answers[0].reason
+
+
+def test_an_owner_answer_that_follows_an_unproven_one_is_carried_alone(tmp_path: Path) -> None:
+    second = {**OWNER_YES, "chose": "no", "at": "2026-12-03T10:00:00+00:00"}
+    root = small(tmp_path, {HOLD: {**CHOICE, "answers": [OWNER_YES, second]}})
+    conversion = convert_kb(root, history=choice_history([OWNER_YES, second], lost=1))
+    assert [row.emitted for row in conversion.answers] == [False, True]
+    assert "superseded by the owner's answer 2" in conversion.answers[0].reason
+    assert len(conversion.events) == 1
+
+
+def test_two_answers_in_one_commit_are_unproven_but_the_agents_beside_one_is_not_the_owners(tmp_path: Path) -> None:
+    agent = {**OWNER_YES, "chose": "no", "at": "2026-12-03T10:00:00+00:00", "delegated": "product/shop/decision/grant"}
+    both = cast("dict[str, object]", {HOLD: {**CHOICE, "answers": [OWNER_YES, agent]}})
+    root = small(tmp_path, both)
+    conversion = convert_kb(root, history=Fake({"c1": both, "c1^": {HOLD: CHOICE}}, {HOLD: [("c1", 2)]}))
+    assert conversion.events == {}
+    assert "shares its commit" in conversion.answers[0].reason
 
 
 def test_the_answer_receipts_name_the_constitution_area_the_base_will_have(tmp_path: Path) -> None:

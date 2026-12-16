@@ -3,7 +3,7 @@ to read it at a revision, and the converted option an answer chose."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 lazy from collections.abc import Mapping
 
 import any_yaml
@@ -37,13 +37,21 @@ class Step:
     created: tuple[str, ...]
     rev: str = ""  # the commit that wrote the answer
     confirmed: tuple[str, ...] = ()  # targets the answer found written and held as the option prescribes: neither created nor changed
+    index: int = 0  # the answer's place among the decision's answers
+    agent: bool = False  # an answer given under a delegation: kept so the next step's before-image is what it left, never emitted
 
 
 @dataclass(frozen=True)
 class Candidate:
     entry: V1Entry
     v3: str
-    steps: tuple[Step, ...]
+    steps: tuple[Step, ...]  # every step of the run that ends the decision, agent steps included
+    notes: dict[int, str] = field(default_factory=dict)  # why an owner answer outside the run was not proven, by answer index
+
+    @property
+    def owned(self) -> tuple[Step, ...]:
+        """The steps that become events: the owner's."""
+        return tuple(step for step in self.steps if not step.agent)
 
     @property
     def created(self) -> tuple[str, ...]:

@@ -11,10 +11,11 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from ogy.convert.answer_proof import DELEGATED, candidate, instant
+from ogy.convert.answer_proof import candidate, instant
+from ogy.convert.answer_report import pending, reasons
 from ogy.convert.answer_types import Candidate, Sources, Step, converted_option
 from ogy.convert.coerce import mapping, sequence
-from ogy.convert.model import AWAITING, CONVERTED, AnswerRow, Conversion, FieldRow, V1History
+from ogy.convert.model import AWAITING, CONVERTED, AnswerRow, Conversion, FieldRow, Note, V1History
 from ogy.convert.plan import converted_context
 from ogy.convert.sentinels import strip
 from ogy.convert.track import plain
@@ -83,7 +84,7 @@ def step_event(item: Candidate, step: Step, snapshot: Snapshot) -> tuple[str, Re
 def chain_events(out: Conversion, item: Candidate, snapshot: Snapshot, content: dict[str, Value]) -> dict[str, Value]:
     """Every step of the decision as an event, each against the state the one before it left; the last must leave the converted targets."""
     events: dict[str, Value] = {}
-    for step in item.steps:
+    for step in item.owned:
         identity, event, retained = step_event(item, step, snapshot)
         content.update(retained)
         events[identity] = record_data(event)
@@ -100,7 +101,7 @@ def place(out: Conversion, found: list[Candidate]) -> dict[str, list[tuple[dict[
     """Give every option patch that creates an entry its area (v3 places an entry on its first activation); keep the originals."""
     placed: dict[str, list[tuple[dict[str, Value], str, Value]]] = {}
     for item in found:
-        for step in item.steps:
+        for step in item.owned:
             sets = mapping(converted_option(out, item.v3, step.answer.get("chose")).get("sets"))
             for target in step.created:
                 placed.setdefault(item.entry.address, []).append((sets, target, sets[target]))
@@ -141,11 +142,30 @@ def replay(out: Conversion, found: list[Candidate], rows: dict[str, str]) -> set
     return emitted
 
 
-def reason_of(reason: str, answer: dict[str, Value]) -> str:
-    """The reason an answer is listed: an owner answer listed because another answer of its decision was an agent's says so."""
-    if reason == DELEGATED and "delegated" not in answer:
-        return "an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole"
-    return reason
+def propose(out: Conversion, item: Candidate) -> bool:
+    """Write the proposal an agent's answer in force leaves the decision; True when there is one."""
+    proposal = pending(out, item)
+    if proposal is not None:
+        out.entries[item.v3]["proposal"] = proposal
+    return proposal is not None
+
+
+def restore(entry: dict[str, Value], old: Value) -> None:
+    if old is None:
+        entry.pop("proposal", None)
+    else:
+        entry["proposal"] = old
+
+
+DELEGATED_TO_FABLE = (
+    "recorded as the owner's; the paraphrase says delegated to Fable; the owner said on 2026-12-16 that he gave it himself "
+    "(owner, 2026-12-16)"
+)
+
+
+def answer_reason(whole: str, own: str, answer: Value) -> str:
+    """An agent's answer keeps its own reason; every other answer is listed for the reason the whole decision was, when it was."""
+    return own if "delegated" in mapping(answer) and own else whole or own
 
 
 def emit_answers(out: Conversion, entries: list[V1Entry], plan: Plan, history: V1History | None) -> None:
@@ -162,12 +182,33 @@ def emit_answers(out: Conversion, entries: list[V1Entry], plan: Plan, history: V
         else:
             found.append(got)
     clashing(found, rows, out.entries)
-    emitted = replay(out, [item for item in found if item.entry.address not in rows], rows)
+    saved: dict[str, Value] = {}
+    for item in found:
+        before = out.entries[item.v3].get("proposal")
+        if item.entry.address not in rows and propose(out, item):
+            saved[item.v3] = before
+    emitted = replay(out, [item for item in found if item.entry.address not in rows and item.owned], rows)
+    for item in found:
+        if item.v3 in saved and item.owned and item.entry.address not in emitted:
+            restore(
+                out.entries[item.v3], saved.pop(item.v3)
+            )  # the owner's answer is not carried: the agent's option is no proposal over it
+    by_address = {item.entry.address: item for item in found}
     for entry in decisions:
         answers = sequence(mapping(plain(entry.data)).get("answers"))
+        item = by_address.get(entry.address)
+        why = reasons(out, item, proposed=item.v3 in saved) if item is not None else {}
+        run = {step.index for step in item.owned} if item is not None and entry.address in emitted else set()
         out.answers.extend(
-            AnswerRow(entry.address, i, entry.address in emitted, reason_of(rows.get(entry.address, ""), mapping(answers[i])))
+            AnswerRow(
+                entry.address, i, i in run, "" if i in run else answer_reason(rows.get(entry.address, ""), why.get(i, ""), answers[i])
+            )
             for i in range(len(answers))
+        )
+        out.notes.extend(
+            Note(entry.address, DELEGATED_TO_FABLE, f"answer {i + 1}")
+            for i in sorted(run)
+            if str(mapping(answers[i]).get("said", "")).startswith("Owner delegated")
         )
         if entry.address in emitted:
             out.fields[:] = [
