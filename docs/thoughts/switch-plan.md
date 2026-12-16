@@ -31,16 +31,22 @@ D-B17). Rows 0 (convert) is separate and waits for the owner to accept the conve
 | D-B9 live answer and delegation | `skills/ogy-capture/SKILL.md:162-164,171-185`, `src/ogy/reply.py`, `src/ogy/delegation.py`, `tests/test_reply.py`, `tests/test_delegation.py` | `README.md:124-144`, rendered `AGENTS.md:19-28,197-205` | `skills/elicit/SKILL.md:195-202`, `src/ogy/v3/cli_answer.py:37-44` | C, E |
 | D-B13 discovery | `skills/ogy-capture/SKILL.md:12-27,92-97` | `.config/blueprint.toml:32-38` (inner-loop and glossary lines name `just ogy glossary`), `README.md:41,51`, rendered `AGENTS.md:131-139,241-245` | `src/ogy/v3/show_views.py:62-84`, quickstart `:5-20` | (docs) |
 | D-B14 failed or unanswered calls | `src/ogy/ontologies/software/kinds/case.yml`, `choice.yml`, `timeout.yml` (with D-B1) | `skills/ogy-capture/SKILL.md:137-139`, `README.md:276-279` | `src/ogy/v3/calls.py:67-117`, `rules.py:40-44`; repeat-safety obligation has no v3 successor: disposition needed at v1-retirement.md `:149` | G |
-| D-B15 pet reservation example | `examples/pet-shop/docs/kb/product/reservations/workflow/release-expired.yml`; NOT the other pet-shop files (catalog, payments, timing, reference cases stay until each is accounted for) | `examples/pet-shop/README.md:19-21`, `tests/test_examples.py:52-60` | `tests/fixtures/v3/pet-shop/flow/launch.yml:4-11,19-60` | A (test_examples) |
+| D-B15 pet reservation example | `examples/pet-shop/docs/kb/product/reservations/workflow/release-expired.yml` only (decided); every other pet-shop file stays | `examples/pet-shop/README.md:19-21`, `tests/test_examples.py:52-60` | `tests/fixtures/v3/pet-shop/flow/launch.yml:4-11,19-60` | A (test_examples) |
 | D-B16 relocate or remove | `skills/ogy-capture/SKILL.md:195-205`, `src/ogy/moves.py`, `relocate.py`, `removal.py`, `removed.py`, `removed_moves.py`, `tests/test_move.py`, `tests/test_removed_snapshot.py`, `tests/test_moved.py`, `tests/test_moved_guards.py` | `README.md:52`, rendered `AGENTS.md:31-35,147-151` | `src/ogy/v3/mutations.py:20-35`, `docs/thoughts/rethink/design-v3.md:908` | C, F |
 | D-B17 end a session | `skills/ogy-capture/SKILL.md:145-148,209-220,243-247` | rendered `AGENTS.md:37-41,158-163` | `skills/elicit/SKILL.md:208-218`, quickstart `:69-79` | (docs) |
 
 Regenerate, never hand-edit: the `AGENTS.md` blocks above come from the blueprint templates and from `src/ogy/ontologies/software/agents.md`
 (which goes with D-B1), so the switch removes that source and regenerates the rendered files in the same pull request.
 
-## What is not mechanical (needs a decision first)
+## The four rows that needed a ruling (coordinator, 2026-12-16)
 
-- D-B14: the repeat-safety obligation on failed calls has no v3 successor (v1-retirement.md `:149`).
-- D-B15: do not delete the other pet-shop scenarios on the strength of the reservation overlap.
-- D-B4: `src/ogy/kindexample.py` is packaged and reached by the UI; account for its installed consumers first.
-- D-B3: v3 `locks prune` stays CLI-only after the two console entries become one.
+| Row | Status | Ruling or precondition |
+|---|---|---|
+| D-B3 | decided | `locks prune` stays CLI-only after the two entries become one. |
+| D-B15 | decided | Delete only `examples/pet-shop/docs/kb/product/reservations/workflow/release-expired.yml`; every other pet-shop scenario stays until it is accounted for one by one. |
+| D-B4 | pending (coordinator) | `src/ogy/kindexample.py` is reached from one place: `ops.run_kinds` (`src/ogy/ops.py:441`), called by the v1 `kinds` verb (`src/ogy/commands.py:148`, CLI and MCP). Not the board: `src/ogy/web` uses `ops` only for status, work, dropped, answer and reply. It retires with the v1 `kinds` verb (modules `ops` and `commands` in wave B, `kindexample` in wave C). v3 has no successor for the example entry that `kinds <kind>` ends with (`show --view schema` prints none), so the feature itself goes unless the coordinator rules a v3 port. |
+| D-B14 | pending (owner) | Dropping the repeat-safety obligation is a requirement change, the owner's call: decision `software/ontology/decision/v3-repeat-safety` (options `port`, `drop`; proposal `port`, because the owner kept the obligation on 2026-12-09). Precondition for the D-B14 row: the owner answers it in `just ogy review`. If `port`: a v3 check and its test come first (a rule entry needs an existing proof, so the rule is written with that change). If `drop`: the row deletes `case.yml`, `choice.yml` and `timeout.yml` with D-B1 and nothing replaces them. |
+
+## What is not mechanical
+
+- D-B4: the v3 port of the `kinds` example is open (above).
