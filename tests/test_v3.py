@@ -12,7 +12,8 @@ from tests.snapshot_templates import copy_template
 from tests.v3_records import copy_frozen_fixture, edit_options, patch_record, write_answer
 
 from ogy.v3 import cli_check
-from ogy.v3.cli import check, run
+from ogy.v3.checks import check
+from ogy.v3.cli import run
 from ogy.v3.model import SHAPES, Record
 from ogy.v3.records import record_data
 from ogy.v3.schema import Reference

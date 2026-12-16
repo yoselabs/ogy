@@ -16,10 +16,12 @@ from tests.v3_records import load_fixture, write_answer
 
 from ogy.v3.assignments import effective_answers, projection_sources, supersession_cycles
 from ogy.v3.candidates import OptionProjection, option_snapshot
-from ogy.v3.cli import check, explanation, plain_check, run
+from ogy.v3.checks import check, plain_check
+from ogy.v3.cli import run
 from ogy.v3.graph import dependency_graph, dependency_paths
 from ogy.v3.links import Finding, check_links, walk
 from ogy.v3.model import EffectiveAnswer, Record
+from ogy.v3.readiness import explanation
 from ogy.v3.records import record_data
 from ogy.v3.rules import POLICIES, DiagnosticPolicy, Rule
 from ogy.v3.snapshot import Context, Snapshot, load
