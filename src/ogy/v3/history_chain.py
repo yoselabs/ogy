@@ -25,22 +25,27 @@ def chain_parents(events: Mapping[str, Record], event: Record, target: str) -> l
     return parents
 
 
-def head(events: Mapping[str, Record], target: str) -> tuple[str, Value] | None:
+def chain_shape(events: Mapping[str, Record], target: str) -> tuple[dict[str, Record], set[str], set[str], set[str]]:
     nodes = {key: event for key, event in events.items() if target in event.child("base").data}
-    if not nodes:
-        return None
-    followed = set()
-    roots = []
+    successors: dict[str, set[str]] = {}
+    roots = set()
     for key, event in nodes.items():
         parents = chain_parents(events, event, target)
         require(len(parents) <= 1, f"history conflict: fork for {target}: multiple predecessors in {key}")
         if not parents:
-            roots.append(key)
+            roots.add(key)
         for parent in parents:
             require(parent in nodes and parent != key, f"invalid follows reference {parent} for {target}")
-            require(parent not in followed, f"history conflict: fork for {target}: multiple successors of {parent}")
-            followed.add(parent)
-    heads = nodes.keys() - followed
+            successors.setdefault(parent, set()).add(key)
+    competing = {key for children in successors.values() if len(children) > 1 for key in children}
+    return nodes, roots, nodes.keys() - successors.keys(), competing
+
+
+def head(events: Mapping[str, Record], target: str) -> tuple[str, Value] | None:
+    nodes, roots, heads, competing = chain_shape(events, target)
+    if not nodes:
+        return None
+    require(not competing, f"history conflict: fork for {target}: multiple successors")
     require(len(heads) == len(roots) == 1, f"history conflict: fork for {target}: expected one chain head and root")
     key = next(iter(heads))
     visited = set()
@@ -55,12 +60,18 @@ def head(events: Mapping[str, Record], target: str) -> tuple[str, Value] | None:
     return key, nodes[key].child("base").value(target)
 
 
-def validate_chains(events: Mapping[str, Record], closure: dict[str, set[str]]) -> None:
+def validate_chains(events: Mapping[str, Record], closure: dict[str, set[str]], *, forks: dict[str, tuple[str, ...]] | None = None) -> None:
     targets = {target for event in events.values() for target in event.child("base").data}
     for target in sorted(targets):
-        head(events, target)
+        if forks is None:
+            head(events, target)
+        else:
+            _, roots, tips, competing = chain_shape(events, target)
+            competing |= roots if len(roots) > 1 else set()
+            competing |= tips if len(tips) > 1 else set()
+            if competing:
+                forks[target] = tuple(sorted({*forks.get(target, ()), *competing}))
         roots = [key for key, event in events.items() if target in event.child("base").data and not chain_parents(events, event, target)]
-        root = roots[0]
         for key, event in events.items():
             if target in event.child("before").data and target not in event.child("base").data:
-                require(root in closure[key], f"based target {target} is missing its base in {key}")
+                require(all(root in closure[key] for root in roots), f"based target {target} is missing its base in {key}")

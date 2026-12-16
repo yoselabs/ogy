@@ -68,7 +68,7 @@ def invoke(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseli
         return claim.exit_code
     for finding in findings:
         sys.stdout.write(finding.line() + finding.details() + "\n")
-    if any(finding.category == "integrity" for finding in findings):
+    if any(finding.category == "integrity" and finding.variant != Rule.HISTORY_FORK for finding in findings):
         sys.stdout.write("Integrity corrupt; no trustworthy base. Affected scope is named above.\n")
         return 3
     sys.stdout.write(computed_work(snapshot, findings).render())

@@ -159,7 +159,7 @@ def answer_batch(
                 events[identity] = record_data(event)
             return save_locked(root, current, {"members": [], "inspection": {}}, events, content)
     except ReceiptError as error:
-        rule = {"R2": Rule.INSPECTED_TARGET, "R3": Rule.ASSENT}[error.code]
+        rule = {"R1": Rule.HISTORY_FORK, "R2": Rule.INSPECTED_TARGET, "R3": Rule.ASSENT}[error.code]
         return BatchPreview(None, (Finding(rule, "answer", str(error), occurrence=("answer", "receipt"), snapshot=Snapshot().context),))
     except (ValueError, BusyError) as error:
         return refused(Snapshot(), str(error))

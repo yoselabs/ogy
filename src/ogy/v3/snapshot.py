@@ -72,6 +72,7 @@ class Snapshot:
     repository: Path | None = None
     selection_origins: dict[str, Record | None] = field(default_factory=dict)
     history: History = field(default_factory=History)
+    forks: dict[str, tuple[str, ...]] = field(default_factory=dict)
     hypothetical: bool = False
     recovery_notices: tuple[str, ...] = field(default=(), repr=False, compare=False)
     observed_files: frozenset[Path] = field(default_factory=frozenset, repr=False, compare=False)
@@ -222,7 +223,7 @@ def load_locked(
             snapshot.errors.append(LoadError(subject, f"{path}: {error}", field_path))
     try:
         history = decode_history(history_files, root)
-        validate_history(history, snapshot.entries)
+        validate_history(history, snapshot.entries, forks=snapshot.forks)
         history = history.reviewed(snapshot.entries)
         reviewed_answers(history, snapshot.entries)
         reserved, parts = removed_identities(history, snapshot.entries)

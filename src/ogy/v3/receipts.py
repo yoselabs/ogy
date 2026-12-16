@@ -6,6 +6,7 @@ from contextlib import contextmanager
 from typing import TYPE_CHECKING
 
 from ogy.v3.assignments import effective_answers
+from ogy.v3.checks import refuse_forks
 from ogy.v3.model import Record, Value
 from ogy.v3.receipt_records import validate_authority
 from ogy.v3.review_display import build_receipt
@@ -47,6 +48,9 @@ def reviewed_under_lock(
     root = working_copy_root(root, repository)
     with acquire(root, "ogy v3 answer review"):
         snapshot = load_locked(root, repository=repository) if repository is not None else load_locked(root)
+        if findings := refuse_forks(snapshot):
+            code = "R1"
+            raise ReceiptError(code, "; ".join(finding.text for finding in findings), {})
         if snapshot.errors:
             code = "R3"
             raise ReceiptError(code, "history-backed working copy required: " + "; ".join(error.text for error in snapshot.errors), {})

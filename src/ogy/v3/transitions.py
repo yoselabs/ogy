@@ -150,7 +150,7 @@ def confirmation(snapshot: Snapshot, decision: str, option: Record, prior: Effec
     restored = projected_entries(snapshot, prior.id, targets, incoming)
     projected = option_snapshot(restored, option, decision)
     present = {target for target in targets if target in snapshot.entries}
-    unchanged = all(content(projected, target) == content(snapshot, target) for target in targets)
+    unchanged = all(same_literal(content(projected, target), content(snapshot, target)) for target in targets)
     require(unchanged, f"option changed since it was answered: {decision}#{option.text('id')}; answer it as a new choice")
     covered = sorted({decision, *present})
     ordinary: list[dict[str, Value]] = [

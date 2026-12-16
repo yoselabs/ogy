@@ -8,7 +8,7 @@ lazy from pathlib import Path
 import any_yaml
 
 from ogy.v3.candidates import reviewed_history
-from ogy.v3.checks import check
+from ogy.v3.checks import check, refuse_forks
 from ogy.v3.git_reader import repository_root
 from ogy.v3.history import extend_history, require_import_mappings
 from ogy.v3.history_write import resolve_history, retained_history
@@ -95,9 +95,10 @@ def prepare_locked(
 
 def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Value], content: dict[str, Value]) -> BatchPreview:
     current = load_locked(root, repository=source.repository, bootstrap=True)
+    findings = refuse_forks(current)
+    if findings or current.errors:
+        return BatchPreview(None, findings) if findings else prepare_save(current, batch)
     current = replace(current, approval_claims=source.approval_claims)
-    if current.errors:
-        return prepare_save(current, batch)
     if not retained_history(source.history, current.history):
         return refused(current, "inspected immutable history changed or disappeared")
     if not identity_registry(source).retired <= identity_registry(current).retired:

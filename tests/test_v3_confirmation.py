@@ -1,5 +1,6 @@
 """An owner's same-option answer is a confirmation (ogy-zicm4): no content change, pending stays, edits are not hidden."""
 
+import pytest
 from tests.test_v3_answers import files
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import persist_snapshot, shop
@@ -9,6 +10,7 @@ from ogy.v3.assignments import effective_answers
 from ogy.v3.model import record_data
 from ogy.v3.snapshot import load
 from ogy.v3.storage import read_baseline
+from ogy.v3.transitions import confirmation
 from ogy.v3.writer import save_batch
 
 
@@ -65,3 +67,20 @@ def test_confirming_an_option_that_prescribes_its_own_decision_is_refused_withou
     assert not result.can_save
     assert any("option prescribes its own decision" in f.text for f in result.findings)
     assert files(root) == before
+
+
+@pytest.mark.parametrize(("prescribed", "live"), [(3, 3.0), (1, True), (0, False), (1.0, True), (3, "3")])
+@LAYOUTS
+def test_confirmation_sees_a_live_value_of_another_type_as_changed(tmp_path, layout, prescribed, live):
+    """ogy-yaehv: 3 and 3.0, or 1 and True, are different content, so the live copy is not what the option sets."""
+    root = tmp_path / layout
+    snapshot = shop()
+    snapshot.entries["decision/policy"].write("options", [{"id": "five", "sets": {"parameter/hold": {"value": prescribed}}}])
+    persist_snapshot(root, snapshot)
+    assert choose(root, "five").can_save
+    loaded = load(root)
+    loaded.entries["parameter/hold"].write("value", live)
+    decision = loaded.entries["decision/policy"]
+    option = decision.options()[0]
+    with pytest.raises(ValueError, match="option changed since it was answered"):
+        confirmation(loaded, "decision/policy", option, effective_answers(loaded)[0])
