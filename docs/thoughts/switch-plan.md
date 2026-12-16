@@ -14,8 +14,8 @@ D-B17). Rows 0 (convert) is separate and waits for the owner to accept the conve
 
 - Owner accepts the converted KB (phase 4 gate); lane D's converter has run on `docs/kb`; `just ogy3 check` is clean on it.
 - `ogy-4uvz`: branch `claude/v3-mcp-entry-ready` (`ogy mcp` served by v3) merged with main; `tests/test_stdio_serves.py` ported to it.
-- `ogy-byni6` (tools/ogy_beads.py off `ogy.cli`) and `ogy-gysjm` (entry points, justfile, import-linter, contracts, docs that name the v1 CLI) done.
-- Decision on the board and HTML export (section 8 of v1-retirement.md); skills rewritten (lane H) so no skill names a retired verb.
+- `ogy-gysjm`: its pre-switch half is merged (#155); its switch-time edits (entry points, justfile, import-linter, contracts, docs that name the v1 CLI) are rows of the `ogy-slr7m` branch, as are `ogy-byni6` (delete `tools/ogy_beads.py`, `tests/test_ogy_beads.py`, the justfile recipe, the `any-tracker` and `beads-client` dev deps and their mentions; the sync retires with v1, decision `v3-retire-sync-board`; coordinator ruling 2026-12-16) and the `skills/ogy-build` skill with its tests (the universal build ledger is cut in design-v3, so there is nothing to port).
+- Decision on the board and HTML export (section 8 of v1-retirement.md); skills rewritten (`ogy-capture` rewritten against `docs/thoughts/v3-capture-quickstart.md`, ogy-build retired as above) so no skill names a retired verb.
 
 ## The thirteen rows
 
