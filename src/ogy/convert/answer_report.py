@@ -52,7 +52,9 @@ def pending(out: Conversion, item: Candidate, accepted: Mapping[str, str]) -> tu
     return {**old, "chose": chose}, note
 
 
-def agent_reason(item: Candidate, answers: list[Value], index: int, accepted: Mapping[str, str], *, proposed: bool) -> str:
+def agent_reason(
+    item: Candidate, answers: list[Value], index: int, accepted: Mapping[str, str], *, proposed: bool, carried: set[int]
+) -> str:
     answer = mapping(answers[index])
     text = f"agent answer under {answer['delegated']}: not carried"
     owner = last_owner(answers)
@@ -63,11 +65,12 @@ def agent_reason(item: Candidate, answers: list[Value], index: int, accepted: Ma
     if owner is not None and same_literal(
         sets_of(item, answer.get("chose"), accepted), sets_of(item, mapping(answers[owner]).get("chose"), accepted)
     ):
-        return f"{text}; no v3 effect: its option sets what the owner's answer {owner + 1} sets, and that answer stays in force"
+        stays = ", and that answer stays in force" if owner in carried else ", so it adds nothing to that answer (which is not carried)"
+        return f"{text}; no v3 effect: its option sets what the owner's answer {owner + 1} sets{stays}"
     return f"{text}; in force in v1" + ("; its option is the decision's pending proposal" if proposed else "")
 
 
-def reasons(item: Candidate, accepted: Mapping[str, str], *, proposed: bool) -> dict[int, str]:
+def reasons(item: Candidate, accepted: Mapping[str, str], *, proposed: bool, carried: set[int]) -> dict[int, str]:
     """Why each answer the candidate does not carry is listed, by answer index."""
     answers = sequence(mapping(plain(item.entry.data)).get("answers"))
     run = {step.index for step in item.owned}
@@ -75,7 +78,7 @@ def reasons(item: Candidate, accepted: Mapping[str, str], *, proposed: bool) -> 
     found: dict[int, str] = {}
     for index, answer in enumerate(answers):
         if "delegated" in mapping(answer):
-            found[index] = agent_reason(item, answers, index, accepted, proposed=proposed)
+            found[index] = agent_reason(item, answers, index, accepted, proposed=proposed, carried=carried)
         elif index not in run:
             found[index] = (
                 item.notes.get(index, "")

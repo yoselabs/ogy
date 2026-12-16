@@ -576,14 +576,14 @@
 - software/ontology/decision/status-quo-names-what-holds (answer 3): software/ontology/rule/as-today-names-what-holds existed before the answer and the answer commit changed more than its stamp
 - software/ontology/decision/wording-standard (answer 2): constitution/principle/intuitive-for-ai existed before the answer and the answer commit changed more than its stamp
 
-## agent answer under not carried; no v3 effect: its option sets what the owner's answer 1 sets, and that answer stays in force: 6
+## agent answer under not carried; no v3 effect: its option sets what the owner's answer 1 sets, so it adds nothing to that answer (which is not carried): 6
 
-- product/language/decision/area-word (answer 2): agent answer under product/review/decision/language-rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 1 sets, and that answer stays in force
-- product/language/decision/term-shape (answer 2): agent answer under product/review/decision/language-rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 1 sets, and that answer stays in force
-- product/language/decision/terms-are-types (answer 2): agent answer under product/review/decision/language-rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 1 sets, and that answer stays in force
-- software/ontology/decision/graph-rules-declared (answer 2): agent answer under software/ontology/decision/rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 1 sets, and that answer stays in force
-- software/ontology/decision/guide-kind (answer 2): agent answer under software/ontology/decision/rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 1 sets, and that answer stays in force
-- software/ontology/decision/smaller-next-step (answer 2): agent answer under software/ontology/decision/rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 1 sets, and that answer stays in force
+- product/language/decision/area-word (answer 2): agent answer under product/review/decision/language-rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 1 sets, so it adds nothing to that answer (which is not carried)
+- product/language/decision/term-shape (answer 2): agent answer under product/review/decision/language-rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 1 sets, so it adds nothing to that answer (which is not carried)
+- product/language/decision/terms-are-types (answer 2): agent answer under product/review/decision/language-rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 1 sets, so it adds nothing to that answer (which is not carried)
+- software/ontology/decision/graph-rules-declared (answer 2): agent answer under software/ontology/decision/rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 1 sets, so it adds nothing to that answer (which is not carried)
+- software/ontology/decision/guide-kind (answer 2): agent answer under software/ontology/decision/rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 1 sets, so it adds nothing to that answer (which is not carried)
+- software/ontology/decision/smaller-next-step (answer 2): agent answer under software/ontology/decision/rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 1 sets, so it adds nothing to that answer (which is not carried)
 
 ## agent answer under not carried; superseded by the owner's answer 2: 5
 
@@ -623,15 +623,10 @@
 - product/review/decision/judgement-delegation (answer 2): the chosen option carries meaning v3 does not hold here (delegates, declares or keeps)
 - software/cli/decision/fable-decides-citations (answer 2): the chosen option carries meaning v3 does not hold here (delegates, declares or keeps)
 
-## agent answer under not carried; no v3 effect: its option sets what the owner's answer 3 sets, and that answer stays in force: 2
+## agent answer under not carried; no v3 effect: its option sets what the owner's answer 3 sets, so it adds nothing to that answer (which is not carried): 2
 
-- software/ontology/decision/actor-layers (answer 4): agent answer under software/ontology/decision/rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 3 sets, and that answer stays in force
-- software/ontology/decision/constitution-home (answer 4): agent answer under software/ontology/decision/rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 3 sets, and that answer stays in force
-
-## agent answer under not carried; no v3 effect: its option sets what the owner's answer 2 sets, and that answer stays in force: 2
-
-- software/ontology/decision/area-entry (answer 3): agent answer under software/ontology/decision/rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 2 sets, and that answer stays in force
-- software/ontology/decision/list-attr-of (answer 3): agent answer under software/ontology/decision/rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 2 sets, and that answer stays in force
+- software/ontology/decision/actor-layers (answer 4): agent answer under software/ontology/decision/rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 3 sets, so it adds nothing to that answer (which is not carried)
+- software/ontology/decision/constitution-home (answer 4): agent answer under software/ontology/decision/rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 3 sets, so it adds nothing to that answer (which is not carried)
 
 ## the answer shares its commit with another answer: what each one changed cannot be told apart: 2
 
@@ -652,9 +647,17 @@
 
 - product/review/decision/question-waiting-line (answer 1): the effect on product/review/entity/decision/state/question-waiting waits for the id-clash decision: its entry was refused
 
-## agent answer under not carried; no v3 effect: its option sets what the owner's answer 4 sets, and that answer stays in force: 1
+## agent answer under not carried; no v3 effect: its option sets what the owner's answer 2 sets, and that answer stays in force: 1
 
-- software/ontology/decision/rule-linked-by-follower (answer 5): agent answer under software/ontology/decision/rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 4 sets, and that answer stays in force
+- software/ontology/decision/area-entry (answer 3): agent answer under software/ontology/decision/rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 2 sets, and that answer stays in force
+
+## agent answer under not carried; no v3 effect: its option sets what the owner's answer 2 sets, so it adds nothing to that answer (which is not carried): 1
+
+- software/ontology/decision/list-attr-of (answer 3): agent answer under software/ontology/decision/rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 2 sets, so it adds nothing to that answer (which is not carried)
+
+## agent answer under not carried; no v3 effect: its option sets what the owner's answer 4 sets, so it adds nothing to that answer (which is not carried): 1
+
+- software/ontology/decision/rule-linked-by-follower (answer 5): agent answer under software/ontology/decision/rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 4 sets, so it adds nothing to that answer (which is not carried)
 
 ## is a part the proof cannot read from Git: 1
 

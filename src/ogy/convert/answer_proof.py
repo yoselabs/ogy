@@ -32,8 +32,8 @@ SHARED = "the answer shares its commit with another answer: what each one change
 def as_shown(data: dict[str, Value], *, settled: str | None = None) -> dict[str, Value]:
     """What the owner read: the question, every option with all its fields (`label`, `decided`, `sets`, `keeps`, `delegates`, `declares`;
     only the `decided_of` fingerprint is derived) and the proposal. The receipt of an event keeps the decision as the converter holds it, so
-    all of it must read as the owner saw it. `settled` names the option the answer chose: its `decided` line is written with the answer, so
-    it is left out when the decision before the answer is compared with the decision in the answer's commit."""
+    all of it must read as the owner saw it. `settled` names the option the answer chose when it had no `decided` line before: the line is
+    written with the answer, so it is left out when the decision before the answer is compared with the decision in the answer's commit."""
     shown = {
         key: {k: v for k, v in mapping(body).items() if k not in OPTION_NOTES - {"decided"} and not (k == "decided" and key == settled)}
         for key, body in mapping(data.get("options")).items()
@@ -164,7 +164,10 @@ def options_seen(then: dict[str, Value], parent: dict[str, Value] | None, data: 
         return "the question, an option, its decided line or the proposal was edited after the answer: not what the owner saw"
     if parent is None:
         return "the answer commit also created the decision: what the owner saw before it cannot be compared"
-    if not same_literal(as_shown(parent, settled=chose), as_shown(then, settled=chose)):
+    fresh = (
+        None if "decided" in mapping(mapping(parent.get("options")).get(chose)) else chose
+    )  # a line the parent had cannot change with it
+    if not same_literal(as_shown(parent, settled=fresh), as_shown(then, settled=fresh)):
         return "the answer commit also edited the question, an option or the proposal: what the owner saw is not what it holds"
     return shown
 
