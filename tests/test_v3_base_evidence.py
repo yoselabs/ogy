@@ -316,10 +316,45 @@ def test_a_retained_pending_answer_keeps_its_target_answerable_after_the_option_
 
 
 @LAYOUTS
-def test_a_decision_named_by_another_option_is_not_answerable(tmp_path, layout):
+def test_a_decision_is_evidence_only_when_an_option_names_it(tmp_path, layout):
     root = tmp_path / layout
     seed(root, {}, {"facts": {"age": {"says": "Age."}}})
+    create(root, {"decision/other": {"area": "shop", "says": "Original.", "options": [{"id": "keep"}, {"id": "drop"}]}})
     create(
-        root, {"decision/other": {"area": "shop", "options": [{"id": "x", "sets": {"decision/policy": {"says": "Edited."}}}, {"id": "y"}]}}
+        root, {"decision/third": {"area": "shop", "options": [{"id": "x", "sets": {"decision/other": {"says": "Edited."}}}, {"id": "y"}]}}
     )
-    assert "decision/policy" not in (answerable(load(root)) or set())
+    named = answerable(load(root))
+    assert named.covers("decision/other")
+    assert not named.covers("decision/policy")
+    patch(root, "decision/third", {"options": [{"id": "x", "sets": {"fill": "changes"}}, {"id": "y"}]})
+    wild = answerable(load(root))
+    assert wild.covers(TARGET)
+    assert not wild.covers("decision/policy")  # a whole-map fill does not make an unrelated decision evidence
+
+
+@LAYOUTS
+def test_identical_edits_to_a_prescribed_decision_refuse_merged_roots_instead_of_vanishing(tmp_path, layout):
+    root, session = tmp_path / layout, tmp_path / "session" / layout
+    seed(root, {})
+    create(root, {"decision/other": {"area": "shop", "says": "Original.", "options": [{"id": "keep"}, {"id": "drop"}]}})
+    patch(root, "decision/policy", {"options": [{"id": "apply", "sets": {"decision/other": {"says": "Edited."}}}, {"id": "omit"}]})
+    copytree(root, session)
+    patch(root, "decision/other", {"says": "Edited."})
+    assert choose(session, "apply").can_save
+    copytree(session / "history", root / "history", dirs_exist_ok=True)
+    assert "decision/other" in load(root).forks
+
+
+@LAYOUTS
+def test_a_pending_observation_and_an_independent_put_merge_without_a_fork(tmp_path, layout):
+    effect = {"facts": {"age": {"says": "Age."}}}
+    root, session = tmp_path / layout, tmp_path / "session" / layout
+    seed(root, {}, effect)
+    copytree(root, session)
+    assert ask(session, "policy:apply", pending=True).can_save
+    patch(root, TARGET, {"says": "Independent."})
+    copytree(session / "history", root / "history", dirs_exist_ok=True)
+    merged = load(root)
+    assert not merged.errors, merged.errors
+    assert not merged.forks
+    assert merged.entries[TARGET].text("says") == "Independent."

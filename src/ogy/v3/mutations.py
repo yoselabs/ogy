@@ -106,7 +106,7 @@ def operation_events(
     events: dict[str, Value] = {}
     targets = retained_targets(source, candidate, members)
     possible = [answerable(snapshot) for snapshot in (source, candidate)]
-    eligible = {member.address for member in members if any(items is None or member.address in items for items in possible)}
+    eligible = {member.address for member in members if any(items.covers(member.address) for items in possible)}
     legacy = {item.target for item in prescriptions(source) if head(source.history.events, item.target) is None}
     initializes = eligible - legacy
     for member in members:

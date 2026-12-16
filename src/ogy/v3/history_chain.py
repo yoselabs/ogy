@@ -73,5 +73,8 @@ def validate_chains(events: Mapping[str, Record], closure: dict[str, set[str]], 
                 forks[target] = tuple(sorted({*forks.get(target, ()), *competing}))
         roots = [key for key, event in events.items() if target in event.child("base").data and not chain_parents(events, event, target)]
         for key, event in events.items():
-            if target in event.child("before").data and target not in event.child("base").data:
+            observes = event.text("operation") == "answer" and event.child("before").data.get(target) == event.child("after").data.get(
+                target
+            )
+            if target in event.child("before").data and target not in event.child("base").data and not observes:
                 require(all(root in closure[key] for root in roots), f"based target {target} is missing its base in {key}")

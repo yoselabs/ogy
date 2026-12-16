@@ -119,6 +119,7 @@ class HistoryIndex:
     participants: dict[str, set[str]] = field(default_factory=dict)
     producers: dict[tuple[str, str], set[str]] = field(default_factory=dict)
     consumers: dict[tuple[str, str], set[str]] = field(default_factory=dict)
+    observers: dict[str, set[str]] = field(default_factory=dict)
 
 
 def index_history(history: History) -> HistoryIndex:
@@ -137,6 +138,8 @@ def index_history(history: History) -> HistoryIndex:
         for target in before:
             index.participants.setdefault(target, set()).add(key)
             a, b = before[target], after[target]
+            if a == b and event.text("operation") == "answer" and target not in event.child("base").data:
+                index.observers.setdefault(target, set()).add(key)
             if a == b:
                 continue
             if isinstance(a, str):
@@ -223,6 +226,8 @@ def validate_history(history: History, entries: dict[str, Record], *, forks: dic
 def validate_order(index: HistoryIndex, closure: dict[str, set[str]], forks: dict[str, tuple[str, ...]] | None) -> None:
     for target, participants in sorted(index.participants.items()):
         for left, right in combinations(sorted(participants), 2):
+            if (left in index.observers.get(target, ())) != (right in index.observers.get(target, ())):
+                continue  # an observation and an edit commute: the observation changes nothing
             if right not in closure[left] and left not in closure[right]:
                 require(forks is not None, f"history conflict: fork for {target}: {left} and {right} need explicit supersession")
                 if forks is not None:
