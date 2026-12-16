@@ -1938,6 +1938,9 @@
 | software/ontology/decision/v3-ready-unbuilt-checks/option/blocks | decision/v3-ready-unbuilt-checks#options/blocks | converted | options |  |
 | software/ontology/decision/v3-ready-unbuilt-checks/option/names-gaps | decision/v3-ready-unbuilt-checks#options/names-gaps | converted | options |  |
 | software/ontology/decision/v3-ready-unbuilt-checks/option/unstrike | decision/v3-ready-unbuilt-checks#options/unstrike | converted | options |  |
+| software/ontology/decision/v3-repeat-safety | decision/v3-repeat-safety | converted |  |  |
+| software/ontology/decision/v3-repeat-safety/option/drop | decision/v3-repeat-safety#options/drop | converted | options |  |
+| software/ontology/decision/v3-repeat-safety/option/port | decision/v3-repeat-safety#options/port | converted | options |  |
 | software/ontology/decision/v3-reservation-evidence | decision/v3-reservation-evidence | converted |  |  |
 | software/ontology/decision/v3-reservation-evidence/option/evidence-field | decision/v3-reservation-evidence#options/evidence-field | converted | options |  |
 | software/ontology/decision/v3-reservation-evidence/option/integrity-fault | decision/v3-reservation-evidence#options/integrity-fault | converted | options |  |

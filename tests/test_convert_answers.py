@@ -193,3 +193,44 @@ def test_an_answer_v3_cannot_replay_leaves_its_option_as_converted(tmp_path: Pat
     assert conversion.events == {}
     assert "could not replay" in conversion.answers[0].reason
     assert "area" not in mapping(mapping(chosen(conversion, "long")["sets"])["parameter/hold-days"])
+
+
+SWITCH = {"chose": "short", "said": "Three days.", "at": "2026-12-03T09:00:00+00:00", "where": "ai:claude/session-2"}
+
+
+def chain_history(*, lost: bool = False) -> V1History:
+    """Two commits: the first answers `long` and creates the quantity, the second switches to `short` (the quantity then says 3)."""
+    first = {HOLD: {**ASKED, "answers": [ANSWER]}, HOLD_QUANTITY: [QUANTITY]}
+    second = {HOLD: {**ASKED, "answers": [ANSWER, SWITCH]}, HOLD_QUANTITY: [{**QUANTITY, "is": 3}]}
+    files: dict[str, Mapping[str, object]] = {"c1": first, "c1^": {HOLD: ASKED}, "c2": {} if lost else second, "c2^": first}
+    return Fake(files, {HOLD: [("c1", 1), ("c2", 1)]})
+
+
+def chain_kb(tmp_path: Path) -> Path:
+    return small(
+        tmp_path,
+        {HOLD: {**ASKED, "answers": [ANSWER, SWITCH]}, HOLD_QUANTITY: [{**QUANTITY, "is": 3}]},
+    )
+
+
+def test_a_chain_of_switches_is_one_event_per_answer_that_follows_the_one_before(tmp_path: Path) -> None:
+    conversion = convert_kb(chain_kb(tmp_path), history=chain_history())
+    assert conversion.invalid == []
+    assert [row.emitted for row in conversion.answers] == [True, True]
+    first, second = sorted((read_event(key, data) for key, data in conversion.events.items()), key=lambda event: event.text("at"))
+    assert first.text("said") == "Five days." and second.text("said") == "Three days."
+    assert first.child("base").data == {"parameter/hold-days": None}
+    assert second.records("supersedes")
+    root = tmp_path / "v3"
+    root.mkdir()
+    imported(conversion, root)
+    assert load(root).entries["parameter/hold-days"].value("value") == 3
+    choose(root, "none")
+    assert "parameter/hold-days" not in load(root).entries
+
+
+def test_a_chain_is_listed_whole_when_one_answer_is_unproven(tmp_path: Path) -> None:
+    conversion = convert_kb(chain_kb(tmp_path), history=chain_history(lost=True))
+    assert conversion.events == {}
+    assert all(not row.emitted and row.reason for row in conversion.answers)
+    assert len(conversion.answers) == 2
