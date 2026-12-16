@@ -29,7 +29,7 @@ def test_verb_is_registered_by_its_module(capsys, monkeypatch, verb, module):
 def test_check_ready_rejects_empty_selection(tmp_path, capsys):
     """An empty --ready value is refused at parse time with exit 2."""
     with pytest.raises(SystemExit) as exited:
-        run(["check", str(copytree(POND, tmp_path / "shop")), "--ready", " "])
+        run(["check", str(copytree(POND, tmp_path / "shop" / "entries")), "--ready", " "])
     assert exited.value.code == 2
     assert "non-empty" in capsys.readouterr().err
 
@@ -49,7 +49,7 @@ def test_ready_discloses_unbuilt_checks_when_the_repository_is_refused(tmp_path,
     """A --repo that is no repository exits 3, and the unbuilt checks are still named."""
     elsewhere = tmp_path / "plain"
     elsewhere.mkdir()
-    assert run(["check", "--repo", str(elsewhere), str(copytree(POND, tmp_path / "shop")), "--ready", "flow/launch"]) == 3
+    assert run(["check", "--repo", str(elsewhere), str(copytree(POND, tmp_path / "shop" / "entries")), "--ready", "flow/launch"]) == 3
     out = capsys.readouterr().out
     assert "repository unavailable" in out
     assert out.count(UNBUILT) == 1
@@ -57,7 +57,7 @@ def test_ready_discloses_unbuilt_checks_when_the_repository_is_refused(tmp_path,
 
 def test_ready_discloses_unbuilt_checks_when_a_load_fails(tmp_path, capsys):
     """An unreadable entry exits 3 as corrupt, and the unbuilt checks are still named."""
-    shop = copytree(POND, tmp_path / "shop")
+    shop = copytree(POND, tmp_path / "shop" / "entries")
     (next((shop / "pain").glob("*.yml"))).write_text("kind: [unclosed\n")
     assert run(["check", str(shop), "--ready", "flow/launch"]) == 3
     out = capsys.readouterr().out
@@ -66,7 +66,7 @@ def test_ready_discloses_unbuilt_checks_when_a_load_fails(tmp_path, capsys):
 
 
 def test_a_refused_run_without_ready_does_not_claim_unbuilt_checks(tmp_path, capsys):
-    shop = copytree(POND, tmp_path / "shop")
+    shop = copytree(POND, tmp_path / "shop" / "entries")
     (next((shop / "pain").glob("*.yml"))).write_text("kind: [unclosed\n")
     assert run(["check", str(shop)]) == 3
     assert UNBUILT not in capsys.readouterr().out

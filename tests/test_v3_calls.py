@@ -12,13 +12,13 @@ from ogy.v3.snapshot import load
 FIXTURES = Path(__file__).parent / "fixtures" / "v3"
 
 
-def test_new_remote_completion_reopens_ready_caller(tmp_path, capsys):
-    shutil.copytree(FIXTURES / "delegate-handled" / "entries", tmp_path, dirs_exist_ok=True)
-    args = ["check", str(tmp_path), "--ready", "flow/launch"]
+def test_new_remote_completion_reopens_ready_caller(v3_root, capsys):
+    shutil.copytree(FIXTURES / "delegate-handled" / "entries", v3_root, dirs_exist_ok=True)
+    args = ["check", str(v3_root), "--ready", "flow/launch"]
     assert run(args) == 0
     capsys.readouterr()
-    worker = tmp_path / "flow/worker.yml"
-    entry = load(tmp_path).entries["flow/worker"]
+    worker = v3_root / "flow/worker.yml"
+    entry = load(v3_root).entries["flow/worker"]
     data = record_data(entry)
     steps = data["steps"]
     assert isinstance(steps, list) and isinstance(steps[0], dict)
@@ -38,9 +38,9 @@ def test_new_remote_completion_reopens_ready_caller(tmp_path, capsys):
     assert "flow/worker#outcomes/work/cancelled" in capsys.readouterr().out
 
 
-def test_actor_recipient_has_unknown_success_even_with_failure_and_silence_handlers(tmp_path, capsys):
-    shutil.copytree(FIXTURES / "delegate-handled" / "entries", tmp_path, dirs_exist_ok=True)
-    launch = tmp_path / "flow/launch.yml"
+def test_actor_recipient_has_unknown_success_even_with_failure_and_silence_handlers(v3_root, capsys):
+    shutil.copytree(FIXTURES / "delegate-handled" / "entries", v3_root, dirs_exist_ok=True)
+    launch = v3_root / "flow/launch.yml"
     launch.write_text(launch.read_text().replace("to: flow/worker", "to: actor/service"))
-    assert run(["check", str(tmp_path)]) == 0
+    assert run(["check", str(v3_root)]) == 0
     assert "declare known results for actor/service" in capsys.readouterr().out

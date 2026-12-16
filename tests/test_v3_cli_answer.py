@@ -5,7 +5,7 @@ import json
 import pytest
 from tests.test_v3_receipts import granted_shop, persist_snapshot, shop
 from tests.test_v3_review_cards import delegate
-from tests.v3_records import LAYOUTS, command_answer, files, record_answer
+from tests.v3_records import command_answer, files, record_answer
 
 from ogy.v3.assignments import effective_answers
 from ogy.v3.cli import run
@@ -16,9 +16,8 @@ from ogy.v3.snapshot import load
 lazy from ogy.v3.model import Value
 
 
-@LAYOUTS
 @pytest.mark.parametrize("refusal", ["self-grant", "owner-replacement"])
-def test_agent_authority_refusals_are_specific_and_read_only(tmp_path, capsys, layout, refusal):
+def test_agent_authority_refusals_are_specific_and_read_only(tmp_path, capsys, refusal):
     """Given an owner grant, an agent cannot mint grants or replace the owner's policy."""
     snapshot = granted_shop()
     if refusal == "self-grant":
@@ -29,7 +28,7 @@ def test_agent_authority_refusals_are_specific_and_read_only(tmp_path, capsys, l
     else:
         record_answer(snapshot, "decision/policy", "five", identity="owner-policy")
         expected = "agent answers cannot replace owner answer: owner-policy"
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     display = review_cards(load(root), ["decision/policy"])
     before = files(root)
@@ -43,9 +42,8 @@ def test_agent_authority_refusals_are_specific_and_read_only(tmp_path, capsys, l
     assert files(root) == before
 
 
-@LAYOUTS
-def test_owner_grant_then_agent_choice_uses_real_answer_command(tmp_path, capsys, layout):
-    root = tmp_path / layout
+def test_owner_grant_then_agent_choice_uses_real_answer_command(tmp_path, capsys):
+    root = tmp_path / "entries"
     snapshot = granted_shop()
     snapshot.history = History()
     persist_snapshot(root, snapshot)
@@ -70,9 +68,8 @@ def test_owner_grant_then_agent_choice_uses_real_answer_command(tmp_path, capsys
     assert event.text("delegated") == permission
 
 
-@LAYOUTS
-def test_answer_defaults_to_agent_and_cannot_impersonate_owner(tmp_path, capsys, layout):
-    root = tmp_path / layout
+def test_answer_defaults_to_agent_and_cannot_impersonate_owner(tmp_path, capsys):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     before = files(root)
     display = review_cards(load(root), ["decision/policy"])
@@ -81,10 +78,9 @@ def test_answer_defaults_to_agent_and_cannot_impersonate_owner(tmp_path, capsys,
     assert files(root) == before
 
 
-@LAYOUTS
 @pytest.mark.parametrize("arguments", [["--help"], ["--unknown"], ["decision/policy", "--seen", "x", "--said", "Yes."]])
-def test_answer_help_and_usage_are_read_only(tmp_path, capsys, layout, arguments):
-    root = tmp_path / layout
+def test_answer_help_and_usage_are_read_only(tmp_path, capsys, arguments):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     before = files(root)
     with pytest.raises(SystemExit) as error:
@@ -94,9 +90,8 @@ def test_answer_help_and_usage_are_read_only(tmp_path, capsys, layout, arguments
     assert files(root) == before
 
 
-@LAYOUTS
-def test_review_binds_supplied_fills_for_answer(tmp_path, capsys, layout):
-    root = tmp_path / layout
+def test_review_binds_supplied_fills_for_answer(tmp_path, capsys):
+    root = tmp_path / "entries"
     persist_snapshot(root, delegate())
     fills: dict[str, dict[str, Value]] = {"decision/follow-up": {"duration": 10}}
     before = files(root)
@@ -107,11 +102,10 @@ def test_review_binds_supplied_fills_for_answer(tmp_path, capsys, layout):
     assert files(root) == before
 
 
-@LAYOUTS
 @pytest.mark.parametrize("batch", [False, True])
-def test_answer_command_publishes_and_reads_back_at_owner_boundary(tmp_path, capsys, layout, batch):
+def test_answer_command_publishes_and_reads_back_at_owner_boundary(tmp_path, capsys, batch):
     """Explicit owner attribution reaches the same real writer for single and batch choices."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     snapshot = shop()
     choices: list[Value] = [{"decision": "decision/policy", "option": "three", "said": "Use three days."}]
     cards = ["decision/policy"]

@@ -3,7 +3,7 @@
 import pytest
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import persist_snapshot, shop
-from tests.v3_records import LAYOUTS, choose, command_answer, files
+from tests.v3_records import choose, command_answer, files
 
 from ogy.v3.answers import answer_batch
 from ogy.v3.assignments import effective_answers, prescriptions
@@ -37,10 +37,9 @@ def answer_choice(root, option, surface):
         )
 
 
-@LAYOUTS
 @pytest.mark.parametrize("surface", ["batch", "cli"])
-def test_independent_value_matching_older_answer_survives_omission(tmp_path, layout, surface):
-    root = tmp_path / layout
+def test_independent_value_matching_older_answer_survives_omission(tmp_path, surface):
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.entries["decision/policy"].write(
         "options",
@@ -64,10 +63,9 @@ def test_independent_value_matching_older_answer_survives_omission(tmp_path, lay
     assert not snapshot.errors
 
 
-@LAYOUTS
 @pytest.mark.parametrize("surface", ["batch", "cli"])
-def test_independently_repopulated_creation_survives_older_answer(tmp_path, layout, surface):
-    root = tmp_path / layout
+def test_independently_repopulated_creation_survives_older_answer(tmp_path, surface):
+    root = tmp_path / "entries"
     snapshot = shop()
     options: list[Value] = [
         {"id": "create", "sets": {"parameter/fresh": {"area": "shop", "value": 3}}},
@@ -90,10 +88,9 @@ def test_independently_repopulated_creation_survives_older_answer(tmp_path, layo
     assert not snapshot.errors
 
 
-@LAYOUTS
 @pytest.mark.parametrize("surface", ["batch", "cli"])
-def test_independent_nested_value_matching_older_answer_survives_clear(tmp_path, layout, surface):
-    root = tmp_path / layout
+def test_independent_nested_value_matching_older_answer_survives_clear(tmp_path, surface):
+    root = tmp_path / "entries"
     seed(root, nested_shop())
     for option in ("set", "omit"):
         answer_choice(root, option, surface)
@@ -163,9 +160,8 @@ def competing_shop(*, delegated=False, side=False):
     return snapshot
 
 
-@LAYOUTS
-def test_compatible_survivor_is_included_in_reviewed_omission(tmp_path, layout):
-    root = tmp_path / layout
+def test_compatible_survivor_is_included_in_reviewed_omission(tmp_path):
+    root = tmp_path / "entries"
     seed(root, competing_shop())
     assert choose(root, "three").can_save
     assert choose(root, "keep", decision="decision/other").can_save
@@ -179,9 +175,8 @@ def test_compatible_survivor_is_included_in_reviewed_omission(tmp_path, layout):
     assert snapshot.history.events[answer.id].child("receipt").text("meaning") == display.fingerprint
 
 
-@LAYOUTS
-def test_delegated_compatible_survivor_is_included_in_owner_reviewed_weeks(tmp_path, layout):
-    root = tmp_path / layout
+def test_delegated_compatible_survivor_is_included_in_owner_reviewed_weeks(tmp_path):
+    root = tmp_path / "entries"
     seed(root, competing_shop(delegated=True))
     assert choose(root, "allow", decision="decision/grant").can_save
     permission = next(a.id for a in effective_answers(load(root)) if a.decision == "decision/grant")
@@ -201,9 +196,8 @@ def test_delegated_compatible_survivor_is_included_in_owner_reviewed_weeks(tmp_p
     assert snapshot.history.events[answer.id].child("receipt").text("meaning") == display.fingerprint
 
 
-@LAYOUTS
-def test_withdrawn_competitors_cannot_lose_restoration_after_inspected_edit(tmp_path, layout):
-    root = tmp_path / layout
+def test_withdrawn_competitors_cannot_lose_restoration_after_inspected_edit(tmp_path):
+    root = tmp_path / "entries"
     seed(root, competing_shop(side=True))
     assert choose(root, "three").can_save
     assert choose(root, "keep", decision="decision/other").can_save
@@ -220,9 +214,8 @@ def test_withdrawn_competitors_cannot_lose_restoration_after_inspected_edit(tmp_
     assert snapshot.entries["parameter/hold"].value("value") == 5
 
 
-@LAYOUTS
-def test_ancestor_null_then_sparse_set_then_omit_restores_full_baseline(tmp_path, layout):
-    root = tmp_path / layout
+def test_ancestor_null_then_sparse_set_then_omit_restores_full_baseline(tmp_path):
+    root = tmp_path / "entries"
     seed(root, nested_shop())
     for option in ("clear", "set", "omit"):
         result = choose(root, option)
@@ -230,9 +223,8 @@ def test_ancestor_null_then_sparse_set_then_omit_restores_full_baseline(tmp_path
     assert load(root).entries["decision/policy"].value("proposal") == {"chose": "set", "why": "Original."}
 
 
-@LAYOUTS
-def test_ancestor_null_chain_preserves_independent_reviewed_baseline(tmp_path, layout):
-    root = tmp_path / layout
+def test_ancestor_null_chain_preserves_independent_reviewed_baseline(tmp_path):
+    root = tmp_path / "entries"
     seed(root, nested_shop())
     assert choose(root, "omit").can_save
     patch(root, "decision/policy", {"proposal": {"why": "Independent."}})
@@ -245,9 +237,8 @@ def test_ancestor_null_chain_preserves_independent_reviewed_baseline(tmp_path, l
     assert load(root).entries["decision/policy"].value("proposal") == {"chose": "set", "why": "Independent."}
 
 
-@LAYOUTS
-def test_sparse_set_then_independent_descendants_then_clear_omit(tmp_path, layout):
-    root = tmp_path / layout
+def test_sparse_set_then_independent_descendants_then_clear_omit(tmp_path):
+    root = tmp_path / "entries"
     seed(root, nested_shop())
     assert choose(root, "set").can_save
     patch(root, "decision/policy", {"proposal": {"chose": "omit", "heard": "New input."}})
@@ -261,9 +252,8 @@ def test_sparse_set_then_independent_descendants_then_clear_omit(tmp_path, layou
     }
 
 
-@LAYOUTS
-def test_creation_reversed_after_sparse_sibling_reserves_original_absence(tmp_path, layout):
-    root = tmp_path / layout
+def test_creation_reversed_after_sparse_sibling_reserves_original_absence(tmp_path):
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.entries["decision/policy"].write(
         "options",
@@ -294,9 +284,8 @@ def test_creation_reversed_after_sparse_sibling_reserves_original_absence(tmp_pa
     assert not snapshot.errors
 
 
-@LAYOUTS
-def test_card_after_creation_move_and_omission_has_one_placement(tmp_path, layout):
-    root = tmp_path / layout
+def test_card_after_creation_move_and_omission_has_one_placement(tmp_path):
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.entries["decision/policy"].write(
         "options",
@@ -314,9 +303,8 @@ def test_card_after_creation_move_and_omission_has_one_placement(tmp_path, layou
     assert "Switch unavailable: sibling option would move placement" in display
 
 
-@LAYOUTS
-def test_card_empty_mapping_uses_transition_result(tmp_path, layout):
-    root = tmp_path / layout
+def test_card_empty_mapping_uses_transition_result(tmp_path):
+    root = tmp_path / "entries"
     snapshot = nested_shop()
     snapshot.entries["decision/policy"].write(
         "options",

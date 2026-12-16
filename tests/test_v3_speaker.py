@@ -16,9 +16,9 @@ from ogy.v3.review_cards import review_cards
 from ogy.v3.snapshot import load
 
 
-@pytest.fixture(params=["entries", "facts"])
-def reviewed_answer(tmp_path, request):
-    root = tmp_path / request.param
+@pytest.fixture
+def reviewed_answer(tmp_path):
+    root = tmp_path / "entries"
     persist_snapshot(root, granted_shop())
     return root, review_cards(load(root), ["decision/policy"]).fingerprint
 

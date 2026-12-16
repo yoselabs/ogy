@@ -236,7 +236,7 @@ def test_unfingerprintable_history_content_is_refused_before_publication(tmp_pat
 
 
 def test_later_candidate_option_cannot_legitimize_a_dangling_historical_choice(tmp_path):
-    root = tmp_path / "facts"
+    root = tmp_path / "facts" / "entries"
     policy, _ = reviewed_shop(root)
     before = deepcopy(policy)
     event = cast("dict[str, Value]", any_yaml.load_plain((root / "history/events/approved.yml").read_text()))

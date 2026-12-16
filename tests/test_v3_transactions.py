@@ -37,15 +37,15 @@ from ogy.v3.values import FillValue, Unresolved
 
 @pytest.mark.parametrize("contract", [{}, {"runner": ""}, {"runner": " \t\n"}])
 @pytest.mark.parametrize("surface", ["load", "projection", "preview"])
-def test_blank_or_missing_contract_runner_is_r1(tmp_path, contract, surface):
+def test_blank_or_missing_contract_runner_is_r1(v3_root, contract, surface):
     """ogy-ss29 D1: Runner declarations retain shape validation on every entry surface."""
     snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop/entries"))
     patch: dict[str, Value] = {"verify": [contract]}
     if surface == "load":
-        path = tmp_path / "parameter/hold.yml"
+        path = v3_root / "parameter/hold.yml"
         path.parent.mkdir()
         any_yaml.replace(path, {"kind": "parameter", "id": "hold", "area": "shop", **patch})
-        snapshot = load(tmp_path)
+        snapshot = load(v3_root)
         assert snapshot.errors and "verify[0].runner" in snapshot.errors[0].text
         findings = check(snapshot)
     elif surface == "projection":
@@ -182,13 +182,13 @@ def test_reserved_removed_identity_cannot_be_recreated_under_another_kind():
     assert result.findings[0].field_path == "id"
 
 
-def test_imported_whole_sets_fill_remains_saveable(tmp_path):
-    copytree(SHOP, tmp_path, dirs_exist_ok=True)
-    path = tmp_path / "decision/hold-policy.yml"
-    entry = load(tmp_path).entries["decision/hold-policy"]
+def test_imported_whole_sets_fill_remains_saveable(v3_root):
+    copytree(SHOP, v3_root, dirs_exist_ok=True)
+    path = v3_root / "decision/hold-policy.yml"
+    entry = load(v3_root).entries["decision/hold-policy"]
     entry.write("options", [{"id": "specify", "sets": {"fill": "changes"}}])
     any_yaml.replace(path, literal_data(record_data(entry)))
-    snapshot = load(tmp_path)
+    snapshot = load(v3_root)
     assert not snapshot.errors
     result = preview_batch(snapshot, [])
     assert result.snapshot is not None
@@ -339,11 +339,11 @@ def test_projected_identity_checks_follow_effective_prescriptions(restriction, s
     "area,accepted",
     [("shop", True), ("unknown", False), ({"fill": "place"}, False), (False, False), ("", False), (None, False), ("two/areas", False)],
 )
-def test_loader_and_preview_share_area_schema(tmp_path, area: Value, accepted):
+def test_loader_and_preview_share_area_schema(v3_root, area: Value, accepted):
     data: dict[str, Value] = {"kind": "pain", "id": "new", "area": area}
-    (tmp_path / "pain").mkdir()
-    any_yaml.replace((tmp_path / "pain/new.yml"), data)
-    loaded = load(tmp_path)
+    (v3_root / "pain").mkdir()
+    any_yaml.replace((v3_root / "pain/new.yml"), data)
+    loaded = load(v3_root)
     preview = preview_batch(Snapshot(), [{"address": "pain/new", "create": {"area": area}}])
     assert (not loaded.errors) is accepted
     assert (preview.snapshot is not None) is accepted
@@ -413,8 +413,7 @@ def test_every_patch_field_with_a_hole_returns_preview_or_r1(kind, marker: Value
         assert result.snapshot is not None or any(f.check == "R1" for f in result.findings), patch
 
 
-@pytest.mark.parametrize("layout", ["entries", "direct"])
-def test_inspected_save_checks_reconstructible_history_but_detached_preview_keeps_supersession(tmp_path, capsys, layout):
+def test_inspected_save_checks_reconstructible_history_but_detached_preview_keeps_supersession(tmp_path, capsys):
     """ogy-ul5v A1: Supplied supersession cannot conceal a collision from the storage reader."""
     options = [Record({"id": "a", "sets": {"pain/former": {"area": "work"}}}), Record({"id": "b", "sets": {"pain/former": None}})]
     source = Snapshot(
@@ -433,7 +432,7 @@ def test_inspected_save_checks_reconstructible_history_but_detached_preview_keep
     detached = preview_batch(source, members)
     assert detached.snapshot is not None and not detached.can_save
     assert not [f for f in detached.findings if f.check == "R1"]
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     for address, entry in detached.snapshot.entries.items():
         any_yaml.replace(root / f"{address}.yml", literal_data(record_data(entry)))
     assert any(f.check == "R1" and "identity former" in f.text for f in check(load(root)))
@@ -576,8 +575,7 @@ def test_storage_gate_preserves_candidate_approval_diagnostics(tmp_path, monkeyp
         assert ("C10a " in capsys.readouterr().out) is missing
 
 
-@pytest.mark.parametrize("layout", ["entries", "direct"])
-def test_storage_gate_retains_candidate_integrity_findings(tmp_path, layout):
+def test_storage_gate_retains_candidate_integrity_findings(tmp_path):
     """ogy-ul5v round 3 B1: A clean reload cannot conceal the supplied history's invalid replay."""
     option = Record({"id": "opt", "sets": {"term/extra": {"area": "work"}}})
     source = Snapshot(
@@ -590,7 +588,7 @@ def test_storage_gate_retains_candidate_integrity_findings(tmp_path, layout):
     assert detached.snapshot is None and any(f.check == "R1" for f in detached.findings)
     result = preview_batch(source, {"members": members, "inspection": {"absent": ["term/new"]}})
     if result.snapshot is not None:
-        root = tmp_path / layout
+        root = tmp_path / "entries"
         for address, entry in result.snapshot.entries.items():
             any_yaml.replace(root / f"{address}.yml", literal_data(record_data(entry)))
         assert not [f for f in check(load(root)) if f.check == "R1"]
@@ -603,11 +601,10 @@ def test_storage_gate_retains_candidate_integrity_findings(tmp_path, layout):
     "context,message",
     [(Context(format="other"), "unsupported format"), (Context(constitution="work"), "constitution must name an area/id")],
 )
-@pytest.mark.parametrize("layout", ["entries", "direct"])
-def test_preview_uses_reader_context_validation(tmp_path, capsys, context, message, layout):
+def test_preview_uses_reader_context_validation(tmp_path, capsys, context, message):
     """ogy-ul5v round 3 C1: An API context refused by the reader must refuse preview with that same rule."""
     source = Snapshot(context=context)
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     any_yaml.replace(base_path(root), {"format": context.format, "constitution": context.constitution})
     any_yaml.replace(root / "term/new.yml", {"kind": "term", "id": "new", "area": "work"})
     reloaded = load(root)

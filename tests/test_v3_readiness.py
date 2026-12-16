@@ -322,21 +322,21 @@ def assert_generated_readiness(entries, claim):
 @pytest.mark.parametrize("depth", [1, 2, 4])
 @pytest.mark.parametrize("variant", ["accepted", "unanswered", "rejected"])
 @pytest.mark.parametrize("defect", ["none", "value", "area", "description"])
-def test_generated_readiness_matches_independent_entry_oracle(tmp_path, capsys, depth, variant, defect):
+def test_generated_readiness_matches_independent_entry_oracle(v3_root, capsys, depth, variant, defect):
     """ogy-3cqi: exact identities/status for nested grants, cross-area links and unrelated defects."""
     entries = generated_entries(depth, variant, defect)
     for address, data in entries.items():
-        path = tmp_path / f"{address}.yml"
+        path = v3_root / f"{address}.yml"
         path.parent.mkdir(exist_ok=True)
         any_yaml.replace(path, {key: value for key, value in data.items() if key != "reviewed_choice"})
     for address, data in entries.items():
         if "reviewed_choice" in data:
-            write_answer(tmp_path, address, data["reviewed_choice"]["chose"], identity=address.split("/")[1])
-    snapshot = load(tmp_path)
+            write_answer(v3_root, address, data["reviewed_choice"]["chose"], identity=address.split("/")[1])
+    snapshot = load(v3_root)
     claim = Readiness(snapshot, "flow/node-0", tuple(check(snapshot)))
     assert_generated_readiness(entries, claim)
     assert any(f.subject == f"flow/node-{depth + 1}" for f in claim.findings)
-    assert cli.run(["check", str(tmp_path), "--ready", "flow/node-0"]) == int(bool(expected_identities(entries, "flow/node-0")))
+    assert cli.run(["check", str(v3_root), "--ready", "flow/node-0"]) == int(bool(expected_identities(entries, "flow/node-0")))
     output = capsys.readouterr().out
     actual_scope = {line.split()[1].split("#")[0] for line in output.splitlines() if line.startswith("scope:")}
     assert actual_scope == entry_closure(entries, "flow/node-0")
@@ -406,7 +406,7 @@ def test_every_readiness_claim_names_the_same_unbuilt_checks(subject, corrupt):
 )
 def test_cli_early_readiness_refusals_disclose_all_unbuilt_checks(tmp_path, capsys, target, malformed, exit_code):
     """ogy-ss29: Loader integrity and invalid readiness targets still disclose the fixed six checks exactly once."""
-    directory = tmp_path / "shop"
+    directory = tmp_path / "shop" / "entries"
     copytree(SHOP, directory)
     if malformed:
         (directory / "actor/broken.yml").write_text("kind: actor\nid: broken\narea: shop\nsays: []\n")

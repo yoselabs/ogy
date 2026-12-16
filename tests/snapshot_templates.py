@@ -23,15 +23,15 @@ class StoredPath:
 
 
 @cache
-def template(build: Callable[[Path, str], None], variant: str, layout: str, *, existed: bool) -> tuple[StoredPath, ...]:
+def template(build: Callable[[Path, str], None], variant: str, *, existed: bool) -> tuple[StoredPath, ...]:
     """The image of one build, made where the test would make it: `existed` says whether the destination was already an empty folder."""
     with TemporaryDirectory(prefix="ogy-v3-template-") as temporary:
-        root = Path(temporary) / layout
+        root = Path(temporary) / "entries"
         if existed:
             root.mkdir()
         build(root, variant)
         paths = [root, *sorted(root.rglob("*"))]
-        if layout == "entries" and base_path(root).exists():
+        if base_path(root).exists():
             paths.append(base_path(root))
         return tuple(
             StoredPath(
@@ -55,7 +55,7 @@ def copy_template(root: Path, build: Callable[[Path, str], None], variant: str =
         build(root, variant)
         return
     original_mode = root.stat().st_mode & 0o7777 if root.exists() else None
-    image = template(build, variant, "entries" if root.name == "entries" else "facts", existed=root.exists())
+    image = template(build, variant, existed=root.exists())
     # The cache holds only frozen records and bytes, never a mutable snapshot or a live directory.
     assert all(item.content is None or isinstance(item.content, bytes) for item in image)
     for item in image:

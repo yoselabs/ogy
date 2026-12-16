@@ -7,7 +7,6 @@ import any_yaml
 from tests.test_v3_history_review import account, seed
 from tests.test_v3_mutations import inspected
 from tests.test_v3_writer import contents
-from tests.v3_records import LAYOUTS
 
 from ogy.v3 import links, protection
 from ogy.v3.assignments import effective_snapshot
@@ -80,17 +79,15 @@ def r1(snapshot):
     return [finding for finding in check(snapshot) if finding.check == "R1"]
 
 
-@LAYOUTS
-def test_1_effective_create_with_area_saves_reloads_clean(tmp_path, layout):
-    loaded = saved_creation(tmp_path / layout)
+def test_1_effective_create_with_area_saves_reloads_clean(tmp_path):
+    loaded = saved_creation(tmp_path / "entries")
     assert not loaded.errors
     assert record_data(loaded.entries[FRESH]) == {"kind": "parameter", "id": "fresh", **CREATED}
     assert not r1(loaded)
 
 
-@LAYOUTS
-def test_2_pending_answer_without_member_keeps_the_entry_absent_and_a_pending_create_is_refused(tmp_path, layout):
-    root = tmp_path / layout
+def test_2_pending_answer_without_member_keeps_the_entry_absent_and_a_pending_create_is_refused(tmp_path):
+    root = tmp_path / "entries"
     baseline = shop(root)
     pending = creation(baseline.snapshot, pending=True)
     refused = save(root, baseline, create_member(), events={"accepted": pending})
@@ -103,9 +100,8 @@ def test_2_pending_answer_without_member_keeps_the_entry_absent_and_a_pending_cr
     assert FRESH not in load(root).entries
 
 
-@LAYOUTS
-def test_3_move_afterwards_keeps_live_and_effective_area_in_agreement(tmp_path, layout):
-    root = tmp_path / layout
+def test_3_move_afterwards_keeps_live_and_effective_area_in_agreement(tmp_path):
+    root = tmp_path / "entries"
     saved_creation(root)
     baseline = read_baseline(root)
     moved = save(root, baseline, inspected(baseline.snapshot, FRESH, "move", {"area": "shop"}))
@@ -117,9 +113,8 @@ def test_3_move_afterwards_keeps_live_and_effective_area_in_agreement(tmp_path, 
     assert not [finding for finding in check(loaded) if finding.subject == FRESH]
 
 
-@LAYOUTS
-def test_4_a_label_edit_of_the_creating_option_stays_clean(tmp_path, layout):
-    root = tmp_path / layout
+def test_4_a_label_edit_of_the_creating_option_stays_clean(tmp_path):
+    root = tmp_path / "entries"
     saved_creation(root)
     baseline = read_baseline(root)
     options: Value = [{"id": "choose", "label": "Create it", "sets": {FRESH: CREATED}}]
@@ -128,9 +123,8 @@ def test_4_a_label_edit_of_the_creating_option_stays_clean(tmp_path, layout):
     assert not r1(load(root))
 
 
-@LAYOUTS
-def test_5_a_fill_on_another_field_passes_creation_and_move(tmp_path, layout):
-    root = tmp_path / layout
+def test_5_a_fill_on_another_field_passes_creation_and_move(tmp_path):
+    root = tmp_path / "entries"
     filled: dict[str, Value] = {**CREATED, "value": {"fill": "amount"}}
     baseline = shop(root, sets={FRESH: filled})
     entry = {**CREATED, "value": 7}
@@ -143,9 +137,8 @@ def test_5_a_fill_on_another_field_passes_creation_and_move(tmp_path, layout):
     assert not r1(load(root))
 
 
-@LAYOUTS
-def test_6_the_identical_option_on_a_second_decision_is_refused(tmp_path, layout):
-    root = tmp_path / layout
+def test_6_the_identical_option_on_a_second_decision_is_refused(tmp_path):
+    root = tmp_path / "entries"
     saved_creation(root)
     other = {
         "kind": "decision",
@@ -158,9 +151,8 @@ def test_6_the_identical_option_on_a_second_decision_is_refused(tmp_path, layout
     assert r1(load(root))
 
 
-@LAYOUTS
-def test_7_two_imported_creations_of_one_target_are_refused_by_name(tmp_path, layout):
-    root = tmp_path / layout
+def test_7_two_imported_creations_of_one_target_are_refused_by_name(tmp_path):
+    root = tmp_path / "entries"
     baseline = shop(root)
     first = creation(baseline.snapshot)
     second = {**first, "at": "2026-12-14T13:00:00+00:00"}
@@ -169,13 +161,12 @@ def test_7_two_imported_creations_of_one_target_are_refused_by_name(tmp_path, la
     assert any(FRESH in finding.text for finding in result.findings), result.findings
 
 
-@LAYOUTS
-def test_8_a_value_patch_of_the_created_entry_is_refused_as_on_an_ordinary_answer_target(tmp_path, layout):
-    root = tmp_path / layout
+def test_8_a_value_patch_of_the_created_entry_is_refused_as_on_an_ordinary_answer_target(tmp_path):
+    root = tmp_path / "entries"
     saved_creation(root)
     baseline = read_baseline(root)
     patched = save(root, baseline, inspected(baseline.snapshot, FRESH, "patch", {"value": 9}))
-    other = tmp_path / f"{layout}-ordinary"
+    other = tmp_path / "ordinary" / "entries"
     seed(other)
     plain = read_baseline(other)
     event = account(plain.snapshot)
@@ -190,9 +181,8 @@ def test_10_the_snapshot_gains_no_field_for_placement():
     assert not [field.name for field in fields(Snapshot) if any(word in field.name for word in ("creat", "place", "area", "origin_of"))]
 
 
-@LAYOUTS
-def test_retained_creation_never_overwrites_an_out_of_band_live_edit(tmp_path, layout):
-    root = tmp_path / layout
+def test_retained_creation_never_overwrites_an_out_of_band_live_edit(tmp_path):
+    root = tmp_path / "entries"
     saved_creation(root)
     initial = read_baseline(root)
     assert save(root, initial, inspected(initial.snapshot, FRESH, "move", {"area": "shop"})).can_save
@@ -205,9 +195,8 @@ def test_retained_creation_never_overwrites_an_out_of_band_live_edit(tmp_path, l
     assert load(root).entries[FRESH].value("value") == 9
 
 
-@LAYOUTS
-def test_second_answer_to_the_creating_option_cannot_reuse_its_placement_exemption(tmp_path, layout):
-    root = tmp_path / layout
+def test_second_answer_to_the_creating_option_cannot_reuse_its_placement_exemption(tmp_path):
+    root = tmp_path / "entries"
     saved_creation(root)
     baseline = read_baseline(root)
     event = account(baseline.snapshot, chose="choose", include_duration=False)
@@ -222,9 +211,8 @@ def test_second_answer_to_the_creating_option_cannot_reuse_its_placement_exempti
     assert contents(root) == original
 
 
-@LAYOUTS
-def test_ordinary_patch_cannot_move_a_created_entry(tmp_path, layout):
-    root = tmp_path / layout
+def test_ordinary_patch_cannot_move_a_created_entry(tmp_path):
+    root = tmp_path / "entries"
     saved_creation(root)
     baseline = read_baseline(root)
     before = contents(root)
@@ -234,18 +222,16 @@ def test_ordinary_patch_cannot_move_a_created_entry(tmp_path, layout):
     assert contents(root) == before
 
 
-@LAYOUTS
-def test_explicit_answer_cannot_borrow_another_decisions_creation_event_id(tmp_path, layout):
-    snapshot = saved_creation(tmp_path / layout)
+def test_explicit_answer_cannot_borrow_another_decisions_creation_event_id(tmp_path):
+    snapshot = saved_creation(tmp_path / "entries")
     option = Record({"id": "choose", "sets": {FRESH: {"area": "shop"}}})
     snapshot = replace(snapshot, answers=(EffectiveAnswer("accepted", "decision/other", option),))
     findings = check(snapshot)
     assert any(f.check == "R1" and "decision/other" in f.subject for f in findings), findings
 
 
-@LAYOUTS
-def test_save_capable_preview_uses_incoming_creation_history_in_storage_check(tmp_path, layout):
-    baseline = shop(tmp_path / layout)
+def test_save_capable_preview_uses_incoming_creation_history_in_storage_check(tmp_path):
+    baseline = shop(tmp_path / "entries")
     history = extend_history(baseline.snapshot.history, resealed({"accepted": creation(baseline.snapshot)}), {})
     preview = preview_batch(baseline.snapshot, create_member(), preview_only=True, creation_history=history)
     assert preview.snapshot is not None, preview.findings
@@ -254,9 +240,8 @@ def test_save_capable_preview_uses_incoming_creation_history_in_storage_check(tm
     assert saving.findings == preview.findings
 
 
-@LAYOUTS
-def test_import_validation_reconstructs_initial_placement_in_its_intermediate_projection(tmp_path, monkeypatch, layout):
-    baseline = shop(tmp_path / layout)
+def test_import_validation_reconstructs_initial_placement_in_its_intermediate_projection(tmp_path, monkeypatch):
+    baseline = shop(tmp_path / "entries")
     snapshot = baseline.snapshot
     events: dict[str, Value] = {"accepted": creation(snapshot)}
     combined = extend_history(snapshot.history, resealed(events), {})
@@ -278,17 +263,16 @@ def test_import_validation_reconstructs_initial_placement_in_its_intermediate_pr
     assert all(item.entries[FRESH].text("area") == "work" for item in projected)
 
 
-@LAYOUTS
-def test_direct_link_checks_receive_incoming_creation_history(tmp_path, monkeypatch, layout):
-    baseline = shop(tmp_path / layout)
+def test_direct_link_checks_receive_incoming_creation_history(tmp_path, monkeypatch):
+    baseline = shop(tmp_path / "entries")
     any_yaml.replace(
-        tmp_path / layout / "decision/policy.yml",
+        tmp_path / "entries" / "decision/policy.yml",
         {
             **record_data(baseline.snapshot.entries["decision/policy"]),
             "options": [{"id": "choose", "sets": {FRESH: CREATED}, "defers": [FRESH]}],
         },
     )
-    baseline = read_baseline(tmp_path / layout)
+    baseline = read_baseline(tmp_path / "entries")
     history = extend_history(baseline.snapshot.history, resealed({"accepted": creation(baseline.snapshot)}), {})
     projected = []
     original = links.option_snapshot
@@ -306,9 +290,8 @@ def test_direct_link_checks_receive_incoming_creation_history(tmp_path, monkeypa
     assert all(not item.errors for item in projected), [item.errors for item in projected]
 
 
-@LAYOUTS
-def test_new_answer_can_add_an_unprescribed_field_without_replacing_created_meaning(tmp_path, layout):
-    root = tmp_path / layout
+def test_new_answer_can_add_an_unprescribed_field_without_replacing_created_meaning(tmp_path):
+    root = tmp_path / "entries"
     saved_creation(root)
     after = describe(root)
     assert record_data(load(root).entries[FRESH]) == after

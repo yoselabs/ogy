@@ -15,7 +15,6 @@ from tests.conftest import commit
 from tests.git_spawns import _spawned
 from tests.test_v3_mutations import seed
 from tests.v3_history import retain_loss
-from tests.v3_records import LAYOUTS
 
 from ogy.v3 import cli as cli_module
 from ogy.v3 import git_reader
@@ -690,14 +689,11 @@ def test_snapshot_reads_regular_committed_files_in_whitespace_root(git_repo, mon
     assert run_git(root, "rev-parse", "HEAD", ambient=os.environ).strip() == sha
 
 
-@LAYOUTS
 @pytest.mark.parametrize("qualified", [False, True])
 @pytest.mark.parametrize("location", ["inside", "outside", "explicit", "alias"])
-def test_head_removal_evidence_is_checked_before_preview_and_between_cli_calls(
-    git_repo, monkeypatch, capsys, *, layout, qualified, location
-):
+def test_head_removal_evidence_is_checked_before_preview_and_between_cli_calls(git_repo, monkeypatch, capsys, *, qualified, location):
     """Finding 12 uses real immutable Git reads, independent of the caller's directory."""
-    root = git_repo / "base" / layout
+    root = git_repo / "base" / "entries"
     seed(root)
     before = {"kind": "flow", "id": "draft", "area": "work", "steps": [{"id": "old"}]}
     after = {"kind": "flow", "id": "draft", "area": "work"} if qualified else None
@@ -721,12 +717,11 @@ def test_head_removal_evidence_is_checked_before_preview_and_between_cli_calls(
     assert "HEAD" in capsys.readouterr().out
 
 
-@LAYOUTS
 @pytest.mark.parametrize("qualified", [False, True])
 @pytest.mark.parametrize("caller", ["inner", "outer", "explicit-outer"])
-def test_nested_base_uses_its_own_committed_removal_evidence(tmp_path, monkeypatch, capsys, *, layout, qualified, caller):
+def test_nested_base_uses_its_own_committed_removal_evidence(tmp_path, monkeypatch, capsys, *, qualified, caller):
     outer, inner = tmp_path, tmp_path / "inner"
-    root = inner / layout
+    root = inner / "entries"
     seed(root)
     old = {"kind": "term", "id": "draft", "area": "work", "facts": {"old": {"says": "Old."}}}
     after = {"kind": "term", "id": "draft", "area": "work"} if qualified else None

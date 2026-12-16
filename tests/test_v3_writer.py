@@ -600,11 +600,10 @@ def test_retired_identity_reservations_roundtrip_in_durable_events(tmp_path):
     assert ("flow/f#steps", "old") in read_baseline(root).snapshot.reserved_parts
 
 
-@pytest.mark.parametrize("layout", ["entries", "direct"])
 @pytest.mark.parametrize("scenario", ["empty", "bootstrap", "anonymous", "inline", "reviewed-literals", "claims", "literals", "t1"])
-def test_saveable_candidates_round_trip_through_the_real_reader(tmp_path, layout, scenario):
+def test_saveable_candidates_round_trip_through_the_real_reader(tmp_path, scenario):
     """Shared invariant: meanings, reviewed prescriptions, identities and complete findings match preview."""
-    root = tmp_path / "store" / ("entries" if layout == "entries" else "facts")
+    root = tmp_path / "store" / "entries"
     if scenario in {"anonymous", "inline", "reviewed-literals", "claims"}:
         assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     if scenario in {"inline", "reviewed-literals"}:

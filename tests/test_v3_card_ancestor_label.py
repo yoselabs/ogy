@@ -2,7 +2,6 @@
 
 import pytest
 from tests.test_v3_switches_chain import answer_choice, nested_shop, patch, seed
-from tests.v3_records import LAYOUTS
 
 from ogy.v3.review_cards import review_cards
 from ogy.v3.snapshot import load
@@ -13,11 +12,10 @@ def lines(root, prefix):
     return [line.strip() for line in rendered.splitlines() if line.strip().startswith(prefix)]
 
 
-@LAYOUTS
 @pytest.mark.parametrize("surface", ["batch", "cli"])
-def test_independent_fields_under_an_explicit_ancestor_deletion_are_replaced(tmp_path, layout, surface):
+def test_independent_fields_under_an_explicit_ancestor_deletion_are_replaced(tmp_path, surface):
     """Given set, independent chose and heard, reviewing clear (proposal: null) replaces every field under it."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     snapshot = nested_shop()
     seed(root, snapshot)
     answer_choice(root, "set", surface)
@@ -29,10 +27,9 @@ def test_independent_fields_under_an_explicit_ancestor_deletion_are_replaced(tmp
         assert any(f"proposal.{field}:" in line and line.endswith("-> absent") for line in replaced), (field, replaced)
 
 
-@LAYOUTS
-def test_a_genuine_reversion_is_still_reverted(tmp_path, layout):
+def test_a_genuine_reversion_is_still_reverted(tmp_path):
     """Given set then a switch to omit, the fields the departing choice wrote are reverted, not replaced."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     snapshot = nested_shop()
     seed(root, snapshot)
     answer_choice(root, "set", "batch")

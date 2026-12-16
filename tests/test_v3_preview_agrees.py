@@ -7,7 +7,6 @@ import pytest
 from tests.test_v3_answer_creation import CREATED, FRESH, create_member, creation, resealed, save, saved_creation, shop
 from tests.test_v3_history_review import account
 from tests.test_v3_mutations import inspected
-from tests.v3_records import LAYOUTS
 
 from ogy.v3.bases import event_bases
 from ogy.v3.fingerprints import fingerprint
@@ -67,7 +66,6 @@ def inputs(root, case):
     return baseline, batch, events, content
 
 
-@LAYOUTS
 @pytest.mark.parametrize(
     "case, message",
     [
@@ -77,8 +75,8 @@ def inputs(root, case):
         ("updated", ""),
     ],
 )
-def test_imported_history_and_bindings_have_writer_verdict(tmp_path, layout, case, message):
-    root = tmp_path / layout
+def test_imported_history_and_bindings_have_writer_verdict(tmp_path, case, message):
+    root = tmp_path / "entries"
     baseline, batch, events, content = inputs(root, case)
     history = extend_history(baseline.snapshot.history, resealed(events), content)
     preview = preview_batch(baseline.snapshot, batch, preview_only=False, creation_history=history)
@@ -90,10 +88,9 @@ def test_imported_history_and_bindings_have_writer_verdict(tmp_path, layout, cas
         assert any(message in f.text for f in preview.findings), preview.findings
 
 
-@LAYOUTS
 @pytest.mark.parametrize("case", ["retired", "fork", "stale", "updated", "second", "value", "valid"])
-def test_save_bound_preview_agrees_for_all_creation_inputs(tmp_path, layout, case):
-    root = tmp_path / layout
+def test_save_bound_preview_agrees_for_all_creation_inputs(tmp_path, case):
+    root = tmp_path / "entries"
     baseline, batch, events, content = inputs(root, case)
     history = extend_history(baseline.snapshot.history, resealed(events), content)
     preview = preview_batch(baseline.snapshot, batch, preview_only=False, creation_history=history)

@@ -211,10 +211,10 @@ def test_changed_proposal_under_same_pick_still_waits():
     assert computed_work(snapshot, []).waiting
 
 
-def test_status_is_not_accepted_from_yaml(tmp_path):
-    (tmp_path / "pain").mkdir()
-    (tmp_path / "pain/problem.yml").write_text("kind: pain\nid: problem\narea: shop\nstatus: settled\n")
-    assert load(tmp_path).errors
+def test_status_is_not_accepted_from_yaml(v3_root):
+    (v3_root / "pain").mkdir()
+    (v3_root / "pain/problem.yml").write_text("kind: pain\nid: problem\narea: shop\nstatus: settled\n")
+    assert load(v3_root).errors
 
 
 def test_unknown_candidate_under_approved_pick_keeps_five_settled():
