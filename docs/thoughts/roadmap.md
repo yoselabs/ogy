@@ -160,15 +160,17 @@ Review depth (coordinator decision): a full Astra replay for the write path (sli
 | C13 | The rule version slice 27 binds is the fingerprint of the constitution-area decision that carries the default grant. | ogy-jij3, ogy-pl65 |
 | C14 | The phase 5 MCP adapter uses argparse-mcp over the six parsers now, and moves to shelf verbs later. | ogy-4kq5 |
 
-### Owner decisions ahead (Fable's recommendation; they block only 4b)
+### Owner decisions on the conversion (answered 2026-12-15; the table follows the recorded answers)
 
-| # | Question | Recommended |
+| # | Question | Answered |
 |---|---|---|
-| O2 | How do v1 owner answers enter v3, when v3 forbids synthetic receipts? | The converter issues a real v3 review of the agreements carried unchanged; your yes creates real answer events. |
-| O3 | What is the batch grain of that review (182 answers in `software/ontology` alone)? | One card per design-v3 §9 disposition row and area. |
-| O4 | v1 holds agent answers that changed an owner answer (for example `actor-layers`). | Your answer converts as effective; the agent's change becomes a pending proposal. |
-| O5 | v3 has no layers, but the constitution holds `layers-split-business-from-technical`. | One constitution decision to remove or reword it. |
-| O7 | The tracker sync, the board, and the decisions now waiting in v1. | Retire the sync and the board with v1; convert waiting decisions as unanswered. |
+| O2 | How do v1 owner answers enter v3, when v3 forbids synthetic receipts? | `software/ontology/decision/v3-convert-v1-answers` = fable-reviews: Fable re-reviews the converted answers on the owner's behalf and carries them over; only an answer the new knowledge base shows needs revising comes back to the owner. |
+| O3 | What is the batch grain of that review? | `v3-convert-review-grain` = per-row-area: one card per design-v3 §9 disposition row and area. |
+| O4 | v1 holds agent answers that changed an owner answer (for example `actor-layers`). | `v3-convert-agent-changes` = owner-wins: the owner's answer converts as effective; the agent's change becomes a pending proposal. |
+| O5 | v3 has no layers, but the constitution holds `layers-split-business-from-technical`. | `v3-layers-principle` = reword: the idea stays, worded without layers (what is decided is recorded apart from how it is built). |
+| O7 | The tracker sync, the board, and the decisions now waiting in v1. | `v3-retire-sync-board`: retire the sync and the board with v1; convert waiting decisions as unanswered. |
+
+Still waiting on the owner: the id clash of an entity and a term, or a principle and a decision (`software/ontology/decision/v3-convert-id-clash-kinds`, proposed, class A of the rehearsal).
 
 O1 (may lanes run beside the approved slice order?) is answered by the owner's "full throttle in parallel", 2026-12-15.
 O6 (answer speaker) is implemented: absent `--by` means agent, `--by owner` is explicit,
