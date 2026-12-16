@@ -20,6 +20,8 @@ if TYPE_CHECKING:
 def assign(rng: random.Random, runs: list[str], out_dir: Path, text_of: Callable[[str], str]) -> dict[str, str]:
     """Give each run a three-digit blind name (R123), write its text, from `text_of(run)`, to OUT_DIR/blind/<name>.md and the
     pairs to OUT_DIR/map.txt. The one place the naming eval's blinding is done: evals/naming/v2/blind.py loads this file for it."""
+    if not runs:
+        sys.exit("blind: no run files (*.md) to blind; check the runs folder")
     ids = rng.sample(range(100, 1000), len(runs))
     names = {run: f"R{i}" for run, i in zip(runs, ids, strict=True)}
     (out_dir / "blind").mkdir(parents=True, exist_ok=True)

@@ -67,7 +67,11 @@ def main(runs_dir: Path, out_dir: Path, seed: int) -> None:
     rng = random.Random(seed)
     runs = sorted(p.stem for p in runs_dir.glob("*-*.md"))
     assign = runpy.run_path(str(HERE.parents[1] / "blind.py"))["assign"]  # the shared blinding; -I leaves no sibling to import
-    names = assign(rng, runs, out_dir, lambda run: one_vocabulary((runs_dir / f"{run}.md").read_text(), *vocabulary(arm_of(run))))
+
+    def text_of(run: str) -> str:
+        return one_vocabulary((runs_dir / f"{run}.md").read_text(), *vocabulary(arm_of(run)))
+
+    names = assign(rng, runs, out_dir, text_of)
     pools: dict[str, list[str]] = {}
     own: list[str] = []
     for run in runs:

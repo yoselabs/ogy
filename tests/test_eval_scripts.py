@@ -57,3 +57,12 @@ def test_blame_list_reads_the_scorers_files_with_the_tally_parser(capsys: pytest
     out = capsys.readouterr().out
     assert "  s1: " in out
     assert "  row: " in out
+
+
+@pytest.mark.parametrize("script", ["evals/blind.py", "evals/naming/v2/blind.py"])
+def test_blinding_an_empty_runs_folder_refuses_and_writes_nothing(script: str, tmp_path: Path) -> None:
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    with pytest.raises(SystemExit, match="no run files"):
+        runpy.run_path(str(ROOT / script))["main"](runs, tmp_path / "out", 7)
+    assert not (tmp_path / "out").exists()
