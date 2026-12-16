@@ -9,12 +9,13 @@ Batches, each for two scorers who do not see each other's marks (score.sh):
   last, so no run is dropped whatever the count per arm.
 - OUT_DIR/batches-own.txt: the runs of the OWN arms (B), three to a batch, never mixed with the others. Their kind
   `interface` cannot be rewritten away, so pooled with the rest they would tell the scorer which runs are which.
-Unlike evals/blind.py, which reads the arm from the first letter and forms groups of two runs per arm.
+The names and the map come from evals/blind.py (`assign`); it reads the arm from the first letter and forms groups of two runs per arm.
 """
 
 import argparse
 import random
 import re
+import runpy
 import sys
 from pathlib import Path
 
@@ -65,13 +66,8 @@ def arm_of(run: str) -> str:
 def main(runs_dir: Path, out_dir: Path, seed: int) -> None:
     rng = random.Random(seed)
     runs = sorted(p.stem for p in runs_dir.glob("*-*.md"))
-    ids = rng.sample(range(100, 1000), len(runs))
-    names = {run: f"R{i}" for run, i in zip(runs, ids, strict=True)}
-    (out_dir / "blind").mkdir(parents=True, exist_ok=True)
-    for run, name in names.items():
-        text = (runs_dir / f"{run}.md").read_text()
-        (out_dir / "blind" / f"{name}.md").write_text(one_vocabulary(text, *vocabulary(arm_of(run))))
-    (out_dir / "map.txt").write_text("".join(f"{run} {name}\n" for run, name in names.items()))
+    assign = runpy.run_path(str(HERE.parents[1] / "blind.py"))["assign"]  # the shared blinding; -I leaves no sibling to import
+    names = assign(rng, runs, out_dir, lambda run: one_vocabulary((runs_dir / f"{run}.md").read_text(), *vocabulary(arm_of(run))))
     pools: dict[str, list[str]] = {}
     own: list[str] = []
     for run in runs:

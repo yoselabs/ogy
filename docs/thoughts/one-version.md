@@ -146,8 +146,8 @@ Label `one-version`, each discovered from ogy-9c1q; closing a bead marks its row
 - D-A22: ogy-z1cze
 - D-A28: ogy-7i77c
 - D-A29: ogy-2fclv
-- D-A30: ogy-mvem9
-- D-A31: ogy-qgokc
+- D-A30: ogy-mvem9: done (evals/blind.py `assign` is the one blinding; evals/naming/v2/blind.py loads it)
+- D-A31: ogy-qgokc: done (evals/naming/v2/tally.py `parse` is the one reader of a scorer file; blame-list.py loads it)
 - D-A32: ogy-wlxsy
 - D-A33: ogy-qz5z9
 - D-A35: ogy-9iqbg

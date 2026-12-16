@@ -23,7 +23,7 @@ def say(*parts: object) -> None:
 
 # The scorers' marks mix counts and per-item maps and are only read back by key: one open shape, written once.
 Open = dict[str, Any]  # pyrefly: ignore[explicit-any]
-LINE = re.compile(r"^(\d+): ([01-]) ([01-]) \|(.*?)\| wrong links: (\d+)")  # fact [1] has no K or F
+LINE = re.compile(r"^(\d+): ([01-]) ([01-]) \|(.*?)\| wrong links: (\d+)(?: \|?(.*))?")  # fact [1] has no K or F (dashes)
 ITEM = re.compile(r"(\d+[a-z])=([01])")
 NOT_45 = {"10a", "10b", "18a", "18b", "20b", "13b"}
 NAME_ITEMS = ["4b", "6b", "7a", "9b", "15b", "19a", "22c", "26a"]
@@ -50,6 +50,7 @@ T95 = [
 
 
 def parse(path: Path) -> dict[str, dict[int, Open]]:
+    """One scorer's file: per run (`## R<id>`), per fact, the marks, item marks, wrong-link count and note. blame-list.py loads this."""
     runs: dict[str, dict[int, Open]] = {}
     current: dict[int, Open] | None = None
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -58,7 +59,14 @@ def parse(path: Path) -> dict[str, dict[int, Open]]:
         elif current is not None and (m := LINE.match(line)):
             fact = int(m.group(1))
             k, f = (int(g.replace("-", "1")) for g in (m.group(2), m.group(3)))
-            current[fact] = {"K": k, "F": f, "wrong": int(m.group(5)), "items": {k: int(v) for k, v in ITEM.findall(m.group(4))}}
+            current[fact] = {
+                "K": k,
+                "F": f,
+                "dash": "-" in (m.group(2), m.group(3)),
+                "wrong": int(m.group(5)),
+                "items": {k: int(v) for k, v in ITEM.findall(m.group(4))},
+                "note": (m.group(6) or "").strip(),
+            }
     return runs
 
 
