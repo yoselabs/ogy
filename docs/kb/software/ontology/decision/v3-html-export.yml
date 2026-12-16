@@ -16,3 +16,8 @@ options:
 proposal:
   chose: retire
   why: 'One version of everything: no gate, recipe or workflow reads the export, v3 show prints the same meaning, and the export can return when a reader names it.'
+answers:
+- chose: retire
+  said: Retire the static HTML export along with the v1 board
+  at: '2026-12-16T03:37:57+01:00'
+  where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
