@@ -1,9 +1,11 @@
 """What Git proves about a v1 owner answer: the answers of one decision, each in a commit of its own, the decision as the owner saw it,
-and the targets each answer created. A decision is a candidate for events only when every step is proven; the reason it is not goes
-into the answer report, never a guess."""
+and the targets each answer created. The owner answers that end the decision and are all proven are its candidate for events (the longest
+such run); an answer given under a delegation is kept as a step so the next one's before-image is what it left, and is never an event.
+The reason an answer is not carried goes into the answer report, never a guess."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime
 from itertools import pairwise
 
@@ -20,8 +22,11 @@ lazy from ogy.v3.values import Value
 KNOWN_ANSWER = frozenset({"chose", "said", "at", "where", "note"})
 OPTION_NOTES = frozenset({"decided", "decided_of"})  # v1 option fields that carry no meaning (src/ogy/ontologies/software/kinds/option.yml)
 HELD_OPTION = frozenset({"label", "sets"})  # the option fields v3 holds; a chosen option with any other meaning is listed
-DELEGATED = "answered under a delegation: an agent's answer, not the owner's"
+AGENT_ANSWER = KNOWN_ANSWER | {"delegated"}
 LEGACY_ANSWER = frozenset({"from"})  # v1 wrote it once and dropped it; any other field that differs from history is a change
+
+
+SHARED = "the answer shares its commit with another answer: what each one changed cannot be told apart"
 
 
 def as_shown(data: dict[str, Value]) -> dict[str, Value]:
@@ -53,6 +58,11 @@ def kept(answers: list[Value]) -> list[dict[str, Value]]:
     return [{key: item for key, item in mapping(answer).items() if key not in LEGACY_ANSWER} for answer in answers]
 
 
+def owners(answers: list[Value]) -> list[Value]:
+    """The answers the owner gave: `ogy move` rewrites the address an agent answer names, so only these are compared with history."""
+    return [answer for answer in answers if "delegated" not in mapping(answer)]
+
+
 def candidate(entry: V1Entry, src: Sources) -> Candidate | str:
     """The decision's answers as a candidate for events, or the reason history cannot establish them."""
     try:
@@ -62,14 +72,14 @@ def candidate(entry: V1Entry, src: Sources) -> Candidate | str:
 
 
 def owner_only(answers: list[Value]) -> str:
-    """Why these answers are not plain owner answers; empty when they are."""
-    if any("delegated" in mapping(answer) for answer in answers):
-        return DELEGATED
-    if any(not mapping(a) or not mapping(a).keys() <= KNOWN_ANSWER or not {"chose", "said"} <= mapping(a).keys() for a in answers):
-        return "an answer carries a field with no v3 home"
-    times = [moment(mapping(answer).get("at")) for answer in answers]
+    """Why these answers cannot be read as owner answers and agent answers; empty when they can."""
+    for answer in map(mapping, answers):
+        allowed = AGENT_ANSWER if "delegated" in answer else KNOWN_ANSWER
+        if not answer or not answer.keys() <= allowed or not {"chose", "said"} <= answer.keys():
+            return "an answer carries a field with no v3 home"
+    times = [moment(mapping(answer).get("at")) for answer in answers if "delegated" not in mapping(answer)]
     if any(earlier is not None and later is not None and later <= earlier for earlier, later in pairwise(times)):
-        return "the answers are not in the order of their times: v1 keeps the newest, v3 replays in order"
+        return "the owner's answers are not in the order of their times: v1 keeps the newest, v3 replays in order"
     return ""
 
 
@@ -93,15 +103,22 @@ def judged(entry: V1Entry, src: Sources) -> Candidate | str:
         return why
     path = kb_path(entry.address)
     commits = src.history.answer_commits(path) if path else []
-    if [count for _, count in commits] != [1] * len(answers):
-        return "the answers are not each in a commit of their own"
+    revs = [(rev, count > 1) for rev, count in commits for _ in range(count)]
+    if len(revs) != len(answers):
+        return "Git does not account for the answers: the commits that wrote them do not add up to the decision's answers"
     steps: list[Step] = []
-    for index, (rev, _count) in enumerate(commits):
-        got = step_proof(Candidate(entry, str(v3), tuple(steps)), data, index, rev, src)
+    notes: dict[int, str] = {}
+    for index, (rev, shared) in enumerate(revs):
+        if "delegated" in mapping(answers[index]):
+            steps.append(Step(mapping(answers[index]), (), rev, index=index, agent=True))
+            continue
+        got = step_proof(Candidate(entry, str(v3), tuple(steps)), data, index, rev, src) if not shared else SHARED
         if isinstance(got, str):
-            return got
-        steps.append(got)
-    return Candidate(entry, str(v3), tuple(steps))
+            notes[index] = got
+            steps = []  # the run that ends the decision starts after an answer that is not proven
+        else:
+            steps.append(replace(got, index=index))
+    return Candidate(entry, str(v3), tuple(steps), notes)
 
 
 def step_proof(item: Candidate, data: dict[str, Value], index: int, rev: str, src: Sources) -> Step | str:
@@ -109,7 +126,11 @@ def step_proof(item: Candidate, data: dict[str, Value], index: int, rev: str, sr
     answers = sequence(data.get("answers"))
     answer = mapping(answers[index])
     then, parent = raw_entry(src.history, rev, item.entry.address), raw_entry(src.history, f"{rev}^", item.entry.address)
-    if then is None or instant(answer.get("at")) is None or kept(sequence(then.get("answers"))) != kept(answers[: index + 1]):
+    if (
+        then is None
+        or instant(answer.get("at")) is None
+        or kept(owners(sequence(then.get("answers")))) != kept(owners(answers[: index + 1]))
+    ):
         return "Git does not show this answer as the current one at its commit"
     if not same_literal(as_shown(then), as_shown(data)) or (parent is not None and not same_literal(as_shown(parent), as_shown(then))):
         return "the question or an option was edited after the answer: the options the owner saw are not the converted ones"
