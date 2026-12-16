@@ -33,16 +33,6 @@ def configure(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--fills", help="YAML/JSON decision-to-fill-name mappings; review the bound values before answering")
 
 
-def static(args: argparse.Namespace) -> str | None:
-    del args
-    return None
-
-
-def normalize(args: argparse.Namespace) -> str | None:
-    del args
-    return None
-
-
 def invoke(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseline | None = None) -> int:
     del baseline
     addresses = args.cards

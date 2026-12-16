@@ -4,16 +4,15 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 import any_yaml
 
-from ogy.v3.git_reader import repository_root
+from ogy.v3.command_output import print_findings, read_batch
 from ogy.v3.links import Finding
-from ogy.v3.model import Value, literal_data, record_data
+from ogy.v3.model import literal_data, record_data
 from ogy.v3.mutations import preview_losses
 from ogy.v3.rules import Rule
-from ogy.v3.snapshot import require_contained
 from ogy.v3.transactions import preview_batch
 from ogy.v3.writer import save_batch
 
@@ -35,26 +34,13 @@ def configure(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--file", type=Path, required=True, help="YAML or JSON batch file")
 
 
-def static(args: argparse.Namespace) -> str | None:
-    del args
-    return None
-
-
-def normalize(args: argparse.Namespace) -> str | None:
-    del args
-    return None
-
-
 def invoke(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseline | None = None) -> int:
     return preview_command(snapshot, args.file, root=None if args.preview else args.directory, baseline=baseline)
 
 
 def preview_command(snapshot: Snapshot, path: Path, *, root: Path | None = None, baseline: StorageBaseline | None = None) -> int:
     try:
-        if snapshot.repository is not None:
-            require_contained(path, repository_root(snapshot.repository).resolve())
-        # Plain values fit Value; the cast widens invariant mutable containers.
-        batch = cast("Value", any_yaml.load_plain(path.read_text(encoding="utf-8")))
+        batch = read_batch(snapshot, path)
         if root is None:
             result = preview_batch(snapshot, batch)
         elif baseline is not None:
@@ -64,10 +50,9 @@ def preview_command(snapshot: Snapshot, path: Path, *, root: Path | None = None,
             return 3
     except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
         finding = Finding(Rule.BATCH_SHAPE, "batch", str(error), occurrence=("input",), snapshot=snapshot.context)
-        sys.stdout.write(finding.line() + finding.details() + "\n")
+        print_findings([finding])
         return 3
-    for finding in result.findings:
-        sys.stdout.write(finding.line() + finding.details() + "\n")
+    print_findings(result.findings)
     if result.snapshot is None:
         return 3
     if root is not None:

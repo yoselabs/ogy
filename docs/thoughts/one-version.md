@@ -194,6 +194,15 @@ Label `one-version`, each discovered from ogy-9c1q; closing a bead marks its row
 - D-A35 (ogy-9iqbg): `tools/v1_importers.file_imports` is the one file-level import reader; the deletion-wave test calls it.
 - D-A22 (ogy-z1cze), tests half: the twelve test files that imported `check`, `plain_check` and `explanation` through the CLI now import them from `ogy.v3.checks` and `ogy.v3.readiness`; the tests that patch or invoke the command keep `cli`. Still owed to lane C: drop the re-export at `cli.py:11,20` and `cli_check.py` `__all__` (no source or tool imports it; nothing else uses the names).
 
-## Status
+- D-A14 (ogy-pkk3d), D-A18 (ogy-06mr5), D-A32 (ogy-wlxsy): `cli.hook` supplies the default `normalize` and `static`; `command_output.print_findings` prints findings and the corrupt-base footer; `read_batch` reads the contained YAML batch for `put` and `answer`.
 
-Beads: see the `one-version` label (`bd list -l one-version`). The trivial rows of the 'now' group are fixed by the sweep PR where marked in its description; the rest are beads with acceptance criteria. Rows that die at the switch are removed by the v1-deletion branch (ogy-slr7m) following `docs/thoughts/v1-switch-checklist.md`.
+## Status (2026-12-16, final table)
+
+Every row of the sweep is in exactly one of four states. Beads: `bd list -l one-version`.
+
+| state | rows | what is left |
+|---|---|---|
+| **Done** | D-A1, A6, A8 (= B22), A9, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20, A21, A28, A29, A30 (= B33), A31, A32, A33, A35, A36, A37, A38, A39, B6, B19, B27, B34, B35, B36, B37, B38; D-A7, B30, B39 (lane G) | Nothing. D-A14, A18 and A32: one `command_output` module (`print_findings`, `read_batch`, `plain_value`) and one dispatcher default (`cli.hook`); ogy-06mr5, ogy-pkk3d, ogy-wlxsy. |
+| **Kept, with a reason** | D-A10 (ogy-on7yw) | The fixture builder is the independent oracle for `answers.answer_data`; one version of it would test the code with itself. |
+| **Waiting on the switch** (ogy-hpkmp, plan in `docs/thoughts/switch-plan.md`) | D-A34, B1, B2, B3, B4, B7, B8, B9, B13, B14, B15, B16, B17 | The v1 deletion wave. D-B4 decided (`kindexample.py` goes, the v3 example is `tool-library-v3`); D-B14 waits on the owner's answer to `software/ontology/decision/v3-repeat-safety`. |
+| **Waiting on another lane** | Lane C: D-A5 (ogy-gypbp: both calls in `cli_review.py`), the `check`/`plain_check`/`explanation` re-export in `cli.py` and `cli_check.py` (D-A22 remainder, ogy-z1cze). Lane F: D-A2, A3 (= B20), A4 (= B21), A25, A26 (= B29), A27 (ogy-221ty). Lane D: D-A23, A24, B25, B40 (ogy-e0e5c). Row 0 convert: D-A40, B11, B12 (ogy-nsnkp). KB through ogy: D-B5, B32 (ogy-5npy8). Lane H (skills and docs): D-B10, B18, B23, B24, B26, B28, B31 | Each lane's own bead. Lane H rows are doc and skill edits with no code. |
