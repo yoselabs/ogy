@@ -16,9 +16,10 @@ CASE = "tool-library"
 def example_text(kind: str) -> str:
     """The first entry of `kind` in address order, as the base stores it; empty when the case has none."""
     folder = files("ogy").joinpath("reference", f"{CASE}-v3", kind)
-    if not folder.is_dir():
+    try:
+        entries = sorted((item for item in folder.iterdir() if item.name.endswith(".yml")), key=lambda item: item.name)
+    except FileNotFoundError:
         return ""
-    entries = sorted((item for item in folder.iterdir() if item.name.endswith(".yml")), key=lambda item: item.name)
     if not entries:
         return ""
     lines = entries[0].read_text(encoding="utf-8").splitlines()
