@@ -4,29 +4,29 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 
 ## Summary
 
-- v3 entries built: 667 (invalid: 0)
-- history events built: 248; retained content: 243
-- owner answers: 171 emitted as answer events, 414 listed (history cannot establish them)
+- v3 entries built: 668 (invalid: 0)
+- history events built: 290; retained content: 308
+- owner answers: 213 emitted as answer events, 372 listed (history cannot establish them)
 - rule and decision pairs merged: 41
 - id clashes refused: 13
-- identity rows by status: converted 2130, folded 5, lost 44, merged 125, refused 45, removed 93
-- top-level fields (partial: read, part of it has no home) by status: awaiting-4b 439, converted 2125, lost 1125, partial 349, refused 136
-- loss rows: 2317; reviewed readings: 1898
+- identity rows by status: converted 2134, folded 5, lost 44, merged 125, refused 45, removed 93
+- top-level fields (partial: read, part of it has no home) by status: awaiting-4b 397, converted 2171, lost 1126, partial 349, refused 136
+- loss rows: 2318; reviewed readings: 1904
 - built files not carried: 147 (299 lines)
 - unaccounted values: 0
 - unread inputs: 0
-- v3 check findings on the converted base: 823 (CALL_DESCRIPTION 2, CALL_HANDLING 8, CALL_TIMING 2, DATA_REASON 2, ENTRY_LINK 143, FLOW_START 25, KNOWN_REASON 350, MISSING_ALTERNATIVES 66, PARAMETER_CONSUMER 11, ROOTED_REASON 197, STEP_ACTION 12, STEP_REACHABILITY 2, SUBJECT_ID 2, UNANSWERED_PAIN 1)
+- v3 check findings on the converted base: 824 (CALL_DESCRIPTION 2, CALL_HANDLING 8, CALL_TIMING 2, DATA_REASON 2, ENTRY_LINK 143, FLOW_START 25, KNOWN_REASON 350, MISSING_ALTERNATIVES 66, PARAMETER_CONSUMER 11, ROOTED_REASON 198, STEP_ACTION 12, STEP_REACHABILITY 2, SUBJECT_ID 2, UNANSWERED_PAIN 1)
 
 ## awaiting phase 4b (owner decision)
 
-439 top-level fields hold owner agreements or answers; none was converted.
+397 top-level fields hold owner agreements or answers; none was converted.
 
 | field | count |
 |---|---|
 | agreed | 177 |
-| answers | 262 |
+| answers | 220 |
 
-933 nested owner answers (option `decided`, step and attribute `agreed`) wait the same way; 860 option `decided_of` fingerprints wait with them.
+936 nested owner answers (option `decided`, step and attribute `agreed`) wait the same way; 863 option `decided_of` fingerprints wait with them.
 
 ## Id clashes refused
 
@@ -83,7 +83,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 | because | §9 kinds, rule: Merged. Applicable policy decision. Literal values → parameter. Field because: A reason is a pain or decision; these targets are neither or are not converted. | 1 | product/inspection/rule/inspection-preserves-declarations |
 | because | §9 kinds, workflow: Kept. Renamed flow. Field because: A reason is a pain or decision; these targets are neither or are not converted. | 1 | product/inspection/workflow/preview-requirement |
 | constrains | §9 kinds, rule: Merged. Applicable policy decision. Literal values → parameter. Field constrains: A rule constrains entries; these have no converted v3 entry to apply to. | 37 | product/capture/rule/agent-hooks-print-what-is-owed |
-| context | §9 kinds, decision: Kept. decision with sparse alternatives and independent proposal. Field context: No decision field holds background text; the question and options carry the meaning. | 436 | product/capture/decision/agent-hooks |
+| context | §9 kinds, decision: Kept. decision with sparse alternatives and independent proposal. Field context: No decision field holds background text; the question and options carry the meaning. | 437 | product/capture/decision/agent-hooks |
 | covers_ends | §9 kinds, case: Merged. Automatic guarded outcome. Field covers_ends: no §9 row names this field; the kind row is cited | 4 | product/checks/workflow/check-and-land |
 | delegates | §9 kinds, option: Merged. decision.options. Field delegates: no §9 row names this field; the kind row is cited | 9 | product/review/decision/judgement-delegation |
 | derived | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. Field derived: no §9 row names this field; the kind row is cited | 6 | software/viewing/entity/inspection-projection |

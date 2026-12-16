@@ -342,3 +342,48 @@ def test_the_answer_receipts_name_the_constitution_area_the_base_will_have(tmp_p
     """The snapshot an event is built against reads the converted `base.yml` (area/principles), never v3's default area/constitution."""
     assert convert_kb(kb(tmp_path), history=history()).events
     assert converted_context().constitution == "area/principles"
+
+
+STAMPED = {**QUANTITY, "agreed": {"at": "2026-12-01T22:16:34+01:00", "where": "ai:claude/session-1", "said": "Five days.", "hash": "abc"}}
+
+
+def confirmed_history(*, after: Mapping[str, object]) -> V1History:
+    """The quantity stood as the option prescribes before the answer; the answer commit changed `after` in it."""
+    first = {HOLD: {**ASKED, "answers": [ANSWER]}, HOLD_QUANTITY: [after]}
+    return Fake({"c1": first, "c1^": {HOLD: ASKED, HOLD_QUANTITY: [QUANTITY]}}, {})
+
+
+def test_a_target_the_answer_only_stamped_is_confirmed_not_created(tmp_path: Path) -> None:
+    conversion = convert_kb(kb(tmp_path), history=confirmed_history(after=STAMPED))
+    (event,) = (mapping(item) for item in conversion.events.values())
+    target = "quantity/hold-days"
+    assert mapping(event["before"]).get(target) == mapping(event["after"]).get(target)
+    assert conversion.answers[0].emitted
+
+
+def test_a_target_the_answer_commit_changed_beyond_its_stamp_lists_the_answer(tmp_path: Path) -> None:
+    conversion = convert_kb(kb(tmp_path), history=confirmed_history(after={**STAMPED, "unit": "weeks"}))
+    assert conversion.events == {}
+    assert "more than its stamp" in conversion.answers[0].reason
+
+
+def test_a_target_that_stood_otherwise_before_the_answer_lists_the_answer(tmp_path: Path) -> None:
+    older = {**QUANTITY, "is": 9}
+    first = {HOLD: {**ASKED, "answers": [ANSWER]}, HOLD_QUANTITY: [STAMPED]}
+    conversion = convert_kb(kb(tmp_path), history=Fake({"c1": first, "c1^": {HOLD: ASKED, HOLD_QUANTITY: [older]}}, {}))
+    assert conversion.events == {}
+    assert "more than its stamp" in conversion.answers[0].reason
+
+
+PART = "product/shop/workflow/hold/step/check"
+
+
+def test_an_effect_the_converted_option_does_not_hold_is_skipped(tmp_path: Path) -> None:
+    """A part has no entry of its own in v3: the answer is carried with the targets that do."""
+    options = {**cast("Mapping[str, object]", ASKED["options"])}
+    long = cast("Mapping[str, Mapping[str, object]]", options["long"])
+    options["long"] = {**long, "sets": {**long["sets"], PART: {"says": "Check the hold."}}}
+    asked = {**ASKED, "options": options}
+    files: dict[str, Mapping[str, object]] = {"c1": {HOLD: {**asked, "answers": [ANSWER]}, HOLD_QUANTITY: [QUANTITY]}, "c1^": {HOLD: asked}}
+    conversion = convert_kb(kb(tmp_path, options=options), history=Fake(files, {}))
+    assert conversion.answers[0].emitted

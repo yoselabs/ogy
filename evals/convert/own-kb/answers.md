@@ -1,12 +1,19 @@
 # Owner answers
 
-## emitted as a v3 answer event: 171
+## emitted as a v3 answer event: 213
 
+- product/capture/decision/agent-hooks (answer 1)
+- product/capture/decision/capabilities-realize-goals (answer 1)
 - product/capture/decision/code-is-an-entry (answer 1)
 - product/capture/decision/dont-know-answer (answer 1)
+- product/capture/decision/hand-off-carries-sources (answer 1)
 - product/capture/decision/intake-of-inputs (answer 1)
 - product/capture/decision/measured-outcome (answer 1)
+- product/capture/decision/no-quote-marks (answer 1)
+- product/capture/decision/owner-words-logged-first (answer 1)
 - product/capture/decision/plan-ranks-areas (answer 1)
+- product/capture/decision/plan-reads-per-session (answer 1)
+- product/capture/decision/put-dry-run (answer 1)
 - product/capture/decision/recommendation-judges-the-end-state (answer 1)
 - product/capture/decision/supplied-requirements (answer 1)
 - product/inspection/decision/agent-points-owner (answer 1)
@@ -23,19 +30,38 @@
 - product/inspection/decision/next-on-write (answer 1)
 - product/inspection/decision/plain-task-do-now (answer 1)
 - product/inspection/decision/quick-look-one-band-deeper (answer 1)
+- product/inspection/decision/recheck-is-a-task (answer 1)
 - product/inspection/decision/show-what-does-not-exist-yet (answer 1)
 - product/inspection/decision/starter-card (answer 1)
 - product/inspection/decision/stop-exceptions-computed (answer 1)
+- product/inspection/decision/sync-log (answer 1)
+- product/inspection/decision/task-and-work-disagree (answer 1)
+- product/inspection/decision/task-body (answer 1)
+- product/inspection/decision/task-labelled (answer 1)
 - product/inspection/decision/tech-change-sets (answer 1)
 - product/inspection/decision/text-rows-grouped (answer 1)
+- product/inspection/decision/tracker-written-from (answer 1)
 - product/inspection/decision/two-layouts-hats-and-lenses (answer 1)
 - product/inspection/decision/why-stops (answer 1)
 - product/inspection/decision/work-classes (answer 1)
+- product/language/decision/audiences (answer 1)
 - product/language/decision/avoid-is-a-phrase (answer 1)
+- product/language/decision/card-senses (answer 1)
+- product/language/decision/hat-and-lens (answer 1)
 - product/language/decision/unknown-words (answer 1)
+- product/ontology/decision/target-products (answer 1)
+- product/removal/decision/removal-end-line (answer 1)
+- product/review/decision/a-reading-needs-its-own-yes (answer 1)
+- product/review/decision/bulk-reply-one-table (answer 1)
+- product/review/decision/card-prints-delegates (answer 1)
 - product/review/decision/challenged-ground-asked-first (answer 1)
 - product/review/decision/confirm-hedged-answers (answer 1)
 - product/review/decision/delegation-is-checked (answer 1)
+- product/review/decision/re-ask-card-names-its-cause (answer 1)
+- product/review/decision/related-cards-side-by-side (answer 1)
+- product/review/decision/set-frozen-while-fixed (answer 1)
+- product/review/decision/signal-cards-asked-alone (answer 1)
+- software/checks/decision/moved-citation-found (answer 1)
 - software/checks/decision/outdated-decided (answer 1)
 - software/checks/decision/shared-used-by-one (answer 1)
 - software/cli/decision/agent-view-projection (answer 1)
@@ -43,6 +69,7 @@
 - software/cli/decision/board-replaces-list (answer 1)
 - software/cli/decision/cli-is-kept (answer 1)
 - software/cli/decision/history-prints-turns (answer 1)
+- software/cli/decision/output-for-agent-readers (answer 1)
 - software/cli/decision/proposal-sets-nothing (answer 1)
 - software/cli/decision/review-all-fills-the-round (answer 1)
 - software/cli/decision/serve-includes-mcp (answer 1)
@@ -54,6 +81,8 @@
 - software/cli/decision/view-topology (answer 1)
 - software/cli/decision/work-by-cause (answer 1)
 - software/cli/decision/work-cause-reads-because (answer 1)
+- software/mcp/decision/init-over-mcp (answer 1)
+- software/mcp/decision/service-owner (answer 1)
 - software/ontology/decision/agents-text-from-kinds (answer 1)
 - software/ontology/decision/answer-where-ui (answer 1)
 - software/ontology/decision/archive-instead-of-remove (answer 1)
@@ -66,9 +95,13 @@
 - software/ontology/decision/capability-realizes-goal (answer 1)
 - software/ontology/decision/capability-realizes-goal (answer 2)
 - software/ontology/decision/case-built-record (answer 1)
+- software/ontology/decision/changed-by-is-shown (answer 1)
 - software/ontology/decision/checks-fault-landing-work (answer 1)
+- software/ontology/decision/claims-name-what-was-shown (answer 1)
 - software/ontology/decision/close-loan-fixture (answer 1)
+- software/ontology/decision/code-citation-pattern (answer 1)
 - software/ontology/decision/command-inputs-are-accepted (answer 1)
+- software/ontology/decision/decision-names-its-reasons (answer 1)
 - software/ontology/decision/decision-raised-by-pain (answer 1)
 - software/ontology/decision/decision-raised-by-pain (answer 2)
 - software/ontology/decision/decision-reads-plain (answer 1)
@@ -96,6 +129,7 @@
 - software/ontology/decision/interface-kind (answer 1)
 - software/ontology/decision/interface-layer (answer 1)
 - software/ontology/decision/kind-groups (answer 1)
+- software/ontology/decision/kind-guidance (answer 1)
 - software/ontology/decision/kind-likeness (answer 1)
 - software/ontology/decision/kind-line-names-its-option (answer 1)
 - software/ontology/decision/kind-reasons (answer 1)
@@ -115,6 +149,7 @@
 - software/ontology/decision/principle-check-before-adding (answer 1)
 - software/ontology/decision/program-actor-direction (answer 1)
 - software/ontology/decision/proportion-home (answer 1)
+- software/ontology/decision/read-alike (answer 1)
 - software/ontology/decision/readers-are-rechecked (answer 1)
 - software/ontology/decision/reason-changed-is-work (answer 1)
 - software/ontology/decision/reason-one-home (answer 1)
@@ -128,6 +163,7 @@
 - software/ontology/decision/style-book-home (answer 1)
 - software/ontology/decision/system-word (answer 1)
 - software/ontology/decision/taskloop-fit-fixture (answer 1)
+- software/ontology/decision/technical-refusal (answer 1)
 - software/ontology/decision/unserved-step-is-work (answer 1)
 - software/ontology/decision/unused-is-work (answer 1)
 - software/ontology/decision/unused-is-work (answer 2)
@@ -161,6 +197,7 @@
 - software/storage/decision/lists-copied-from-shipped-files (answer 1)
 - software/storage/decision/plan-verdicts-home (answer 1)
 - software/storage/decision/v3-entry-envelope (answer 1)
+- software/structure/decision/slice-word (answer 1)
 - software/viewing/decision/board-follows-agent-calls (answer 1)
 - software/viewing/decision/staged-changes-home (answer 1)
 - software/viewing/decision/view-state-store (answer 1)
@@ -170,6 +207,11 @@
 - software/writes/decision/glossary-word-count (answer 1)
 - software/writes/decision/lists-in-text-link (answer 1)
 - software/writes/decision/note-follow-up (answer 1)
+- software/writes/decision/option-effects-declared (answer 1)
+- software/writes/decision/option-names-no-sibling (answer 1)
+- software/writes/decision/options-set-different-values (answer 1)
+- software/writes/decision/owner-words-cite-a-record (answer 1)
+- software/writes/decision/re-ask-cites-a-later-answer (answer 1)
 - software/writes/decision/word-limits-on-write (answer 1)
 - software/writes/decision/write-prints-all-owed (answer 1)
 - software/writes/decision/write-refuses-any-new-finding (answer 1)
@@ -491,38 +533,6 @@
 - software/storage/decision/moving-entries (answer 2): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
 - software/storage/decision/moving-entries (answer 4): an owner answer of a decision that also holds an agent's delegated answer: the chain is listed whole
 
-## the effect on is a deletion, a part or has no v3 entry (a listed loss): 29
-
-- product/capture/decision/hand-off-carries-sources (answer 1): the effect on product/capture/rule/hand-off-carries-sources is a deletion, a part or has no v3 entry (a listed loss)
-- product/capture/decision/no-quote-marks (answer 1): the effect on product/capture/rule/no-quote-marks is a deletion, a part or has no v3 entry (a listed loss)
-- product/capture/decision/owner-words-logged-first (answer 1): the effect on product/capture/rule/owner-words-logged-first is a deletion, a part or has no v3 entry (a listed loss)
-- product/capture/decision/plan-reads-per-session (answer 1): the effect on product/capture/rule/session-read-record is a deletion, a part or has no v3 entry (a listed loss)
-- product/capture/decision/put-dry-run (answer 1): the effect on product/capture/interface/put is a deletion, a part or has no v3 entry (a listed loss)
-- product/language/decision/audiences (answer 1): the effect on product/shared/actor/analyst is a deletion, a part or has no v3 entry (a listed loss)
-- product/ontology/decision/target-products (answer 1): the effect on product/ontology/goal/describes-its-target-products is a deletion, a part or has no v3 entry (a listed loss)
-- product/removal/decision/removal-end-line (answer 1): the effect on product/removal/workflow/remove-entry/end/removed is a deletion, a part or has no v3 entry (a listed loss)
-- product/review/decision/a-reading-needs-its-own-yes (answer 1): the effect on product/review/workflow/review-and-reply/step/reply is a deletion, a part or has no v3 entry (a listed loss)
-- product/review/decision/card-prints-delegates (answer 1): the effect on product/review/rule/card-prints-delegates is a deletion, a part or has no v3 entry (a listed loss)
-- product/review/decision/decision-entity (answer 1): the effect on product/review/entity/decision is a deletion, a part or has no v3 entry (a listed loss)
-- product/review/decision/question-waiting-line (answer 1): the effect on product/review/entity/decision/state/question-waiting is a deletion, a part or has no v3 entry (a listed loss)
-- product/review/decision/re-ask-card-names-its-cause (answer 1): the effect on product/review/rule/re-ask-card-names-its-cause is a deletion, a part or has no v3 entry (a listed loss)
-- product/review/decision/related-cards-side-by-side (answer 1): the effect on product/review/rule/related-cards-side-by-side is a deletion, a part or has no v3 entry (a listed loss)
-- product/review/decision/review-round-says-once (answer 1): the effect on product/review/entity/review-round is a deletion, a part or has no v3 entry (a listed loss)
-- product/review/decision/set-frozen-while-fixed (answer 1): the effect on product/review/rule/set-frozen-while-fixed is a deletion, a part or has no v3 entry (a listed loss)
-- software/checks/decision/moved-citation-found (answer 1): the effect on software/checks/rule/moved-citation-found is a deletion, a part or has no v3 entry (a listed loss)
-- software/mcp/decision/init-over-mcp (answer 1): the effect on software/mcp/rule/init-is-a-tool is a deletion, a part or has no v3 entry (a listed loss)
-- software/ontology/decision/code-citation-pattern (answer 1): the effect on software/ontology/rule/code-citation-pattern is a deletion, a part or has no v3 entry (a listed loss)
-- software/ontology/decision/decision-names-its-reasons (answer 1): the effect on software/ontology/rule/decision-names-its-reasons is a deletion, a part or has no v3 entry (a listed loss)
-- software/ontology/decision/kind-guidance (answer 1): the effect on software/ontology/rule/kind-guidance is a deletion, a part or has no v3 entry (a listed loss)
-- software/ontology/decision/read-alike (answer 1): the effect on constitution/principle/read-alike is a deletion, a part or has no v3 entry (a listed loss)
-- software/ontology/decision/technical-refusal (answer 1): the effect on product/setup/workflow/init-repository/step/write/case/unreadable is a deletion, a part or has no v3 entry (a listed loss)
-- software/structure/decision/slice-word (answer 1): the effect on software/structure/term/slice is a deletion, a part or has no v3 entry (a listed loss)
-- software/writes/decision/option-effects-declared (answer 1): the effect on software/writes/rule/option-effects-declared is a deletion, a part or has no v3 entry (a listed loss)
-- software/writes/decision/option-names-no-sibling (answer 1): the effect on software/writes/rule/option-names-no-sibling is a deletion, a part or has no v3 entry (a listed loss)
-- software/writes/decision/options-set-different-values (answer 1): the effect on software/writes/rule/options-set-different-values is a deletion, a part or has no v3 entry (a listed loss)
-- software/writes/decision/owner-words-cite-a-record (answer 1): the effect on software/writes/rule/owner-words-cite-a-record is a deletion, a part or has no v3 entry (a listed loss)
-- software/writes/decision/re-ask-cites-a-later-answer (answer 1): the effect on software/writes/rule/re-ask-cites-a-later-answer is a deletion, a part or has no v3 entry (a listed loss)
-
 ## answered under a delegation: an agent's answer, not the owner's: 28
 
 - product/language/decision/area-word (answer 2): answered under a delegation: an agent's answer, not the owner's
@@ -553,25 +563,6 @@
 - software/ontology/decision/withdraw-keeps-empty-mapping (answer 1): answered under a delegation: an agent's answer, not the owner's
 - software/setup/decision/init-hook-owner (answer 1): answered under a delegation: an agent's answer, not the owner's
 - software/storage/decision/moving-entries (answer 3): answered under a delegation: an agent's answer, not the owner's
-
-## existed before the answer or was not created by it: its independent content needs the next step: 16
-
-- product/capture/decision/agent-hooks (answer 1): product/capture/rule/agent-hooks-print-what-is-owed existed before the answer or was not created by it: its independent content needs the next step
-- product/capture/decision/capabilities-realize-goals (answer 1): product/capture/capability/store-words existed before the answer or was not created by it: its independent content needs the next step
-- product/inspection/decision/recheck-is-a-task (answer 1): product/inspection/rule/recheck-in-the-tracker existed before the answer or was not created by it: its independent content needs the next step
-- product/inspection/decision/sync-log (answer 1): product/inspection/rule/sync-logs-its-changes existed before the answer or was not created by it: its independent content needs the next step
-- product/inspection/decision/task-and-work-disagree (answer 1): product/inspection/rule/task-follows-its-work existed before the answer or was not created by it: its independent content needs the next step
-- product/inspection/decision/task-body (answer 1): product/inspection/rule/task-text-carries-the-work existed before the answer or was not created by it: its independent content needs the next step
-- product/inspection/decision/task-labelled (answer 1): product/inspection/enum/task-label existed before the answer or was not created by it: its independent content needs the next step
-- product/inspection/decision/tracker-written-from (answer 1): product/inspection/rule/tracker-written-from-main existed before the answer or was not created by it: its independent content needs the next step
-- product/language/decision/card-senses (answer 1): product/shared/term/review-round-card existed before the answer or was not created by it: its independent content needs the next step
-- product/language/decision/hat-and-lens (answer 1): product/inspection/term/hat existed before the answer or was not created by it: its independent content needs the next step
-- product/review/decision/bulk-reply-one-table (answer 1): product/review/rule/bulk-reply-levels existed before the answer or was not created by it: its independent content needs the next step
-- product/review/decision/signal-cards-asked-alone (answer 1): product/review/rule/signal-card-needs-its-own-yes existed before the answer or was not created by it: its independent content needs the next step
-- software/cli/decision/output-for-agent-readers (answer 1): software/cli/rule/output-is-condensed-for-agents existed before the answer or was not created by it: its independent content needs the next step
-- software/mcp/decision/service-owner (answer 1): software/mcp/quantity/service-idle-stop existed before the answer or was not created by it: its independent content needs the next step
-- software/ontology/decision/changed-by-is-shown (answer 1): software/ontology/rule/changed-decision-says-so existed before the answer or was not created by it: its independent content needs the next step
-- software/ontology/decision/claims-name-what-was-shown (answer 1): software/ontology/rule/claim-names-what-was-shown existed before the answer or was not created by it: its independent content needs the next step
 
 ## the decision has no converted entry: 14
 
@@ -609,6 +600,12 @@
 - software/ontology/decision/reference-cases (answer 2): the answers are not each in a commit of their own
 - software/ontology/decision/v3-answer-speaker (answer 1): the answers are not each in a commit of their own
 - software/ontology/decision/v3-answer-speaker (answer 2): the answers are not each in a commit of their own
+
+## the effect on waits for the id-clash decision: its entry was refused: 3
+
+- product/review/decision/decision-entity (answer 1): the effect on product/review/entity/decision waits for the id-clash decision: its entry was refused
+- product/review/decision/question-waiting-line (answer 1): the effect on product/review/entity/decision/state/question-waiting waits for the id-clash decision: its entry was refused
+- product/review/decision/review-round-says-once (answer 1): the effect on product/review/entity/review-round waits for the id-clash decision: its entry was refused
 
 ## a ledger removal already touches the decision: 2
 

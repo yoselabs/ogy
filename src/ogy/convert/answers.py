@@ -11,7 +11,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from ogy.convert.answer_proof import DELEGATED, Candidate, Sources, Step, candidate, converted_option, instant
+from ogy.convert.answer_proof import DELEGATED, candidate, instant
+from ogy.convert.answer_types import Candidate, Sources, Step, converted_option
 from ogy.convert.coerce import mapping, sequence
 from ogy.convert.model import AWAITING, CONVERTED, AnswerRow, Conversion, FieldRow, V1History
 from ogy.convert.plan import converted_context
@@ -68,9 +69,12 @@ def step_event(item: Candidate, step: Step, snapshot: Snapshot) -> tuple[str, Re
     where = str(step.answer.get("where") or "unknown")
     data, retained = answer_data(snapshot, choice, receipt, said=said, where=where, by="owner", delegated=None)
     before = mapping(data["before"])
-    foreign = not before.keys() <= {item.v3, *item.created}
+    foreign = not before.keys() <= {item.v3, *item.created, *step.confirmed}
     if foreign or any(target not in before or before[target] is not None for target in step.created):
         message = "the transition touches other entries than the answers create, or a created target had a before-image"
+        raise ValueError(message)
+    if any(before.get(target) != mapping(data["after"]).get(target) for target in step.confirmed):
+        message = "a confirmed target changed: the answer was to leave it as it stood"
         raise ValueError(message)
     identity, event = new_event(data, at=instant(step.answer.get("at")))
     return identity, event, retained
@@ -150,7 +154,7 @@ def emit_answers(out: Conversion, entries: list[V1Entry], plan: Plan, history: V
     rows: dict[str, str] = {}
     found: list[Candidate] = []
     touched = frozenset(address for event in out.events.values() for address in mapping(event["before"]))
-    sources = Sources(plan, out, history, touched) if history is not None else None
+    sources = Sources(plan, out, history, touched, {e.address: e for e in entries}) if history is not None else None
     for entry in decisions:
         got = candidate(entry, sources) if sources is not None else "no Git history was given"
         if isinstance(got, str):

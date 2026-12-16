@@ -1897,6 +1897,10 @@
 | software/ontology/decision/v3-convert-agent-changes | decision/v3-convert-agent-changes | converted |  |  |
 | software/ontology/decision/v3-convert-agent-changes/option/latest-wins | decision/v3-convert-agent-changes#options/latest-wins | converted | options |  |
 | software/ontology/decision/v3-convert-agent-changes/option/owner-wins | decision/v3-convert-agent-changes#options/owner-wins | converted | options |  |
+| software/ontology/decision/v3-convert-id-clash-kinds | decision/v3-convert-id-clash-kinds | converted |  |  |
+| software/ontology/decision/v3-convert-id-clash-kinds/option/merge | decision/v3-convert-id-clash-kinds#options/merge | converted | options |  |
+| software/ontology/decision/v3-convert-id-clash-kinds/option/refuse | decision/v3-convert-id-clash-kinds#options/refuse | converted | options |  |
+| software/ontology/decision/v3-convert-id-clash-kinds/option/rename | decision/v3-convert-id-clash-kinds#options/rename | converted | options |  |
 | software/ontology/decision/v3-convert-review-grain | decision/v3-convert-review-grain | converted |  |  |
 | software/ontology/decision/v3-convert-review-grain/option/per-answer | decision/v3-convert-review-grain#options/per-answer | converted | options |  |
 | software/ontology/decision/v3-convert-review-grain/option/per-area | decision/v3-convert-review-grain#options/per-area | converted | options |  |
