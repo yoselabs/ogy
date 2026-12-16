@@ -14,7 +14,6 @@ from ogy.v3.model import validate_entry
 from ogy.v3.records import record_data
 from ogy.v3.schema import SHAPES, Reference, fields_of
 from ogy.v3.snapshot import load
-from ogy.v3.storage_lock import marked_root
 from ogy.v3.values import FillValue, Unresolved, Value
 from ogy.v3.work import Status, computed_work
 
@@ -68,9 +67,11 @@ def fixture_coverage(root: Path = ROOT) -> set[str]:
     found: set[str] = set()
     for path in paths:
         # The put manifest and generated history are not authored schema entries.
-        if ".ogy" in path.relative_to(root).parts or (path.name == "base.yml" and marked_root(path.parent) is not None):
+        if ".ogy" in path.relative_to(root).parts:
             continue
         raw = cast("Value", any_yaml.load_plain(path.read_text(encoding="utf-8")))
+        if path.name == "base.yml" and isinstance(raw, dict) and "format" in raw:
+            continue
         entry = validate_entry(raw)
         found |= exercised(record_data(entry), entry.text("kind"))
     return found
@@ -112,16 +113,13 @@ def test_only_concrete_content_exercises_a_field(value: Value, expected: bool) -
     assert filled(value) is expected
 
 
-@pytest.mark.parametrize("layout", ["flat", "entries"])
-def test_an_entry_named_base_is_exercised(tmp_path: Path, layout: str) -> None:
+def test_an_entry_named_base_is_exercised(tmp_path: Path) -> None:
     """A base marker is skipped, while pain/base.yml contributes its concrete fields."""
     base = tmp_path / "library"
     base.mkdir()
     (base / "base.yml").write_bytes((ROOT / "tool-library/base.yml").read_bytes())
-    root = base
-    if layout == "entries":
-        root = base / "entries"
-        root.mkdir()
+    root = base / "entries"
+    root.mkdir()
     pain = root / "pain"
     pain.mkdir()
     (pain / "base.yml").write_text("kind: pain\nid: base\narea: library\nsays: Borrowers cannot find tools.\n")

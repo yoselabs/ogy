@@ -325,13 +325,12 @@ def test_list_schema_distinguishes_prose_from_semantic_unknowns(shape, field, ty
         assert parsed.value(field) == (["unknown"] if shape == "term" else [Unresolved.UNKNOWN])
 
 
-@pytest.mark.parametrize("layout", ["entries", "direct"])
 @pytest.mark.parametrize("effect", [False, True])
-def test_prose_list_unknowns_refuse_before_staging_and_literal_prose_round_trips(tmp_path, monkeypatch, layout, effect):
+def test_prose_list_unknowns_refuse_before_staging_and_literal_prose_round_trips(tmp_path, monkeypatch, effect):
     """ogy-ul5v round 4 B1: Prose lists cannot lose typed meaning or change approval findings on reload."""
     values: tuple[Value, ...] = (["unknown"], [Unresolved.UNKNOWN])
     for index, avoid in enumerate(values):
-        root = tmp_path / str(index) / layout
+        root = tmp_path / str(index) / "entries"
         any_yaml.replace(base_path(root), {"format": "ogy-v3", "constitution": "area/constitution"})
         any_yaml.replace(root / "term/t.yml", {"kind": "term", "id": "t", "area": "work", "avoid": ["unknown"]})
         any_yaml.replace(

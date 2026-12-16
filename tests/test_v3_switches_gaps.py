@@ -4,18 +4,16 @@ import pytest
 from tests.test_v3_receipts import shop
 from tests.test_v3_switches_chain import answer_choice, patch, seed
 from tests.test_v3_switches_leaf import assert_omission
-from tests.v3_records import LAYOUTS
 
 from ogy.v3.model import Record, Value
 from ogy.v3.snapshot import load
 from ogy.v3.values import Unresolved
 
 
-@LAYOUTS
 @pytest.mark.parametrize("surface", ["batch", "cli"])
 @pytest.mark.parametrize("created", [False, True])
-def test_independently_emptied_answer_fact_survives(tmp_path, layout, surface, created):
-    root = tmp_path / layout
+def test_independently_emptied_answer_fact_survives(tmp_path, surface, created):
+    root = tmp_path / "entries"
     snapshot = shop()
     if not created:
         snapshot.add(Record({"kind": "term", "id": "animal", "area": "shop"}))
@@ -44,12 +42,11 @@ def test_independently_emptied_answer_fact_survives(tmp_path, layout, surface, c
     assert load(root).entries["term/animal"].child("facts").child("name").text("says") == "Still usable."
 
 
-@LAYOUTS
 @pytest.mark.parametrize("surface", ["batch", "cli"])
 @pytest.mark.parametrize("populated", [False, True])
 @pytest.mark.parametrize("extra", [False, True])
-def test_independent_proposal_deletion_survives_temporary_descendant(tmp_path, layout, surface, populated, extra):
-    root = tmp_path / layout
+def test_independent_proposal_deletion_survives_temporary_descendant(tmp_path, surface, populated, extra):
+    root = tmp_path / "entries"
     snapshot = shop()
     policy = snapshot.entries["decision/policy"]
     policy.write("proposal", {"chose": "set", "why": "Original."} if populated else {})

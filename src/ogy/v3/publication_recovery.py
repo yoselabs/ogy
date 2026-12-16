@@ -173,7 +173,7 @@ def validate_destinations(root: Path, paths: set[Path]) -> None:
     root = working_root(root)
     base = base_path(root).parent
     for path in sorted(paths):
-        if not path.is_relative_to(base) or ".." in path.relative_to(base).parts:
+        if not (path.is_relative_to(root) or path in {base, base_path(root)}) or ".." in path.relative_to(base).parts:
             message = f"destination outside canonical base: {path}"
             raise ReloadRefusedError(message)
         for parent in (path, *path.parents):

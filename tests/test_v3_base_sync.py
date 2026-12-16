@@ -9,7 +9,7 @@ from tests.test_v3_history_review import account, seed
 from tests.test_v3_switches_chain import patch
 from tests.test_v3_switches_oracle import TARGET, seeded
 from tests.test_v3_writer import contents
-from tests.v3_records import LAYOUTS, choose
+from tests.v3_records import choose
 
 from ogy.v3.bases import event_bases
 from ogy.v3.fingerprints import fingerprint
@@ -18,10 +18,9 @@ from ogy.v3.snapshot import load
 from ogy.v3.storage import read_baseline
 
 
-@LAYOUTS
-def test_merged_independent_fact_refuses_switch_without_writing(tmp_path, layout):
-    root = tmp_path / layout
-    session = tmp_path / "session-a" / layout
+def test_merged_independent_fact_refuses_switch_without_writing(tmp_path):
+    root = tmp_path / "entries"
+    session = tmp_path / "session-a" / "entries"
     seeded(root, {"says": "old"}, {"apply": {"says": "agreed"}})
     copytree(root, session)
     assert choose(session, "apply").can_save
@@ -36,10 +35,9 @@ def test_merged_independent_fact_refuses_switch_without_writing(tmp_path, layout
     assert contents(root) == before
 
 
-@LAYOUTS
 @pytest.mark.parametrize("existing", [False, True])
-def test_imported_creation_checks_locked_before_image_even_when_projection_is_unchanged(tmp_path, layout, existing):
-    root = tmp_path / layout
+def test_imported_creation_checks_locked_before_image_even_when_projection_is_unchanged(tmp_path, existing):
+    root = tmp_path / "entries"
     entry: dict[str, Value] = {"area": "work", "says": "agreed"}
     seed(root, options=[{"id": "apply", "sets": {TARGET: entry}}])
     baseline = read_baseline(root)

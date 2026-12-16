@@ -22,6 +22,13 @@ if TYPE_CHECKING:
 pytest_plugins = ["tests.v3_protection", "tests.session_timing", "tests.xdist_groups", "tests.v1_fixtures"]
 
 
+@pytest.fixture
+def v3_root(tmp_path: Path) -> Path:
+    root = tmp_path / "entries"
+    root.mkdir()
+    return root
+
+
 @pytest.fixture(scope="session")
 def v3_fixtures(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """A copy of `tests/fixtures/v3` for this worker. The CLI locks the folder it reads (exclusive for a writer and for a

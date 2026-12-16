@@ -276,8 +276,8 @@ def test_explicit_repository_resolves_symlink_and_uses_nested_repository(selecte
     nested = outer / "nested"
     nested.mkdir()
     init_repo(nested)
-    entry = nested / "area/nested.yml"
-    entry.parent.mkdir()
+    entry = nested / "entries/area/nested.yml"
+    entry.parent.mkdir(parents=True)
     entry.write_text("kind: area\nid: nested\narea: nested\n")
     sha = commit(nested, "nested v3 repository")
     alias = tmp_path / "alias"
@@ -390,7 +390,7 @@ def test_working_snapshot_refuses_external_symlinks(selected_repo, tmp_path, mon
 def main_working_files(root, revision, snapshot, *, bootstrap=False):
     """Frozen origin/main working-copy rules: rglob selection, then read every selected path."""
     assert revision == "." and not bootstrap
-    base = root.parent / "base.yml" if root.name == "entries" else root / "base.yml"
+    base = root.parent / "base.yml"
     paths = set(root.rglob("*.yml"))
     if base.exists():
         paths.add(base)

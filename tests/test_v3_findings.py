@@ -106,7 +106,7 @@ def test_recursion_failure_renders_bound_context():
 
 
 @pytest.mark.parametrize("ready", [False, True])
-def test_reviewed_outcome_keeps_option_path(tmp_path, capsys, ready):
+def test_reviewed_outcome_keeps_option_path(v3_root, capsys, ready):
     """ogy-nmch: An unchosen option adding the same reviewed outcome still blocks readiness."""
     reviewed = {"id": "work", "outcomes": [{"id": "done", "reads": ["term/missing#facts/value"]}]}
     option = {"id": "a", "accepts": [{"call": "unknown", "reviewed": reviewed, "obligations": []}]}
@@ -142,14 +142,14 @@ def test_reviewed_outcome_keeps_option_path(tmp_path, capsys, ready):
         },
     ]
     for entry in entries:
-        path = tmp_path / f"{entry['kind']}/{entry['id']}.yml"
+        path = v3_root / f"{entry['kind']}/{entry['id']}.yml"
         path.parent.mkdir(exist_ok=True)
         any_yaml.replace(path, entry)
-    write_answer(tmp_path, "decision/policy", "keep")
-    assert run(["check", str(tmp_path), *(["--ready", "flow/work"] if ready else [])]) == int(ready)
+    write_answer(v3_root, "decision/policy", "keep")
+    assert run(["check", str(v3_root), *(["--ready", "flow/work"] if ready else [])]) == int(ready)
     output = capsys.readouterr().out
     assert "decision/policy#options/add/decision/d" in output
-    findings = check(load(tmp_path))
+    findings = check(load(v3_root))
     added = next(
         f for f in findings if f.variant == Rule.OPTION_LINK and "#options/add/" in f.subject and f.field_path.endswith("reads[0]")
     )
@@ -157,7 +157,7 @@ def test_reviewed_outcome_keeps_option_path(tmp_path, capsys, ready):
 
 
 @pytest.mark.parametrize("projected", [False, True])
-def test_duplicate_selected_options_report_integrity(tmp_path, capsys, projected):
+def test_duplicate_selected_options_report_integrity(v3_root, capsys, projected):
     """ogy-nmch: Loaded and option-produced duplicate chosen ids report R1 without crashing."""
     target = {"kind": "decision", "id": "target", "area": "shop", "options": [{"id": "x"}, {"id": "x"}]}
     entry = (
@@ -165,9 +165,9 @@ def test_duplicate_selected_options_report_integrity(tmp_path, capsys, projected
         if projected
         else target
     )
-    (tmp_path / "decision").mkdir()
-    any_yaml.replace((tmp_path / f"decision/{entry['id']}.yml"), entry)
-    assert run(["check", str(tmp_path)]) == 3
+    (v3_root / "decision").mkdir()
+    any_yaml.replace((v3_root / f"decision/{entry['id']}.yml"), entry)
+    assert run(["check", str(v3_root)]) == 3
     assert "duplicate local id x" in capsys.readouterr().out
 
 
@@ -468,13 +468,13 @@ def test_accepted_gaps_retain_structural_category_and_owner_repair_party():
 
 
 @pytest.mark.parametrize("identity", ["expiry", "deadline"])
-def test_unknown_policy_value_requires_owner_answer(tmp_path, identity):
+def test_unknown_policy_value_requires_owner_answer(v3_root, identity):
     """ogy-3eqp: an unknown duration needs an answer, without an effective grant."""
-    (tmp_path / "parameter").mkdir()
+    (v3_root / "parameter").mkdir()
     any_yaml.replace(
-        (tmp_path / f"parameter/{identity}.yml"), {"id": identity, "kind": "parameter", "area": "shop", "value": "unknown", "unit": "days"}
+        (v3_root / f"parameter/{identity}.yml"), {"id": identity, "kind": "parameter", "area": "shop", "value": "unknown", "unit": "days"}
     )
-    finding = next(f for f in check(load(tmp_path)) if f.check == "C6a")
+    finding = next(f for f in check(load(v3_root)) if f.check == "C6a")
     assert finding.responsible_party == "owner"
     assert finding.next_action.startswith("ask: ")
     assert f"parameter/{identity}" in finding.next_action
@@ -482,14 +482,14 @@ def test_unknown_policy_value_requires_owner_answer(tmp_path, identity):
 
 
 @pytest.mark.parametrize("answer,code", [({}, "R1"), ({"chose": "missing"}, "R1"), ({"chose": 3}, "R1")])
-def test_answer_shape_is_agent_repair_and_missing_choice_requires_owner(tmp_path, capsys, answer, code):
+def test_answer_shape_is_agent_repair_and_missing_choice_requires_owner(v3_root, capsys, answer, code):
     """ogy-xjmg: R1 repairs structure; a valid but missing choice still needs the owner."""
-    (tmp_path / "decision").mkdir()
+    (v3_root / "decision").mkdir()
     any_yaml.replace(
-        (tmp_path / "decision/policy.yml"),
+        (v3_root / "decision/policy.yml"),
         {"id": "policy", "kind": "decision", "area": "shop", "options": [{"id": "keep"}], "answer": answer},
     )
-    assert run(["check", str(tmp_path)]) == (3 if code == "R1" else 0)
+    assert run(["check", str(v3_root)]) == (3 if code == "R1" else 0)
     line = next(line for line in capsys.readouterr().out.splitlines() if line.startswith(code + " "))
     if code == "R1":
         assert " | responsible: agent | next: Correct " in line

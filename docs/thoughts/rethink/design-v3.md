@@ -14,12 +14,15 @@ All seven are always available. There are no packs. A pain creates no duty to in
 
 Keep a format version and a designated constitution area. Separate business policy and engineering by area without restricting link direction. Each entry has a permanent base-wide id, kind and area placement. Address it as `kind/id` regardless of file or placement. Append `#facts/key`, `#states/key`, `#steps/key` or `#outcomes/step/key` for a part. Fact and state map keys are stable. The tool allocates and retains local ids for options, steps, outcomes and entries. Reordering never changes identity. Reserve removed ids and keys forever.
 
-Store one YAML document per entry at `entries/<kind>/<id>.yml`. The path must match the stored
-identity. An area move changes placement only. Use the area’s bare id for placement, including on
+A base is a directory containing `base.yml` and `entries/`. Store one YAML document per entry
+only at `entries/<kind>/<id>.yml`. The path must match the stored identity. An area move changes placement only. Use the area’s bare id for placement, including on
 area entries. Keep nested ids and typed references as defined below. Refuse a mixed or alternative
 envelope, missing identity or placement, duplicate keys, path mismatch or repeated base-wide id with R1.
-A sibling of `entries/`, `base.yml`, contains only `format: ogy-v3` and `constitution: area/<id>`.
-If absent, use `ogy-v3` and `area/constitution`.
+`base.yml` sits beside `entries/` and contains only `format: ogy-v3` and `constitution: area/<id>`.
+An existing markerless `entries/` snapshot uses `ogy-v3` and `area/constitution`.
+Supply either the base directory or its `entries/` document root; both select the same storage and lock.
+The basename `entries` is reserved for document roots: a base named `entries`, including a repository
+with that name, must be relocated; nested `entries/entries` is refused.
 
 The root mapping contains `id`, `kind`, `area` and the authored fields. It has no outer address key.
 For example, `entries/area/adoptions.yml` contains
@@ -826,9 +829,10 @@ One append-only history travels with the base. Retain exact content behind refer
 holds one create-only event. Its generated id is independent of content and is
 not repeated inside the file. `history/content/<fingerprint>.yml` holds one
 immutable entry snapshot, using the same typed fingerprint as inspection.
-`history/` is excluded from entry traversal in both supported storage layouts,
-including immutable-revision reads. History travels with the entries, under
-their existing reader/writer lock and publication/rollback boundary.
+`entries/history/` is excluded from entry traversal, including immutable-revision
+reads. History travels with the entries, under their existing reader/writer lock
+and publication/rollback boundary; events and retained content live only at
+`entries/history/events/` and `entries/history/content/`.
 
 `before` and `after` are mappings from entry addresses to fingerprints, or null
 for absence, with the same target keys on both sides. A reference resolves to
@@ -936,11 +940,25 @@ the target is mapped lexically inside that repository. A target outside it or a
 revision naming a tree or blob is a usage error (exit 2). Both
 entries and `base.yml` come from that tree, including when working files differ
 or are absent. Reads print the resolved commit SHA (or `.`) and format in a YAML comment.
-`base.yml` sits beside an `entries` directory, or inside a directly supplied entry
-directory, and requires exactly `format: ogy-v3` and `constitution: area/<id>`.
-Before publication writes or creates a recovery journal, the resulting envelope and directory layout must preserve the locked physical root and pending parent undo; only the first installation of a parent envelope probes sibling evidence, decoding at most 64 regular direct kind/id or history event/content candidates with the reader's decoders, without following symlinks. Names alone, empty history directories, unreadable candidates and unrelated YAML are ignored; absent genuine evidence within that budget, publication proceeds (evidence beyond the budget can be missed). Established envelopes skip this probe. A conflicting `entries/` directory must be removed only if it is empty or holds only temporary atomic-write residue; otherwise move it aside.
-Unsupported formats and unavailable revisions are errors. Existing entry-only
-snapshots without `base.yml` retain `ogy-v3` and `area/constitution`; a present
+`base.yml` sits beside `entries/` and requires exactly `format: ogy-v3` and
+`constitution: area/<id>`. A directory argument ending in `entries` selects that
+document root; every other argument selects its `entries/` child. Working-copy
+selection resolves physical paths before applying this rule; revision selection
+uses lexical repository paths and never consults the checkout. Both spellings
+share one lock. First `put facts` creates `facts/entries/` and `facts/base.yml`.
+Before any read or publication, if `entries/` is absent and `base.yml`, a schema
+kind name or `history` exists beside it, refuse with exit 3. Use only fixed-count,
+non-following metadata probes. For a kind-only conflict, name the child and explain
+that unrelated data can be retained by creating `entries/` explicitly or choosing
+another directory. When `entries/` exists, kind-named siblings remain unrelated.
+An envelope with missing document storage is unavailable, never a bootstrap target.
+A legacy direct-layout checkout is refused with the fix message: move its documents
+and history into `entries/` and keep `base.yml` beside it; historical DIRECT
+revisions are no longer readable by this reader, including diffs across them.
+A pending old DIRECT undo journal is refused: recover with the previous ogy binary
+first, then move the documents. Existing entries-root journals keep their identity.
+Unsupported formats and unavailable revisions are errors. Existing markerless
+`entries/` snapshots retain `ogy-v3` and `area/constitution`; a present
 base never falls back when malformed. The selector determines which decisions
 without reasons can be foundational; only a selected, answered foundation grounds
 dependents. Option projections inherit the complete context. This chooses the

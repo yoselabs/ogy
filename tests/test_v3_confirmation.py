@@ -4,7 +4,7 @@ import pytest
 from tests.test_v3_answers import files
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import persist_snapshot, shop
-from tests.test_v3_switches import LAYOUTS, choose
+from tests.test_v3_switches import choose
 
 from ogy.v3.assignments import effective_answers
 from ogy.v3.model import record_data
@@ -18,9 +18,8 @@ def content(root, skip="decision/policy"):
     return {address: record_data(entry) for address, entry in load(root).entries.items() if address != skip}
 
 
-@LAYOUTS
-def test_owner_confirmation_changes_no_content_and_keeps_the_chain_switchable(tmp_path, layout):
-    root = tmp_path / layout
+def test_owner_confirmation_changes_no_content_and_keeps_the_chain_switchable(tmp_path):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     assert choose(root, "five").can_save
     assert choose(root, "three").can_save
@@ -34,9 +33,8 @@ def test_owner_confirmation_changes_no_content_and_keeps_the_chain_switchable(tm
     assert choose(root, "five").can_save
 
 
-@LAYOUTS
-def test_confirming_an_option_edited_since_it_was_answered_is_refused_without_writing(tmp_path, layout):
-    root = tmp_path / layout
+def test_confirming_an_option_edited_since_it_was_answered_is_refused_without_writing(tmp_path):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     assert choose(root, "three").can_save
     baseline = read_baseline(root)
@@ -49,9 +47,8 @@ def test_confirming_an_option_edited_since_it_was_answered_is_refused_without_wr
     assert files(root) == before
 
 
-@LAYOUTS
-def test_confirming_an_option_that_prescribes_its_own_decision_is_refused_without_writing(tmp_path, layout):
-    root = tmp_path / layout
+def test_confirming_an_option_that_prescribes_its_own_decision_is_refused_without_writing(tmp_path):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     baseline = read_baseline(root)
     edit = inspected(
@@ -70,10 +67,9 @@ def test_confirming_an_option_that_prescribes_its_own_decision_is_refused_withou
 
 
 @pytest.mark.parametrize(("prescribed", "live"), [(3, 3.0), (1, True), (0, False), (1.0, True), (3, "3")])
-@LAYOUTS
-def test_confirmation_sees_a_live_value_of_another_type_as_changed(tmp_path, layout, prescribed, live):
+def test_confirmation_sees_a_live_value_of_another_type_as_changed(tmp_path, prescribed, live):
     """ogy-yaehv: 3 and 3.0, or 1 and True, are different content, so the live copy is not what the option sets."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.entries["decision/policy"].write("options", [{"id": "five", "sets": {"parameter/hold": {"value": prescribed}}}])
     persist_snapshot(root, snapshot)

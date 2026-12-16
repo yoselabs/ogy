@@ -97,20 +97,20 @@ def test_malformed_removed_ledger_is_a_finding(repo, monkeypatch, content, revis
     assert any(f.check == "R1" and "removed.yml" in f.text for f in findings)
 
 
-def test_area_without_removed_ledger_has_no_reservations(tmp_path):
+def test_area_without_removed_ledger_has_no_reservations(v3_root):
     """ogy-sr30: Given an area without a ledger, no global ids are reserved."""
-    (tmp_path / "area").mkdir()
-    any_yaml.replace(tmp_path / "area/shop.yml", {"kind": "area", "id": "shop", "area": "shop"})
-    snapshot = load(tmp_path)
+    (v3_root / "area").mkdir()
+    any_yaml.replace(v3_root / "area/shop.yml", {"kind": "area", "id": "shop", "area": "shop"})
+    snapshot = load(v3_root)
     assert not snapshot.errors
     assert snapshot.reserved_ids == frozenset()
 
 
-def test_removed_is_still_a_valid_entry_id(tmp_path):
+def test_removed_is_still_a_valid_entry_id(v3_root):
     """ogy-sr30: A kind/removed.yml entry must not be mistaken for an area's ledger."""
-    (tmp_path / "term").mkdir()
-    any_yaml.replace(tmp_path / "term/removed.yml", {"kind": "term", "id": "removed", "area": "shop", "says": "No longer live."})
-    snapshot = load(tmp_path)
+    (v3_root / "term").mkdir()
+    any_yaml.replace(v3_root / "term/removed.yml", {"kind": "term", "id": "removed", "area": "shop", "says": "No longer live."})
+    snapshot = load(v3_root)
     assert not snapshot.errors
     assert "term/removed" in snapshot.entries
     assert not snapshot.reserved_ids
@@ -267,25 +267,25 @@ def test_removed_entry_identity_stays_reserved_across_areas(repo, monkeypatch):
 
 
 @pytest.mark.parametrize("projected", [False, True])
-def test_unknown_option_id_is_reserved(tmp_path, projected):
+def test_unknown_option_id_is_reserved(v3_root, projected):
     """ogy-oh0h: Given a literal unknown option id, both load and projection report R1."""
     data: dict[str, Value] = {"kind": "decision", "id": "policy", "area": "shop", "options": [{"id": "unknown"}]}
     if projected:
         snapshot = option_snapshot(Snapshot(), Record({"sets": {"decision/policy": data}}))
     else:
-        (tmp_path / "decision").mkdir()
-        any_yaml.replace((tmp_path / "decision/policy.yml"), data)
-        snapshot = load(tmp_path)
+        (v3_root / "decision").mkdir()
+        any_yaml.replace((v3_root / "decision/policy.yml"), data)
+        snapshot = load(v3_root)
         assert not snapshot.entries
     assert any(f.check == "R1" and "reserved option id" in f.text for f in check(snapshot))
 
 
-def test_unresolved_fields_and_literal_prose_round_trip(tmp_path):
+def test_unresolved_fields_and_literal_prose_round_trip(v3_root):
     """ogy-oh0h: Given unknown references and quoted prose, null still means deletion."""
-    (tmp_path / "flow").mkdir()
+    (v3_root / "flow").mkdir()
     for identity in ("one", "two"):
         any_yaml.replace(
-            (tmp_path / f"flow/{identity}.yml"),
+            (v3_root / f"flow/{identity}.yml"),
             {
                 "kind": "flow",
                 "id": identity,
@@ -303,7 +303,7 @@ def test_unresolved_fields_and_literal_prose_round_trip(tmp_path):
                 ],
             },
         )
-    snapshot = load(tmp_path)
+    snapshot = load(v3_root)
     assert not snapshot.errors
     entry = snapshot.entries["flow/one"]
     assert entry.value("area") == "shop"
@@ -311,9 +311,9 @@ def test_unresolved_fields_and_literal_prose_round_trip(tmp_path):
     assert entry.records("steps")[0].value("who") is Unresolved.UNKNOWN
     assert set(dependency_paths(snapshot, "flow/one")) == {"area/shop", "flow/one", "flow/one#steps/work", "flow/one#outcomes/work/done"}
     assert all(not targets for targets in step_graph(snapshot).values())
-    path = tmp_path / "flow/one.yml"
+    path = v3_root / "flow/one.yml"
     any_yaml.replace(path, literal_data(record_data(entry)))
-    reloaded = load(tmp_path).entries["flow/one"]
+    reloaded = load(v3_root).entries["flow/one"]
     assert same_literal(record_data(entry), record_data(reloaded))
     assert reloaded.text("says") == 'Say "unknown"; keep this prose.'
     option = Record({"sets": {"flow/two": None, "flow/one": {"says": None}}})
@@ -327,7 +327,7 @@ def test_unresolved_fields_and_literal_prose_round_trip(tmp_path):
 
 @pytest.mark.parametrize("group", ["steps", "outcomes"])
 @pytest.mark.parametrize("projected", [False, True])
-def test_duplicate_local_ids_are_refused_before_indexing(tmp_path, group, projected):
+def test_duplicate_local_ids_are_refused_before_indexing(v3_root, group, projected):
     """ogy-nmch: Loaded and projected duplicate qualified subjects are integrity failures."""
     step = Record({"id": "work", "outcomes": [{"id": "done"}]})
     if group == "outcomes":
@@ -346,9 +346,9 @@ def test_duplicate_local_ids_are_refused_before_indexing(tmp_path, group, projec
         assert snapshot.errors
         assert any(f.check == "R1" for f in check(snapshot))
     else:
-        (tmp_path / "flow").mkdir()
-        any_yaml.replace((tmp_path / "flow/launch.yml"), record_data(entry))
-        snapshot = load(tmp_path)
+        (v3_root / "flow").mkdir()
+        any_yaml.replace((v3_root / "flow/launch.yml"), record_data(entry))
+        snapshot = load(v3_root)
         assert snapshot.errors and not snapshot.subjects and not snapshot.entries
 
 
@@ -393,12 +393,12 @@ def test_snapshot_construction_rejects_subject_collisions(group, replacement):
     assert diagnostics[0] == diagnostics[1]
 
 
-def test_separate_flows_keep_repeated_local_ids(tmp_path):
+def test_separate_flows_keep_repeated_local_ids(v3_root):
     """ogy-nmch: The same step/outcome ids in separate flows have distinct qualified subjects."""
-    (tmp_path / "flow").mkdir()
+    (v3_root / "flow").mkdir()
     for identity in ("first", "second"):
         any_yaml.replace(
-            (tmp_path / f"flow/{identity}.yml"),
+            (v3_root / f"flow/{identity}.yml"),
             {
                 "kind": "flow",
                 "id": identity,
@@ -406,7 +406,7 @@ def test_separate_flows_keep_repeated_local_ids(tmp_path):
                 "steps": [{"id": "work", "outcomes": [{"id": "done"}]}],
             },
         )
-    snapshot = load(tmp_path)
+    snapshot = load(v3_root)
     assert not snapshot.errors
     projected = option_snapshot(snapshot, Record({"sets": {"flow/first": {"says": "Changed."}}}))
     assert not projected.errors

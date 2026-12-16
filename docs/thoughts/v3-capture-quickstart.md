@@ -1,7 +1,8 @@
 # Capture a fresh v3 knowledge base
 
 Use `just ogy3`; `just ogy` still reads the existing knowledge base.
-Choose `base=entries` (beside `base.yml`) or `base=facts` (`base.yml` inside).
+Choose `base=entries` to name the document root beside `base.yml`.
+`put facts` creates `facts/entries/` and `facts/base.yml`; `facts` and `facts/entries` select the same base.
 Keep batch input files outside it; read `just ogy3 show --view schema all` first.
 Save this as `capture.json`; the missing decision remains work left until next.json:
 ```json
@@ -11,7 +12,7 @@ Save this as `capture.json`; the missing decision remains work left until next.j
 ],"inspection":{"absent":["area/shop","parameter/hold"]}}
 ```
 ```sh
-base=entries # use facts instead for the other layout
+base=entries # the document-root spelling
 just ogy3 put "$base" --file capture.json --preview
 just ogy3 put "$base" --file capture.json
 just ogy3 show --view context "$base"

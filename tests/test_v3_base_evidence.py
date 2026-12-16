@@ -4,7 +4,7 @@ from shutil import copytree
 
 import pytest
 from tests.test_v3_mutations import inspected
-from tests.test_v3_switches import LAYOUTS, choose
+from tests.test_v3_switches import choose
 from tests.test_v3_switches_chain import patch
 from tests.test_v3_switches_oracle import TARGET, ask
 from tests.test_v3_writer import contents
@@ -43,10 +43,9 @@ def seed(root, start=None, effect=None):
     )
 
 
-@LAYOUTS
 @pytest.mark.parametrize("effect", [{"facts": {"age": {"says": "Age in years."}}}, {"avoid": ["beast"]}])
-def test_identical_independent_edit_and_answer_refuse_merged_roots(tmp_path, layout, effect):
-    root, session = tmp_path / layout, tmp_path / "session" / layout
+def test_identical_independent_edit_and_answer_refuse_merged_roots(tmp_path, effect):
+    root, session = tmp_path / "entries", tmp_path / "session" / "entries"
     seed(root, {}, effect)
     copytree(root, session)
     assert choose(session, "apply").can_save
@@ -60,10 +59,9 @@ def test_identical_independent_edit_and_answer_refuse_merged_roots(tmp_path, lay
     assert contents(root) == before
 
 
-@LAYOUTS
 @pytest.mark.parametrize("pending_first", [False, True])
-def test_pending_observation_and_first_independent_put_are_ordered(tmp_path, layout, pending_first):
-    root = tmp_path / layout
+def test_pending_observation_and_first_independent_put_are_ordered(tmp_path, pending_first):
+    root = tmp_path / "entries"
     seed(root, {})
     if pending_first:
         assert ask(root, "apply", pending=True).can_save
@@ -78,9 +76,8 @@ def test_pending_observation_and_first_independent_put_are_ordered(tmp_path, lay
     assert load(root).entries[TARGET].value("avoid") == ["beast"]
 
 
-@LAYOUTS
-def test_first_put_follows_earlier_unbased_loss_after_option_is_added(tmp_path, layout):
-    root = tmp_path / layout
+def test_first_put_follows_earlier_unbased_loss_after_option_is_added(tmp_path):
+    root = tmp_path / "entries"
     seed(root, {"facts": {"old": {"says": "Old."}, "other": {"says": "Other."}}})
     patch(root, "decision/policy", {"options": [{"id": "apply"}, {"id": "omit"}]})
     patch(root, TARGET, {"facts": {"old": None}})
@@ -98,9 +95,8 @@ def test_first_put_follows_earlier_unbased_loss_after_option_is_added(tmp_path, 
     assert {edge.text("event") for edge in event.records("follows")} == earlier
 
 
-@LAYOUTS
-def test_put_before_answer_and_withdrawal_keeps_independent_content(tmp_path, layout):
-    root = tmp_path / layout
+def test_put_before_answer_and_withdrawal_keeps_independent_content(tmp_path):
+    root = tmp_path / "entries"
     seed(root, {})
     patch(root, TARGET, {"avoid": ["beast"]})
     assert choose(root, "apply").can_save
@@ -108,18 +104,16 @@ def test_put_before_answer_and_withdrawal_keeps_independent_content(tmp_path, la
     assert load(root).entries[TARGET].value("avoid") == ["beast"]
 
 
-@LAYOUTS
-def test_noop_and_unmentioned_target_write_no_evidence(tmp_path, layout):
-    root = tmp_path / layout
+def test_noop_and_unmentioned_target_write_no_evidence(tmp_path):
+    root = tmp_path / "entries"
     seed(root, {"says": "Original."})
     patch(root, TARGET, {"says": "Original."})
     patch(root, "area/shop", {"says": "Updated."})
     assert not load(root).history.events
 
 
-@LAYOUTS
-def test_answer_then_independent_edit_survives_withdrawal(tmp_path, layout):
-    root = tmp_path / layout
+def test_answer_then_independent_edit_survives_withdrawal(tmp_path):
+    root = tmp_path / "entries"
     seed(root, {})
     assert choose(root, "apply").can_save
     patch(root, TARGET, {"avoid": ["beast"]})
@@ -127,9 +121,8 @@ def test_answer_then_independent_edit_survives_withdrawal(tmp_path, layout):
     assert load(root).entries[TARGET].value("avoid") == ["beast"]
 
 
-@LAYOUTS
-def test_independent_creation_and_compatible_first_answer(tmp_path, layout):
-    root = tmp_path / layout
+def test_independent_creation_and_compatible_first_answer(tmp_path):
+    root = tmp_path / "entries"
     seed(root, effect={"area": "shop", "says": "Chosen."})
     baseline = read_baseline(root)
     batch: Value = {
@@ -151,9 +144,8 @@ def test_independent_creation_and_compatible_first_answer(tmp_path, layout):
     assert load(root).entries[TARGET].text("says") == "Chosen."
 
 
-@LAYOUTS
-def test_unresolved_whole_map_fill_makes_every_target_answerable(tmp_path, layout):
-    root = tmp_path / layout
+def test_unresolved_whole_map_fill_makes_every_target_answerable(tmp_path):
+    root = tmp_path / "entries"
     seed(root, {})
     patch(root, "decision/policy", {"options": [{"id": "apply", "sets": {"fill": "changes"}}, {"id": "omit"}]})
     before = set(load(root).history.events)
@@ -165,10 +157,9 @@ def test_unresolved_whole_map_fill_makes_every_target_answerable(tmp_path, layou
     assert event.child("base").child("area/shop").text("says") == "Updated."
 
 
-@LAYOUTS
 @pytest.mark.parametrize("operation", ["convert", "loss", "move"])
-def test_conversion_and_qualified_loss_start_chains_but_placement_does_not(tmp_path, layout, operation):
-    root = tmp_path / layout
+def test_conversion_and_qualified_loss_start_chains_but_placement_does_not(tmp_path, operation):
+    root = tmp_path / "entries"
     seed(root, {"facts": {"old": {"says": "Old."}}})
     if operation == "move":
         create(root, {"area/work": {"area": "work", "says": "Work."}})
@@ -188,11 +179,10 @@ def test_conversion_and_qualified_loss_start_chains_but_placement_does_not(tmp_p
     assert snapshot.history.events[key].text("operation") == ("convert" if operation == "convert" else "remove")
 
 
-@LAYOUTS
 @pytest.mark.parametrize("reverse", [False, True])
 @pytest.mark.parametrize("remove_option", [False, True])
-def test_batch_uses_both_source_and_completed_candidate_for_targets(tmp_path, layout, reverse, remove_option):
-    root = tmp_path / layout
+def test_batch_uses_both_source_and_completed_candidate_for_targets(tmp_path, reverse, remove_option):
+    root = tmp_path / "entries"
     seed(root, {})
     if not remove_option:
         patch(root, "decision/policy", {"options": [{"id": "apply"}, {"id": "omit"}]})
@@ -220,10 +210,9 @@ def test_batch_uses_both_source_and_completed_candidate_for_targets(tmp_path, la
     assert head(load(root).history.events, TARGET) is not None
 
 
-@LAYOUTS
 @pytest.mark.parametrize("forged", [False, True])
-def test_imported_put_root_checks_after_image_and_does_not_duplicate_evidence(tmp_path, layout, forged):
-    root, session = tmp_path / layout, tmp_path / "session" / layout
+def test_imported_put_root_checks_after_image_and_does_not_duplicate_evidence(tmp_path, forged):
+    root, session = tmp_path / "entries", tmp_path / "session" / "entries"
     seed(root, {})
     copytree(root, session)
     patch(session, TARGET, {"avoid": ["beast"]})
@@ -249,9 +238,8 @@ def test_imported_put_root_checks_after_image_and_does_not_duplicate_evidence(tm
         assert set(load(root).history.events) == {key}
 
 
-@LAYOUTS
-def test_legacy_answered_target_is_not_initialized_by_put_or_import(tmp_path, layout):
-    root, session = tmp_path / layout, tmp_path / "session" / layout
+def test_legacy_answered_target_is_not_initialized_by_put_or_import(tmp_path):
+    root, session = tmp_path / "entries", tmp_path / "session" / "entries"
     seed(root, {})
     copytree(root, session)
     assert choose(session, "apply").can_save
@@ -296,10 +284,9 @@ def test_legacy_answered_target_is_not_initialized_by_put_or_import(tmp_path, la
     assert contents(root) == before
 
 
-@LAYOUTS
-def test_a_retained_pending_answer_keeps_its_target_answerable_after_the_option_is_edited(tmp_path, layout):
+def test_a_retained_pending_answer_keeps_its_target_answerable_after_the_option_is_edited(tmp_path):
     effect = {"facts": {"age": {"says": "Age in years."}}}
-    root, session = tmp_path / layout, tmp_path / "session" / layout
+    root, session = tmp_path / "entries", tmp_path / "session" / "entries"
     seed(root, {}, effect)
     assert ask(root, "apply", pending=True).can_save
     copytree(root, session)
@@ -315,9 +302,8 @@ def test_a_retained_pending_answer_keeps_its_target_answerable_after_the_option_
     assert contents(root) == before
 
 
-@LAYOUTS
-def test_a_decision_named_by_another_option_is_not_answerable(tmp_path, layout):
-    root = tmp_path / layout
+def test_a_decision_named_by_another_option_is_not_answerable(tmp_path):
+    root = tmp_path / "entries"
     seed(root, {}, {"facts": {"age": {"says": "Age."}}})
     create(
         root, {"decision/other": {"area": "shop", "options": [{"id": "x", "sets": {"decision/policy": {"says": "Edited."}}}, {"id": "y"}]}}

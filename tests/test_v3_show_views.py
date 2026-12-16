@@ -20,7 +20,7 @@ POND = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop/entries"
 
 @pytest.fixture
 def shop(tmp_path):
-    return copytree(POND, tmp_path / "shop")
+    return copytree(POND, tmp_path / "shop" / "entries")
 
 
 def impact_text(snapshot, address):
@@ -79,7 +79,7 @@ def test_impact_of_missing_entry_is_none(shop):
 
 def test_diff_lists_added_removed_and_changed(shop, tmp_path):
     """The difference names each address once under added, removed or changed, with the changed fields."""
-    other = copytree(shop, tmp_path / "other")
+    other = copytree(shop, tmp_path / "other" / "entries")
     (other / "pain/abandoned-reservations.yml").unlink()
     (other / "parameter/hold.yml").write_text((shop / "parameter/hold.yml").read_text().replace("value: 3", "value: 5"))
     (other / "pain/lonely.yml").write_text("id: lonely\nkind: pain\narea: shop\nsays: Alone.\nwanted: Company.\n")
@@ -135,9 +135,9 @@ def test_cli_views(shop, capsys):
 def test_cli_diff_against_a_revision(tmp_path, capsys):
     """--against compares the selected snapshot with another revision of the same repository."""
     init_repo(tmp_path)
-    copytree(POND, tmp_path / "shop")
+    copytree(POND, tmp_path / "shop" / "entries")
     commit(tmp_path, "first")
-    hold = tmp_path / "shop/parameter/hold.yml"
+    hold = tmp_path / "shop/entries/parameter/hold.yml"
     hold.write_text(hold.read_text().replace("value: 3", "value: 5"))
     assert run(["show", "--view", "diff", "--against", "HEAD", str(tmp_path / "shop"), "--repo", str(tmp_path)]) == 0
     assert "changed:\n  parameter/hold: value" in capsys.readouterr().out
@@ -181,14 +181,14 @@ def test_impact_of_an_area_does_not_list_every_member(shop):
 
 def test_impact_keeps_unknown_reasons_apart_from_none(tmp_path):
     """An explicit unknown reason is not the same as no reason."""
-    text = impact_text(load(copytree(T1, tmp_path / "t1")), "decision/result-timing")
+    text = impact_text(load(copytree(T1, tmp_path / "t1" / "entries")), "decision/result-timing")
     assert text.startswith("reasons:\n  unknown")
 
 
 @pytest.mark.parametrize("change", ["value: 3.0", "value: true", "value: '3'"])
 def test_diff_sees_typed_changes(shop, tmp_path, change):
     """1 to 1.0, to true or to text is a change."""
-    other = copytree(shop, tmp_path / "other")
+    other = copytree(shop, tmp_path / "other" / "entries")
     (other / "parameter/hold.yml").write_text((shop / "parameter/hold.yml").read_text().replace("value: 3", change))
     assert "changed:\n  parameter/hold: value" in show_views.diff_view(load(shop), load(other))
 
@@ -332,7 +332,7 @@ def test_context_lists_every_effective_choice_in_a_stable_order():
 def test_schema_with_an_explicit_revision_is_validated(tmp_path, capsys):
     """Any explicit --rev or --repo loads the snapshot, even `--rev .`; only the bare schema needs none."""
     init_repo(tmp_path)
-    copytree(POND, tmp_path / "shop")
+    copytree(POND, tmp_path / "shop" / "entries")
     commit(tmp_path, "first")
     where = ["--repo", str(tmp_path)]
     for rev in (["--rev", "no-such-revision"], ["--rev=no-such-revision"]):

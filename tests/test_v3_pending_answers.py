@@ -7,8 +7,8 @@ from tests import test_v3_capture as capture
 from tests.test_v3_answer_creation import CREATED, FRESH
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import granted_shop, persist_snapshot, shop
-from tests.v3_records import LAYOUTS, files
 from tests.v3_records import choose as choose_answer
+from tests.v3_records import files
 
 from ogy.v3 import answers
 from ogy.v3.answers import answer_batch
@@ -41,10 +41,9 @@ def assert_saved(result):
     assert not result.snapshot.errors
 
 
-@LAYOUTS
 @pytest.mark.parametrize("clarification", ["three", "five"])
-def test_first_pending_then_unconditional_closes_immutable_account(tmp_path, layout, clarification):
-    root = tmp_path / layout
+def test_first_pending_then_unconditional_closes_immutable_account(tmp_path, clarification):
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.entries["decision/policy"].write("proposal", {"chose": "five", "why": "Keep the longer holding period."})
     persist_snapshot(root, snapshot)
@@ -88,9 +87,8 @@ def test_first_pending_then_unconditional_closes_immutable_account(tmp_path, lay
     assert "Reminders must work first." in readback_view(snapshot)
 
 
-@LAYOUTS
-def test_five_pending_three_three_five_never_resurrects_closed_pending(tmp_path, layout):
-    root = tmp_path / layout
+def test_five_pending_three_three_five_never_resurrects_closed_pending(tmp_path):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     retained = {}
     for option, pending, value in (("five", False, 5), ("three", True, 5), ("three", False, 3), ("five", False, 5)):
@@ -104,10 +102,9 @@ def test_five_pending_three_three_five_never_resurrects_closed_pending(tmp_path,
     assert not any("#pending/" in item.subject for item in computed_work(snapshot, check(snapshot)).items)
 
 
-@LAYOUTS
 @pytest.mark.parametrize("option", ["three", "five"])
-def test_second_pending_including_correction_is_named_and_atomic(tmp_path, layout, option):
-    root = tmp_path / layout
+def test_second_pending_including_correction_is_named_and_atomic(tmp_path, option):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     assert_saved(choose(root, pending=True))
     identity = pending_id(root)
@@ -118,9 +115,8 @@ def test_second_pending_including_correction_is_named_and_atomic(tmp_path, layou
     assert files(root) == before
 
 
-@LAYOUTS
-def test_a_pending_same_option_answer_is_refused(tmp_path, layout):
-    root = tmp_path / layout
+def test_a_pending_same_option_answer_is_refused(tmp_path):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     assert_saved(choose(root, "five"))
     before = files(root)
@@ -130,9 +126,8 @@ def test_a_pending_same_option_answer_is_refused(tmp_path, layout):
     assert files(root) == before
 
 
-@LAYOUTS
-def test_a_delegated_same_option_answer_is_refused(tmp_path, layout):
-    root = tmp_path / layout
+def test_a_delegated_same_option_answer_is_refused(tmp_path):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     assert_saved(choose(root, "five"))
     before = files(root)
@@ -142,9 +137,8 @@ def test_a_delegated_same_option_answer_is_refused(tmp_path, layout):
     assert files(root) == before
 
 
-@LAYOUTS
-def test_owner_confirmation_while_a_pending_answer_exists_keeps_it_pending(tmp_path, layout):
-    root = tmp_path / layout
+def test_owner_confirmation_while_a_pending_answer_exists_keeps_it_pending(tmp_path):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     assert_saved(choose(root, "five"))
     assert_saved(choose(root, pending=True))
@@ -153,10 +147,9 @@ def test_owner_confirmation_while_a_pending_answer_exists_keeps_it_pending(tmp_p
     assert [a.decision for a in pending_answers(load(root))] == ["decision/policy"]  # the confirmation did not close it
 
 
-@LAYOUTS
 @pytest.mark.parametrize("pending", [False, True])
-def test_displayed_no_effect_rejection_and_note_alone(tmp_path, layout, pending):
-    root = tmp_path / layout
+def test_displayed_no_effect_rejection_and_note_alone(tmp_path, pending):
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.entries["decision/policy"].write("options", [{"id": "three", "sets": {"parameter/hold": {"value": 3}}}, {"id": "no"}])
     persist_snapshot(root, snapshot)
@@ -170,10 +163,9 @@ def test_displayed_no_effect_rejection_and_note_alone(tmp_path, layout, pending)
     assert "The owner hesitated." in readback_view(snapshot)
 
 
-@LAYOUTS
 @pytest.mark.parametrize("effect", ["create", "field-null", "target-null"])
-def test_pending_effects_neither_apply_nor_reserve_until_activation(tmp_path, layout, effect):
-    root = tmp_path / layout
+def test_pending_effects_neither_apply_nor_reserve_until_activation(tmp_path, effect):
+    root = tmp_path / "entries"
     snapshot = shop()
     target = FRESH if effect == "create" else "parameter/hold"
     patch = CREATED if effect == "create" else {"unit": None} if effect == "field-null" else None
@@ -202,9 +194,8 @@ def test_pending_effects_neither_apply_nor_reserve_until_activation(tmp_path, la
         assert "hold" in snapshot.reserved_ids
 
 
-@LAYOUTS
-def test_independent_inspected_put_stales_old_review_and_survives_fresh_clarification(tmp_path, layout):
-    root = tmp_path / layout
+def test_independent_inspected_put_stales_old_review_and_survives_fresh_clarification(tmp_path):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     assert_saved(choose(root, "five"))
     assert_saved(choose(root, pending=True))
@@ -220,10 +211,9 @@ def test_independent_inspected_put_stales_old_review_and_survives_fresh_clarific
     assert load(root).entries["parameter/hold"].text("says") == "Independent description."
 
 
-@LAYOUTS
 @pytest.mark.parametrize("invalid", [False, True])
-def test_mixed_effective_and_pending_batch_is_atomic(tmp_path, layout, invalid):
-    root = tmp_path / layout
+def test_mixed_effective_and_pending_batch_is_atomic(tmp_path, invalid):
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.add(Record({"kind": "decision", "id": "other", "area": "shop", "options": [{"id": "keep"}]}))
     persist_snapshot(root, snapshot)
@@ -249,10 +239,9 @@ def test_mixed_effective_and_pending_batch_is_atomic(tmp_path, layout, invalid):
         assert snapshot.entries["parameter/hold"].value("value") == 5
 
 
-@LAYOUTS
 @pytest.mark.parametrize("authority", ["grant", "absent", "owner"])
-def test_pending_agent_uses_existing_authority(tmp_path, layout, authority):
-    root = tmp_path / layout
+def test_pending_agent_uses_existing_authority(tmp_path, authority):
+    root = tmp_path / "entries"
     persist_snapshot(root, granted_shop() if authority != "absent" else shop())
     if authority == "owner":
         assert_saved(choose(root, "five"))
@@ -266,10 +255,9 @@ def test_pending_agent_uses_existing_authority(tmp_path, layout, authority):
         assert files(root) == before
 
 
-@LAYOUTS
 @pytest.mark.parametrize("envelope", [False, True])
-def test_pending_only_save_preserves_every_non_history_byte(tmp_path, layout, envelope):
-    root = tmp_path / layout
+def test_pending_only_save_preserves_every_non_history_byte(tmp_path, envelope):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     path = root / "parameter/hold.yml"
     path.write_text("# Keep this comment and order.\nunit: days\nvalue: 5\narea: shop\nid: hold\nkind: parameter\n")
@@ -281,10 +269,9 @@ def test_pending_only_save_preserves_every_non_history_byte(tmp_path, layout, en
     assert after == before
 
 
-@LAYOUTS
 @pytest.mark.parametrize("tamper", ["missing", "extra", "misdirected", "fields"])
-def test_clarification_requires_exact_disclosed_edge_set(tmp_path, monkeypatch, layout, tamper):
-    root = tmp_path / layout
+def test_clarification_requires_exact_disclosed_edge_set(tmp_path, monkeypatch, tamper):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     assert_saved(choose(root, pending=True))
     original = answers.answer_data
@@ -309,9 +296,8 @@ def test_clarification_requires_exact_disclosed_edge_set(tmp_path, monkeypatch, 
     assert files(root) == before
 
 
-@LAYOUTS
-def test_cli_pending_note_and_file_exclusion(tmp_path, capsys, layout):
-    root = tmp_path / layout
+def test_cli_pending_note_and_file_exclusion(tmp_path, capsys):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     seen = review_cards(load(root), ["decision/policy"]).fingerprint
     args = ["answer", str(root), "--seen", seen, "--said", "Three days if reminders work.", "--by", "owner"]
@@ -328,10 +314,9 @@ def test_cli_pending_note_and_file_exclusion(tmp_path, capsys, layout):
     assert "answers saved atomically" in capsys.readouterr().out
 
 
-@LAYOUTS
 @pytest.mark.parametrize("members", [{"condition": "maybe"}, {"condition": None}, {"note": " "}, {"note": 3}])
-def test_condition_and_note_are_explicit_validated_members(tmp_path, layout, members):
-    root = tmp_path / layout
+def test_condition_and_note_are_explicit_validated_members(tmp_path, members):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     before = files(root)
     result = answer_batch(
@@ -345,9 +330,8 @@ def test_condition_and_note_are_explicit_validated_members(tmp_path, layout, mem
     assert files(root) == before
 
 
-@LAYOUTS
-def test_independent_pending_accounts_survive_another_decision_clarification(tmp_path, layout):
-    root = tmp_path / layout
+def test_independent_pending_accounts_survive_another_decision_clarification(tmp_path):
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.add(Record({"kind": "decision", "id": "other", "area": "shop", "options": [{"id": "keep"}]}))
     persist_snapshot(root, snapshot)
@@ -365,9 +349,8 @@ def test_independent_pending_accounts_survive_another_decision_clarification(tmp
     assert "pending" in search(snapshot, (other,))[0].detail
 
 
-@LAYOUTS
-def test_pending_fill_can_wait_but_effective_choice_requires_resolution(tmp_path, layout):
-    root = tmp_path / layout
+def test_pending_fill_can_wait_but_effective_choice_requires_resolution(tmp_path):
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.entries["decision/policy"].write("options", [{"id": "three", "sets": {"parameter/hold": {"value": {"fill": "duration"}}}}])
     persist_snapshot(root, snapshot)

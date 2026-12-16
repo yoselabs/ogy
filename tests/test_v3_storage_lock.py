@@ -13,7 +13,6 @@ from types import SimpleNamespace
 import any_yaml
 import pytest
 from tests.test_v3_writer import creates, edit
-from tests.v3_records import LAYOUTS
 
 from ogy.v3 import publication, publication_recovery, snapshot, storage_lock, writer
 from ogy.v3.cli import run
@@ -88,7 +87,7 @@ def nested_publication(root, batch, connection, concurrent):
 def validated_nested_mutation(root, phase, connection):
     """Run an independent session, paused after the destination validation returns."""
     module = publication if phase == "publish" else publication_recovery
-    target = root / "base.yml"
+    target = storage_lock.base_path(root)
     validate = module.validate_destinations
     paused = False
 
@@ -125,13 +124,12 @@ def validated_nested_mutation(root, phase, connection):
         connection.close()
 
 
-@LAYOUTS
 @pytest.mark.parametrize("directory", ["parameter", "notes/deeper"])
 @pytest.mark.parametrize("concurrent", [False, True])
 @pytest.mark.parametrize("marked", [False, True])
-def test_nested_publication_cannot_recover_or_roll_back_an_acknowledged_entry(tmp_path, *, layout, directory, concurrent, marked):
+def test_nested_publication_cannot_recover_or_roll_back_an_acknowledged_entry(tmp_path, *, directory, concurrent, marked):
     """ogy-fb2wl Astra 1: a second base is refused before locking or retaining undo."""
-    root = tmp_path / "project" / layout
+    root = tmp_path / "project" / "entries"
     nested = root / directory
     journal = publication_recovery.journal_path(nested)
     batch = tmp_path / "initial.yml"
@@ -177,13 +175,12 @@ def test_nested_publication_cannot_recover_or_roll_back_an_acknowledged_entry(tm
         journal.unlink(missing_ok=True)
 
 
-@LAYOUTS
 @pytest.mark.parametrize("command", ["check", "put"])
-@pytest.mark.parametrize("directory", ["notes", "."])
-def test_containing_base_is_refused_before_lock_or_write(tmp_path, monkeypatch, capsys, *, layout, command, directory):
+@pytest.mark.parametrize("directory", ["notes"])
+def test_containing_base_is_refused_before_lock_or_write(tmp_path, monkeypatch, capsys, *, command, directory):
     """ogy-fb2wl Astra 1: an existing base also excludes a new enclosing working copy."""
     root = tmp_path / "container"
-    nested = root / directory / layout
+    nested = root / directory / "entries"
     assert save_batch(nested, read_baseline(nested, bootstrap=True), creates()).can_save
     batch = tmp_path / "batch.yml"
     any_yaml.replace(batch, creates())
@@ -199,14 +196,13 @@ def test_containing_base_is_refused_before_lock_or_write(tmp_path, monkeypatch, 
     assert run(arguments) == 3
     assert "nested base" in capsys.readouterr().out
     assert not locks
-    assert (root / "base.yml").exists() == (directory == "." and layout == "entries")
+    assert (root / "base.yml").exists() == (directory == ".")
 
 
-@LAYOUTS
-def test_base_identity_never_reads_format_outside_selected_repository(repo, monkeypatch, layout):
+def test_base_identity_never_reads_format_outside_selected_repository(repo, monkeypatch):
     """ogy-fb2wl Astra 1: ownership discovery preserves the repository's read boundary."""
     outside = repo.with_name(repo.name + "-outside")
-    root = outside / layout
+    root = outside / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     alias = repo / "alias"
     alias.symlink_to(root, target_is_directory=True)
@@ -224,9 +220,8 @@ def test_base_identity_never_reads_format_outside_selected_repository(repo, monk
     assert not reads
 
 
-@LAYOUTS
-def test_processes_with_different_temporary_directories_cannot_lose_an_edit(tmp_path, layout):
-    root = tmp_path / layout
+def test_processes_with_different_temporary_directories_cannot_lose_an_edit(tmp_path):
+    root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     context = get_context("spawn")
     workers, connections = [], []
@@ -340,15 +335,14 @@ def test_users_have_independent_private_namespaces(tmp_path, monkeypatch):
     assert paths[0] != paths[1]
 
 
-@LAYOUTS
-def test_symlink_parent_spelling_reads_the_base_it_locks_during_publication(tmp_path, monkeypatch, layout):
+def test_symlink_parent_spelling_reads_the_base_it_locks_during_publication(tmp_path, monkeypatch):
     """ogy-qalc: a symlink followed by .. cannot recover another base's active undo."""
     project, other = tmp_path / "project", tmp_path / "other"
     (other / "subdir").mkdir(parents=True)
     project.mkdir()
     (project / "link").symlink_to(other / "subdir", target_is_directory=True)
-    actual, lexical = other / layout, project / layout
-    spelling = project / "link" / ".." / layout
+    actual, lexical = other / "entries", project / "entries"
+    spelling = project / "link" / ".." / "entries"
     for root in (actual, lexical):
         assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     baseline = read_baseline(lexical)
@@ -379,14 +373,13 @@ def test_symlink_parent_spelling_reads_the_base_it_locks_during_publication(tmp_
     assert load(lexical).entries["parameter/duration"].value("value") == 3
 
 
-@LAYOUTS
 @pytest.mark.parametrize("phase", ["publish", "rollback", "recovery"])
-def test_overlapping_first_save_and_recovery_exclude_containing_registration(tmp_path, monkeypatch, layout, phase):
+def test_overlapping_first_save_and_recovery_exclude_containing_registration(tmp_path, monkeypatch, phase):
     """ogy-5188b: a validated nested destination stays reserved through its mutation."""
-    root = tmp_path / "project" / layout
-    nested = root / "parameter"
+    root = tmp_path / "project" / "entries"
+    nested = root / "parameter/entries"
     nested.mkdir(parents=True)
-    target = nested / "base.yml"
+    target = storage_lock.base_path(nested)
     waiting = Event()
     observe_registration(monkeypatch, waiting)
     journal = publication_recovery.journal_path(nested)
@@ -435,13 +428,12 @@ def test_overlapping_first_save_and_recovery_exclude_containing_registration(tmp
     journal.unlink(missing_ok=True)
 
 
-@LAYOUTS
-def test_containing_publication_excludes_nested_recovery_before_replacement(tmp_path, monkeypatch, layout):
+def test_containing_publication_excludes_nested_recovery_before_replacement(tmp_path, monkeypatch):
     """ogy-5188b: the containing save owns its validated destination until acknowledgement."""
-    root = tmp_path / "project" / layout
-    nested = root / "parameter"
+    root = tmp_path / "project" / "entries"
+    nested = root / "parameter/entries"
     nested.mkdir(parents=True)
-    target = nested / "base.yml"
+    target = storage_lock.base_path(nested)
     waiting = Event()
     observe_registration(monkeypatch, waiting)
     journal = publication_recovery.journal_path(nested)
@@ -483,10 +475,9 @@ def test_containing_publication_excludes_nested_recovery_before_replacement(tmp_
     journal.unlink()
 
 
-@LAYOUTS
-def test_registration_does_not_exclude_unrelated_marked_bases(tmp_path, monkeypatch, layout):
+def test_registration_does_not_exclude_unrelated_marked_bases(tmp_path, monkeypatch):
     """ogy-5188b: established bases retain concurrency and same-base busy results."""
-    root, other = tmp_path / "one" / layout, tmp_path / "two" / layout
+    root, other = tmp_path / "one" / "entries", tmp_path / "two" / "entries"
     assert save_batch(other, read_baseline(other, bootstrap=True), creates()).can_save
     baseline = read_baseline(other)
     original = storage_lock.ProcessLock.acquire_exclusive
@@ -504,10 +495,9 @@ def test_registration_does_not_exclude_unrelated_marked_bases(tmp_path, monkeypa
     assert load(other).entries["parameter/duration"].value("value") == 417
 
 
-@LAYOUTS
-def test_registration_rechecks_boundary_and_releases_locks_on_refusal(tmp_path, monkeypatch, layout):
+def test_registration_rechecks_boundary_and_releases_locks_on_refusal(tmp_path, monkeypatch):
     """ogy-5188b: a registration between discovery and acquisition cannot leave a stale scope."""
-    root = tmp_path / "project" / layout
+    root = tmp_path / "project" / "entries"
     nested = root / "parameter"
     original = storage_lock.ProcessLock.acquire_exclusive
     inserted = False
@@ -522,14 +512,14 @@ def test_registration_rechecks_boundary_and_releases_locks_on_refusal(tmp_path, 
     monkeypatch.setattr(storage_lock.ProcessLock, "acquire_exclusive", acquire)
     with pytest.raises(ValueError, match="nested base"), storage_lock.acquire(nested, "stale boundary"):
         pass
-    with storage_lock.acquire(tmp_path / "other" / layout, "released registration"):
+    with storage_lock.acquire(tmp_path / "other" / "entries", "released registration"):
         assert load(root).entries["parameter/duration"].value("value") == 5
 
 
 @pytest.mark.parametrize("metadata", [None, "unrelated", "same"])
 def test_unrelated_or_unrecorded_registration_queues_without_false_busy(tmp_path, monkeypatch, metadata):
     """ogy-5188b: registration queues without trusting an informational holder record."""
-    root = tmp_path / "facts"
+    root = tmp_path / "facts/entries"
     # Establish the protected metadata directory before taking the primitive directly.
     with storage_lock.acquire(root, "setup"):
         pass
@@ -582,11 +572,11 @@ def observe_registration(monkeypatch, waiting):
 
 def test_marked_interrupted_first_save_takes_registration_before_recovery(tmp_path, monkeypatch):
     """ogy-5188b: retained undo can remove a published marker, so it still reserves registration."""
-    root = tmp_path / "facts"
+    root = tmp_path / "facts/entries"
     with storage_lock.acquire(root, "setup"):
         pass
-    root.mkdir()
-    marker = root / "base.yml"
+    root.mkdir(parents=True)
+    marker = storage_lock.base_path(root)
     any_yaml.replace(marker, {"format": "ogy-v3", "constitution": "area/constitution"})
     journal = publication_recovery.journal_path(root)
     publication_recovery.retain_undo(
@@ -636,7 +626,7 @@ def old_writer(path, connection):
 @pytest.mark.parametrize("reader_first", [False, True])
 def test_old_protocol_writer_and_shared_reader_exclude_each_other(tmp_path, *, reader_first):
     """ogy-bcmm7: the kernel enforces exclusion across writer versions."""
-    root = tmp_path / "facts"
+    root = tmp_path / "facts/entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     context = get_context("spawn")
     parent, child = context.Pipe()
@@ -664,11 +654,10 @@ def test_old_protocol_writer_and_shared_reader_exclude_each_other(tmp_path, *, r
         child.close()
 
 
-@LAYOUTS
 @pytest.mark.parametrize("killed", [False, True])
-def test_shared_readers_overlap_and_release_on_process_exit(tmp_path, layout, *, killed):
+def test_shared_readers_overlap_and_release_on_process_exit(tmp_path, *, killed):
     """ogy-lha9: independent readers overlap; writer exclusion ends even on SIGKILL."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     context = get_context("spawn")
     parent, child = context.Pipe()
@@ -697,10 +686,9 @@ def test_shared_readers_overlap_and_release_on_process_exit(tmp_path, layout, *,
         child.close()
 
 
-@LAYOUTS
-def test_many_nested_readers_and_unwind_errors(tmp_path, layout):
+def test_many_nested_readers_and_unwind_errors(tmp_path):
     """ogy-bcmm7: shared reads have no slot cap; failed reads leak no locks."""
-    root, other = tmp_path / layout, tmp_path / "other" / layout
+    root, other = tmp_path / "entries", tmp_path / "other" / "entries"
     for base in (root, other):
         assert save_batch(base, read_baseline(base, bootstrap=True), creates()).can_save
     with ExitStack() as readers:
@@ -723,7 +711,7 @@ def test_many_nested_readers_and_unwind_errors(tmp_path, layout):
 @pytest.mark.parametrize("state", ["unmarked", "undo", "established"])
 def test_readers_preserve_registration_and_recovery_exclusion(tmp_path, monkeypatch, state):
     """ogy-lha9: potentially mutating reads retain writer and registration ownership."""
-    root = tmp_path / "facts"
+    root = tmp_path / "facts/entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     if state == "unmarked":
         storage_lock.base_path(root).unlink()
@@ -755,11 +743,10 @@ def test_readers_preserve_registration_and_recovery_exclusion(tmp_path, monkeypa
     lock_path(root).with_suffix(".undo").unlink(missing_ok=True)
 
 
-@LAYOUTS
 @pytest.mark.parametrize("command", ["check", "show"])
-def test_cli_reads_overlap_and_put_remains_busy(tmp_path, monkeypatch, capsys, layout, command):
+def test_cli_reads_overlap_and_put_remains_busy(tmp_path, monkeypatch, capsys, command):
     """ogy-lha9: both CLI reads enter the loader while the first still holds its lock."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     batch = tmp_path / "batch.yml"
     any_yaml.replace(batch, creates())

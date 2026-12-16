@@ -18,14 +18,10 @@ import any_yaml
 from content_digest import digest
 from process_lock import LockHeldError, ProcessLock, holder
 
-from ogy.v3.model import KINDS, text_matches
-from ogy.v3.path_inspection import HISTORY_DIRECTORY, HISTORY_GROUPS, InspectionError, base_path, inspect_path
+from ogy.v3.path_inspection import base_path, document_root, inspect_path, physical_path, refuse_legacy
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Generator, Mapping
-    from collections.abc import Set as AbstractSet
-
-    from ogy.v3.model import Value
+    from collections.abc import Generator
 
 
 class BusyError(OSError):
@@ -33,7 +29,6 @@ class BusyError(OSError):
 
 
 IDENTITY_ATTEMPTS = 8
-PARENT_CANDIDATE_LIMIT = 64
 DEFAULT_PRUNE_AGE_SECONDS = 86400  # one day: the one default for the API, the parser and its help
 
 
@@ -61,123 +56,64 @@ def verified_lock(path: Path, label: str, *, timeout: float | None = 0.0) -> Pro
     raise BusyError(message)
 
 
-def marked_root(directory: Path) -> Path | None:
+def envelope_root(directory: Path) -> Path | None:
     """Distinguish the existing format file from an ordinary entry named base.yml."""
     marker = directory / "base.yml"
     metadata = inspect_path(marker, follow_symlinks=False)
     if metadata is None:
         return None
-    # Reserve a non-regular marker's scope without reading through a link.
-    if stat.S_ISREG(metadata.st_mode):
-        try:
-            data = any_yaml.load_plain(marker.read_text(encoding="utf-8"))
-        except (UnicodeError, any_yaml.YAMLError) as error:
-            message = f"cannot establish base boundary from format file: {marker}: {error}"
-            raise ValueError(message) from error
-        if not format_marker(data):
-            return None
-    return layout_root(directory)
-
-
-def format_marker(value: object) -> bool:
-    """Recognize regular format-file data without changing non-regular marker reservation."""
-    return isinstance(value, dict) and "format" in value
-
-
-def layout_root(directory: Path, directories: AbstractSet[Path] = frozenset()) -> Path:
-    """Apply a format file's layout to existing and planned directories."""
-    entries = directory / "entries"
-    inspected = inspect_path(entries, follow_symlinks=False)
-    return entries if entries in directories or (inspected is not None and stat.S_ISDIR(inspected.st_mode)) else directory
-
-
-def shape_children(directory: Path) -> Generator[tuple[str, int]]:
-    """Unrelated siblings may be unavailable; the parent probe never owns their contents."""
+    if not stat.S_ISREG(metadata.st_mode):
+        message = f"cannot establish base boundary from nonregular format file: {marker}"
+        raise ValueError(message)
     try:
-        with os.scandir(directory) as entries:
-            for entry in entries:
-                try:
-                    metadata = inspect_path(directory / entry.name, follow_symlinks=False)
-                except InspectionError:
-                    continue
-                if metadata is not None:
-                    yield entry.name, metadata.st_mode
-    except OSError:
-        return
-
-
-def parent_candidates(parent: Path) -> Generator[Path]:
-    """Discover only regular direct entries and history records, without link traversal."""
-    for name, mode in sorted(shape_children(parent)):
-        if not stat.S_ISDIR(mode):
-            continue
-        if name == HISTORY_DIRECTORY:
-            for group, group_mode in sorted(shape_children(parent / name)):
-                if group in HISTORY_GROUPS and stat.S_ISDIR(group_mode):
-                    for child, child_mode in sorted(shape_children(parent / name / group)):
-                        if child.endswith(".yml") and stat.S_ISREG(child_mode):
-                            yield parent / name / group / child
-        elif name in KINDS:
-            for child, child_mode in sorted(shape_children(parent / name)):
-                if child.endswith(".yml") and text_matches(child[:-4], "id") and stat.S_ISREG(child_mode):
-                    yield parent / name / child
-
-
-def parent_has_documents(parent: Path, decode: Callable[[Path, Path], bool]) -> bool:
-    """Allow after 64 unrelated candidates: sibling contents never impose unbounded reads."""
-    for index, path in enumerate(parent_candidates(parent)):
-        if index == PARENT_CANDIDATE_LIMIT:
-            break
-        if decode(path, parent):
-            return True
-    return False
-
-
-def validate_publication_root(
-    root: Path,
-    changes: Mapping[Path, Value],
-    decode: Callable[[Path, Path], bool],
-) -> None:
-    """Refuse a publication whose resulting layout would rename the locked root."""
-    envelope = base_path(root)
-    marked = format_marker(changes[envelope]) if envelope in changes else marked_root(envelope.parent) is not None
-    if not marked:
-        return
-    parent = envelope.parent
-    pending = inspect_path(established_lock_path(parent).with_suffix(".undo"), follow_symlinks=False) is not None
-    first = envelope in changes and inspect_path(envelope, follow_symlinks=False) is None
-    if parent != root and (pending or marked_root(parent) == parent or (first and parent_has_documents(parent, decode))):
-        message = (
-            f"{root}: ambiguous layout: envelope in parent {parent} would conceal existing parent base documents; "
-            "publish through the existing base after resolving the conflicting entries/ layout"
-        )
-        raise ValueError(message)
-    directories = {root} | {parent for path in changes for parent in path.parents}
-    if layout_root(envelope.parent, directories) != root:
-        message = (
-            f"{root}: ambiguous layout: entries/ exists or will be created beside a direct base; "
-            "publication would change the locked root; remove it only if it is empty or holds only temporary "
-            "atomic-write residue; otherwise move it aside before publishing"
-        )
-        raise ValueError(message)
+        data = any_yaml.load_plain(marker.read_text(encoding="utf-8"))
+    except (UnicodeError, any_yaml.YAMLError) as error:
+        message = f"cannot establish base boundary from format file: {marker}: {error}"
+        raise ValueError(message) from error
+    if not isinstance(data, dict) or "format" not in data:
+        return None
+    return directory / "entries"
 
 
 def working_root(root: Path, repository: Path | None = None) -> Path:
     """Return one physical base identity; refuse overlapping marked working copies."""
+    repository = repository.resolve() if repository is not None else None
     requested = repository / root if repository is not None else root
-    try:
-        identity = requested.resolve(strict=True)
-    except FileNotFoundError:
-        # Only unresolved paths need an absence probe; existing roots are classified under the lock.
-        inspect_path(requested)
-        identity = requested.resolve()
-    # The entries layout owns its sibling envelope, so inspect its parent too.
-    for directory in (identity, *identity.parents):
-        other = marked_root(directory)
-        if other is not None and other != identity and (identity.is_relative_to(other) or other.is_relative_to(identity)):
-            message = f"nested base roots overlap: {identity} and {other}"
-            raise ValueError(message)
-    pending = [identity]
+    identity = physical_path(requested)
+    if repository is not None and not identity.is_relative_to(repository):
+        message = f"snapshot target outside repository: {requested}"
+        raise ValueError(message)
+    identity = document_root(identity)
+    if repository is not None and any(not path.resolve().is_relative_to(repository) for path in (identity, base_path(identity))):
+        message = f"snapshot target outside repository: {identity}"
+        raise ValueError(message)
+    metadata = inspect_path(identity, follow_symlinks=False)
+    if metadata is not None and stat.S_ISLNK(metadata.st_mode):
+        message = f"document root must not be redirected by a symlink: {identity}"
+        raise ValueError(message)
+    if inspect_path(established_lock_path(identity.parent).with_suffix(".undo"), follow_symlinks=False) is not None:
+        message = f"{identity.parent}: recover with the previous ogy binary first, then move the documents into {identity}/"
+        raise ValueError(message)
+    if inspect_path(established_lock_path(identity).with_suffix(".undo"), follow_symlinks=False) is None:
+        refuse_legacy(identity, lambda path: inspect_path(path, follow_symlinks=False) is not None)
+    for directory in identity.parent.parents:
+        if repository is not None and not directory.is_relative_to(repository):
+            break
+        # Entries named kind/base.yml and history/events/base.yml are never envelopes.
+        if identity.is_relative_to(directory / "entries"):
+            other = envelope_root(directory)
+            if other is not None and identity != other:
+                message = f"nested base roots overlap: {identity} and {other}"
+                raise ValueError(message)
+    refuse_overlapping_descendants(identity)
+    return identity
+
+
+def refuse_overlapping_descendants(identity: Path) -> None:
+    """Walk other base boundaries without treating selected document files as envelopes."""
+    if inspect_path(identity, follow_symlinks=False) is not None:
+        return
+    pending = [identity.parent]
     while pending:
         directory = pending.pop()
         metadata = inspect_path(directory, follow_symlinks=False)
@@ -186,16 +122,19 @@ def working_root(root: Path, repository: Path | None = None) -> Path:
         with os.scandir(directory) as entries:
             for entry in entries:
                 path = directory / entry.name
+                if path == identity:
+                    continue
                 metadata = inspect_path(path, follow_symlinks=False)
                 if metadata is None:
                     message = f"cannot establish base boundary; path disappeared: {path}"
                     raise ValueError(message)
                 if stat.S_ISDIR(metadata.st_mode):
                     pending.append(path)
-                elif entry.name == "base.yml" and directory != base_path(identity).parent and marked_root(directory) is not None:
-                    message = f"nested base inside working copy: {directory}"
-                    raise ValueError(message)
-    return identity
+                elif entry.name == "base.yml" and directory != identity.parent:
+                    other = envelope_root(directory)
+                    if other is not None:
+                        message = f"nested base inside working copy: {directory}"
+                        raise ValueError(message)
 
 
 def lock_home() -> Path:
@@ -228,7 +167,7 @@ def established_lock_path(root: Path) -> Path:
 
 def registration_needed(root: Path, path: Path) -> bool:
     """Recovery may remove a first-save marker, so retained undo reserves its boundary."""
-    return marked_root(base_path(root).parent) != root or inspect_path(path.with_suffix(".undo")) is not None
+    return inspect_path(base_path(root), follow_symlinks=False) is None or inspect_path(path.with_suffix(".undo")) is not None
 
 
 @contextmanager

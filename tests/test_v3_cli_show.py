@@ -12,7 +12,7 @@ POND = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop/entries"
 
 def test_show_missing_address_exits_4(tmp_path, capsys):
     """An address not in the snapshot prints not found and exits 4."""
-    assert run(["show", "flow/nothing-here", str(copytree(POND, tmp_path / "shop"))]) == 4
+    assert run(["show", "flow/nothing-here", str(copytree(POND, tmp_path / "shop" / "entries"))]) == 4
     assert "not found: flow/nothing-here" in capsys.readouterr().out
 
 

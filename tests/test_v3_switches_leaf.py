@@ -3,7 +3,6 @@
 import pytest
 from tests.test_v3_receipts import shop
 from tests.test_v3_switches_chain import answer_choice, patch, seed
-from tests.v3_records import LAYOUTS
 
 from ogy.v3.assignments import effective_answers, prescriptions
 from ogy.v3.model import Record, Value, record_data
@@ -58,10 +57,9 @@ def nested_target(target):
     return snapshot
 
 
-@LAYOUTS
 @pytest.mark.parametrize("surface", ["batch", "cli"])
-def test_scalar_independent_absence_matching_older_after_image(tmp_path, layout, surface):
-    root = tmp_path / layout
+def test_scalar_independent_absence_matching_older_after_image(tmp_path, surface):
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.entries["decision/policy"].write(
         "options",
@@ -78,12 +76,11 @@ def test_scalar_independent_absence_matching_older_after_image(tmp_path, layout,
     assert_omission(root, surface, "parameter/hold", {("value",): Unresolved.MISSING, ("unit",): "days"})
 
 
-@LAYOUTS
 @pytest.mark.parametrize("surface", ["batch", "cli"])
 @pytest.mark.parametrize("target", ["decision/policy", "decision/other"])
 @pytest.mark.parametrize("field", ["chose", "why"])
-def test_nested_independent_deletion_matching_older_absence(tmp_path, layout, surface, target, field):
-    root = tmp_path / layout
+def test_nested_independent_deletion_matching_older_absence(tmp_path, surface, target, field):
+    root = tmp_path / "entries"
     snapshot = nested_target(target)
     if field == "why":
         snapshot.entries["decision/policy"].write(
@@ -103,13 +100,12 @@ def test_nested_independent_deletion_matching_older_absence(tmp_path, layout, su
     assert_omission(root, surface, target, expected)
 
 
-@LAYOUTS
 @pytest.mark.parametrize("surface", ["batch", "cli"])
 @pytest.mark.parametrize("target", ["decision/policy", "decision/other"])
 @pytest.mark.parametrize("edit", [("heard", "New input."), ("chose", "omit")])
-def test_partial_mapping_restores_baseline_siblings_across_ancestor_absence(tmp_path, layout, surface, target, edit):
+def test_partial_mapping_restores_baseline_siblings_across_ancestor_absence(tmp_path, surface, target, edit):
     field, value = edit
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     seed(root, nested_target(target))
     answer_choice(root, "omit", surface)
     patch(root, target, {"proposal": {"why": "Independent."}})
@@ -121,11 +117,10 @@ def test_partial_mapping_restores_baseline_siblings_across_ancestor_absence(tmp_
     assert_omission(root, surface, target, expected)
 
 
-@LAYOUTS
 @pytest.mark.parametrize("surface", ["batch", "cli"])
 @pytest.mark.parametrize("independent", [None, 3])
-def test_answer_created_entry_keeps_independent_deletion_and_edit(tmp_path, layout, surface, independent):
-    root = tmp_path / layout
+def test_answer_created_entry_keeps_independent_deletion_and_edit(tmp_path, surface, independent):
+    root = tmp_path / "entries"
     snapshot = shop()
     options: list[Value] = [
         {"id": "create", "sets": {"parameter/fresh": {"area": "shop", "value": 3}}},

@@ -12,7 +12,6 @@ import any_yaml
 import pytest
 from tests.snapshot_templates import bootstrap
 from tests.test_v3_writer import contents, edit
-from tests.v3_records import LAYOUTS
 
 from ogy.v3 import history as history_module
 from ogy.v3 import history_events, publication, publication_recovery, writer
@@ -63,9 +62,8 @@ def event(operation, before, after, *, identity="pending", **extra):
     return seal_answer(identity, data) if operation == "answer" else data
 
 
-@LAYOUTS
-def test_successive_precommit_snapshots_are_recoverable_without_live_duplication(tmp_path, layout):
-    root = tmp_path / layout
+def test_successive_precommit_snapshots_are_recoverable_without_live_duplication(tmp_path):
+    root = tmp_path / "entries"
     bootstrap(root)
     first = read_baseline(root)
     five = record_data(first.snapshot.entries["parameter/duration"])
@@ -89,9 +87,8 @@ def test_successive_precommit_snapshots_are_recoverable_without_live_duplication
 
 
 @pytest.mark.parametrize("operation", ["put", "answer", "remove", "convert"])
-@LAYOUTS
-def test_operation_specific_records_roundtrip_without_activating_answers(tmp_path, layout, operation):
-    root = tmp_path / layout
+def test_operation_specific_records_roundtrip_without_activating_answers(tmp_path, operation):
+    root = tmp_path / "entries"
     snapshot: dict[str, Value] = {"kind": "parameter", "id": "hold", "area": "shop", "value": 5, "unit": "days"}
     ref = fingerprint(snapshot)
     data = event(operation, {"parameter/hold": ref}, {"parameter/hold": None if operation == "remove" else ref})
@@ -156,7 +153,7 @@ def test_malformed_import_refuses_the_entire_save(tmp_path, fault):
 
 
 def test_unordered_answers_conflict_even_with_different_timestamps(tmp_path):
-    root = tmp_path / "facts"
+    root = tmp_path / "facts" / "entries"
     data: dict[str, Value] = {"kind": "parameter", "id": "hold", "area": "shop", "value": 5}
     ref = fingerprint(data)
     any_yaml.replace(root / "parameter/hold.yml", data)
@@ -209,10 +206,9 @@ def test_revised_t1_retains_meaning_and_evidence_for_answerable_drafts(tmp_path)
     assert not loaded.history.content
 
 
-@LAYOUTS
 @pytest.mark.parametrize("when", ["content", "event", "verify"])
-def test_history_and_entries_rollback_together(tmp_path, monkeypatch, layout, when):
-    root = tmp_path / layout
+def test_history_and_entries_rollback_together(tmp_path, monkeypatch, when):
+    root = tmp_path / "entries"
     bootstrap(root)
     baseline = read_baseline(root)
     five = record_data(baseline.snapshot.entries["parameter/duration"])
@@ -338,7 +334,7 @@ def test_generated_event_identity_is_independent_and_content_is_readonly(monkeyp
 
 @pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf"), -0.0, 0.0, "unknown", "a\x85b"])
 def test_retained_literals_reuse_the_entry_fingerprint_owner(tmp_path, value):
-    root = tmp_path / "facts"
+    root = tmp_path / "facts" / "entries"
     before: dict[str, Value] = {"kind": "parameter", "id": "hold", "area": "shop", "value": value}
     # Plain parameter values keep quoted unknown as a literal, as the existing reader does.
     any_yaml.replace(root / "parameter/hold.yml", before)
@@ -381,7 +377,7 @@ def test_a_chain_orders_whole_events_with_an_unchanged_shared_target(tmp_path):
 
 
 def test_pet_shop_pending_three_days_retains_the_five_day_baseline(tmp_path):
-    root = tmp_path / "facts"
+    root = tmp_path / "facts" / "entries"
     copytree("tests/fixtures/v3/pet-shop/entries", root)
     hold_path = root / "parameter/hold.yml"
     five = record_data(load(root).entries["parameter/hold"])
@@ -483,7 +479,6 @@ def test_publication_refuses_mutation_of_existing_history(tmp_path, operation):
     assert contents(tmp_path) == before
 
 
-@LAYOUTS
 @pytest.mark.parametrize("phase", ["inspection", "locked-read", "staging"])
 @pytest.mark.parametrize(
     ("failure", "directory"),
@@ -491,8 +486,8 @@ def test_publication_refuses_mutation_of_existing_history(tmp_path, operation):
     + [("classification", path) for path in ("history", "history/events", "history/content")]
     + [("root-classification", ".")],
 )
-def test_discovery_failure_refuses_before_publication_and_retains_baseline(tmp_path, monkeypatch, layout, phase, *, failure, directory):
-    root = tmp_path / layout
+def test_discovery_failure_refuses_before_publication_and_retains_baseline(tmp_path, monkeypatch, phase, *, failure, directory):
+    root = tmp_path / "entries"
     bootstrap(root)
     live_policy: dict[str, Value] = {
         "kind": "decision",
@@ -658,10 +653,9 @@ def test_two_event_reversal_requires_explicit_order(tmp_path, explicit):
         assert any("history conflict: ambiguous before/after fork cycle" in f.text for f in result.findings), result.findings
 
 
-@LAYOUTS
 @pytest.mark.parametrize("existing_directory", [False, True])
-def test_rollback_preserves_an_independently_created_future_immutable_destination(tmp_path, monkeypatch, layout, existing_directory):
-    root = tmp_path / layout
+def test_rollback_preserves_an_independently_created_future_immutable_destination(tmp_path, monkeypatch, existing_directory):
+    root = tmp_path / "entries"
     paths = [root / "history/events" / f"{key}.yml" for key in ("a", "b")]
     if existing_directory:
         paths[0].parent.mkdir(parents=True)
@@ -684,7 +678,7 @@ def test_rollback_preserves_an_independently_created_future_immutable_destinatio
 
 @pytest.mark.parametrize("boundary", ["before-create", "after-create"])
 def test_rollback_preserves_foreign_immutable_files_even_with_identical_bytes(tmp_path, monkeypatch, boundary):
-    root = tmp_path / "facts"
+    root = tmp_path / "facts" / "entries"
     path = root / "history/events/one.yml"
     payload: Value = {"account": "one"}
     expected = any_yaml.dump(payload).encode("utf-8")
@@ -707,9 +701,8 @@ def test_rollback_preserves_foreign_immutable_files_even_with_identical_bytes(tm
     assert {p for p in root.rglob("*") if p.is_file()} == {path}
 
 
-@LAYOUTS
-def test_failure_after_witness_cleanup_still_rolls_back_publication(tmp_path, monkeypatch, layout):
-    root = tmp_path / layout
+def test_failure_after_witness_cleanup_still_rolls_back_publication(tmp_path, monkeypatch):
+    root = tmp_path / "entries"
     bootstrap(root)
     baseline = read_baseline(root)
     five = record_data(baseline.snapshot.entries["parameter/duration"])

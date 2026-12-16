@@ -21,7 +21,7 @@ def reseal(snapshot, key: str, **changes: Value) -> None:
 
 
 @pytest.fixture
-def root(tmp_path):
+def root(v3_root):
     """The owner allowed the agent to choose; the agent then chose, pending, in another session."""
     snapshot = granted_shop()
     reseal(snapshot, "permission", where="ai:claude/s1", said="Let the agent pick reversible changes.", note="Only while I am away.")
@@ -35,9 +35,9 @@ def root(tmp_path):
         delegated="permission",
         said="Three days looks safer.",
     )
-    persist_snapshot(tmp_path, snapshot)
-    assert not load(tmp_path).errors
-    return tmp_path
+    persist_snapshot(v3_root, snapshot)
+    assert not load(v3_root).errors
+    return v3_root
 
 
 def test_readback_lists_every_answer_with_speaker_paraphrase_delegation_and_note(root):
