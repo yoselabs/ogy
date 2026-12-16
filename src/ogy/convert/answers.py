@@ -216,8 +216,8 @@ def emit_answers(out: Conversion, entries: list[V1Entry], plan: Plan, history: V
     for entry in decisions:
         answers = sequence(mapping(plain(entry.data)).get("answers"))
         item = by_address.get(entry.address)
-        why = reasons(item, plan.accepted, proposed=item.v3 in saved) if item is not None else {}
         run = {step.index for step in item.owned} if item is not None and entry.address in emitted else set()
+        why = reasons(item, plan.accepted, proposed=item.v3 in saved, carried=run) if item is not None else {}
         out.answers.extend(
             AnswerRow(
                 entry.address, i, i in run, "" if i in run else answer_reason(rows.get(entry.address, ""), why.get(i, ""), answers[i])

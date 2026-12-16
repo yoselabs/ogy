@@ -392,6 +392,25 @@ def test_a_decided_line_reworded_since_the_answer_lists_it(tmp_path: Path) -> No
     assert decided_case(tmp_path / "dropped", then="The starter card.", now="").events == {}
 
 
+def test_a_decided_line_the_answer_commit_changed_lists_it(tmp_path: Path) -> None:
+    """`ogy answer --decided` may write a line the option lacked; it must not rewrite one the owner already read."""
+    changed = decided_case(
+        tmp_path, then="Retire only after a replacement ships.", now="Retire only after a replacement ships.", parent="Retire."
+    )
+    assert changed.events == {}
+    assert "also edited" in changed.answers[0].reason
+
+
+def test_an_agents_answer_beside_a_listed_owner_answer_does_not_claim_it_stays_in_force(tmp_path: Path) -> None:
+    agent = {**OWNER_YES, "at": "2026-12-09T10:00:00+00:00", "delegated": "product/shop/decision/grant"}
+    both = cast("dict[str, object]", {HOLD: {**CHOICE, "answers": [OWNER_YES, agent], "question": "Edited since?"}})
+    conversion = convert_kb(small(tmp_path, both), history=choice_history([OWNER_YES, agent]))
+    owner, listed = conversion.answers
+    assert not owner.emitted
+    assert "no v3 effect" in listed.reason
+    assert "stays in force" not in listed.reason
+
+
 def test_a_decided_line_written_with_or_after_the_answer_is_not_a_change(tmp_path: Path) -> None:
     assert decided_case(tmp_path / "later", then=None, now="Written later.").events
     assert decided_case(tmp_path / "with", then="Written with the answer.", now="Written with the answer.", parent=None).events
