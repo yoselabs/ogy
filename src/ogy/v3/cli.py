@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 
 from ogy.v3 import cli_answer, cli_check, cli_find, cli_locks, cli_put, cli_review, cli_show, speaker
 from ogy.v3.cli_check import check, explanation, plain_check
+from ogy.v3.command_output import print_findings
 from ogy.v3.git_reader import GitError, SnapshotUsageError, repository_root
 from ogy.v3.links import Finding
 from ogy.v3.readiness import unbuilt_checks
@@ -20,7 +21,7 @@ from ogy.v3.storage_lock import BusyError
 __all__ = ["check", "explanation", "plain_check", "run"]
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Callable, Sequence
 
 
 # The command table owns whether a verb operates on knowledge-base snapshots and is exposed over MCP.
@@ -34,6 +35,15 @@ COMMANDS = (
     (cli_locks, False),
 )
 MODULES = {module.NAME: module for module, _ in COMMANDS}
+
+
+def no_text(args: argparse.Namespace) -> None:
+    del args
+
+
+def hook(command: str, name: str) -> Callable[[argparse.Namespace], str | None]:
+    """A verb's optional `normalize` (its usage error) or `static` (text that needs no snapshot); a verb with none answers `None`."""
+    return getattr(MODULES[command], name, no_text)
 
 
 def parser(*, repository: bool = False, mcp: bool = False) -> argparse.ArgumentParser:
@@ -73,9 +83,9 @@ def run(argv: Sequence[str] | None = None) -> int:
     args = root.parse_args(argv)
     args.explicit_snapshot = any(arg in {"--repo", "--rev"} or arg.startswith(("--repo=", "--rev=")) for arg in options)
     hint = speaker.hint(args.by) if getattr(MODULES[args.command], "RECORDS_ANSWERS", False) else ""
-    if usage := MODULES[args.command].normalize(args):
+    if usage := hook(args.command, "normalize")(args):
         args.verb_parser.error(usage)
-    if (text := MODULES[args.command].static(args)) is not None:
+    if (text := hook(args.command, "static")(args)) is not None:
         sys.stdout.write(text)
         return 0
     try:
@@ -97,10 +107,10 @@ def run(argv: Sequence[str] | None = None) -> int:
         return refused(args, 2 if usage else 3)
     sys.stdout.write("".join(notice + "\n" for notice in snapshot.recovery_notices))
     if snapshot.errors:
-        for error in snapshot.errors:
-            finding = Finding(Rule.LOAD_ERROR, error.subject, error.text, field_path=error.field_path, snapshot=snapshot.context)
-            sys.stdout.write(finding.line() + finding.details() + "\n")
-        sys.stdout.write("Integrity corrupt; no trustworthy base. Affected scope is named above.\n")
+        findings = (
+            Finding(Rule.LOAD_ERROR, e.subject, e.text, field_path=e.field_path, snapshot=snapshot.context) for e in snapshot.errors
+        )
+        print_findings(findings, corrupt=True)
         return refused(args, 3)
     sys.stdout.write(snapshot.context.header())
     if snapshot.forks:
