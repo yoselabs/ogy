@@ -8,6 +8,7 @@ from ogy.v3.assignments import answer_links, effective_answers, pending_answers,
 from ogy.v3.checks import check
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.graph import live_references
+from ogy.v3.kind_example import example_text
 from ogy.v3.model import KINDS, REQUIRED, SHAPES, record_data
 from ogy.v3.reasons import constitutional
 from ogy.v3.schema import IDENTITY, fields_of
@@ -68,7 +69,8 @@ def shape_block(title: str, fields: Mapping[str, object], required: Collection[s
 
 
 def schema_view(kind: str) -> str:
-    """Generated from the schema tables, never typed twice; `all` for every kind. The caller validates the kind."""
+    """Generated from the schema tables, never typed twice; `all` for every kind. One kind ends with an entry of it from the
+    reference case. The caller validates the kind."""
     blocks: list[str] = []
     pending: list[str | None] = []
     shown: set[str] = set()
@@ -82,6 +84,8 @@ def schema_view(kind: str) -> str:
                 shown.add(shape)
                 blocks.append(shape_block(f"shape {shape}", SHAPES[shape], REQUIRED.get(shape, set())))
                 pending.extend(nested(form) for form in SHAPES[shape].values())
+    if kind != "all":
+        blocks.append(example_text(kind))
     return "".join(blocks)
 
 
