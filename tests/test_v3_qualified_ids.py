@@ -10,7 +10,8 @@ from tests.v3_protection import DECISION
 
 from ogy.v3 import qualified_ids
 from ogy.v3.candidates import option_snapshot
-from ogy.v3.cli import check, run
+from ogy.v3.checks import check
+from ogy.v3.cli import run
 from ogy.v3.inspections import fingerprint
 from ogy.v3.model import Record, literal_data, parse_fields
 from ogy.v3.records import record_data

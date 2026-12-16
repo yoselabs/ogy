@@ -11,7 +11,8 @@ import pytest
 from tests.v3_records import load_fixture, record_answer
 
 from ogy.v3.candidates import option_snapshot
-from ogy.v3.cli import check, run
+from ogy.v3.checks import check
+from ogy.v3.cli import run
 from ogy.v3.inspections import fingerprint
 from ogy.v3.links import Finding
 from ogy.v3.model import (

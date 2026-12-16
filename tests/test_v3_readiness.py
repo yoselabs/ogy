@@ -10,6 +10,7 @@ import pytest
 from tests.v3_records import load_fixture, record_answer, write_answer
 
 from ogy.v3 import cli, readiness
+from ogy.v3.checks import check
 from ogy.v3.graph import dependency_paths
 from ogy.v3.model import ApprovalClaim, Record, Value
 from ogy.v3.readiness import Readiness
@@ -61,7 +62,7 @@ def test_reordered_inline_patch_names_unbuilt_checks():
     decision.write("options", [{"id": i, "sets": {"parameter/hold": {"value": 3, "unit": "calendar days"}}} for i in ("short", "long")])
     decision.child("proposal").write("chose", "long")
     record_answer(snapshot, "decision/hold-policy", "short")
-    Readiness(snapshot, "flow/launch", tuple(cli.check(snapshot))).render()
+    Readiness(snapshot, "flow/launch", tuple(check(snapshot))).render()
     decision.write(
         "options",
         [
@@ -69,9 +70,9 @@ def test_reordered_inline_patch_names_unbuilt_checks():
             {"id": "long", "sets": {"parameter/hold": {"value": 3, "unit": "calendar days"}}},
         ],
     )
-    cached = Readiness(snapshot, "flow/launch", tuple(cli.check(snapshot)))
+    cached = Readiness(snapshot, "flow/launch", tuple(check(snapshot)))
     fresh = replace(snapshot)
-    uncached = Readiness(fresh, "flow/launch", tuple(cli.check(fresh)))
+    uncached = Readiness(fresh, "flow/launch", tuple(check(fresh)))
     assert cached.render() == uncached.render()
     assert cached.exit_code == uncached.exit_code == 0
     assert_unbuilt_checks(cached.render())
@@ -332,7 +333,7 @@ def test_generated_readiness_matches_independent_entry_oracle(tmp_path, capsys, 
         if "reviewed_choice" in data:
             write_answer(tmp_path, address, data["reviewed_choice"]["chose"], identity=address.split("/")[1])
     snapshot = load(tmp_path)
-    claim = Readiness(snapshot, "flow/node-0", tuple(cli.check(snapshot)))
+    claim = Readiness(snapshot, "flow/node-0", tuple(check(snapshot)))
     assert_generated_readiness(entries, claim)
     assert any(f.subject == f"flow/node-{depth + 1}" for f in claim.findings)
     assert cli.run(["check", str(tmp_path), "--ready", "flow/node-0"]) == int(bool(expected_identities(entries, "flow/node-0")))
@@ -352,7 +353,7 @@ def test_independent_oracle_detects_broken_readiness(monkeypatch, mutation):
     for address, data in entries.items():
         if "reviewed_choice" in data:
             record_answer(snapshot, address, data["reviewed_choice"]["chose"], identity=address.split("/")[1])
-    claim = Readiness(snapshot, "flow/node-0", tuple(cli.check(snapshot)))
+    claim = Readiness(snapshot, "flow/node-0", tuple(check(snapshot)))
     assert_generated_readiness(entries, claim)
     if mutation == "drop-edge":
         # Only remove the grant-1 -> grant-2 edge; the independent expectation retains it.
@@ -394,7 +395,7 @@ def test_every_readiness_claim_names_the_same_unbuilt_checks(subject, corrupt):
         entry.drop("avoid")
     if corrupt:
         snapshot.entries["actor/clerk"].write("id", "wrong")
-    claim = Readiness(snapshot, subject, tuple(cli.check(snapshot)))
+    claim = Readiness(snapshot, subject, tuple(check(snapshot)))
     assert claim.exit_code == (3 if corrupt else 0)
     assert_unbuilt_checks(claim.render())
 
