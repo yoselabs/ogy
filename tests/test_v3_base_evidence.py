@@ -373,3 +373,19 @@ def test_a_pending_observation_and_an_independent_put_merge_without_a_fork(tmp_p
     assert not merged.errors, merged.errors
     assert not merged.forks
     assert merged.entries[TARGET].text("says") == "Independent."
+
+
+@LAYOUTS
+def test_an_answer_and_an_independent_edit_of_its_own_decision_merge_without_a_fork(tmp_path, layout):
+    root, session = tmp_path / layout, tmp_path / "session" / layout
+    seed(root, {})
+    create(root, {"decision/other": {"area": "shop", "says": "Original.", "options": [{"id": "keep"}, {"id": "drop"}]}})
+    patch(root, "decision/policy", {"options": [{"id": "apply", "sets": {"decision/other": {"says": "Edited."}}}, {"id": "omit"}]})
+    copytree(root, session)
+    assert ask(session, "other:keep", pending=False).can_save
+    patch(root, "decision/other", {"says": "Changed."})
+    copytree(session / "history", root / "history", dirs_exist_ok=True)
+    merged = load(root)
+    assert not merged.errors, merged.errors
+    assert "decision/other" not in merged.forks
+    assert merged.entries["decision/other"].text("says") == "Changed."

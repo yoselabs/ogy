@@ -228,7 +228,7 @@ def validate_order(index: HistoryIndex, closure: dict[str, set[str]], forks: dic
     for target, participants in sorted(index.participants.items()):
         for left, right in combinations(sorted(participants), 2):
             observers = index.observers.get(target, ())
-            if (left in observers) != (right in observers) and not any(
+            if (left in observers) != (right in observers) and not all(
                 index.events[key].record.child("choice").text("decision") == target for key in (left, right)
             ):
                 continue  # an observation and an edit commute; two answers of one decision never do

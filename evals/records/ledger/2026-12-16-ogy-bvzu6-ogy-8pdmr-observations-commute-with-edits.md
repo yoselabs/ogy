@@ -15,6 +15,6 @@ Because observations commute, `answerable` no longer excludes decision entries: 
 whole-map fill covers it, and a retained answer's targets stay covered except its own decision, which it only observes (ogy-bvzu6). Astra
 round 1 found four blockers in the first version that excluded unnamed decisions; this version removes the exclusion.
 Verified by mutation: dropping the commute rule fails two tests, dropping the chain exemption fails the pending test,
-dropping the same-decision guard fails the two-answers test.
+dropping the same-decision guard fails the two-answers test. Round 2 corrected the guard from any to all (an answer and an edit of its own decision commute); a confirmation of a based decision still forks with an independent edit (ogy-bvzu6 follow-up bead).
 Not covered: observation-only pairs where the edit side is a convert or loss (same code path, no separate test).
 Record: ogy-bvzu6, ogy-8pdmr.
