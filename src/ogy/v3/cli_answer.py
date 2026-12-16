@@ -4,14 +4,13 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 import any_yaml
 
 from ogy.v3 import speaker
 from ogy.v3.answers import answer_batch
-from ogy.v3.git_reader import repository_root
-from ogy.v3.snapshot import require_contained
+from ogy.v3.command_output import plain_value, print_findings, read_batch
 lazy from ogy.v3.model import Value
 
 if TYPE_CHECKING:
@@ -44,11 +43,6 @@ def configure(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--delegated", help="displayed grant event permitting an agent answer")
 
 
-def static(args: argparse.Namespace) -> str | None:
-    del args
-    return None
-
-
 def normalize(args: argparse.Namespace) -> str | None:
     if args.file is not None:
         if args.decision is not None or args.option is not None or args.fills is not None:
@@ -67,11 +61,9 @@ def invoke(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseli
     choices: Value
     try:
         if args.file is not None:
-            if snapshot.repository is not None:
-                require_contained(args.file, repository_root(snapshot.repository).resolve())
-            choices = cast("Value", any_yaml.load_plain(args.file.read_text(encoding="utf-8")))
+            choices = read_batch(snapshot, args.file)
         else:
-            fills = cast("Value", any_yaml.load_plain(args.fills)) if args.fills is not None else {}
+            fills = plain_value(args.fills) if args.fills is not None else {}
             choice: dict[str, Value] = {"decision": args.decision, "option": args.option, "fills": fills}
             if args.pending:
                 choice["condition"] = "pending"
@@ -92,8 +84,7 @@ def invoke(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseli
     except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
         sys.stdout.write(f"invalid answer: {error}\n")
         return 3
-    for finding in result.findings:
-        sys.stdout.write(finding.line() + finding.details() + "\n")
+    print_findings(result.findings)
     if not result.can_save:
         return 3
     sys.stdout.write("answers saved atomically\n")

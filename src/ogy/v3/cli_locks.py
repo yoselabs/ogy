@@ -44,11 +44,6 @@ def normalize(args: argparse.Namespace) -> str | None:
     return None
 
 
-def static(args: argparse.Namespace) -> str | None:
-    del args
-    return None
-
-
 def invoke(snapshot: Snapshot | None, args: argparse.Namespace, baseline: StorageBaseline | None = None) -> int:
     del snapshot, baseline
     result = prune(min_age_seconds=args.older_than, dry_run=args.dry_run)
