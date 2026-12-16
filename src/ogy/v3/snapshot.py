@@ -29,7 +29,7 @@ from ogy.v3.model import (
     text_matches,
     validate_entry,
 )
-from ogy.v3.path_inspection import base_path, discovery_error, entry_path, inspect_path
+from ogy.v3.path_inspection import HISTORY_DIRECTORY, base_path, discovery_error, entry_path, inspect_path
 from ogy.v3.publication_recovery import recover_publication
 from ogy.v3.qualified_ids import part_address, reused_part_keys, subject_items
 from ogy.v3.reservations import removed_identities
@@ -202,7 +202,7 @@ def load_locked(
         snapshot.errors.append(LoadError(str(root), str(error)))
         return snapshot
     identities: dict[str, Path] = {}
-    history_files = {path: content for path, content in files.items() if path.relative_to(root).parts[0] == "history"}
+    history_files = {path: content for path, content in files.items() if path.relative_to(root).parts[0] == HISTORY_DIRECTORY}
     for path, content in sorted(files.items()):
         if path in history_files:
             continue
@@ -294,7 +294,7 @@ def discovered_directory(path: Path, root: Path) -> bool:
     if inspected is None:
         message = f"snapshot path disappeared during discovery: {path}"
         raise ValueError(message)
-    if path.is_relative_to(root / "history") and stat.S_ISLNK(inspected.st_mode):
+    if path.is_relative_to(root / HISTORY_DIRECTORY) and stat.S_ISLNK(inspected.st_mode):
         message = f"history path must not be a symlink: {path}"
         raise ValueError(message)
     return stat.S_ISDIR(inspected.st_mode)

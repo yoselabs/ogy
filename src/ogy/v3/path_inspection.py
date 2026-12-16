@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+HISTORY_DIRECTORY = "history"
+HISTORY_GROUPS = frozenset({"events", "content"})
+
 if TYPE_CHECKING:
     from os import stat_result
     from pathlib import Path

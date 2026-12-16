@@ -18,10 +18,14 @@ import any_yaml
 from content_digest import digest
 from process_lock import LockHeldError, ProcessLock, holder
 
-from ogy.v3.path_inspection import base_path, inspect_path
+from ogy.v3.model import KINDS, text_matches
+from ogy.v3.path_inspection import HISTORY_DIRECTORY, HISTORY_GROUPS, InspectionError, base_path, inspect_path
 
 if TYPE_CHECKING:
-    from collections.abc import Generator
+    from collections.abc import Callable, Generator, Mapping
+    from collections.abc import Set as AbstractSet
+
+    from ogy.v3.model import Value
 
 
 class BusyError(OSError):
@@ -29,6 +33,7 @@ class BusyError(OSError):
 
 
 IDENTITY_ATTEMPTS = 8
+PARENT_CANDIDATE_LIMIT = 64
 DEFAULT_PRUNE_AGE_SECONDS = 86400  # one day: the one default for the API, the parser and its help
 
 
@@ -69,11 +74,92 @@ def marked_root(directory: Path) -> Path | None:
         except (UnicodeError, any_yaml.YAMLError) as error:
             message = f"cannot establish base boundary from format file: {marker}: {error}"
             raise ValueError(message) from error
-        if not isinstance(data, dict) or "format" not in data:
+        if not format_marker(data):
             return None
+    return layout_root(directory)
+
+
+def format_marker(value: object) -> bool:
+    """Recognize regular format-file data without changing non-regular marker reservation."""
+    return isinstance(value, dict) and "format" in value
+
+
+def layout_root(directory: Path, directories: AbstractSet[Path] = frozenset()) -> Path:
+    """Apply a format file's layout to existing and planned directories."""
     entries = directory / "entries"
     inspected = inspect_path(entries, follow_symlinks=False)
-    return entries if inspected is not None and stat.S_ISDIR(inspected.st_mode) else directory
+    return entries if entries in directories or (inspected is not None and stat.S_ISDIR(inspected.st_mode)) else directory
+
+
+def shape_children(directory: Path) -> Generator[tuple[str, int]]:
+    """Unrelated siblings may be unavailable; the parent probe never owns their contents."""
+    try:
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                try:
+                    metadata = inspect_path(directory / entry.name, follow_symlinks=False)
+                except InspectionError:
+                    continue
+                if metadata is not None:
+                    yield entry.name, metadata.st_mode
+    except OSError:
+        return
+
+
+def parent_candidates(parent: Path) -> Generator[Path]:
+    """Discover only regular direct entries and history records, without link traversal."""
+    for name, mode in sorted(shape_children(parent)):
+        if not stat.S_ISDIR(mode):
+            continue
+        if name == HISTORY_DIRECTORY:
+            for group, group_mode in sorted(shape_children(parent / name)):
+                if group in HISTORY_GROUPS and stat.S_ISDIR(group_mode):
+                    for child, child_mode in sorted(shape_children(parent / name / group)):
+                        if child.endswith(".yml") and stat.S_ISREG(child_mode):
+                            yield parent / name / group / child
+        elif name in KINDS:
+            for child, child_mode in sorted(shape_children(parent / name)):
+                if child.endswith(".yml") and text_matches(child[:-4], "id") and stat.S_ISREG(child_mode):
+                    yield parent / name / child
+
+
+def parent_has_documents(parent: Path, decode: Callable[[Path, Path], bool]) -> bool:
+    """Allow after 64 unrelated candidates: sibling contents never impose unbounded reads."""
+    for index, path in enumerate(parent_candidates(parent)):
+        if index == PARENT_CANDIDATE_LIMIT:
+            break
+        if decode(path, parent):
+            return True
+    return False
+
+
+def validate_publication_root(
+    root: Path,
+    changes: Mapping[Path, Value],
+    decode: Callable[[Path, Path], bool],
+) -> None:
+    """Refuse a publication whose resulting layout would rename the locked root."""
+    envelope = base_path(root)
+    marked = format_marker(changes[envelope]) if envelope in changes else marked_root(envelope.parent) is not None
+    if not marked:
+        return
+    parent = envelope.parent
+    pending = inspect_path(established_lock_path(parent).with_suffix(".undo"), follow_symlinks=False) is not None
+    first = envelope in changes and inspect_path(envelope, follow_symlinks=False) is None
+    if parent != root and (pending or marked_root(parent) == parent or (first and parent_has_documents(parent, decode))):
+        message = (
+            f"{root}: ambiguous layout: envelope in parent {parent} would conceal existing parent base documents; "
+            "publish through the existing base after resolving the conflicting entries/ layout"
+        )
+        raise ValueError(message)
+    directories = {root} | {parent for path in changes for parent in path.parents}
+    if layout_root(envelope.parent, directories) != root:
+        message = (
+            f"{root}: ambiguous layout: entries/ exists or will be created beside a direct base; "
+            "publication would change the locked root; remove it only if it is empty or holds only temporary "
+            "atomic-write residue; otherwise move it aside before publishing"
+        )
+        raise ValueError(message)
 
 
 def working_root(root: Path, repository: Path | None = None) -> Path:
