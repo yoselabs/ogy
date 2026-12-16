@@ -4,26 +4,26 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 
 ## Summary
 
-- v3 entries built: 665 (invalid: 0)
+- v3 entries built: 667 (invalid: 0)
 - history events built: 249; retained content: 245
 - owner answers: 172 emitted as answer events, 413 listed (history cannot establish them)
 - rule and decision pairs merged: 41
-- id clashes refused: 14
-- identity rows by status: converted 2128, folded 4, lost 44, merged 125, refused 48, removed 93
-- top-level fields (partial: read, part of it has no home) by status: awaiting-4b 437, converted 2121, lost 1122, partial 349, refused 145
-- loss rows: 2317; reviewed readings: 1897
+- id clashes refused: 13
+- identity rows by status: converted 2130, folded 5, lost 44, merged 125, refused 45, removed 93
+- top-level fields (partial: read, part of it has no home) by status: awaiting-4b 438, converted 2126, lost 1125, partial 349, refused 136
+- loss rows: 2317; reviewed readings: 1898
 - built files not carried: 147 (299 lines)
 - unaccounted values: 0
 - unread inputs: 0
-- v3 check findings on the converted base: 1035 (CALL_DESCRIPTION 2, CALL_HANDLING 8, CALL_TIMING 2, DATA_REASON 2, ENTRY_ID 1, ENTRY_LINK 353, FLOW_START 25, KNOWN_REASON 350, MISSING_ALTERNATIVES 66, PARAMETER_CONSUMER 11, ROOTED_REASON 197, STEP_ACTION 12, STEP_REACHABILITY 2, SUBJECT_ID 3, UNANSWERED_PAIN 1)
+- v3 check findings on the converted base: 831 (CALL_DESCRIPTION 2, CALL_HANDLING 8, CALL_TIMING 2, DATA_REASON 2, ENTRY_LINK 143, FLOW_START 25, KNOWN_REASON 357, MISSING_ALTERNATIVES 66, PARAMETER_CONSUMER 11, ROOTED_REASON 197, STEP_ACTION 12, STEP_REACHABILITY 2, SUBJECT_ID 3, UNANSWERED_PAIN 1)
 
 ## awaiting phase 4b (owner decision)
 
-437 top-level fields hold owner agreements or answers; none was converted.
+438 top-level fields hold owner agreements or answers; none was converted.
 
 | field | count |
 |---|---|
-| agreed | 176 |
+| agreed | 177 |
 | answers | 261 |
 
 933 nested owner answers (option `decided`, step and attribute `agreed`) wait the same way; 860 option `decided_of` fingerprints wait with them.
@@ -37,7 +37,6 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 - `error-first`: constitution/principle/error-first, software/ontology/decision/error-first
 - `made-for-minds`: constitution/principle/made-for-minds, software/ontology/decision/made-for-minds
 - `no-answer-path`: product/shared/term/no-answer-path, software/ontology/decision/no-answer-path
-- `ontology`: product/ontology/area/ontology, product/shared/term/ontology, software/ontology/area/ontology
 - `overlap-read`: product/inspection/capability/overlap-read, product/inspection/decision/overlap-read
 - `preview-a-new-requirement`: product/inspection/capability/preview-a-new-requirement, product/inspection/decision/preview-a-new-requirement
 - `review-round`: product/review/entity/review-round, product/shared/term/review-round
@@ -49,7 +48,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 
 | §9 row that cuts it | entries | first three |
 |---|---|---|
-| id clash refused (coordinator decision 2026-12-15): one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others | 30 | constitution/principle/deterministic-first, constitution/principle/error-first, constitution/principle/made-for-minds … |
+| id clash refused (coordinator decision 2026-12-15): one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others | 27 | constitution/principle/deterministic-first, constitution/principle/error-first, constitution/principle/made-for-minds … |
 | §9 commands, remove: Merged. put withdrawal/removal preview; a removed id stays reserved. | 18 | constitution/principle/missing-is-computed, product/language/rule/shared-entries-home, product/review/rule/review-delegation … |
 | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. the removed part has no qualified key in v3, or its owner was not converted | 3 | product/capture/entity/entry/attr/says, product/review/entity/decision/attr/question, product/review/entity/decision/attr/structure |
 | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. the snapshot does not pass v1's field check, so it is listed whole | 4 | product/capture/entity/entry/attr/src, product/removal/entity/removed-item/attr/at, product/removal/entity/removed-item/attr/replaced-by … |
@@ -208,7 +207,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 | satisfies | §9 kinds, handler: Cut. Code owns implementation. Optional `verify` declares a contract; its check is deferred. Field satisfies: v3 declares no satisfies link; policy reaches behavior through decision.applies_to. | 10 | software/checks/handler/check |
 | satisfies | §9 kinds, interface: Merged. Flow entries for starts and interactions. Detailed screen composition → design/code. Field satisfies: v3 declares no satisfies link; policy reaches behavior through decision.applies_to. | 9 | product/capture/interface/answer |
 | satisfies | §9 kinds, workflow: Kept. Renamed flow. Field satisfies: v3 declares no satisfies link; policy reaches behavior through decision.applies_to. | 3 | product/inspection/workflow/inspect-map |
-| says | §9 kinds, area: Kept. Placement independent of identity. Field says: no §9 row names this field; the kind row is cited | 4 | software/checks/area/checks |
+| says | §9 kinds, area: Kept. Placement independent of identity. Field says: no §9 row names this field; the kind row is cited | 5 | software/checks/area/checks |
 | says | §9 kinds, dependency: Merged / cut. Outside behavior → actor. Package pins → manifest, no duplicate entries. Field says: no §9 row names this field; the kind row is cited | 4 | software/mcp/dependency/argparse-mcp |
 | says | §9 kinds, goal: Merged. pain.wanted. Distinct remedy results may be policy decisions. Field says: No converted pain hosts this goal. | 1 | product/ontology/goal/describes-its-target-products |
 | says | §9 kinds, handler: Cut. Code owns implementation. Optional `verify` declares a contract; its check is deferred. Field says: no §9 row names this field; the kind row is cited | 11 | software/checks/handler/check |
@@ -236,8 +235,8 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 | title | §9 kinds, rule: Merged. Applicable policy decision. Literal values → parameter. Field title: No v3 kind has a title field: `says` and the id name an entry. | 3 | software/storage/rule/layers-are-mandatory |
 | type | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. Field type: §9 kinds, attribute: Scalar storage schema stays in code. | 10 | software/viewing/entity/inspection-projection |
 | type | §9 kinds, state: Merged. term.states. Field type: §9 kinds, attribute: Scalar storage schema stays in code. | 7 | product/inspection/entity/inspection-projection/attribute/diagnostics |
-| unlike | §9 kinds, area: Kept. Placement independent of identity. Field unlike: An area's `unlike` text (what belongs in a neighbouring area) has no v3 field; `says` bounds the topic. | 16 | product/capture/area/capture |
-| unlike | §9 kinds, area: Kept. Placement independent of identity. Field unlike: no §9 row names this field; the kind row is cited | 3 | software/checks/area/checks |
+| unlike | §9 kinds, area: Kept. Placement independent of identity. Field unlike: An area's `unlike` text (what belongs in a neighbouring area) has no v3 field; `says` bounds the topic. | 17 | product/capture/area/capture |
+| unlike | §9 kinds, area: Kept. Placement independent of identity. Field unlike: no §9 row names this field; the kind row is cited | 4 | software/checks/area/checks |
 | uses | §9 kinds, handler: Cut. Code owns implementation. Optional `verify` declares a contract; its check is deferred. Field uses: no §9 row names this field; the kind row is cited | 8 | software/checks/handler/check |
 | why | §9 kinds, principle: Merged. Settled decision in distinguished constitution area. Field why: A principle's why is text, or a reference beside its `because`; v3 `because` keeps the references of `because`. | 5 | constitution/principle/earned-on-a-real-case |
 | word | §9 kinds, term: Kept. Canonical word is its id. Field word: In v3 the canonical word is the id; the v1 word differs from it. | 9 | product/shared/term/board-card |
@@ -249,7 +248,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 ## Readings the owner reviews in phase 4b
 
 - 18 x a case's `order` is its position among the outcomes
-- 4 x area of the same name in the other layer folded into one v3 area (the layers principle is open)
+- 5 x area of the same name in the other layer folded into one v3 area (the layers principle is open)
 - 4 x dependency read as an outside actor (nature program); the §9 row also allows a cut
 - 78 x rule became a decision whose says is the rule sentence; it has no options yet
 

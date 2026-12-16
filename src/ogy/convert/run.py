@@ -10,7 +10,7 @@ from ogy.convert.coerce import words
 from ogy.convert.interfaces import place_goal, place_interface
 from ogy.convert.links import Context
 from ogy.convert.model import CONVERTED, LOST, MERGED, OPEN, REFUSED, Conversion, FieldRow, Gate, IdentityRow, Loss, Note, V1History
-from ogy.convert.plan import Plan, identity_rows, plan_identities
+from ogy.convert.plan import Plan, identity_rows, plan_identities, v3_area
 from ogy.convert.reader import V1Entry, read_v1
 from ogy.convert.removed import convert_ledgers
 from ogy.convert.rows import cut_row
@@ -157,14 +157,15 @@ def convert_kb(root: Path, gate: Gate = OPEN, history: V1History | None = None) 
 
 
 def add_constitution_area(out: Conversion) -> None:
-    """v3 names the area its constitution lives in (`area/constitution`); v1 had a layer folder and no area entry, so this one entry is
+    """v3 names the area its constitution lives in (`area/principles`); v1 had a layer folder and no area entry, so this one entry is
     the converter's own, with a row in the identity map. It is written only when a converted entry sits in that area."""
-    if "area/constitution" in out.entries or not any(data.get("area") == "constitution" for data in out.entries.values()):
+    area = v3_area("constitution")
+    if f"area/{area}" in out.entries or not any(data.get("area") == area for data in out.entries.values()):
         return
     says = "The principles every decision is judged against."
-    out.entries["area/constitution"] = {"id": "constitution", "kind": "area", "area": "constitution", "says": says}
+    out.entries[f"area/{area}"] = {"id": area, "kind": "area", "area": area, "says": says}
     note = "the v1 layer folder; v3 names its constitution area"
-    out.identity_map.append(IdentityRow("constitution", "area/constitution", CONVERTED, note))
+    out.identity_map.append(IdentityRow("constitution", f"area/{area}", CONVERTED, note))
 
 
 def finish(out: Conversion, ctx: Context, removed: list[tuple[str, dict[str, Value]]]) -> None:
