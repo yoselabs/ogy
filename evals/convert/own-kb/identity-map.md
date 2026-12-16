@@ -2,7 +2,7 @@
 
 | v1 address | v3 identity | status | part | note |
 |---|---|---|---|---|
-| constitution | area/constitution | converted |  | the v1 layer folder; v3 names its constitution area |
+| constitution | area/principles | converted |  | the v1 layer folder; v3 names its constitution area |
 | constitution/principle/deterministic-first | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
 | constitution/principle/earned-on-a-real-case | decision/earned-on-a-real-case | converted |  |  |
 | constitution/principle/error-first | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
@@ -640,7 +640,7 @@
 | product/mcp/workflow/call-a-tool/step/run/case/error | flow/call-a-tool#outcomes/run/error | converted | outcomes |  |
 | product/mcp/workflow/call-a-tool/step/run/case/otherwise | flow/call-a-tool#outcomes/run/otherwise | converted | outcomes |  |
 | product/mcp/workflow/call-a-tool/step/run/case/unnamed-round | flow/call-a-tool#outcomes/run/unnamed-round | converted | outcomes |  |
-| product/ontology/area/ontology | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| product/ontology/area/ontology | area/kind-model | converted |  |  |
 | product/ontology/decision/software-ontology-name | decision/software-ontology-name | converted |  |  |
 | product/ontology/decision/software-ontology-name/option/product | decision/software-ontology-name#options/product | converted | options |  |
 | product/ontology/decision/software-ontology-name/option/requirements | decision/software-ontology-name#options/requirements | converted | options |  |
@@ -947,7 +947,7 @@
 | product/shared/term/no-answer-path | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
 | product/shared/term/null | term/null | converted |  |  |
 | product/shared/term/ogy | term/ogy | removed | removed |  |
-| product/shared/term/ontology | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| product/shared/term/ontology | term/ontology | converted |  |  |
 | product/shared/term/option | term/option | removed | removed |  |
 | product/shared/term/owner | - | refused | removed | the removed id owner is reused by the live entry actor/owner |
 | product/shared/term/pain | term/pain | converted |  |  |
@@ -1207,7 +1207,7 @@
 | software/mcp/quantity/service-idle-stop | parameter/service-idle-stop | converted |  |  |
 | software/mcp/rule/init-and-mcp-are-no-tools | decision/init-and-mcp-are-no-tools | converted |  |  |
 | software/mcp/rule/mcp-is-the-ogy-mcp-command | decision/mcp-is-the-ogy-mcp-command | converted |  |  |
-| software/ontology/area/ontology | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| software/ontology/area/ontology | area/kind-model | folded |  | area of the same name in the other layer |
 | software/ontology/decision/a-layer-commits-alone | decision/a-layer-commits-alone | converted |  |  |
 | software/ontology/decision/a-layer-commits-alone/option/fault | decision/a-layer-commits-alone#options/fault | converted | options |  |
 | software/ontology/decision/a-layer-commits-alone/option/work | decision/a-layer-commits-alone#options/work | converted | options |  |

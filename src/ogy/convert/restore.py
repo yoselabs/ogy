@@ -10,6 +10,7 @@ from ogy.convert.decisions import sets_of
 from ogy.convert.flows import outcome, step_of
 from ogy.convert.links import Context
 from ogy.convert.model import AWAITING, REMOVED, IdentityRow, Loss, Note
+from ogy.convert.plan import v3_area
 from ogy.convert.reader import V1Entry
 from ogy.convert.rows import cut_row
 from ogy.convert.sentinels import sentinel_losses, strip
@@ -52,7 +53,7 @@ def whole_content(item: dict[str, Value], kind: str, host: str, area: str, ctx: 
     data = view(snapshot, RENAMED)
     entry = V1Entry(str(item["id"]), "", area, kind, ident, data)
     content = build(entry, inner, f"{host}/{ident}", {})
-    content["area"] = area
+    content["area"] = v3_area(area)
     try:
         validate_entry(strip(content))
         ctx.sink.losses.extend(sentinel_losses(str(item["id"]), kind, content))

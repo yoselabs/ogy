@@ -8,7 +8,7 @@ from content_digest import digest
 
 from ogy.convert.coerce import mapping, value
 from ogy.convert.model import LOST, REFUSED, REMOVED, Conversion, IdentityRow, Loss
-from ogy.convert.plan import HOSTS
+from ogy.convert.plan import HOSTS, v3_area
 from ogy.convert.restore import RENAMED, adopt, restore, whole_content
 from ogy.convert.rows import OLD_NAMES, cut_row
 from ogy.convert.sentinels import sentinel_losses, strip
@@ -148,7 +148,7 @@ class Ledger:
         if key in self.taken:
             return self.refuse(item, f"the id {ident} was removed twice; first by {self.taken[key]}")
         parts = str(item["id"]).split("/")
-        area = parts[1] if parts[0] in {"product", "software"} else parts[0]
+        area = v3_area(parts[1] if parts[0] in {"product", "software"} else parts[0])
         content = whole_content(item, kind, host, area, self.ctx, conforms=conforms)
         if not content:
             snapshot = item.get("snapshot")

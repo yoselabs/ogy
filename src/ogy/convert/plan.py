@@ -22,6 +22,22 @@ HOSTS = {
     "capability": "flow",
     "workflow": "flow",
 }
+V3_AREAS = {
+    "ontology": "kind-model",
+    "constitution": "principles",
+}  # owner: v3-ontology-area-id (v3 ids are global; the terms keep their words)
+
+
+def v3_area(name: str) -> str:
+    """The v3 id of a v1 area name: only the two areas that share a word with a term are renamed."""
+    return V3_AREAS.get(name, name)
+
+
+def v3_ident(entry: V1Entry) -> str:
+    """The id an entry takes in v3: an area is renamed where v3's global ids need it, every other entry keeps its id."""
+    return v3_area(entry.ident) if entry.kind == "area" else entry.ident
+
+
 PRODUCT_FIRST = {"product": 0, "software": 1, "": 2}
 
 
@@ -63,7 +79,7 @@ def fold_areas(members: list[V1Entry], plan: Plan) -> list[V1Entry]:
     if len(areas) < 2 or len(areas) != len(members):
         return members
     for other in areas[1:]:
-        plan.folded[other.address] = f"area/{areas[0].ident}"
+        plan.folded[other.address] = f"area/{v3_ident(areas[0])}"
     return [areas[0]]
 
 
@@ -71,7 +87,7 @@ def resolve_group(members: list[V1Entry], plan: Plan) -> None:
     members = fold_areas(members, plan)
     kinds = sorted(m.kind for m in members)
     if len(members) == 1:
-        plan.accepted[members[0].address] = f"{host_kind(members[0])}/{members[0].ident}"
+        plan.accepted[members[0].address] = f"{host_kind(members[0])}/{v3_ident(members[0])}"
         return
     decision = next((m for m in members if m.kind == "decision"), None)
     rule = next((m for m in members if m.kind == "rule"), None)
@@ -91,7 +107,7 @@ def plan_identities(entries: list[V1Entry]) -> Plan:
     groups: dict[str, list[V1Entry]] = {}
     for entry in entries:
         if host_kind(entry) is not None:
-            groups.setdefault(collision_key(entry.ident), []).append(entry)
+            groups.setdefault(collision_key(v3_ident(entry)), []).append(entry)
     for key in sorted(groups):
         resolve_group(groups[key], plan)
     return plan
