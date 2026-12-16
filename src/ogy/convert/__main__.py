@@ -11,6 +11,7 @@ import any_yaml
 from ogy.cli import target_of as cli_target
 from ogy.convert.githistory import GitHistory
 from ogy.convert.model import Gate
+from ogy.convert.plan import BASE
 from ogy.convert.report import render_answers, render_identity_map, render_loss_detail, render_loss_report, render_summary
 from ogy.convert.run import convert_kb
 from ogy.convert.validation import check_findings
@@ -162,6 +163,7 @@ def main(argv: list[str] | None = None) -> int:
         (out / "loss-detail.md").write_text(render_loss_detail(conversion))
         (out / "identity-map.md").write_text(render_identity_map(conversion))
         (out / "answers.md").write_text(render_answers(conversion))
+        any_yaml.replace(out / "base.yml", BASE)
         any_yaml.replace(out / "events.yml", {"events": conversion.events, "content": conversion.content})
     sys.stdout.write(render_summary(conversion, findings))
     return 1 if conversion.unread or conversion.unaccounted() else 0

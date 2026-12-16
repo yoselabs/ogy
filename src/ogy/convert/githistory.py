@@ -14,6 +14,7 @@ class GitHistory:
 
     def __init__(self, repo: Path, kb: str) -> None:
         self.repo, self.kb = repo, kb
+        self.touched: set[str] | None = None
         self.git = RealRepo(repo, ambient=os.environ)
 
     def read(self, rev: str, path: str) -> str | None:
@@ -35,18 +36,13 @@ class GitHistory:
         return bool(headers) and headers[0].startswith("tree ") and not any(line.startswith("parent ") for line in headers)
 
     def moved(self, path: str) -> bool:
-        """True when the commit that first wrote the file also took away (or renamed) a file of the same name: the file was moved here."""
+        """True when a decision of this file's id ever stood at another path in any history (a move there and back leaves no trace at this
+        path alone): every path any commit touched, merges per parent, is searched for the same `decision/<id>.yml` elsewhere."""
         full = f"{self.kb}/{path}"
-        first = self.git.run(self.repo, "log", "--format=%H", "--reverse", "--", full).out.split()[:1]
-        if not first:
-            return False
-        name = full.rsplit("/", 1)[-1]
-        changes = self.git.run(self.repo, "diff-tree", "--no-commit-id", "--name-status", "-r", "-M", "--root", first[0]).out.splitlines()
-        for line in changes:
-            status, *paths = line.split("\t")
-            if (status.startswith("R") and paths[-1] == full) or (status == "D" and paths[0].rsplit("/", 1)[-1] == name):
-                return True
-        return False
+        tail = "/".join(full.split("/")[-2:])
+        if self.touched is None:
+            self.touched = set(self.git.run(self.repo, "log", "--all", "-m", "--format=", "--name-only", "--", self.kb).out.splitlines())
+        return any(other != full and other.endswith(f"/{tail}") for other in self.touched)
 
     def answer_commits(self, path: str) -> list[tuple[str, int]]:
         log = self.git.run(self.repo, "log", "--format=%H", "--reverse", "--", f"{self.kb}/{path}").out.split()
