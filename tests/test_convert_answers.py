@@ -266,6 +266,46 @@ def test_a_sibling_option_edited_since_lists_the_answer(tmp_path: Path) -> None:
     assert "edited after the answer" in conversion.answers[0].reason
 
 
+def test_an_option_added_since_the_answer_is_not_on_its_receipt(tmp_path: Path) -> None:
+    options = {**cast("Mapping[str, object]", ASKED["options"]), "later": {"label": "Added after the answer", "sets": {}}}
+    conversion = convert_kb(kb(tmp_path / "kb", options=options), history=history())
+    assert conversion.invalid == []
+    (data,) = conversion.events.values()
+    assert "Added after the answer" not in str(data["receipt"])
+    assert "Five days" in str(data["receipt"])
+    assert [row.emitted for row in conversion.answers] == [True]
+    root = tmp_path / "v3"
+    root.mkdir()
+    imported(conversion, root)
+    assert load(root).entries["parameter/hold-days"].value("value") == 5
+
+
+def test_a_chain_whose_decision_gained_an_option_between_answers_imports(tmp_path: Path) -> None:
+    later = {**cast("Mapping[str, object]", ASKED["options"]), "later": {"label": "Added after both answers", "sets": {}}}
+    first = {HOLD: {**ASKED, "answers": [ANSWER]}, HOLD_QUANTITY: [{**QUANTITY, "is": 5}]}
+    second = {HOLD: {**ASKED, "answers": [ANSWER, SWITCH]}, HOLD_QUANTITY: [{**QUANTITY, "is": 3}]}
+    fake = Fake({"c1": first, "c1^": {HOLD: ASKED}, "c2": second, "c2^": first}, {HOLD: [("c1", 1), ("c2", 1)]})
+    conversion = convert_kb(
+        small(tmp_path / "kb", {HOLD: {**ASKED, "options": later, "answers": [ANSWER, SWITCH]}, HOLD_QUANTITY: [{**QUANTITY, "is": 3}]}),
+        history=fake,
+    )
+    assert [row.emitted for row in conversion.answers] == [True, True]
+    root = tmp_path / "v3"
+    root.mkdir()
+    imported(conversion, root)
+    assert load(root).entries["parameter/hold-days"].value("value") == 3
+    choose(root, "none")
+
+
+def test_an_option_edited_or_removed_since_still_lists_the_answer(tmp_path: Path) -> None:
+    options = dict(cast("Mapping[str, object]", ASKED["options"]))
+    removed = {key: item for key, item in options.items() if key != "none"}
+    for name, changed in {"removed": removed, "edited": {**options, "short": {"label": "Four days"}}}.items():
+        conversion = convert_kb(kb(tmp_path / name, options=changed), history=history())
+        assert conversion.events == {}, name
+        assert "edited after the answer" in conversion.answers[0].reason, name
+
+
 def test_a_target_left_other_than_the_option_prescribes_lists_the_chain(tmp_path: Path) -> None:
     for name, fake in {
         "edited in the answer commit": chain_history(first_is=9, middle_is=9),

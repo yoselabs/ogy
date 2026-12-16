@@ -38,6 +38,18 @@ def as_shown(data: dict[str, Value]) -> dict[str, Value]:
     return {"question": data.get("question"), "options": value(shown)}
 
 
+def stood(then: dict[str, Value], now: dict[str, Value]) -> tuple[str, ...] | None:
+    """The options the owner saw when the question and each of them still read the same today: () when they are all of today's options,
+    their ids when options were added since, None when the question or one of them was edited or removed."""
+    seen, today = as_shown(then), as_shown(now)
+    mine, held = mapping(seen["options"]), mapping(today["options"])
+    if not same_literal(seen["question"], today["question"]) or not mine.keys() <= held.keys():
+        return None
+    if any(not same_literal(value(mine[key]), value(held[key])) for key in mine):
+        return None
+    return tuple(mine) if mine.keys() != held.keys() else ()
+
+
 def moment(raw: Value) -> datetime | None:
     """An answer's time as an aware datetime, or None when it has none or no zone."""
     text = raw.isoformat() if isinstance(raw, datetime) else raw
@@ -132,15 +144,16 @@ def step_proof(item: Candidate, data: dict[str, Value], index: int, rev: str, sr
         or kept(owners(sequence(then.get("answers")))) != kept(owners(answers[: index + 1]))
     ):
         return "Git does not show this answer as the current one at its commit"
-    if not same_literal(as_shown(then), as_shown(data)) or (parent is not None and not same_literal(as_shown(parent), as_shown(then))):
+    shown = stood(then, data)
+    if shown is None or (parent is not None and not same_literal(as_shown(parent), as_shown(then))):
         return "the question or an option was edited after the answer: the options the owner saw are not the converted ones"
     chosen = mapping(mapping(then.get("options")).get(str(answer.get("chose"))))
     if not chosen.keys() <= HELD_OPTION | OPTION_NOTES:
         return "the chosen option carries meaning v3 does not hold here (delegates, declares or keeps)"
     sets = mapping(chosen.get("sets"))
     if not sets:
-        return Step(answer, (), rev)
+        return Step(answer, (), rev, shown=shown)
     proposal = then.get("proposal")
     if proposal is not None and (parent is None or parent.get("proposal") != proposal):
         return "the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created"
-    return created_targets(Step(answer, (), rev), sets, item, src)
+    return created_targets(Step(answer, (), rev, shown=shown), sets, item, src)

@@ -5,13 +5,13 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 ## Summary
 
 - v3 entries built: 668 (invalid: 0)
-- history events built: 327; retained content: 347
-- owner answers: 250 emitted as answer events, 335 listed (history cannot establish them)
+- history events built: 359; retained content: 379
+- owner answers: 282 emitted as answer events, 303 listed (history cannot establish them)
 - rule and decision pairs merged: 41
 - id clashes refused: 13
 - identity rows by status: converted 2134, folded 5, lost 44, merged 125, refused 45, removed 93
-- top-level fields (partial: read, part of it has no home) by status: awaiting-4b 360, converted 2208, lost 1126, partial 349, refused 136
-- loss rows: 2318; reviewed readings: 1907
+- top-level fields (partial: read, part of it has no home) by status: awaiting-4b 351, converted 2217, lost 1126, partial 349, refused 136
+- loss rows: 2318; reviewed readings: 1908
 - built files not carried: 147 (299 lines)
 - unaccounted values: 0
 - unread inputs: 0
@@ -19,12 +19,12 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 
 ## awaiting phase 4b (owner decision)
 
-360 top-level fields hold owner agreements or answers; none was converted.
+351 top-level fields hold owner agreements or answers; none was converted.
 
 | field | count |
 |---|---|
 | agreed | 177 |
-| answers | 183 |
+| answers | 174 |
 
 936 nested owner answers (option `decided`, step and attribute `agreed`) wait the same way; 863 option `decided_of` fingerprints wait with them.
 
@@ -250,7 +250,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 - 18 x a case's `order` is its position among the outcomes
 - 5 x area of the same name in the other layer folded into one v3 area (the layers principle is open)
 - 4 x dependency read as an outside actor (nature program); the §9 row also allows a cut
-- 3 x recorded as the owner's; the paraphrase says delegated to Fable; the owner said on 2026-12-16 that he gave it himself (owner, 2026-12-16)
+- 4 x recorded as the owner's; the paraphrase says delegated to Fable; the owner said on 2026-12-16 that he gave it himself (owner, 2026-12-16)
 - 78 x rule became a decision whose says is the rule sentence; it has no options yet
 
 ## Not read

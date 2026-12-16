@@ -38,6 +38,7 @@ class Step:
     rev: str = ""  # the commit that wrote the answer
     confirmed: tuple[str, ...] = ()  # targets the answer found written and held as the option prescribes: neither created nor changed
     index: int = 0  # the answer's place among the decision's answers
+    shown: tuple[str, ...] = ()  # the ids of the options the owner saw when options were added since; empty when they saw all of today's
     agent: bool = False  # an answer given under a delegation: kept so the next step's before-image is what it left, never emitted
 
 

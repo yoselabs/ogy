@@ -59,6 +59,15 @@ def advance(snapshot: Snapshot, events: dict[str, Value], data: dict[str, Value]
     return replace(snapshot, entries=entries, history=extend_history(snapshot.history, events, content))
 
 
+def as_seen(snapshot: Snapshot, item: Candidate, step: Step) -> Snapshot:
+    """The snapshot with the decision as the owner saw it: options added after the answer are not on its card or in its receipt."""
+    if not step.shown:
+        return snapshot
+    data = dict(record_data(snapshot.entries[item.v3]))
+    data["options"] = [option for option in sequence(data["options"]) if mapping(option).get("id") in step.shown]
+    return replace(snapshot, entries={**snapshot.entries, item.v3: Record(data)})
+
+
 def step_event(item: Candidate, step: Step, snapshot: Snapshot) -> tuple[str, Record, dict[str, Value]]:
     """One answer through v3's own code: the review card and receipt, the transition, the bases and follows of the history so far."""
     said = str(step.answer["said"])
@@ -66,9 +75,10 @@ def step_event(item: Candidate, step: Step, snapshot: Snapshot) -> tuple[str, Re
     if step.answer.get("note"):
         member["note"] = str(step.answer["note"])
     choice = selections([member], said)[0]
-    receipt = build_receipt(review_cards(snapshot, [item.v3]))
+    seen = as_seen(snapshot, item, step)
+    receipt = build_receipt(review_cards(seen, [item.v3]))
     where = str(step.answer.get("where") or "unknown")
-    data, retained = answer_data(snapshot, choice, receipt, said=said, where=where, by="owner", delegated=None)
+    data, retained = answer_data(seen, choice, receipt, said=said, where=where, by="owner", delegated=None)
     before = mapping(data["before"])
     foreign = not before.keys() <= {item.v3, *item.created, *step.confirmed}
     if foreign or any(target not in before or before[target] is not None for target in step.created):
@@ -88,7 +98,11 @@ def chain_events(out: Conversion, item: Candidate, snapshot: Snapshot, content: 
         identity, event, retained = step_event(item, step, snapshot)
         content.update(retained)
         events[identity] = record_data(event)
+        decision = snapshot.entries[item.v3]
         snapshot = advance(snapshot, {identity: events[identity]}, mapping(events[identity]), content)
+        snapshot = replace(
+            snapshot, entries={**snapshot.entries, item.v3: decision}
+        )  # a trimmed card is for one step: the decision stays whole
     for target in item.created:
         held = snapshot.entries.get(target)
         if held is None or fingerprint(record_data(held)) != fingerprint(record_data(live(out, target))):
