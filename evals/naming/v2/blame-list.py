@@ -6,10 +6,11 @@ Prints, per error, `run fact what`, the scorers' notes, and the run's original r
 
 import argparse
 import re
+import runpy
 import sys
 from pathlib import Path
 
-LINE = re.compile(r"^(\d+): ([01]) ([01]) \|(.*?)\| wrong links: \d+ \|?(.*)$")
+HERE = Path(__file__).resolve().parent
 
 
 def say(text: str) -> None:
@@ -18,15 +19,15 @@ def say(text: str) -> None:
 
 def main(scoring: Path, runs: Path) -> None:
     arm_of = {blind: label for label, blind in (line.split() for line in (scoring / "map.txt").read_text().splitlines())}
+    parse = runpy.run_path(str(HERE / "tally.py"))["parse"]  # the one reader of a scorer's file; -I leaves no sibling to import
     marks = {}
     for path in sorted((scoring / "scores").glob("*.md")):
-        run = None
-        for line in path.read_text().splitlines():
-            if line.startswith("## R"):
-                run = line[3:].strip()
-            elif run and (m := LINE.match(line)):
-                items = dict(re.findall(r"(\d+[a-z])=([01])", m.group(4)))
-                marks.setdefault((run, int(m.group(1))), []).append((m.group(2), m.group(3), items, m.group(5).strip()))
+        for run, facts in parse(path).items():
+            for fact, mark in facts.items():
+                if not mark["dash"]:
+                    marks.setdefault((run, fact), []).append(
+                        (str(mark["K"]), str(mark["F"]), {k: str(v) for k, v in mark["items"].items()}, mark["note"])
+                    )
     for (run, fact), pair in sorted(marks.items(), key=lambda kv: (arm_of[kv[0][0]], kv[0][1])):
         if len(pair) != 2:
             continue

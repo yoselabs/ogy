@@ -11,7 +11,8 @@ from tests.v3_records import record_answer, write_answer
 
 from ogy.v3 import show_views
 from ogy.v3.cli import run
-from ogy.v3.model import EffectiveAnswer, Record
+from ogy.v3.kind_example import LIMIT
+from ogy.v3.model import KINDS, EffectiveAnswer, Record
 from ogy.v3.snapshot import load
 
 POND = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop/entries"
@@ -34,6 +35,9 @@ def test_context_opens_with_constitution_glossary_and_work_counts(shop):
     assert text.startswith("constitution: area/constitution")
     assert "glossary:\n  term/animal: An animal awaiting placement. (avoid: stock)" in text
     assert "work (counts overlap): hole: 0, to ask: 0, waiting: 1" in text
+
+
+PROJECT = Path(__file__).resolve().parents[1]
 
 
 def test_schema_lists_a_kinds_fields_and_nested_shapes():
@@ -369,3 +373,16 @@ def test_impact_grounds_only_on_a_valid_whole_entry_reason(shop, reason, target)
     assert not snapshot.errors
     out = impact_text(snapshot, target)
     assert "parameter/hold" not in out.partition("grounds:")[2].partition("referenced by:")[0]
+
+
+@pytest.mark.parametrize("kind", sorted(KINDS))
+def test_schema_of_a_kind_ends_with_an_entry_read_from_the_shipped_fixture(kind):
+    """ogy-dbmy5: the example is the fixture's own entry, the one copy; `all` shows none."""
+    fixture = min((PROJECT / "tests/fixtures/v3/tool-library" / kind).glob("*.yml"))
+    text = show_views.schema_view(kind)
+    example = text.partition("example (from")[2]
+    assert f"tool-library/{kind}/{fixture.name})" in example
+    shown = [line[2:] for line in example.splitlines()[1:] if line.startswith("  ")]
+    expected = fixture.read_text(encoding="utf-8").splitlines()
+    assert shown == (expected if len(expected) <= LIMIT else [*expected[: LIMIT - 1], f"# ... {len(expected) - LIMIT + 1} more lines"])
+    assert "example (from" not in show_views.schema_view("all")
