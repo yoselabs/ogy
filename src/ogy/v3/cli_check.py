@@ -7,14 +7,14 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from ogy.v3.checks import check, plain_check
+from ogy.v3.checks import check
 from ogy.v3.command_output import print_findings
 from ogy.v3.links import Finding
-from ogy.v3.readiness import Readiness, explanation, unbuilt_checks
+from ogy.v3.readiness import Readiness, unbuilt_checks
 from ogy.v3.rules import Rule
 from ogy.v3.work import computed_work
 
-__all__ = ["BASELINE", "HELP", "NAME", "check", "configure", "explanation", "invoke", "plain_check"]
+__all__ = ["BASELINE", "HELP", "NAME", "configure", "invoke"]
 
 if TYPE_CHECKING:
     from ogy.v3.snapshot import Snapshot
