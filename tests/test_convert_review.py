@@ -95,17 +95,38 @@ def test_a_goal_patch_and_its_pain_patch_do_not_overwrite_each_other(tmp_path: P
     assert any(row.name == "options.drop.sets.product/shop/goal/fast" for row in conversion.losses)
 
 
-def test_a_clashing_area_group_is_refused_whole(tmp_path: Path) -> None:
+def test_the_ontology_and_constitution_areas_are_renamed_beside_their_terms(tmp_path: Path) -> None:
+    """v3 ids are global: the area ontology becomes area/kind-model (both layers fold into it), the term ontology keeps its word."""
     root = small(
         tmp_path,
         {
             "product/ontology/area.yml": {"says": "Product side."},
             "software/ontology/area.yml": {"says": "Software side."},
             "product/ontology/glossary.yml": [{"id": "ontology", "word": "ontology", "says": "A term."}],
+            "constitution/principles.yml": [{"id": "small-things", "says": "Keep it small."}],
+            "constitution/glossary.yml": [{"id": "constitution", "word": "constitution", "says": "The principles."}],
         },
     )
     conversion = convert_kb(root)
-    assert "area/ontology" not in conversion.entries
+    assert conversion.entries["area/kind-model"]["kind"] == "area"
+    assert conversion.entries["term/ontology"]["area"] == "kind-model"
+    assert conversion.entries["area/principles"]["kind"] == "area"
+    assert conversion.entries["decision/small-things"]["area"] == "principles"
+    assert not conversion.refusals
+    assert [row.v3 for row in conversion.identity_map if row.status == "folded"] == ["area/kind-model"]
+
+
+def test_a_clashing_area_group_is_refused_whole(tmp_path: Path) -> None:
+    root = small(
+        tmp_path,
+        {
+            "product/cart/area.yml": {"says": "Product side."},
+            "software/cart/area.yml": {"says": "Software side."},
+            "product/cart/glossary.yml": [{"id": "cart", "word": "cart", "says": "A term."}],
+        },
+    )
+    conversion = convert_kb(root)
+    assert "area/cart" not in conversion.entries
     assert not [row for row in conversion.identity_map if row.status == "folded"]
     assert len(conversion.refusals) == 1
     assert len(conversion.refusals[0].members) == 3
@@ -637,11 +658,11 @@ def test_a_source_the_converter_does_not_know_is_kept_verbatim(tmp_path: Path, s
 
 
 def test_a_constitution_entry_brings_the_constitution_area(tmp_path) -> None:
-    """v3 names `area/constitution` in its base; v1 had a layer folder, so the converter writes that area only when it is needed."""
+    """v3 names `area/principles` in its base; v1 had a layer folder, so the converter writes that area only when it is needed."""
     kb = small(tmp_path, {"constitution/principles.yml": [{"id": "small-things", "says": "Keep it small."}]})
     conversion = convert_kb(kb)
-    assert conversion.entries["area/constitution"]["kind"] == "area"
-    assert conversion.entries["decision/small-things"]["area"] == "constitution"
-    assert [row.v3 for row in conversion.identity_map if row.v1 == "constitution"] == ["area/constitution"]
+    assert conversion.entries["area/principles"]["kind"] == "area"
+    assert conversion.entries["decision/small-things"]["area"] == "principles"
+    assert [row.v3 for row in conversion.identity_map if row.v1 == "constitution"] == ["area/principles"]
     assert not conversion.invalid
-    assert "area/constitution" not in convert_kb(small(tmp_path / "plain", {})).entries
+    assert "area/principles" not in convert_kb(small(tmp_path / "plain", {})).entries

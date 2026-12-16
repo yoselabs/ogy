@@ -5,6 +5,7 @@ from __future__ import annotations
 from ogy.convert.decisions import convert_decision, convert_principle, convert_rule
 from ogy.convert.entities import convert_entity
 from ogy.convert.flows import convert_capability, convert_workflow
+from ogy.convert.plan import v3_area
 from ogy.convert.simple import convert_simple
 from ogy.convert.tracker import Tracker
 lazy from ogy.convert.links import Context
@@ -36,4 +37,4 @@ def build(entry: V1Entry, ctx: Context, host: str, rules: dict[str, V1Entry]) ->
         data = convert_simple(entry, tr, ctx)
     tr.finish(top=True)
     kind, ident = host.split("/", 1)
-    return {"id": ident, "kind": kind, "area": entry.area, **data}
+    return {"id": ident, "kind": kind, "area": v3_area(entry.area), **data}
