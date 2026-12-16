@@ -17,7 +17,7 @@ from tests.v3_records import files
 from ogy.v3 import cli as v3_cli
 from ogy.v3.mcp_server import build_v3
 
-PET_SHOP = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop"
+PET_SHOP = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop/entries"
 VERBS = {"check", "show", "put", "review", "find", "answer"}
 pytest_plugins = ("tests.test_v3_show_views",)
 

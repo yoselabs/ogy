@@ -4,7 +4,7 @@ Untested as an agent eval (ogy-w4pr). Deterministic matching only; no capture-qu
 authority validation or behavioral comparison is claimed. The syntax addition in `docs/thoughts/rethink/design-v3.md`
 remains **proposed, slice 2**; P5's behavior was already agreed.
 
-`tests/test_v3.py` checks the CLI against `tests/fixtures/v3/delegate-missing` with the bounded-exception decision
+`tests/test_v3.py` checks the CLI against `tests/fixtures/v3/delegate-missing/entries` with the bounded-exception decision
 in `tests/fixtures/v3/gap-decisions/accepted.yml`. Scenarios leave it answered, unanswered, rejected, result-only or
 timing-only. `gap-decisions/new-worker.yml` adds an unreviewed completion: four accepted gaps remain visible,
 and only the new completion blocks. Changed call identity/action, changed completion meaning and a nonexistent

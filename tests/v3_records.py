@@ -142,7 +142,7 @@ def load_fixture(root: Path) -> Snapshot:
     with TemporaryDirectory(prefix="ogy-v3-fixture-") as temporary:
         target = Path(temporary) / root.name
         copytree(root, target)
-        if root.name == "entries":
+        if root.name == "entries" and base_path(root).exists():
             copy2(base_path(root), base_path(target))
         return load(target)
 
@@ -195,19 +195,21 @@ def write_history(root, snapshot, *, events=None, prune=False):
 
 def copy_frozen_fixture(source: Path, destination: Path, *, reviewed: bool = True, dirs_exist_ok: bool = False) -> Path:
     project = Path(__file__).parents[1]
-    t1 = project / "evals/T1-capture/sol/entries"
+    root = destination / "entries"
     if source.is_file():
-        copytree(project / "tests/fixtures/v3/delegate-missing", destination, dirs_exist_ok=dirs_exist_ok)
+        root = destination
+        copytree(project / "tests/fixtures/v3/delegate-missing/entries", root, dirs_exist_ok=dirs_exist_ok)
         data = any_yaml.load_plain(source.read_text(encoding="utf-8"))
         assert isinstance(data, dict)
-        target = destination / f"{data['kind']}/{data['id']}.yml"
+        target = root / f"{data['kind']}/{data['id']}.yml"
         target.parent.mkdir(exist_ok=True)
         copy2(source, target)
         if reviewed and source.stem in {"accepted", "second"}:
-            write_answer(destination, f"decision/{data['id']}", "accept", identity=f"fixture-{source.stem}")
-        return destination
-    root = destination / "entries" if source.resolve() == t1.resolve() else destination
+            write_answer(root, f"decision/{data['id']}", "accept", identity=f"fixture-{source.stem}")
+        return root
+    if (source / "entries").is_dir():
+        source = source / "entries"
     copytree(source, root, dirs_exist_ok=dirs_exist_ok)
-    if source.resolve() == t1.resolve():
+    if (source.parent / "base.yml").is_file():
         copy2(source.parent / "base.yml", destination / "base.yml")
     return root

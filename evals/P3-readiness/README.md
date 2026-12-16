@@ -139,7 +139,7 @@ acceptance failures. Adoption requires zero, `just check` exit 0 and the frozen
 T1 counts of 14 C5d/C5f and 32 C4/C6 unchanged. There are no agent arms, scorers,
 question budgets or statistical claims.
 
-Frozen scenarios: `evals/T1-capture/sol/entries`, `tests/fixtures/v3/pet-shop` and
+Frozen scenarios: `evals/T1-capture/sol/entries`, `tests/fixtures/v3/pet-shop/entries` and
 the existing P5 and projection fixtures. None was edited. The keys are the
 structured findings and existing field-bound approval/evidence selections.
 

@@ -146,7 +146,7 @@ def test_frozen_readers_check_every_cold_command(monkeypatch, tmp_path):
 
     monkeypatch.setattr(cli_module.cli_check, "check", recording)
     frozen_readers(monkeypatch)
-    source = PROJECT / "tests/fixtures/v3/delegate-handled"
+    source = PROJECT / "tests/fixtures/v3/delegate-handled/entries"
     root = copy_frozen_fixture(source, tmp_path / "private")
     loader = cli_module.load
 
@@ -200,16 +200,16 @@ def test_frozen_cli_detects_checker_deleting_flow_on_disk(repo, monkeypatch, cap
     def broken(snapshot):
         findings = checker(snapshot)
         if not deleted:
-            path = repo / "fixture/removed.yml"
+            path = repo / "fixture/entries/removed.yml"
             if mutation == "delete":
-                path = next((repo / "fixture/flow").glob("*.yml"))
+                path = next((repo / "fixture/entries/flow").glob("*.yml"))
                 path.unlink()
             elif mutation == "directory":
                 path.mkdir()
             elif mutation == "symlink":
                 path.symlink_to("missing")
             else:
-                path = repo / "fixture/empty"
+                path = repo / "fixture/entries/empty"
                 path.rmdir()
                 path.symlink_to("missing", target_is_directory=True)
             deleted.append(path)
@@ -357,7 +357,7 @@ def test_selected_repository_refuses_outside_target(selected_repo, tmp_path, cap
     """ogy-ciho: An absolute or parent escape cannot select an outside snapshot."""
     repo, _ = selected_repo
     outside = tmp_path.with_name(tmp_path.name + "-outside")
-    copytree(PROJECT / "tests/fixtures/v3/pet-shop", outside)
+    copytree(PROJECT / "tests/fixtures/v3/pet-shop/entries", outside)
     directory = str(outside) if spelling == "absolute" else f"../{outside.name}"
     assert run(["show", "flow/launch", directory, "--repo", str(repo), "--rev", revision]) == (3 if revision == "." else 2)
     assert "outside repository" in capsys.readouterr().out
@@ -369,7 +369,7 @@ def test_working_snapshot_refuses_external_symlinks(selected_repo, tmp_path, mon
     """ogy-ciho: No working snapshot reads linked directories, entries or context outside its repository."""
     repo, _ = selected_repo
     outside = tmp_path.with_name(tmp_path.name + "-outside")
-    copytree(PROJECT / "tests/fixtures/v3/pet-shop", outside)
+    copytree(PROJECT / "tests/fixtures/v3/pet-shop/entries", outside)
     entries = repo / "entries"
     if target == "directory":
         entries.rename(repo / "saved")
@@ -470,11 +470,11 @@ def test_working_walk_matches_main_selection(repo, tmp_path, monkeypatch, capsys
         (["--rev", "HEAD", "put", ".", "--preview", "--file", "/dev/null"], 2),
     ],
 )
-def test_without_repository_argument_parsing_matches_main(argv, expected, monkeypatch, v3_fixtures):
+def test_without_repository_argument_parsing_matches_main(argv, expected, monkeypatch, repo):
     """ogy-ciho: Missing directories, extra arguments and flag order retain origin/main's parse exits."""
-    monkeypatch.chdir(
-        PROJECT / "tests/fixtures/v3/pet-shop" if "--rev" in argv else v3_fixtures / "pet-shop"
-    )  # --rev reads Git, which needs the repository
+    root = copytree(PROJECT / "tests/fixtures/v3/pet-shop/entries", repo / "entries")
+    commit(repo, "argument parsing fixture")
+    monkeypatch.chdir(root)
     try:
         actual = run(argv)
     except SystemExit as error:

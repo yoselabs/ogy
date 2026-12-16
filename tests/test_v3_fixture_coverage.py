@@ -130,7 +130,7 @@ def test_an_entry_named_base_is_exercised(tmp_path: Path, layout: str) -> None:
 
 def test_tool_library_findings_and_work_are_written_down(tmp_path: Path) -> None:
     """Given the put-written example, its deliberately unfinished work stays visible."""
-    snapshot = load(copytree(ROOT / "tool-library", tmp_path / "library"))
+    snapshot = load(copytree(ROOT / "tool-library", tmp_path / "library") / "entries")
     assert not snapshot.errors
     findings = check(snapshot)
     holes = {
