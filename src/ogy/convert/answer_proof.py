@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
+from itertools import pairwise
 
 import any_yaml
 
@@ -19,6 +20,9 @@ lazy from ogy.convert.reader import V1Entry
 lazy from ogy.v3.values import Value
 
 KNOWN_ANSWER = frozenset({"chose", "said", "at", "where", "note"})
+OPTION_NOTES = frozenset({"decided", "decided_of"})  # v1 option fields that carry no meaning (src/ogy/ontologies/software/kinds/option.yml)
+HELD_OPTION = frozenset({"label", "sets"})  # the option fields v3 holds; a chosen option with any other meaning is listed
+DELEGATED = "answered under a delegation: an agent's answer, not the owner's"
 LEGACY_ANSWER = frozenset({"from"})  # v1 wrote it once and dropped it; any other field that differs from history is a change
 PLURAL = {kind: file.removesuffix(".yml") for file, kind in LIST_FILES.items()}
 
@@ -82,21 +86,27 @@ def raw_entry(history: V1History, rev: str, address: str) -> dict[str, Value] | 
 
 
 def as_shown(data: dict[str, Value]) -> dict[str, Value]:
-    """What the owner chose between: the question and each option's label and effects. The receipt of an event keeps the decision as the
-    converter holds it, so every option must read as the owner saw it. The proposal, the reasons, the context and the title were not
-    assented to, and a later rewording of them leaves the answer in force."""
-    shown = {
-        key: {"label": mapping(body).get("label"), "sets": mapping(body).get("sets")} for key, body in mapping(data.get("options")).items()
-    }
+    """What the owner chose between: the question and every option with all its meaning fields (`delegates`, `declares` and `keeps` count
+    beside `label` and `sets`). The receipt of an event keeps the decision as the converter holds it, so every option must read as the owner
+    saw it. The proposal, the reasons, the context and the title were not assented to, and a later rewording of them leaves the answer in
+    force."""
+    shown = {key: {k: v for k, v in mapping(body).items() if k not in OPTION_NOTES} for key, body in mapping(data.get("options")).items()}
     return {"question": data.get("question"), "options": value(shown)}
 
 
-def instant(raw: Value) -> str | None:
+def moment(raw: Value) -> datetime | None:
+    """An answer's time as an aware datetime, or None when it has none or no zone."""
     text = raw.isoformat() if isinstance(raw, datetime) else raw
     try:
-        return text if isinstance(text, str) and datetime.fromisoformat(text).utcoffset() is not None else None
+        parsed = datetime.fromisoformat(text) if isinstance(text, str) else None
     except ValueError:
         return None
+    return parsed if parsed is not None and parsed.utcoffset() is not None else None
+
+
+def instant(raw: Value) -> str | None:
+    """The text of an answer's time, or None when `moment` finds none."""
+    return (raw.isoformat() if isinstance(raw, datetime) else str(raw)) if moment(raw) is not None else None
 
 
 def converted_option(out: Conversion, v3: str, chose: Value) -> dict[str, Value]:
@@ -114,28 +124,39 @@ def candidate(entry: V1Entry, src: Sources) -> Candidate | str:
     """The decision's answers as a candidate for events, or the reason history cannot establish them."""
     try:
         return judged(entry, src)
-    except LookupError:
-        return "Git history is incomplete here: a revision of an answer or its parent could not be read"
+    except LookupError, any_yaml.YAMLError:
+        return "Git history is incomplete here: a revision of an answer or its parent could not be read or parsed"
 
 
 def owner_only(answers: list[Value]) -> str:
     """Why these answers are not plain owner answers; empty when they are."""
     if any("delegated" in mapping(answer) for answer in answers):
-        return "answered under a delegation: an agent's answer, not the owner's"
+        return DELEGATED
     if any(not mapping(a) or not mapping(a).keys() <= KNOWN_ANSWER or not {"chose", "said"} <= mapping(a).keys() for a in answers):
         return "an answer carries a field with no v3 home"
+    times = [moment(mapping(answer).get("at")) for answer in answers]
+    if any(earlier is not None and later is not None and later <= earlier for earlier, later in pairwise(times)):
+        return "the answers are not in the order of their times: v1 keeps the newest, v3 replays in order"
     return ""
+
+
+def unfit(entry: V1Entry, v3: str | None, answers: list[Value], src: Sources) -> str:
+    """Why the decision's answers cannot be read from Git at all; empty when they can."""
+    if not answers or v3 is None or v3 not in src.out.entries:
+        return "the decision has no converted entry"
+    if v3 in src.touched:
+        return "a ledger removal already touches the decision"
+    path = kb_path(entry.address)
+    if path and src.history.moved(path):
+        return "the decision was moved: its history before the move is not followed, so the question the owner answered cannot be proven"
+    return owner_only(answers)
 
 
 def judged(entry: V1Entry, src: Sources) -> Candidate | str:
     data = mapping(plain(entry.data))
     answers = sequence(data.get("answers"))
     v3 = src.plan.accepted.get(entry.address)
-    if not answers or v3 is None or v3 not in src.out.entries:
-        return "the decision has no converted entry"
-    if v3 in src.touched:
-        return "a ledger removal already touches the decision"
-    if why := owner_only(answers):
+    if why := unfit(entry, v3, answers, src):
         return why
     path = kb_path(entry.address)
     commits = src.history.answer_commits(path) if path else []
@@ -143,11 +164,11 @@ def judged(entry: V1Entry, src: Sources) -> Candidate | str:
         return "the answers are not each in a commit of their own"
     steps: list[Step] = []
     for index, (rev, _count) in enumerate(commits):
-        got = step_proof(Candidate(entry, v3, tuple(steps)), data, index, rev, src)
+        got = step_proof(Candidate(entry, str(v3), tuple(steps)), data, index, rev, src)
         if isinstance(got, str):
             return got
         steps.append(got)
-    return Candidate(entry, v3, tuple(steps))
+    return Candidate(entry, str(v3), tuple(steps))
 
 
 def step_proof(item: Candidate, data: dict[str, Value], index: int, rev: str, src: Sources) -> Step | str:
@@ -157,9 +178,12 @@ def step_proof(item: Candidate, data: dict[str, Value], index: int, rev: str, sr
     then, parent = raw_entry(src.history, rev, item.entry.address), raw_entry(src.history, f"{rev}^", item.entry.address)
     if then is None or instant(answer.get("at")) is None or kept(sequence(then.get("answers"))) != kept(answers[: index + 1]):
         return "Git does not show this answer as the current one at its commit"
-    if not same_literal(as_shown(then), as_shown(data)):
+    if not same_literal(as_shown(then), as_shown(data)) or (parent is not None and not same_literal(as_shown(parent), as_shown(then))):
         return "the question or an option was edited after the answer: the options the owner saw are not the converted ones"
-    sets = mapping(mapping(mapping(then.get("options")).get(str(answer.get("chose")))).get("sets"))
+    chosen = mapping(mapping(then.get("options")).get(str(answer.get("chose"))))
+    if not chosen.keys() <= HELD_OPTION | OPTION_NOTES:
+        return "the chosen option carries meaning v3 does not hold here (delegates, declares or keeps)"
+    sets = mapping(chosen.get("sets"))
     if not sets:
         return Step(answer, (), rev)
     proposal = then.get("proposal")

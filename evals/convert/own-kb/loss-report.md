@@ -5,12 +5,12 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 ## Summary
 
 - v3 entries built: 667 (invalid: 0)
-- history events built: 253; retained content: 249
-- owner answers: 176 emitted as answer events, 409 listed (history cannot establish them)
+- history events built: 249; retained content: 245
+- owner answers: 172 emitted as answer events, 413 listed (history cannot establish them)
 - rule and decision pairs merged: 41
 - id clashes refused: 13
 - identity rows by status: converted 2130, folded 5, lost 44, merged 125, refused 45, removed 93
-- top-level fields (partial: read, part of it has no home) by status: awaiting-4b 434, converted 2130, lost 1125, partial 349, refused 136
+- top-level fields (partial: read, part of it has no home) by status: awaiting-4b 438, converted 2126, lost 1125, partial 349, refused 136
 - loss rows: 2317; reviewed readings: 1898
 - built files not carried: 147 (299 lines)
 - unaccounted values: 0
@@ -19,12 +19,12 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 
 ## awaiting phase 4b (owner decision)
 
-434 top-level fields hold owner agreements or answers; none was converted.
+438 top-level fields hold owner agreements or answers; none was converted.
 
 | field | count |
 |---|---|
 | agreed | 177 |
-| answers | 257 |
+| answers | 261 |
 
 933 nested owner answers (option `decided`, step and attribute `agreed`) wait the same way; 860 option `decided_of` fingerprints wait with them.
 

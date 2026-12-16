@@ -42,8 +42,11 @@ QUANTITY = {"id": "hold-days", "says": "Days a hold lasts.", "is": 5, "unit": "d
 class Fake:
     """`V1History` over files by revision: `rev` holds each path's text, `<rev>^` the state before it."""
 
-    def __init__(self, files: dict[str, Mapping[str, object]], commits: dict[str, list[tuple[str, int]]]) -> None:
-        self.files, self.commits = files, commits
+    def __init__(self, files: dict[str, Mapping[str, object]], commits: dict[str, list[tuple[str, int]]], *, moved: bool = False) -> None:
+        self.files, self.commits, self.was_moved = files, commits, moved
+
+    def moved(self, path: str) -> bool:
+        return self.was_moved
 
     def answer_commits(self, path: str) -> list[tuple[str, int]]:
         return self.commits.get(path, [("c1", 1)])
@@ -52,7 +55,7 @@ class Fake:
         if rev not in self.files:
             raise LookupError(rev)
         data = self.files[rev].get(path)
-        return None if data is None else any_yaml.dump(data)
+        return None if data is None else data if isinstance(data, str) else any_yaml.dump(data)
 
 
 def history(*, before: Mapping[str, object] | None = None, commits: Mapping[str, list[tuple[str, int]]] | None = None) -> V1History:
@@ -268,3 +271,67 @@ def test_a_target_left_other_than_the_option_prescribes_lists_the_chain(tmp_path
         conversion = convert_kb(chain_kb(tmp_path / name.replace(" ", "-")), history=fake)
         assert conversion.events == {}, name
         assert all(row.reason for row in conversion.answers), name
+
+
+def test_an_option_meaning_edited_since_the_answer_lists_it(tmp_path: Path) -> None:
+    """`delegates` is meaning beside `label` and `sets` (src/ogy/meaning.py): adding it later changes what choosing the option does."""
+    options = {**cast("Mapping[str, object]", ASKED["options"])}
+    options["long"] = {**cast("Mapping[str, object]", options["long"]), "delegates": ["product/shop/decision/other"]}
+    conversion = convert_kb(kb(tmp_path, options=options), history=history())
+    assert conversion.events == {}
+    assert "edited after the answer" in conversion.answers[0].reason
+
+
+def test_a_chosen_option_with_meaning_v3_does_not_hold_is_listed(tmp_path: Path) -> None:
+    options = {**cast("Mapping[str, object]", ASKED["options"])}
+    options["long"] = {**cast("Mapping[str, object]", options["long"]), "delegates": ["product/shop/decision/other"]}
+    asked = {**ASKED, "options": options}
+    files: dict[str, Mapping[str, object]] = {
+        "c1": {HOLD: {**asked, "answers": [ANSWER]}, HOLD_QUANTITY: [QUANTITY]},
+        "c1^": {HOLD: asked},
+    }
+    conversion = convert_kb(kb(tmp_path, options=options), history=Fake(files, {}))
+    assert conversion.events == {}
+    assert "does not hold" in conversion.answers[0].reason
+
+
+def test_a_moved_decision_is_listed(tmp_path: Path) -> None:
+    after = {HOLD: {**ASKED, "answers": [ANSWER]}, HOLD_QUANTITY: [QUANTITY]}
+    conversion = convert_kb(kb(tmp_path), history=Fake({"c1": after, "c1^": {HOLD: ASKED}}, {}, moved=True))
+    assert conversion.events == {}
+    assert "was moved" in conversion.answers[0].reason
+
+
+def test_a_question_edited_in_the_answer_commit_is_listed(tmp_path: Path) -> None:
+    older = {**ASKED, "question": "How long is a hold, in days?"}
+    files: dict[str, Mapping[str, object]] = {
+        "c1": {HOLD: {**ASKED, "answers": [ANSWER]}, HOLD_QUANTITY: [QUANTITY]},
+        "c1^": {HOLD: older},
+    }
+    conversion = convert_kb(kb(tmp_path), history=Fake(files, {}))
+    assert conversion.events == {}
+    assert "edited after the answer" in conversion.answers[0].reason
+
+
+def test_answers_out_of_time_order_are_listed(tmp_path: Path) -> None:
+    earlier = {**SWITCH, "at": "2026-11-30T09:00:00+00:00"}
+    kb_root = small(tmp_path, {HOLD: {**ASKED, "answers": [ANSWER, earlier]}, HOLD_QUANTITY: [{**QUANTITY, "is": 3}]})
+    conversion = convert_kb(kb_root, history=chain_history())  # SWITCH is later than ANSWER; `earlier` is not
+    assert conversion.events == {}
+    assert all("order of their times" in row.reason for row in conversion.answers)
+
+
+def test_malformed_history_is_listed_not_raised(tmp_path: Path) -> None:
+    fake = Fake({"c1": {HOLD: "answers: [unclosed"}, "c1^": {HOLD: ASKED}}, {})
+    conversion = convert_kb(kb(tmp_path), history=fake)
+    assert conversion.events == {}
+    assert "could not be read or parsed" in conversion.answers[0].reason
+
+
+def test_an_owner_answer_beside_an_agents_says_so(tmp_path: Path) -> None:
+    agent = {**SWITCH, "delegated": "product/shop/decision/grant"}
+    root = small(tmp_path, {HOLD: {**ASKED, "answers": [ANSWER, agent]}, HOLD_QUANTITY: [{**QUANTITY, "is": 3}]})
+    conversion = convert_kb(root, history=chain_history())
+    owner, delegated = (row.reason for row in conversion.answers)
+    assert "owner answer" in owner
+    assert "delegation" in delegated

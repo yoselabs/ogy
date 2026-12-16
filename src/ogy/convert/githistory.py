@@ -34,6 +34,20 @@ class GitHistory:
             return False
         return bool(headers) and headers[0].startswith("tree ") and not any(line.startswith("parent ") for line in headers)
 
+    def moved(self, path: str) -> bool:
+        """True when the commit that first wrote the file also took away (or renamed) a file of the same name: the file was moved here."""
+        full = f"{self.kb}/{path}"
+        first = self.git.run(self.repo, "log", "--format=%H", "--reverse", "--", full).out.split()[:1]
+        if not first:
+            return False
+        name = full.rsplit("/", 1)[-1]
+        changes = self.git.run(self.repo, "diff-tree", "--no-commit-id", "--name-status", "-r", "-M", "--root", first[0]).out.splitlines()
+        for line in changes:
+            status, *paths = line.split("\t")
+            if (status.startswith("R") and paths[-1] == full) or (status == "D" and paths[0].rsplit("/", 1)[-1] == name):
+                return True
+        return False
+
     def answer_commits(self, path: str) -> list[tuple[str, int]]:
         log = self.git.run(self.repo, "log", "--format=%H", "--reverse", "--", f"{self.kb}/{path}").out.split()
         found: list[tuple[str, int]] = []
