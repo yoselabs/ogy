@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from ogy.v3 import cli_answer, cli_check, cli_find, cli_locks, cli_put, cli_review, cli_show, speaker
-from ogy.v3.cli_check import check, explanation, plain_check
 from ogy.v3.command_output import print_findings
 from ogy.v3.git_reader import GitError, SnapshotUsageError, repository_root
 from ogy.v3.links import Finding
@@ -18,7 +17,7 @@ from ogy.v3.snapshot import load
 from ogy.v3.storage import read_baseline
 from ogy.v3.storage_lock import BusyError
 
-__all__ = ["check", "explanation", "plain_check", "run"]
+__all__ = ["main", "run"]
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
