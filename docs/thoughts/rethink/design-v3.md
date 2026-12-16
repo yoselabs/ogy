@@ -23,6 +23,9 @@ An existing markerless `entries/` snapshot uses `ogy-v3` and `area/constitution`
 Supply either the base directory or its `entries/` document root; both select the same storage and lock.
 The basename `entries` is reserved for document roots: a base named `entries`, including a repository
 with that name, must be relocated; nested `entries/entries` is refused.
+A base cannot live under any directory named `entries`, anywhere above it, or contain an
+`entries` directory inside its document root. This reserved name is the single overlap rule;
+only directory names inside the selected document root are inspected, without following symlinks.
 
 The root mapping contains `id`, `kind`, `area` and the authored fields. It has no outer address key.
 For example, `entries/area/adoptions.yml` contains
@@ -951,12 +954,18 @@ kind name or `history` exists beside it, refuse with exit 3. Use only fixed-coun
 non-following metadata probes. For a kind-only conflict, name the child and explain
 that unrelated data can be retained by creating `entries/` explicitly or choosing
 another directory. When `entries/` exists, kind-named siblings remain unrelated.
+Direct `<kind>/` and `history/` siblings are ignored by design when `entries/` exists.
+An incomplete migration therefore hides those documents and history from the selected snapshot.
 An envelope with missing document storage is unavailable, never a bootstrap target.
 A legacy direct-layout checkout is refused with the fix message: move its documents
-and history into `entries/` and keep `base.yml` beside it; historical DIRECT
+and ALL history into `entries/` and keep `base.yml` beside it. Stop old writers first,
+move the documents and all history together, and verify the result before resuming writes; historical DIRECT
 revisions are no longer readable by this reader, including diffs across them.
 A pending old DIRECT undo journal is refused: recover with the previous ogy binary
 first, then move the documents. Existing entries-root journals keep their identity.
+For symlink spellings, if `facts/entries` links to `/physical/entries`, supplying `facts`
+is refused because its derived document root is a symlink. Explicitly supplying the existing
+`facts/entries` symlink resolves to `/physical/entries` before root selection.
 Unsupported formats and unavailable revisions are errors. Existing markerless
 `entries/` snapshots retain `ogy-v3` and `area/constitution`; a present
 base never falls back when malformed. The selector determines which decisions

@@ -9,7 +9,6 @@ import any_yaml
 
 from ogy.v3.candidates import reviewed_history
 from ogy.v3.checks import check, refuse_forks
-from ogy.v3.git_reader import repository_root
 from ogy.v3.history import extend_history, require_import_mappings
 from ogy.v3.history_write import resolve_history, retained_history
 from ogy.v3.links import Finding
@@ -19,9 +18,9 @@ from ogy.v3.part_ids import identity_registry, normalize_allocations
 from ogy.v3.publication import documents, publish, reload_candidate, stage_candidate
 from ogy.v3.reservations import removed_identities
 from ogy.v3.rules import Rule
-from ogy.v3.snapshot import Snapshot, entry_path, load_locked, require_contained
+from ogy.v3.snapshot import Snapshot, entry_path, load_locked, require_contained, working_copy_root, working_repository
 from ogy.v3.storage import StorageBaseline
-from ogy.v3.storage_lock import acquire, working_root
+from ogy.v3.storage_lock import acquire
 from ogy.v3.transactions import BatchPreview, preview_batch
 from ogy.v3.transitions import transition_projection
 lazy from ogy.v3.history import History
@@ -64,10 +63,10 @@ def save_batch(
     if source.context.requested_revision != "." or source.context.revision != ".":
         return refused(source, "only the working copy can be written")
     try:
-        if working_root(root, source.repository) != baseline.root:
+        if working_copy_root(root, source.repository) != baseline.root:
             return refused(source, "storage baseline belongs to another directory")
         root = baseline.root
-        repository = repository_root(source.repository).resolve() if source.repository is not None else None
+        repository = working_repository(root, source.repository)
         require_contained(root, repository)
         lock = acquire(root, "ogy v3 put")
     except (OSError, ValueError) as error:
@@ -140,7 +139,7 @@ def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Va
         candidate.reserved_parts |= parts
         normalize_allocations(candidate)
         changes = documents(root, candidate, current=current)
-        repository = repository_root(source.repository).resolve() if source.repository is not None else None
+        repository = working_repository(root, source.repository)
         for path in changes:
             require_contained(path, repository)
         removed = {entry_path(root, address) for address in current.entries.keys() - candidate.entries.keys()}

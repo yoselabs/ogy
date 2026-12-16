@@ -14,7 +14,6 @@ from pathlib import Path
 from time import monotonic, time
 from typing import TYPE_CHECKING
 
-import any_yaml
 from content_digest import digest
 from process_lock import LockHeldError, ProcessLock, holder
 
@@ -56,27 +55,8 @@ def verified_lock(path: Path, label: str, *, timeout: float | None = 0.0) -> Pro
     raise BusyError(message)
 
 
-def envelope_root(directory: Path) -> Path | None:
-    """Distinguish the existing format file from an ordinary entry named base.yml."""
-    marker = directory / "base.yml"
-    metadata = inspect_path(marker, follow_symlinks=False)
-    if metadata is None:
-        return None
-    if not stat.S_ISREG(metadata.st_mode):
-        message = f"cannot establish base boundary from nonregular format file: {marker}"
-        raise ValueError(message)
-    try:
-        data = any_yaml.load_plain(marker.read_text(encoding="utf-8"))
-    except (UnicodeError, any_yaml.YAMLError) as error:
-        message = f"cannot establish base boundary from format file: {marker}: {error}"
-        raise ValueError(message) from error
-    if not isinstance(data, dict) or "format" not in data:
-        return None
-    return directory / "entries"
-
-
 def working_root(root: Path, repository: Path | None = None) -> Path:
-    """Return one physical base identity; refuse overlapping marked working copies."""
+    """Return one physical base identity; reserved `entries` is the single overlap rule."""
     repository = repository.resolve() if repository is not None else None
     requested = repository / root if repository is not None else root
     identity = physical_path(requested)
@@ -91,50 +71,35 @@ def working_root(root: Path, repository: Path | None = None) -> Path:
     if metadata is not None and stat.S_ISLNK(metadata.st_mode):
         message = f"document root must not be redirected by a symlink: {identity}"
         raise ValueError(message)
+    for directory in identity.parents:
+        if directory.name == "entries":
+            message = f"nested base root {identity} is inside document root {directory}"
+            raise ValueError(message)
     if inspect_path(established_lock_path(identity.parent).with_suffix(".undo"), follow_symlinks=False) is not None:
         message = f"{identity.parent}: recover with the previous ogy binary first, then move the documents into {identity}/"
         raise ValueError(message)
     if inspect_path(established_lock_path(identity).with_suffix(".undo"), follow_symlinks=False) is None:
         refuse_legacy(identity, lambda path: inspect_path(path, follow_symlinks=False) is not None)
-    for directory in identity.parent.parents:
-        if repository is not None and not directory.is_relative_to(repository):
-            break
-        # Entries named kind/base.yml and history/events/base.yml are never envelopes.
-        if identity.is_relative_to(directory / "entries"):
-            other = envelope_root(directory)
-            if other is not None and identity != other:
-                message = f"nested base roots overlap: {identity} and {other}"
-                raise ValueError(message)
     refuse_overlapping_descendants(identity)
     return identity
 
 
 def refuse_overlapping_descendants(identity: Path) -> None:
-    """Walk other base boundaries without treating selected document files as envelopes."""
-    if inspect_path(identity, follow_symlinks=False) is not None:
+    """Inspect only directories inside R, never file contents or B's neighbours."""
+    metadata = inspect_path(identity, follow_symlinks=False)
+    if metadata is None or not stat.S_ISDIR(metadata.st_mode):
         return
-    pending = [identity.parent]
+    pending = [identity]
     while pending:
         directory = pending.pop()
-        metadata = inspect_path(directory, follow_symlinks=False)
-        if metadata is None or not stat.S_ISDIR(metadata.st_mode):
-            continue
         with os.scandir(directory) as entries:
             for entry in entries:
-                path = directory / entry.name
-                if path == identity:
-                    continue
-                metadata = inspect_path(path, follow_symlinks=False)
-                if metadata is None:
-                    message = f"cannot establish base boundary; path disappeared: {path}"
-                    raise ValueError(message)
-                if stat.S_ISDIR(metadata.st_mode):
-                    pending.append(path)
-                elif entry.name == "base.yml" and directory != identity.parent:
-                    other = envelope_root(directory)
-                    if other is not None:
-                        message = f"nested base inside working copy: {directory}"
+                if stat.S_ISDIR(entry.stat(follow_symlinks=False).st_mode):
+                    path = directory / entry.name
+                    if entry.name == "entries":
+                        message = f"nested base document root {path} is inside document root {identity}"
                         raise ValueError(message)
+                    pending.append(path)
 
 
 def lock_home() -> Path:

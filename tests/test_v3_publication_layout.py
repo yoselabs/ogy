@@ -184,8 +184,8 @@ def test_established_entries_ignores_unrelated_siblings(tmp_path, monkeypatch, s
 
 
 @pytest.mark.parametrize("group", ["events", "content"])
-def test_history_only_bootstrap_uses_the_same_alias(tmp_path, group):
-    """ogy-hn7vi: A successful history-only save reserves its unmarked direct parent."""
+def test_history_only_groups_reserve_the_document_root_without_an_envelope(tmp_path, group):
+    """ogy-psjy7: Either history group reserves R against nested publication; both aliases still select R."""
     root = tmp_path / "facts/entries"
     baseline = read_baseline(root, bootstrap=True)
     old: Value = {"kind": "parameter", "id": "duration", "area": "work", "value": 5}
@@ -200,7 +200,7 @@ def test_history_only_bootstrap_uses_the_same_alias(tmp_path, group):
         (root / "history/content").rename(tmp_path / "retained-content")
     before = contents(root)
     assert load(root.parent).storage_root == root
-    assert run(["put", str(root / "entries"), "--file", str(area_batch(tmp_path / "batch.yml", "side"))]) == 3
+    assert run(["put", str(root / "notes"), "--file", str(area_batch(tmp_path / "batch.yml", "side"))]) == 3
     assert contents(root) == before and not base_path(root).exists()
     moved = "events" if group == "content" else "content"
     (tmp_path / f"retained-{moved}").rename(root / "history" / moved)

@@ -99,17 +99,19 @@ def refuse_legacy(root: Path, exists: Callable[[Path], bool]) -> None:
     if exists(root):
         return
     base = root.parent
-    if exists(base / "base.yml") or exists(base / HISTORY_DIRECTORY):
-        message = (
-            f"{base}: legacy v3 base or unavailable document storage: move its documents and history into "
-            f"{root}/ and keep base.yml beside entries/"
-        )
-        raise ValueError(message)
+    remedy = (
+        f"if these are v3 documents move them and their history into {root}/ "
+        "(all history, verified, old writers stopped first); keep base.yml beside entries/"
+    )
+    for child in (base / "base.yml", base / HISTORY_DIRECTORY):
+        if exists(child):
+            message = f"{base}: legacy v3 base or unavailable document storage at {child}; {remedy}"
+            raise ValueError(message)
     for kind in sorted(KINDS):
         child = base / kind
         if exists(child):
             message = (
                 f"{base}: the directory {child} sits where a new base would be created; "
-                f"if it is not a v3 document folder, create {root}/ yourself or choose another directory"
+                f"{remedy}; otherwise create {root}/ yourself or choose another directory"
             )
             raise ValueError(message)

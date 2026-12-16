@@ -70,26 +70,104 @@ the treatment before the next:
 | Remove the old DIRECT undo lookup | show/check/put accepts the pending direct journal instead of refusing without changes. |
 | Remove the post-acquisition boundary recheck | Concurrent containing/nested registration crosses its boundary. |
 | Hash the caller alias instead of resolved R | Symlink/base/root aliases fail lock exclusion or lock-identity equality. |
+| Restore the content-decoding descendant walk | `facts/config/base.yml` bootstrap fails or opens the guarded file. |
+| Drop the ancestor `entries` rule | History-only parent accepts a nested put. |
+| Pass the discovery directory as repository boundary | Subdirectory-discovered CLI or HTTP-pinned put fails while read succeeds. |
 
 All five independent mutations were detected and restored: basename-root
 selection (one failure), legacy refusal removed (24 failures), old DIRECT undo
 lookup removed (three failures), post-acquisition boundary recheck removed (one
 failure), and unresolved alias digest (three failures). Each run used -n 4 and a
 private TMPDIR; failure logs name the mutation and the matching regression.
-Verdict: adopt the engineering change: zero observed layout-dependent incorrect
-acknowledgements or loss of acknowledged data; all five mutations detected.
+First-round verdict (superseded by Round 2): proposed adoption from zero errors
+in those regressions and five detected mutations; Astra subsequently found four blockers.
 Untested as an agent eval. Full gate and integration remain with the coordinator.
-WHAT ELSE: ogy-aul1b closes with the history-only alias, interruption/recovery and
-legacy-refusal coverage: there is no unmarked child registration in this layout.
+First-round WHAT ELSE correction: closing ogy-aul1b was premature. Its exact
+direct-parent reproduction is closed by legacy refusal; history-only nested put
+remained possible until Round 2's ancestor `entries` rule.
 ogy-0umun is already closed; its speculative byte-budget mechanism is deleted.
 ogy-sqlcp remains responsible for older inaccessible journals. Historical DIRECT
 revisions are intentionally unreadable. Ledger and metrics records:
 `2026-12-16-ogy-psjy7-single-layout.md`.
 
+## Round 2
+
+Astra's first review found four blockers: the nested-base walk was inference again,
+decoding unrelated sibling files, refusing disjoint sibling bases and their recovery,
+missing history-only ancestors, and using the discovery directory as a write boundary.
+This invalidates the first-round zero-error/adoption and aul1b closure claims as general
+claims about the implementation. The exact aul1b direct-parent reproduction is closed
+by legacy refusal; the history-only nested-put reproduction is closed by the ancestor rule.
+
+The reserved name is now the single structural overlap rule: refuse an `entries`
+ancestor strictly above R or a real `entries` directory strictly below R. Walk only
+directories within R, without following links or opening files. Delete `envelope_root`
+and its decoder; `refuse_overlapping_descendants` now does only that directory walk.
+Keep registration lock ordering and its post-acquisition recheck. Writer root validation
+now uses `working_copy_root`, the same discovered-repository boundary resolver as reads,
+answers and receipts; publication containment uses `working_repository` too. Discovery
+arguments still locate relative paths, but never serve as containment boundaries.
+
+Round 2 red: 12 failed, two passing controls before production edits. This includes
+all seven hostile sibling variants with guarded opens, disjoint sibling order, pending
+parent recovery, history-only nested put, subdirectory discovery and HTTP entries pinning.
+The repository whose own top level is named `entries` continues to refuse both surfaces.
+Focused replacement storage/publication/single-layout run: 126 passed. No source kind,
+knowledge-base entry, golden, or recovery recursive-cleanup implementation changed.
+The crafted-journal cleanup finding belongs to coordinator-filed ogy-572cd.
+
+Deleted test helper `validated_nested_mutation` and the two tests
+`test_overlapping_first_save_and_recovery_exclude_containing_registration` and
+`test_containing_publication_excludes_nested_recovery_before_replacement` constructed
+roots now forbidden before journal creation. Their safety jobs move to the retained
+publication/recovery early-refusal test, two-sided directory-overlap test and structural
+post-registration recheck. The marked/unmarked matrix remains; a marker no longer changes
+overlap. The stale history-only test now exercises an actual `notes` nested put and checks
+both root aliases while either history group is present.
+
+Round 2 mutation results: restoring the content-decoding walk failed the guarded
+configuration bootstrap (one failure); dropping the ancestor rule failed history-only
+nested put (one failure); restoring the discovery-directory boundary failed CLI and
+HTTP writes (two failures, one top-level-entries refusal control passed). Removing the
+post-acquisition recheck also failed the rewritten registration test (one failure).
+Every mutation was restored. An initial mutation script used the wrong Python parser
+and made no edit; it is excluded from these results and was rerun under Python 3.15.
+The first broad run was 4,291 passed / one failure: the existing storage guard rejected
+`DirEntry.is_dir`, which can hide disappeared paths. Replace it with non-following
+metadata inspection; the guard and 126 storage/publication/single-layout cases then
+passed (127 total). Added controls for ordinary `area/base.yml`, history event
+`base.yml` and the private lock namespace under `facts/.locks` passed (three cases).
+The separate process/registration/recovery selection passed 23 cases; eval-record and
+eval-script checks passed 183. Ruff check/format on all src/tests, pyrefly (zero errors,
+459 configured suppressions) and all eight import contracts pass.
+T1 replay without --write: 38 entries, four parameters and 14 call findings. Frozen
+counts remain C4a 14, C4b 17, C5d 12, C5f 2, C6a 1 and C8a 5.
+
+Round 2 deltas relative to 9550c808: production +28/-62 (net -34), tests +213/-192
+(net +21); combined net -13. Changed production files are `path_inspection.py`,
+`storage_lock.py` and `writer.py`; changed tests are `test_v3_storage_lock.py`,
+`test_v3_publication_layout.py` and `test_v3_single_layout.py`. Source caps hold:
+storage_lock 282 lines (longest function 42), writer 157 (63), path_inspection 117
+(21); unchanged snapshot.py remains 392. Test files are 614, 224 and 396 lines,
+respectively, below 800. README and design-v3 migration/symlink notes and this eval's
+ledger/metrics corrections complete the 11 changed files. No new test file was added;
+the existing single-layout v1-retirement inventory row still applies.
+
+Final requested broad Round 2 selection: **4,294 passed** in 244.91 seconds,
+private TMPDIR and -n 4. Exact CLI reproduction uses relative `work.json` and
+`side.json` from the repository top. KB check: ok; 28 unanswered decisions and
+126 unchanged dropped records (26 removals, 68 noted answers, 29 delegated answers,
+three clearances). Recorded today: zero answers, zero with a note.
+WHAT ELSE: no unmatched requested case. ogy-572cd remains the coordinator's cleanup
+follow-up, deliberately unchanged. The legacy rule closes aul1b's direct-parent case;
+the structural ancestor rule closes its history-only nested-put case. ogy-psjy7 stays
+in progress for the coordinator's full gate and Astra re-review. `just check` was not
+run and no gate-green claim is made. Untested as an agent eval.
+
 ## Deleted mechanisms and tests
 
-Production deletions: `marked_root` and `format_marker` (replaced by structural
-`envelope_root`, with no layout prediction), `layout_root`,
+First-round production deletions: `marked_root` and `format_marker` (replaced by
+`envelope_root`, which still decoded sibling files and is deleted in Round 2), `layout_root`,
 `validate_publication_root`, `shape_children`, `parent_candidates`,
 `parent_has_documents`, `parent_document`, `PARENT_CANDIDATE_LIMIT` and
 `PARENT_CANDIDATE_BYTE_LIMIT`. The basename-dependent envelope branch is gone;
