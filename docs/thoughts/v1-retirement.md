@@ -339,6 +339,7 @@ including help and removal-gate exit codes, in `just check`.
 | File | Retirement disposition |
 |---|---|
 | `tests/test_v3_publication_journal.py` | v3 publication journal codec and conditional recovery; retain through v1 retirement (ogy-d5grl). |
+| `tests/test_v3_publication_layout.py` | v3 publication preserves direct and entries base boundaries; retain through v1 retirement (ogy-hn7vi). |
 
 ## What this list does not decide
 
