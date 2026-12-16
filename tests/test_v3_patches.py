@@ -11,7 +11,8 @@ from tests.v3_records import copy_frozen_fixture, edit_options, load_fixture, re
 from ogy.v3 import cli
 from ogy.v3.assignments import prescribed_options, projection_sources
 from ogy.v3.candidates import option_snapshot
-from ogy.v3.cli import check, run
+from ogy.v3.checks import check
+from ogy.v3.cli import run
 from ogy.v3.links import check_links
 from ogy.v3.model import EffectiveAnswer, Record, Supersession, Value
 from ogy.v3.records import record_data

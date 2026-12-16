@@ -13,7 +13,8 @@ from tests.v3_records import LAYOUTS, edit_options, load_fixture, patch_record, 
 
 from ogy.v3.assignments import effective_answers
 from ogy.v3.candidates import option_snapshot, reviewed_history
-from ogy.v3.cli import check, run
+from ogy.v3.checks import check
+from ogy.v3.cli import run
 from ogy.v3.history_events import seal_answer
 from ogy.v3.inspections import binding_value, fingerprint
 from ogy.v3.model import EffectiveAnswer, Record, Supersession, literal_data, parse_fields

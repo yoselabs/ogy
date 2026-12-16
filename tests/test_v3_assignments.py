@@ -12,7 +12,8 @@ from ogy.v3 import assignments
 from ogy.v3.approvals import check_approvals
 from ogy.v3.assignments import prescriptions
 from ogy.v3.candidates import option_snapshot
-from ogy.v3.cli import check, plain_check, run
+from ogy.v3.checks import check, plain_check
+from ogy.v3.cli import run
 from ogy.v3.data import active_links
 from ogy.v3.graph import dependency_paths
 from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Unresolved, Value

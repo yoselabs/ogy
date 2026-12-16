@@ -5,13 +5,12 @@ The table is the work still to do: a deletion PR removes its row, so the guard c
 
 from __future__ import annotations
 
-import ast
 import re
 from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from tools.v1_importers import imported_names, markdown_heading, python_paths, table_cells, unfenced_text
+from tools.v1_importers import file_imports, markdown_heading, python_paths, table_cells, unfenced_text
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -29,12 +28,6 @@ def module_name(path: Path) -> str:
     if parts[-1] == "__init__":
         parts.pop()
     return ".".join(parts)
-
-
-def imports_of(path: Path) -> set[str]:
-    base = ROOT / "src" if path.is_relative_to(ROOT / "src") else ROOT
-    package = path.relative_to(base).with_suffix("").parts[:-1]
-    return imported_names(ast.parse(path.read_text(encoding="utf-8")), package)
 
 
 def with_ancestors(names: Iterable[str], known: set[str]) -> set[str]:
@@ -59,7 +52,7 @@ def imported_by() -> dict[str, set[str]]:
     known = set(v1_modules())
     result: dict[str, set[str]] = {name: set() for name in known}
     for name, path in v1_modules().items():
-        for target in with_ancestors({*imports_of(path), name}, known) - {name}:
+        for target in with_ancestors({*file_imports(ROOT, path), name}, known) - {name}:
             result[target].add(name)
     return result
 
@@ -91,7 +84,7 @@ def first_rows(rows: dict[str, int]) -> dict[str, int]:
     local = {module_name(path): path for directory in ("tests", "tools") for path in python_paths(ROOT / directory)}
     needs: dict[str, set[str]] = {}
     for name, path in local.items():
-        reached = imports_of(path)
+        reached = file_imports(ROOT, path)
         needs[name] = {*(reached & known), *(with_ancestors(reached, set(local)) - {name})}
     cache_rows: dict[str, int | None] = {}
 
@@ -141,7 +134,7 @@ def test_v3_imports_no_v1_module():
     reached = sorted(
         f"{path.relative_to(ROOT)} imports {name}"
         for path in python_paths(ROOT / "src/ogy/v3")
-        for name in with_ancestors(imports_of(path), known)
+        for name in with_ancestors(file_imports(ROOT, path), known)
     )
     assert not reached, "\n".join(reached)
 

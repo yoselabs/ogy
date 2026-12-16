@@ -9,7 +9,8 @@ import pytest
 from tests.v3_records import copy_frozen_fixture, load_fixture, write_answer
 
 from ogy.v3 import reference_walk
-from ogy.v3.cli import check, run
+from ogy.v3.checks import check
+from ogy.v3.cli import run
 from ogy.v3.data import check_data, check_supply
 from ogy.v3.graph import dependency_graph, dependency_paths
 from ogy.v3.reasons import grounded

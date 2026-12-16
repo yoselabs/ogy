@@ -8,7 +8,8 @@ import any_yaml
 import pytest
 from tests.v3_records import load_fixture
 
-from ogy.v3.cli import check, run
+from ogy.v3.checks import check
+from ogy.v3.cli import run
 from ogy.v3.model import EffectiveAnswer, Record, Value, literal_data, parse_fields
 from ogy.v3.records import record_data
 from ogy.v3.snapshot import Snapshot, load
