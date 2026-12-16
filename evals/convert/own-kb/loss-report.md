@@ -5,26 +5,26 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 ## Summary
 
 - v3 entries built: 665 (invalid: 0)
-- history events built: 260; retained content: 263
-- owner answers: 183 emitted as answer events, 402 listed (history cannot establish them)
+- history events built: 253; retained content: 249
+- owner answers: 176 emitted as answer events, 409 listed (history cannot establish them)
 - rule and decision pairs merged: 41
 - id clashes refused: 14
 - identity rows by status: converted 2128, folded 4, lost 44, merged 125, refused 48, removed 93
-- top-level fields (partial: read, part of it has no home) by status: awaiting-4b 426, converted 2132, lost 1122, partial 349, refused 145
+- top-level fields (partial: read, part of it has no home) by status: awaiting-4b 433, converted 2125, lost 1122, partial 349, refused 145
 - loss rows: 2317; reviewed readings: 1897
 - built files not carried: 147 (299 lines)
 - unaccounted values: 0
 - unread inputs: 0
-- v3 check findings on the converted base: 1042 (CALL_DESCRIPTION 2, CALL_HANDLING 8, CALL_TIMING 2, DATA_REASON 2, ENTRY_ID 1, ENTRY_LINK 353, FLOW_START 25, KNOWN_REASON 350, MISSING_ALTERNATIVES 66, PARAMETER_CONSUMER 11, ROOTED_REASON 197, STEP_ACTION 12, STEP_REACHABILITY 2, SUBJECT_ID 10, UNANSWERED_PAIN 1)
+- v3 check findings on the converted base: 1035 (CALL_DESCRIPTION 2, CALL_HANDLING 8, CALL_TIMING 2, DATA_REASON 2, ENTRY_ID 1, ENTRY_LINK 353, FLOW_START 25, KNOWN_REASON 350, MISSING_ALTERNATIVES 66, PARAMETER_CONSUMER 11, ROOTED_REASON 197, STEP_ACTION 12, STEP_REACHABILITY 2, SUBJECT_ID 3, UNANSWERED_PAIN 1)
 
 ## awaiting phase 4b (owner decision)
 
-426 top-level fields hold owner agreements or answers; none was converted.
+433 top-level fields hold owner agreements or answers; none was converted.
 
 | field | count |
 |---|---|
 | agreed | 176 |
-| answers | 250 |
+| answers | 257 |
 
 933 nested owner answers (option `decided`, step and attribute `agreed`) wait the same way; 860 option `decided_of` fingerprints wait with them.
 

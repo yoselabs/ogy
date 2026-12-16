@@ -1,6 +1,6 @@
 # Owner answers
 
-## emitted as a v3 answer event: 183
+## emitted as a v3 answer event: 176
 
 - product/capture/decision/code-is-an-entry (answer 1)
 - product/capture/decision/dont-know-answer (answer 1)
@@ -33,7 +33,6 @@
 - product/inspection/decision/work-classes (answer 1)
 - product/language/decision/avoid-is-a-phrase (answer 1)
 - product/language/decision/unknown-words (answer 1)
-- product/ontology/decision/software-ontology-name (answer 1)
 - product/review/decision/challenged-ground-asked-first (answer 1)
 - product/review/decision/confirm-hedged-answers (answer 1)
 - product/review/decision/delegation-is-checked (answer 1)
@@ -109,7 +108,6 @@
 - software/ontology/decision/mainstream-field-names (answer 1)
 - software/ontology/decision/mainstream-kind-names (answer 1)
 - software/ontology/decision/never-written (answer 1)
-- software/ontology/decision/ontology-shipped-with-ogy (answer 1)
 - software/ontology/decision/outside-contracts (answer 1)
 - software/ontology/decision/own-part-contracts (answer 1)
 - software/ontology/decision/pain-owes-a-follower (answer 1)
@@ -163,13 +161,9 @@
 - software/ontology/decision/work-status-unserved (answer 1)
 - software/ontology/decision/workflow-owes-capability (answer 1)
 - software/ontology/decision/workflow-realizes-many (answer 1)
-- software/packaging/decision/technical-code-in-shelf (answer 1)
 - software/storage/decision/area-in-address (answer 1)
 - software/storage/decision/lists-copied-from-shipped-files (answer 1)
 - software/storage/decision/plan-verdicts-home (answer 1)
-- software/storage/decision/receipts-in-built (answer 1)
-- software/storage/decision/removed-ledger-content (answer 1)
-- software/storage/decision/removed-ledger-store (answer 1)
 - software/storage/decision/v3-entry-envelope (answer 1)
 - software/viewing/decision/board-follows-agent-calls (answer 1)
 - software/viewing/decision/staged-changes-home (answer 1)
@@ -181,7 +175,6 @@
 - software/writes/decision/lists-in-text-link (answer 1)
 - software/writes/decision/no-restore-command (answer 1)
 - software/writes/decision/note-follow-up (answer 1)
-- software/writes/decision/null-means-no (answer 1)
 - software/writes/decision/word-limits-on-write (answer 1)
 - software/writes/decision/write-prints-all-owed (answer 1)
 - software/writes/decision/write-refuses-any-new-finding (answer 1)
@@ -593,6 +586,18 @@
 - software/storage/decision/no-axis-above-area (answer 1): the answers are not each in a commit of their own
 - software/storage/decision/no-axis-above-area (answer 2): the answers are not each in a commit of their own
 
+## was not left as the option prescribes: an independent edit rode in the answer commit: 9
+
+- product/ontology/decision/software-ontology-name (answer 1): product/ontology/rule/shipped-ontology-is-named-software was not left as the option prescribes: an independent edit rode in the answer commit
+- software/ontology/decision/ontology-shipped-with-ogy (answer 1): software/ontology/rule/software-ontology-ships-with-ogy was not left as the option prescribes: an independent edit rode in the answer commit
+- software/ontology/decision/trigger-computed (answer 1): software/ontology/rule/workflow-start-is-computed was not left as the option prescribes: an independent edit rode in the answer commit
+- software/packaging/decision/technical-code-in-shelf (answer 1): software/packaging/rule/ogy-holds-business-logic-only was not left as the option prescribes: an independent edit rode in the answer commit
+- software/storage/decision/receipts-in-built (answer 1): software/storage/rule/built-record-lives-under-built was not left as the option prescribes: an independent edit rode in the answer commit
+- software/storage/decision/removed-ledger-content (answer 1): software/storage/rule/removed-item-keeps-snapshot was not left as the option prescribes: an independent edit rode in the answer commit
+- software/storage/decision/removed-ledger-store (answer 1): software/storage/rule/removed-id-is-recorded was not left as the option prescribes: an independent edit rode in the answer commit
+- software/writes/decision/edits-only-through-ogy (answer 1): software/writes/rule/agents-edit-only-through-ogy was not left as the option prescribes: an independent edit rode in the answer commit
+- software/writes/decision/null-means-no (answer 1): software/writes/rule/null-in-sets-is-no was not left as the option prescribes: an independent edit rode in the answer commit
+
 ## the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created: 8
 
 - product/inspection/decision/map-layers (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
@@ -604,13 +609,11 @@
 - software/ontology/decision/starter-card-reason (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
 - software/writes/decision/put-tries-changed-options (answer 1): the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created
 
-## v3 could not replay the answers: replaying the answers does not reproduce the converted: 3
-
-- product/language/decision/term-sources (answer 1): v3 could not replay the answers: replaying the answers does not reproduce the converted decision/term-use-is-computed
-- software/ontology/decision/trigger-computed (answer 1): v3 could not replay the answers: replaying the answers does not reproduce the converted decision/workflow-start-is-computed
-- software/writes/decision/edits-only-through-ogy (answer 1): v3 could not replay the answers: replaying the answers does not reproduce the converted decision/agents-edit-only-through-ogy
-
 ## a ledger removal already touches the decision: 2
 
 - software/writes/decision/every-reply-is-a-message (answer 1): a ledger removal already touches the decision
 - software/writes/decision/every-reply-is-a-message (answer 2): a ledger removal already touches the decision
+
+## v3 could not replay the answers: replaying the answers does not reproduce the converted: 1
+
+- product/language/decision/term-sources (answer 1): v3 could not replay the answers: replaying the answers does not reproduce the converted decision/term-use-is-computed

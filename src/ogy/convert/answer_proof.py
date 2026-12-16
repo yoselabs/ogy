@@ -178,11 +178,14 @@ def created_targets(step: Step, sets: dict[str, Value], item: Candidate, src: So
             return f"the effect on {target} is a deletion, a part or has no v3 entry (a listed loss)"
         if target_v3 not in holds or target_v3 not in src.out.entries or target_v3 in src.touched:
             return f"the effect on {target} did not convert"
+        before, after = raw_entry(src.history, f"{step.rev}^", target), raw_entry(src.history, step.rev, target)
         if target_v3 in item.created:
-            if raw_entry(src.history, item.steps[-1].rev, target) != raw_entry(src.history, f"{step.rev}^", target):
+            if not same_literal(value(raw_entry(src.history, item.steps[-1].rev, target)), value(before)):
                 return f"{target} was edited between two answers: its before-image is not the one the earlier answer left"
-            continue  # an earlier answer of this decision created it and nothing touched it since: v3 replays the switch
-        if raw_entry(src.history, f"{step.rev}^", target) is not None or raw_entry(src.history, step.rev, target) is None:
+        elif before is not None or after is None:
             return f"{target} existed before the answer or was not created by it: its independent content needs the next step"
-        created.append(target_v3)
+        if after is None or not same_literal(value({key: item for key, item in after.items() if key != "id"}), value(patch)):
+            return f"{target} was not left as the option prescribes: an independent edit rode in the answer commit"
+        if target_v3 not in item.created:
+            created.append(target_v3)
     return Step(step.answer, tuple(created), step.rev)
