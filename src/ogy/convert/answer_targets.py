@@ -4,7 +4,7 @@ confirmed by it (written before, held as the option prescribes, only `agreed` ch
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from ogy.convert.answer_types import Candidate, Sources, Step, converted_option, kb_path, raw_entry
 from ogy.convert.coerce import mapping, value
@@ -112,4 +112,4 @@ def created_targets(step: Step, sets: dict[str, Value], item: Candidate, src: So
             created.append(v3)
         elif kind == "confirm":
             confirmed.append(v3)
-    return Step(step.answer, tuple(created), step.rev, tuple(confirmed))
+    return replace(step, created=tuple(created), confirmed=tuple(confirmed))
