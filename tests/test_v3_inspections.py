@@ -23,7 +23,7 @@ from ogy.v3.snapshot import base_path, load
 from ogy.v3.transactions import preview_batch
 from ogy.v3.values import FillValue, Unresolved, Value
 
-SHOP = Path("tests/fixtures/v3/pet-shop")
+SHOP = Path("tests/fixtures/v3/pet-shop/entries")
 
 
 @LAYOUTS
@@ -291,7 +291,7 @@ def test_changed_shop_hold_rejects_entire_batch(tmp_path, capsys, v3_fixtures):
     assert finding.addresses == ("parameter/hold",)
     batch_file = tmp_path / "batch.yml"
     any_yaml.replace(batch_file, batch)
-    assert run(["put", str(v3_fixtures / "pet-shop"), "--preview", "--file", str(batch_file)]) == 0
+    assert run(["put", str(v3_fixtures / "pet-shop" / "entries"), "--preview", "--file", str(batch_file)]) == 0
     assert "preview valid" in capsys.readouterr().out
     root = tmp_path / "entries"
     copytree(SHOP, root)

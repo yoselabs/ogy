@@ -14,7 +14,7 @@ from ogy.v3.cli import run
 from ogy.v3.model import EffectiveAnswer, Record
 from ogy.v3.snapshot import load
 
-POND = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop"
+POND = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop/entries"
 
 
 @pytest.fixture

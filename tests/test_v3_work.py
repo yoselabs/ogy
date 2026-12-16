@@ -15,7 +15,7 @@ from ogy.v3.rules import Rule
 from ogy.v3.snapshot import Context, Snapshot, load
 from ogy.v3.work import Status, computed_work
 
-SHOP = Path("tests/fixtures/v3/pet-shop")
+SHOP = Path("tests/fixtures/v3/pet-shop/entries")
 T1 = Path("evals/T1-capture/sol/entries")
 
 
@@ -109,7 +109,7 @@ def test_unknown_reasons_remain_agent_research_without_owner_questions():
 
 def test_check_prints_three_sections_without_changing_findings(capsys, v3_fixtures):
     """Given the shop, plain check prints derived work while keeping its ordinary result."""
-    assert run(["check", str(v3_fixtures / "pet-shop")]) == 0
+    assert run(["check", str(v3_fixtures / "pet-shop" / "entries")]) == 0
     output = capsys.readouterr().out
     assert "waiting:\n" in output
     assert "owner questions (to ask):\n" in output

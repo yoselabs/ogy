@@ -161,7 +161,7 @@ def test_effect_target_must_be_part_of_recorded_transition(tmp_path):
 @pytest.mark.parametrize("fill", ["missing", "null", "mapping", "valid"])
 def test_unresolved_or_invalid_history_fills_cannot_grant_gaps(tmp_path, layout, pending, fill):
     root = tmp_path / layout
-    copytree(Path("tests/fixtures/v3/delegate-missing"), root)
+    copytree(Path("tests/fixtures/v3/delegate-missing/entries"), root)
     policy = cast("dict[str, Value]", any_yaml.load_plain(Path("tests/fixtures/v3/gap-decisions/accepted.yml").read_text(encoding="utf-8")))
     policy.update(
         id="policy",
@@ -269,7 +269,7 @@ def test_warm_projection_observes_history_replacement_without_following_candidat
 @LAYOUTS
 def test_all_independent_exception_evidence_survives_enumeration_and_save(tmp_path, layout):
     root = tmp_path / layout
-    copytree(Path("tests/fixtures/v3/delegate-missing"), root)
+    copytree(Path("tests/fixtures/v3/delegate-missing/entries"), root)
     raw = cast("dict[str, Value]", any_yaml.load_plain(Path("tests/fixtures/v3/gap-decisions/accepted.yml").read_text(encoding="utf-8")))
     for name in ("a", "b", "c"):
         any_yaml.replace(root / f"decision/{name}.yml", {**raw, "id": name})
@@ -388,7 +388,7 @@ def test_carried_bindings_use_locked_history_even_with_imports(tmp_path, monkeyp
 def test_returned_save_projection_tracks_history_replacement(tmp_path, layout, imported):
     """A2: returned snapshots have the same evidence lifetime as reopened snapshots."""
     root = tmp_path / layout
-    copytree(Path("tests/fixtures/v3/delegate-missing"), root)
+    copytree(Path("tests/fixtures/v3/delegate-missing/entries"), root)
     raw = cast("dict[str, Value]", any_yaml.load_plain(Path("tests/fixtures/v3/gap-decisions/accepted.yml").read_text(encoding="utf-8")))
     any_yaml.replace(root / "decision/policy.yml", {**raw, "id": "policy"})
     any_yaml.replace(root / "history/events/approved.yml", account(load(root), chose="accept", include_duration=False))
@@ -681,7 +681,7 @@ def test_imported_reservations_precede_carried_absence_validation(tmp_path, layo
 def test_history_mappings_cannot_change_a_warm_projection_in_place(tmp_path, layout, field, mutation):
     """A2: exposed maps and constructor aliases cannot mutate retained review evidence."""
     root = tmp_path / layout
-    copytree(Path("tests/fixtures/v3/delegate-missing"), root)
+    copytree(Path("tests/fixtures/v3/delegate-missing/entries"), root)
     raw = cast("dict[str, Value]", any_yaml.load_plain(Path("tests/fixtures/v3/gap-decisions/accepted.yml").read_text(encoding="utf-8")))
     any_yaml.replace(root / "decision/policy.yml", {**raw, "id": "policy"})
     any_yaml.replace(root / "history/events/approved.yml", account(load(root), chose="accept", include_duration=False))

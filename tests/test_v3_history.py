@@ -382,7 +382,7 @@ def test_a_chain_orders_whole_events_with_an_unchanged_shared_target(tmp_path):
 
 def test_pet_shop_pending_three_days_retains_the_five_day_baseline(tmp_path):
     root = tmp_path / "facts"
-    copytree("tests/fixtures/v3/pet-shop", root)
+    copytree("tests/fixtures/v3/pet-shop/entries", root)
     hold_path = root / "parameter/hold.yml"
     five = record_data(load(root).entries["parameter/hold"])
     five["value"] = 5

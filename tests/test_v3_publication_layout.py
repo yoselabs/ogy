@@ -103,7 +103,7 @@ def test_entries_publication_keeps_unrelated_surroundings(tmp_path, monkeypatch,
             (parent / area).mkdir()
         root = parent / "software/storage/entries"
     elif surroundings == "fixture":
-        copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
+        copytree(Path(__file__).parent / "fixtures/v3/pet-shop/entries", root)
     before = contents(parent)
     batch = tmp_path / "batch.yml"
     any_yaml.replace(

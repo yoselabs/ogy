@@ -35,7 +35,7 @@ def test_removed_ledger_reserves_global_ids_at_later_revisions(repo, monkeypatch
     """ogy-sr30: Given removal then recreation commits, HEAD and the working copy refuse reuse as R1."""
     monkeypatch.chdir(repo)
     root = repo / "entries"
-    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop/entries", root)
     retain_loss(root, "first", {"kind": "pain", "id": identity, "area": "shop"})
     retain_loss(root, "second", {"kind": "term", "id": "Another", "area": "other"})
     removed_commit = commit(repo, "removed id recorded")
@@ -136,7 +136,7 @@ def test_removed_parts_keep_parent_and_area_scope(repo, monkeypatch, capsys, add
     """The v3 reader requires conversion; a v1 ledger cannot supply parallel reservations."""
     monkeypatch.chdir(repo)
     root = repo / "entries"
-    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop/entries", root)
     write_removed_ledger(root, address)
     commit(repo, "legacy qualified reservation")
     for revision in (".", "HEAD"):
@@ -176,7 +176,7 @@ QUALIFIED_PARTS = {
 )
 def test_qualified_removed_parts_differential_matches_v1(tmp_path, address):
     """Former v1 differential inputs now require conversion rather than a second ledger."""
-    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", tmp_path / "entries")
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop/entries", tmp_path / "entries")
     write_removed_ledger(tmp_path / "entries", address)
     snapshot = load(tmp_path / "entries")
     assert snapshot.errors
@@ -190,7 +190,7 @@ def test_deep_legacy_ledgers_require_conversion_before_decoding(repo, monkeypatc
     """A deep v1 ledger cannot silently suppress reservation evidence."""
     monkeypatch.chdir(repo)
     root = repo / "entries"
-    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop/entries", root)
     ledger = root / "product/shop/deeper/removed.yml"
     ledger.parent.mkdir(parents=True)
     ledger.write_bytes(content)
@@ -206,7 +206,7 @@ def test_removed_ledger_file_types_have_revision_parity(repo, monkeypatch, capsy
     """ogy-sr30: Given a nonregular or undecodable ledger, checkout and HEAD both refuse readiness."""
     monkeypatch.chdir(repo)
     root = repo / "entries"
-    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop/entries", root)
     ledger = root / "product/shop/removed.yml"
     ledger.parent.mkdir(parents=True)
     if shape == "symlink":
@@ -238,7 +238,7 @@ def test_legacy_reservation_files_require_conversion_at_every_depth(repo, monkey
     """No v1 reservation layout supplies a parallel ledger to v3."""
     monkeypatch.chdir(repo)
     root = repo / "entries"
-    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop/entries", root)
     write_removed_ledger(root, f"{home}/pain/former", home=home, part=False)
     commit(repo, "ledger depth")
     for revision in (".", "HEAD"):
@@ -253,7 +253,7 @@ def test_removed_entry_identity_stays_reserved_across_areas(repo, monkeypatch):
 
     monkeypatch.chdir(repo)
     root = repo / "entries"
-    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop/entries", root)
     retain_loss(root, "retired", {"kind": "pain", "id": "former", "area": "other"})
     any_yaml.replace(root / "term/former.yml", {"kind": "term", "id": "former", "area": "shop", "says": "Former."})
     commit(repo, "entry identity reused in another area")

@@ -14,7 +14,7 @@ from ogy.v3.model import EffectiveAnswer, Record, Value, literal_data, parse_fie
 from ogy.v3.records import record_data
 from ogy.v3.snapshot import Snapshot, load
 
-SHOP = Path(__file__).parent / "fixtures/v3/pet-shop"
+SHOP = Path(__file__).parent / "fixtures/v3/pet-shop/entries"
 T1 = Path("evals/T1-capture/sol/entries")
 
 

@@ -13,7 +13,7 @@ DECISION = "decision/hold-policy"
 
 
 def shop():
-    snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop"))
+    snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop/entries"))
     snapshot.entries["parameter/hold"].write("value", 5)
     record_answer(snapshot, DECISION, "long", identity="five")
     return snapshot

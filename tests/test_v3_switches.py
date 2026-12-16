@@ -53,7 +53,7 @@ def replacement_patch(before: Value, after: Value) -> Value:
 
 @LAYOUTS
 def test_pet_shop_long_short_long_keeps_three_immutable_receipts(tmp_path, layout):
-    root = copytree(Path("tests/fixtures/v3/pet-shop"), tmp_path / layout)
+    root = copytree(Path("tests/fixtures/v3/pet-shop/entries"), tmp_path / layout)
     retained = {}
     for option, amount in (("long", 5), ("short", 3), ("long", 5)):
         result = choose(root, option, decision="decision/hold-policy")

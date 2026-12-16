@@ -40,26 +40,26 @@ def test_delegate_capture_exposes_eventual_result_and_timing(capsys, t1_capture)
     }
 
 
-@pytest.mark.parametrize("command", [[], ["check", str(FIXTURES / "pet-shop")], ["show", "flow/launch"]])
+@pytest.mark.parametrize("command", [[], ["check", str(FIXTURES / "pet-shop" / "entries")], ["show", "flow/launch"]])
 def test_help_and_unknown_flags_are_read_only(command, capsys):
     with pytest.raises(SystemExit) as exited:
         run([*command, "--help"])
     assert exited.value.code == 0
     assert "usage:" in capsys.readouterr().out
     with pytest.raises(SystemExit) as exited:
-        run([*(command or ["check", str(FIXTURES / "pet-shop")]), "--nonexistent"])
+        run([*(command or ["check", str(FIXTURES / "pet-shop" / "entries")]), "--nonexistent"])
     assert exited.value.code == 2
     assert "unrecognized arguments: --nonexistent" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("fixture", ["pet-shop", "delegate-handled"])
 def test_complete_flow_is_ready(fixture, capsys, v3_fixtures):
-    assert run(["check", str(v3_fixtures / fixture), "--ready", "flow/launch"]) == 0
+    assert run(["check", str(v3_fixtures / fixture / "entries"), "--ready", "flow/launch"]) == 0
     assert "ready" in capsys.readouterr().out
 
 
 def test_detached_call_without_handling_is_incomplete(capsys, v3_fixtures):
-    assert run(["check", str(v3_fixtures / "delegate-missing")]) == 0
+    assert run(["check", str(v3_fixtures / "delegate-missing" / "entries")]) == 0
     lines = capsys.readouterr().out
     assert "C5d flow/launch#steps/spawn" in lines
     assert "C5f flow/launch#steps/spawn" in lines
@@ -84,7 +84,7 @@ def test_malformed_entry_is_refused_per_file(tmp_path, capsys, content):
 
 
 def test_show_reads_entry(capsys, v3_fixtures):
-    assert run(["show", "flow/launch", str(v3_fixtures / "delegate-handled")]) == 0
+    assert run(["show", "flow/launch", str(v3_fixtures / "delegate-handled" / "entries")]) == 0
     assert "spawn" in capsys.readouterr().out
 
 
@@ -106,7 +106,7 @@ def test_show_reads_entry(capsys, v3_fixtures):
     ],
 )
 def test_declared_obligations_are_checked(tmp_path, capsys, *, fixture, file, old, new, check):
-    shutil.copytree(FIXTURES / fixture, tmp_path, dirs_exist_ok=True)
+    shutil.copytree(FIXTURES / fixture / "entries", tmp_path, dirs_exist_ok=True)
     path = tmp_path / file
     text = path.read_text()
     assert old in text
@@ -116,7 +116,7 @@ def test_declared_obligations_are_checked(tmp_path, capsys, *, fixture, file, ol
 
 
 def test_hints_do_not_block_readiness(tmp_path, capsys):
-    shutil.copytree(FIXTURES / "pet-shop", tmp_path, dirs_exist_ok=True)
+    shutil.copytree(FIXTURES / "pet-shop" / "entries", tmp_path, dirs_exist_ok=True)
     path = tmp_path / "flow/launch.yml"
     path.write_text("\n".join(line for line in path.read_text().splitlines() if "via:" not in line))
     assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 0
@@ -124,13 +124,13 @@ def test_hints_do_not_block_readiness(tmp_path, capsys):
 
 
 def test_readiness_includes_incoming_caller_obligations(capsys, v3_fixtures):
-    assert run(["check", str(v3_fixtures / "delegate-missing"), "--ready", "flow/worker"]) == 1
+    assert run(["check", str(v3_fixtures / "delegate-missing" / "entries"), "--ready", "flow/worker"]) == 1
     assert "C5d flow/launch#steps/spawn" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("mutation", ["duplicate", "wrong-path", "patch-type", "nested-field", "destination"])
 def test_nested_shape_and_identity_faults_are_refused(tmp_path, capsys, mutation):
-    shutil.copytree(FIXTURES / "pet-shop", tmp_path, dirs_exist_ok=True)
+    shutil.copytree(FIXTURES / "pet-shop" / "entries", tmp_path, dirs_exist_ok=True)
     flow = tmp_path / "flow/launch.yml"
     decision = tmp_path / "decision/hold-policy.yml"
     if mutation == "duplicate":
@@ -148,7 +148,7 @@ def test_nested_shape_and_identity_faults_are_refused(tmp_path, capsys, mutation
 
 
 def test_read_commands_leave_inputs_unchanged(tmp_path, capsys):
-    shutil.copytree(FIXTURES / "delegate-handled", tmp_path, dirs_exist_ok=True)
+    shutil.copytree(FIXTURES / "delegate-handled" / "entries", tmp_path, dirs_exist_ok=True)
     before = {path.relative_to(tmp_path): path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()}
     assert run(["check", str(tmp_path)]) == 0
     assert run(["show", "flow/launch", str(tmp_path)]) == 0
@@ -157,7 +157,7 @@ def test_read_commands_leave_inputs_unchanged(tmp_path, capsys):
 
 
 def test_ready_follows_receiving_flow_and_its_missing_continuation(tmp_path, capsys):
-    shutil.copytree(FIXTURES / "delegate-handled", tmp_path, dirs_exist_ok=True)
+    shutil.copytree(FIXTURES / "delegate-handled" / "entries", tmp_path, dirs_exist_ok=True)
     launch = tmp_path / "flow/launch.yml"
     launch.write_text(launch.read_text().replace("step: flow/launch#steps/handle-report", "flow: flow/receiver"))
     receiver = tmp_path / "flow/receiver.yml"
@@ -177,7 +177,7 @@ def test_ready_follows_receiving_flow_and_its_missing_continuation(tmp_path, cap
 
 @pytest.mark.parametrize("waits", ["true", "false"])
 def test_waiting_and_detached_calls_both_owe_result_handling(tmp_path, capsys, waits):
-    shutil.copytree(FIXTURES / "delegate-missing", tmp_path, dirs_exist_ok=True)
+    shutil.copytree(FIXTURES / "delegate-missing" / "entries", tmp_path, dirs_exist_ok=True)
     launch = tmp_path / "flow/launch.yml"
     launch.write_text(launch.read_text().replace("waits: false", "waits: " + waits))
     assert run(["check", str(tmp_path)]) == 0
@@ -186,7 +186,7 @@ def test_waiting_and_detached_calls_both_owe_result_handling(tmp_path, capsys, w
 
 
 def test_closed_cycle_requires_completion_or_designed_continuing_responsibility(tmp_path, capsys):
-    shutil.copytree(FIXTURES / "delegate-handled", tmp_path, dirs_exist_ok=True)
+    shutil.copytree(FIXTURES / "delegate-handled" / "entries", tmp_path, dirs_exist_ok=True)
     worker = tmp_path / "flow/worker.yml"
     worker.write_text(worker.read_text().replace("complete: Report available.", "step: flow/worker#steps/work"))
     assert run(["check", str(tmp_path), "--ready", "flow/worker"]) == 1
@@ -194,7 +194,7 @@ def test_closed_cycle_requires_completion_or_designed_continuing_responsibility(
 
 
 def test_state_move_cannot_cross_term_owners(tmp_path, capsys):
-    shutil.copytree(FIXTURES / "pet-shop", tmp_path, dirs_exist_ok=True)
+    shutil.copytree(FIXTURES / "pet-shop" / "entries", tmp_path, dirs_exist_ok=True)
     animal = tmp_path / "term/animal.yml"
     (tmp_path / "term/other.yml").write_text(animal.read_text().replace("id: animal", "id: other"))
     flow = tmp_path / "flow/launch.yml"
@@ -223,7 +223,7 @@ def test_missing_semantic_descriptions_remain_incomplete_drafts(tmp_path, capsys
 
 @pytest.mark.parametrize("initiated", [False, True])
 def test_event_and_call_cycles_need_an_outside_initiator(tmp_path, capsys, initiated):
-    shutil.copytree(FIXTURES / "delegate-handled", tmp_path, dirs_exist_ok=True)
+    shutil.copytree(FIXTURES / "delegate-handled" / "entries", tmp_path, dirs_exist_ok=True)
     path = tmp_path / "flow/launch.yml"
     data = record_data(load(tmp_path).entries["flow/launch"])
     data["entries"] = [{"id": "loop", "kind": "event", "source": "flow/launch#outcomes/spawn/ack"}]
@@ -235,7 +235,7 @@ def test_event_and_call_cycles_need_an_outside_initiator(tmp_path, capsys, initi
 
 
 def test_detached_ack_must_be_immediate(tmp_path, capsys):
-    shutil.copytree(FIXTURES / "delegate-handled", tmp_path, dirs_exist_ok=True)
+    shutil.copytree(FIXTURES / "delegate-handled" / "entries", tmp_path, dirs_exist_ok=True)
     path = tmp_path / "flow/launch.yml"
     path.write_text(path.read_text().replace("id: ack", "id: ack\n    after: parameter/deadline"))
     assert run(["check", str(tmp_path)]) == 0
@@ -244,7 +244,7 @@ def test_detached_ack_must_be_immediate(tmp_path, capsys):
 
 @pytest.mark.parametrize("invalid", ["false", "true", "[]", "[3]", "unknown", "''"])
 def test_silence_duration_requires_a_known_scalar(tmp_path, capsys, invalid):
-    shutil.copytree(FIXTURES / "delegate-handled", tmp_path, dirs_exist_ok=True)
+    shutil.copytree(FIXTURES / "delegate-handled" / "entries", tmp_path, dirs_exist_ok=True)
     path = tmp_path / "parameter/deadline.yml"
     path.write_text(path.read_text().replace("value: 3", "value: " + invalid))
     assert run(["check", str(tmp_path)]) == 0
@@ -253,7 +253,7 @@ def test_silence_duration_requires_a_known_scalar(tmp_path, capsys, invalid):
 
 @pytest.mark.parametrize("malformed", [False, True])
 def test_readiness_scopes_links_but_refuses_a_malformed_base(tmp_path, capsys, malformed):
-    shutil.copytree(FIXTURES / "delegate-handled", tmp_path, dirs_exist_ok=True)
+    shutil.copytree(FIXTURES / "delegate-handled" / "entries", tmp_path, dirs_exist_ok=True)
     path = tmp_path / "decision/unrelated.yml"
     path.parent.mkdir()
     path.write_text("id: unrelated\nkind: decision\narea: shop\napplies_to: [flow/missing]\n")
@@ -265,7 +265,7 @@ def test_readiness_scopes_links_but_refuses_a_malformed_base(tmp_path, capsys, m
 
 
 def test_unknown_null_patch_field_is_refused(tmp_path, capsys):
-    shutil.copytree(FIXTURES / "pet-shop", tmp_path, dirs_exist_ok=True)
+    shutil.copytree(FIXTURES / "pet-shop" / "entries", tmp_path, dirs_exist_ok=True)
     path = tmp_path / "decision/hold-policy.yml"
     path.write_text(path.read_text().replace("value: 3", "value: 3\n      typo: null"))
     assert run(["check", str(tmp_path)]) == 3
@@ -275,8 +275,8 @@ def test_unknown_null_patch_field_is_refused(tmp_path, capsys):
 @pytest.mark.parametrize(
     "command",
     [
-        ["check", str(FIXTURES / "pet-shop"), "--rea", "flow/launch"],
-        ["--hel", "check", str(FIXTURES / "pet-shop")],
+        ["check", str(FIXTURES / "pet-shop" / "entries"), "--rea", "flow/launch"],
+        ["--hel", "check", str(FIXTURES / "pet-shop" / "entries")],
         ["show", "flow/launch", "--hel"],
     ],
 )
@@ -289,7 +289,7 @@ def test_flag_abbreviations_are_refused(command, capsys):
 
 @pytest.mark.parametrize("missing", [False, True])
 def test_option_links_resolve_creations_in_the_same_option_only(tmp_path, capsys, missing):
-    shutil.copytree(FIXTURES / "pet-shop", tmp_path, dirs_exist_ok=True)
+    shutil.copytree(FIXTURES / "pet-shop" / "entries", tmp_path, dirs_exist_ok=True)
     data = record_data(load(tmp_path).entries["decision/hold-policy"])
     data["options"] = [
         {
@@ -312,7 +312,7 @@ def test_option_links_resolve_creations_in_the_same_option_only(tmp_path, capsys
 
 
 def test_proposal_must_pick_an_existing_option(tmp_path, capsys):
-    shutil.copytree(FIXTURES / "pet-shop", tmp_path, dirs_exist_ok=True)
+    shutil.copytree(FIXTURES / "pet-shop" / "entries", tmp_path, dirs_exist_ok=True)
     path = tmp_path / "decision/hold-policy.yml"
     path.write_text(path.read_text().replace("chose: short", "chose: absent"))
     assert run(["check", str(tmp_path)]) == 0

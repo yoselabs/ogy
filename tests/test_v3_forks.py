@@ -139,7 +139,7 @@ def assert_writes_refuse(root, snapshot, meaning):
 
 @LAYOUTS
 def test_healthy_fixture_has_no_forks(tmp_path, layout):
-    root = copytree(Path("tests/fixtures/v3/pet-shop"), tmp_path / layout)
+    root = copytree(Path("tests/fixtures/v3/pet-shop/entries"), tmp_path / layout)
     assert not load(root).forks
 
 

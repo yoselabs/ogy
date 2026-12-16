@@ -8,7 +8,7 @@ import pytest
 from ogy.v3 import cli, cli_check, cli_put, cli_show
 from ogy.v3.cli import run
 
-POND = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop"
+POND = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop/entries"
 
 
 @pytest.mark.parametrize("verb, module", [("check", cli_check), ("put", cli_put), ("show", cli_show)], ids=["check", "put", "show"])

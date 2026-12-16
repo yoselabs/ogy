@@ -13,7 +13,7 @@ FIXTURES = Path(__file__).parent / "fixtures" / "v3"
 
 
 def test_new_remote_completion_reopens_ready_caller(tmp_path, capsys):
-    shutil.copytree(FIXTURES / "delegate-handled", tmp_path, dirs_exist_ok=True)
+    shutil.copytree(FIXTURES / "delegate-handled" / "entries", tmp_path, dirs_exist_ok=True)
     args = ["check", str(tmp_path), "--ready", "flow/launch"]
     assert run(args) == 0
     capsys.readouterr()
@@ -39,7 +39,7 @@ def test_new_remote_completion_reopens_ready_caller(tmp_path, capsys):
 
 
 def test_actor_recipient_has_unknown_success_even_with_failure_and_silence_handlers(tmp_path, capsys):
-    shutil.copytree(FIXTURES / "delegate-handled", tmp_path, dirs_exist_ok=True)
+    shutil.copytree(FIXTURES / "delegate-handled" / "entries", tmp_path, dirs_exist_ok=True)
     launch = tmp_path / "flow/launch.yml"
     launch.write_text(launch.read_text().replace("to: flow/worker", "to: actor/service"))
     assert run(["check", str(tmp_path)]) == 0
