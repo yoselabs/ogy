@@ -10,6 +10,7 @@ targets as the converted entries are."""
 from __future__ import annotations
 
 from dataclasses import replace
+lazy from collections.abc import Mapping
 
 from ogy.convert.answer_proof import candidate, instant
 from ogy.convert.answer_report import pending, reasons
@@ -156,19 +157,24 @@ def replay(out: Conversion, found: list[Candidate], rows: dict[str, str]) -> set
     return emitted
 
 
-def propose(out: Conversion, item: Candidate) -> bool:
-    """Write the proposal an agent's answer in force leaves the decision; True when there is one."""
-    proposal = pending(out, item)
-    if proposal is not None:
-        out.entries[item.v3]["proposal"] = proposal
-    return proposal is not None
+def propose(out: Conversion, item: Candidate, accepted: Mapping[str, str]) -> Note | None:
+    """Write the proposal an agent's answer in force leaves the decision, with the note that keeps what it replaced, if any."""
+    found = pending(out, item, accepted)
+    if found is None:
+        return None
+    proposal, text = found
+    out.entries[item.v3]["proposal"] = proposal
+    note = Note(item.entry.address, text or f"the agent's answer is the decision's proposal: {proposal['why']}", "proposal")
+    out.notes.append(note)
+    return note
 
 
-def restore(entry: dict[str, Value], old: Value) -> None:
+def restore(out: Conversion, item: Candidate, old: Value, note: Note) -> None:
+    out.notes.remove(note)
     if old is None:
-        entry.pop("proposal", None)
+        out.entries[item.v3].pop("proposal", None)
     else:
-        entry["proposal"] = old
+        out.entries[item.v3]["proposal"] = old
 
 
 DELEGATED_TO_FABLE = (
@@ -196,22 +202,21 @@ def emit_answers(out: Conversion, entries: list[V1Entry], plan: Plan, history: V
         else:
             found.append(got)
     clashing(found, rows, out.entries)
-    saved: dict[str, Value] = {}
+    saved: dict[str, tuple[Value, Note]] = {}
     for item in found:
         before = out.entries[item.v3].get("proposal")
-        if item.entry.address not in rows and propose(out, item):
-            saved[item.v3] = before
+        note = propose(out, item, plan.accepted) if item.entry.address not in rows else None
+        if note is not None:
+            saved[item.v3] = (before, note)
     emitted = replay(out, [item for item in found if item.entry.address not in rows and item.owned], rows)
     for item in found:
         if item.v3 in saved and item.owned and item.entry.address not in emitted:
-            restore(
-                out.entries[item.v3], saved.pop(item.v3)
-            )  # the owner's answer is not carried: the agent's option is no proposal over it
+            restore(out, item, *saved.pop(item.v3))  # the owner's answer is not carried: the agent's option is no proposal over it
     by_address = {item.entry.address: item for item in found}
     for entry in decisions:
         answers = sequence(mapping(plain(entry.data)).get("answers"))
         item = by_address.get(entry.address)
-        why = reasons(out, item, proposed=item.v3 in saved) if item is not None else {}
+        why = reasons(item, plan.accepted, proposed=item.v3 in saved) if item is not None else {}
         run = {step.index for step in item.owned} if item is not None and entry.address in emitted else set()
         out.answers.extend(
             AnswerRow(

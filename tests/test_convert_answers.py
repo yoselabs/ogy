@@ -353,7 +353,48 @@ def test_a_question_edited_in_the_answer_commit_is_listed(tmp_path: Path) -> Non
     }
     conversion = convert_kb(kb(tmp_path), history=Fake(files, {}))
     assert conversion.events == {}
-    assert "edited after the answer" in conversion.answers[0].reason
+    assert "also edited the question" in conversion.answers[0].reason
+
+
+def test_a_decision_created_in_the_answer_commit_is_listed(tmp_path: Path) -> None:
+    """With no parent there is nothing to compare: a later option squashed into the same commit would pass as seen."""
+    files: dict[str, Mapping[str, object]] = {"c1": {HOLD: {**ASKED, "answers": [ANSWER]}, HOLD_QUANTITY: [QUANTITY]}, "c1^": {}}
+    conversion = convert_kb(kb(tmp_path), history=Fake(files, {}))
+    assert conversion.events == {}
+    assert "also created the decision" in conversion.answers[0].reason
+
+
+def test_a_proposal_changed_in_the_answer_commit_lists_even_an_answer_that_sets_nothing(tmp_path: Path) -> None:
+    asked = {**CHOICE, "proposal": {"chose": "yes", "why": "Small."}}
+    parent = {**CHOICE, "proposal": {"chose": "no", "why": "Big."}}
+    files: dict[str, Mapping[str, object]] = {"c1": {HOLD: {**asked, "answers": [OWNER_YES]}}, "c1^": {HOLD: parent}}
+    conversion = convert_kb(small(tmp_path, {HOLD: {**asked, "answers": [OWNER_YES]}}), history=Fake(files, {}))
+    assert conversion.events == {}
+    assert "also edited the question, an option or the proposal" in conversion.answers[0].reason
+
+
+def decided_case(tmp_path: Path, *, then: str | None, now: str, parent: str | bool | None = False) -> Conversion:
+    """A choice-only answer to `yes`: its decided line reads `then` at the answer commit (`parent` before it) and `now` today."""
+
+    def asked(line: str | None) -> dict[str, object]:
+        yes = {"label": "Yes", **({"decided": line} if line else {})}
+        return {**CHOICE, "options": {**CHOICE["options"], "yes": yes}}
+
+    before = asked(then if parent is False else (None if parent is None or parent is True else parent))
+    files: dict[str, Mapping[str, object]] = {"c1": {HOLD: {**asked(then), "answers": [OWNER_YES]}}, "c1^": {HOLD: before}}
+    return convert_kb(small(tmp_path, {HOLD: {**asked(now), "answers": [OWNER_YES]}}), history=Fake(files, {}))
+
+
+def test_a_decided_line_reworded_since_the_answer_lists_it(tmp_path: Path) -> None:
+    reworded = decided_case(tmp_path / "reworded", then="The starter card.", now="The starter review card.")
+    assert reworded.events == {}
+    assert "decided line" in reworded.answers[0].reason
+    assert decided_case(tmp_path / "dropped", then="The starter card.", now="").events == {}
+
+
+def test_a_decided_line_written_with_or_after_the_answer_is_not_a_change(tmp_path: Path) -> None:
+    assert decided_case(tmp_path / "later", then=None, now="Written later.").events
+    assert decided_case(tmp_path / "with", then="Written with the answer.", now="Written with the answer.", parent=None).events
 
 
 def test_answers_out_of_time_order_are_listed(tmp_path: Path) -> None:
@@ -379,8 +420,10 @@ def test_an_agents_answer_whose_option_changes_the_targets_leaves_the_owners_ans
     conversion = convert_kb(root, history=chain_history())
     owner, agent = (row.reason for row in conversion.answers)
     assert conversion.events == {}
-    assert "could not replay" in owner
-    assert "agent answer under product/shop/decision/grant: not carried" in agent
+    assert (
+        "reads otherwise today" in owner
+    )  # the agent's change must not be attributed to the owner, even where v3 cannot tell the two apart
+    assert "reads otherwise today" in agent
     assert "proposal" not in conversion.entries["decision/hold"]
 
 
@@ -417,8 +460,8 @@ def test_an_agents_answer_alone_is_the_decisions_pending_proposal(tmp_path: Path
     assert conversion.events == {}
     proposal = mapping(conversion.entries["decision/hold"]["proposal"])
     assert proposal["chose"] == "no"
-    assert "Answered by the agent under product/shop/decision/grant on 2026-12-02" in str(proposal["why"])
-    assert "v1 proposed yes" in str(proposal["why"])
+    assert proposal["why"] == "Small is easy."  # the reason v1 gave for `yes` is kept as written
+    assert any("answered no under product/shop/decision/grant" in note.text and "v1 proposed yes" in note.text for note in conversion.notes)
     assert "pending proposal" in conversion.answers[0].reason
 
 
@@ -477,15 +520,35 @@ def test_a_target_that_stood_otherwise_before_the_answer_lists_the_answer(tmp_pa
     assert "more than its stamp" in conversion.answers[0].reason
 
 
-PART = "product/shop/workflow/hold/step/check"
+PART = "product/shop/workflow/keeping/step/check"
 
 
-def test_an_effect_the_converted_option_does_not_hold_is_skipped(tmp_path: Path) -> None:
-    """A part has no entry of its own in v3: the answer is carried with the targets that do."""
+WORKFLOW = "product/shop/workflow/keeping.yml"
+
+
+def part_case(tmp_path: Path, *, left: str, now: str = "Check the hold.") -> Conversion:
+    """The answer sets a workflow step (a part: no v3 entry of its own); the step reads `left` at the answer commit and `now` today."""
     options = {**cast("Mapping[str, object]", ASKED["options"])}
     long = cast("Mapping[str, Mapping[str, object]]", options["long"])
     options["long"] = {**long, "sets": {**long["sets"], PART: {"says": "Check the hold."}}}
     asked = {**ASKED, "options": options}
-    files: dict[str, Mapping[str, object]] = {"c1": {HOLD: {**asked, "answers": [ANSWER]}, HOLD_QUANTITY: [QUANTITY]}, "c1^": {HOLD: asked}}
-    conversion = convert_kb(kb(tmp_path, options=options), history=Fake(files, {}))
-    assert conversion.answers[0].emitted
+
+    def flow(says: str) -> dict[str, object]:
+        return {"says": "Hold a pet.", "start": "check", "steps": {"check": {"says": says, "actor": "product/shared/actor/owner"}}}
+
+    files: dict[str, Mapping[str, object]] = {
+        "c1": {HOLD: {**asked, "answers": [ANSWER]}, HOLD_QUANTITY: [QUANTITY], WORKFLOW: flow(left)},
+        "c1^": {HOLD: asked, WORKFLOW: flow("Before.")},
+    }
+    root = small(tmp_path, {HOLD: {**asked, "answers": [ANSWER]}, HOLD_QUANTITY: [QUANTITY], WORKFLOW: flow(now)})
+    return convert_kb(root, history=Fake(files, {}))
+
+
+def test_an_effect_the_converted_option_does_not_hold_is_skipped(tmp_path: Path) -> None:
+    """A part has no entry of its own in v3: the answer is carried with the targets that do, once Git shows the part as prescribed."""
+    assert part_case(tmp_path, left="Check the hold.").answers[0].emitted
+
+
+def test_a_workflow_part_is_proven_like_an_entry(tmp_path: Path) -> None:
+    assert "independent edit" in part_case(tmp_path / "left", left="Something else.").answers[0].reason
+    assert "no longer reads" in part_case(tmp_path / "now", left="Check the hold.", now="Edited later.").answers[0].reason
