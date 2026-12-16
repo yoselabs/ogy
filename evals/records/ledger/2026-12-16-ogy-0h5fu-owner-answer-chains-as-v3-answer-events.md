@@ -3,11 +3,14 @@
 **Untested as an agent eval**; deterministic, Git history as input. Question: can the converter emit the whole chain of an answered-and-switched decision, each
 step an event following the one before, with created targets' bases absent? Primary metric: v1 owner answers carried as events, none guessed; adopt if a
 converted chain imports, ends at the converted target and can be switched and withdrawn.
-Result: 250 of 579 answers emitted (92 before); 329 listed with a reason in `evals/convert/own-kb/answers.md`. A chain is emitted only when every step is in a commit
-of its own, the question and chosen option are unedited since, the first step's created targets were absent before it, and v3's replay of the last step reproduces
-the converted entries; one unproven step lists the whole chain. Two corrections to part 1: the first commit has no parent (its absent parent is now read as empty, not
-as incomplete history), and a proposal written in the answer commit only blocks an answer whose option sets something. Replays now start each chain from the base:
-sharing one growing history made the conversion take 80 minutes, now 93 s. Not carried yet: delegated answers (81), deletions and parts (50), targets that
-existed before the answer (32), edited options (118), same-commit proposals with effects (15), no converted decision (14), two answers in one commit (14),
-v3 replay refusals (3), ledger-touched (2).
+Result: 183 of 579 answers emitted (92 before); 402 listed with a reason in `evals/convert/own-kb/answers.md`. A chain is emitted only when every step is in a commit
+of its own, the question and every option are unedited since (the receipt keeps the decision as converted), a target an earlier step created was not edited between
+the two answers, the first step's created targets were absent before it, the answers match history field for field (only the dropped `from` is ignored), and v3's
+replay of the last step reproduces the converted entries; one unproven step lists the whole chain. Astra round 1 (3 P1, 2 P2) fixed: an intervening edit between two
+answers, a shallow boundary read as a root commit (the commit's parent headers are read), a delegation removed from an answer since, and an edited sibling option
+(back to the strict comparison of all options: 225 answers listed; carrying them needs the decision as it stood, a deferred follow-up). Not fixed: switching back to a
+creating option (`long, short, long`) is refused by v3 once the entry exists, so that chain is listed. First commit's absent parent reads as empty; a proposal in the
+answer commit blocks only an answer whose option sets something. Each chain replays from the base: one shared growing history took 80 minutes, now 93 s. Not carried
+yet: edited options 225, delegated 85, deletions and parts 35, targets that existed before 16, no converted decision 14, two answers in one commit 14, same-commit
+proposals with effects 8, v3 replay refusals 3, ledger-touched 2.
 Record: ogy-0h5fu.

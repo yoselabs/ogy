@@ -4,29 +4,29 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 
 ## Summary
 
-- v3 entries built: 662 (invalid: 0)
-- history events built: 327; retained content: 305
-- owner answers: 250 emitted as answer events, 329 listed (history cannot establish them)
+- v3 entries built: 665 (invalid: 0)
+- history events built: 260; retained content: 263
+- owner answers: 183 emitted as answer events, 402 listed (history cannot establish them)
 - rule and decision pairs merged: 41
 - id clashes refused: 14
-- identity rows by status: converted 2118, folded 4, lost 44, merged 125, refused 48, removed 93
-- top-level fields (partial: read, part of it has no home) by status: awaiting-4b 385, converted 2156, lost 1116, partial 348, refused 145
-- loss rows: 2310; reviewed readings: 1883
+- identity rows by status: converted 2128, folded 4, lost 44, merged 125, refused 48, removed 93
+- top-level fields (partial: read, part of it has no home) by status: awaiting-4b 426, converted 2132, lost 1122, partial 349, refused 145
+- loss rows: 2317; reviewed readings: 1897
 - built files not carried: 147 (299 lines)
 - unaccounted values: 0
 - unread inputs: 0
-- v3 check findings on the converted base: 1034 (CALL_DESCRIPTION 2, CALL_HANDLING 8, CALL_TIMING 2, DATA_REASON 2, ENTRY_ID 1, ENTRY_LINK 344, FLOW_START 25, KNOWN_REASON 350, MISSING_ALTERNATIVES 66, PARAMETER_CONSUMER 11, ROOTED_REASON 194, STEP_ACTION 12, STEP_REACHABILITY 2, SUBJECT_ID 14, UNANSWERED_PAIN 1)
+- v3 check findings on the converted base: 1042 (CALL_DESCRIPTION 2, CALL_HANDLING 8, CALL_TIMING 2, DATA_REASON 2, ENTRY_ID 1, ENTRY_LINK 353, FLOW_START 25, KNOWN_REASON 350, MISSING_ALTERNATIVES 66, PARAMETER_CONSUMER 11, ROOTED_REASON 197, STEP_ACTION 12, STEP_REACHABILITY 2, SUBJECT_ID 10, UNANSWERED_PAIN 1)
 
 ## awaiting phase 4b (owner decision)
 
-385 top-level fields hold owner agreements or answers; none was converted.
+426 top-level fields hold owner agreements or answers; none was converted.
 
 | field | count |
 |---|---|
 | agreed | 176 |
-| answers | 209 |
+| answers | 250 |
 
-926 nested owner answers (option `decided`, step and attribute `agreed`) wait the same way; 853 option `decided_of` fingerprints wait with them.
+933 nested owner answers (option `decided`, step and attribute `agreed`) wait the same way; 860 option `decided_of` fingerprints wait with them.
 
 ## Id clashes refused
 
@@ -84,9 +84,9 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 | because | §9 kinds, rule: Merged. Applicable policy decision. Literal values → parameter. Field because: A reason is a pain or decision; these targets are neither or are not converted. | 1 | product/inspection/rule/inspection-preserves-declarations |
 | because | §9 kinds, workflow: Kept. Renamed flow. Field because: A reason is a pain or decision; these targets are neither or are not converted. | 1 | product/inspection/workflow/preview-requirement |
 | constrains | §9 kinds, rule: Merged. Applicable policy decision. Literal values → parameter. Field constrains: A rule constrains entries; these have no converted v3 entry to apply to. | 37 | product/capture/rule/agent-hooks-print-what-is-owed |
-| context | §9 kinds, decision: Kept. decision with sparse alternatives and independent proposal. Field context: No decision field holds background text; the question and options carry the meaning. | 433 | product/capture/decision/agent-hooks |
+| context | §9 kinds, decision: Kept. decision with sparse alternatives and independent proposal. Field context: No decision field holds background text; the question and options carry the meaning. | 436 | product/capture/decision/agent-hooks |
 | covers_ends | §9 kinds, case: Merged. Automatic guarded outcome. Field covers_ends: no §9 row names this field; the kind row is cited | 4 | product/checks/workflow/check-and-land |
-| delegates | §9 kinds, option: Merged. decision.options. Field delegates: no §9 row names this field; the kind row is cited | 8 | product/review/decision/judgement-delegation |
+| delegates | §9 kinds, option: Merged. decision.options. Field delegates: no §9 row names this field; the kind row is cited | 9 | product/review/decision/judgement-delegation |
 | derived | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. Field derived: no §9 row names this field; the kind row is cited | 6 | software/viewing/entity/inspection-projection |
 | derived | §9 kinds, state: Merged. term.states. Field derived: no §9 row names this field; the kind row is cited | 2 | product/inspection/entity/inspection-projection/attribute/diagnostics |
 | details | §9 kinds, workflow: Kept. Renamed flow. Field details: no §9 row names this field; the kind row is cited | 2 | software/setup/workflow/init-reads-its-files |
@@ -231,7 +231,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 | src | §9 kinds, setting: Cut / merged. Runtime binding → code. Agreed default → parameter. Override permission → decision. Field src: no §9 row names this field; the kind row is cited | 4 | software/cli/setting/config-file |
 | then | §9 kinds, case: Merged. Automatic guarded outcome. Field then: The destination is no step or end of this flow and no converted flow; v3 names it `unknown`. | 1 | product/setup/workflow/init-repository |
 | title | §9 kinds, actor: Kept. actor, including typed nature or unknown. Field title: No v3 kind has a title field: `says` and the id name an entry. | 1 | product/shared/actor/agent |
-| title | §9 kinds, decision: Kept. decision with sparse alternatives and independent proposal. Field title: No v3 kind has a title field: `says` and the id name an entry. | 321 | product/capture/decision/agent-hooks |
+| title | §9 kinds, decision: Kept. decision with sparse alternatives and independent proposal. Field title: No v3 kind has a title field: `says` and the id name an entry. | 324 | product/capture/decision/agent-hooks |
 | title | §9 kinds, decision: Kept. decision with sparse alternatives and independent proposal. Field title: The removal's own words are not in the content kept for it. | 12 | product/checks/decision/why-kb-checked-in-git |
 | title | §9 kinds, rule: Merged. Applicable policy decision. Literal values → parameter. Field title: No v3 kind has a title field: `says` and the id name an entry. | 3 | software/storage/rule/layers-are-mandatory |
 | type | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. Field type: §9 kinds, attribute: Scalar storage schema stays in code. | 10 | software/viewing/entity/inspection-projection |

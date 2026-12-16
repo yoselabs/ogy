@@ -198,11 +198,12 @@ def test_an_answer_v3_cannot_replay_leaves_its_option_as_converted(tmp_path: Pat
 SWITCH = {"chose": "short", "said": "Three days.", "at": "2026-12-03T09:00:00+00:00", "where": "ai:claude/session-2"}
 
 
-def chain_history(*, lost: bool = False) -> V1History:
+def chain_history(*, lost: bool = False, between: bool = False) -> V1History:
     """Two commits: the first answers `long` and creates the quantity, the second switches to `short` (the quantity then says 3)."""
     first = {HOLD: {**ASKED, "answers": [ANSWER]}, HOLD_QUANTITY: [QUANTITY]}
     second = {HOLD: {**ASKED, "answers": [ANSWER, SWITCH]}, HOLD_QUANTITY: [{**QUANTITY, "is": 3}]}
-    files: dict[str, Mapping[str, object]] = {"c1": first, "c1^": {HOLD: ASKED}, "c2": {} if lost else second, "c2^": first}
+    middle = {**first, HOLD_QUANTITY: [{**QUANTITY, "is": 9}]} if between else first
+    files: dict[str, Mapping[str, object]] = {"c1": first, "c1^": {HOLD: ASKED}, "c2": {} if lost else second, "c2^": middle}
     return Fake(files, {HOLD: [("c1", 1), ("c2", 1)]})
 
 
@@ -234,3 +235,24 @@ def test_a_chain_is_listed_whole_when_one_answer_is_unproven(tmp_path: Path) -> 
     assert conversion.events == {}
     assert all(not row.emitted and row.reason for row in conversion.answers)
     assert len(conversion.answers) == 2
+
+
+def test_a_target_edited_between_two_answers_lists_the_chain(tmp_path: Path) -> None:
+    conversion = convert_kb(chain_kb(tmp_path), history=chain_history(between=True))
+    assert conversion.events == {}
+    assert all("edited between" in row.reason for row in conversion.answers)
+
+
+def test_a_delegation_removed_from_an_answer_since_still_lists_it(tmp_path: Path) -> None:
+    delegated = {**ANSWER, "delegated": "product/shop/decision/other"}
+    fake = Fake({"c1": {HOLD: {**ASKED, "answers": [delegated]}, HOLD_QUANTITY: [QUANTITY]}, "c1^": {HOLD: ASKED}}, {})
+    conversion = convert_kb(kb(tmp_path), history=fake)
+    assert conversion.events == {}
+    assert "Git does not show" in conversion.answers[0].reason
+
+
+def test_a_sibling_option_edited_since_lists_the_answer(tmp_path: Path) -> None:
+    options = {**cast("Mapping[str, object]", ASKED["options"]), "none": {"label": "Destroy everything"}}
+    conversion = convert_kb(kb(tmp_path, options=options), history=history())
+    assert conversion.events == {}
+    assert "edited after the answer" in conversion.answers[0].reason

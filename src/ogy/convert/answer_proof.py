@@ -19,6 +19,7 @@ lazy from ogy.convert.reader import V1Entry
 lazy from ogy.v3.values import Value
 
 KNOWN_ANSWER = frozenset({"chose", "said", "at", "where", "note"})
+LEGACY_ANSWER = frozenset({"from"})  # v1 wrote it once and dropped it; any other field that differs from history is a change
 PLURAL = {kind: file.removesuffix(".yml") for file, kind in LIST_FILES.items()}
 
 
@@ -38,6 +39,7 @@ class Step:
 
     answer: dict[str, Value]
     created: tuple[str, ...]
+    rev: str = ""  # the commit that wrote the answer
 
 
 @dataclass(frozen=True)
@@ -79,11 +81,14 @@ def raw_entry(history: V1History, rev: str, address: str) -> dict[str, Value] | 
     return data if isinstance(data, dict) else None
 
 
-def chosen_shown(data: dict[str, Value], chose: Value) -> dict[str, Value]:
-    """What the answer assented to: the question and the chosen option's label and effects. The other options, the proposal, the reasons,
-    the context and the title were not assented to, and a later rewording of them leaves the answer in force."""
-    option = mapping(mapping(data.get("options")).get(str(chose)))
-    return {"question": data.get("question"), "option": value({"label": option.get("label"), "sets": option.get("sets")})}
+def as_shown(data: dict[str, Value]) -> dict[str, Value]:
+    """What the owner chose between: the question and each option's label and effects. The receipt of an event keeps the decision as the
+    converter holds it, so every option must read as the owner saw it. The proposal, the reasons, the context and the title were not
+    assented to, and a later rewording of them leaves the answer in force."""
+    shown = {
+        key: {"label": mapping(body).get("label"), "sets": mapping(body).get("sets")} for key, body in mapping(data.get("options")).items()
+    }
+    return {"question": data.get("question"), "options": value(shown)}
 
 
 def instant(raw: Value) -> str | None:
@@ -101,8 +106,8 @@ def converted_option(out: Conversion, v3: str, chose: Value) -> dict[str, Value]
 
 
 def kept(answers: list[Value]) -> list[dict[str, Value]]:
-    """The fields of each answer that v3 keeps: v1 once wrote others (`from`) and later dropped them."""
-    return [{key: item for key, item in mapping(answer).items() if key in KNOWN_ANSWER} for answer in answers]
+    """The answers as history can be compared with the current ones: without the legacy field v1 dropped, with everything else."""
+    return [{key: item for key, item in mapping(answer).items() if key not in LEGACY_ANSWER} for answer in answers]
 
 
 def candidate(entry: V1Entry, src: Sources) -> Candidate | str:
@@ -152,18 +157,18 @@ def step_proof(item: Candidate, data: dict[str, Value], index: int, rev: str, sr
     then, parent = raw_entry(src.history, rev, item.entry.address), raw_entry(src.history, f"{rev}^", item.entry.address)
     if then is None or instant(answer.get("at")) is None or kept(sequence(then.get("answers"))) != kept(answers[: index + 1]):
         return "Git does not show this answer as the current one at its commit"
-    if not same_literal(chosen_shown(then, answer.get("chose")), chosen_shown(data, answer.get("chose"))):
-        return "the question or the chosen option was edited after the answer: the converted option is not the one the owner saw"
+    if not same_literal(as_shown(then), as_shown(data)):
+        return "the question or an option was edited after the answer: the options the owner saw are not the converted ones"
     sets = mapping(mapping(mapping(then.get("options")).get(str(answer.get("chose")))).get("sets"))
     if not sets:
-        return Step(answer, ())
+        return Step(answer, (), rev)
     proposal = then.get("proposal")
     if proposal is not None and (parent is None or parent.get("proposal") != proposal):
         return "the answer commit also wrote the proposal, so what it created cannot be told from what the proposal created"
-    return created_targets(Step(answer, ()), sets, rev, item, src)
+    return created_targets(Step(answer, (), rev), sets, item, src)
 
 
-def created_targets(step: Step, sets: dict[str, Value], rev: str, item: Candidate, src: Sources) -> Step | str:
+def created_targets(step: Step, sets: dict[str, Value], item: Candidate, src: Sources) -> Step | str:
     """The step with the targets its option creates, or why a target's before-image is not proven."""
     holds = mapping(converted_option(src.out, item.v3, step.answer.get("chose")).get("sets"))
     created: list[str] = []
@@ -174,8 +179,10 @@ def created_targets(step: Step, sets: dict[str, Value], rev: str, item: Candidat
         if target_v3 not in holds or target_v3 not in src.out.entries or target_v3 in src.touched:
             return f"the effect on {target} did not convert"
         if target_v3 in item.created:
-            continue  # an earlier answer of this decision created it: v3 replays the switch
-        if raw_entry(src.history, f"{rev}^", target) is not None or raw_entry(src.history, rev, target) is None:
+            if raw_entry(src.history, item.steps[-1].rev, target) != raw_entry(src.history, f"{step.rev}^", target):
+                return f"{target} was edited between two answers: its before-image is not the one the earlier answer left"
+            continue  # an earlier answer of this decision created it and nothing touched it since: v3 replays the switch
+        if raw_entry(src.history, f"{step.rev}^", target) is not None or raw_entry(src.history, step.rev, target) is None:
             return f"{target} existed before the answer or was not created by it: its independent content needs the next step"
         created.append(target_v3)
-    return Step(step.answer, tuple(created))
+    return Step(step.answer, tuple(created), step.rev)
