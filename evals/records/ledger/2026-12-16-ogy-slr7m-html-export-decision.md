@@ -1,4 +1,4 @@
-### ogy-slr7m html export has a decision before v1 goes (2026-12-16)
+### ogy-slr7m html export and starter card have decisions before v1 goes (2026-12-16)
 
 Question: does the static HTML export (`serve --out`, `view`, `viewpage`) have an owner answer or a
 proposal before the switch deletes it? Primary metric: `just ogy find` for the export finds an
@@ -15,4 +15,5 @@ nothing, so check hints that its options set nothing (as for `v3-repeat-safety`)
 is a proposal, not an answer.
 
 Verdict: adopt; waits on the owner.
+A second decision, `software/ontology/decision/v3-starter-card` (options plain-decision, port, drop; proposal plain-decision), covers the starter card the v3 capture skill dropped; the other five dropped mechanisms are in deferred bead ogy-3kty8.
 Record: ogy-slr7m.
