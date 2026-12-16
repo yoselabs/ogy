@@ -384,6 +384,6 @@ def test_an_effect_the_converted_option_does_not_hold_is_skipped(tmp_path: Path)
     long = cast("Mapping[str, Mapping[str, object]]", options["long"])
     options["long"] = {**long, "sets": {**long["sets"], PART: {"says": "Check the hold."}}}
     asked = {**ASKED, "options": options}
-    files = {"c1": {HOLD: {**asked, "answers": [ANSWER]}, HOLD_QUANTITY: [QUANTITY]}, "c1^": {HOLD: asked}}
+    files: dict[str, Mapping[str, object]] = {"c1": {HOLD: {**asked, "answers": [ANSWER]}, HOLD_QUANTITY: [QUANTITY]}, "c1^": {HOLD: asked}}
     conversion = convert_kb(kb(tmp_path, options=options), history=Fake(files, {}))
     assert conversion.answers[0].emitted

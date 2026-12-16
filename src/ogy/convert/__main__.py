@@ -165,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
         (out / "identity-map.md").write_text(render_identity_map(conversion))
         (out / "answers.md").write_text(render_answers(conversion))
         any_yaml.replace(out / "base.yml", BASE)
-        any_yaml.replace(out / "events.yml", literal_data({"events": conversion.events, "content": conversion.content}))
+        any_yaml.replace(out / "events.yml", literal_data({"events": dict(conversion.events), "content": dict(conversion.content)}))
     sys.stdout.write(render_summary(conversion, findings))
     return 1 if conversion.unread or conversion.unaccounted() else 0
 
