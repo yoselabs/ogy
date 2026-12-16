@@ -14,3 +14,9 @@ options:
 proposal:
   chose: keep
   why: A put is deliberate maintenance of the mapping; losing the mapping would silently drop work the base records, and keep matches the operation oracle.
+answers:
+- chose: keep
+  said: 'Fable: withdraw keeps the empty mapping, as the v3 design says'
+  at: '2026-12-16T03:41:46+01:00'
+  where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
+  delegated: software/ontology/decision/v3-owner-inputs-delegation

@@ -18,3 +18,9 @@ options:
 proposal:
   chose: areas-renamed
   why: The terms are the owner-agreed words the whole glossary uses; an area is only a folder name and nothing outside its own entries cites its id.
+answers:
+- chose: areas-renamed
+  said: 'Fable: name the areas kind-model and principles; terms keep their words'
+  at: '2026-12-16T03:41:22+01:00'
+  where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
+  delegated: software/ontology/decision/v3-owner-inputs-delegation
