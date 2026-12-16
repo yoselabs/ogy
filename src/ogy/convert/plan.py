@@ -8,6 +8,7 @@ from ogy.convert.model import CONVERTED, FOLDED, MERGED, REFUSED, IdentityRow, R
 from ogy.v3.identities import collision_key
 from ogy.v3.snapshot import Context, validate_context
 lazy from ogy.convert.reader import V1Entry
+lazy from ogy.v3.values import Value
 
 HOSTS = {
     "actor": "actor",
@@ -34,7 +35,7 @@ def v3_area(name: str) -> str:
     return V3_AREAS.get(name, name)
 
 
-BASE = {
+BASE: dict[str, Value] = {
     "format": "ogy-v3",
     "constitution": f"area/{v3_area('constitution')}",
 }  # the converted base's base.yml; every snapshot the converter builds reads it
