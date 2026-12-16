@@ -16,6 +16,7 @@ options:
     - software/ontology/decision/v3-repeat-safety
     - software/ontology/decision/v3-ontology-area-id
     - software/ontology/decision/withdraw-keeps-empty-mapping
+    - software/ontology/decision/v3-starter-card
 proposal:
   chose: fable-decides
   why: The owner asked to move on; delegated answers stay listed in dropped and can be corrected or vetoed at session end.
