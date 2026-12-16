@@ -15,7 +15,7 @@ D-B17). Rows 0 (convert) is separate and waits for the owner to accept the conve
 - Owner accepts the converted KB (phase 4 gate); lane D's converter has run on `docs/kb`; `just ogy3 check` is clean on it.
 - `ogy-4uvz`: branch `claude/v3-mcp-entry-ready` (`ogy mcp` served by v3) merged with main; `tests/test_stdio_serves.py` ported to it.
 - `ogy-byni6` (tools/ogy_beads.py off `ogy.cli`) and `ogy-gysjm` (entry points, justfile, import-linter, contracts, docs that name the v1 CLI) done.
-- Decision on the board and HTML export (section 8 of v1-retirement.md); skills rewritten (lane H) so no skill names a retired verb.
+- Decision on the board and HTML export (section 8 of v1-retirement.md): the board and sync are answered (`software/ontology/decision/v3-retire-sync-board` = retire); the HTML export (`serve --out`, `view`, `viewpage`) waits on the owner: `software/ontology/decision/v3-html-export` (options retire and port; proposal retire, since only the v1 `view` verb and `tests/test_view.py` call it); skills rewritten (lane H) so no skill names a retired verb.
 
 ## The thirteen rows
 
