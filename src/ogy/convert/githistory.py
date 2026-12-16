@@ -20,9 +20,19 @@ class GitHistory:
         try:
             raw = self.git.read_regular(rev, f"{self.kb}/{path}")
         except MissingRevision as error:
+            if rev.endswith("^") and self.is_root(rev.removesuffix("^")):
+                return None  # the first commit has no parent: nothing was there before it
             message = f"{rev} is not in this repository (a shallow clone?)"
             raise LookupError(message) from error
         return None if raw is None else raw.decode()
+
+    def is_root(self, rev: str) -> bool:
+        """True only when the commit object names no parent; a shallow boundary hides parents from `rev-list`, so read the headers."""
+        try:
+            headers = self.git.run(self.repo, "cat-file", "-p", rev).out.split("\n\n", 1)[0].splitlines()
+        except Exception:  # noqa: BLE001 - any failure to ask means the history is not whole
+            return False
+        return bool(headers) and headers[0].startswith("tree ") and not any(line.startswith("parent ") for line in headers)
 
     def answer_commits(self, path: str) -> list[tuple[str, int]]:
         log = self.git.run(self.repo, "log", "--format=%H", "--reverse", "--", f"{self.kb}/{path}").out.split()

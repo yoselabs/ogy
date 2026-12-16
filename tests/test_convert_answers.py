@@ -178,18 +178,93 @@ def test_a_converted_answer_can_be_switched_and_withdrawn(tmp_path: Path) -> Non
     assert "parameter/hold-days" not in load(root).entries
 
 
-def test_an_answer_v3_cannot_replay_leaves_its_option_as_converted(tmp_path: Path) -> None:
-    thin = {
-        **ASKED,
-        "options": {
-            **cast("Mapping[str, object]", ASKED["options"]),
-            "long": {"label": "Five days", "sets": {"product/shop/quantity/hold-days": {"is": 5}}},
-        },
+def test_a_chain_back_to_a_creating_option_is_refused_by_v3_and_leaves_the_option_as_converted(tmp_path: Path) -> None:
+    back = {**ANSWER, "at": "2026-12-04T09:00:00+00:00"}
+    answers = [ANSWER, SWITCH, back]
+    five, three = [{**QUANTITY, "is": 5}], [{**QUANTITY, "is": 3}]
+    files: dict[str, Mapping[str, object]] = {
+        "c1": {HOLD: {**ASKED, "answers": answers[:1]}, HOLD_QUANTITY: five},
+        "c1^": {HOLD: ASKED},
+        "c2": {HOLD: {**ASKED, "answers": answers[:2]}, HOLD_QUANTITY: three},
+        "c2^": {HOLD: {**ASKED, "answers": answers[:1]}, HOLD_QUANTITY: five},
+        "c3": {HOLD: {**ASKED, "answers": answers}, HOLD_QUANTITY: five},
+        "c3^": {HOLD: {**ASKED, "answers": answers[:2]}, HOLD_QUANTITY: three},
     }
-    after = {HOLD: {**thin, "answers": [ANSWER]}, HOLD_QUANTITY: [QUANTITY]}
-    fake = Fake({"c1": after, "c1^": {HOLD: thin}}, {})
-    root = small(tmp_path, {HOLD: {**thin, "answers": [ANSWER]}, HOLD_QUANTITY: [QUANTITY]})
-    conversion = convert_kb(root, history=fake)
+    fake = Fake(files, {HOLD: [("c1", 1), ("c2", 1), ("c3", 1)]})
+    conversion = convert_kb(small(tmp_path, {HOLD: {**ASKED, "answers": answers}, HOLD_QUANTITY: five}), history=fake)
     assert conversion.events == {}
-    assert "could not replay" in conversion.answers[0].reason
+    assert {"could not replay"} == {"could not replay" for row in conversion.answers if "could not replay" in row.reason}
     assert "area" not in mapping(mapping(chosen(conversion, "long")["sets"])["parameter/hold-days"])
+
+
+SWITCH = {"chose": "short", "said": "Three days.", "at": "2026-12-03T09:00:00+00:00", "where": "ai:claude/session-2"}
+
+
+def chain_history(*, lost: bool = False, between: bool = False, first_is: float = 5, middle_is: float = 5) -> V1History:
+    """Two commits: the first answers `long` and creates the quantity, the second switches to `short` (the quantity then says 3)."""
+    first = {HOLD: {**ASKED, "answers": [ANSWER]}, HOLD_QUANTITY: [{**QUANTITY, "is": first_is}]}
+    second = {HOLD: {**ASKED, "answers": [ANSWER, SWITCH]}, HOLD_QUANTITY: [{**QUANTITY, "is": 3}]}
+    middle = {**first, HOLD_QUANTITY: [{**QUANTITY, "is": 9 if between else middle_is}]}
+    files: dict[str, Mapping[str, object]] = {"c1": first, "c1^": {HOLD: ASKED}, "c2": {} if lost else second, "c2^": middle}
+    return Fake(files, {HOLD: [("c1", 1), ("c2", 1)]})
+
+
+def chain_kb(tmp_path: Path) -> Path:
+    return small(
+        tmp_path,
+        {HOLD: {**ASKED, "answers": [ANSWER, SWITCH]}, HOLD_QUANTITY: [{**QUANTITY, "is": 3}]},
+    )
+
+
+def test_a_chain_of_switches_is_one_event_per_answer_that_follows_the_one_before(tmp_path: Path) -> None:
+    conversion = convert_kb(chain_kb(tmp_path), history=chain_history())
+    assert conversion.invalid == []
+    assert [row.emitted for row in conversion.answers] == [True, True]
+    first, second = sorted((read_event(key, data) for key, data in conversion.events.items()), key=lambda event: event.text("at"))
+    assert first.text("said") == "Five days." and second.text("said") == "Three days."
+    assert first.child("base").data == {"parameter/hold-days": None}
+    assert second.records("supersedes")
+    root = tmp_path / "v3"
+    root.mkdir()
+    imported(conversion, root)
+    assert load(root).entries["parameter/hold-days"].value("value") == 3
+    choose(root, "none")
+    assert "parameter/hold-days" not in load(root).entries
+
+
+def test_a_chain_is_listed_whole_when_one_answer_is_unproven(tmp_path: Path) -> None:
+    conversion = convert_kb(chain_kb(tmp_path), history=chain_history(lost=True))
+    assert conversion.events == {}
+    assert all(not row.emitted and row.reason for row in conversion.answers)
+    assert len(conversion.answers) == 2
+
+
+def test_a_target_edited_between_two_answers_lists_the_chain(tmp_path: Path) -> None:
+    conversion = convert_kb(chain_kb(tmp_path), history=chain_history(between=True))
+    assert conversion.events == {}
+    assert all("edited between" in row.reason for row in conversion.answers)
+
+
+def test_a_delegation_removed_from_an_answer_since_still_lists_it(tmp_path: Path) -> None:
+    delegated = {**ANSWER, "delegated": "product/shop/decision/other"}
+    fake = Fake({"c1": {HOLD: {**ASKED, "answers": [delegated]}, HOLD_QUANTITY: [QUANTITY]}, "c1^": {HOLD: ASKED}}, {})
+    conversion = convert_kb(kb(tmp_path), history=fake)
+    assert conversion.events == {}
+    assert "Git does not show" in conversion.answers[0].reason
+
+
+def test_a_sibling_option_edited_since_lists_the_answer(tmp_path: Path) -> None:
+    options = {**cast("Mapping[str, object]", ASKED["options"]), "none": {"label": "Destroy everything"}}
+    conversion = convert_kb(kb(tmp_path, options=options), history=history())
+    assert conversion.events == {}
+    assert "edited after the answer" in conversion.answers[0].reason
+
+
+def test_a_target_left_other_than_the_option_prescribes_lists_the_chain(tmp_path: Path) -> None:
+    for name, fake in {
+        "edited in the answer commit": chain_history(first_is=9, middle_is=9),
+        "retyped between": chain_history(middle_is=5.0),
+    }.items():
+        conversion = convert_kb(chain_kb(tmp_path / name.replace(" ", "-")), history=fake)
+        assert conversion.events == {}, name
+        assert all(row.reason for row in conversion.answers), name

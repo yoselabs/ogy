@@ -1914,6 +1914,9 @@
 | software/ontology/decision/v3-history-layout/option/event-files | decision/v3-history-layout#options/event-files | converted | options |  |
 | software/ontology/decision/v3-history-layout/option/history-plus-content | decision/v3-history-layout#options/history-plus-content | converted | options |  |
 | software/ontology/decision/v3-history-layout/option/single-file | decision/v3-history-layout#options/single-file | converted | options |  |
+| software/ontology/decision/v3-html-export | decision/v3-html-export | converted |  |  |
+| software/ontology/decision/v3-html-export/option/port | decision/v3-html-export#options/port | converted | options |  |
+| software/ontology/decision/v3-html-export/option/retire | decision/v3-html-export#options/retire | converted | options |  |
 | software/ontology/decision/v3-layers-principle | decision/v3-layers-principle | converted |  |  |
 | software/ontology/decision/v3-layers-principle/option/remove | decision/v3-layers-principle#options/remove | converted | options |  |
 | software/ontology/decision/v3-layers-principle/option/reword | decision/v3-layers-principle#options/reword | converted | options |  |
@@ -1921,6 +1924,9 @@
 | software/ontology/decision/v3-ontology-area-id/option/areas-renamed | decision/v3-ontology-area-id#options/areas-renamed | converted | options |  |
 | software/ontology/decision/v3-ontology-area-id/option/refused | decision/v3-ontology-area-id#options/refused | converted | options |  |
 | software/ontology/decision/v3-ontology-area-id/option/terms-renamed | decision/v3-ontology-area-id#options/terms-renamed | converted | options |  |
+| software/ontology/decision/v3-owner-inputs-delegation | decision/v3-owner-inputs-delegation | converted |  |  |
+| software/ontology/decision/v3-owner-inputs-delegation/option/fable-decides | decision/v3-owner-inputs-delegation#options/fable-decides | converted | options |  |
+| software/ontology/decision/v3-owner-inputs-delegation/option/owner-decides | decision/v3-owner-inputs-delegation#options/owner-decides | converted | options |  |
 | software/ontology/decision/v3-parameter-line | decision/v3-parameter-line | converted |  |  |
 | software/ontology/decision/v3-parameter-line/option/config-too | decision/v3-parameter-line#options/config-too | converted | options |  |
 | software/ontology/decision/v3-parameter-line/option/keep | decision/v3-parameter-line#options/keep | converted | options |  |
@@ -1938,6 +1944,9 @@
 | software/ontology/decision/v3-ready-unbuilt-checks/option/blocks | decision/v3-ready-unbuilt-checks#options/blocks | converted | options |  |
 | software/ontology/decision/v3-ready-unbuilt-checks/option/names-gaps | decision/v3-ready-unbuilt-checks#options/names-gaps | converted | options |  |
 | software/ontology/decision/v3-ready-unbuilt-checks/option/unstrike | decision/v3-ready-unbuilt-checks#options/unstrike | converted | options |  |
+| software/ontology/decision/v3-repeat-safety | decision/v3-repeat-safety | converted |  |  |
+| software/ontology/decision/v3-repeat-safety/option/drop | decision/v3-repeat-safety#options/drop | converted | options |  |
+| software/ontology/decision/v3-repeat-safety/option/port | decision/v3-repeat-safety#options/port | converted | options |  |
 | software/ontology/decision/v3-reservation-evidence | decision/v3-reservation-evidence | converted |  |  |
 | software/ontology/decision/v3-reservation-evidence/option/evidence-field | decision/v3-reservation-evidence#options/evidence-field | converted | options |  |
 | software/ontology/decision/v3-reservation-evidence/option/integrity-fault | decision/v3-reservation-evidence#options/integrity-fault | converted | options |  |
@@ -1946,6 +1955,10 @@
 | software/ontology/decision/v3-retire-sync-board | decision/v3-retire-sync-board | converted |  |  |
 | software/ontology/decision/v3-retire-sync-board/option/port | decision/v3-retire-sync-board#options/port | converted | options |  |
 | software/ontology/decision/v3-retire-sync-board/option/retire | decision/v3-retire-sync-board#options/retire | converted | options |  |
+| software/ontology/decision/v3-starter-card | decision/v3-starter-card | converted |  |  |
+| software/ontology/decision/v3-starter-card/option/drop | decision/v3-starter-card#options/drop | converted | options |  |
+| software/ontology/decision/v3-starter-card/option/plain-decision | decision/v3-starter-card#options/plain-decision | converted | options |  |
+| software/ontology/decision/v3-starter-card/option/port | decision/v3-starter-card#options/port | converted | options |  |
 | software/ontology/decision/v3-switch-slices | decision/v3-switch-slices | converted |  |  |
 | software/ontology/decision/v3-switch-slices/option/all | decision/v3-switch-slices#options/all | converted | options |  |
 | software/ontology/decision/v3-switch-slices/option/narrow | decision/v3-switch-slices#options/narrow | converted | options |  |
