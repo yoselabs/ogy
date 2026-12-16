@@ -7,7 +7,7 @@ context: The v3 capture quickstart writes a captured decision straight into its 
 options:
   plain-decision:
     label: The sentence becomes one ordinary decision in its area; its options are the readings
-    decided: An owner sentence becomes one ordinary v3 decision in its area; its options are the readings; no inbox holds it.
+    decided: An owner sentence with rival readings becomes one ordinary v3 decision in its area, its options the readings; v3 has no inbox.
     decided_of: 41a5a78f9a05
   port:
     label: Port the inbox area and the pain, relayed and task readings to v3
@@ -20,3 +20,10 @@ options:
 proposal:
   chose: plain-decision
   why: The quickstart already writes a decision with options and leaves it unanswered; one decision per sentence keeps one version of the capture path and needs no inbox, goal kind or reason state.
+answers:
+- chose: plain-decision
+  said: 'Fable: no inbox in v3; an unclear sentence is just a normal decision with its readings as options'
+  at: '2026-12-16T04:47:03+01:00'
+  where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
+  note: 'Owner said: ask Fable and decide; delegation widened to name this decision'
+  delegated: software/ontology/decision/v3-owner-inputs-delegation
