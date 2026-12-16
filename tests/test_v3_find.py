@@ -39,9 +39,9 @@ def build_root(tmp_path: Path, operation: str) -> None:
 
 
 @pytest.fixture(params=["remove", "convert"])
-def root(tmp_path, request):
-    copy_template(tmp_path, build_root, request.param)
-    return tmp_path
+def root(v3_root, request):
+    copy_template(v3_root, build_root, request.param)
+    return v3_root
 
 
 def lines(root, *words):
@@ -138,17 +138,17 @@ def test_answer_shows_who_and_state(root):
     assert "by owner" in hit
 
 
-def test_superseded_answer_is_not_called_effective(tmp_path):
+def test_superseded_answer_is_not_called_effective(v3_root):
     """A displaced answer is labelled not effective; only the surviving one is effective."""
-    seed(tmp_path, options=[{"id": "five"}, {"id": "three"}])
-    first = account(read_baseline(tmp_path).snapshot, identity="first", include_duration=False)
-    assert save_batch(tmp_path, read_baseline(tmp_path), {"members": [], "inspection": {}}, events={"first": first}).can_save
-    second = account(read_baseline(tmp_path).snapshot, chose="three", include_duration=False)
+    seed(v3_root, options=[{"id": "five"}, {"id": "three"}])
+    first = account(read_baseline(v3_root).snapshot, identity="first", include_duration=False)
+    assert save_batch(v3_root, read_baseline(v3_root), {"members": [], "inspection": {}}, events={"first": first}).can_save
+    second = account(read_baseline(v3_root).snapshot, chose="three", include_duration=False)
     second["supersedes"] = [{"event": "first", "target": "decision/policy", "fields": []}]
     second = seal_answer("second", second)
-    saved = save_batch(tmp_path, read_baseline(tmp_path), {"members": [], "inspection": {}}, events={"second": second})
+    saved = save_batch(v3_root, read_baseline(v3_root), {"members": [], "inspection": {}}, events={"second": second})
     assert saved.can_save, saved.findings
-    answers = [line for line in lines(tmp_path, "reviewed option") if line.startswith("answer")]
+    answers = [line for line in lines(v3_root, "reviewed option") if line.startswith("answer")]
     assert len(answers) == 2
     assert sum("(effective," in line for line in answers) == 1
     assert sum("(not effective," in line for line in answers) == 1
@@ -247,9 +247,9 @@ def build_edits(tmp_path: Path, _unused: str) -> None:
 
 
 @pytest.fixture
-def edited(tmp_path):
-    copy_template(tmp_path, build_edits, "edits")
-    return tmp_path
+def edited(v3_root):
+    copy_template(v3_root, build_edits, "edits")
+    return v3_root
 
 
 def test_a_word_only_in_an_earlier_wording_finds_the_live_entry_with_the_event(edited):

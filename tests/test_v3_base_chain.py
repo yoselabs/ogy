@@ -8,7 +8,7 @@ from tests.test_v3_publication import copy_base, publication_fixture
 from tests.test_v3_receipts import shop
 from tests.test_v3_switches_chain import patch, seed
 from tests.test_v3_switches_oracle import TARGET, ask, seeded
-from tests.v3_records import LAYOUTS, choose, files
+from tests.v3_records import choose, files
 
 from ogy.v3 import writer
 from ogy.v3.history_chain import head
@@ -27,9 +27,8 @@ def stored(root, target: str = TARGET) -> tuple[str, Value]:
     return current
 
 
-@LAYOUTS
-def test_put_over_prescribed_leaf_is_refused_and_noop_writes_no_event(tmp_path, layout):
-    root = tmp_path / layout
+def test_put_over_prescribed_leaf_is_refused_and_noop_writes_no_event(tmp_path):
+    root = tmp_path / "entries"
     seed(root, shop())
     assert choose(root, "three").can_save
     baseline = read_baseline(root)
@@ -42,9 +41,8 @@ def test_put_over_prescribed_leaf_is_refused_and_noop_writes_no_event(tmp_path, 
     assert files(root) == before
 
 
-@LAYOUTS
-def test_two_successors_of_one_target_head_are_recorded_on_load(tmp_path, layout):
-    root = tmp_path / layout
+def test_two_successors_of_one_target_head_are_recorded_on_load(tmp_path):
+    root = tmp_path / "entries"
     seed(root, shop())
     assert choose(root, "three").can_save
     patch(root, "parameter/hold", {"says": "Independent."})
@@ -57,9 +55,8 @@ def test_two_successors_of_one_target_head_are_recorded_on_load(tmp_path, layout
     assert not load(root).errors
 
 
-@LAYOUTS
-def test_contradictory_instants_on_unrelated_chain_do_not_block_switch(tmp_path, layout):
-    root = tmp_path / layout
+def test_contradictory_instants_on_unrelated_chain_do_not_block_switch(tmp_path):
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.add(Record({"kind": "term", "id": "side", "area": "shop", "says": "Original."}))
     snapshot.add(
@@ -82,10 +79,9 @@ def test_contradictory_instants_on_unrelated_chain_do_not_block_switch(tmp_path,
     assert load(root).entries["term/side"].value("avoid") == ["Elsewhere"]
 
 
-@LAYOUTS
 @pytest.mark.parametrize("choice", ["switch", "withdraw", "new-answer"])
-def test_legacy_answered_target_refuses_without_inventing_a_base(tmp_path, layout, choice):
-    root = tmp_path / layout
+def test_legacy_answered_target_refuses_without_inventing_a_base(tmp_path, choice):
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.entries["decision/policy"].write(
         "options",
@@ -121,9 +117,8 @@ def test_legacy_answered_target_refuses_without_inventing_a_base(tmp_path, layou
     assert files(root) == before
 
 
-@LAYOUTS
-def test_null_empty_and_partial_bases_roundtrip_without_becoming_entries(tmp_path, layout):
-    root = tmp_path / layout
+def test_null_empty_and_partial_bases_roundtrip_without_becoming_entries(tmp_path):
+    root = tmp_path / "entries"
     seeded(root, None, {"apply": {"area": "shop", "says": "Chosen."}})
     assert choose(root, "apply").can_save
     assert stored(root)[1] is None
@@ -136,10 +131,9 @@ def test_null_empty_and_partial_bases_roundtrip_without_becoming_entries(tmp_pat
     assert TARGET in load(root).entries
 
 
-@LAYOUTS
 @pytest.mark.parametrize("literal", [False, 0, 0.0, -0.0, "0", True, 1])
-def test_typed_base_values_roundtrip_exactly(tmp_path, layout, literal):
-    root = tmp_path / layout
+def test_typed_base_values_roundtrip_exactly(tmp_path, literal):
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.entries["parameter/hold"].write("value", literal)
     snapshot.entries["decision/policy"].write("options", [{"id": "set", "sets": {"parameter/hold": {"unit": "weeks"}}}, {"id": "omit"}])
@@ -153,9 +147,8 @@ def test_typed_base_values_roundtrip_exactly(tmp_path, layout, literal):
     assert same_literal(load(root).entries["parameter/hold"].value("value"), literal)
 
 
-@LAYOUTS
-def test_restored_base_decodes_unresolved_entry_fields(tmp_path, layout):
-    root = tmp_path / layout
+def test_restored_base_decodes_unresolved_entry_fields(tmp_path):
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.entries["parameter/hold"].write("value", Unresolved.UNKNOWN)
     snapshot.entries["decision/policy"].write("options", [{"id": "set", "sets": {"parameter/hold": {"value": 3}}}, {"id": "omit"}])
@@ -165,10 +158,9 @@ def test_restored_base_decodes_unresolved_entry_fields(tmp_path, layout):
     assert load(root).entries["parameter/hold"].value("value") is Unresolved.UNKNOWN
 
 
-@LAYOUTS
 @pytest.mark.parametrize("operation", ["root", "put", "switch"])
-def test_forged_base_is_refused_even_when_answer_is_resealed(tmp_path, layout, operation):
-    root = tmp_path / layout
+def test_forged_base_is_refused_even_when_answer_is_resealed(tmp_path, operation):
+    root = tmp_path / "entries"
     seed(root, shop())
     assert choose(root, "three").can_save
     if operation == "put":
@@ -186,9 +178,8 @@ def test_forged_base_is_refused_even_when_answer_is_resealed(tmp_path, layout, o
     assert any("stored independent base differs from event change: parameter/hold" in error.text for error in load(root).errors)
 
 
-@LAYOUTS
-def test_pending_omit_follows_head_without_changing_base(tmp_path, layout):
-    root = tmp_path / layout
+def test_pending_omit_follows_head_without_changing_base(tmp_path):
+    root = tmp_path / "entries"
     seeded(root, {}, {"apply": {"says": "Chosen."}})
     assert choose(root, "apply").can_save
     patch(root, TARGET, {"facts": {}})
@@ -204,9 +195,8 @@ def test_pending_omit_follows_head_without_changing_base(tmp_path, layout):
     assert isinstance(follows, list) and {"event": previous, "target": TARGET} in follows
 
 
-@LAYOUTS
-def test_failed_publication_rolls_back_based_put_and_its_content(tmp_path, monkeypatch, layout):
-    root = tmp_path / layout
+def test_failed_publication_rolls_back_based_put_and_its_content(tmp_path, monkeypatch):
+    root = tmp_path / "entries"
     seed(root, shop())
     assert choose(root, "three").can_save
     baseline = read_baseline(root)
@@ -223,12 +213,11 @@ def test_failed_publication_rolls_back_based_put_and_its_content(tmp_path, monke
     assert not load(root).errors
 
 
-@LAYOUTS
-def test_interrupted_base_publication_recovers_events_and_content_together(tmp_path, layout):
-    template = tmp_path / "template" / layout
+def test_interrupted_base_publication_recovers_events_and_content_together(tmp_path):
+    template = tmp_path / "template" / "entries"
     baseline, events, content = publication_fixture(template)
     original = candidate_meaning(baseline.snapshot)
-    control = tmp_path / "control" / layout
+    control = tmp_path / "control" / "entries"
     copy_base(template, control)
     with PublicationZygote().running() as helper:
         status, trace = helper.run_interruption(control, events, content)
@@ -241,7 +230,7 @@ def test_interrupted_base_publication_recovers_events_and_content_together(tmp_p
         boundaries = [index for index, (kind, path) in enumerate(trace, 1) if kind == "link" and "/history/" in path]
         assert boundaries
         for stop in boundaries:
-            root = tmp_path / f"interrupted-{stop}" / layout
+            root = tmp_path / f"interrupted-{stop}" / "entries"
             copy_base(template, root)
             status, _ = helper.run_interruption(root, events, content, stop)
             assert status == 73

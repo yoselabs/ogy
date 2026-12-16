@@ -1,6 +1,6 @@
 """One reference entry of a kind, read from the v3 tool-library fixture that ships with the package (ogy-dbmy5).
 
-The fixture (`tests/fixtures/v3/tool-library`, written through `put`, every kind present) is the one example store:
+The fixture (`tests/fixtures/v3/tool-library/entries`, written through `put`, every kind present) is the one example store:
 `ogy/reference/tool-library-v3` is a link to it that the wheel and the sdist resolve into files, so the example reads
 the same in any repository and `tests/test_v3_fixture_coverage.py` keeps proving it complete.
 """

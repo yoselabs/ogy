@@ -5,7 +5,7 @@ from typing import override
 
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import persist_snapshot
-from tests.v3_records import LAYOUTS, choose
+from tests.v3_records import choose
 
 from ogy.v3 import history_events
 from ogy.v3.model import Record, Value
@@ -63,19 +63,17 @@ def withdraw_after_clear(root) -> tuple[bool, Value]:
     return result.can_save, load(root).entries["parameter/left"].value("says")
 
 
-@LAYOUTS
-def test_equal_recorded_instants_never_lose_an_independent_edit(tmp_path, layout, monkeypatch):
+def test_equal_recorded_instants_never_lose_an_independent_edit(tmp_path, monkeypatch):
     monkeypatch.setattr(history_events, "datetime", FixedClock)
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, world())
     saved, says = withdraw_after_clear(root)
     assert saved and says == "def", says
 
 
-@LAYOUTS
-def test_an_edit_made_before_a_later_clear_is_never_lost_by_withdrawing_it(tmp_path, layout):
+def test_an_edit_made_before_a_later_clear_is_never_lost_by_withdrawing_it(tmp_path):
     """Explicit target chains preserve the edit even when restored fingerprints repeat."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, world())
     steps = [
         lambda: choose(root, "first", decision="decision/policy"),

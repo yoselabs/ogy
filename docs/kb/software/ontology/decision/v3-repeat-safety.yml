@@ -16,3 +16,10 @@ options:
 proposal:
   chose: port
   why: You kept this obligation on 2026-12-09; dropping it reverses that answer, and a retry after silence is exactly where an unsafe repeat loses data. The v3 checks C5d and C5f already name the call result and silence, so one more declared fact fits there.
+answers:
+- chose: drop
+  said: 'Fable: repeat safety is not required in v3; the v1 obligation ends at the switch, the no-answer path stays'
+  at: '2026-12-16T03:40:58+01:00'
+  where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
+  note: Fable found the 2026-12-09 keep was an agent's delegated no-rule; owner may veto
+  delegated: software/ontology/decision/v3-owner-inputs-delegation

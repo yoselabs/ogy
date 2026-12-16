@@ -1,5 +1,12 @@
 # Publication preserves the locked base root (ogy-hn7vi)
 
+Superseded by [Single entries layout](../v3-single-layout/README.md) (ogy-psjy7):
+the reader and writer now select one entries document root, refuse legacy DIRECT
+storage through bounded metadata probes, and retain the old DIRECT undo lookup.
+Layout prediction, candidate decoding and its count/byte budgets are deleted.
+The rounds below preserve the engineering history; their dual-layout behavior
+and adoption conclusions do not describe the current reader.
+
 ## Astra round 4: candidate decoder boundary (2026-12-16)
 
 Question: can any ordinary decoder exception from unrelated YAML crash or

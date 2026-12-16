@@ -2,7 +2,7 @@
 
 import pytest
 from tests.test_v3_receipts import persist_snapshot
-from tests.v3_records import LAYOUTS, choose, files
+from tests.v3_records import choose, files
 
 from ogy.v3.answers import answer_batch
 from ogy.v3.model import Record, Value
@@ -34,10 +34,9 @@ def batch(root, *choices):
     return answer_batch(root, items, display.fingerprint, said="Choose both.", by="owner")
 
 
-@LAYOUTS
 @pytest.mark.parametrize("reverse", [False, True])
-def test_a_switch_and_a_first_answer_on_one_target_are_refused_whole(tmp_path, layout, reverse):
-    root = tmp_path / layout
+def test_a_switch_and_a_first_answer_on_one_target_are_refused_whole(tmp_path, reverse):
+    root = tmp_path / "entries"
     persist_snapshot(root, world())
     assert choose(root, "clear", decision="decision/policy").can_save
     before = files(root)
@@ -48,9 +47,8 @@ def test_a_switch_and_a_first_answer_on_one_target_are_refused_whole(tmp_path, l
     assert files(root) == before
 
 
-@LAYOUTS
-def test_one_at_a_time_publishes_each_answer_on_the_result_of_the_last(tmp_path, layout):
-    root = tmp_path / layout
+def test_one_at_a_time_publishes_each_answer_on_the_result_of_the_last(tmp_path):
+    root = tmp_path / "entries"
     persist_snapshot(root, world())
     for decision, option in (("policy", "clear"), ("policy", "weeks"), ("other", "six")):
         result = choose(root, option, decision=f"decision/{decision}")
@@ -59,9 +57,8 @@ def test_one_at_a_time_publishes_each_answer_on_the_result_of_the_last(tmp_path,
     assert (entry.value("value"), entry.value("unit")) == (6, "weeks")
 
 
-@LAYOUTS
-def test_a_switch_with_an_answer_on_another_target_still_publishes_together(tmp_path, layout):
-    root = tmp_path / layout
+def test_a_switch_with_an_answer_on_another_target_still_publishes_together(tmp_path):
+    root = tmp_path / "entries"
     persist_snapshot(root, world())
     assert choose(root, "clear", decision="decision/policy").can_save
     result = batch(root, ("policy", "weeks"), ("apart", "yes"))

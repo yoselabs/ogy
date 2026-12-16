@@ -49,6 +49,14 @@ COMMON = {
     "because": Reference("reason", role="reason"),
     "src": "list:Source",
 }
+# The entry-route kinds, once: each names the kinds its source may be (and the fields it may name); `Entry.kind` is their keys, in order.
+ENTRY_SOURCES: dict[str, tuple[tuple[str, ...], str]] = {
+    "start": (("actor",), ""),
+    "interaction": (("actor",), ""),
+    "event": (("flow", "term"), "outcomes|states"),
+    "schedule": (("parameter",), ""),
+}
+
 SHAPES: dict[str, dict[str, str]] = {
     "area": {},
     "term": {"avoid": "texts", "facts": "map:Fact", "states": "map:State"},
@@ -109,16 +117,8 @@ SHAPES: dict[str, dict[str, str]] = {
     "Move": {"from": Reference("links:term:states"), "to": Reference("link:term:states")},
     "Entry": {
         "id": "id",
-        "kind": "enum:start,interaction,event,schedule",
-        "source": Reference(
-            "link",
-            sources={
-                "start": (("actor",), ""),
-                "interaction": (("actor",), ""),
-                "event": (("flow", "term"), "outcomes|states"),
-                "schedule": (("parameter",), ""),
-            },
-        ),
+        "kind": "enum:" + ",".join(ENTRY_SOURCES),
+        "source": Reference("link", sources=ENTRY_SOURCES),
         "to": Reference("link:flow:steps", parent=True),
         "via": "text",
         "when": "Condition",

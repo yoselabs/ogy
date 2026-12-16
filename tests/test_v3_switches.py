@@ -9,7 +9,7 @@ from tests.test_v3_answer_creation import CREATED, FRESH, resealed, saved_creati
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import granted_shop, persist_snapshot, shop
 from tests.test_v3_review_cards import delegate
-from tests.v3_records import LAYOUTS, choose, command_answer, files, record_answer
+from tests.v3_records import choose, command_answer, files, record_answer
 
 from ogy.v3 import answers
 from ogy.v3.answers import answer_batch
@@ -51,9 +51,8 @@ def replacement_patch(before: Value, after: Value) -> Value:
     return {key: replacement_patch(before.get(key), after.get(key)) for key in before.keys() | after.keys()}
 
 
-@LAYOUTS
-def test_pet_shop_long_short_long_keeps_three_immutable_receipts(tmp_path, layout):
-    root = copytree(Path("tests/fixtures/v3/pet-shop"), tmp_path / layout)
+def test_pet_shop_long_short_long_keeps_three_immutable_receipts(tmp_path):
+    root = copytree(Path("tests/fixtures/v3/pet-shop/entries"), tmp_path / "entries")
     retained = {}
     for option, amount in (("long", 5), ("short", 3), ("long", 5)):
         result = choose(root, option, decision="decision/hold-policy")
@@ -70,10 +69,9 @@ def test_pet_shop_long_short_long_keeps_three_immutable_receipts(tmp_path, layou
     assert len(retained) == 3
 
 
-@LAYOUTS
 @pytest.mark.parametrize("baseline", [None, "Original description."])
-def test_omitted_old_field_returns_to_reviewed_baseline(tmp_path, layout, baseline):
-    root = tmp_path / layout
+def test_omitted_old_field_returns_to_reviewed_baseline(tmp_path, baseline):
+    root = tmp_path / "entries"
     snapshot = shop()
     if baseline is not None:
         snapshot.entries["parameter/hold"].write("says", baseline)
@@ -95,9 +93,8 @@ def test_omitted_old_field_returns_to_reviewed_baseline(tmp_path, layout, baseli
     assert live.value("unit") == "days"
 
 
-@LAYOUTS
-def test_owner_same_option_answer_is_a_confirmation_that_changes_no_content(tmp_path, layout):
-    root = tmp_path / layout
+def test_owner_same_option_answer_is_a_confirmation_that_changes_no_content(tmp_path):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     assert choose(root, "three").can_save
     before = {address: record_data(entry) for address, entry in load(root).entries.items() if address != "decision/policy"}
@@ -111,9 +108,8 @@ def test_owner_same_option_answer_is_a_confirmation_that_changes_no_content(tmp_
     assert choose(root, "three").can_save
 
 
-@LAYOUTS
-def test_disclosed_independent_edit_survives_and_later_edit_stales_card(tmp_path, layout):
-    root = tmp_path / layout
+def test_disclosed_independent_edit_survives_and_later_edit_stales_card(tmp_path):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     assert choose(root, "three").can_save
     edit(root, "parameter/hold", "says", "An independent description.")
@@ -131,10 +127,9 @@ def test_disclosed_independent_edit_survives_and_later_edit_stales_card(tmp_path
     assert files(root) == before
 
 
-@LAYOUTS
 @pytest.mark.parametrize("conflict", ["hidden-edit", "competing-answer"])
-def test_hidden_displacement_and_competing_prescriptions_are_atomic(tmp_path, layout, conflict):
-    root = tmp_path / layout
+def test_hidden_displacement_and_competing_prescriptions_are_atomic(tmp_path, conflict):
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.add(
         Record({"kind": "decision", "id": "other", "area": "shop", "options": [{"id": "keep", "sets": {"parameter/hold": {"value": 3}}}]})
@@ -153,10 +148,9 @@ def test_hidden_displacement_and_competing_prescriptions_are_atomic(tmp_path, la
     assert files(root) == before
 
 
-@LAYOUTS
 @pytest.mark.parametrize("removal", ["field", "target"])
-def test_switch_null_removes_exactly_its_target_and_reserves_once(tmp_path, layout, removal):
-    root = tmp_path / layout
+def test_switch_null_removes_exactly_its_target_and_reserves_once(tmp_path, removal):
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.entries["decision/policy"].write(
         "options",
@@ -185,9 +179,8 @@ def test_switch_null_removes_exactly_its_target_and_reserves_once(tmp_path, layo
         assert files(root) == before
 
 
-@LAYOUTS
-def test_unconditional_choice_closes_pending_answer(tmp_path, layout):
-    root = tmp_path / layout
+def test_unconditional_choice_closes_pending_answer(tmp_path):
+    root = tmp_path / "entries"
     snapshot = shop()
     record_answer(snapshot, "decision/policy", "three", pending=True)
     persist_snapshot(root, snapshot)
@@ -197,9 +190,8 @@ def test_unconditional_choice_closes_pending_answer(tmp_path, layout):
     assert len(effective_answers(load(root))) == 1
 
 
-@LAYOUTS
-def test_moved_creator_review_preserves_placement_and_sibling_cannot_move(tmp_path, layout):
-    root = tmp_path / layout
+def test_moved_creator_review_preserves_placement_and_sibling_cannot_move(tmp_path):
+    root = tmp_path / "entries"
     saved_creation(root)
     baseline = read_baseline(root)
     moved = save_batch(root, baseline, inspected(baseline.snapshot, FRESH, "move", {"area": "shop"}))
@@ -234,10 +226,9 @@ def test_moved_creator_review_preserves_placement_and_sibling_cannot_move(tmp_pa
     assert len(load(root).history.events) == 3
 
 
-@LAYOUTS
 @pytest.mark.parametrize("second", ["keep", "missing", "conflict", "stale"])
-def test_switch_and_first_answer_publish_together_or_neither(tmp_path, layout, second):
-    root = tmp_path / layout
+def test_switch_and_first_answer_publish_together_or_neither(tmp_path, second):
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.add(
         Record(
@@ -274,9 +265,8 @@ def test_switch_and_first_answer_publish_together_or_neither(tmp_path, layout, s
         assert files(root) == before
 
 
-@LAYOUTS
-def test_agent_cannot_switch_owner_answer_through_cli(tmp_path, capsys, layout):
-    root = tmp_path / layout
+def test_agent_cannot_switch_owner_answer_through_cli(tmp_path, capsys):
+    root = tmp_path / "entries"
     persist_snapshot(root, granted_shop())
     assert choose(root, "three").can_save
     before = files(root)
@@ -291,10 +281,9 @@ def test_agent_cannot_switch_owner_answer_through_cli(tmp_path, capsys, layout):
     assert files(root) == before
 
 
-@LAYOUTS
 @pytest.mark.parametrize("case", ["missing", "ambiguous"])
-def test_effective_predecessor_must_exist_and_be_unique(tmp_path, layout, case):
-    root = tmp_path / layout
+def test_effective_predecessor_must_exist_and_be_unique(tmp_path, case):
+    root = tmp_path / "entries"
     snapshot = shop()
     if case == "ambiguous":
         record_answer(snapshot, "decision/policy", "three", identity="first", synthetic=True)
@@ -327,9 +316,8 @@ def test_effective_predecessor_must_exist_and_be_unique(tmp_path, layout, case):
     assert files(root) == before
 
 
-@LAYOUTS
-def test_nested_sparse_restoration_keeps_independent_siblings(tmp_path, layout):
-    root = tmp_path / layout
+def test_nested_sparse_restoration_keeps_independent_siblings(tmp_path):
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.add(
         Record(
@@ -375,10 +363,9 @@ def test_nested_sparse_restoration_keeps_independent_siblings(tmp_path, layout):
     }
 
 
-@LAYOUTS
 @pytest.mark.parametrize("tamper", ["unnamed", "unrelated-after"])
-def test_incoming_switch_cannot_hide_or_forge_displacement(tmp_path, monkeypatch, layout, tamper):
-    root = tmp_path / layout
+def test_incoming_switch_cannot_hide_or_forge_displacement(tmp_path, monkeypatch, tamper):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     assert choose(root, "three").can_save
     original = answers.answer_data
@@ -404,9 +391,8 @@ def test_incoming_switch_cannot_hide_or_forge_displacement(tmp_path, monkeypatch
     assert files(root) == before
 
 
-@LAYOUTS
-def test_card_discloses_lost_accepts_defers_and_delegates(tmp_path, layout):
-    root = tmp_path / layout
+def test_card_discloses_lost_accepts_defers_and_delegates(tmp_path):
+    root = tmp_path / "entries"
     snapshot = shop()
     companion = delegate()
     accepts = companion.entries["decision/follow-up"].options()[2].value("accepts")
@@ -441,9 +427,8 @@ def test_card_discloses_lost_accepts_defers_and_delegates(tmp_path, layout):
     assert not any(answer.option.has(name) for name in ("accepts", "defers", "delegates"))
 
 
-@LAYOUTS
-def test_superseded_creator_does_not_conflict_with_a_recreation(tmp_path, layout):
-    root = tmp_path / layout
+def test_superseded_creator_does_not_conflict_with_a_recreation(tmp_path):
+    root = tmp_path / "entries"
     snapshot = saved_creation(root)
     original = record_data(snapshot.history.events["accepted"])
     second = {
@@ -464,10 +449,9 @@ def test_superseded_creator_does_not_conflict_with_a_recreation(tmp_path, layout
     assert not load(root).errors
 
 
-@LAYOUTS
 @pytest.mark.parametrize("creation", ["entry", "part"])
-def test_reversing_creation_reserves_loss_in_the_answer_exactly_once(tmp_path, layout, creation):
-    root = tmp_path / layout
+def test_reversing_creation_reserves_loss_in_the_answer_exactly_once(tmp_path, creation):
+    root = tmp_path / "entries"
     snapshot = shop()
     patch: Value
     if creation == "entry":
@@ -494,9 +478,8 @@ def test_reversing_creation_reserves_loss_in_the_answer_exactly_once(tmp_path, l
         assert snapshot.reserved_parts
 
 
-@LAYOUTS
-def test_switch_restores_an_effect_on_the_owning_decision(tmp_path, layout):
-    root = tmp_path / layout
+def test_switch_restores_an_effect_on_the_owning_decision(tmp_path):
+    root = tmp_path / "entries"
     snapshot = shop()
     original = snapshot.entries["decision/policy"].text("says")
     snapshot.entries["decision/policy"].write(
@@ -516,10 +499,9 @@ def test_switch_restores_an_effect_on_the_owning_decision(tmp_path, layout):
     assert len(snapshot.history.events) == 2
 
 
-@LAYOUTS
 @pytest.mark.parametrize("independent", [False, True])
-def test_card_discloses_restoration_of_empty_mapping_presence(tmp_path, layout, independent):
-    root = tmp_path / layout
+def test_card_discloses_restoration_of_empty_mapping_presence(tmp_path, independent):
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.add(Record({"kind": "term", "id": "animal", "area": "shop"}))
     if independent:

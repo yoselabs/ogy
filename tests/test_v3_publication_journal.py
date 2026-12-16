@@ -48,12 +48,11 @@ def failure():
     raise RuntimeError(message)
 
 
-@pytest.mark.parametrize("layout", ["facts", "entries"])
 @pytest.mark.parametrize("operation", ["remove", "create", "delete", "empty", "create-empty"])
 @pytest.mark.parametrize("surface", ["cli", "mcp"])
-def test_independent_creation_recreation_and_deletion_are_kept(tmp_path, monkeypatch, capsys, *, layout, operation, surface):
+def test_independent_creation_recreation_and_deletion_are_kept(tmp_path, monkeypatch, capsys, *, operation, surface):
     """Given interrupted A, when B recreates, creates or deletes, reads keep and report B."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     target = root / "parameter/duration.yml"
     value = record_data(load(root).entries["parameter/duration"])
@@ -105,7 +104,7 @@ def test_independent_creation_recreation_and_deletion_are_kept(tmp_path, monkeyp
 
 def test_unchanged_candidates_preserve_inode_time_and_independent_mode(tmp_path):
     """A byte-identical candidate creates no mutable undo work and performs no replacement."""
-    root = tmp_path / "facts"
+    root = tmp_path / "facts" / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     target = root / "parameter/duration.yml"
     target.chmod(0o640)
@@ -203,7 +202,7 @@ def corrupt_body(body: dict[str, Value], image: dict[str, Value], before: dict[s
 )
 def test_strict_journal_refuses_before_mutation(tmp_path, defect):
     """Missing or mistyped evidence refuses by journal name before changing any live bytes."""
-    root = tmp_path / "facts"
+    root = tmp_path / "facts" / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     raw = corrupt_record(root, defect)
     before = {path: path.read_bytes() for path in root.rglob("*.yml")}
@@ -219,7 +218,7 @@ def test_strict_journal_refuses_before_mutation(tmp_path, defect):
 
 def test_new_envelope_fails_the_old_decoder_mapping_guard(tmp_path):
     """Strict shape proves the old decoder refuses before its permissive child('before') lookup."""
-    raw = any_yaml.load_plain(journal.encode(valid_record(tmp_path / "facts")).decode())
+    raw = any_yaml.load_plain(journal.encode(valid_record(tmp_path / "facts" / "entries")).decode())
     # Old production code raises ReloadRefusedError at this guard, before any mutation.
     assert isinstance(raw, list)
     assert not isinstance(raw, dict)
@@ -227,7 +226,7 @@ def test_new_envelope_fails_the_old_decoder_mapping_guard(tmp_path):
 
 def test_retry_retires_resolved_paths_and_self_heals(tmp_path, monkeypatch):
     """A partial recovery retires B's value even if B later installs A's after-bytes."""
-    root = tmp_path / "facts"
+    root = tmp_path / "facts" / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     first, second = root / "parameter/duration.yml", root / "area/work.yml"
     before = second.read_bytes()
@@ -264,7 +263,7 @@ def test_retry_retires_resolved_paths_and_self_heals(tmp_path, monkeypatch):
 
 def test_restored_mode_is_installed_before_replacement(tmp_path, monkeypatch):
     """A process stop immediately after the swap cannot leave restored bytes with temporary mode."""
-    root = tmp_path / "facts"
+    root = tmp_path / "facts" / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     target = root / "parameter/duration.yml"
     target.chmod(0o640)
@@ -289,11 +288,10 @@ def test_restored_mode_is_installed_before_replacement(tmp_path, monkeypatch):
     assert not load(root).errors
 
 
-@pytest.mark.parametrize("layout", ["entries", "facts"])
 @pytest.mark.parametrize("invalid_live", [False, True])
-def test_history_only_rollback_keeps_content_referenced_by_merged_event(tmp_path, monkeypatch, layout, *, invalid_live):
+def test_history_only_rollback_keeps_content_referenced_by_merged_event(tmp_path, monkeypatch, *, invalid_live):
     """A history-only publication journals; B's surviving event keeps shared retained content."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     historical: dict[str, Value] = {"kind": "parameter", "id": "old", "area": "work", "value": 417}
     ref = fingerprint(historical)
@@ -324,10 +322,9 @@ def test_history_only_rollback_keeps_content_referenced_by_merged_event(tmp_path
     assert save_batch(root, read_baseline(root), edit(baseline.snapshot, 8)).can_save
 
 
-@pytest.mark.parametrize("layout", ["facts", "entries"])
-def test_changed_envelope_recovers_exact_bytes_and_mode(tmp_path, monkeypatch, layout):
+def test_changed_envelope_recovers_exact_bytes_and_mode(tmp_path, monkeypatch):
     """A changed envelope participates in the same after-image rollback as entries."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     target = base_path(root)
     before = b"# Exact envelope formatting.\n" + target.read_bytes()
@@ -344,7 +341,7 @@ def test_changed_envelope_recovers_exact_bytes_and_mode(tmp_path, monkeypatch, l
 
 def test_before_image_keeps_independent_permissions_and_metadata(tmp_path, monkeypatch):
     """An independent return to before-bytes keeps its inode, time and changed permissions."""
-    root = tmp_path / "facts"
+    root = tmp_path / "facts" / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     target = root / "parameter/duration.yml"
     target.chmod(0o640)
@@ -381,8 +378,8 @@ def answer_hold(root, option, capsys):
     ]
 
 
-def merged_answer_fixture(tmp_path, layout, capsys):
-    root, other = tmp_path / "a" / layout, tmp_path / "b" / layout
+def merged_answer_fixture(tmp_path, capsys):
+    root, other = tmp_path / "a" / "entries", tmp_path / "b" / "entries"
     batch = tmp_path / "batch.yml"
     members = [
         {"address": "area/work", "create": {"area": "work", "says": "Work."}},
@@ -462,13 +459,12 @@ def history_fault(patch, root, fault, probe):
     return failures
 
 
-@pytest.mark.parametrize("layout", ["facts", "entries"])
 @pytest.mark.parametrize("fault", [errno.EIO, errno.EACCES])
 @pytest.mark.parametrize("probe", ["open", "advance", "event-read", "live-read"])
 @pytest.mark.parametrize("recovering", [False, True])
-def test_history_enumeration_failure_preserves_merged_answer(tmp_path, monkeypatch, capsys, *, layout, fault, probe, recovering):
+def test_history_enumeration_failure_preserves_merged_answer(tmp_path, monkeypatch, capsys, *, fault, probe, recovering):
     """ogy-d5grl: a failed cleanup read preserves shared content and undo until retry."""
-    root, ref, merge = merged_answer_fixture(tmp_path, layout, capsys)
+    root, ref, merge = merged_answer_fixture(tmp_path, capsys)
     command = answer_hold(root, "short", capsys)
 
     def stop(*args):
@@ -522,7 +518,7 @@ def test_history_enumeration_failure_preserves_merged_answer(tmp_path, monkeypat
 @pytest.mark.parametrize("probe", ["journal-read", "journal-stat", "witness-stat", "preflight-stat", "private-cleanup"])
 def test_recovery_inspection_failure_preserves_pending_work(tmp_path, monkeypatch, fault, probe):
     """ogy-d5grl: journal and inode inspection failures refuse by path, then retry."""
-    root = tmp_path / "facts"
+    root = tmp_path / "facts" / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     historical: dict[str, Value] = {"kind": "parameter", "id": "old", "area": "work", "value": 417}
     ref = fingerprint(historical)

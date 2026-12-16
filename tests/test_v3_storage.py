@@ -11,7 +11,7 @@ import pytest
 from tests.test_v3_history import event
 from tests.test_v3_writer import contents, creates, edit
 from tests.v3_history import retain_loss
-from tests.v3_records import LAYOUTS, write_answer
+from tests.v3_records import write_answer
 
 from ogy.v3 import git_reader, writer
 from ogy.v3 import snapshot as snapshot_module
@@ -75,11 +75,10 @@ def test_storage_has_no_error_swallowing_path_predicates():
     assert not violations
 
 
-@LAYOUTS
 @pytest.mark.parametrize("failure", [errno.EIO, errno.EACCES])
-def test_locked_envelope_inspection_failure_preserves_constitution(tmp_path, monkeypatch, layout, failure):
+def test_locked_envelope_inspection_failure_preserves_constitution(tmp_path, monkeypatch, failure):
     """ogy-o8rp: an unreadable envelope is never an absent default envelope."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     envelope = base_path(root)
     envelope.write_text("# Keep this envelope.\nformat: ogy-v3\nconstitution: area/work\n", encoding="utf-8")
@@ -110,10 +109,9 @@ def test_locked_envelope_inspection_failure_preserves_constitution(tmp_path, mon
     assert load(root).context.constitution == "area/work"
 
 
-@LAYOUTS
 @pytest.mark.parametrize("failure", ["io", "permission", "invalid", "git", "absent"])
-def test_repository_discovery_only_tolerates_genuine_absence(tmp_path, monkeypatch, layout, failure):
-    root = tmp_path / layout
+def test_repository_discovery_only_tolerates_genuine_absence(tmp_path, monkeypatch, failure):
+    root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     baseline = read_baseline(root)
     before = contents(tmp_path)
@@ -152,11 +150,10 @@ def test_repository_discovery_only_tolerates_genuine_absence(tmp_path, monkeypat
         assert contents(tmp_path) == before
 
 
-@LAYOUTS
 @pytest.mark.parametrize("mode", ["events", "patch-and-events", "patch"])
 @pytest.mark.parametrize("hypothetical", [False, True])
-def test_hypothetical_reader_baselines_cannot_publish(tmp_path, layout, mode, hypothetical):
-    root = tmp_path / layout
+def test_hypothetical_reader_baselines_cannot_publish(tmp_path, mode, hypothetical):
+    root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     baseline = read_baseline(root)
     five = record_data(baseline.snapshot.entries["parameter/duration"])
@@ -176,9 +173,8 @@ def test_hypothetical_reader_baselines_cannot_publish(tmp_path, layout, mode, hy
         assert any("hypothetical" in finding.text for finding in result.findings)
 
 
-@LAYOUTS
-def test_root_classification_is_reused_through_the_complete_read(tmp_path, monkeypatch, layout):
-    root = tmp_path / layout
+def test_root_classification_is_reused_through_the_complete_read(tmp_path, monkeypatch):
+    root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     original, inspections = Path.stat, []
 
@@ -196,10 +192,9 @@ def test_root_classification_is_reused_through_the_complete_read(tmp_path, monke
     assert set(snapshot.entries) == {"area/work", "parameter/duration"}
 
 
-@LAYOUTS
 @pytest.mark.parametrize("state", ["absent", "file", "dangling-symlink"])
-def test_bootstrap_accepts_only_genuine_root_absence(tmp_path, layout, state):
-    root = tmp_path / layout
+def test_bootstrap_accepts_only_genuine_root_absence(tmp_path, state):
+    root = tmp_path / "entries"
     if state == "file":
         root.write_text("An ordinary file.", encoding="utf-8")
     elif state == "dangling-symlink":
@@ -270,9 +265,8 @@ def test_inline_projection_introducing_a_step_matches_saved_identity_state(tmp_p
 
 
 @pytest.mark.parametrize("carry_ids", [False, True])
-@LAYOUTS
-def test_separate_cli_calls_require_the_previewed_ids(tmp_path, capsys, layout, *, carry_ids):
-    root = tmp_path / layout
+def test_separate_cli_calls_require_the_previewed_ids(tmp_path, capsys, *, carry_ids):
+    root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     any_yaml.replace(root / "flow/f.yml", {"kind": "flow", "id": "f", "area": "work"})
     baseline = read_baseline(root)
@@ -308,12 +302,11 @@ def test_separate_cli_calls_require_the_previewed_ids(tmp_path, capsys, layout, 
         assert not read_baseline(root).snapshot.entries["flow/f"].records("steps")
 
 
-@LAYOUTS
 @pytest.mark.parametrize("surface", ["api-inline", "api-explicit", "cli-inline"])
 @pytest.mark.parametrize("changed", [False, True])
-def test_locked_read_preserves_inspected_reviewed_meaning(tmp_path, monkeypatch, capsys, layout, surface, *, changed):
+def test_locked_read_preserves_inspected_reviewed_meaning(tmp_path, monkeypatch, capsys, surface, *, changed):
     """A candidate rewrite at lock acquisition cannot replace a reviewed prescription."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     policy = {
         "kind": "decision",

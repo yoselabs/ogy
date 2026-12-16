@@ -31,14 +31,14 @@ SOL = Path("evals/T1-capture/sol")
 
 
 @pytest.mark.parametrize("identity,reused", [("Former", "former"), ("Straße", "STRASSE"), ("café", "CAFÉ")])
-def test_removed_ledger_reserves_global_ids_at_later_revisions(repo, monkeypatch, capsys, identity, reused):
+def test_removed_ledger_reserves_global_ids_at_later_revisions(git_repo, monkeypatch, capsys, identity, reused):
     """ogy-sr30: Given removal then recreation commits, HEAD and the working copy refuse reuse as R1."""
-    monkeypatch.chdir(repo)
-    root = repo / "entries"
-    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
+    monkeypatch.chdir(git_repo)
+    root = git_repo / "entries"
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop/entries", root)
     retain_loss(root, "first", {"kind": "pain", "id": identity, "area": "shop"})
     retain_loss(root, "second", {"kind": "term", "id": "Another", "area": "other"})
-    removed_commit = commit(repo, "removed id recorded")
+    removed_commit = commit(git_repo, "removed id recorded")
     removed_snapshot = load(root, revision=removed_commit)
     assert not removed_snapshot.errors
     assert removed_snapshot.reserved_ids
@@ -47,7 +47,7 @@ def test_removed_ledger_reserves_global_ids_at_later_revisions(repo, monkeypatch
     assert any(f.check == "R1" and "reserved" in f.text for f in preview.findings)
     (root / "term").mkdir(exist_ok=True)
     any_yaml.replace(root / f"term/{reused}.yml", {"kind": "term", "id": reused, "area": "shop", "says": "A former entry."})
-    recreated_commit = commit(repo, "recreated id")
+    recreated_commit = commit(git_repo, "recreated id")
     batches = []
     original = git_reader.RealRepo.try_run
 
@@ -83,34 +83,34 @@ def test_removed_ledger_reserves_global_ids_at_later_revisions(repo, monkeypatch
     "content",
     ["[", "format: 99\nitems: []", "format: 1\nitems: [{}]", "format: 1\nitems: [{id: []}, {id: []}]", "format: 1\nitems: [{1: x}]"],
 )
-def test_malformed_removed_ledger_is_a_finding(repo, monkeypatch, content, revision):
+def test_malformed_removed_ledger_is_a_finding(git_repo, monkeypatch, content, revision):
     """ogy-sr30: Given a malformed ledger, check explains the file rather than crashing."""
-    monkeypatch.chdir(repo)
-    root = repo / "entries"
+    monkeypatch.chdir(git_repo)
+    root = git_repo / "entries"
     path = root / "product/shop/removed.yml"
     path.parent.mkdir(parents=True)
     path.write_text(content)
-    commit(repo, "malformed ledger")
+    commit(git_repo, "malformed ledger")
     snapshot = load(root, revision=revision)
     assert snapshot.errors
     findings = check(snapshot)
     assert any(f.check == "R1" and "removed.yml" in f.text for f in findings)
 
 
-def test_area_without_removed_ledger_has_no_reservations(tmp_path):
+def test_area_without_removed_ledger_has_no_reservations(v3_root):
     """ogy-sr30: Given an area without a ledger, no global ids are reserved."""
-    (tmp_path / "area").mkdir()
-    any_yaml.replace(tmp_path / "area/shop.yml", {"kind": "area", "id": "shop", "area": "shop"})
-    snapshot = load(tmp_path)
+    (v3_root / "area").mkdir()
+    any_yaml.replace(v3_root / "area/shop.yml", {"kind": "area", "id": "shop", "area": "shop"})
+    snapshot = load(v3_root)
     assert not snapshot.errors
     assert snapshot.reserved_ids == frozenset()
 
 
-def test_removed_is_still_a_valid_entry_id(tmp_path):
+def test_removed_is_still_a_valid_entry_id(v3_root):
     """ogy-sr30: A kind/removed.yml entry must not be mistaken for an area's ledger."""
-    (tmp_path / "term").mkdir()
-    any_yaml.replace(tmp_path / "term/removed.yml", {"kind": "term", "id": "removed", "area": "shop", "says": "No longer live."})
-    snapshot = load(tmp_path)
+    (v3_root / "term").mkdir()
+    any_yaml.replace(v3_root / "term/removed.yml", {"kind": "term", "id": "removed", "area": "shop", "says": "No longer live."})
+    snapshot = load(v3_root)
     assert not snapshot.errors
     assert "term/removed" in snapshot.entries
     assert not snapshot.reserved_ids
@@ -132,13 +132,13 @@ def test_removed_is_still_a_valid_entry_id(tmp_path):
         ("product/other/flow/launch/step/reserve", None),
     ],
 )
-def test_removed_parts_keep_parent_and_area_scope(repo, monkeypatch, capsys, address, subject):
+def test_removed_parts_keep_parent_and_area_scope(git_repo, monkeypatch, capsys, address, subject):
     """The v3 reader requires conversion; a v1 ledger cannot supply parallel reservations."""
-    monkeypatch.chdir(repo)
-    root = repo / "entries"
-    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
+    monkeypatch.chdir(git_repo)
+    root = git_repo / "entries"
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop/entries", root)
     write_removed_ledger(root, address)
-    commit(repo, "legacy qualified reservation")
+    commit(git_repo, "legacy qualified reservation")
     for revision in (".", "HEAD"):
         snapshot = load(root, revision=revision)
         assert snapshot.errors and not snapshot.reserved_parts
@@ -176,7 +176,7 @@ QUALIFIED_PARTS = {
 )
 def test_qualified_removed_parts_differential_matches_v1(tmp_path, address):
     """Former v1 differential inputs now require conversion rather than a second ledger."""
-    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", tmp_path / "entries")
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop/entries", tmp_path / "entries")
     write_removed_ledger(tmp_path / "entries", address)
     snapshot = load(tmp_path / "entries")
     assert snapshot.errors
@@ -186,15 +186,15 @@ def test_qualified_removed_parts_differential_matches_v1(tmp_path, address):
 
 @pytest.mark.parametrize("revision", [".", "HEAD"])
 @pytest.mark.parametrize("content", [b"[", b"\xff"])
-def test_deep_legacy_ledgers_require_conversion_before_decoding(repo, monkeypatch, revision, content):
+def test_deep_legacy_ledgers_require_conversion_before_decoding(git_repo, monkeypatch, revision, content):
     """A deep v1 ledger cannot silently suppress reservation evidence."""
-    monkeypatch.chdir(repo)
-    root = repo / "entries"
-    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
+    monkeypatch.chdir(git_repo)
+    root = git_repo / "entries"
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop/entries", root)
     ledger = root / "product/shop/deeper/removed.yml"
     ledger.parent.mkdir(parents=True)
     ledger.write_bytes(content)
-    commit(repo, "ignored malformed deep ledger")
+    commit(git_repo, "ignored malformed deep ledger")
     snapshot = load(root, revision=revision)
     assert snapshot.errors and any("version-specific conversion" in error.text for error in snapshot.errors)
     assert not snapshot.reserved_ids
@@ -202,11 +202,11 @@ def test_deep_legacy_ledgers_require_conversion_before_decoding(repo, monkeypatc
 
 
 @pytest.mark.parametrize("shape", ["symlink", "gitlink", "directory", "invalid-utf8"])
-def test_removed_ledger_file_types_have_revision_parity(repo, monkeypatch, capsys, shape):
+def test_removed_ledger_file_types_have_revision_parity(git_repo, monkeypatch, capsys, shape):
     """ogy-sr30: Given a nonregular or undecodable ledger, checkout and HEAD both refuse readiness."""
-    monkeypatch.chdir(repo)
-    root = repo / "entries"
-    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
+    monkeypatch.chdir(git_repo)
+    root = git_repo / "entries"
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop/entries", root)
     ledger = root / "product/shop/removed.yml"
     ledger.parent.mkdir(parents=True)
     if shape == "symlink":
@@ -220,11 +220,11 @@ def test_removed_ledger_file_types_have_revision_parity(repo, monkeypatch, capsy
             (ledger / "placeholder.txt").write_text("placeholder")
     else:
         ledger.write_bytes(b"\xff")
-    commit(repo, "ledger file type")
+    commit(git_repo, "ledger file type")
     if shape == "gitlink":
-        sha = run_git(repo, "rev-parse", "HEAD", ambient=os.environ).strip()
-        run_git(repo, "update-index", "--add", "--cacheinfo", "160000", sha, "entries/product/shop/removed.yml", ambient=os.environ)
-        run_git(repo, *IDENTITY, "commit", "-q", "-m", "ledger gitlink", ambient=os.environ)
+        sha = run_git(git_repo, "rev-parse", "HEAD", ambient=os.environ).strip()
+        run_git(git_repo, "update-index", "--add", "--cacheinfo", "160000", sha, "entries/product/shop/removed.yml", ambient=os.environ)
+        run_git(git_repo, *IDENTITY, "commit", "-q", "-m", "ledger gitlink", ambient=os.environ)
     for revision in (".", "HEAD"):
         snapshot = load(root, revision=revision)
         assert snapshot.errors
@@ -234,13 +234,13 @@ def test_removed_ledger_file_types_have_revision_parity(repo, monkeypatch, capsy
 
 
 @pytest.mark.parametrize("home", ["constitution", "product/shop", "product/shop/deeper"])
-def test_legacy_reservation_files_require_conversion_at_every_depth(repo, monkeypatch, home):
+def test_legacy_reservation_files_require_conversion_at_every_depth(git_repo, monkeypatch, home):
     """No v1 reservation layout supplies a parallel ledger to v3."""
-    monkeypatch.chdir(repo)
-    root = repo / "entries"
-    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
+    monkeypatch.chdir(git_repo)
+    root = git_repo / "entries"
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop/entries", root)
     write_removed_ledger(root, f"{home}/pain/former", home=home, part=False)
-    commit(repo, "ledger depth")
+    commit(git_repo, "ledger depth")
     for revision in (".", "HEAD"):
         snapshot = load(root, revision=revision)
         assert snapshot.errors
@@ -248,15 +248,15 @@ def test_legacy_reservation_files_require_conversion_at_every_depth(repo, monkey
         assert any("version-specific conversion" in error.text for error in snapshot.errors)
 
 
-def test_removed_entry_identity_stays_reserved_across_areas(repo, monkeypatch):
+def test_removed_entry_identity_stays_reserved_across_areas(git_repo, monkeypatch):
     """A global event reservation follows identity across area and kind changes."""
 
-    monkeypatch.chdir(repo)
-    root = repo / "entries"
-    copytree(Path(__file__).parent / "fixtures/v3/pet-shop", root)
+    monkeypatch.chdir(git_repo)
+    root = git_repo / "entries"
+    copytree(Path(__file__).parent / "fixtures/v3/pet-shop/entries", root)
     retain_loss(root, "retired", {"kind": "pain", "id": "former", "area": "other"})
     any_yaml.replace(root / "term/former.yml", {"kind": "term", "id": "former", "area": "shop", "says": "Former."})
-    commit(repo, "entry identity reused in another area")
+    commit(git_repo, "entry identity reused in another area")
     for revision in (".", "HEAD"):
         snapshot = load(root, revision=revision)
         assert not snapshot.errors
@@ -267,25 +267,25 @@ def test_removed_entry_identity_stays_reserved_across_areas(repo, monkeypatch):
 
 
 @pytest.mark.parametrize("projected", [False, True])
-def test_unknown_option_id_is_reserved(tmp_path, projected):
+def test_unknown_option_id_is_reserved(v3_root, projected):
     """ogy-oh0h: Given a literal unknown option id, both load and projection report R1."""
     data: dict[str, Value] = {"kind": "decision", "id": "policy", "area": "shop", "options": [{"id": "unknown"}]}
     if projected:
         snapshot = option_snapshot(Snapshot(), Record({"sets": {"decision/policy": data}}))
     else:
-        (tmp_path / "decision").mkdir()
-        any_yaml.replace((tmp_path / "decision/policy.yml"), data)
-        snapshot = load(tmp_path)
+        (v3_root / "decision").mkdir()
+        any_yaml.replace((v3_root / "decision/policy.yml"), data)
+        snapshot = load(v3_root)
         assert not snapshot.entries
     assert any(f.check == "R1" and "reserved option id" in f.text for f in check(snapshot))
 
 
-def test_unresolved_fields_and_literal_prose_round_trip(tmp_path):
+def test_unresolved_fields_and_literal_prose_round_trip(v3_root):
     """ogy-oh0h: Given unknown references and quoted prose, null still means deletion."""
-    (tmp_path / "flow").mkdir()
+    (v3_root / "flow").mkdir()
     for identity in ("one", "two"):
         any_yaml.replace(
-            (tmp_path / f"flow/{identity}.yml"),
+            (v3_root / f"flow/{identity}.yml"),
             {
                 "kind": "flow",
                 "id": identity,
@@ -303,7 +303,7 @@ def test_unresolved_fields_and_literal_prose_round_trip(tmp_path):
                 ],
             },
         )
-    snapshot = load(tmp_path)
+    snapshot = load(v3_root)
     assert not snapshot.errors
     entry = snapshot.entries["flow/one"]
     assert entry.value("area") == "shop"
@@ -311,9 +311,9 @@ def test_unresolved_fields_and_literal_prose_round_trip(tmp_path):
     assert entry.records("steps")[0].value("who") is Unresolved.UNKNOWN
     assert set(dependency_paths(snapshot, "flow/one")) == {"area/shop", "flow/one", "flow/one#steps/work", "flow/one#outcomes/work/done"}
     assert all(not targets for targets in step_graph(snapshot).values())
-    path = tmp_path / "flow/one.yml"
+    path = v3_root / "flow/one.yml"
     any_yaml.replace(path, literal_data(record_data(entry)))
-    reloaded = load(tmp_path).entries["flow/one"]
+    reloaded = load(v3_root).entries["flow/one"]
     assert same_literal(record_data(entry), record_data(reloaded))
     assert reloaded.text("says") == 'Say "unknown"; keep this prose.'
     option = Record({"sets": {"flow/two": None, "flow/one": {"says": None}}})
@@ -327,7 +327,7 @@ def test_unresolved_fields_and_literal_prose_round_trip(tmp_path):
 
 @pytest.mark.parametrize("group", ["steps", "outcomes"])
 @pytest.mark.parametrize("projected", [False, True])
-def test_duplicate_local_ids_are_refused_before_indexing(tmp_path, group, projected):
+def test_duplicate_local_ids_are_refused_before_indexing(v3_root, group, projected):
     """ogy-nmch: Loaded and projected duplicate qualified subjects are integrity failures."""
     step = Record({"id": "work", "outcomes": [{"id": "done"}]})
     if group == "outcomes":
@@ -346,9 +346,9 @@ def test_duplicate_local_ids_are_refused_before_indexing(tmp_path, group, projec
         assert snapshot.errors
         assert any(f.check == "R1" for f in check(snapshot))
     else:
-        (tmp_path / "flow").mkdir()
-        any_yaml.replace((tmp_path / "flow/launch.yml"), record_data(entry))
-        snapshot = load(tmp_path)
+        (v3_root / "flow").mkdir()
+        any_yaml.replace((v3_root / "flow/launch.yml"), record_data(entry))
+        snapshot = load(v3_root)
         assert snapshot.errors and not snapshot.subjects and not snapshot.entries
 
 
@@ -393,12 +393,12 @@ def test_snapshot_construction_rejects_subject_collisions(group, replacement):
     assert diagnostics[0] == diagnostics[1]
 
 
-def test_separate_flows_keep_repeated_local_ids(tmp_path):
+def test_separate_flows_keep_repeated_local_ids(v3_root):
     """ogy-nmch: The same step/outcome ids in separate flows have distinct qualified subjects."""
-    (tmp_path / "flow").mkdir()
+    (v3_root / "flow").mkdir()
     for identity in ("first", "second"):
         any_yaml.replace(
-            (tmp_path / f"flow/{identity}.yml"),
+            (v3_root / f"flow/{identity}.yml"),
             {
                 "kind": "flow",
                 "id": identity,
@@ -406,7 +406,7 @@ def test_separate_flows_keep_repeated_local_ids(tmp_path):
                 "steps": [{"id": "work", "outcomes": [{"id": "done"}]}],
             },
         )
-    snapshot = load(tmp_path)
+    snapshot = load(v3_root)
     assert not snapshot.errors
     projected = option_snapshot(snapshot, Record({"sets": {"flow/first": {"says": "Changed."}}}))
     assert not projected.errors
@@ -418,19 +418,19 @@ def base(root, **patch):
 
 
 @pytest.fixture
-def revision_mode_snapshot(repo, monkeypatch):
-    monkeypatch.chdir(repo)
-    root = repo / "entries"
+def revision_mode_snapshot(git_repo, monkeypatch):
+    monkeypatch.chdir(git_repo)
+    root = git_repo / "entries"
     (root / "area").mkdir(parents=True)
     (root / "area/constitution.yml").write_text("kind: area\nid: constitution\narea: constitution\n")
-    base(repo)
-    original = commit(repo, "snapshot files")
+    base(git_repo)
+    original = commit(git_repo, "snapshot files")
 
     def saved(path, mode):
-        object_id = original if mode == "160000" else run_git(repo, "rev-parse", f"HEAD:{path}", ambient=os.environ).strip()
-        run_git(repo, "update-index", "--cacheinfo", mode, object_id, path, ambient=os.environ)
-        run_git(repo, *IDENTITY, "commit", "--allow-empty", "-q", "-m", "snapshot mode", ambient=os.environ)
-        return root, run_git(repo, "rev-parse", "HEAD", ambient=os.environ).strip()
+        object_id = original if mode == "160000" else run_git(git_repo, "rev-parse", f"HEAD:{path}", ambient=os.environ).strip()
+        run_git(git_repo, "update-index", "--cacheinfo", mode, object_id, path, ambient=os.environ)
+        run_git(git_repo, *IDENTITY, "commit", "--allow-empty", "-q", "-m", "snapshot mode", ambient=os.environ)
+        return root, run_git(git_repo, "rev-parse", "HEAD", ambient=os.environ).strip()
 
     return saved
 
@@ -476,20 +476,20 @@ def test_revision_regular_blob_modes_are_decoded(revision_mode_snapshot, path, m
 
 @pytest.mark.parametrize("path", ["knowledge/entries", "knowledge"])
 @pytest.mark.parametrize("mode", ["120000", "160000"])
-def test_revision_nonregular_directories_name_obstruction(repo, monkeypatch, capsys, path, mode):
+def test_revision_nonregular_directories_name_obstruction(git_repo, monkeypatch, capsys, path, mode):
     """ogy-uxh9: Given a linked directory or ancestor, check reports its mode and revision as R1."""
-    monkeypatch.chdir(repo)
-    original = run_git(repo, "rev-parse", "HEAD", ambient=os.environ).strip()
+    monkeypatch.chdir(git_repo)
+    original = run_git(git_repo, "rev-parse", "HEAD", ambient=os.environ).strip()
     if mode == "120000":
-        link = repo / path
+        link = git_repo / path
         link.parent.mkdir(parents=True, exist_ok=True)
         link.symlink_to("missing-directory", target_is_directory=True)
-        sha = commit(repo, "directory symlink")
+        sha = commit(git_repo, "directory symlink")
     else:
-        run_git(repo, "update-index", "--add", "--cacheinfo", mode, original, path, ambient=os.environ)
-        run_git(repo, *IDENTITY, "commit", "-q", "-m", "directory gitlink", ambient=os.environ)
-        sha = run_git(repo, "rev-parse", "HEAD", ambient=os.environ).strip()
-    root = repo / "knowledge/entries"
+        run_git(git_repo, "update-index", "--add", "--cacheinfo", mode, original, path, ambient=os.environ)
+        run_git(git_repo, *IDENTITY, "commit", "-q", "-m", "directory gitlink", ambient=os.environ)
+        sha = run_git(git_repo, "rev-parse", "HEAD", ambient=os.environ).strip()
+    root = git_repo / "knowledge/entries"
     snapshot = load(root, revision="HEAD")
     assert not snapshot.entries
     assert len(snapshot.errors) == 1

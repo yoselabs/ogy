@@ -13,7 +13,7 @@ from shutil import copytree
 import any_yaml
 import pytest
 from tests.test_v3_receipts import persist_snapshot, shop
-from tests.v3_records import LAYOUTS, load_fixture
+from tests.v3_records import load_fixture
 
 from ogy.v3 import cli
 from ogy.v3.cli import run
@@ -22,7 +22,7 @@ from ogy.v3.records import record_data
 from ogy.v3.review_cards import review_cards
 from ogy.v3.snapshot import load
 
-SHOP = Path("tests/fixtures/v3/pet-shop")
+SHOP = Path("tests/fixtures/v3/pet-shop/entries")
 TESTED_FILE_OPTIONS = {"put": {"--file"}, "review": set(), "answer": {"--file"}}
 TESTED_STANDARD_INPUT = {"put": False, "review": False, "answer": False}
 # Every argument of a verb, classified: input paths are tested below; the rest read no batch. A new argument fails the tripwire until
@@ -84,7 +84,7 @@ def tree(root: Path) -> dict[str, bytes]:
 @pytest.mark.parametrize("option", sorted(file_options("put")))
 @pytest.mark.parametrize("suffix", [".yml", ".json"], ids=["yaml", "json"])  # the help says "YAML or JSON batch file"
 def test_put_previews_a_batch_given_as_a_file(tmp_path, capsys, option, suffix):
-    root = copytree(SHOP, tmp_path / "shop")
+    root = copytree(SHOP, tmp_path / "shop" / "entries")
     path = tmp_path / f"batch{suffix}"
     write_batch(path, batch(root))
     before = tree(root)
@@ -98,7 +98,7 @@ def test_put_previews_a_batch_given_as_a_file(tmp_path, capsys, option, suffix):
 @pytest.mark.parametrize("option", sorted(file_options("put")))
 @pytest.mark.parametrize("suffix", [".yml", ".json"], ids=["yaml", "json"])
 def test_put_saves_a_batch_given_as_a_file(tmp_path, capsys, option, suffix):
-    root = copytree(SHOP, tmp_path / "shop")
+    root = copytree(SHOP, tmp_path / "shop" / "entries")
     path = tmp_path / f"batch{suffix}"
     write_batch(path, batch(root))
     before = tree(root)
@@ -130,7 +130,7 @@ def test_a_path_the_help_documents_is_tested(capsys):
 
 def test_put_refuses_a_dash_file_cleanly_while_standard_input_is_undocumented(tmp_path, capsys, monkeypatch):
     """Given `--file -`, which the help does not document, the answer is a refusal on stdout with exit 3 and nothing written."""
-    root = copytree(SHOP, tmp_path / "shop")
+    root = copytree(SHOP, tmp_path / "shop" / "entries")
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(sys, "stdin", io.StringIO("[]"))  # offered, and never read
     before = tree(root)
@@ -140,10 +140,9 @@ def test_put_refuses_a_dash_file_cleanly_while_standard_input_is_undocumented(tm
     assert tree(root) == before
 
 
-@LAYOUTS
 @pytest.mark.parametrize("suffix", [".yml", ".json"])
-def test_answer_reads_a_choice_file_before_checking_speaker_authority(tmp_path, capsys, layout, suffix):
-    root = tmp_path / layout
+def test_answer_reads_a_choice_file_before_checking_speaker_authority(tmp_path, capsys, suffix):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     display = review_cards(load(root), ["decision/policy"])
     path = tmp_path / f"choices{suffix}"

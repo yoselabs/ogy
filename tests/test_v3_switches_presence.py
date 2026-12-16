@@ -4,20 +4,18 @@ import pytest
 from tests.test_v3_receipts import shop
 from tests.test_v3_switches_chain import answer_choice, nested_shop, patch, seed
 from tests.test_v3_switches_leaf import assert_omission
-from tests.v3_records import LAYOUTS
 
 from ogy.v3.model import Record, Value, record_data
 from ogy.v3.snapshot import load
 from ogy.v3.values import Unresolved
 
 
-@LAYOUTS
 @pytest.mark.parametrize("surface", ["batch", "cli"])
 @pytest.mark.parametrize("created", [False, True])
 @pytest.mark.parametrize("extra", [False, True])
-def test_independently_added_empty_fact_keeps_presence_and_identity(tmp_path, layout, surface, created, extra):
+def test_independently_added_empty_fact_keeps_presence_and_identity(tmp_path, surface, created, extra):
     # Given a rewrite of an existing or answer-created term, with no facts.
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     snapshot = shop()
     if not created:
         snapshot.add(Record({"kind": "term", "id": "animal", "area": "shop", "says": "Old."}))
@@ -48,12 +46,11 @@ def test_independently_added_empty_fact_keeps_presence_and_identity(tmp_path, la
     assert load(root).entries["term/animal"].child("facts").child("name").text("says") == "Its name."
 
 
-@LAYOUTS
 @pytest.mark.parametrize("surface", ["batch", "cli"])
 @pytest.mark.parametrize("extra", [False, True])
-def test_independently_deleted_proposal_stays_absent_across_older_clear(tmp_path, layout, surface, extra):
+def test_independently_deleted_proposal_stays_absent_across_older_clear(tmp_path, surface, extra):
     # Given clear then ask, which restores the original populated proposal.
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     snapshot = nested_shop()
     options = [record_data(option) for option in snapshot.entries["decision/policy"].options()]
     extended: list[Value] = [*options, {"id": "ask", "sets": {"decision/policy": {"says": "Ask."}}}]
@@ -71,12 +68,11 @@ def test_independently_deleted_proposal_stays_absent_across_older_clear(tmp_path
     assert "policy" not in load(root).reserved_ids
 
 
-@LAYOUTS
 @pytest.mark.parametrize("surface", ["batch", "cli"])
 @pytest.mark.parametrize("present", [False, True])
-def test_mapping_presence_genuinely_reverts_without_independent_edit(tmp_path, layout, surface, present):
+def test_mapping_presence_genuinely_reverts_without_independent_edit(tmp_path, surface, present):
     # Given an empty mapping whose presence is changed only by the answer.
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.add(Record({"kind": "term", "id": "animal", "area": "shop"}))
     if present:

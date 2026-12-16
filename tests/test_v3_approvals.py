@@ -13,14 +13,14 @@ from ogy.v3.values import FillValue
 
 
 @pytest.mark.parametrize("field", ["says", "label"])
-def test_literal_unknown_prose_keeps_identical_approval(tmp_path: Path, field: str) -> None:
+def test_literal_unknown_prose_keeps_identical_approval(v3_root: Path, field: str) -> None:
     """ogy-iyeb: Given loaded unknown prose, identical effective content is approved."""
-    (tmp_path / "decision").mkdir()
+    (v3_root / "decision").mkdir()
     content: dict[str, Value] = {"kind": "decision", "id": "policy", "area": "shop"}
     patch: dict[str, Value] = {field: "unknown"} if field == "says" else {"options": [{"id": "keep", "label": "unknown"}]}
     content.update(patch)
-    any_yaml.replace((tmp_path / "decision/policy.yml"), content)
-    snapshot = load(tmp_path)
+    any_yaml.replace((v3_root / "decision/policy.yml"), content)
+    snapshot = load(v3_root)
     assert not snapshot.errors
     entry = snapshot.entries["decision/policy"]
     prose = entry if field == "says" else entry.options()[0]

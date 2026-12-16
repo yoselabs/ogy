@@ -1,4 +1,4 @@
-"""Fresh agent capture through the real v3 CLI, in both layouts (ogy-99qb)."""
+"""Fresh agent capture through the real v3 CLI, with one entries layout (ogy-99qb)."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ lazy from ogy.v3.model import Value
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-FIXTURE = Path(__file__).parent / "fixtures/v3/pet-shop"
+FIXTURE = Path(__file__).parent / "fixtures/v3/pet-shop/entries"
 
 
 def displayed_fingerprint(output: str) -> str:
@@ -31,10 +31,10 @@ def capture_files(root: Path) -> dict[Path, bytes]:
     return {path.relative_to(root.parent): path.read_bytes() for path in paths}
 
 
-@pytest.fixture(params=["entries", "facts"])
-def captured_shop(tmp_path: Path, capsys: pytest.CaptureFixture[str], request: pytest.FixtureRequest) -> tuple[Path, Callable[..., str]]:
+@pytest.fixture
+def captured_shop(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> tuple[Path, Callable[..., str]]:
     """Save a partial shop and finish capture through put, without installing entries directly."""
-    root = tmp_path / request.param
+    root = tmp_path / "entries"
     batch = tmp_path / "capture.json"
 
     def command(*args: str, code: int = 0) -> str:

@@ -11,7 +11,7 @@ import random
 import pytest
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import persist_snapshot
-from tests.v3_records import LAYOUTS, choose
+from tests.v3_records import choose
 
 from ogy.v3.answers import answer_batch
 from ogy.v3.model import Record, Value, record_data
@@ -398,10 +398,9 @@ SCRIPTS: dict[str, tuple[Tree | None, dict[str, Tree | None], list[tuple[str, st
 
 
 @pytest.mark.parametrize("name", sorted(SCRIPTS))
-@LAYOUTS
-def test_scripted_switches_match_the_replay_oracle(tmp_path, layout, name):
+def test_scripted_switches_match_the_replay_oracle(tmp_path, name):
     start, patches, ops = SCRIPTS[name]
-    run_ops(tmp_path / layout, start, {**patches, "omit": {}}, ops, strict=True)
+    run_ops(tmp_path / "entries", start, {**patches, "omit": {}}, ops, strict=True)
 
 
 def reconstructions(log: list[str]) -> int:
@@ -417,10 +416,9 @@ def reconstructions(log: list[str]) -> int:
     return count
 
 
-@LAYOUTS
 @pytest.mark.parametrize("block", range(8))
-def test_switches_match_the_replay_oracle(tmp_path, layout, block):
+def test_switches_match_the_replay_oracle(tmp_path, block):
     covered = 0
     for seed in range(block * 8, block * 8 + 8):
-        covered += reconstructions(run_case(tmp_path / str(seed) / layout, seed, 10))
+        covered += reconstructions(run_case(tmp_path / str(seed) / "entries", seed, 10))
     assert covered >= 4, "the generator no longer reaches switches after independent edits"

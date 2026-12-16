@@ -29,7 +29,17 @@ from ogy.v3.model import (
     text_matches,
     validate_entry,
 )
-from ogy.v3.path_inspection import HISTORY_DIRECTORY, base_path, discovery_error, entry_path, inspect_path
+from ogy.v3.path_inspection import (
+    HISTORY_DIRECTORY,
+    base_path,
+    classify_root,
+    discovery_error,
+    document_root,
+    entry_path,
+    inspect_path,
+    read_document,
+    refuse_legacy,
+)
 from ogy.v3.publication_recovery import recover_publication
 from ogy.v3.qualified_ids import part_address, reused_part_keys, subject_items
 from ogy.v3.reservations import removed_identities
@@ -164,12 +174,10 @@ class Snapshot:
 
 def working_copy_root(root: Path, repository: Path | None = None) -> Path:
     """Validate the requested scope before following links; return the one physical storage identity."""
-    requested = repository / root if repository is not None else root
+    requested = (repository / root if repository is not None else root).absolute()
     owner = working_repository(repository_path(requested), repository)
     require_contained(requested, owner)
-    identity = working_root(requested)
-    require_contained(identity, owner)
-    return identity
+    return working_root(requested, owner)
 
 
 def load(root: Path, *, revision: str = ".", repository: Path | None = None, bootstrap: bool = False) -> Snapshot:
@@ -193,7 +201,7 @@ def load_locked(
     try:
         if revision != ".":
             # A Git tree path must not follow the checkout's symlinks.
-            root = repository_path(root, repository)
+            root = document_root(repository_path(root, repository))
             snapshot.storage_root = root
         if revision == "." and recover:
             snapshot.recovery_notices = recover_publication(root)
@@ -266,7 +274,7 @@ def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: 
             paths.add(base)
         for path in paths:
             require_contained(path, repository)
-        files = {path: path.read_bytes() for path in paths}
+        files = {path: read_document(path) for path in paths}
     else:
         files = revision_files(root, base, revision, snapshot)
     snapshot.observed_files = frozenset(files)
@@ -276,17 +284,6 @@ def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: 
             if files.get(path) != content:
                 shape_error(f"immutable history event at HEAD is missing or changed: {path}")
     return files
-
-
-def classify_root(root: Path, *, bootstrap: bool) -> bool:
-    """Inspect once; only a genuinely absent bootstrap root can have no entries."""
-    unavailable = "entry directory unavailable"
-    inspected = inspect_path(root)
-    if inspected is None and bootstrap:
-        return False
-    if inspected is None or not stat.S_ISDIR(inspected.st_mode):
-        raise ValueError(unavailable)
-    return True
 
 
 def discovered_directory(path: Path, root: Path) -> bool:
@@ -304,6 +301,7 @@ def working_paths(root: Path, repository: Path | None, *, bootstrap: bool = Fals
     paths = set()
     try:
         require_contained(root, repository)
+        refuse_legacy(root, lambda path: inspect_path(path, follow_symlinks=False) is not None)
         if not classify_root(root, bootstrap=bootstrap):
             return paths
     except OSError as error:
@@ -323,12 +321,6 @@ def working_paths(root: Path, repository: Path | None, *, bootstrap: bool = Fals
                         paths.add(path)
         except OSError as error:
             discovery_error(error)
-    for path in paths:
-        if ledger_path(path.relative_to(root)):
-            inspected = inspect_path(path, follow_symlinks=False)
-            if inspected is None or not stat.S_ISREG(inspected.st_mode):
-                message = f"snapshot ledger {path} is not a regular file"
-                raise ValueError(message)
     return paths
 
 
@@ -358,6 +350,8 @@ def revision_files(root: Path, base: Path, revision: str, snapshot: Snapshot) ->
     tree = reader.tree()
     relative = root.relative_to(repo)
     reader.require_directory(tree, relative)
+    present = {parent.as_posix() for name in tree.files for parent in (Path(name), *Path(name).parents)}
+    refuse_legacy(root, lambda path: path.relative_to(repo).as_posix() in present)
     prefix = "" if relative == Path() else relative.as_posix() + "/"
     base_name = base.relative_to(repo).as_posix()
     paths = [path for path in tree.files if path.startswith(prefix) and path.endswith(".yml")]

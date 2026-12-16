@@ -168,8 +168,8 @@ def choose(root: Path, option: str) -> None:
 
 def test_a_converted_answer_can_be_switched_and_withdrawn(tmp_path: Path) -> None:
     conversion = convert_kb(kb(tmp_path / "kb"), history=history())
-    root = tmp_path / "v3"
-    root.mkdir()
+    root = tmp_path / "v3/entries"
+    root.mkdir(parents=True)
     imported(conversion, root)
     assert load(root).entries["parameter/hold-days"].value("value") == 5
     choose(root, "short")

@@ -8,7 +8,6 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch as mock_patch
 
 import any_yaml
-import pytest
 
 from ogy.v3 import answers, history_events
 from ogy.v3.bases import event_bases
@@ -16,12 +15,11 @@ from ogy.v3.cli import run
 from ogy.v3.fingerprints import fingerprint
 from ogy.v3.history import History
 from ogy.v3.model import Record, Value, literal_data
+from ogy.v3.path_inspection import document_root
 from ogy.v3.records import record_data, thaw_value
 from ogy.v3.review_cards import review_cards
 from ogy.v3.review_display import build_receipt
 from ogy.v3.snapshot import Snapshot, base_path, load
-
-LAYOUTS = pytest.mark.parametrize("layout", ["entries", "facts"])
 
 
 def files(root: Path) -> dict[str, bytes]:
@@ -142,7 +140,7 @@ def load_fixture(root: Path) -> Snapshot:
     with TemporaryDirectory(prefix="ogy-v3-fixture-") as temporary:
         target = Path(temporary) / root.name
         copytree(root, target)
-        if root.name == "entries":
+        if base_path(root).exists():
             copy2(base_path(root), base_path(target))
         return load(target)
 
@@ -195,19 +193,20 @@ def write_history(root, snapshot, *, events=None, prune=False):
 
 def copy_frozen_fixture(source: Path, destination: Path, *, reviewed: bool = True, dirs_exist_ok: bool = False) -> Path:
     project = Path(__file__).parents[1]
-    t1 = project / "evals/T1-capture/sol/entries"
+    root = document_root(destination)
     if source.is_file():
-        copytree(project / "tests/fixtures/v3/delegate-missing", destination, dirs_exist_ok=dirs_exist_ok)
+        copytree(project / "tests/fixtures/v3/delegate-missing/entries", root, dirs_exist_ok=dirs_exist_ok)
         data = any_yaml.load_plain(source.read_text(encoding="utf-8"))
         assert isinstance(data, dict)
-        target = destination / f"{data['kind']}/{data['id']}.yml"
+        target = root / f"{data['kind']}/{data['id']}.yml"
         target.parent.mkdir(exist_ok=True)
         copy2(source, target)
         if reviewed and source.stem in {"accepted", "second"}:
-            write_answer(destination, f"decision/{data['id']}", "accept", identity=f"fixture-{source.stem}")
-        return destination
-    root = destination / "entries" if source.resolve() == t1.resolve() else destination
+            write_answer(root, f"decision/{data['id']}", "accept", identity=f"fixture-{source.stem}")
+        return root
+    if (source / "entries").is_dir():
+        source = source / "entries"
     copytree(source, root, dirs_exist_ok=dirs_exist_ok)
-    if source.resolve() == t1.resolve():
-        copy2(source.parent / "base.yml", destination / "base.yml")
+    if (source.parent / "base.yml").is_file():
+        copy2(source.parent / "base.yml", base_path(root))
     return root

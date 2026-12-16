@@ -27,7 +27,7 @@ def counted[**P, T](function: Callable[P, T], counts: Counter[str], name: str) -
 
 
 def grown_shop() -> Snapshot:
-    snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop"))
+    snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop/entries"))
     original = snapshot.flows()[0]
     for index in range(4):
         data = record_data(original)

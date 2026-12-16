@@ -75,7 +75,7 @@ Already resolved on main, so not counted: the old `projection_options` beside th
 | D-B9 | Record a live answer, hedge and delegation | `skills/elicit/SKILL.md:195-202` for interview rules, `src/ogy/v3/cli_answer.py:37-44` for the adapter | `skills/ogy-capture/SKILL.md:162-164,171-185`, `AGENTS.md:19-28,197-205`, `src/ogy/ontologies/software/agents.md:73-81`, `README.md:124-144` | Repeated instructions cover immediate paraphrasing, ambiguity, the displayed fingerprint, notes and answering under delegation. The v1 copies still teach `reply` and saved rounds. | at the switch (row C reply, row D rounds, row G template) | bigger | One interview rule and one v3 command procedure. Preserve live capture, display binding, explicit delegation, read-back and veto. |
 | D-B13 | Discover the glossary, ontology and available work | `src/ogy/v3/show_views.py:62-84`, `docs/thoughts/v3-capture-quickstart.md:5-20` | `skills/ogy-capture/SKILL.md:12-27,92-97`, `AGENTS.md:131-139,241-245`, `src/ogy/ontologies/software/agents.md:6-14`, `README.md:41,51` | Four sets of directions teach glossary-first, `kinds`, `--map`, search and overview. The adapter is already the entry point named by `skills/elicit/SKILL.md:43-45`. | at the switch (rows C, D, F and G) | bigger | Route discovery through v3 context/schema and `find`. Update `.config/blueprint.toml:32-38` and regenerate the dependent docs. |
 | D-B14 | Require handling of failed or unanswered external calls | `src/ogy/v3/calls.py:67-117`, `src/ogy/v3/rules.py:40-44` | `src/ogy/ontologies/software/kinds/case.yml:17-20`, `choice.yml:17-20`, `timeout.yml:17-20`, `skills/ogy-capture/SKILL.md:137-139`, `README.md:276-279` | Each row kind repeats program/dependency obligations. `src/ogy/requires.py:172-177` consumes them. V3 computes result, failure, silence and timing obligations centrally. | at the switch (row F requirements, row G kinds) | bigger | Preserve the different reachable paths and declared call coverage. The repeat-safety obligation has no v3 successor and needs the disposition identified at `docs/thoughts/v1-retirement.md:149`. |
-| D-B15 | Demonstrate a pet reservation and its expiry | `tests/fixtures/v3/pet-shop/flow/launch.yml:4-11,19-60` | `examples/pet-shop/docs/kb/product/reservations/workflow/release-expired.yml:1-17`, `examples/pet-shop/README.md:19-21`. Used by `tests/test_examples.py:52-60` and `tests/test_reach.py:24`. | Both model reserving an animal, the hold duration and release on expiry. `tests/test_v3_capture.py:20,56` reads the v3 case. The v1 case additionally covers catalog and sales. | at the switch (tests row A, fixtures row G) | bigger | Account separately for catalog, payments, distinct timing and the reference-case questions. The reservation overlap alone does not justify deleting those scenarios. |
+| D-B15 | Demonstrate a pet reservation and its expiry | `tests/fixtures/v3/pet-shop/entries/flow/launch.yml:4-11,19-60` | `examples/pet-shop/docs/kb/product/reservations/workflow/release-expired.yml:1-17`, `examples/pet-shop/README.md:19-21`. Used by `tests/test_examples.py:52-60` and `tests/test_reach.py:24`. | Both model reserving an animal, the hold duration and release on expiry. `tests/test_v3_capture.py:20,56` reads the v3 case. The v1 case additionally covers catalog and sales. | at the switch (tests row A, fixtures row G) | bigger | Account separately for catalog, payments, distinct timing and the reference-case questions. The reservation overlap alone does not justify deleting those scenarios. |
 | D-B16 | Relocate or remove an entry without losing identity | `src/ogy/v3/mutations.py:20-35`, `docs/thoughts/rethink/design-v3.md:908` | `AGENTS.md:31-35,147-151`, `src/ogy/ontologies/software/agents.md:23-26`, `skills/ogy-capture/SKILL.md:195-205`, `README.md:52` | Multiple live procedures teach `move`, `remove --why`, no ID reuse and removal disclosure. V3 recognizes `move` and `withdraw` inside the batch writer. | at the switch (row C relocate, row F moves/removal, row G template) | bigger | Keep placement separate from identity, preserve reasons and preview, and require the appropriate approval for removing agreed meaning. |
 | D-B17 | End a capture session and report outstanding work | `skills/elicit/SKILL.md:208-218`, `docs/thoughts/v3-capture-quickstart.md:69-79` | `skills/ogy-capture/SKILL.md:145-148,209-220,243-247`, `AGENTS.md:37-41,158-163`, `src/ogy/ontologies/software/agents.md:34-39,80-81` | The three read-back groups, checks, outstanding work and delegated answers recur. V1 instructions still use layer-specific `work`, `dropped` and round replies. | at the switch (rows C–E, template G) | bigger | Preserve counts, live paraphrases, delegated answers, unresolved findings and owner review. Replace layer-specific handoff with v3 work and read-back. |
 
@@ -154,15 +154,15 @@ Label `one-version`, each discovered from ogy-9c1q; closing a bead marks its row
 - D-A36: ogy-yr0tv
 - D-A37: ogy-g9hw2
 - D-B6: ogy-z4c2b: done (skills/panel/panel-format.md is the source; `just lens-text` generates the six copies)
-- D-B10: ogy-2mm1h
+- D-B10: ogy-2mm1h: left (design-v3.md section 9 is the spec tests/test_v3_allocation.py reads; the retirement file is covered by tests/test_v1_retirement_inventory.py)
 - D-B18: ogy-wrcyl
 - D-B19: ogy-8w6pp
-- D-B23: ogy-0ey7h
-- D-B24: ogy-i03r7
-- D-B26: ogy-ka0hd
+- D-B23: ogy-0ey7h: left (each lens's move set is its own closed set)
+- D-B24: ogy-i03r7: left (review triggers and fresh-context needs differ per lens)
+- D-B26: ogy-ka0hd: left (the CONTEXT/ADR text is right for every other consumer; ogy's AGENTS.md override is the declared place)
 - D-B27: ogy-mnm01: done (one recording procedure, evals/README.md)
-- D-B28: ogy-lf82e
-- D-B31: ogy-ex9v7
+- D-B28: ogy-lf82e: left (the unconditional kb call on push is deliberate)
+- D-B31: ogy-ex9v7: done (src/ogy/v3/schema.py ENTRY_SOURCES is the one declaration; Entry.kind is its keys)
 - D-B34: ogy-re0ng: done (skills/panel/lens-authority.md; experimental-scientist keeps its own wording)
 - D-B35: ogy-3ms4p: done (ogy-capture refers to elicit for the rules)
 - D-B36: ogy-7dzrc
@@ -192,8 +192,17 @@ Label `one-version`, each discovered from ogy-9c1q; closing a bead marks its row
 - Tests: D-A11 (ogy-x0xx0), D-A12 (ogy-rxul8), D-A15 (ogy-ntvfr), D-A16 (ogy-7hint), D-A17 (ogy-1e476), D-A19 (ogy-mr3hk), D-A21 (ogy-gekl1): one shared fixture each. D-A10 (ogy-on7yw) is kept: the fixture builder is an independent oracle for `answer_data`, so merging it would let the test compute its expectation with the code it checks.
 
 - D-A35 (ogy-9iqbg): `tools/v1_importers.file_imports` is the one file-level import reader; the deletion-wave test calls it.
-- D-A22 (ogy-z1cze), tests half: the twelve test files that imported `check`, `plain_check` and `explanation` through the CLI now import them from `ogy.v3.checks` and `ogy.v3.readiness`; the tests that patch or invoke the command keep `cli`. Still owed to lane C: drop the re-export at `cli.py:11,20` and `cli_check.py` `__all__` (no source or tool imports it; nothing else uses the names).
+- D-A22 (ogy-z1cze), tests half: the twelve test files that imported `check`, `plain_check` and `explanation` through the CLI now import them from `ogy.v3.checks` and `ogy.v3.readiness`; the tests that patch or invoke the command keep `cli`. Remainder done (ogy-z1cze): the re-export at `cli.py` and the names in `cli_check.py` `__all__` are dropped; nothing imported them.
 
-## Status
+- D-A14 (ogy-pkk3d), D-A18 (ogy-06mr5), D-A32 (ogy-wlxsy): `cli.hook` supplies the default `normalize` and `static`; `command_output.print_findings` prints findings and the corrupt-base footer; `read_batch` reads the contained YAML batch for `put` and `answer`.
 
-Beads: see the `one-version` label (`bd list -l one-version`). The trivial rows of the 'now' group are fixed by the sweep PR where marked in its description; the rest are beads with acceptance criteria. Rows that die at the switch are removed by the v1-deletion branch (ogy-slr7m) following `docs/thoughts/v1-switch-checklist.md`.
+## Status (2026-12-16, final table)
+
+Every row of the sweep is in exactly one of four states. Beads: `bd list -l one-version`.
+
+| state | rows | what is left |
+|---|---|---|
+| **Done** | D-A1, A6, A8 (= B22), A9, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20, A21, A28, A29, A30 (= B33), A31, A32, A33, A35, A36, A37, A38, A39, B6, B19, B27, B34, B35, B36, B37, B38; D-A7, B30, B39 (lane G) | Nothing. D-A14, A18 and A32: one `command_output` module (`print_findings`, `read_batch`, `plain_value`) and one dispatcher default (`cli.hook`); ogy-06mr5, ogy-pkk3d, ogy-wlxsy. |
+| **Kept, with a reason** | D-A10 (ogy-on7yw) | The fixture builder is the independent oracle for `answers.answer_data`; one version of it would test the code with itself. |
+| **Waiting on the switch** (ogy-hpkmp, plan in `docs/thoughts/switch-plan.md`) | D-A34, B1, B2, B3, B4, B7, B8, B9, B13, B14, B15, B16, B17 | The v1 deletion wave. D-B4 decided (`kindexample.py` goes, the v3 example is `tool-library-v3`); D-B14 waits on the owner's answer to `software/ontology/decision/v3-repeat-safety`. |
+| **Waiting on another lane** | Lane C: D-A5 (ogy-gypbp: both calls in `cli_review.py`). Lane F: D-A2, A3 (= B20), A4 (= B21), A25, A26 (= B29), A27 (ogy-221ty). Lane D: D-A23, A24, B25, B40 (ogy-e0e5c). Row 0 convert: D-A40, B11, B12 (ogy-nsnkp). KB through ogy: D-B5, B32 (ogy-5npy8). Lane H (skills and docs): D-B10, B18, B23, B24, B26, B28, B31 | Each lane's own bead. Lane H rows are doc and skill edits with no code. |

@@ -1,4 +1,4 @@
-"""Imported history and inspected batches share one protection verdict in both layouts."""
+"""Imported history and inspected batches share one protection verdict with one entries layout."""
 
 from typing import cast
 lazy from pathlib import Path
@@ -10,7 +10,6 @@ from tests.test_v3_history_review import account, seed
 from tests.test_v3_mutations import inspected
 from tests.test_v3_preview_agrees import inputs
 from tests.test_v3_writer import contents
-from tests.v3_records import LAYOUTS
 
 from ogy.v3.bases import event_bases
 from ogy.v3.fingerprints import fingerprint
@@ -98,7 +97,6 @@ def unrelated(root: Path) -> tuple[StorageBaseline, Value, dict[str, Value], dic
     return baseline, inspected(baseline.snapshot, "parameter/hold", "patch", {"value": 7}), {"unrelated": unrelated_event}, {}
 
 
-@LAYOUTS
 @pytest.mark.parametrize(
     "case, expected, message",
     [
@@ -116,8 +114,8 @@ def unrelated(root: Path) -> tuple[StorageBaseline, Value, dict[str, Value], dic
         ("valid", None, ""),
     ],
 )
-def test_import_protection_agrees(tmp_path, layout, case, expected, message):
-    root = tmp_path / layout
+def test_import_protection_agrees(tmp_path, case, expected, message):
+    root = tmp_path / "entries"
     if case.startswith("conflict"):
         baseline, batch, events, content = conflicting(root, case.endswith("reversed"))
     elif case == "superseding":

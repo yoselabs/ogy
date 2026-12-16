@@ -11,7 +11,7 @@ from tests.test_v3_authority import area_grant, command_put
 from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import persist_snapshot, shop
 from tests.test_v3_review_cards import delegate
-from tests.v3_records import LAYOUTS, command_answer, files, record_answer
+from tests.v3_records import command_answer, files, record_answer
 
 from ogy.v3 import answers, writer
 from ogy.v3.answers import answer_batch
@@ -42,11 +42,10 @@ def retained_content(snapshot: Snapshot) -> dict[str, Value]:
     }
 
 
-@LAYOUTS
 @pytest.mark.parametrize("arrival", ["new", "move"])
-def test_area_grant_answer_uses_visibly_reviewed_membership(tmp_path, capsys, layout, arrival):
+def test_area_grant_answer_uses_visibly_reviewed_membership(tmp_path, capsys, arrival):
     """ogy-31e11: Given a review, arrivals invalidate it before authority can expand."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     area_grant(root, answered=False)
     fields = {"area": "work", "options": [{"id": "keep"}]}
     if arrival == "move":
@@ -72,9 +71,8 @@ def test_area_grant_answer_uses_visibly_reviewed_membership(tmp_path, capsys, la
     assert command_answer(root, "decision/c", "keep", by="agent", delegated=permission) == 0
 
 
-@LAYOUTS
 @pytest.mark.parametrize("chosen", ["empty", "both"])
-def test_area_grant_review_shows_each_option_and_empty_area(tmp_path, layout, chosen):
+def test_area_grant_review_shows_each_option_and_empty_area(tmp_path, chosen):
     """ogy-31e11: Every alternative exposes its boundary, including empty areas."""
     snapshot = shop()
     snapshot.add(Record({"kind": "area", "id": "empty", "area": "empty"}))
@@ -89,7 +87,7 @@ def test_area_grant_review_shows_each_option_and_empty_area(tmp_path, layout, ch
     display = review_cards(snapshot, ["decision/policy"])
     for line in ("empty area/empty decisions: none", "both area/empty decisions: none", "both area/shop decisions: decision/policy"):
         assert f"Area grant {line}" in display.render()
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     assert command_answer(root, "decision/policy", chosen) == 0
     current = load(root)
@@ -99,11 +97,10 @@ def test_area_grant_review_shows_each_option_and_empty_area(tmp_path, layout, ch
     assert event.child("area_members").data == expected
 
 
-@LAYOUTS
 @pytest.mark.parametrize("damage", ["membership", "display"])
-def test_area_grant_receipt_boundary_matches_its_display(tmp_path, layout, damage):
+def test_area_grant_receipt_boundary_matches_its_display(tmp_path, damage):
     """ogy-31e11: Resealing structured membership cannot change what the owner saw."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     permission = area_grant(root)
     snapshot = load(root)
     event = record_data(snapshot.history.events[permission])
@@ -120,28 +117,27 @@ def test_area_grant_receipt_boundary_matches_its_display(tmp_path, layout, damag
         read_event(permission, seal_answer(permission, event))
 
 
-@LAYOUTS
 @pytest.mark.parametrize("operation", ["review", "answer"])
 @pytest.mark.parametrize("alias", [False, True])
-def test_relative_repository_and_parent_alias_share_answer_identity(repo, monkeypatch, layout, operation, alias):
-    """ogy-fqcen: review and answer resolve --repo and parent links exactly like readers."""
-    root = repo / layout
+def test_relative_repository_and_parent_alias_share_answer_identity(git_repo, monkeypatch, operation, alias):
+    """ogy-fqcen: review and answer resolve --git_repo and parent links exactly like readers."""
+    root = git_repo / "entries"
     persist_snapshot(root, shop())
     meaning = review_cards(load(root), ["decision/policy"]).fingerprint
-    monkeypatch.chdir(repo.parent)
-    selected = Path(repo.name)
-    spelling = Path(layout)
+    monkeypatch.chdir(git_repo.parent)
+    selected = Path(git_repo.name)
+    spelling = Path("entries")
     if alias:
-        physical = repo / "physical"
+        physical = git_repo / "physical"
         (physical / "nested").mkdir(parents=True)
-        (repo / "link").symlink_to(physical / "nested", target_is_directory=True)
+        (git_repo / "link").symlink_to(physical / "nested", target_is_directory=True)
         physical_shop = shop()
         physical_shop.entries["parameter/hold"].write("value", 417)
-        persist_snapshot(physical / layout, physical_shop)
-        root = physical / layout
+        persist_snapshot(physical / "entries", physical_shop)
+        root = physical / "entries"
         meaning = review_cards(load(root), ["decision/policy"]).fingerprint
-        assert meaning != review_cards(load(repo / layout), ["decision/policy"]).fingerprint
-        spelling = Path("link") / ".." / layout
+        assert meaning != review_cards(load(git_repo / "entries"), ["decision/policy"]).fingerprint
+        spelling = Path("link") / ".." / "entries"
     if operation == "review":
         with locked_review(spelling, ["decision/policy"], meaning, by="owner", repository=selected) as receipt:
             assert receipt["meaning"] == meaning
@@ -157,7 +153,7 @@ def test_relative_repository_and_parent_alias_share_answer_identity(repo, monkey
         assert result.can_save, result.findings
         assert load(root).entries["parameter/hold"].value("value") == 3
         if alias:
-            assert load(repo / layout).entries["parameter/hold"].value("value") != 3
+            assert load(git_repo / "entries").entries["parameter/hold"].value("value") != 3
 
 
 def test_effective_fixture_uses_the_production_answer_builder(monkeypatch):
@@ -177,9 +173,8 @@ def test_effective_fixture_uses_the_production_answer_builder(monkeypatch):
     assert event.value("after") == built[0]["after"]
 
 
-@LAYOUTS
-def test_single_answer_publishes_once_and_imports(tmp_path, layout):
-    root = tmp_path / layout
+def test_single_answer_publishes_once_and_imports(tmp_path):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     snapshot = load(root)
     display = review_cards(snapshot, ["decision/policy"])
@@ -194,7 +189,7 @@ def test_single_answer_publishes_once_and_imports(tmp_path, layout):
     for identity, event in loaded.history.events.items():
         assert event.value("binding") == answer_binding(identity, record_data(event))
         assert event.text("said") == "Use three days."
-    fresh = tmp_path / "import" / layout
+    fresh = tmp_path / "import" / "entries"
     persist_snapshot(fresh, snapshot, history=False)
     imported = save_batch(
         fresh,
@@ -217,9 +212,8 @@ def test_single_answer_publishes_once_and_imports(tmp_path, layout):
     assert len(effective_answers(load(root))) == 1
 
 
-@LAYOUTS
-def test_bound_notification_and_deadline_publish_together(tmp_path, layout):
-    root = tmp_path / layout
+def test_bound_notification_and_deadline_publish_together(tmp_path):
+    root = tmp_path / "entries"
     persist_snapshot(root, delegate())
     snapshot = load(root)
     fills: dict[str, dict[str, Value]] = {"decision/follow-up": {"duration": 10}}
@@ -238,9 +232,8 @@ def test_bound_notification_and_deadline_publish_together(tmp_path, layout):
     assert effective_answers(loaded)[0].option.text("id") == "notify"
 
 
-@LAYOUTS
-def test_one_stale_card_rejects_entire_batch(tmp_path, layout):
-    root = tmp_path / layout
+def test_one_stale_card_rejects_entire_batch(tmp_path):
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.add(Record({"kind": "decision", "id": "other", "area": "shop", "options": [{"id": "keep"}]}))
     persist_snapshot(root, snapshot)
@@ -255,10 +248,9 @@ def test_one_stale_card_rejects_entire_batch(tmp_path, layout):
     assert files(root) == before
 
 
-@LAYOUTS
 @pytest.mark.parametrize("second", ["keep", "missing", "conflict"])
-def test_batch_is_published_whole_or_not_at_all(tmp_path, layout, second):
-    root = tmp_path / layout
+def test_batch_is_published_whole_or_not_at_all(tmp_path, second):
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.add(
         Record(
@@ -287,7 +279,7 @@ def test_batch_is_published_whole_or_not_at_all(tmp_path, layout, second):
     assert not loaded.errors
     assert len(effective_answers(loaded)) == 2
     assert {event.child("receipt").text("meaning") for event in loaded.history.events.values()} == {display.fingerprint}
-    fresh = tmp_path / "import" / layout
+    fresh = tmp_path / "import" / "entries"
     persist_snapshot(fresh, snapshot, history=False)
     imported = save_batch(
         fresh,
@@ -300,7 +292,6 @@ def test_batch_is_published_whole_or_not_at_all(tmp_path, layout, second):
     assert len(effective_answers(load(fresh))) == 2
 
 
-@LAYOUTS
 @pytest.mark.parametrize(
     "choices,said",
     [
@@ -312,8 +303,8 @@ def test_batch_is_published_whole_or_not_at_all(tmp_path, layout, second):
         ([{"decision": "decision/policy", "option": "three", "fills": []}], "Yes."),
     ],
 )
-def test_ambiguous_or_malformed_answer_saves_nothing(tmp_path, layout, choices, said):
-    root = tmp_path / layout
+def test_ambiguous_or_malformed_answer_saves_nothing(tmp_path, choices, said):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     before = files(root)
     result = answer_batch(root, cast("Value", choices), review_cards(load(root), ["decision/policy"]).fingerprint, said=said, by="owner")
@@ -321,9 +312,8 @@ def test_ambiguous_or_malformed_answer_saves_nothing(tmp_path, layout, choices, 
     assert files(root) == before
 
 
-@LAYOUTS
-def test_answer_seal_refuses_activation_and_supersession_edits(tmp_path, layout):
-    root = tmp_path / layout
+def test_answer_seal_refuses_activation_and_supersession_edits(tmp_path):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     result = answer_batch(
         root,
@@ -344,9 +334,8 @@ def test_answer_seal_refuses_activation_and_supersession_edits(tmp_path, layout)
     assert not load(root).errors
 
 
-@LAYOUTS
-def test_publication_failure_rolls_back_answer_and_effects(tmp_path, monkeypatch, layout):
-    root = tmp_path / layout
+def test_publication_failure_rolls_back_answer_and_effects(tmp_path, monkeypatch):
+    root = tmp_path / "entries"
     persist_snapshot(root, delegate())
     fills: dict[str, dict[str, Value]] = {"decision/follow-up": {"duration": 10}}
     display = review_cards(load(root), ["decision/follow-up"], fills=fills)
@@ -369,9 +358,8 @@ def test_publication_failure_rolls_back_answer_and_effects(tmp_path, monkeypatch
     assert not load(root).history.events
 
 
-@LAYOUTS
-def test_every_choice_is_final_before_any_answer_is_sealed(tmp_path, monkeypatch, layout):
-    root = tmp_path / layout
+def test_every_choice_is_final_before_any_answer_is_sealed(tmp_path, monkeypatch):
+    root = tmp_path / "entries"
     snapshot = shop()
     snapshot.add(Record({"kind": "decision", "id": "other", "area": "shop", "options": [{"id": "keep"}]}))
     persist_snapshot(root, snapshot)
@@ -405,9 +393,8 @@ def timed_capture(root: Path, _variant: str) -> None:
     persist_snapshot(root, snapshot)
 
 
-@LAYOUTS
-def test_fresh_t1_notification_and_bound_deadline_answer_batch(tmp_path, layout):
-    root = tmp_path / layout
+def test_fresh_t1_notification_and_bound_deadline_answer_batch(tmp_path):
+    root = tmp_path / "entries"
     copy_template(root, timed_capture)
     cards = ["decision/result-responsibility", "decision/result-timing"]
     fills: dict[str, dict[str, Value]] = {"decision/result-timing": {"duration": 600}}
@@ -431,12 +418,11 @@ def test_fresh_t1_notification_and_bound_deadline_answer_batch(tmp_path, layout)
     }
 
 
-@LAYOUTS
 @pytest.mark.parametrize("target", ["parameter/hold", "parameter/other"])
 @pytest.mark.parametrize("recreate", [False, True])
-def test_reviewed_removal_retains_content_and_reserves_identity_once(tmp_path, layout, target, recreate):
+def test_reviewed_removal_retains_content_and_reserves_identity_once(tmp_path, target, recreate):
     """ogy-bk04: new retirements take effect after their reviewed removal is projected."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     snapshot = shop()
     if target == "parameter/other":
         snapshot.add(Record({"kind": "parameter", "id": "other", "area": "shop", "value": 7}))
@@ -458,7 +444,7 @@ def test_reviewed_removal_retains_content_and_reserves_identity_once(tmp_path, l
     assert event.child("after").value(target) is None
     before = event.child("before").text(target)
     assert record_data(loaded.history.content[before]) == original
-    fresh = tmp_path / "import" / layout
+    fresh = tmp_path / "import" / "entries"
     persist_snapshot(fresh, loaded if recreate else snapshot, history=False)
     batch: Value = (
         {"members": [{"address": target, "create": original}], "inspection": {"absent": [target]}}
@@ -483,11 +469,10 @@ def test_reviewed_removal_retains_content_and_reserves_identity_once(tmp_path, l
     assert load(root).reserved_ids == frozenset({identity})
 
 
-@LAYOUTS
 @pytest.mark.parametrize("option", ["bounded", "unbounded", "exception"])
-def test_every_t1_timing_option_uses_the_same_displayed_fills(tmp_path, layout, option):
+def test_every_t1_timing_option_uses_the_same_displayed_fills(tmp_path, option):
     """ogy-yijj: fills belong to the whole displayed decision, even for an unchosen branch."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     copy_template(root, timed_capture)
     snapshot = load(root)
     timing = snapshot.entries["decision/result-timing"]
@@ -504,7 +489,7 @@ def test_every_t1_timing_option_uses_the_same_displayed_fills(tmp_path, layout, 
     loaded = load(root)
     assert not loaded.errors
     assert effective_answers(loaded)[0].option.text("id") == option
-    fresh = tmp_path / "import" / layout
+    fresh = tmp_path / "import" / "entries"
     persist_snapshot(fresh, snapshot, history=False)
     imported = save_batch(
         fresh,

@@ -9,7 +9,7 @@ from tests.test_v3_answer_creation import CREATED, FRESH, create_member, creatio
 from tests.test_v3_history_review import account, seed
 from tests.test_v3_mutations import inspected
 from tests.test_v3_writer import contents
-from tests.v3_records import LAYOUTS, write_answer
+from tests.v3_records import write_answer
 
 from ogy.v3.bases import event_bases
 from ogy.v3.checks import check
@@ -38,9 +38,8 @@ def duplicate_creation(root: Path) -> None:
     any_yaml.replace(root / "history/events/second.yml", second)
 
 
-@LAYOUTS
-def test_creation_history_checks_do_not_leak_between_alternating_views(tmp_path, layout):
-    snapshot = saved_creation(tmp_path / layout)
+def test_creation_history_checks_do_not_leak_between_alternating_views(tmp_path):
+    snapshot = saved_creation(tmp_path / "entries")
     # The live entry already exists: only its creating event permits replay to omit placement.
     with snapshot.trusted_index() as indexed:
         verdicts = [
@@ -50,9 +49,8 @@ def test_creation_history_checks_do_not_leak_between_alternating_views(tmp_path,
     assert verdicts == [False, True, False, True]
 
 
-@LAYOUTS
-def test_later_answer_description_is_never_restored_over_live_edit(tmp_path, layout):
-    root = tmp_path / layout
+def test_later_answer_description_is_never_restored_over_live_edit(tmp_path):
+    root = tmp_path / "entries"
     saved_creation(root)
     describe(root)
     baseline = read_baseline(root)
@@ -67,9 +65,8 @@ def test_later_answer_description_is_never_restored_over_live_edit(tmp_path, lay
     assert load(root).entries[FRESH].text("says") == "Live description."
 
 
-@LAYOUTS
-def test_replay_never_treats_a_live_revert_as_initial_application(tmp_path, layout):
-    root = tmp_path / layout
+def test_replay_never_treats_a_live_revert_as_initial_application(tmp_path):
+    root = tmp_path / "entries"
     saved_creation(root)
     describe(root)
     live = record_data(load(root).entries[FRESH])
@@ -83,10 +80,9 @@ def test_replay_never_treats_a_live_revert_as_initial_application(tmp_path, layo
     assert contents(root) == before
 
 
-@LAYOUTS
 @pytest.mark.parametrize("creates", [False, True])
-def test_replay_never_restores_existing_target_of_answer_over_live_edit(tmp_path, layout, creates):
-    root = tmp_path / layout
+def test_replay_never_restores_existing_target_of_answer_over_live_edit(tmp_path, creates):
+    root = tmp_path / "entries"
     batch: Value
     if creates:
         baseline = shop(root, sets={FRESH: CREATED, "parameter/duration": {"value": 5}})
@@ -113,9 +109,8 @@ def test_replay_never_restores_existing_target_of_answer_over_live_edit(tmp_path
     assert load(root).entries["parameter/duration"].value("value") == 9
 
 
-@LAYOUTS
-def test_authored_initial_placement_must_match_recorded_creation(tmp_path, layout):
-    root = tmp_path / layout
+def test_authored_initial_placement_must_match_recorded_creation(tmp_path):
+    root = tmp_path / "entries"
     baseline = shop(root)
     recorded = {"kind": "parameter", "id": "fresh", **CREATED}
     before = contents(root)
@@ -131,9 +126,8 @@ def test_authored_initial_placement_must_match_recorded_creation(tmp_path, layou
     assert contents(root) == before
 
 
-@LAYOUTS
-def test_preview_refuses_second_answer_placement_like_writer(tmp_path, layout):
-    root = tmp_path / layout
+def test_preview_refuses_second_answer_placement_like_writer(tmp_path):
+    root = tmp_path / "entries"
     saved_creation(root)
     baseline = read_baseline(root)
     event = account(baseline.snapshot, chose="choose", include_duration=False)
@@ -151,9 +145,8 @@ def test_preview_refuses_second_answer_placement_like_writer(tmp_path, layout):
     assert any("area cannot be written through sets" in finding.text for finding in preview.findings), preview.findings
 
 
-@LAYOUTS
-def test_preview_refuses_incoming_creation_over_authored_value_like_writer(tmp_path, layout):
-    root = tmp_path / layout
+def test_preview_refuses_incoming_creation_over_authored_value_like_writer(tmp_path):
+    root = tmp_path / "entries"
     baseline = shop(root)
     event = creation(baseline.snapshot)
     recorded = {"kind": "parameter", "id": "fresh", **CREATED}
@@ -166,10 +159,9 @@ def test_preview_refuses_incoming_creation_over_authored_value_like_writer(tmp_p
     assert not preview.can_save, preview.findings
 
 
-@LAYOUTS
 @pytest.mark.parametrize("surface", ["check", "cli"])
-def test_superseding_duplicate_creation_reports_integrity_finding(tmp_path, capsys, layout, surface):
-    root = tmp_path / layout
+def test_superseding_duplicate_creation_reports_integrity_finding(tmp_path, capsys, surface):
+    root = tmp_path / "entries"
     duplicate_creation(root)
     snapshot = load(root)
     assert not snapshot.errors
@@ -182,10 +174,9 @@ def test_superseding_duplicate_creation_reports_integrity_finding(tmp_path, caps
         assert "R1" in output and FRESH in output and "two answers" in output
 
 
-@LAYOUTS
 @pytest.mark.parametrize("conversion", [False, True])
-def test_ordinary_live_revert_is_not_a_first_application(tmp_path, layout, conversion):
-    root = tmp_path / layout
+def test_ordinary_live_revert_is_not_a_first_application(tmp_path, conversion):
+    root = tmp_path / "entries"
     seed(root)
     baseline = read_baseline(root)
     original = record_data(baseline.snapshot.entries["parameter/duration"])
@@ -216,9 +207,8 @@ def test_ordinary_live_revert_is_not_a_first_application(tmp_path, layout, conve
     assert load(root).entries["parameter/duration"].value("value") == 5
 
 
-@LAYOUTS
-def test_retained_creation_cannot_be_recreated_in_another_area(tmp_path, layout):
-    root = tmp_path / layout
+def test_retained_creation_cannot_be_recreated_in_another_area(tmp_path):
+    root = tmp_path / "entries"
     saved_creation(root)
     baseline = read_baseline(root)
     assert save(root, baseline, inspected(baseline.snapshot, FRESH, "patch", {"says": "Described."})).can_save
@@ -233,9 +223,8 @@ def test_retained_creation_cannot_be_recreated_in_another_area(tmp_path, layout)
     assert contents(root) == before
 
 
-@LAYOUTS
-def test_imported_creation_cannot_replace_existing_live_entry_in_preview(tmp_path, layout):
-    root = tmp_path / layout
+def test_imported_creation_cannot_replace_existing_live_entry_in_preview(tmp_path):
+    root = tmp_path / "entries"
     baseline = shop(root)
     event = creation(baseline.snapshot)
     recorded = {"kind": "parameter", "id": "fresh", **CREATED}
@@ -253,18 +242,16 @@ def test_imported_creation_cannot_replace_existing_live_entry_in_preview(tmp_pat
     assert contents(root) == before
 
 
-@LAYOUTS
-def test_readiness_reports_duplicate_creation_without_raising(tmp_path, capsys, layout):
-    root = tmp_path / layout
+def test_readiness_reports_duplicate_creation_without_raising(tmp_path, capsys):
+    root = tmp_path / "entries"
     duplicate_creation(root)
     assert run(["check", str(root), "--ready", "flow/order"]) == 3
     output = capsys.readouterr().out
     assert "R1" in output and FRESH in output and "two answers" in output
 
 
-@LAYOUTS
-def test_unrelated_creation_does_not_block_first_step_application(tmp_path, layout):
-    root = tmp_path / layout
+def test_unrelated_creation_does_not_block_first_step_application(tmp_path):
+    root = tmp_path / "entries"
     saved_creation(root)
     any_yaml.replace(root / "flow/f.yml", {"kind": "flow", "id": "f", "area": "work"})
     any_yaml.replace(

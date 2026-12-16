@@ -7,7 +7,7 @@ import any_yaml
 import pytest
 from tests.test_v3_review_cards import shop as review_shop
 from tests.test_v3_writer import creates
-from tests.v3_records import LAYOUTS, record_answer, write_history
+from tests.v3_records import record_answer, write_history
 
 from ogy.v3 import history_events
 from ogy.v3 import receipts as receipts_module
@@ -112,10 +112,9 @@ def granted_shop():
     return snapshot
 
 
-@LAYOUTS
 @pytest.mark.parametrize("reverse", [False, True])
 @pytest.mark.parametrize("literal", [5, 3])
-def test_shop_receipt_has_five_members_and_inline_display_with_five_day_baseline(tmp_path, literal, reverse, layout):
+def test_shop_receipt_has_five_members_and_inline_display_with_five_day_baseline(tmp_path, literal, reverse):
     snapshot = shop()
     first, second = ("z-five", "a-three") if reverse else ("a-five", "z-three")
     record_answer(snapshot, "decision/policy", "five", identity=first)
@@ -140,7 +139,7 @@ def test_shop_receipt_has_five_members_and_inline_display_with_five_day_baseline
     assert event.child("before").text("parameter/hold") == fingerprint(record_data(snapshot.entries["parameter/hold"]))
     validate_history(snapshot.history, snapshot.entries)
     snapshot.entries["parameter/hold"].write("value", 3)
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     loaded = load(root)
     assert not loaded.errors
@@ -244,55 +243,55 @@ def test_effect_hash_is_cross_checked_against_reviewed_option_even_if_meaning_is
         ("owner", "permission", False),
     ],
 )
-def test_live_authority_checks_the_displayed_basis(tmp_path, by, delegated, allowed):
+def test_live_authority_checks_the_displayed_basis(v3_root, by, delegated, allowed):
     snapshot = granted_shop()
     display = review_cards(snapshot, ["decision/policy"])
     for address, entry in snapshot.entries.items():
-        any_yaml.replace(tmp_path / f"{address}.yml", record_data(entry))
+        any_yaml.replace(v3_root / f"{address}.yml", record_data(entry))
     for ref, entry in snapshot.history.content.items():
-        any_yaml.replace(tmp_path / "history/content" / f"{ref}.yml", record_data(entry))
+        any_yaml.replace(v3_root / "history/content" / f"{ref}.yml", record_data(entry))
     for key, entry in snapshot.history.events.items():
-        any_yaml.replace(tmp_path / "history/events" / f"{key}.yml", record_data(entry))
+        any_yaml.replace(v3_root / "history/events" / f"{key}.yml", record_data(entry))
     if allowed:
-        with locked_review(tmp_path, ["decision/policy"], display.fingerprint, by=by, delegated=delegated) as receipt:
+        with locked_review(v3_root, ["decision/policy"], display.fingerprint, by=by, delegated=delegated) as receipt:
             assert map_at(receipt, "authority", "decision/policy", "grants", "permission")["when"] == {"text": "Only reversible changes."}
             with pytest.raises(BusyError, match="base busy"):
-                acquire(tmp_path, "another writer")
+                acquire(v3_root, "another writer")
     else:
         expected = "owner answers cannot claim delegated authority" if by == "owner" else "missing displayed authority basis"
         with (
             pytest.raises(ReceiptError, match=f"R3: {expected}"),
-            locked_review(tmp_path, ["decision/policy"], display.fingerprint, by=by, delegated=delegated),
+            locked_review(v3_root, ["decision/policy"], display.fingerprint, by=by, delegated=delegated),
         ):
             pytest.fail("must refuse")
 
 
 @pytest.mark.parametrize("change", ["proposal", "target", "revision", "authority"])
-def test_live_stale_review_refuses_with_fresh_card_fingerprints(tmp_path, change):
-    snapshot = write_shop(tmp_path)
+def test_live_stale_review_refuses_with_fresh_card_fingerprints(v3_root, change):
+    snapshot = write_shop(v3_root)
     display = review_cards(replace(snapshot, context=Context(revision="old")) if change == "revision" else snapshot, ["decision/policy"])
     if change == "proposal":
         data = record_data(snapshot.entries["decision/policy"])
         data["proposal"] = {"chose": "five"}
-        any_yaml.replace(tmp_path / "decision/policy.yml", data)
+        any_yaml.replace(v3_root / "decision/policy.yml", data)
     elif change == "target":
         data = record_data(snapshot.entries["parameter/hold"])
         data["value"] = 7
-        any_yaml.replace(tmp_path / "parameter/hold.yml", data)
+        any_yaml.replace(v3_root / "parameter/hold.yml", data)
     elif change == "authority":
         snapshot = granted_shop()
         original = build_receipt(display)
         assert build_receipt(review_cards(snapshot, ["decision/policy"]))["authority"] != original["authority"]
         # A newly eligible authority changes the review even without changing policy.
         for address, entry in snapshot.entries.items():
-            any_yaml.replace(tmp_path / f"{address}.yml", record_data(entry))
+            any_yaml.replace(v3_root / f"{address}.yml", record_data(entry))
         for ref, entry in snapshot.history.content.items():
-            any_yaml.replace(tmp_path / "history/content" / f"{ref}.yml", record_data(entry))
+            any_yaml.replace(v3_root / "history/content" / f"{ref}.yml", record_data(entry))
         for key, entry in snapshot.history.events.items():
-            any_yaml.replace(tmp_path / "history/events" / f"{key}.yml", record_data(entry))
+            any_yaml.replace(v3_root / "history/events" / f"{key}.yml", record_data(entry))
     with (
         pytest.raises(ReceiptError, match="R2: review changed; display it again") as refused,
-        locked_review(tmp_path, ["decision/policy"], display.fingerprint, by="owner"),
+        locked_review(v3_root, ["decision/policy"], display.fingerprint, by="owner"),
     ):
         pytest.fail("must refuse")
     assert "decision/policy" in refused.value.card_fingerprints
@@ -353,8 +352,7 @@ def test_historical_agent_basis_is_bound_to_its_retained_authority():
         validate_history(with_event(snapshot, event), snapshot.entries)
 
 
-@LAYOUTS
-def test_later_grant_revocation_does_not_invalidate_an_answer_receipt(tmp_path, layout):
+def test_later_grant_revocation_does_not_invalidate_an_answer_receipt(tmp_path):
     snapshot = granted_shop()
     policy = snapshot.entries["decision/grant"]
     options = [record_data(option) for option in policy.options()]
@@ -370,14 +368,13 @@ def test_later_grant_revocation_does_not_invalidate_an_answer_receipt(tmp_path, 
     receipt = build_receipt(review_cards(snapshot, ["decision/policy"]))
     assert not map_at(receipt, "authority", "decision/policy")["grants"]
     validate_history(snapshot.history, snapshot.entries)
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     assert not load(root).errors
 
 
-@LAYOUTS
-def test_invalid_historical_receipt_is_an_integrity_error_on_load_and_import(tmp_path, layout):
-    root = tmp_path / layout
+def test_invalid_historical_receipt_is_an_integrity_error_on_load_and_import(tmp_path):
+    root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     snapshot = load(root)
     snapshot.add(Record({"kind": "decision", "id": "policy", "area": "work", "options": [{"id": "yes"}]}))
@@ -424,16 +421,15 @@ def test_receipt_builder_refuses_a_snapshot_with_integrity_errors():
         build_receipt(review_cards(snapshot, ["decision/policy"]))
 
 
-@LAYOUTS
 @pytest.mark.parametrize("reverse", [False, True])
-def test_target_decision_review_survives_reversed_history_discovery(tmp_path, monkeypatch, layout, reverse):
+def test_target_decision_review_survives_reversed_history_discovery(tmp_path, monkeypatch, reverse):
     snapshot = shop()
     for identity in ("alpha", "beta"):
         record_answer(snapshot, "decision/policy", "five", identity=identity, synthetic=True)
     snapshot.add(
         Record({"kind": "decision", "id": "reviewer", "area": "shop", "applies_to": ["decision/policy"], "options": [{"id": "yes"}]})
     )
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     order = ("beta", "alpha") if reverse else ("alpha", "beta")
     displays = []
@@ -452,8 +448,7 @@ def test_target_decision_review_survives_reversed_history_discovery(tmp_path, mo
         pass
 
 
-@LAYOUTS
-def test_receipt_effect_fingerprint_includes_bound_delegation(tmp_path, layout):
+def test_receipt_effect_fingerprint_includes_bound_delegation(tmp_path):
     snapshot, event = reviewed_account()
     chosen = snapshot.history.reviewed_option(Record(event), snapshot.entries)
     assert map_at(event, "receipt", "effects")["decision/policy#three"] == fingerprint(record_data(chosen))
@@ -465,15 +460,14 @@ def test_receipt_effect_fingerprint_includes_bound_delegation(tmp_path, layout):
     map_at(receipt, "effects")["decision/policy#three"] = fingerprint(changed)
     receipt["meaning"] = receipt_meaning(receipt)
     snapshot.history = with_event(snapshot, event)
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     errors = load(root).errors
     assert any("effect differs from reviewed option" in error.text for error in errors), errors
 
 
-@LAYOUTS
 @pytest.mark.parametrize("change", ["missing-authority", "option-grant"])
-def test_resealed_receipt_members_must_agree_with_retained_history(tmp_path, layout, change):
+def test_resealed_receipt_members_must_agree_with_retained_history(tmp_path, change):
     snapshot, event = reviewed_account()
     receipt = map_at(event, "receipt")
     if change == "missing-authority":
@@ -491,7 +485,7 @@ def test_resealed_receipt_members_must_agree_with_retained_history(tmp_path, lay
         snapshot.history = History(snapshot.history.events, {**snapshot.history.content, ref: Record(policy)})
     receipt["meaning"] = receipt_meaning(receipt)
     snapshot.history = with_event(snapshot, event)
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     errors = load(root).errors
     expected = {
@@ -502,13 +496,12 @@ def test_resealed_receipt_members_must_agree_with_retained_history(tmp_path, lay
     assert not any("receipt meaning mismatch" in error.text for error in errors)
 
 
-@LAYOUTS
-def test_nested_fill_hints_ignore_mapping_discovery_order(tmp_path, layout):
+def test_nested_fill_hints_ignore_mapping_discovery_order(tmp_path):
     snapshot = shop()
     snapshot.add(Record({"kind": "flow", "id": "launch", "area": "shop", "steps": []}))
     step: dict[str, Value] = {"id": "spawn", "who": {"fill": "actor"}, "waits": {"fill": "blocking"}}
     displays = []
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     for fields in (step, dict(reversed(list(step.items())))):
         persist_snapshot(root, snapshot)
         loaded = load(root)
@@ -521,9 +514,8 @@ def test_nested_fill_hints_ignore_mapping_discovery_order(tmp_path, layout):
     assert displays[0].fingerprint == displays[1].fingerprint
 
 
-@LAYOUTS
 @pytest.mark.parametrize("identity", ["sets", "options"])
-def test_displayed_grants_accept_all_valid_event_identities(tmp_path, layout, identity):
+def test_displayed_grants_accept_all_valid_event_identities(tmp_path, identity):
     snapshot = shop()
     grant: dict[str, Value] = {"targets": ["decision/policy"], "when": {"text": "Only reversible changes."}}
     snapshot.add(Record({"kind": "decision", "id": "grant", "area": "shop", "options": [{"id": "allow", "delegates": grant}]}))
@@ -531,7 +523,7 @@ def test_displayed_grants_accept_all_valid_event_identities(tmp_path, layout, id
     event = record_data(record_answer(snapshot, "decision/policy", "three", identity="selected"))
     event.update(by="agent", delegated=identity)
     snapshot.history = with_event(snapshot, event)
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     loaded = load(root)
     assert not loaded.errors
@@ -540,15 +532,14 @@ def test_displayed_grants_accept_all_valid_event_identities(tmp_path, layout, id
         pass
 
 
-@LAYOUTS
-def test_pending_create_preserves_absence_through_reload(tmp_path, layout):
+def test_pending_create_preserves_absence_through_reload(tmp_path):
     snapshot = shop()
     snapshot.entries["decision/policy"].write("options", [{"id": "new", "sets": {"parameter/new": {"area": "shop", "value": 3}}}])
     event = record_answer(snapshot, "decision/policy", "new", identity="pending", pending=True)
     assert event.child("receipt").child("targets").value("parameter/new") is None
     assert event.child("before").value("parameter/new") is None
     assert event.child("after").value("parameter/new") is None
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     loaded = load(root)
     assert not loaded.errors
@@ -567,14 +558,13 @@ def consequence_option(field: str) -> dict[str, Value]:
     return {"id": "later", field: consequences[field]}
 
 
-@LAYOUTS
 @pytest.mark.parametrize("field", ["defers", "accepts", "delegates"])
-def test_new_effective_decision_consequence_refuses_a_stale_review(tmp_path, layout, field):
+def test_new_effective_decision_consequence_refuses_a_stale_review(tmp_path, field):
     snapshot = shop()
     snapshot.add(Record({"kind": "area", "id": "shop", "area": "shop", "says": "Shop."}))
     snapshot.entries["decision/policy"].write("applies_to", ["decision/schedule"])
     snapshot.add(Record({"kind": "decision", "id": "schedule", "area": "shop", "options": [consequence_option(field)]}))
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     before = load(root)
     original = review_cards(before, ["decision/policy"])
@@ -605,15 +595,14 @@ def test_new_effective_decision_consequence_refuses_a_stale_review(tmp_path, lay
         pass
 
 
-@LAYOUTS
 @pytest.mark.parametrize("field", ["defers", "accepts", "delegates"])
-def test_effective_decision_consequences_have_one_discovery_order(tmp_path, layout, field):
+def test_effective_decision_consequences_have_one_discovery_order(tmp_path, field):
     snapshot = shop()
     snapshot.entries["decision/policy"].write("applies_to", ["decision/schedule"])
     snapshot.add(Record({"kind": "decision", "id": "schedule", "area": "shop", "options": [consequence_option(field)]}))
     for identity in ("alpha", "beta"):
         record_answer(snapshot, "decision/schedule", "later", identity=identity, synthetic=True)
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     snapshot = load(root)
     assert not snapshot.errors
@@ -626,18 +615,16 @@ def test_effective_decision_consequences_have_one_discovery_order(tmp_path, layo
     assert field in next(line for line in original.cards[0].lines if line.startswith("    decision/schedule:"))
 
 
-@LAYOUTS
-def test_locked_review_refuses_an_empty_answer_selection(tmp_path, layout):
-    root = tmp_path / layout
+def test_locked_review_refuses_an_empty_answer_selection(tmp_path):
+    root = tmp_path / "entries"
     snapshot = write_shop(root)
     empty = review_cards(snapshot, [])
     with pytest.raises(ReceiptError, match="empty"), locked_review(root, [], empty.fingerprint, by="owner"):
         pytest.fail("an answer selection must contain a decision")
 
 
-@LAYOUTS
 @pytest.mark.parametrize("edit", ["activate", "displace"])
-def test_answer_event_edits_cannot_change_grant_effects(tmp_path, layout, edit):
+def test_answer_event_edits_cannot_change_grant_effects(tmp_path, edit):
     """ogy-pky4 / ogy-8kxu: unchanged review evidence cannot authorize event edits."""
     snapshot = shop()
     grant: dict[str, Value] = {"targets": ["decision/policy"], "when": {"text": "Only reversible changes."}}
@@ -649,7 +636,7 @@ def test_answer_event_edits_cannot_change_grant_effects(tmp_path, layout, edit):
     if edit == "displace":
         record_answer(snapshot, "decision/grant", "stop", identity="later", synthetic=True)
         identity = "later"
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     baseline = read_baseline(root)
     assert not baseline.snapshot.errors
@@ -663,7 +650,7 @@ def test_answer_event_edits_cannot_change_grant_effects(tmp_path, layout, edit):
         map_at(event, "supersedes", 0)["fields"] = [["options", "allow", "delegates"]]
     assert event["receipt"] == original_receipt
     # Import into a fresh history, so immutable-event conflict cannot mask the gap.
-    fresh = tmp_path / "import" / layout
+    fresh = tmp_path / "import" / "entries"
     for address, entry in snapshot.entries.items():
         any_yaml.replace(fresh / f"{address}.yml", record_data(entry))
     events: dict[str, Value] = {key: record_data(value) for key, value in snapshot.history.events.items()}
@@ -720,8 +707,7 @@ def test_answer_writer_seals_after_generating_the_instant():
     assert read_event(identity, data) == written
 
 
-@LAYOUTS
-def test_swapped_answer_filenames_cannot_redirect_grant_supersession(tmp_path, layout):
+def test_swapped_answer_filenames_cannot_redirect_grant_supersession(tmp_path):
     """A content-ordered grant and refusal keep their identities across load and import."""
     snapshot = granted_shop()
     grant = snapshot.entries["decision/grant"]
@@ -745,14 +731,14 @@ def test_swapped_answer_filenames_cannot_redirect_grant_supersession(tmp_path, l
     snapshot.history = History(
         {**snapshot.history.events, "revoked": read_event("revoked", seal_answer("revoked", event))}, snapshot.history.content
     )
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     loaded = load(root)
     assert not loaded.errors
     assert not map_at(build_receipt(review_cards(loaded, ["decision/policy"])), "authority", "decision/policy", "grants")
     events: dict[str, Value] = {key: record_data(value) for key, value in snapshot.history.events.items()}
     events["permission"], events["second"] = events["second"], events["permission"]
-    fresh = tmp_path / "fresh" / layout
+    fresh = tmp_path / "fresh" / "entries"
     for address, entry in snapshot.entries.items():
         any_yaml.replace(fresh / f"{address}.yml", record_data(entry))
     content: dict[str, Value] = {key: record_data(value) for key, value in snapshot.history.content.items()}
@@ -763,14 +749,13 @@ def test_swapped_answer_filenames_cannot_redirect_grant_supersession(tmp_path, l
     assert any("answer binding mismatch" in error.text for error in load(root).errors)
 
 
-@LAYOUTS
 @pytest.mark.parametrize("supplied", [Unresolved.UNKNOWN, FillValue("b")])
 @pytest.mark.parametrize("source", ["writer", "direct"])
-def test_typed_pending_answer_fills_roundtrip_durable_binding(tmp_path, layout, supplied, source):
+def test_typed_pending_answer_fills_roundtrip_durable_binding(tmp_path, supplied, source):
     snapshot = shop()
     policy = snapshot.entries["decision/policy"]
     policy.write("options", [{"id": "choose", "sets": {"parameter/hold": {"value": {"fill": "duration"}}}}])
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     for address, entry in snapshot.entries.items():
         any_yaml.replace(root / f"{address}.yml", record_data(entry))
     snapshot = load(root)

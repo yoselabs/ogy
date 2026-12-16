@@ -14,7 +14,7 @@ from ogy.v3.model import EffectiveAnswer, Record, Value, literal_data, parse_fie
 from ogy.v3.records import record_data
 from ogy.v3.snapshot import Snapshot, load
 
-SHOP = Path(__file__).parent / "fixtures/v3/pet-shop"
+SHOP = Path(__file__).parent / "fixtures/v3/pet-shop/entries"
 T1 = Path("evals/T1-capture/sol/entries")
 
 
@@ -90,14 +90,14 @@ def test_whole_sets_fill_retains_single_option_exemption(other):
 
 
 @pytest.mark.parametrize("value,exempt", [({"fill": "duration"}, True), ("unknown", False), ("fill", False)])
-def test_fill_in_exemption_is_explicit_and_survives_load(tmp_path, value, exempt):
+def test_fill_in_exemption_is_explicit_and_survives_load(v3_root, value, exempt):
     """A named field fill-in permits one option; unknown or prose does not imply one."""
-    copytree(SHOP, tmp_path, dirs_exist_ok=True)
-    decision = load(tmp_path).entries["decision/hold-policy"]
+    copytree(SHOP, v3_root, dirs_exist_ok=True)
+    decision = load(v3_root).entries["decision/hold-policy"]
     decision.drop("answer")
     decision.write("options", [{"id": "specify", "sets": {"parameter/hold": {"value": value}}}])
-    any_yaml.replace((tmp_path / "decision/hold-policy.yml"), literal_data(record_data(decision)))
-    snapshot = load(tmp_path)
+    any_yaml.replace((v3_root / "decision/hold-policy.yml"), literal_data(record_data(decision)))
+    snapshot = load(v3_root)
     assert not snapshot.errors
     findings = check(snapshot)
     assert not [f for f in findings if f.check == "R1"]
@@ -107,15 +107,15 @@ def test_fill_in_exemption_is_explicit_and_survives_load(tmp_path, value, exempt
         assert literal_data(record_data(snapshot.entries["decision/hold-policy"])) == literal_data(record_data(decision))
 
 
-def test_hints_do_not_block_plain_check_or_scoped_readiness(tmp_path, capsys):
+def test_hints_do_not_block_plain_check_or_scoped_readiness(v3_root, capsys):
     """A complete shop with weak choices and an unrelated pain still passes both claims."""
-    copytree(SHOP, tmp_path, dirs_exist_ok=True)
-    decision = load(tmp_path).entries["decision/hold-policy"]
+    copytree(SHOP, v3_root, dirs_exist_ok=True)
+    decision = load(v3_root).entries["decision/hold-policy"]
     decision.write("options", [record_data(option) for option in decision.options() if option.text("id") == "short"])
-    any_yaml.replace((tmp_path / "decision/hold-policy.yml"), literal_data(record_data(decision)))
-    any_yaml.replace((tmp_path / "pain/unanswered.yml"), {"kind": "pain", "id": "unanswered", "area": "shop"})
+    any_yaml.replace((v3_root / "decision/hold-policy.yml"), literal_data(record_data(decision)))
+    any_yaml.replace((v3_root / "pain/unanswered.yml"), {"kind": "pain", "id": "unanswered", "area": "shop"})
     for flags in ([], ["--ready", "flow/launch"]):
-        assert run(["check", str(tmp_path), *flags]) == 0
+        assert run(["check", str(v3_root), *flags]) == 0
         output = capsys.readouterr().out
         assert "C8a" in output
         if not flags:
@@ -171,21 +171,21 @@ def test_effective_deferral_survives_candidate_edits():
 
 
 @pytest.mark.parametrize("destination", ["unknown", {"fill": "next"}])
-def test_unresolved_projected_destination_blocks_structure_and_readiness(tmp_path, capsys, destination):
+def test_unresolved_projected_destination_blocks_structure_and_readiness(v3_root, capsys, destination):
     """ogy-z5gn: A projected collect destination remains owed for both claim surfaces."""
-    copytree(SHOP, tmp_path, dirs_exist_ok=True)
-    flow = load(tmp_path).entries["flow/launch"]
+    copytree(SHOP, v3_root, dirs_exist_ok=True)
+    flow = load(v3_root).entries["flow/launch"]
     steps = flow.records("steps")
     wait = next(step for step in steps if step.text("id") == "wait")
     collect = next(outcome for outcome in wait.records("outcomes") if outcome.text("id") == "collect")
     collect.write("to", {"step": destination})
-    decision = load(tmp_path).entries["decision/hold-policy"]
+    decision = load(v3_root).entries["decision/hold-policy"]
     decision.drop("answer")
     decision.write("options", [{"id": "route", "sets": {"flow/launch": {"steps": [record_data(step) for step in steps]}}}])
     decision.write("proposal", {"chose": "route"})
-    any_yaml.replace((tmp_path / "decision/hold-policy.yml"), literal_data(record_data(decision)))
+    any_yaml.replace((v3_root / "decision/hold-policy.yml"), literal_data(record_data(decision)))
     for flags in ([], ["--ready", "flow/launch"]):
-        assert run(["check", str(tmp_path), *flags]) == int(bool(flags))
+        assert run(["check", str(v3_root), *flags]) == int(bool(flags))
         output = capsys.readouterr().out
         assert "C5c decision/hold-policy#options/route/flow/launch#outcomes/wait/collect" in output
         assert "R1 " not in output

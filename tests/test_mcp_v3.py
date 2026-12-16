@@ -234,7 +234,7 @@ def test_pinned_directory_only_views_match_cli(
     home = init_repo(tmp_path)
     copytree(PET_SHOP, home, dirs_exist_ok=True)
     commit(home, "baseline")
-    hold = home / "parameter/hold.yml"
+    hold = home / "entries/parameter/hold.yml"
     hold.write_text(hold.read_text().replace("value: 3", "value: 5"))
     arguments: dict[str, object] = {"view": view}
     extra = ["--against", "HEAD"] if view == "diff" else []
@@ -578,7 +578,7 @@ def test_a_pinned_directory_may_be_spelled_any_way_inside_the_repository_or_left
 def test_a_pinned_server_reads_its_own_working_copy_whatever_the_process_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     home = pinned_repo(tmp_path)
     flow = next(path for path in sorted((home / "kb").rglob("*.yml")) if path.parent.name == "flow")
-    (tmp_path / "other" / "flow" / flow.name).unlink()  # the copy the process runs in no longer holds this flow
+    (tmp_path / "other" / "entries" / "flow" / flow.name).unlink()  # the copy the process runs in no longer holds this flow
     monkeypatch.chdir(tmp_path / "other")
     answered = asyncio.run(build_v3(home).call_tool("show", {"address": f"flow/{flow.stem}", "directory": "kb"})).structured_content
     assert answered is not None and answered["exit_code"] == 0 and flow.stem in str(answered["output"])
@@ -587,7 +587,7 @@ def test_a_pinned_server_reads_its_own_working_copy_whatever_the_process_directo
 def test_a_pinned_show_without_a_directory_reads_the_repository_itself(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     (tmp_path / "home").mkdir()
     home = init_repo(tmp_path / "home")
-    copytree(PET_SHOP, home, dirs_exist_ok=True)  # the entries sit at the top of the repository
+    copytree(PET_SHOP, home, dirs_exist_ok=True)  # the base is the repository; documents sit under entries/
     monkeypatch.chdir(tmp_path)
     flow = next(path for path in sorted(home.rglob("*.yml")) if path.parent.name == "flow")
     answered = asyncio.run(build_v3(home).call_tool("show", {"address": f"flow/{flow.stem}"})).structured_content

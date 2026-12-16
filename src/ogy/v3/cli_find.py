@@ -28,11 +28,6 @@ def normalize(args: argparse.Namespace) -> str | None:
     return None if all(word.strip() for word in args.words) else "find words must be non-empty"
 
 
-def static(args: argparse.Namespace) -> str | None:
-    del args
-    return None
-
-
 def invoke(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseline | None = None) -> int:
     del baseline
     sys.stdout.write(find.render(find.search(snapshot, tuple(args.words))))

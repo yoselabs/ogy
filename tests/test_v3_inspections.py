@@ -9,7 +9,7 @@ from typing import cast
 import any_yaml
 import pytest
 from tests.v3_protection import DECISION, encoded_policy, remote_approval_claims, remote_policy, shop
-from tests.v3_records import LAYOUTS, edit_options, load_fixture, patch_record, record_answer, write_answer
+from tests.v3_records import edit_options, load_fixture, patch_record, record_answer, write_answer
 
 from ogy.v3.assignments import effective_answers
 from ogy.v3.candidates import option_snapshot, reviewed_history
@@ -23,15 +23,14 @@ from ogy.v3.snapshot import base_path, load
 from ogy.v3.transactions import preview_batch
 from ogy.v3.values import FillValue, Unresolved, Value
 
-SHOP = Path("tests/fixtures/v3/pet-shop")
+SHOP = Path("tests/fixtures/v3/pet-shop/entries")
 
 
-@LAYOUTS
 @pytest.mark.parametrize("binding", [False, True])
 @pytest.mark.parametrize("change", ["reviewed", "candidate", "unrelated"])
-def test_cross_call_save_checks_only_carried_reviewed_meaning(tmp_path, capsys, layout, binding, change):
+def test_cross_call_save_checks_only_carried_reviewed_meaning(tmp_path, capsys, binding, change):
     """ogy-njo7: Given a CLI preview, a later save refuses changed carried meaning only."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     copytree(SHOP, root)
     decision = "decision/hold-policy"
     write_answer(root, decision, "long", identity="first")
@@ -291,7 +290,7 @@ def test_changed_shop_hold_rejects_entire_batch(tmp_path, capsys, v3_fixtures):
     assert finding.addresses == ("parameter/hold",)
     batch_file = tmp_path / "batch.yml"
     any_yaml.replace(batch_file, batch)
-    assert run(["put", str(v3_fixtures / "pet-shop"), "--preview", "--file", str(batch_file)]) == 0
+    assert run(["put", str(v3_fixtures / "pet-shop" / "entries"), "--preview", "--file", str(batch_file)]) == 0
     assert "preview valid" in capsys.readouterr().out
     root = tmp_path / "entries"
     copytree(SHOP, root)
@@ -552,7 +551,6 @@ def identified_fill_edit(root, case):
     return source, [{"address": target, "patch": patch}]
 
 
-@pytest.mark.parametrize("layout", ["entries", "direct"])
 @pytest.mark.parametrize("surface", ["api", "cli"])
 @pytest.mark.parametrize(
     "case",
@@ -568,9 +566,9 @@ def identified_fill_edit(root, case):
         "unidentified-transfer",
     ],
 )
-def test_inherited_fills_follow_qualified_parts(tmp_path, monkeypatch, capsys, layout, surface, *, case):
+def test_inherited_fills_follow_qualified_parts(tmp_path, monkeypatch, capsys, surface, *, case):
     """ogy-5x56 A1: moving a part retains its hole; changing any ancestor cannot transfer it."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     copytree(SHOP, root)
     source, members = identified_fill_edit(root, case)
     assert not [f for f in check(source) if f.check == "R1"]
@@ -593,13 +591,12 @@ def test_inherited_fills_follow_qualified_parts(tmp_path, monkeypatch, capsys, l
     assert source == before
 
 
-@pytest.mark.parametrize("layout", ["entries", "direct"])
 @pytest.mark.parametrize("surface", ["api", "cli"])
 @pytest.mark.parametrize("field", ["value", "verify"])
 @pytest.mark.parametrize("reviewed", [False, True])
-def test_detached_unrelated_edit_preserves_projected_fills(tmp_path, monkeypatch, capsys, layout, surface, *, field, reviewed):
+def test_detached_unrelated_edit_preserves_projected_fills(tmp_path, monkeypatch, capsys, surface, *, field, reviewed):
     """ogy-5x56: inherited option holes remain hypothetical across an unrelated detached edit."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     root.mkdir()
     any_yaml.replace(base_path(root), {"format": "ogy-v3", "constitution": "area/constitution"})
     any_yaml.replace(root / "area/work.yml", {"id": "work", "kind": "area", "area": "work", "says": "Working requirements."})
@@ -651,10 +648,9 @@ def test_detached_unrelated_edit_preserves_projected_fills(tmp_path, monkeypatch
     assert source == before
 
 
-@pytest.mark.parametrize("layout", ["entries", "direct"])
 @pytest.mark.parametrize("surface", ["api", "cli"])
 @pytest.mark.parametrize("replacement", [FillValue("new"), {"fill": "new"}, FillValue("amount")])
-def test_detached_projection_refuses_new_direct_fills(tmp_path, monkeypatch, capsys, layout, surface, *, replacement):
+def test_detached_projection_refuses_new_direct_fills(tmp_path, monkeypatch, capsys, surface, *, replacement):
     """ogy-5x56: retaining an inherited hole never authorizes a new direct hole."""
     source = option_snapshot(shop(), Record({"id": "hole", "sets": {"parameter/hold": {"value": FillValue("amount")}}}))
     members: list[Value] = [{"address": "parameter/hold", "patch": {"unit": replacement}}]
@@ -664,7 +660,7 @@ def test_detached_projection_refuses_new_direct_fills(tmp_path, monkeypatch, cap
         result = preview_batch(source, description_batch(source))
         assert result.snapshot is None and any(f.check == "R2" for f in result.findings)
     else:
-        root = tmp_path / layout
+        root = tmp_path / "entries"
         root.mkdir()
         monkeypatch.setattr("ogy.v3.storage.load", lambda *args, **kwargs: deepcopy(source))
         batch_file = tmp_path / "batch.yml"

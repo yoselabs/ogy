@@ -13,7 +13,7 @@ from tests.test_v3_history import policy_content
 from tests.test_v3_mutations import inspected, seed
 from tests.test_v3_writer import contents
 from tests.v3_history import retain_loss
-from tests.v3_records import LAYOUTS, write_answer
+from tests.v3_records import write_answer
 
 from ogy.v3 import history as history_module
 from ogy.v3 import snapshot as snapshot_module
@@ -48,7 +48,6 @@ PARTS = [
 ]
 
 
-@LAYOUTS
 @pytest.mark.parametrize("revision", [".", "saved"])
 @pytest.mark.parametrize(
     "operation,side", [("remove", "before"), ("convert", "before"), ("convert", "after"), ("put", "before"), ("put", "after")]
@@ -63,9 +62,9 @@ PARTS = [
     ],
 )
 def test_each_historical_image_has_the_same_global_identity_rule_as_live_check(
-    tmp_path, monkeypatch, capsys, *, layout, revision, operation, side, left, right, collides
+    tmp_path, monkeypatch, capsys, *, revision, operation, side, left, right, collides
 ):
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     seed(root)
     bodies: dict[str, dict[str, Value]] = {
         address: {"kind": address.partition("/")[0], "id": address.partition("/")[2], "area": "work", "says": "Archived."}
@@ -105,12 +104,11 @@ def test_each_historical_image_has_the_same_global_identity_rule_as_live_check(
         assert "b" * 40 in output
 
 
-@LAYOUTS
 @pytest.mark.parametrize("qualified", [False, True])
 @pytest.mark.parametrize("operation", ["remove", "convert"])
 @pytest.mark.parametrize("reverse", [False, True])
-def test_later_effective_before_image_cannot_consume_a_retired_identity(tmp_path, *, layout, qualified, operation, reverse):
-    root = tmp_path / layout
+def test_later_effective_before_image_cannot_consume_a_retired_identity(tmp_path, *, qualified, operation, reverse):
+    root = tmp_path / "entries"
     seed(root)
     address = "term/former"
     first: dict[str, Value] = {"kind": "term", "id": "former", "area": "work", "facts": {"old": {"says": "A."}}}
@@ -139,10 +137,9 @@ def test_later_effective_before_image_cannot_consume_a_retired_identity(tmp_path
     assert run(["check", str(root)]) == 3
 
 
-@LAYOUTS
 @pytest.mark.parametrize("qualified", [False, True])
-def test_cli_cannot_hide_reintroduced_content_by_retiring_it_again(tmp_path, capsys, layout, qualified):
-    root = tmp_path / layout
+def test_cli_cannot_hide_reintroduced_content_by_retiring_it_again(tmp_path, capsys, qualified):
+    root = tmp_path / "entries"
     seed(root)
     address = "term/former"
     old: dict[str, Value] = {"kind": "term", "id": "former", "area": "work", "facts": {"old": {"says": "A."}}}
@@ -201,10 +198,9 @@ def test_independent_history_validation_scales_with_material_not_event_pairs():
     assert medium < 6 * small and large < 6 * medium, (small, medium, large)
 
 
-@LAYOUTS
 @pytest.mark.parametrize("qualified", [False, True])
-def test_import_cannot_resurrect_a_retired_identity_then_remove_it_again(tmp_path, layout, qualified):
-    root = tmp_path / layout
+def test_import_cannot_resurrect_a_retired_identity_then_remove_it_again(tmp_path, qualified):
+    root = tmp_path / "entries"
     seed(root)
     address = "term/draft"
     old: dict[str, Value] = {"kind": "term", "id": "draft", "area": "work", "facts": {"old": {"says": "Old."}}}
@@ -239,10 +235,9 @@ def test_import_cannot_resurrect_a_retired_identity_then_remove_it_again(tmp_pat
     assert contents(root) == original
 
 
-@LAYOUTS
 @pytest.mark.parametrize("qualified", [False, True])
-def test_pending_accounts_can_reference_retired_content_without_restoring_it(tmp_path, layout, qualified):
-    root = tmp_path / layout
+def test_pending_accounts_can_reference_retired_content_without_restoring_it(tmp_path, qualified):
+    root = tmp_path / "entries"
     seed(root)
     address = "term/draft"
     old: dict[str, Value] = {"kind": "term", "id": "draft", "area": "work", "facts": {"old": {"says": "Old."}}}
@@ -266,11 +261,10 @@ def test_pending_accounts_can_reference_retired_content_without_restoring_it(tmp
     assert ("term/draft#facts", "old") in loaded.reserved_parts
 
 
-@LAYOUTS
 @pytest.mark.parametrize("operation", ["put", "remove"])
-def test_phase_four_qualified_loss_evidence_requires_an_explicit_loss_operation(tmp_path, layout, operation):
+def test_phase_four_qualified_loss_evidence_requires_an_explicit_loss_operation(tmp_path, operation):
     """Slice 17 put-loss inputs need conversion; correctly authored loss records retain all evidence."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     seed(root)
     old: dict[str, Value] = {"kind": "term", "id": "draft", "area": "work", "facts": {"old": {"says": "Old."}}}
     after: dict[str, Value] = {"kind": "term", "id": "draft", "area": "work"}
@@ -290,10 +284,9 @@ def test_phase_four_qualified_loss_evidence_requires_an_explicit_loss_operation(
         assert ("term/draft#facts", "old") in loaded.reserved_parts
 
 
-@LAYOUTS
 @pytest.mark.parametrize("kind,fields,patch,expected", PARTS)
-def test_every_qualified_identity_is_reserved_after_loss_and_cannot_return_after_a_move(tmp_path, *, layout, kind, fields, patch, expected):
-    root = tmp_path / layout
+def test_every_qualified_identity_is_reserved_after_loss_and_cannot_return_after_a_move(tmp_path, *, kind, fields, patch, expected):
+    root = tmp_path / "entries"
     seed(root)
     address = f"{kind}/draft"
     original: dict[str, Value] = {"kind": kind, "id": "draft", "area": "work", **deepcopy(fields)}
@@ -318,9 +311,8 @@ def test_every_qualified_identity_is_reserved_after_loss_and_cannot_return_after
     assert save_batch(root, read_baseline(root), separate).can_save
 
 
-@LAYOUTS
-def test_reader_reports_reintroduced_qualified_identity_as_integrity(tmp_path, layout):
-    root = tmp_path / layout
+def test_reader_reports_reintroduced_qualified_identity_as_integrity(tmp_path):
+    root = tmp_path / "entries"
     seed(root)
     before = {"kind": "flow", "id": "draft", "area": "work", "steps": [{"id": "old"}]}
     retain_loss(root, "retired", before, {"kind": "flow", "id": "draft", "area": "work"})
@@ -330,9 +322,8 @@ def test_reader_reports_reintroduced_qualified_identity_as_integrity(tmp_path, l
     assert run(["check", str(root)]) == 3
 
 
-@LAYOUTS
-def test_conversion_retains_displaced_draft_and_requires_reason(tmp_path, layout):
-    root = tmp_path / layout
+def test_conversion_retains_displaced_draft_and_requires_reason(tmp_path):
+    root = tmp_path / "entries"
     seed(root)
     baseline = read_baseline(root)
     original = contents(root)
@@ -350,9 +341,8 @@ def test_conversion_retains_displaced_draft_and_requires_reason(tmp_path, layout
     assert loaded.entries["parameter/duration"].value("value") == 3
 
 
-@LAYOUTS
-def test_conversion_supersedes_only_changed_fields_and_preserves_approved_value(tmp_path, layout):
-    root = tmp_path / layout
+def test_conversion_supersedes_only_changed_fields_and_preserves_approved_value(tmp_path):
+    root = tmp_path / "entries"
     seed(root)
     baseline = read_baseline(root)
     assert save_batch(

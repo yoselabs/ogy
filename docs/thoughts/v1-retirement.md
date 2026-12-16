@@ -339,7 +339,9 @@ including help and removal-gate exit codes, in `just check`.
 | File | Retirement disposition |
 |---|---|
 | `tests/test_v3_publication_journal.py` | v3 publication journal codec and conditional recovery; retain through v1 retirement (ogy-d5grl). |
-| `tests/test_v3_publication_layout.py` | v3 publication preserves direct and entries base boundaries; retain through v1 retirement (ogy-hn7vi). |
+| `tests/test_v3_publication_layout.py` | v3 entries publication preserves unrelated siblings, history bytes and recovery boundaries; retain through v1 retirement (ogy-hn7vi, ogy-psjy7). |
+| `tests/test_v3_single_layout.py` | v3 base/document-root aliases, legacy refusal, reserved names and old DIRECT undo protection; retain through v1 retirement (ogy-psjy7). |
+| `tests/test_v3_revision_layout.py` | v3 revision aliases, legacy DIRECT refusal, nonregular-document refusal and recovery ownership; retain through v1 retirement (ogy-psjy7). |
 
 ## What this list does not decide
 

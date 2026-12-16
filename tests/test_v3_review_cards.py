@@ -91,7 +91,7 @@ Local trust: history does not authenticate the speaker.
 
 
 def delegate() -> Snapshot:
-    snapshot = load_fixture(Path("tests/fixtures/v3/delegate-missing"))
+    snapshot = load_fixture(Path("tests/fixtures/v3/delegate-missing/entries"))
     accepted = cast(
         "dict[str, Value]", any_yaml.load_plain(Path("tests/fixtures/v3/gap-decisions/accepted.yml").read_text(encoding="utf-8"))
     )
@@ -339,7 +339,7 @@ def test_current_answer_shows_only_surviving_prescriptions():
 
 
 def test_result_handlers_are_distinct_from_immediate_acknowledgement():
-    snapshot = load_fixture(Path("tests/fixtures/v3/delegate-handled"))
+    snapshot = load_fixture(Path("tests/fixtures/v3/delegate-handled/entries"))
     snapshot.add(Record({"kind": "decision", "id": "handling", "area": "shop", "applies_to": ["flow/launch#steps/spawn"]}))
     rendered = review_cards(snapshot, ["decision/handling"]).render()
     assert 'Immediate: flow/launch#outcomes/spawn/ack -> {"complete": "Id returned."}' in rendered
@@ -422,7 +422,7 @@ def test_empty_nested_mapping_shows_its_projected_result(field, before):
 
 
 def handled_review() -> Snapshot:
-    snapshot = load_fixture(Path("tests/fixtures/v3/delegate-handled"))
+    snapshot = load_fixture(Path("tests/fixtures/v3/delegate-handled/entries"))
     snapshot.add(Record({"kind": "decision", "id": "handling", "area": "shop", "applies_to": ["flow/launch#steps/spawn"]}))
     return snapshot
 

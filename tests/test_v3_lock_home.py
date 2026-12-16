@@ -187,9 +187,9 @@ def test_shared_holders_preserve_record_and_prune_refuses(tmp_path, monkeypatch,
 def test_undo_discovered_after_shared_acquisition_keeps_exclusive_registration(tmp_path, monkeypatch):
     """ogy-bcmm7: a dead writer's newly discovered undo requires exclusive recovery."""
     folder = isolated_home(tmp_path, monkeypatch)
-    root = tmp_path / "facts"
-    root.mkdir()
-    any_yaml.replace(root / "base.yml", {"format": "ogy-v3"})
+    root = tmp_path / "facts" / "entries"
+    root.mkdir(parents=True)
+    any_yaml.replace(root.parent / "base.yml", {"format": "ogy-v3"})
     path = lock_path(root)
     original = storage_lock.registration_needed
     calls = 0
@@ -295,7 +295,7 @@ def test_cli_writes_report_busy_for_shared_holders(tmp_path, monkeypatch, capsys
 def test_every_protocol_lock_checks_a_fresh_nonce(tmp_path, monkeypatch):
     """ogy-jaewa: exclusive base and registration use the verified nonce handshake."""
     folder = isolated_home(tmp_path, monkeypatch)
-    root = tmp_path / "facts"
+    root = tmp_path / "facts" / "entries"
     path = lock_path(root)
     original = storage_lock.ProcessLock.acquire_exclusive
     observed, nonces = set(), set()
@@ -310,8 +310,8 @@ def test_every_protocol_lock_checks_a_fresh_nonce(tmp_path, monkeypatch):
     monkeypatch.setattr(storage_lock.ProcessLock, "acquire_exclusive", acquiring)
     with acquire(root, "first save"):
         pass
-    root.mkdir()
-    any_yaml.replace(root / "base.yml", {"format": "ogy-v3"})
+    root.mkdir(parents=True)
+    any_yaml.replace(root.parent / "base.yml", {"format": "ogy-v3"})
     with storage_lock.reading(root):
         pass
     assert observed == {

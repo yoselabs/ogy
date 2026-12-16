@@ -10,7 +10,7 @@ import any_yaml
 import pytest
 from tests.test_v3_receipts import list_at, persist_snapshot, shop, value_at
 from tests.test_v3_review_cards import delegate
-from tests.v3_records import LAYOUTS, files, record_answer
+from tests.v3_records import files, record_answer
 
 from ogy.v3.checks import check
 from ogy.v3.cli import run
@@ -37,11 +37,10 @@ def review_text(data: dict[str, Value]) -> str:
     return "\n".join(cast("list[str]", lines)) + "\n"
 
 
-@LAYOUTS
 @pytest.mark.parametrize("verb", ["review", "show"])
-def test_display_binds_exact_selection_without_saving(tmp_path, capsys, layout, verb):
+def test_display_binds_exact_selection_without_saving(tmp_path, capsys, verb):
     """Given a question, both displays issue the same binding and create no assent or round."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     snapshot = shop()
     persist_snapshot(root, snapshot)
     before = files(tmp_path)
@@ -59,17 +58,16 @@ def test_display_binds_exact_selection_without_saving(tmp_path, capsys, layout, 
     assert not load(root).history.events
 
 
-@LAYOUTS
 @pytest.mark.parametrize("verb", ["review", "show"])
 @pytest.mark.parametrize("flag", ["--help", "--unknown", "--car"])
-def test_help_and_bad_flags_never_load_or_write(tmp_path, monkeypatch, layout, verb, flag):
+def test_help_and_bad_flags_never_load_or_write(tmp_path, monkeypatch, verb, flag):
     """Help and invalid flags stop before snapshot loading, even at a missing directory."""
 
     def forbidden(*args, **kwargs):
         pytest.fail("parser invoked a reader")
 
     monkeypatch.setattr("ogy.v3.cli.load", forbidden)
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     args = ["review", str(root)] if verb == "review" else ["show", "decision/policy", str(root)]
     with pytest.raises(SystemExit) as exited:
         run([*args, flag])
@@ -77,9 +75,8 @@ def test_help_and_bad_flags_never_load_or_write(tmp_path, monkeypatch, layout, v
     assert not root.exists()
 
 
-@LAYOUTS
 @pytest.mark.parametrize("verb", ["review", "show"])
-def test_reopened_choice_discloses_history_and_preserves_effective_meaning(tmp_path, capsys, layout, verb):
+def test_reopened_choice_discloses_history_and_preserves_effective_meaning(tmp_path, capsys, verb):
     """An edited selected option reopens review while its recorded five-day choice stays visible."""
     snapshot = shop()
     snapshot.entries["decision/policy"].write("proposal", {"chose": "five"})
@@ -87,7 +84,7 @@ def test_reopened_choice_discloses_history_and_preserves_effective_meaning(tmp_p
     options = [record_data(option) for option in snapshot.entries["decision/policy"].options()]
     options[1]["sets"] = {"parameter/hold": {"value": 9}}
     snapshot.entries["decision/policy"].write("options", cast("Value", options))
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     before = files(tmp_path)
     args = ["review", str(root)] if verb == "review" else ["show", "decision/policy", str(root)]
@@ -103,8 +100,7 @@ def test_reopened_choice_discloses_history_and_preserves_effective_meaning(tmp_p
     assert files(tmp_path) == before
 
 
-@LAYOUTS
-def test_show_recovers_the_four_accepted_obligations_from_history(tmp_path, capsys, layout):
+def test_show_recovers_the_four_accepted_obligations_from_history(tmp_path, capsys):
     """Accepted overlay choices survive removal of inline answers and candidate edits."""
     snapshot = delegate()
     option = record_data(snapshot.entries["decision/follow-up"].options()[2])
@@ -112,7 +108,7 @@ def test_show_recovers_the_four_accepted_obligations_from_history(tmp_path, caps
     snapshot.entries["decision/follow-up"].write("options", [option])
     record_answer(snapshot, "decision/follow-up", "exception", identity="accepted-gap")
     snapshot.entries["decision/follow-up"].write("options", [{"id": "none"}])
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     assert run(["show", "decision/follow-up", str(root)]) == 0
     data = decoded(capsys.readouterr().out)
@@ -124,9 +120,8 @@ def test_show_recovers_the_four_accepted_obligations_from_history(tmp_path, caps
     ]
 
 
-@LAYOUTS
-def test_t1_review_binds_only_displayed_questions(tmp_path, capsys, layout):
-    root = copytree(Path("evals/T1-capture/sol/entries"), tmp_path / layout)
+def test_t1_review_binds_only_displayed_questions(tmp_path, capsys):
+    root = copytree(Path("evals/T1-capture/sol/entries"), tmp_path / "entries")
     copy2(Path("evals/T1-capture/sol/base.yml"), base_path(root))
     selection = ["decision/result-timing", "decision/result-responsibility"]
     before = files(tmp_path)
@@ -151,12 +146,11 @@ def test_owner_card_orders_options_before_baselines_and_marks_proposal():
     assert "Targets (" not in rendered and "Calls now:" not in rendered
 
 
-@LAYOUTS
-def test_settled_question_is_available_explicitly_and_through_its_target(tmp_path, capsys, layout):
+def test_settled_question_is_available_explicitly_and_through_its_target(tmp_path, capsys):
     snapshot = shop()
     snapshot.entries["decision/policy"].write("proposal", {"chose": "five"})
     record_answer(snapshot, "decision/policy", "five", identity="five-days")
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     assert run(["review", str(root)]) == 0
     assert "No questions awaiting review." in capsys.readouterr().out
@@ -168,10 +162,9 @@ def test_settled_question_is_available_explicitly_and_through_its_target(tmp_pat
     assert "decision/policy:" in review_text(shown)
 
 
-@LAYOUTS
 @pytest.mark.parametrize("selection", [["decision/absent"], ["parameter/hold"], ["decision/policy", "decision/policy"]])
-def test_invalid_review_selection_is_a_read_only_refusal(tmp_path, capsys, layout, selection):
-    root = tmp_path / layout
+def test_invalid_review_selection_is_a_read_only_refusal(tmp_path, capsys, selection):
+    root = tmp_path / "entries"
     persist_snapshot(root, shop())
     before = files(tmp_path)
     assert run(["review", str(root), "--cards", *selection]) == 2
@@ -179,9 +172,8 @@ def test_invalid_review_selection_is_a_read_only_refusal(tmp_path, capsys, layou
     assert files(tmp_path) == before
 
 
-@LAYOUTS
 @pytest.mark.parametrize("verb", ["review", "show"])
-def test_changed_callee_reopens_review_without_a_caller_edit(tmp_path, capsys, layout, verb):
+def test_changed_callee_reopens_review_without_a_caller_edit(tmp_path, capsys, verb):
     """A changed eventual result reopens the recorded acceptance at either surface."""
     snapshot = delegate()
     option = record_data(snapshot.entries["decision/follow-up"].options()[2])
@@ -191,7 +183,7 @@ def test_changed_callee_reopens_review_without_a_caller_edit(tmp_path, capsys, l
     record_answer(snapshot, "decision/follow-up", "exception", identity="accepted-gap")
     worker = snapshot.entries["flow/worker"]
     worker.records("steps")[0].records("outcomes")[0].write("label", "A changed report")
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     before = files(tmp_path)
     args = ["review", str(root)] if verb == "review" else ["show", "flow/worker", str(root)]
@@ -228,15 +220,14 @@ def accepted_launch():
     return snapshot
 
 
-@LAYOUTS
 @pytest.mark.parametrize("verb", ["review", "show"])
-def test_reopened_historical_call_keeps_binding_further_result_changes(tmp_path, capsys, layout, verb):
+def test_reopened_historical_call_keeps_binding_further_result_changes(tmp_path, capsys, verb):
     """ogy-m8j4 B1: an already reopened card must reject another unseen change."""
     snapshot = accepted_launch()
     snapshot.entries["decision/follow-up"].write("options", [{"id": "none"}])
     report = snapshot.entries["flow/worker"].records("steps")[0].records("outcomes")[0]
     report.write("label", "Revised 1")
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     first, cards, meaning = command_review(root, capsys, verb=verb)
     assert cards == ["decision/follow-up"]
@@ -252,12 +243,11 @@ def test_reopened_historical_call_keeps_binding_further_result_changes(tmp_path,
         assert value_at(receipt, "targets", "flow/worker#outcomes/work/report") is not None
 
 
-@LAYOUTS
 @pytest.mark.parametrize("verb", ["review", "show"])
-def test_added_completion_reopens_the_accepted_question(tmp_path, capsys, layout, verb):
+def test_added_completion_reopens_the_accepted_question(tmp_path, capsys, verb):
     """ogy-m8j4 B2: membership changes reopen review without a caller edit."""
     snapshot = accepted_launch()
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     _, cards, before = command_review(root, capsys)
     worker = snapshot.entries["flow/worker"].records("steps")[0]
@@ -277,10 +267,9 @@ def test_added_completion_reopens_the_accepted_question(tmp_path, capsys, layout
         pytest.fail("accepted review before the new completion")
 
 
-@LAYOUTS
 @pytest.mark.parametrize("separator", ["\n", "\r", "\r\n", "\v", "\f", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029"])
 @pytest.mark.parametrize("field", ["says", "label", "proposal"])
-def test_authored_line_separators_cannot_add_displayed_questions(tmp_path, capsys, layout, separator, field):
+def test_authored_line_separators_cannot_add_displayed_questions(tmp_path, capsys, separator, field):
     """ogy-m8j4 B3: review and decoded show must expose exactly the bound line sequence."""
     snapshot = shop()
     entry = snapshot.entries["decision/policy"]
@@ -292,7 +281,7 @@ def test_authored_line_separators_cannot_add_displayed_questions(tmp_path, capsy
     else:
         options: list[Value] = [{**record_data(option), "label": prose} for option in entry.options()]
         entry.write("options", options)
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     reviewed, cards, meaning = command_review(root, capsys, address="decision/policy")
     shown, shown_cards, shown_meaning = command_review(root, capsys, address="decision/policy", verb="show")
@@ -326,13 +315,12 @@ def batch_reviewed_shop():
     return snapshot
 
 
-@LAYOUTS
 @pytest.mark.parametrize("surface", ["selection", "focus"])
-def test_batch_receipts_keep_dependencies_with_their_own_question(tmp_path, capsys, layout, surface):
+def test_batch_receipts_keep_dependencies_with_their_own_question(tmp_path, capsys, surface):
     """ogy-m8j4 B4: changing cost must not reopen or focus the unrelated duration question."""
     snapshot = batch_reviewed_shop()
     snapshot.entries["parameter/cost"].write("value", 25)
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     if surface == "selection":
         assert run(["review", str(root)]) == 0
@@ -370,11 +358,10 @@ def filled_shop():
     return snapshot
 
 
-@LAYOUTS
 @pytest.mark.parametrize("representation", ["marker", "bound"])
-def test_unchanged_answered_fill_does_not_reopen(tmp_path, capsys, layout, representation):
+def test_unchanged_answered_fill_does_not_reopen(tmp_path, capsys, representation):
     """ogy-m8j4 B5: compare the authored marker through its recorded binding."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     snapshot = filled_shop()
     if representation == "bound":
         snapshot.entries["decision/policy"].write("options", [{"id": "custom", "sets": {"parameter/hold": {"value": 5}}}])
@@ -388,11 +375,10 @@ def test_unchanged_answered_fill_does_not_reopen(tmp_path, capsys, layout, repre
         assert receipt["cards"] == ["decision/policy"]
 
 
-@LAYOUTS
 @pytest.mark.parametrize("verb", ["review", "show"])
-def test_call_or_transfer_is_asked_beside_both_consequences(tmp_path, capsys, layout, verb):
+def test_call_or_transfer_is_asked_beside_both_consequences(tmp_path, capsys, verb):
     """ogy-m8j4 B6: P1 asks the owner about the boundary rather than silently deciding it."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, delegate())
     text, cards, meaning = command_review(root, capsys, verb=verb)
     assert "Call or transfer?" in text
@@ -402,15 +388,14 @@ def test_call_or_transfer_is_asked_beside_both_consequences(tmp_path, capsys, la
         assert receipt["cards"] == cards
 
 
-@LAYOUTS
 @pytest.mark.parametrize("verb", ["review", "show"])
-def test_retained_call_binds_current_timer_closure(tmp_path, capsys, layout, verb):
+def test_retained_call_binds_current_timer_closure(tmp_path, capsys, verb):
     """ogy-m8j4: retained calls bind current handling and timers, including further edits."""
     snapshot = accepted_launch()
     snapshot.entries["decision/follow-up"].write("options", [{"id": "none"}])
-    handled = load(copytree(Path("tests/fixtures/v3/delegate-handled"), tmp_path / "handled"))
+    handled = load(copytree(Path("tests/fixtures/v3/delegate-handled/entries"), tmp_path / "handled" / "entries"))
     snapshot.entries["flow/launch"] = handled.entries["flow/launch"]
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     _, cards, meaning = command_review(root, capsys, verb=verb)
     with locked_review(root, cards, meaning, by="owner") as receipt:
@@ -425,8 +410,7 @@ def test_retained_call_binds_current_timer_closure(tmp_path, capsys, layout, ver
     assert fresh != meaning and '"value": 9' in text
 
 
-@LAYOUTS
-def test_lost_alternative_completion_reopens_from_recorded_membership(tmp_path, capsys, layout):
+def test_lost_alternative_completion_reopens_from_recorded_membership(tmp_path, capsys):
     """ogy-m8j4: an unchosen alternative's lost completion was still part of the answered display."""
     snapshot = delegate()
     entry = snapshot.entries["decision/follow-up"]
@@ -440,7 +424,7 @@ def test_lost_alternative_completion_reopens_from_recorded_membership(tmp_path, 
     old = snapshot.history.events["keep"].child("receipt").child("targets").data
     assert "flow/worker#outcomes/work/report" in old
     snapshot.entries["flow/worker"].records("steps")[0].records("outcomes")[0].write("to", {"step": "flow/worker#steps/work"})
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     assert review_changes(load(root), entry.address)
     assert run(["review", str(root)]) == 0
@@ -473,13 +457,12 @@ def append_text(value: Value, path: tuple[str | int, ...], suffix: str) -> Value
     return [append_text(child, path[1:], suffix) if index == key else child for index, child in enumerate(value)]
 
 
-@LAYOUTS
 @pytest.mark.parametrize("separator", ["\u2028", "\n"])
-def test_every_rendered_authored_field_preserves_question_boundaries(tmp_path, capsys, layout, separator):
+def test_every_rendered_authored_field_preserves_question_boundaries(tmp_path, capsys, separator):
     """ogy-m8j4: walk every authored string in the rendered question and dependencies, including references."""
     original = delegate()
     original.entries["decision/follow-up"].write("uses", ["parameter/deadline"])
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, original)
     cases = 0
     for address, entry in original.entries.items():
@@ -500,12 +483,11 @@ def test_every_rendered_authored_field_preserves_question_boundaries(tmp_path, c
     assert cases > 40
 
 
-@LAYOUTS
-def test_answered_fill_changed_value_reopens(tmp_path, capsys, layout):
+def test_answered_fill_changed_value_reopens(tmp_path, capsys):
     """A concrete six differs from the recorded fill of five, so reopening is required."""
     snapshot = filled_shop()
     snapshot.entries["decision/policy"].write("options", [{"id": "custom", "sets": {"parameter/hold": {"value": 6}}}])
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     for verb in ("review", "show"):
         text, _, _ = command_review(root, capsys, address="decision/policy", verb=verb)

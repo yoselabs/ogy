@@ -13,7 +13,6 @@ from tests.test_v3_switches import choose
 from tests.test_v3_switches_chain import patch
 from tests.test_v3_switches_oracle import TARGET, ask
 from tests.test_v3_writer import contents
-from tests.v3_records import LAYOUTS
 
 from ogy.v3.answers import answer_batch
 from ogy.v3.assignments import effective_answers, pending_answers, prescriptions
@@ -40,8 +39,8 @@ from ogy.v3.writer import save_batch
 lazy from ogy.v3.model import Value
 
 
-def merged_fork(tmp_path, layout, variant):
-    root, session = tmp_path / layout, tmp_path / "session" / layout
+def merged_fork(tmp_path, variant):
+    root, session = tmp_path / "entries", tmp_path / "session" / "entries"
     effect = {"avoid": ["beast"]}
     seed(root, {}, effect)
     if variant == "heads":
@@ -64,10 +63,9 @@ def merged_fork(tmp_path, layout, variant):
     return root
 
 
-@LAYOUTS
 @pytest.mark.parametrize("variant", ["heads", "roots", "successors"])
-def test_merged_forks_are_readable_and_writes_refuse(tmp_path, layout, variant, capsys):
-    root = merged_fork(tmp_path, layout, variant)
+def test_merged_forks_are_readable_and_writes_refuse(tmp_path, variant, capsys):
+    root = merged_fork(tmp_path, variant)
     snapshot = load(root)
     assert not snapshot.errors
     assert TARGET in snapshot.forks
@@ -137,15 +135,13 @@ def assert_writes_refuse(root, snapshot, meaning):
         assert contents(root) == before
 
 
-@LAYOUTS
-def test_healthy_fixture_has_no_forks(tmp_path, layout):
-    root = copytree(Path("tests/fixtures/v3/pet-shop"), tmp_path / layout)
+def test_healthy_fixture_has_no_forks(tmp_path):
+    root = copytree(Path("tests/fixtures/v3/pet-shop/entries"), tmp_path / "entries")
     assert not load(root).forks
 
 
-@LAYOUTS
-def test_unrelated_forks_are_all_reported_and_a_stale_writer_reloads_them(tmp_path, layout):
-    root, session = tmp_path / layout, tmp_path / "session" / layout
+def test_unrelated_forks_are_all_reported_and_a_stale_writer_reloads_them(tmp_path):
+    root, session = tmp_path / "entries", tmp_path / "session" / "entries"
     seed(root, {})
     create(
         root,
@@ -175,9 +171,8 @@ def test_unrelated_forks_are_all_reported_and_a_stale_writer_reloads_them(tmp_pa
     assert contents(root) == before
 
 
-@LAYOUTS
-def test_competing_creations_do_not_choose_a_side(tmp_path, layout):
-    root, session = tmp_path / layout, tmp_path / "session" / layout
+def test_competing_creations_do_not_choose_a_side(tmp_path):
+    root, session = tmp_path / "entries", tmp_path / "session" / "entries"
     seed(root, effect={"area": "shop", "says": "Created."})
     copytree(root, session)
     assert choose(root, "apply").can_save
@@ -192,10 +187,9 @@ def test_competing_creations_do_not_choose_a_side(tmp_path, layout):
     assert any(f.variant == Rule.HISTORY_FORK for f in check(snapshot))
 
 
-@LAYOUTS
 @pytest.mark.parametrize("pending", [False, True])
-def test_forks_suppress_earlier_connected_choices_but_keep_unrelated_answers(tmp_path, layout, pending):
-    root, session = tmp_path / layout, tmp_path / "session" / layout
+def test_forks_suppress_earlier_connected_choices_but_keep_unrelated_answers(tmp_path, pending):
+    root, session = tmp_path / "entries", tmp_path / "session" / "entries"
     seed(root, {})
     create(
         root,
@@ -218,12 +212,11 @@ def test_forks_suppress_earlier_connected_choices_but_keep_unrelated_answers(tmp
     assert "Unanswered [history fork]" in review_cards(snapshot, ["decision/policy"]).render()
 
 
-@LAYOUTS
 @pytest.mark.parametrize(
     "fault", ["malformed", "dangling", "forged", "receipt", "cycle", "predecessor", "multiple-predecessors", "missing-base"]
 )
-def test_forks_do_not_hide_hard_history_errors(tmp_path, layout, fault):
-    root = merged_fork(tmp_path, layout, "successors")
+def test_forks_do_not_hide_hard_history_errors(tmp_path, fault):
+    root = merged_fork(tmp_path, "successors")
     snapshot = load(root)
     assert not snapshot.errors
     key, event = next(iter(snapshot.history.events.items()))
@@ -255,7 +248,7 @@ def test_forks_do_not_hide_hard_history_errors(tmp_path, layout, fault):
         data.pop("follows")
         expected = "missing its base"
     else:
-        root = merged_fork(tmp_path / "answers", layout, "heads")
+        root = merged_fork(tmp_path / "answers", "heads")
         key, event = next(iter(load(root).history.events.items()))
         data = record_data(event)
         data["said"] = "Altered without resealing."
@@ -264,9 +257,8 @@ def test_forks_do_not_hide_hard_history_errors(tmp_path, layout, fault):
     assert any(expected in error.text for error in load(root).errors)
 
 
-@LAYOUTS
-def test_retirement_violation_remains_a_hard_error_beside_a_fork(tmp_path, layout):
-    root = merged_fork(tmp_path, layout, "successors")
+def test_retirement_violation_remains_a_hard_error_beside_a_fork(tmp_path):
+    root = merged_fork(tmp_path, "successors")
     old: dict[str, Value] = {"kind": "term", "id": "retired", "area": "shop", "says": "Retired."}
     ref = fingerprint(old)
     first, removed = new_event(
@@ -295,9 +287,8 @@ def test_retirement_violation_remains_a_hard_error_beside_a_fork(tmp_path, layou
     assert any("history resurrects retired identity" in error.text for error in load(root).errors)
 
 
-@LAYOUTS
-def test_fork_guards_run_before_preparation_and_receipt_rendering(tmp_path, layout, monkeypatch):
-    root = merged_fork(tmp_path, layout, "roots")
+def test_fork_guards_run_before_preparation_and_receipt_rendering(tmp_path, monkeypatch):
+    root = merged_fork(tmp_path, "roots")
     baseline = read_baseline(root)
     before = contents(root)
 
@@ -316,9 +307,8 @@ def test_fork_guards_run_before_preparation_and_receipt_rendering(tmp_path, layo
     assert contents(root) == before
 
 
-@LAYOUTS
-def test_cli_put_single_answer_and_ordered_reply_refuse_without_writes(tmp_path, layout, capsys):
-    root = merged_fork(tmp_path, layout, "heads")
+def test_cli_put_single_answer_and_ordered_reply_refuse_without_writes(tmp_path, capsys):
+    root = merged_fork(tmp_path, "heads")
     snapshot = load(root)
     before = contents(root)
     batch = tmp_path / "put.yml"
@@ -337,9 +327,8 @@ def test_cli_put_single_answer_and_ordered_reply_refuse_without_writes(tmp_path,
         assert contents(root) == before
 
 
-@LAYOUTS
-def test_publication_staging_keeps_strict_history_validation(tmp_path, layout):
-    root = merged_fork(tmp_path, layout, "roots")
+def test_publication_staging_keeps_strict_history_validation(tmp_path):
+    root = merged_fork(tmp_path, "roots")
     snapshot = load(root)
     before = contents(root)
     with pytest.raises(ValueError, match="fork"):

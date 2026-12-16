@@ -58,7 +58,7 @@ def test_attached_options_and_separator_match_every_verb_cli(tmp_path: Path, cap
     """Probe encoding before adopting it: defaults, flags, lists and a real answer all pass through the dispatcher."""
     seed, root = tmp_path / "seed", tmp_path / "base"
     if verb == "answer":
-        persist_snapshot(seed, shop())
+        persist_snapshot(seed / "entries", shop())
     else:
         copytree(PET_SHOP, seed)
     (seed / ".batch.json").write_text('[{"address":"parameter/hold","patch":{"value":7}}]')
@@ -100,7 +100,7 @@ def test_attached_options_and_separator_match_every_verb_cli(tmp_path: Path, cap
 def test_answer_stores_option_looking_said_verbatim(tmp_path: Path, pinned: bool) -> None:
     home = init_repo(tmp_path)
     root = home / "kb"
-    persist_snapshot(root, shop())
+    persist_snapshot(root / "entries", shop())
     seen = review_cards(load(root), ["decision/policy"]).fingerprint
     arguments: dict[str, object] = {
         "directory": "kb" if pinned else str(root),

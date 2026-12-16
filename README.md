@@ -22,6 +22,14 @@ Two modes. CLI: agents run `ogy` next to the tracker's own CLIs and MCPs. Librar
 factory imports `ogy` and builds tickets from the typed structures it returns; ogy itself has no tracker adapters.
 Distribution is not decided (bead ogy-yy9.16).
 
+V3 single-layout upgrade: stop old writers first, move the documents and ALL history into
+`<base>/entries/`, keep `base.yml` beside it, and verify the result before resuming writes.
+Once `entries/` exists, direct `<kind>/` and `history/` siblings are ignored by design:
+an incomplete migration hides them. The name `entries` is reserved for document roots;
+a base cannot sit below any directory with that name or contain one inside its document root.
+If `facts/entries` is a symlink to `/physical/entries`, supplying `facts` refuses its derived
+symlink root; explicitly supplying the existing `facts/entries` resolves to `/physical/entries`.
+
 Set a repository up once with `ogy init [--ontology software]` (below). Settings live in `ogy.yml` at the
 repository root (`ontology`, optional `rev`; `$OGY_CONFIG` names another file); a flag overrides it. `land` names the land
 branch, which `ogy init` records and no flag sets: with none, `ogy hook pre-push` and `gate` refuse and `init --check` says so. The knowledge base is always

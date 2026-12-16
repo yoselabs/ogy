@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import tempfile
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 lazy from pathlib import Path
 
 import any_yaml
@@ -12,10 +12,11 @@ from content_digest import digest_bytes
 
 from ogy.v3.assignments import prescriptions
 from ogy.v3.checks import check
-from ogy.v3.history import decode_history, validate_history
+from ogy.v3.history import validate_history
 from ogy.v3.history_write import history_documents
 from ogy.v3.model import Value, literal_data, record_data, same_literal
 from ogy.v3.part_ids import identity_registry, normalize_allocations
+from ogy.v3.path_inspection import refuse_legacy
 from ogy.v3.publication_journal import UndoImage, UndoRecord
 from ogy.v3.publication_recovery import (
     ImmutableFiles,
@@ -29,15 +30,12 @@ from ogy.v3.publication_recovery import (
     rollback,
     validate_destinations,
 )
-from ogy.v3.snapshot import Snapshot, base_path, entry_path, load_locked, read_entry, working_paths
-from ogy.v3.storage_lock import lock_path, validate_publication_root, working_root
+from ogy.v3.snapshot import Snapshot, base_path, entry_path, load_locked, working_paths
+from ogy.v3.storage_lock import lock_path, working_root
 lazy from ogy.v3.links import Finding
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-
-
-PARENT_CANDIDATE_BYTE_LIMIT = 1024 * 1024
 
 
 def documents(root: Path, candidate: Snapshot, *, current: Snapshot | None = None) -> dict[Path, Value]:
@@ -54,23 +52,6 @@ def documents(root: Path, candidate: Snapshot, *, current: Snapshot | None = Non
     result[base_path(root)] = {"format": candidate.context.format, "constitution": candidate.context.constitution}
     result.update(history_documents(root, candidate.history))
     return result
-
-
-def parent_document(path: Path, parent: Path) -> bool:
-    """Use the reader's decoders to distinguish parent facts from unrelated YAML."""
-    try:
-        if path.stat(follow_symlinks=False).st_size > PARENT_CANDIDATE_BYTE_LIMIT:
-            return False
-        raw = path.read_bytes()
-        if path.relative_to(parent).parts[0] == "history":
-            decode_history({path: raw}, parent)
-        else:
-            read_entry(cast("Value", any_yaml.load_plain(raw.decode("utf-8"))), path, parent)
-    except MemoryError:
-        raise
-    except Exception:  # BLE001: speculative sibling decoding must tolerate every ordinary decoder failure.
-        return False
-    return True
 
 
 def candidate_meaning(snapshot: Snapshot) -> Value:
@@ -123,7 +104,7 @@ def stage_candidate(root: Path, changes: dict[Path, Value], removed: set[Path], 
     cleanup.temporaries.append(temporary)
     try:
         staging = Path(temporary.name)
-        staged_root = staging / root.relative_to(owner)
+        staged_root = staging / "entries"
         staged_root.mkdir(parents=True, exist_ok=True)
         # Retain ledgers and other reader-visible files; copy no non-YAML project files.
         unchanged = working_paths(root, None, bootstrap=True) - changes.keys() - removed
@@ -149,9 +130,9 @@ def publish(
     root: Path, changes: dict[Path, Value], removed: set[Path], verify: Callable[[], Snapshot], *, required: set[Path] | None = None
 ) -> Snapshot:
     root = working_root(root)
+    refuse_legacy(root, lambda path: inspect_path(path, follow_symlinks=False) is not None)
     paths = set(changes) | removed
     validate_destinations(root, paths | (required or set()) | {root / ".probe"})
-    validate_publication_root(root, changes, parent_document)
     immutable = {path for path in paths if path.is_relative_to(root / "history")}
     if immutable & removed or any(inspect_path(path) is not None for path in immutable):
         message = "history publication is create-only; an immutable destination already exists or was removed"

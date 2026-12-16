@@ -30,16 +30,16 @@ def patch_fixture(root, patches):
     any_yaml.replace(path, record_data(decision))
 
 
-def test_readiness_checks_owning_area_references_without_other_members(tmp_path, capsys):
-    patch_fixture(tmp_path, {})
-    any_yaml.replace((tmp_path / "flow/unrelated.yml"), {"id": "unrelated", "kind": "flow", "area": "shop"})
-    assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 0
+def test_readiness_checks_owning_area_references_without_other_members(v3_root, capsys):
+    patch_fixture(v3_root, {})
+    any_yaml.replace((v3_root / "flow/unrelated.yml"), {"id": "unrelated", "kind": "flow", "area": "shop"})
+    assert run(["check", str(v3_root), "--ready", "flow/launch"]) == 0
     capsys.readouterr()
-    area = load(tmp_path).entries["area/shop"]
+    area = load(v3_root).entries["area/shop"]
     area.write("area", "missing")
-    any_yaml.replace((tmp_path / "area/shop.yml"), record_data(area))
+    any_yaml.replace((v3_root / "area/shop.yml"), record_data(area))
     for claim in ([], ["--ready", "flow/launch"]):
-        assert run(["check", str(tmp_path), *claim]) == int(bool(claim))
+        assert run(["check", str(v3_root), *claim]) == int(bool(claim))
         output = capsys.readouterr().out
         assert "C1 area/shop target area/missing" in output
         if claim:
@@ -47,9 +47,9 @@ def test_readiness_checks_owning_area_references_without_other_members(tmp_path,
             assert "scope: flow/unrelated |" not in output
 
 
-def test_option_snapshot_recurses_into_replacement_with_same_id(tmp_path, capsys):
+def test_option_snapshot_recurses_into_replacement_with_same_id(v3_root, capsys):
     patch_fixture(
-        tmp_path,
+        v3_root,
         {
             "decision/policy": {
                 "options": [{"id": "create", "sets": {"term/new": {"area": "shop", "facts": {"x": {"source": "actor/missing"}}}}}],
@@ -62,9 +62,9 @@ def test_option_snapshot_recurses_into_replacement_with_same_id(tmp_path, capsys
         "area": "shop",
         "options": [{"id": "create", "sets": {"term/new": {"area": "shop", "facts": {"x": {"source": "actor/service"}}}}}],
     }
-    any_yaml.replace((tmp_path / "decision/policy.yml"), policy)
+    any_yaml.replace((v3_root / "decision/policy.yml"), policy)
     for claim in ([], ["--ready", "flow/launch"]):
-        assert run(["check", str(tmp_path), *claim]) == int(bool(claim))
+        assert run(["check", str(v3_root), *claim]) == int(bool(claim))
         output = capsys.readouterr().out
         assert "C1 decision/no-follow-up#options/handle/decision/policy#options/create/term/new#facts/x target actor/missing" in output
 
@@ -86,21 +86,21 @@ def test_option_snapshot_recurses_into_replacement_with_same_id(tmp_path, capsys
     ],
 )
 @pytest.mark.parametrize("with_area", [False, True])
-def test_option_snapshot_rejects_nested_removals_picks_and_addresses(tmp_path, capsys, patches, diagnostic, with_area):
+def test_option_snapshot_rejects_nested_removals_picks_and_addresses(v3_root, capsys, patches, diagnostic, with_area):
     patches = deepcopy(patches)
     if not with_area and "decision/new" in patches:
         patches["decision/new"].pop("area")
         diagnostic = "missing required field"
-    patch_fixture(tmp_path, patches)
+    patch_fixture(v3_root, patches)
     for claim in ([], ["--ready", "flow/launch"]):
-        assert run(["check", str(tmp_path), *claim]) == (3 if not with_area or "flow/bad/id" in patches else int(bool(claim)))
+        assert run(["check", str(v3_root), *claim]) == (3 if not with_area or "flow/bad/id" in patches else int(bool(claim)))
         output = capsys.readouterr().out
         assert diagnostic in output
 
 
-def test_option_snapshot_resolves_its_own_creations(tmp_path, capsys):
+def test_option_snapshot_resolves_its_own_creations(v3_root, capsys):
     patch_fixture(
-        tmp_path,
+        v3_root,
         {
             "decision/policy": {
                 "area": "shop",
@@ -113,14 +113,14 @@ def test_option_snapshot_resolves_its_own_creations(tmp_path, capsys):
         },
     )
     for claim in ([], ["--ready", "flow/launch"]):
-        assert run(["check", str(tmp_path), *claim]) == 0
+        assert run(["check", str(v3_root), *claim]) == 0
         output = capsys.readouterr().out
         assert "C1 " not in output and "R1 " not in output
 
 
-def test_projected_findings_keep_option_and_entry_addresses(tmp_path):
-    patch_fixture(tmp_path, {"decision/new": {"area": "shop", "proposal": {"chose": "missing"}}})
-    findings = check(load(tmp_path))
+def test_projected_findings_keep_option_and_entry_addresses(v3_root):
+    patch_fixture(v3_root, {"decision/new": {"area": "shop", "proposal": {"chose": "missing"}}})
+    findings = check(load(v3_root))
     assert any(
         finding.check == "C1" and "decision/no-follow-up#options/handle" in finding.addresses and "decision/new" in finding.addresses
         for finding in findings
@@ -136,16 +136,16 @@ def test_projected_findings_keep_option_and_entry_addresses(tmp_path):
         {"id": "renamed"},
     ],
 )
-def test_option_patch_obeys_entry_shape_and_identity(tmp_path, capsys, patch):
-    patch_fixture(tmp_path, {"flow/worker": patch})
+def test_option_patch_obeys_entry_shape_and_identity(v3_root, capsys, patch):
+    patch_fixture(v3_root, {"flow/worker": patch})
     for claim in ([], ["--ready", "flow/launch"]):
-        assert run(["check", str(tmp_path), *claim]) == 3
+        assert run(["check", str(v3_root), *claim]) == 3
         assert "R1 " in capsys.readouterr().out
 
 
-def test_option_snapshot_recurses_with_sibling_creations(tmp_path, capsys):
+def test_option_snapshot_recurses_with_sibling_creations(v3_root, capsys):
     patch_fixture(
-        tmp_path,
+        v3_root,
         {
             "decision/policy": {
                 "area": "shop",
@@ -162,46 +162,46 @@ def test_option_snapshot_recurses_with_sibling_creations(tmp_path, capsys):
             },
         },
     )
-    assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 0
+    assert run(["check", str(v3_root), "--ready", "flow/launch"]) == 0
     assert capsys.readouterr().out.endswith("ready\n")
 
 
-def test_self_patching_option_terminates(tmp_path, capsys):
-    patch_fixture(tmp_path, {"decision/no-follow-up": {"says": "Updated purpose."}})
-    assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 0
+def test_self_patching_option_terminates(v3_root, capsys):
+    patch_fixture(v3_root, {"decision/no-follow-up": {"says": "Updated purpose."}})
+    assert run(["check", str(v3_root), "--ready", "flow/launch"]) == 0
     assert capsys.readouterr().out.endswith("ready\n")
 
 
-def test_option_removing_unused_entry_is_clean(tmp_path, capsys):
-    patch_fixture(tmp_path, {"parameter/deadline": None})
+def test_option_removing_unused_entry_is_clean(v3_root, capsys):
+    patch_fixture(v3_root, {"parameter/deadline": None})
     for claim in ([], ["--ready", "flow/launch"]):
-        assert run(["check", str(tmp_path), *claim]) == 0
+        assert run(["check", str(v3_root), *claim]) == 0
         lines = capsys.readouterr().out.splitlines()
         projected = [line for line in lines if " | category: " in line and "#options/handle" in line]
         assert all(line.startswith("C7a ") and "pain/timeout-needed" in line for line in projected)
 
 
-def test_unrelated_option_findings_do_not_leak_into_projection_readiness(tmp_path, capsys):
-    patch_fixture(tmp_path, {"parameter/deadline": {"value": 4}})
+def test_unrelated_option_findings_do_not_leak_into_projection_readiness(v3_root, capsys):
+    patch_fixture(v3_root, {"parameter/deadline": {"value": 4}})
     policy = {
         "id": "policy",
         "kind": "decision",
         "area": "shop",
         "options": [{"id": "keep", "defers": ["parameter/missing"]}],
     }
-    any_yaml.replace((tmp_path / "decision/policy.yml"), policy)
-    write_answer(tmp_path, "decision/policy", "keep", identity="policy")
-    assert run(["check", str(tmp_path)]) == 0
+    any_yaml.replace((v3_root / "decision/policy.yml"), policy)
+    write_answer(v3_root, "decision/policy", "keep", identity="policy")
+    assert run(["check", str(v3_root)]) == 0
     output = capsys.readouterr().out
     assert output.count("target parameter/missing") == 1
     assert "#options/handle" not in output
-    assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 0
+    assert run(["check", str(v3_root), "--ready", "flow/launch"]) == 0
     assert capsys.readouterr().out.endswith("ready\n")
 
 
-def test_created_nested_option_is_diffed_against_parent_projection(tmp_path):
+def test_created_nested_option_is_diffed_against_parent_projection(v3_root):
     patch_fixture(
-        tmp_path,
+        v3_root,
         {
             "decision/policy": {
                 "area": "shop",
@@ -209,60 +209,60 @@ def test_created_nested_option_is_diffed_against_parent_projection(tmp_path):
             }
         },
     )
-    findings = [finding for finding in check(load(tmp_path)) if "target parameter/missing" in finding.text]
+    findings = [finding for finding in check(load(v3_root)) if "target parameter/missing" in finding.text]
     assert len(findings) == 1
     assert findings[0].subject == "decision/no-follow-up#options/handle/decision/policy#options/adjust"
 
 
-def test_option_does_not_inherit_unrelated_base_findings(tmp_path, capsys):
-    patch_fixture(tmp_path, {"parameter/deadline": {"value": 4}})
-    path = tmp_path / "decision/unrelated.yml"
+def test_option_does_not_inherit_unrelated_base_findings(v3_root, capsys):
+    patch_fixture(v3_root, {"parameter/deadline": {"value": 4}})
+    path = v3_root / "decision/unrelated.yml"
     any_yaml.replace(path, {"id": "unrelated", "kind": "decision", "area": "shop", "uses": ["parameter/missing"]})
-    assert run(["check", str(tmp_path)]) == 0
+    assert run(["check", str(v3_root)]) == 0
     output = capsys.readouterr().out
     assert output.count("target parameter/missing") == 1
-    assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 0
+    assert run(["check", str(v3_root), "--ready", "flow/launch"]) == 0
     assert capsys.readouterr().out.endswith("ready\n")
 
 
-def test_unknown_sources_do_not_connect_unrelated_projection_findings(tmp_path, capsys):
-    patch_fixture(tmp_path, {"term/one": {"area": "shop", "because": ["pain/work-needed"], "facts": {"x": {"source": "unknown"}}}})
+def test_unknown_sources_do_not_connect_unrelated_projection_findings(v3_root, capsys):
+    patch_fixture(v3_root, {"term/one": {"area": "shop", "because": ["pain/work-needed"], "facts": {"x": {"source": "unknown"}}}})
     unrelated = {
         "id": "two",
         "kind": "term",
         "area": "shop",
         "facts": {"x": {"source": "unknown", "reads": ["term/missing#facts/x"]}},
     }
-    (tmp_path / "term").mkdir(exist_ok=True)
-    any_yaml.replace((tmp_path / "term/two.yml"), unrelated)
-    assert run(["check", str(tmp_path)]) == 0
+    (v3_root / "term").mkdir(exist_ok=True)
+    any_yaml.replace((v3_root / "term/two.yml"), unrelated)
+    assert run(["check", str(v3_root)]) == 0
     assert "target term/missing#facts/x" in capsys.readouterr().out
-    assert run(["check", str(tmp_path), "--ready", "flow/launch"]) == 0
+    assert run(["check", str(v3_root), "--ready", "flow/launch"]) == 0
     assert capsys.readouterr().out.endswith("ready\n")
 
 
 @pytest.mark.parametrize("case", ["duplicate", "coverage"])
 @pytest.mark.parametrize("nested", [False, True])
-def test_option_runs_identity_and_call_checks(tmp_path, capsys, case, nested):
+def test_option_runs_identity_and_call_checks(v3_root, capsys, case, nested):
     if case == "duplicate":
         patches = {"parameter/worker": {"area": "shop", "value": 4}}
         diagnostic = "identity worker"
     else:
-        launch = load_fixture(FIXTURES / "delegate-missing").entries["flow/launch"]
+        launch = load_fixture(FIXTURES / "delegate-missing" / "entries").entries["flow/launch"]
         launch.records("steps")[0].records("outcomes")[0].write("covers", ["flow/launch#outcomes/spawn/ack"])
         patches = {"flow/launch": {"steps": record_data(launch)["steps"]}}
         diagnostic = "not this call's completion"
     if nested:
         patches = {"decision/policy": {"area": "shop", "options": [{"id": "apply", "sets": patches}]}}
-    patch_fixture(tmp_path, patches)
+    patch_fixture(v3_root, patches)
     for claim in ([], ["--ready", "flow/launch"]):
-        assert run(["check", str(tmp_path), *claim]) == (3 if case == "duplicate" else int(bool(claim)))
+        assert run(["check", str(v3_root), *claim]) == (3 if case == "duplicate" else int(bool(claim)))
         assert diagnostic in capsys.readouterr().out
 
 
-def test_nested_option_does_not_inherit_its_parent_findings(tmp_path, capsys):
+def test_nested_option_does_not_inherit_its_parent_findings(v3_root, capsys):
     patch_fixture(
-        tmp_path,
+        v3_root,
         {
             "decision/policy": {
                 "area": "shop",
@@ -272,24 +272,24 @@ def test_nested_option_does_not_inherit_its_parent_findings(tmp_path, capsys):
         },
     )
     for claim in ([], ["--ready", "flow/launch"]):
-        assert run(["check", str(tmp_path), *claim]) == int(bool(claim))
+        assert run(["check", str(v3_root), *claim]) == int(bool(claim))
         output = capsys.readouterr().out
         assert output.count("target parameter/missing") == 1
         assert "#options/adjust/decision/policy target parameter/missing" not in output
 
 
-def test_removal_checks_unchanged_decision_options(tmp_path, capsys):
-    patch_fixture(tmp_path, {"parameter/deadline": None})
+def test_removal_checks_unchanged_decision_options(v3_root, capsys):
+    patch_fixture(v3_root, {"parameter/deadline": None})
     policy = {
         "id": "policy",
         "kind": "decision",
         "area": "shop",
         "options": [{"id": "keep", "defers": ["parameter/deadline"]}],
     }
-    any_yaml.replace((tmp_path / "decision/policy.yml"), policy)
-    write_answer(tmp_path, "decision/policy", "keep", identity="policy")
+    any_yaml.replace((v3_root / "decision/policy.yml"), policy)
+    write_answer(v3_root, "decision/policy", "keep", identity="policy")
     for claim in ([], ["--ready", "flow/launch"]):
-        assert run(["check", str(tmp_path), *claim]) == int(bool(claim))
+        assert run(["check", str(v3_root), *claim]) == int(bool(claim))
         assert "target parameter/deadline" in capsys.readouterr().out
 
 
@@ -300,23 +300,23 @@ def test_removal_checks_unchanged_decision_options(tmp_path, capsys):
         ({"uses": ["parameter/missing", "parameter/missing"]}, "uses[1]"),
     ],
 )
-def test_projected_reference_errors_keep_distinct_field_paths(tmp_path, patch, path):
-    patch_fixture(tmp_path, {"decision/policy": patch})
+def test_projected_reference_errors_keep_distinct_field_paths(v3_root, patch, path):
+    patch_fixture(v3_root, {"decision/policy": patch})
     policy = {
         "id": "policy",
         "kind": "decision",
         "area": "shop",
         "uses": ["parameter/missing"],
     }
-    any_yaml.replace((tmp_path / "decision/policy.yml"), policy)
-    findings = check(load(tmp_path))
+    any_yaml.replace((v3_root / "decision/policy.yml"), policy)
+    findings = check(load(v3_root))
     assert any(finding.field_path == path and finding.subject.startswith("decision/no-follow-up#options/handle/") for finding in findings)
     assert {finding.identity for finding in findings} == {replace(finding, text="Reworded diagnostic").identity for finding in findings}
 
 
 def partially_superseded_shop(*, reverse=False, variant="same", identity="extra", owner="hold-policy"):
     """Reviewed long retains only its term creation; short introduces a changed long."""
-    snapshot = load_fixture(FIXTURES / "pet-shop")
+    snapshot = load_fixture(FIXTURES / "pet-shop" / "entries")
     creation: dict[str, Value] = {f"term/{identity}": {"area": "shop", "says": "Extra."}}
     reviewed = Record({"id": "long", "sets": {**creation, "flow/launch": {"src": [{"location": "old.py"}]}}})
     inner: dict[str, Value] = {"id": "fresh" if variant == "fresh" else "long", "sets": creation}
@@ -382,7 +382,7 @@ def test_changed_candidate_matching_survivor_is_projected(reverse):
 @pytest.mark.parametrize("answers", ["history"])
 def test_independent_edits_keep_siblings_at_root_with_linear_steps(count, answers):
     """ogy-sr4b: Given independent edited choices, only their own changed children are nested."""
-    snapshot = load_fixture(FIXTURES / "pet-shop")
+    snapshot = load_fixture(FIXTURES / "pet-shop" / "entries")
     snapshot.entries.pop("decision/hold-policy")
     snapshot.answers = () if answers == "history" else None
     for index in range(count):
@@ -418,7 +418,7 @@ def test_independent_edits_keep_siblings_at_root_with_linear_steps(count, answer
 
 
 def nested_answer_shop(depth, answers):
-    snapshot = load_fixture(FIXTURES / "pet-shop")
+    snapshot = load_fixture(FIXTURES / "pet-shop" / "entries")
     owner = "decision/hold-policy"
     effects: Value = {"parameter/hold": {"value": 5}}
     choice: dict[str, Value] = {"id": "short", "sets": effects}
@@ -453,7 +453,7 @@ def test_selected_nested_choices_use_one_projection_per_effect(depth, answers):
 @pytest.mark.parametrize("label", [False, True])
 def test_label_edit_does_not_replay_a_superseded_creation(monkeypatch, capsys, reverse, label):
     """ogy-sr4b: Sonnet C: a label edit cannot restore a superseded identity prescription."""
-    snapshot = load_fixture(FIXTURES / "pet-shop")
+    snapshot = load_fixture(FIXTURES / "pet-shop" / "entries")
     owner = "decision/hold-policy"
     original = Record({"id": "short", "sets": {"actor/extra": {"area": "shop", "nature": "human"}, "parameter/hold": {"value": 3}}})
     candidate = record_data(original)

@@ -1,0 +1,28 @@
+title: Who answers the v3 conversion and retirement decisions waiting on 2026-12-16
+because:
+- software/ontology/decision/v3-retire-sync-board
+question: May the coordinator, with Fable's ruling, answer the v3 conversion and retirement decisions waiting on 2026-12-16 for the owner?
+context: 'Waiting: `software/ontology/decision/v3-repeat-safety`, `software/ontology/decision/v3-ontology-area-id`, `software/ontology/decision/withdraw-keeps-empty-mapping`. Relayed by the coordinator; the owner has not answered here.'
+options:
+  owner-decides:
+    label: The owner answers each of the three decisions in review
+    decided: The owner answers the three waiting v3 decisions himself in review.
+    decided_of: 8f66a15ca626
+  fable-decides:
+    label: The coordinator answers the three with Fable's ruling, as delegated answers
+    decided: The coordinator, with Fable's ruling, answers the three waiting v3 decisions for the owner as delegated answers.
+    decided_of: db2977d675df
+    delegates:
+    - software/ontology/decision/v3-repeat-safety
+    - software/ontology/decision/v3-ontology-area-id
+    - software/ontology/decision/withdraw-keeps-empty-mapping
+    - software/ontology/decision/v3-starter-card
+proposal:
+  chose: fable-decides
+  why: The owner asked to move on; delegated answers stay listed in dropped and can be corrected or vetoed at session end.
+  heard: Decide on it with Fable and move on, for the three decisions waiting in review.
+answers:
+- chose: fable-decides
+  said: Let Fable settle the waiting conversion and review decisions, then move on
+  at: '2026-12-16T03:38:57+01:00'
+  where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1

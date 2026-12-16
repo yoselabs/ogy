@@ -7,7 +7,7 @@ from typing import cast
 import any_yaml
 import pytest
 from git_porcelain import Sha, Tree
-from tests.v3_records import LAYOUTS, load_fixture, record_answer, write_answer
+from tests.v3_records import load_fixture, record_answer, write_answer
 
 from ogy.v3 import git_reader
 from ogy.v3.assignments import effective_answers, prescriptions
@@ -50,9 +50,8 @@ def reviewed_shop(root, *, pending=False):
     return policy, hold
 
 
-@LAYOUTS
-def test_edited_candidate_cannot_change_reviewed_choice_or_deferral(tmp_path, layout):
-    root = tmp_path / layout
+def test_edited_candidate_cannot_change_reviewed_choice_or_deferral(tmp_path):
+    root = tmp_path / "entries"
     policy, _ = reviewed_shop(root)
     snapshot = load(root)
     assert not snapshot.errors
@@ -64,9 +63,8 @@ def test_edited_candidate_cannot_change_reviewed_choice_or_deferral(tmp_path, la
     assert record_data(original[0].option) == policy["options"][0]
 
 
-@LAYOUTS
-def test_hypothetical_resolves_original_live_only_reviewed_fingerprint(tmp_path, layout):
-    root = tmp_path / layout
+def test_hypothetical_resolves_original_live_only_reviewed_fingerprint(tmp_path):
+    root = tmp_path / "entries"
     _, hold = reviewed_shop(root)
     snapshot = load(root)
     before = {path.relative_to(root): path.read_bytes() for path in root.rglob("*") if path.is_file()}
@@ -78,14 +76,13 @@ def test_hypothetical_resolves_original_live_only_reviewed_fingerprint(tmp_path,
 
 
 def test_pending_event_does_not_select_or_defer(tmp_path):
-    reviewed_shop(tmp_path / "facts", pending=True)
-    assert effective_answers(load(tmp_path / "facts")) == ()
+    reviewed_shop(tmp_path / "facts" / "entries", pending=True)
+    assert effective_answers(load(tmp_path / "facts" / "entries")) == ()
 
 
-@LAYOUTS
-def test_inline_answer_without_history_is_refused_instead_of_establishing_policy(tmp_path, layout):
-    """ogy-pl65: Given a raw pick without history, loading refuses assent in either layout."""
-    root = tmp_path / layout
+def test_inline_answer_without_history_is_refused_instead_of_establishing_policy(tmp_path):
+    """ogy-pl65: Given a raw pick without history, loading refuses assent."""
+    root = tmp_path / "entries"
     policy: dict[str, Value] = {"kind": "decision", "id": "policy", "area": "shop", "options": [{"id": "five"}]}
     policy["answer"] = {"chose": "five"}
     assert effective_answers(Snapshot(entries={"decision/policy": Record(policy)})) == ()
@@ -96,11 +93,10 @@ def test_inline_answer_without_history_is_refused_instead_of_establishing_policy
     assert any(finding.check == "R1" and finding.subject == "decision/policy" for finding in check(snapshot))
 
 
-@LAYOUTS
 @pytest.mark.parametrize("receipt", ["valid", "missing", "changed"])
-def test_plain_load_counts_only_receipt_backed_history(tmp_path, layout, receipt):
+def test_plain_load_counts_only_receipt_backed_history(tmp_path, receipt):
     """ogy-pl65: Given an answer event, only its intact retained review establishes an answer."""
-    root = tmp_path / layout
+    root = tmp_path / "entries"
     reviewed_shop(root)
     event_path = root / "history/events/approved.yml"
     event = cast("dict[str, Value]", any_yaml.load_plain(event_path.read_text()))
@@ -123,11 +119,10 @@ def test_plain_load_counts_only_receipt_backed_history(tmp_path, layout, receipt
         assert any(finding.check == "R1" for finding in check(snapshot))
 
 
-@LAYOUTS
-def test_each_revision_uses_its_constitution_for_reviewed_foundations(tmp_path, monkeypatch, layout):
+def test_each_revision_uses_its_constitution_for_reviewed_foundations(tmp_path, monkeypatch):
     """ogy-pl65: Saved selectors and the absent-config default ignore working-copy settings."""
-    root = tmp_path / layout
-    config = tmp_path / "base.yml" if layout == "entries" else root / "base.yml"
+    root = tmp_path / "entries"
+    config = tmp_path / "base.yml"
     for identity in ("constitution", "policy"):
         any_yaml.replace(root / f"area/{identity}.yml", {"kind": "area", "id": identity, "area": identity})
     any_yaml.replace(
@@ -167,7 +162,7 @@ def test_each_revision_uses_its_constitution_for_reviewed_foundations(tmp_path, 
 
 
 def test_wholly_superseded_metadata_only_choice_is_no_longer_effective(tmp_path):
-    root = tmp_path / "facts"
+    root = tmp_path / "facts" / "entries"
     policy, hold = reviewed_shop(root)
     policy["options"] = [{"id": "five", "defers": ["pain/delay"]}, {"id": "reject"}]
     any_yaml.replace(root / "decision/policy.yml", policy)
@@ -191,9 +186,8 @@ def test_wholly_superseded_metadata_only_choice_is_no_longer_effective(tmp_path)
 
 
 @pytest.mark.parametrize("pending", [False, True])
-@LAYOUTS
-def test_supersession_preserves_only_surviving_reviewed_meaning(tmp_path, layout, pending):
-    root = tmp_path / layout
+def test_supersession_preserves_only_surviving_reviewed_meaning(tmp_path, pending):
+    root = tmp_path / "entries"
     policy, hold = reviewed_shop(root)
     options = policy["options"]
     assert isinstance(options, list)
@@ -232,7 +226,7 @@ def test_supersession_preserves_only_surviving_reviewed_meaning(tmp_path, layout
 
 
 def test_bound_history_fill_uses_reviewed_template_instead_of_live_option(tmp_path):
-    root = tmp_path / "facts"
+    root = tmp_path / "facts" / "entries"
     policy, hold = reviewed_shop(root)
     policy["options"] = [{"id": "five", "sets": {"parameter/hold": {"value": {"fill": "duration"}}}}]
     reviewed_ref = fingerprint(record_data(validate_entry(policy)))
