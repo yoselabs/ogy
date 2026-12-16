@@ -24,7 +24,7 @@ Supply either the base directory or its `entries/` document root; both select th
 The basename `entries` is reserved for document roots: a base named `entries`, including a repository
 with that name, must be relocated; nested `entries/entries` is refused.
 A base cannot live under any directory named `entries`, anywhere above it, or contain an
-`entries` directory inside its document root. This reserved name is the single overlap rule;
+`entries` directory inside its document root. A directory named `base.yml` is likewise never a base directory (it holds the envelope slot of the base above). This reserved name is the single overlap rule;
 only directory names inside the selected document root are inspected, without following symlinks.
 
 The root mapping contains `id`, `kind`, `area` and the authored fields. It has no outer address key.

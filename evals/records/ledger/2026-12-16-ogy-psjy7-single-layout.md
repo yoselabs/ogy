@@ -76,4 +76,5 @@ Final Round 2 requested broad selection: 4,294 passed in 244.91 seconds, private
 TMPDIR, -n 4. Exact relative-file CLI reproduction is covered. WHAT ELSE: no unmatched
 requested case; ogy-572cd remains unchanged for coordinator follow-up. ogy-psjy7 stays
 in progress for the full gate and Astra re-review. No just-check/gate-green claim.
+Astra round 2 found one more own-command brick: a base directory named like the parent's absent envelope (`put facts/base.yml`) after a history-only first save. Closed by refusing any ancestor named `base.yml` beside the `entries` rule; three tests fail without it.
 Record: ogy-psjy7.

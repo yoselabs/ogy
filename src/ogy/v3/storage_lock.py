@@ -75,6 +75,9 @@ def working_root(root: Path, repository: Path | None = None) -> Path:
         if directory.name == "entries":
             message = f"nested base root {identity} is inside document root {directory}"
             raise ValueError(message)
+        if directory.name == "base.yml":
+            message = f"base directory {directory} takes the name of the envelope file of the base above it"
+            raise ValueError(message)
     if inspect_path(established_lock_path(identity.parent).with_suffix(".undo"), follow_symlinks=False) is not None:
         message = f"{identity.parent}: recover with the previous ogy binary first, then move the documents into {identity}/"
         raise ValueError(message)

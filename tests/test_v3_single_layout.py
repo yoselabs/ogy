@@ -279,6 +279,20 @@ def test_history_only_parent_refuses_nested_put_without_changing_parent(tmp_path
     assert run(["put", str(base), "--file", str(batch)]) == 0
 
 
+@pytest.mark.parametrize("spelling", ["base.yml", "base.yml/entries", "base.yml/notes"])
+def test_a_directory_named_like_the_parent_envelope_is_refused(tmp_path, capsys, spelling):
+    """A history-only parent has no envelope yet; its envelope name is still not a base directory."""
+    base = tmp_path / "facts"
+    history_first_save(base, interrupt=False)
+    before = contents(base)
+    batch = area_batch(tmp_path / "work.yml", "work")
+    assert run(["put", str(base / spelling), "--file", str(batch)]) == 3
+    assert "envelope file" in capsys.readouterr().out
+    assert contents(base) == before
+    assert run(["check", str(base)]) == 0
+    assert run(["put", str(base / "entries"), "--file", str(batch)]) == 0
+
+
 def interrupted_first_put(base, batch):
     retain = publication.retain_undo
 

@@ -297,3 +297,6 @@ The existing large test files stay below 800 lines (786 and 775).
 - `tests/test_v3_writer.py`
 - `tests/v3_records.py`
 
+## Round 2 (Astra)
+
+Astra round 2 found one more own-command brick: a base directory named like the parent's absent envelope (`put facts/base.yml`) after a history-only first save. Closed by refusing any ancestor named `base.yml` beside the `entries` rule; three tests fail without it.
