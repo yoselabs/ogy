@@ -378,7 +378,7 @@ def test_impact_grounds_only_on_a_valid_whole_entry_reason(shop, reason, target)
 @pytest.mark.parametrize("kind", sorted(KINDS))
 def test_schema_of_a_kind_ends_with_an_entry_read_from_the_shipped_fixture(kind):
     """ogy-dbmy5: the example is the fixture's own entry, the one copy; `all` shows none."""
-    fixture = min((PROJECT / "tests/fixtures/v3/tool-library" / kind).glob("*.yml"))
+    fixture = min((PROJECT / "tests/fixtures/v3/tool-library/entries" / kind).glob("*.yml"))
     text = show_views.schema_view(kind)
     example = text.partition("example (from")[2]
     assert f"tool-library/{kind}/{fixture.name})" in example
