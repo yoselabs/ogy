@@ -18,7 +18,7 @@ from ogy.v3.snapshot import Snapshot, load
 from ogy.v3.transactions import preview_batch
 
 T1 = Path("evals/T1-capture/sol/entries")
-SHOP = Path("tests/fixtures/v3/pet-shop")
+SHOP = Path("tests/fixtures/v3/pet-shop/entries")
 
 
 @pytest.mark.parametrize("depth,same_id", [(0, False), (1, False), (2, False), (1, True), (2, True)])
@@ -170,7 +170,7 @@ def test_outside_work_is_visible_without_vetoing_shop(monkeypatch, capsys):
 
 def test_outside_parameter_finding_displays_registered_context(capsys, v3_fixtures):
     """ogy-q8iz: Given an unused parameter, scoped readiness shows its registered diagnostic context."""
-    assert cli.run(["check", str(v3_fixtures / "delegate-missing"), "--ready", "flow/launch"]) == 1
+    assert cli.run(["check", str(v3_fixtures / "delegate-missing" / "entries"), "--ready", "flow/launch"]) == 1
     outside = next(line for line in capsys.readouterr().out.splitlines() if line.startswith("outside: C6b "))
     assert outside == (
         "outside: C6b parameter/deadline declare a consumer"

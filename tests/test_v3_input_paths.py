@@ -22,7 +22,7 @@ from ogy.v3.records import record_data
 from ogy.v3.review_cards import review_cards
 from ogy.v3.snapshot import load
 
-SHOP = Path("tests/fixtures/v3/pet-shop")
+SHOP = Path("tests/fixtures/v3/pet-shop/entries")
 TESTED_FILE_OPTIONS = {"put": {"--file"}, "review": set(), "answer": {"--file"}}
 TESTED_STANDARD_INPUT = {"put": False, "review": False, "answer": False}
 # Every argument of a verb, classified: input paths are tested below; the rest read no batch. A new argument fails the tripwire until

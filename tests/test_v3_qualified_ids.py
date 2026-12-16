@@ -91,7 +91,7 @@ def acceptance_edit(root, case):
 def test_acceptance_fill_inheritance_keeps_its_full_ancestry(tmp_path, monkeypatch, capsys, layout, surface, *, case):
     """ogy-5x56 round 3: acceptance positions, reviewed ids and local outcome ids all own the hole."""
     root = tmp_path / layout
-    copytree("tests/fixtures/v3/pet-shop", root)
+    copytree("tests/fixtures/v3/pet-shop/entries", root)
     source, members = acceptance_edit(root, case)
     assert not [finding for finding in check(source) if finding.check == "R1"]
     before = deepcopy(source)
@@ -145,7 +145,7 @@ def concrete_acceptances(root):
 def test_concrete_ancestry_reorders_save_without_identity_losses(tmp_path, capsys, layout, surface, *, collection):
     """ogy-5x56 rebuild: matching ancestry never enters allocation, reservations or durable losses."""
     root = tmp_path / layout
-    copytree("tests/fixtures/v3/pet-shop", root)
+    copytree("tests/fixtures/v3/pet-shop/entries", root)
     baseline = concrete_acceptances(root)
     source = baseline.snapshot
     options = cast("list[dict[str, Value]]", record_data(source.entries[DECISION])["options"])
@@ -185,7 +185,7 @@ def test_concrete_ancestry_reorders_save_without_identity_losses(tmp_path, capsy
 def test_missing_reviewed_identity_refuses_without_allocation(tmp_path, monkeypatch, capsys, layout, surface):
     """ogy-5x56 rebuild: embedded historical records require authored ids."""
     root = tmp_path / layout
-    copytree("tests/fixtures/v3/pet-shop", root)
+    copytree("tests/fixtures/v3/pet-shop/entries", root)
     baseline = concrete_acceptances(root)
     options = cast("list[dict[str, Value]]", record_data(baseline.snapshot.entries[DECISION])["options"])
     acceptance = cast("list[dict[str, Value]]", options[0]["accepts"])[0]

@@ -17,7 +17,7 @@ lazy from ogy.v3.model import Value
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-FIXTURE = Path(__file__).parent / "fixtures/v3/pet-shop"
+FIXTURE = Path(__file__).parent / "fixtures/v3/pet-shop/entries"
 
 
 def displayed_fingerprint(output: str) -> str:

@@ -23,7 +23,7 @@ from ogy.v3.snapshot import Snapshot
 
 def test_typed_decision_views_cannot_change_cached_approval():
     """ogy-kq1l: Given a cached answer, edits through typed readers cannot change its meaning."""
-    snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop"))
+    snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop/entries"))
     decision = snapshot.entries["decision/hold-policy"]
     snapshot.answers = (EffectiveAnswer("a", "decision/hold-policy", decision.options()[0]),)
     snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)),)

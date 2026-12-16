@@ -7,7 +7,7 @@ import pytest
 
 from ogy.v3.cli import run
 
-POND = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop"
+POND = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop/entries"
 
 
 def test_show_missing_address_exits_4(tmp_path, capsys):

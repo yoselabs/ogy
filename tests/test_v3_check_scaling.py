@@ -25,7 +25,7 @@ from ogy.v3.snapshot import Snapshot
 if TYPE_CHECKING:
     from ogy.v3.values import Value
 
-SHOP = Path("tests/fixtures/v3/pet-shop")
+SHOP = Path("tests/fixtures/v3/pet-shop/entries")
 PAIRS = 60
 
 

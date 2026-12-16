@@ -289,7 +289,7 @@ def test_readiness_explains_reason_dependency_exactly(tmp_path, capsys):
 
 
 def test_call_findings_are_grouped_and_explain_eventual_result(capsys, v3_fixtures):
-    directory = v3_fixtures / "delegate-missing"
+    directory = v3_fixtures / "delegate-missing" / "entries"
     assert run(["check", str(directory), "--ready", "flow/launch"]) == 1
     output = capsys.readouterr().out
     assert "\n".join(line for line in output.splitlines() if line.startswith("# snapshot:") or " | category: " in line) + "\n" == (
@@ -423,7 +423,7 @@ def test_sibling_fact_explanations_do_not_invent_edges(tmp_path, capsys):
 @pytest.mark.parametrize(
     "directory",
     [
-        *sorted(path for path in (Path(__file__).parent / "fixtures/v3").iterdir() if (path / "flow").is_dir()),
+        *sorted(path for path in (Path(__file__).parent / "fixtures/v3").iterdir() if (path / "entries/flow").is_dir()),
         *sorted((Path(__file__).parent / "fixtures/v3/gap-decisions").glob("*.yml")),
         Path("evals/T1-capture/sol/entries"),
     ],

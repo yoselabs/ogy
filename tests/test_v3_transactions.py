@@ -39,7 +39,7 @@ from ogy.v3.values import FillValue, Unresolved
 @pytest.mark.parametrize("surface", ["load", "projection", "preview"])
 def test_blank_or_missing_contract_runner_is_r1(tmp_path, contract, surface):
     """ogy-ss29 D1: Runner declarations retain shape validation on every entry surface."""
-    snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop"))
+    snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop/entries"))
     patch: dict[str, Value] = {"verify": [contract]}
     if surface == "load":
         path = tmp_path / "parameter/hold.yml"
@@ -58,7 +58,7 @@ def test_blank_or_missing_contract_runner_is_r1(tmp_path, contract, surface):
     assert any(f.check == "R1" and "verify[0].runner" in (f.field_path + f.text) for f in findings)
 
 
-SHOP = Path("tests/fixtures/v3/pet-shop")
+SHOP = Path("tests/fixtures/v3/pet-shop/entries")
 T1 = Path("evals/T1-capture/sol/entries")
 
 

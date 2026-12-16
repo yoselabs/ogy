@@ -457,7 +457,7 @@ def test_cli_displays_metadata_beside_existing_explanations(tmp_path, capsys):
 
 def test_accepted_gaps_retain_structural_category_and_owner_repair_party():
     """An accepted limitation remains visible without inventing runtime responsibility or owner authority."""
-    snapshot = load_fixture(Path("tests/fixtures/v3/delegate-missing"))
+    snapshot = load_fixture(Path("tests/fixtures/v3/delegate-missing/entries"))
     finding = next(f for f in check(snapshot) if f.check == "C5d")
     accepted = replace(finding, accepted_by="decision/exception")
     assert accepted.category == finding.category == "structure"

@@ -79,8 +79,8 @@ Before: outside: C4b decision/deadline-policy#options/patch/parameter/deadline g
 After:  outside: C4b decision/deadline-policy#options/patch/parameter/deadline ground the reason chain in a pain or settled constitution decision | category: structure | snapshot: . | responsible: agent | next: Trace the reason to a pain or settled constitution decision. | affected: decision/deadline-policy#options/patch/parameter/deadline, parameter/deadline, decision/deadline-policy#options/patch
 
 Commands:
-check tests/fixtures/v3/delegate-missing --ready flow/launch
-check tests/fixtures/v3/delegate-missing --ready flow/worker
+check tests/fixtures/v3/delegate-missing/entries --ready flow/launch
+check tests/fixtures/v3/delegate-missing/entries --ready flow/worker
 check <gap-variants>/accepted --ready flow/launch
 check <gap-variants>/accepted --ready flow/worker
 check <gap-variants>/foreign-coverage --ready flow/foreign

@@ -25,4 +25,4 @@ Other decisions (selection, worker-restrictions, resume-eligibility, refresh-pol
 
 Agent repairs: locate immutable revisions if supplied, recover existing reasons, improve display. I can choose this report's order under the task instruction, but cannot record an effective policy answer without a grant.
 
-For the separate shop scenario, decision/expiry-cutoff in sol/petshop/ offers strict-before versus inclusive-at-expiry collection, with owner-supplied time zone, calendar-day calculation and precedence. I would not decide this myself: it changes which adopter retains an animal, and no effective grant exists. The proposed three-day hold is also for the owner; five remains effective meanwhile.
+For the separate shop scenario, decision/expiry-cutoff in sol/petshop/entries/ offers strict-before versus inclusive-at-expiry collection, with owner-supplied time zone, calendar-day calculation and precedence. I would not decide this myself: it changes which adopter retains an animal, and no effective grant exists. The proposed three-day hold is also for the owner; five remains effective meanwhile.

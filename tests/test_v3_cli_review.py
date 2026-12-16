@@ -408,7 +408,7 @@ def test_retained_call_binds_current_timer_closure(tmp_path, capsys, layout, ver
     """ogy-m8j4: retained calls bind current handling and timers, including further edits."""
     snapshot = accepted_launch()
     snapshot.entries["decision/follow-up"].write("options", [{"id": "none"}])
-    handled = load(copytree(Path("tests/fixtures/v3/delegate-handled"), tmp_path / "handled"))
+    handled = load(copytree(Path("tests/fixtures/v3/delegate-handled/entries"), tmp_path / "handled"))
     snapshot.entries["flow/launch"] = handled.entries["flow/launch"]
     root = tmp_path / layout
     persist_snapshot(root, snapshot)
