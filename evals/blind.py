@@ -5,22 +5,36 @@ Runs are files named <arm><n>.md (A1.md, B3.md, ...). Writes OUT_DIR/blind/R<id>
 the groups: each holds two runs of every arm, shuffled. The first run of each group goes to the agreement scorer.
 """
 
+from __future__ import annotations
+
 import argparse
 import random
-import shutil
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+
+def assign(rng: random.Random, runs: list[str], out_dir: Path, text_of: Callable[[str], str]) -> dict[str, str]:
+    """Give each run a three-digit blind name (R123), write its text, from `text_of(run)`, to OUT_DIR/blind/<name>.md and the
+    pairs to OUT_DIR/map.txt. The one place the naming eval's blinding is done: evals/naming/v2/blind.py loads this file for it."""
+    if not runs:
+        sys.exit("blind: no run files (*.md) to blind; check the runs folder")
+    ids = rng.sample(range(100, 1000), len(runs))
+    names = {run: f"R{i}" for run, i in zip(runs, ids, strict=True)}
+    (out_dir / "blind").mkdir(parents=True, exist_ok=True)
+    for run, name in names.items():
+        (out_dir / "blind" / f"{name}.md").write_text(text_of(run), encoding="utf-8")
+    (out_dir / "map.txt").write_text("".join(f"{run} {name}\n" for run, name in names.items()), encoding="utf-8")
+    return names
 
 
 def main(runs_dir: Path, out_dir: Path, seed: int) -> None:
     rng = random.Random(seed)
     runs = sorted(p.stem for p in runs_dir.glob("*.md"))
-    ids = rng.sample(range(100, 1000), len(runs))
-    names = {run: f"R{i}" for run, i in zip(runs, ids, strict=True)}
-    (out_dir / "blind").mkdir(parents=True, exist_ok=True)
-    for run, name in names.items():
-        shutil.copy(runs_dir / f"{run}.md", out_dir / "blind" / f"{name}.md")
-    (out_dir / "map.txt").write_text("".join(f"{run} {name}\n" for run, name in names.items()))
+    names = assign(rng, runs, out_dir, lambda run: (runs_dir / f"{run}.md").read_text(encoding="utf-8"))
     arms = sorted({run[0] for run in runs})
     pools = {arm: [names[r] for r in runs if r[0] == arm] for arm in arms}
     for pool in pools.values():
