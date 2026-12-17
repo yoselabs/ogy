@@ -130,6 +130,13 @@ def typed(found: object) -> object:
     return [typed(item) for item in found] if isinstance(found, list) else found
 
 
+def merged_in(way: tuple[str, ...], held: object, wanted: object) -> bool:
+    """A sentence merged into the `says` of the entry of its id follows the host's, after `Merged <kind>:`."""
+    return (
+        way == ("says",) and isinstance(held, str) and isinstance(wanted, str) and "— Merged " in held and " ".join(wanted.split()) in held
+    )
+
+
 class Accounts:
     """The rule over one conversion and the v1 input it came from."""
 
@@ -315,7 +322,7 @@ class Accounts:
                         )
                     ):
                         return True
-                elif there and same_literal(held, wanted):  # type: ignore[arg-type]
+                elif there and (same_literal(held, wanted) or merged_in(way, held, wanted)):  # type: ignore[arg-type]
                     return True
         return False
 

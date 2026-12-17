@@ -255,7 +255,7 @@ def test_the_identity_map_names_options_and_the_loss_detail_names_every_loss(tmp
     assert any(r.v1.endswith("decision/hold/option/five") and r.v3 == "decision/hold#options/five" for r in conversion.identity_map)
     detail = render_loss_detail(conversion)
     assert "product/shop/handler/x" in detail
-    assert "A hold lasts five days." in detail
+    assert "A hold lasts five days." in str(conversion.entries["decision/hold"]["says"])
 
 
 def test_a_dropped_part_of_a_field_is_not_counted_converted(tmp_path: Path) -> None:

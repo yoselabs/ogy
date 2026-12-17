@@ -127,9 +127,9 @@ def test_rule_and_decision_with_one_id_merge(tmp_path: Path) -> None:
     assert statuses(conversion, "product/shop/rule/hold") == ["merged"]
     assert statuses(conversion, "product/shop/decision/hold") == ["converted"]
     entry = conversion.entries["decision/hold"]
-    assert entry["says"] == "How long is a hold?"
+    assert entry["says"] == "How long is a hold? — Merged rule: A hold lasts five days."
     assert conversion.merged_pairs == 1
-    assert any("A hold lasts five days." in row.detail for row in conversion.losses + conversion.notes)
+    assert any("carried whole" in row.text for row in conversion.notes)
 
 
 def test_other_clashes_are_refused_and_no_id_is_invented(tmp_path: Path) -> None:

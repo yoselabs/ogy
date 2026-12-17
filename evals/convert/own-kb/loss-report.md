@@ -10,8 +10,8 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 - groups of one id merged into one entry: 49
 - id clashes refused: 5
 - identity rows by status: converted 2168, folded 5, lost 41, merged 136, refused 28, removed 97
-- top-level fields (partial: read, part of it has no home) by status: awaiting-4b 439, converted 2267, lost 1151, partial 268, refused 55
-- loss rows: 2263; reviewed readings: 1949
+- top-level fields (partial: read, part of it has no home) by status: awaiting-4b 439, converted 2317, lost 1101, partial 268, refused 55
+- loss rows: 2213; reviewed readings: 1999
 - built files not carried: 147 (299 lines)
 - unaccounted values: 0
 - unread inputs: 0
@@ -208,10 +208,7 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 | says | §9 kinds, goal: Merged. pain.wanted. Distinct remedy results may be policy decisions. Field says: No converted pain hosts this goal. | 1 | product/ontology/goal/describes-its-target-products |
 | says | §9 kinds, handler: Cut. Code owns implementation. Optional `verify` declares a contract; its check is deferred. Field says: no §9 row names this field; the kind row is cited | 11 | software/checks/handler/check |
 | says | §9 kinds, interface: Merged. Flow entries for starts and interactions. Detailed screen composition → design/code. Field says: no §9 row names this field; the kind row is cited | 29 | product/capture/interface/answer |
-| says | §9 kinds, principle: Merged. Settled decision in distinguished constitution area. Field says: no §9 row names this field; the kind row is cited | 5 | constitution/principle/deterministic-first |
-| says | §9 kinds, rule: Merged. Applicable policy decision. Literal values → parameter. Field says: no §9 row names this field; the kind row is cited | 42 | product/capture/rule/hand-off-carries-sources |
 | says | §9 kinds, setting: Cut / merged. Runtime binding → code. Agreed default → parameter. Override permission → decision. Field says: no §9 row names this field; the kind row is cited | 4 | software/cli/setting/config-file |
-| says | §9 kinds, term: Kept. Canonical word is its id. Field says: no §9 row names this field; the kind row is cited | 3 | product/shared/term/decision |
 | shows | §9 kinds, interface: Merged. Flow entries for starts and interactions. Detailed screen composition → design/code. Field shows: no §9 row names this field; the kind row is cited | 6 | product/inspection/interface/board |
 | snapshot | §9 kinds, area: Kept. Placement independent of identity. The snapshot does not pass v1's field check; listed whole. | 1 | product/people/area/people |
 | snapshot | §9 kinds, attribute: Merged. term.facts and read/write links. Scalar storage schema stays in code. The snapshot does not pass v1's field check; listed whole. | 4 | product/capture/entity/entry/attr/src |
@@ -248,6 +245,56 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 - 18 x a case's `order` is its position among the outcomes
 - 5 x area of the same name in the other layer folded into one v3 area (the layers principle is open)
 - 4 x dependency read as an outside actor (nature program); the §9 row also allows a cut
+- 1 x its sentence is carried whole in the `says` of decision/actor-program, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/avoided-word-named-in-decisions, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/card-prints-delegates, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/code-citation-pattern, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/code-facts-are-read-by-area, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/command-words-home, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/decision-names-its-reasons, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/dependency-declared-name, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/deterministic-first, after `Merged principle:`
+- 1 x its sentence is carried whole in the `says` of decision/error-first, after `Merged principle:`
+- 1 x its sentence is carried whole in the `says` of decision/find-reads-avoid, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/glossary-agreed-by-page, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/hand-off-carries-sources, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/init-adapts, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/kind-guidance, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/live-answer-is-in-force, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/made-for-minds, after `Merged principle:`
+- 1 x its sentence is carried whole in the `says` of decision/moved-citation-found, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/moved-proof-found, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/new-field-declared-and-linted, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/no-n-keeps-the-sentence-built, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/no-quote-marks, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/no-why-command, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/old-names-hang-on-a-term, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/one-card-per-parent, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/one-write-path, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/option-effects-declared, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/option-names-no-sibling, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/options-set-different-values, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/owner-words-cite-a-record, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/owner-words-logged-first, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/prevention-built-first, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/proposed-word-blocks-its-change, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/put-tries-changed-options, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/re-ask-card-names-its-cause, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/re-ask-card-shows-drops, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/re-ask-cites-a-later-answer, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/related-cards-side-by-side, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/remove-needs-a-reason, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/rigid-where-checked, after `Merged principle:`
+- 1 x its sentence is carried whole in the `says` of decision/rigid-where-checked, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/rule-decision-runs-its-check, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/second-model-reads, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/set-frozen-while-fixed, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/starter-card-reason, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/who-may-say-yes, after `Merged rule:`
+- 1 x its sentence is carried whole in the `says` of decision/words-from-known-tools, after `Merged principle:`
+- 1 x its sentence is carried whole in the `says` of term/decision, after `Merged term:`
+- 1 x its sentence is carried whole in the `says` of term/entry, after `Merged term:`
+- 1 x its sentence is carried whole in the `says` of term/review-round, after `Merged term:`
 - 3 x recorded as the owner's; the paraphrase says delegated to Fable; the owner said on 2026-12-16 that he gave it himself (owner, 2026-12-16)
 - 78 x rule became a decision whose says is the rule sentence; it has no options yet
 - 1 x the agent answered areas-renamed under software/ontology/decision/v3-owner-inputs-delegation on 2026-12-16 (paraphrase: Fable: name the areas kind-model and principles; terms keep their words); v1 proposed areas-renamed, and the proposal's why, kept as written, explains that option, not areas-renamed
