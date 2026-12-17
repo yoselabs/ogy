@@ -37,6 +37,14 @@ Putting it in this repository in place of v1 (switch steps, owner's go first): c
 `DIR/base.yml` to `docs/kb/base.yml` and `DIR/entries` to `docs/kb/entries`, run `ogy3 check` there and compare with the printed count, and commit.
 The v1 history stays in Git; the converter reads it only from that earlier commit.
 
+Why the files are not written with v3's batch writer (`save_batch`), which refuses the converted set: (a) an answer event's
+before-image can name an entry the same batch creates (`decision/agent-hooks-print-what-is-owed`, set by an answer on
+`decision/agent-hooks`), and the writer compares it with the base as it was before the batch; (b) two answers that leave one entry
+unchanged count as a fork (`flow/answer-under-delegation`, set by both options of `decision/capabilities-realize-goals`),
+which the writer refuses and the loader tolerates. Neither trips a real answer on the saved base: answering
+`decision/agent-hooks` and `decision/capabilities-realize-goals` on it was accepted (`can_save`; the findings it printed are
+the base's own, already counted).
+
 The command first runs v1's own `check` (the ontology resolved as `ogy check` resolves it) and **exits 3 and builds nothing** unless
 it is clean; the fixture needs an `ogy.yml` naming its evidence suffixes, as its own tests do.
 
