@@ -2,7 +2,8 @@
 
 lazy from collections.abc import Sequence
 
-from ogy import cli, mcp_server
+from ogy import cli
+from ogy.v3 import mcp_server
 from ogy.web import serve
 
 
