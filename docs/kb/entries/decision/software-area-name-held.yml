@@ -1,0 +1,22 @@
+id: software-area-name-held
+kind: decision
+area: kind-model
+says: 'How does ogy hold that a software area carries the name of the product area it builds: a printed measure first and a work row after, a work row now, or guidance alone?'
+because:
+- decision/area-projection
+- pain/code-speaks-another-language
+- decision/deterministic-first
+- decision/error-first
+options:
+- id: measure-then-work
+  label: Print the measure first, read its rows with the owner, then make a work row of a handler in an area named otherwise and of an area named for a delivery form
+- id: work-now
+  label: A handler in an area named otherwise is a work row at once, with no measure first
+- id: guidance-alone
+  label: 'As answered before: a guidance line and a printed measure, no row'
+- id: not-now
+  label: 'Not now: nothing is printed or checked'
+proposal:
+  chose: measure-then-work
+  why: The earlier objection to a check no longer holds on the counted handlers, and printing first lets the owner see every row before any becomes work.
+  heard: How the rule is held is interesting and may need unravelling.

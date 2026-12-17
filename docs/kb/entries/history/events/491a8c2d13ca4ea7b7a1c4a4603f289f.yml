@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
+by: owner
+before:
+  decision/v3-anonymous-in-effects: 9c008006dca9db67c19773c615d163c1a718e3c79e83373e4a78fc0dbd3c7797
+after:
+  decision/v3-anonymous-in-effects: 9c008006dca9db67c19773c615d163c1a718e3c79e83373e4a78fc0dbd3c7797
+choice:
+  decision: decision/v3-anonymous-in-effects
+  option: refuse
+said: 'Refuse: an option names explicit ids for anything it adds'
+receipt:
+  cards:
+  - decision/v3-anonymous-in-effects
+  targets: {}
+  effects:
+    decision/v3-anonymous-in-effects#refuse: 1245a30ac8fb8af93528e41c6183723ebfbcc4d585d5e6bf5cca47b790871807
+    decision/v3-anonymous-in-effects#unify: a1ae253bc856fa7e8ab33ba52371416445152a3ecde86d655e9366ce04b0ee01
+    decision/v3-anonymous-in-effects#separate: 19a636265685804bacbd67195937cc048451f1afbdcecfe386653cbd96014c4f
+  authority:
+    decision/v3-anonymous-in-effects:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/v3-anonymous-in-effects
+      lines:
+      - 'decision/v3-anonymous-in-effects: "Does put give ids to anonymous steps, outcomes and options written inside an unanswered option effect?"'
+      - '  Common effects: none'
+      - '  Option refuse: "No: a new anonymous record inside an option effect is R1; the option names explicit ids" [proposed]'
+      - '    Proposal: {"chose": "refuse", "why": "It removes the seam where every recent finding sat, costs an agent one id per added part in an option, and keeps the live allocation rule untouched; no real case yet needs anonymous parts in an option."}'
+      - '    Reviewed option: {"id": "refuse", "label": "No: a new anonymous record inside an option effect is R1; the option names explicit ids"}'
+      - '    Additional effects: none'
+      - '  Option unify: "Yes, and a hypothetical anonymous record with the same owner and content as a live one is the same identity"'
+      - '    Reviewed option: {"id": "unify", "label": "Yes, and a hypothetical anonymous record with the same owner and content as a live one is the same identity"}'
+      - '    Additional effects: none'
+      - '  Option separate: "Yes, allocated on their own; they never share an id with a live record"'
+      - '    Reviewed option: {"id": "separate", "label": "Yes, allocated on their own; they never share an id with a live record"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/v3-anonymous-identity"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: bb75106148af610d70b8d779df8fbc8de41bed7daadb18c1925fc9d84ac3b6d6
+at: '2026-12-14T09:36:36+01:00'
+binding: 1c4517f33d13287664fbce49ae98692447e34ec91b0b8ce8e0219e2c81faa417

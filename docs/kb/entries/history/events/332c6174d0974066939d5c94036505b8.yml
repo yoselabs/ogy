@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/question-asked-before: 2f23c6a289d2e32fafbb43626b779c246348a1ac4d4f0dc621275fdec24ffe07
+after:
+  decision/question-asked-before: 2f23c6a289d2e32fafbb43626b779c246348a1ac4d4f0dc621275fdec24ffe07
+choice:
+  decision: decision/question-asked-before
+  option: ranked-with-rules
+said: Agrees with everything proposed, including the three re-asked options
+receipt:
+  cards:
+  - decision/question-asked-before
+  targets: {}
+  effects:
+    decision/question-asked-before#print-matches: 7bf825c7bf373ca5a3d238502ca8a14e5b38fa155108d55c92560a383349d06e
+    decision/question-asked-before#nothing: 9631c139640294ea29427c6b609b27f2bd748520f4efbdbbd099b56a9085da30
+    decision/question-asked-before#ranked-with-rules: 1fb1e32248fe606727205a8aa351ad0301a59dc08b5de2209a3d8edd5765a988
+  authority:
+    decision/question-asked-before:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/question-asked-before
+      lines:
+      - 'decision/question-asked-before: "A new decision may ask what another already asks. Should its put print the closest existing questions?"'
+      - '  Common effects: none'
+      - '  Option print-matches: "A put that adds a decision prints the closest live and removed questions from ogy find; it never refuses"'
+      - '    Reviewed option: {"id": "print-matches", "label": "A put that adds a decision prints the closest live and removed questions from ogy find; it never refuses"}'
+      - '    Additional effects: none'
+      - "  Option nothing: \"As today: search is the agent's habit\""
+      - "    Reviewed option: {\"id\": \"nothing\", \"label\": \"As today: search is the agent's habit\"}"
+      - '    Additional effects: none'
+      - '  Option ranked-with-rules: "The put ranks the 3 nearest by rare words, with word stems, over id, title, question, labels and decided lines of decisions and rules; it never refuses" [proposed]'
+      - '    Proposal: {"chose": "ranked-with-rules", "why": "Fable measured it on 15 known pairs: the built printer found the older decision 3 times, this ranking 14 times, and it ranked the 5 outdated rules first or second."}'
+      - '    Reviewed option: {"id": "ranked-with-rules", "label": "The put ranks the 3 nearest by rare words, with word stems, over id, title, question, labels and decided lines of decisions and rules; it never refuses"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 2644f2b7a8b27b10fab5a8e4081008e5c40dc193d778ebe56a621e8f91128388
+at: '2026-12-02T06:24:40+01:00'
+binding: 9f7edee188c730b28b235a44c0135274f313e7ffe88b1ac014564769bb1876a3

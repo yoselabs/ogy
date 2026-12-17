@@ -1,0 +1,4 @@
+id: design-errors-pass-checks
+kind: pain
+area: review
+says: A proposal from the AI can repeat a question already answered or count wrong, and no check catches it before the owner does.

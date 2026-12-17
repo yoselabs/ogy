@@ -1,0 +1,15 @@
+id: do-now-layer
+kind: decision
+area: inspection
+says: Does the do-now line send an agent into the next layer's work?
+because:
+- pain/agent-guesses-next-step
+- decision/do-now
+options:
+- id: hand-over
+  label: 'ogy work <layer> stops before the next layer with do-now: hand over, naming what the next layer owes'
+- id: every-layer
+  label: One agent works every layer in the order
+proposal:
+  chose: hand-over
+  why: Keeps the staged work AGENTS.md describes.

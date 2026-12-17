@@ -1,0 +1,9 @@
+id: cards-per-round
+kind: parameter
+area: review
+says: The most review cards one review round shows, unless every review card is asked for with --all.
+src:
+- location: src/ogy/status.py#MAX_CARDS
+  revision: unknown
+value: 7
+unit: cards

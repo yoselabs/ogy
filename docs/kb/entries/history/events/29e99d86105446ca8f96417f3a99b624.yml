@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/answer-needs-decided: 3533423c22cdf2adb442417f370723d4cb6ecbc5702c71f2981821d017385e52
+after:
+  decision/answer-needs-decided: 3533423c22cdf2adb442417f370723d4cb6ecbc5702c71f2981821d017385e52
+choice:
+  decision: decision/answer-needs-decided
+  option: at-put
+said: Yes to all 18 sweep recommendations
+receipt:
+  cards:
+  - decision/answer-needs-decided
+  targets: {}
+  effects:
+    decision/answer-needs-decided#refuse: 8ee64794b406d6f6d017939e6ef4af2cb0c9378189067232588a0131b4bbba9d
+    decision/answer-needs-decided#work: dd3fb1994b730a500201f83bd25060bfaa26b54ded7507410f13236b18131135
+    decision/answer-needs-decided#at-put: a7ee993020d2a9ff2c3d9b194150a47a509dc141b507d02d83a4bd101a21515f
+  authority:
+    decision/answer-needs-decided:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/answer-needs-decided
+      lines:
+      - 'decision/answer-needs-decided: "Does `ogy answer` refuse an agent answer whose chosen option has no `decided` and no `--decided`?"'
+      - '  Common effects: none'
+      - '  Option refuse: "CLI and MCP answers are refused (exit 3) with the instruction to pass `--decided`; board answers stay `unstated` work."'
+      - '    Reviewed option: {"id": "refuse", "label": "CLI and MCP answers are refused (exit 3) with the instruction to pass `--decided`; board answers stay `unstated` work."}'
+      - '    Additional effects: none'
+      - '  Option work: "As now: every missing line is `unstated` work."'
+      - '    Reviewed option: {"id": "work", "label": "As now: every missing line is `unstated` work."}'
+      - '    Additional effects: none'
+      - '  Option at-put: "Every option carries its `decided` line from its put; reply, the board and answer then record it, and none is left unstated" [proposed]'
+      - '    Proposal: {"chose": "at-put", "heard": "Find every similar case and fix it all; preventive detection is our constitution.", "why": "A yes all left six lines unstated on 2026-12-01; the line is known when the option is written."}'
+      - '    Reviewed option: {"id": "at-put", "label": "Every option carries its `decided` line from its put; reply, the board and answer then record it, and none is left unstated"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/deterministic-first", "decision/decision-statement"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: a167216db70852fc2c0745e70638f924458f0b320eeeb8f2da03b2df3a1ba53d
+at: '2026-12-01T22:51:41+01:00'
+binding: 40f64a5cb9781c4e44ba881e5f804b6ff7db5a9c0c1cc84f9af2ed0d60778430

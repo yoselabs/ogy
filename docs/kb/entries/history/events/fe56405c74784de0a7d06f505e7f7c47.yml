@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/audiences: 764621308b1fb332dd5911bd7536b1af9af67f2d6222c3831ea65b2d9541d9bc
+after:
+  decision/audiences: 764621308b1fb332dd5911bd7536b1af9af67f2d6222c3831ea65b2d9541d9bc
+choice:
+  decision: decision/audiences
+  option: not-now
+said: "Yes to Fable's picks on batch 2: no new audience actors, software areas named after product areas, steps shared by calls, infrastructure later, the three unused rules, create always, the reached-state check, and the return workflow in the fixture"
+receipt:
+  cards:
+  - decision/audiences
+  targets: {}
+  effects:
+    decision/audiences#four-actors: fab5b821971919e143ceed0e45dbe60e817d0a31b016f13dc37cd551bf418670
+    decision/audiences#not-now: 22d9ceadcf0b11f3f171ab98c0d9ecf367e4816fe47b9ec75e78c7a22555ce67
+  authority:
+    decision/audiences:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/audiences
+      lines:
+      - 'decision/audiences: "Do the people who read this knowledge base for different reasons (a business analyst, an architect, an engineer, an operator of the AI factory) become four human actors in product/shared/actor/, or not yet?"'
+      - '  Common effects: none'
+      - '  Option four-actors: "Four human actors now (analyst, architect, engineer, operator)" [proposed]'
+      - '    Proposal: {"chose": "four-actors", "why": "Goals can then say for whom they are, with no new kind; adding them later is also cheap, so this is only worth doing if the owner wants goals named by audience."}'
+      - '    Reviewed option: {"id": "four-actors", "label": "Four human actors now (analyst, architect, engineer, operator)"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the four actors written on the earlier proposal (analyst, architect, engineer, operator) are removed; the actors that existed before stay"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the four actors written on the earlier proposal (analyst, architect, engineer, operator) are removed; the actors that existed before stay"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "language"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: bce570a529a7f363e8d6e6cec931b4f043b6b158eeccc1c7ee1c40e10362947b
+at: '2026-11-28T02:17:00+01:00'
+binding: d9b53786c50e4a03fdc835271075bb0d7d247426e7db42d06b62e727ca7a171f

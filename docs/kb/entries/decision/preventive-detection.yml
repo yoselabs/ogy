@@ -1,0 +1,28 @@
+id: preventive-detection
+kind: decision
+area: kind-model
+says: Should the constitution say a gap is caught at the earliest write that can see it, not later at answer, build or review?
+options:
+- id: sharpen-fix-the-class
+  label: 'Sharpen `constitution/principle/fix-the-class`: a gap found becomes a check that fires at the earliest write where the gap is visible, for its whole class'
+  sets:
+    decision/fix-the-class:
+      says: A gap found is fixed for its whole class, by a check that fires at the earliest write where the gap is visible.
+- id: keep
+  label: Go back to `constitution/principle/fix-the-class` as it read before 2026-12-01; timing is decided per check
+  sets:
+    decision/fix-the-class:
+      says: 'A gap found is fixed for its whole class: every fix asks where else the same cause applies, and the answer becomes a check, work, or a listed item.'
+- id: prevent-the-cause
+  label: Widen `constitution/principle/fix-the-class` from knowledge-base gaps to every bug or problem, with its root cause, even at extra token cost
+  sets:
+    decision/fix-the-class:
+      says: 'Every bug or problem found, in code, knowledge base or how work is done, is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost.'
+- id: fail-fast
+  label: 'Sharpen `constitution/principle/fix-the-class` further: a problem found first fails fast as an error naming it, then is fixed for its whole class'
+  sets:
+    decision/fix-the-class:
+      says: 'Every bug or problem found, in code, knowledge base or how work is done, fails fast as an error that names it, and is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost.'
+proposal:
+  chose: prevent-the-cause
+  why: Asked again with fail-fast, the alternative to the new principle `software/ontology/decision/error-first` proposes; reporting a problem at once is a value of its own, so `constitution/principle/fix-the-class` stays as answered.

@@ -1,0 +1,54 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/hand-off-carries-sources: 06d69856f900118388030d51b467777862280d422c28d0d4ddc647e705e59f23
+after:
+  decision/hand-off-carries-sources: 06d69856f900118388030d51b467777862280d422c28d0d4ddc647e705e59f23
+choice:
+  decision: decision/hand-off-carries-sources
+  option: in-skill
+said: Takes the recommended option A on all 12 prevention cards Fable cleared
+receipt:
+  cards:
+  - decision/hand-off-carries-sources
+  targets:
+    term/entry: 7ce016cd5ca399e4f1a5ea0a0e9275094dba4d72bdc82d2c25245215c3aa3653
+  effects:
+    decision/hand-off-carries-sources#in-skill: 44669a6279d5b167280b1a27f06755711a915c3f38d35a7edcb238b34d337dac
+    decision/hand-off-carries-sources#checked-file: 948fe0f333efae26f5c3a070a31ee6023477cf261bd6b41c5bc04fed04ecbee7
+    decision/hand-off-carries-sources#nothing: 6845fe657db1886f0c335549c3fa5ee5394264c1efd08cc32a34ec53ec1e257d
+  authority:
+    decision/hand-off-carries-sources:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/hand-off-carries-sources
+      lines:
+      - "decision/hand-off-carries-sources: \"When one agent hands work to another, it states facts from memory and passes a reviewer's findings in its own words. Must a hand-off give each fact's source and each finding's exact text?\""
+      - '  Common effects: none'
+      - "  Option in-skill: \"The capture skill says: every fact in a hand-off names the address or command output it rests on, and a reviewer's finding goes on as the reviewer's exact text or a condition the receiver can check\" [proposed]"
+      - "    Proposal: {\"chose\": \"in-skill\", \"why\": \"A check could prove only that a line names a source, not that the fact follows from it; the faults Fable traced were facts with no source at all, which the skill's sentence stops at the moment of writing.\"}"
+      - "    Reviewed option: {\"id\": \"in-skill\", \"label\": \"The capture skill says: every fact in a hand-off names the address or command output it rests on, and a reviewer's finding goes on as the reviewer's exact text or a condition the receiver can check\"}"
+      - '    Additional effects: none'
+      - '  Option checked-file: "A hand-off is written to a file, and ogy refuses it unless each fact line names an address that resolves or a command; findings go on as exact text"'
+      - '    Reviewed option: {"id": "checked-file", "label": "A hand-off is written to a file, and ogy refuses it unless each fact line names an address that resolves or a command; findings go on as exact text"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "As today: each agent words its hand-off as it sees fit"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: each agent words its hand-off as it sees fit"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/entry"], "area": "capture", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    term/entry: {"area": "capture", "id": "entry", "kind": "term", "says": "What the product keeps of an entry: its sentence, its sources and whether the owner agreed to the sentence now on it, computed. — Merged term: One item of a kind with a permanent id; one file may hold many.", "src": [{"location": "src/ogy/status.py#Status", "revision": "unknown"}], "states": {"changed-since-agreed": {"says": "The sentence changed after the owner agreed to it."}, "decided-by-you": {"says": "The owner agreed to the sentence now on the entry."}, "nobody-agreed": {"says": "No person agreed to the sentence yet."}}}'
+      targets:
+      - term/entry
+  meaning: 6ba792969cc4e70365eb7e1eaff313b3d22f009f4397345e57b0e4dd3a058577
+at: '2026-12-03T03:57:12+01:00'
+binding: 9f81a8de4bf9b1ce0994b9caf5eb0e752d1c43f648b7efa5673dc578c1f8ebd4

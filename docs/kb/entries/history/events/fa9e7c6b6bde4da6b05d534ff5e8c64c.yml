@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/teach-word-limits: 4804ce3475bc20a52bccaf37ec430df7cb4942cf36714f06c691815ab279d6f3
+after:
+  decision/teach-word-limits: 4804ce3475bc20a52bccaf37ec430df7cb4942cf36714f06c691815ab279d6f3
+choice:
+  decision: decision/teach-word-limits
+  option: three-places
+said: 'Agrees with all: teach the limits in kinds, glossary and the refusal'
+receipt:
+  cards:
+  - decision/teach-word-limits
+  targets: {}
+  effects:
+    decision/teach-word-limits#three-places: 993fdcc7287e6bdcef3747daebc78f98961480fddf44d6e3c0a31c6e7d9552f9
+    decision/teach-word-limits#refusal-only: fac3b8e6d1905deeade60e6161aca50331d60c1d422d3764928a4deb62f26019
+  authority:
+    decision/teach-word-limits:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/teach-word-limits
+      lines:
+      - 'decision/teach-word-limits: "Where does an agent learn a field limit and the ways to fit a line under it?"'
+      - '  Common effects: none'
+      - '  Option three-places: "`ogy kinds` prints the limit (`decided: text, under 25 words`); `ogy glossary` prints a short Fitting the limit block after the constitution; a refusal gives the count, the counting rule and the longest clause." [proposed]'
+      - '    Proposal: {"chose": "three-places", "heard": "Agents need an intro and guidance to learn the limits and the tricks to fit them, such as symbols and glossary words", "why": "Agents read `ogy glossary` first and `ogy kinds` before a write; the limit has one source, the field `words`."}'
+      - '    Reviewed option: {"id": "three-places", "label": "`ogy kinds` prints the limit (`decided: text, under 25 words`); `ogy glossary` prints a short Fitting the limit block after the constitution; a refusal gives the count, the counting rule and the longest clause."}'
+      - '    Additional effects: none'
+      - '  Option refusal-only: "Only the refusal, with the counting rule and the longest clause."'
+      - '    Reviewed option: {"id": "refusal-only", "label": "Only the refusal, with the counting rule and the longest clause."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli", "because": ["decision/intuitive-for-ai"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 4211850ace6032e04bbc4139949614fdff41d697483f61c60d6a83a47fd4c428
+at: '2026-11-28T20:51:53+01:00'
+binding: d2b7766f7ba7301236d0f10aa2fc1d54ce867d7d623340a356f6605296bf0240

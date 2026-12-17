@@ -1,0 +1,18 @@
+id: rigid-where-checked
+kind: decision
+area: principles
+says: Which facts of an entry are rigid (a field or a link) and which are text on the entry?
+options:
+- id: hybrid
+  label: 'Hybrid: a field or link where a check, the work (fingerprint) or impact reads the fact; text on the entry where only a person or agent reads it'
+- id: all-rigid
+  label: 'All rigid: every fact is a field or a link'
+- id: hybrid-how-only
+  label: Hybrid, with the rule holding only the how-tos; the principle says why
+- id: how-only-not-seeded
+  label: Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships neither the principle nor its guide (docs/guidance.md, Rigid where checked) to a new repository
+- id: guide-not-principle
+  label: Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships the guide (docs/guidance.md, Rigid where checked) to a new repository, not the principle; work to build
+proposal:
+  chose: how-only-not-seeded
+  why: '`software/ontology/decision/what-a-new-kb-starts-with` chose that `ogy init` seeds no principle, and the kind value is now quantity; the rule still says init ships the principle and its guidance.'

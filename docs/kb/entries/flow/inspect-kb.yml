@@ -1,0 +1,70 @@
+id: inspect-kb
+kind: flow
+area: inspection
+says: An agent reads the knowledge base without changing it.
+src:
+- location: src/ogy/ops.py#run_impact
+  revision: unknown
+steps:
+- id: read
+  who: actor/agent
+  does: The agent runs a read command; reads see the worktree unless --rev names a commit.
+  outcomes:
+  - id: read
+    label: Read
+    to:
+      complete: The agent has what it asked for; nothing was written.
+  mode: choice
+entries:
+- id: start
+  kind: start
+  source: actor/agent
+  to: flow/inspect-kb#steps/read
+- id: anchors
+  kind: interaction
+  source: actor/agent
+  to: flow/inspect-kb#steps/read
+  via: ogy anchors <file>
+- id: board
+  kind: interaction
+  source: actor/agent
+  to: flow/inspect-kb#steps/read
+- id: diagram
+  kind: interaction
+  source: actor/agent
+  to: flow/inspect-kb#steps/read
+  via: ogy diagram <address>
+- id: diff
+  kind: interaction
+  source: actor/agent
+  to: flow/inspect-kb#steps/read
+  via: ogy diff <before> <after>
+- id: history
+  kind: interaction
+  source: actor/agent
+  to: flow/inspect-kb#steps/read
+  via: ogy history <address> [--limit <commits>]
+- id: impact
+  kind: interaction
+  source: actor/agent
+  to: flow/inspect-kb#steps/read
+  via: ogy impact <address>
+- id: show
+  kind: interaction
+  source: actor/agent
+  to: flow/inspect-kb#steps/read
+  via: ogy show <address>
+- id: view-server
+  kind: interaction
+  source: actor/agent
+  to: flow/inspect-kb#steps/read
+- id: view
+  kind: interaction
+  source: actor/agent
+  to: flow/inspect-kb#steps/read
+  via: ogy serve
+- id: work
+  kind: interaction
+  source: actor/agent
+  to: flow/inspect-kb#steps/read
+  via: ogy work [area | address]

@@ -1,0 +1,13 @@
+id: review-all-fills-the-round
+kind: decision
+area: cli
+says: Is the --all option of ogy review an accepted input of that command that fills the field everything of the review round it saves (the field a bare yes is refused on), or does the field stay unlinked in the ontology while --all is only text in the command line?
+options:
+- id: accepted
+  label: '--all is an accepted input of ogy review: the interface accepts the field everything, which --all fills'
+- id: text-only
+  label: --all stays text in the command line; the field everything is not linked to it
+proposal:
+  chose: accepted
+  why: A bare yes is refused because of this field; the board and the checks can only show what fills it if the interface says so.
+  heard: Looking at the field everything, wants to see where --all appears and what happens with the field.

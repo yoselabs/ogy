@@ -1,0 +1,14 @@
+id: supplied-requirements
+kind: decision
+area: capture
+says: "When another product provides requirements (blueprint: hooks, SAST, code style; a franchise's till and hygiene rules), what does this product's knowledge base hold?"
+options:
+- id: swap-test
+  label: 'The swap test: keep what we would demand anyway; the supplier is a dependency only when a handler uses it, otherwise nothing is written for it; its own rules stay in its own knowledge base'
+- id: one-line
+  label: 'One requirement: comply with the supplier, nothing else'
+- id: copy-each
+  label: Copy each requirement and mark it as implemented by the supplier
+proposal:
+  chose: swap-test
+  why: 'One owner per fact: copies fall behind every supplier release; one line alone hides what we would still demand without it.'

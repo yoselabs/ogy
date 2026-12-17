@@ -1,0 +1,14 @@
+id: put-dry-run
+kind: decision
+area: capture
+says: Can a batch be checked by ogy put without being written?
+because:
+- pain/design-errors-pass-checks
+options:
+- id: dry-run
+  label: 'Yes: ogy put --dry-run checks the whole batch and writes nothing'
+- id: no
+  label: 'No: a batch is checked by writing it'
+proposal:
+  chose: dry-run
+  why: A design is checked before it reaches the owner (goal fewest-questions, pain design-errors-pass-checks).

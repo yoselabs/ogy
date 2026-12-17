@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-19T18:01:35+00:00'
+where: unknown
+by: agent
+before:
+  term/entry: 58c8a024394ea2141be06a71851a74d8805038d67a48d88ea6cb4c0279a55e2a
+after:
+  term/entry: 7ce016cd5ca399e4f1a5ea0a0e9275094dba4d72bdc82d2c25245215c3aa3653
+reason: "Fable review 2026-11-19: repeats the entity's sentence and the term; no check reads it"
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

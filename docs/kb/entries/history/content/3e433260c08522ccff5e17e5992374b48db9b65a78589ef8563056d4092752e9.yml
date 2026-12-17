@@ -1,0 +1,4 @@
+id: one-actor-kind
+kind: decision
+area: kind-model
+says: The ontology has the kind `persona` for who uses the product, and the owner asked why `persona`, actor and `role` all exist. Is there one kind for who uses the product, and what is it called?

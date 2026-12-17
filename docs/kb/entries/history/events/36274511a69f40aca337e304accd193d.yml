@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/do-now-layer: 30ff45b42484cd3b5f4fff1090d39562832945151fdfe0d9ceb2a0c1a2408fd8
+after:
+  decision/do-now-layer: 30ff45b42484cd3b5f4fff1090d39562832945151fdfe0d9ceb2a0c1a2408fd8
+choice:
+  decision: decision/do-now-layer
+  option: hand-over
+said: Take all the agent's picks
+receipt:
+  cards:
+  - decision/do-now-layer
+  targets: {}
+  effects:
+    decision/do-now-layer#hand-over: 3e4004af1288488aaa65761282bbb24b3536a587a20117916c973180ac46349b
+    decision/do-now-layer#every-layer: 64746fd85a330b399e2f712ce6c3784cc3acc67faf05627114fed650ab334993
+  authority:
+    decision/do-now-layer:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/do-now-layer
+      lines:
+      - "decision/do-now-layer: \"Does the do-now line send an agent into the next layer's work?\""
+      - '  Common effects: none'
+      - '  Option hand-over: "ogy work <layer> stops before the next layer with do-now: hand over, naming what the next layer owes" [proposed]'
+      - '    Proposal: {"chose": "hand-over", "why": "Keeps the staged work AGENTS.md describes."}'
+      - '    Reviewed option: {"id": "hand-over", "label": "ogy work <layer> stops before the next layer with do-now: hand over, naming what the next layer owes"}'
+      - '    Additional effects: none'
+      - '  Option every-layer: "One agent works every layer in the order"'
+      - '    Reviewed option: {"id": "every-layer", "label": "One agent works every layer in the order"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/agent-guesses-next-step", "decision/do-now"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 1d0dd7f95315459692b620208e13f624e08e4e05e25d35498e3d39048c8f1e1e
+at: '2026-12-01T14:21:29+01:00'
+binding: b567e1f695963705f79e51db6251718074030e4540cb251c7797701efa988db7

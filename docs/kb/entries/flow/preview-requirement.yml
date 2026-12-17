@@ -1,0 +1,23 @@
+id: preview-requirement
+kind: flow
+area: inspection
+says: The owner sees what a proposed requirement would change and reach, before it is written.
+steps:
+- id: preview
+  who: actor/owner
+  does: The owner gives a proposed change and sees what it would change, what it reaches and, apart, what the AI advises linking.
+  outcomes:
+  - id: preview
+    label: Preview the requirement
+    to:
+      complete: The owner has inspected the proposed change and no entry has changed.
+  mode: choice
+entries:
+- id: start
+  kind: start
+  source: actor/owner
+  to: flow/preview-requirement#steps/preview
+- id: board
+  kind: interaction
+  source: actor/owner
+  to: flow/preview-requirement#steps/preview

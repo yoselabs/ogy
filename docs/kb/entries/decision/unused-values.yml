@@ -1,0 +1,16 @@
+id: unused-values
+kind: decision
+area: kind-model
+says: Do the values and fields that no instance uses in ogy, pet-shop, task-loop or the tool library stay in the kinds?
+because:
+- decision/earned-on-a-real-case
+options:
+- id: drop
+  label: Each is dropped, declared for `ogy migrate`, and comes back with its first real case
+- id: staged
+  label: Each stays only with a named real case or a dated plan (the Rust and TypeScript products), written beside it; one with neither is dropped
+- id: keep
+  label: All stay as today
+proposal:
+  chose: drop
+  why: 'Earned on a real case; a value is cheap to add back when a product needs it. The independent review picked staged: it keeps what the planned products may need.'

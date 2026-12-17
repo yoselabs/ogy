@@ -1,0 +1,15 @@
+id: v3-working-copy-accounts
+kind: decision
+area: kind-model
+says: Which operating-system accounts may share one v3 working copy under the reader lock?
+because:
+- decision/v3-reader-consistency
+options:
+- id: one-account
+  label: One account per working copy, documented
+- id: shared-copies
+  label: Several accounts may share a working copy
+proposal:
+  chose: one-account
+  why: No requirement asks for shared copies; a local CLI per account is the normal deployment; keeps the per-account lock that fixed finding 15.
+  heard: One account per copy

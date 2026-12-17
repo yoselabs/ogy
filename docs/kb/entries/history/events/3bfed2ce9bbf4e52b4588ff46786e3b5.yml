@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+by: owner
+before:
+  decision/area-unlike-links: 4465fd1ea51d7e359d76072968c4148cc2ac9b4bcdbf22332962241f309fed8a
+after:
+  decision/area-unlike-links: 4465fd1ea51d7e359d76072968c4148cc2ac9b4bcdbf22332962241f309fed8a
+choice:
+  decision: decision/area-unlike-links
+  option: links-and-says
+said: 'Yes, all four: unlike links the areas; each old sentence stays word for word in says as Not here'
+receipt:
+  cards:
+  - decision/area-unlike-links
+  targets: {}
+  effects:
+    decision/area-unlike-links#links-and-says: b71ad37132dbf94a2f14cf75170efdfa16563c3adc248ca1d0d0d0aeaa1ed014
+    decision/area-unlike-links#items: 57ae85434d193a91337ef1769875e6da27d01c1e9a5739be6c3f391af1889b9e
+  authority:
+    decision/area-unlike-links:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/area-unlike-links
+      lines:
+      - 'decision/area-unlike-links: "How does an area say what belongs next door?"'
+      - '  Common effects: none'
+      - '  Option links-and-says: "unlike links the areas; their clauses move into says" [proposed]'
+      - '    Proposal: {"chose": "links-and-says", "why": "No new part kind; the harmony review proposed folding the text into says."}'
+      - '    Reviewed option: {"id": "links-and-says", "label": "unlike links the areas; their clauses move into says"}'
+      - '    Additional effects: none'
+      - '  Option items: "unlike holds items, each an area link with its text"'
+      - '    Reviewed option: {"id": "items", "label": "unlike holds items, each an area link with its text"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: f655a650afe9ca90eaaf74f0aa3dca4ed583bc725e712a042428f6eeee871458
+at: '2026-11-20T03:52:00+01:00'
+binding: 3e0f03af40c14d9ffedd6752607bd793bd3ddec554459c5041a0154c397425a1

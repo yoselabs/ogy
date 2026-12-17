@@ -1,0 +1,18 @@
+id: area-intro
+kind: decision
+area: cli
+says: What does an agent run before it works on an area?
+options:
+- id: intro
+  label: "`ogy intro <area>`: constitution, shared words, the area's glossary and map"
+  sets:
+    decision/intro-prints-an-area:
+      says: "`ogy intro <area>` prints the constitution, the shared terms of its layer, the area's glossary and its map."
+- id: separate
+  label: 'No intro: run `ogy glossary <layer>/<area>`, then `ogy show <layer>/<area>` for the area map'
+  sets:
+    decision/intro-prints-an-area:
+      says: There is no intro command; an agent runs `ogy glossary <layer>/<area>`, which prints the constitution, the shared terms of its layer and the area's terms, then `ogy show <layer>/<area>`, which prints the area map that `software/cli/decision/area-map` owes.
+proposal:
+  chose: separate
+  why: 'ogy has no `intro` command, and two commands already cover it: `ogy glossary <layer>/<area>` prints the constitution and the terms, and `ogy show <layer>/<area>` is decided to print the area map (`software/cli/decision/area-map`, owed). The rule `software/cli/rule/intro-prints-an-area` still names the absent command.'

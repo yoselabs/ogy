@@ -1,0 +1,9 @@
+id: list-dropped
+kind: flow
+area: removal
+says: 'ogy lists what no person has seen: proposals that say no, removals with no reason or whose reason is plain words, answers with a hedge, answers given under a delegation and built lines cleared by a statement.'
+src:
+- location: src/ogy/review.py#Dropped
+  revision: unknown
+because:
+- pain/silent-drops

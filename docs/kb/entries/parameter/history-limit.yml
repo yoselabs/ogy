@@ -1,0 +1,9 @@
+id: history-limit
+kind: parameter
+area: storage
+says: How many commits ogy history reads unless --limit says otherwise.
+src:
+- location: src/ogy/history.py#LIMIT
+  revision: unknown
+value: 100
+unit: commits

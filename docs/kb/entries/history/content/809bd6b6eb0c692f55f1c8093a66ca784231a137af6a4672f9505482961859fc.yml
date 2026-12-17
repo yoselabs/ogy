@@ -1,0 +1,15 @@
+id: stamping-across-languages
+kind: decision
+area: kind-model
+says: Products proven with ogy are Python, TypeScript and soon Rust, and ogy itself will be rewritten in Rust; only a pytest plugin writes built lines today. How do builds in other languages get proven for now?
+options:
+- id: skill-now
+  label: 'For now a skill, ogy-build, says how to build with ogy: what needs a proof, how a proof names a test, how stamping works and what it requires; the pytest plugin stays as the Python writer; a deterministic writer for every language is decided later'
+- id: junit-report
+  label: 'Now: one ogy command reads a JUnit XML report any runner writes and stamps from it'
+- id: plugin-per-runner
+  label: 'Now: a plugin per test runner (pytest, vitest, cargo)'
+proposal:
+  chose: junit-report
+  why: The clearing rules asked in `software/ontology/decision/built-line-writer` then have one writer for every language, and a Rust ogy needs an XML reader, nothing of a product's toolchain; a plugin per runner writes those rules once per runner.
+  heard: Python, TypeScript and Rust products must all be proved; do not tie ogy to pytest.

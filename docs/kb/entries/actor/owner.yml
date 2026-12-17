@@ -1,0 +1,8 @@
+id: owner
+kind: actor
+area: shared
+says: The person who decides the product's business questions, in natural language; never writes entries.
+src:
+- location: src/ogy/writes.py#answer
+  revision: unknown
+nature: human

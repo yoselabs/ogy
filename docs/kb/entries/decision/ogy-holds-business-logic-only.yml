@@ -1,0 +1,4 @@
+id: ogy-holds-business-logic-only
+kind: decision
+area: packaging
+says: ogy holds business logic only; technical details (Git, YAML, hashes, locks, MCP, atomic writes) live in shelf packages.

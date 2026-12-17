@@ -1,0 +1,7 @@
+id: area
+kind: term
+area: shared
+says: A topic folder in one layer, never named like the product; kind area.
+avoid:
+- subject
+- product axis

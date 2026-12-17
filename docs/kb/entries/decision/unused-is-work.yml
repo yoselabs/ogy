@@ -1,0 +1,12 @@
+id: unused-is-work
+kind: decision
+area: kind-model
+says: How is an entry nothing uses reported?
+options:
+- id: work
+  label: Work left with status unused, computed from links
+- id: error
+  label: An error in ogy check
+proposal:
+  chose: work
+  why: ogy check would be red on 82 entries until the sorting round.

@@ -1,0 +1,16 @@
+id: trace-print
+kind: decision
+area: cli
+says: Does ogy print, for one workflow or area, each step with who acts, where it is reached, what each row changes, which handler performs it and its proof?
+options:
+- id: show-prints
+  label: ogy show <workflow> and ogy show <layer>/<area> print the trace; no new command
+- id: command
+  label: A new command, ogy trace
+- id: board-only
+  label: Only the board composes it
+- id: covered-by-work-address
+  label: ogy work <workflow address> prints this trace as part of the workflow's brief; ogy work <area> keeps meaning the work left in that area; ogy show stays the plain read of one entry
+proposal:
+  chose: covered-by-work-address
+  why: 'The trace is the context needed to build the workflow, which ogy work <address> prints (work-brief, answered work-address): one print for one fact. A richer brief changes no fingerprint, so it can be built before the first tracker sync. Before: show-prints.'

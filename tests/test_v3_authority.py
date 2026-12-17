@@ -8,21 +8,21 @@ from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import granted_shop, persist_snapshot
 from tests.v3_records import command_answer, files, load_fixture, record_answer
 
-from ogy.v3 import receipts
-from ogy.v3 import review_cards as cards_module
-from ogy.v3.answers import answer_batch
-from ogy.v3.assignments import effective_answers
-from ogy.v3.authority import authority
-from ogy.v3.cli import run
-from ogy.v3.history import History, validate_history
-from ogy.v3.history_events import read_event, seal_answer
-from ogy.v3.model import Record, Value, literal_data, record_data
-from ogy.v3.receipts import ReceiptError, locked_review
-from ogy.v3.review_cards import card_authority, review_cards
-from ogy.v3.review_history import review_changes, reviewed_inputs
-from ogy.v3.snapshot import load
-from ogy.v3.storage import read_baseline
-from ogy.v3.writer import save_batch
+from ogy import receipts
+from ogy import review_cards as cards_module
+from ogy.answers import answer_batch
+from ogy.assignments import effective_answers
+from ogy.authority import authority
+from ogy.cli import run
+from ogy.history import History, validate_history
+from ogy.history_events import read_event, seal_answer
+from ogy.model import Record, Value, literal_data, record_data
+from ogy.receipts import ReceiptError, locked_review
+from ogy.review_cards import card_authority, review_cards
+from ogy.review_history import review_changes, reviewed_inputs
+from ogy.snapshot import load
+from ogy.storage import read_baseline
+from ogy.writer import save_batch
 
 
 def command_put(root, batch):

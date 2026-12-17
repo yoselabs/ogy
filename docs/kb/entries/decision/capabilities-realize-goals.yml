@@ -1,0 +1,20 @@
+id: capabilities-realize-goals
+kind: decision
+area: capture
+says: Which goal does each of the three capabilities that realize none realize?
+options:
+- id: named-goals
+  label: Storing words and answering under a delegation realize `product/review/goal/requirements-agreed`; seeing what limits the product realizes `product/inspection/goal/understand-recorded-product`
+  sets:
+    flow/store-words: {}
+    flow/answer-under-delegation: {}
+    flow/see-what-limits-the-product: {}
+- id: capture-and-guidance
+  label: Storing words and answering under a delegation realize `product/capture/goal/one-checked-door`; seeing what limits the product realizes `product/inspection/goal/guided-at-every-step`
+  sets:
+    flow/store-words: {}
+    flow/answer-under-delegation: {}
+    flow/see-what-limits-the-product: {}
+proposal:
+  chose: named-goals
+  why: A recorded answer and a delegated answer keep every requirement agreed or still answerable; showing the product's limits is understanding the recorded product.

@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/value-names-its-place: de3da9e8fb1b4e1209d133581b09ba77420121282781cbf4626cd425ca93d16f
+after:
+  decision/value-names-its-place: de3da9e8fb1b4e1209d133581b09ba77420121282781cbf4626cd425ca93d16f
+choice:
+  decision: decision/value-names-its-place
+  option: place-in-proof
+said: 'Yes: a proof may name a place in code that holds the value'
+receipt:
+  cards:
+  - decision/value-names-its-place
+  targets: {}
+  effects:
+    decision/value-names-its-place#place-in-proof: 06d8df6897647af1f2812d1a0df2d4c5d7c3a34d58c2ba4aa2b684467fce4380
+    decision/value-names-its-place#src-is-the-place: e26e2352a95a026f6c0d357875955e4c553eb7771183feb83e5b99dcbf1250ba
+    decision/value-names-its-place#generated-values-file: 9421b415cec6a0a34c328c968b279d6bbc0c34f0e3b7dbdd05ad943eadb45be3
+    decision/value-names-its-place#as-today: 635a761ba3ab41da78cbd9a578b80fbd847dcdb3f34898a9c44550bd5a37fe59
+  authority:
+    decision/value-names-its-place:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/value-names-its-place
+      lines:
+      - 'decision/value-names-its-place: "How does a quantity, enum, setting, dependency or handler say where in code it is built?"'
+      - '  Common effects: none'
+      - '  Option place-in-proof: "A proof item may name a place in code, `code:<path>#<symbol>`, the scheme `src` uses; a value is witnessed by the symbol that holds it" [proposed]'
+      - "    Proposal: {\"chose\": \"place-in-proof\", \"heard\": \"A proof for a value could be a path to the symbol or the place that stores it.\", \"why\": \"The scheme `src` already uses names the symbol, so no new reader is needed, and `src` keeps one meaning. A generated file would make ogy shape every product's code; a change to a value with no rule would stay silent as today.\"}"
+      - '    Reviewed option: {"id": "place-in-proof", "label": "A proof item may name a place in code, `code:<path>#<symbol>`, the scheme `src` uses; a value is witnessed by the symbol that holds it"}'
+      - '    Additional effects: none'
+      - '  Option src-is-the-place: "No new scheme: `src` names where a value is built, so `src` means both where a sentence came from and where it lives"'
+      - '    Reviewed option: {"id": "src-is-the-place", "label": "No new scheme: `src` names where a value is built, so `src` means both where a sentence came from and where it lives"}'
+      - '    Additional effects: none'
+      - "  Option generated-values-file: \"ogy writes the values to a file the product's code reads, so the code holds no copy of a value\""
+      - "    Reviewed option: {\"id\": \"generated-values-file\", \"label\": \"ogy writes the values to a file the product's code reads, so the code holds no copy of a value\"}"
+      - '    Additional effects: none'
+      - '  Option as-today: "As today: a quantity or an enum names no place and is checked only through a rule that constrains it; a setting keeps its own proof"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: a quantity or an enum names no place and is checked only through a rule that constrains it; a setting keeps its own proof"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/error-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: b1d62260bbced559714f375d1b115a30903d68b35fbdf7aeb381a7b6fc23651e
+at: '2026-12-04T01:31:52+01:00'
+binding: ebfc1c0f9223000b48afd25b9d7aa6ef4273a034d2e2a2e936de997013aa30b4

@@ -19,18 +19,18 @@ from tests.test_v3_history import event
 from tests.test_v3_publication import copy_base
 from tests.test_v3_writer import creates, edit
 
-from ogy.v3 import publication, writer
-from ogy.v3 import publication_journal as journal
-from ogy.v3 import publication_recovery as recovery
-from ogy.v3.cli import run
-from ogy.v3.history import History
-from ogy.v3.history_write import history_documents
-from ogy.v3.inspections import fingerprint
-from ogy.v3.mcp_server import build_v3
-from ogy.v3.model import Record, Value, record_data
-from ogy.v3.snapshot import base_path, load
-from ogy.v3.storage import read_baseline
-from ogy.v3.writer import save_batch
+from ogy import publication, writer
+from ogy import publication_journal as journal
+from ogy import publication_recovery as recovery
+from ogy.cli import run
+from ogy.history import History
+from ogy.history_write import history_documents
+from ogy.inspections import fingerprint
+from ogy.mcp_server import build_v3
+from ogy.model import Record, Value, record_data
+from ogy.snapshot import base_path, load
+from ogy.storage import read_baseline
+from ogy.writer import save_batch
 
 
 def interrupted(root, changes, removed, verify, monkeypatch):

@@ -15,12 +15,12 @@ import pytest
 from tests.test_v3_receipts import persist_snapshot, shop
 from tests.v3_records import load_fixture
 
-from ogy.v3 import cli
-from ogy.v3.cli import run
-from ogy.v3.inspections import fingerprint
-from ogy.v3.records import record_data
-from ogy.v3.review_cards import review_cards
-from ogy.v3.snapshot import load
+from ogy import cli
+from ogy.cli import run
+from ogy.inspections import fingerprint
+from ogy.records import record_data
+from ogy.review_cards import review_cards
+from ogy.snapshot import load
 
 SHOP = Path("tests/fixtures/v3/pet-shop/entries")
 TESTED_FILE_OPTIONS = {"put": {"--file"}, "review": set(), "answer": {"--file"}}

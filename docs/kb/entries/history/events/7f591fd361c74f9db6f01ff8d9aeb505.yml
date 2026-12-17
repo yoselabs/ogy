@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/kind-example: b26d1778d750d1c6de0b154eddcbf37fc953dc1256c8442cfc2610347324e35c
+after:
+  decision/kind-example: b26d1778d750d1c6de0b154eddcbf37fc953dc1256c8442cfc2610347324e35c
+choice:
+  decision: decision/kind-example
+  option: in-kinds
+said: Take all the agent's picks
+receipt:
+  cards:
+  - decision/kind-example
+  targets: {}
+  effects:
+    decision/kind-example#in-kinds: 96c68359592ca32589a6865429e99709ed6a45ef688b2f1963f82f1f449184b4
+    decision/kind-example#docs: f156488fdfca3c1aaaa0b1eed81e42ea12a214ad4b3d43853696130653fae1cd
+  authority:
+    decision/kind-example:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/kind-example
+      lines:
+      - 'decision/kind-example: "Where does a weak agent see the shape of an entry (decision sets, workflow steps, cases) before writing one?"'
+      - '  Common effects: none'
+      - '  Option in-kinds: "ogy kinds <kind> prints one snippet from a reference case" [proposed]'
+      - '    Proposal: {"chose": "in-kinds", "why": "Shown where the agent already looks before a write."}'
+      - '    Reviewed option: {"id": "in-kinds", "label": "ogy kinds <kind> prints one snippet from a reference case"}'
+      - '    Additional effects: none'
+      - '  Option docs: "Shapes stay in the docs"'
+      - '    Reviewed option: {"id": "docs", "label": "Shapes stay in the docs"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/agent-guesses-next-step"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 05cc99a69500a3ee3da2548893e75052297d816869ce5be1858d8f5822f5baa1
+at: '2026-12-01T14:21:57+01:00'
+binding: 7090e5bb052b3098a2a3e93664cd7a7384e670a5fac0643caab492fa4bf8776d

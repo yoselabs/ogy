@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/contexts-above-areas: d5dd357c24133a1417352961e7196b7e235187581ee5c5358cf1d8a13127c948
+after:
+  decision/contexts-above-areas: d5dd357c24133a1417352961e7196b7e235187581ee5c5358cf1d8a13127c948
+choice:
+  decision: decision/contexts-above-areas
+  option: nothing-stored
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/contexts-above-areas
+  targets: {}
+  effects:
+    decision/contexts-above-areas#areas-only: fc28e261efeef5cd83f7190d50e871f7b0697fd852652fcf8d1abdb2b643f7b3
+    decision/contexts-above-areas#contexts: 8683782919899438539b986bf8f5dd62142e2190476effa1a764cf1e5c2b7387
+    decision/contexts-above-areas#separate-knowledge-bases: 921ed1fbe57c4fb3aa701e8ddf9f145ec5f6f324d6bc725d6791ab778c986b25
+    decision/contexts-above-areas#nothing-stored: 6e7d868b439dab289ffa3bfe24bedb641ab17b2cef77e42e069118762bcf2a36
+  authority:
+    decision/contexts-above-areas:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/contexts-above-areas
+      lines:
+      - 'decision/contexts-above-areas: "Does a knowledge base group its areas into named contexts (for example the engine, the default ontology and the viewer) so that one repository holds several systems, or does it keep areas only, or one knowledge base folder per system?"'
+      - '  Common effects: none'
+      - '  Option areas-only: "Areas only: a system is a naming convention over areas"'
+      - '    Reviewed option: {"id": "areas-only", "label": "Areas only: a system is a naming convention over areas"}'
+      - '    Additional effects: none'
+      - '  Option contexts: "Contexts: an optional context grouping areas, with commands and the board taking a context filter and showing neighbours as boundary stubs; addresses unchanged"'
+      - '    Reviewed option: {"id": "contexts", "label": "Contexts: an optional context grouping areas, with commands and the board taking a context filter and showing neighbours as boundary stubs; addresses unchanged"}'
+      - '    Additional effects: none'
+      - '  Option separate-knowledge-bases: "One knowledge base folder per system, with qualified references between them"'
+      - '    Reviewed option: {"id": "separate-knowledge-bases", "label": "One knowledge base folder per system, with qualified references between them"}'
+      - '    Additional effects: none'
+      - '  Option nothing-stored: "Areas only for now: nothing is stored for a context and no command takes a context filter; which product areas a software area builds is computed from links" [proposed]'
+      - '    Proposal: {"chose": "nothing-stored", "why": "`software/ontology/decision/context-form` later chose that a context stores nothing now; the decided line here still promises an optional context and a context filter, which nothing builds."}'
+      - '    Reviewed option: {"id": "nothing-stored", "label": "Areas only for now: nothing is stored for a context and no command takes a context filter; which product areas a software area builds is computed from links"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 2a0c65783916796e339958d9f1505ea58ff719bb77cc73e824e7bae1bf8166ae
+at: '2026-12-03T01:47:01+01:00'
+binding: a4de19df4e8afdd29c556137c0fd56ab1252862146398a85527359af8934587c

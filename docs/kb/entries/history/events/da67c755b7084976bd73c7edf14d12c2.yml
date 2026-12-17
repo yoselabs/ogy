@@ -1,0 +1,59 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/error-first: 07a5fecaaa29eb7652f733e3377bbd3c48ea3967efce8c17637448f075c247de
+after:
+  decision/error-first: 07a5fecaaa29eb7652f733e3377bbd3c48ea3967efce8c17637448f075c247de
+choice:
+  decision: decision/error-first
+  option: add-wide
+said: 'Wide, as Fable advised: one principle, found problems fail fast and an unseen change is work'
+receipt:
+  cards:
+  - decision/error-first
+  targets: {}
+  effects:
+    decision/error-first#add: e520d56dd8d4e7099120ee4b1b1438ed42ed2d09dbdc899ec4f7a1f367b94d53
+    decision/error-first#sharpen-instead: 07133d2db942f98aac9b7bc4b894be6f38a2d252ccf3399a890296ee900fc239
+    decision/error-first#not-now: ca08a17a063f426df8d1fc23e4693c9daf52a65ae33e690a96169a11439635a0
+    decision/error-first#add-wide: 712564d82b749ec7992de358cf1b9c14c1766c7bcf518b114b98e5867bf8b48f
+    decision/error-first#two-principles: f11deb2f0c0210ee9ef9f04b971e54518fa03100a8e8477dc92ae68d74757ad4
+  authority:
+    decision/error-first:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/error-first
+      lines:
+      - 'decision/error-first: "Does the constitution gain the principle that a problem found fails fast as an error, so imperfections are found?"'
+      - '  Common effects: none'
+      - '  Option add: "New principle error-first: a problem a program finds fails the run with an error naming it; nothing is smoothed over or left as a warning"'
+      - '    Reviewed option: {"id": "add", "label": "New principle error-first: a problem a program finds fails the run with an error naming it; nothing is smoothed over or left as a warning"}'
+      - '    Additional effects: none'
+      - '  Option sharpen-instead: "No new principle: the principle that fixes a problem for its class is sharpened instead, by a re-ask of the decision that set it"'
+      - '    Reviewed option: {"id": "sharpen-instead", "label": "No new principle: the principle that fixes a problem for its class is sharpened instead, by a re-ask of the decision that set it"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: no principle on how a problem is reported"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: no principle on how a problem is reported"}'
+      - '    Additional effects: none'
+      - '  Option add-wide: "New principle error-first, worded wide: a problem found fails fast as an error, a change ogy cannot show to be in order is work, and leaving something unchecked takes a written reason" [proposed]'
+      - "    Proposal: {\"chose\": \"add-wide\", \"heard\": \"Be error first and fail fast; any change to an entry should make work, even work that turns out to need nothing.\", \"why\": \"The owner's two sentences of 2026-12-03, fail fast and any change makes work, are one value: nothing passes silently. One principle, not two, says it; the narrow sentence leaves a change nobody looked at uncovered.\"}"
+      - '    Reviewed option: {"id": "add-wide", "label": "New principle error-first, worded wide: a problem found fails fast as an error, a change ogy cannot show to be in order is work, and leaving something unchecked takes a written reason"}'
+      - '    Additional effects: none'
+      - '  Option two-principles: "Two new principles: error-first as worded narrow, and nothing-passes-silently: a change ogy cannot show to be in order is a work item, and leaving something unchecked takes a written reason"'
+      - '    Reviewed option: {"id": "two-principles", "label": "Two new principles: error-first as worded narrow, and nothing-passes-silently: a change ogy cannot show to be in order is a work item, and leaving something unchecked takes a written reason"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "principles"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: ba6dedc76724895754ed4246d4aa2f0d140c5af5658b1c64d91797346d15c5f2
+at: '2026-12-03T22:42:11+01:00'
+binding: dcac531f53de5bfbf804c4eddb08c00f085f0ccedd8e28276d6b98bb899cc218

@@ -1,0 +1,58 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/re-ask-card-names-its-cause: 50a7350dfd597139234625451b23ece07684fea16efb6b50445a581419cc3cfc
+after:
+  decision/re-ask-card-names-its-cause: 50a7350dfd597139234625451b23ece07684fea16efb6b50445a581419cc3cfc
+choice:
+  decision: decision/re-ask-card-names-its-cause
+  option: cause-shown
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/re-ask-card-names-its-cause
+  targets:
+    term/decision: b0f89231a7be5194c9e9e10774bacfb34dfd47851229e0cc60b0efd54a7af583
+  effects:
+    decision/re-ask-card-names-its-cause#cause-shown: 2bb6dd886e3abae25d18a7767f9636f71faea96eabd02ea0c3a440cc1ca4427f
+    decision/re-ask-card-names-its-cause#all-new: 00dd2a3195d4a47be9e05698abfd7afccd571684c321244816d8c199da6b026c
+    decision/re-ask-card-names-its-cause#nothing: 90417617f4d46857770a307fcbe319af877e855ff3ef50b9410ff97fce6033aa
+    decision/re-ask-card-names-its-cause#why-cited: d3346fadc967ece982dbc258591cc71d01a4c75657d911ff3406580c31f5055b
+  authority:
+    decision/re-ask-card-names-its-cause:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/re-ask-card-names-its-cause
+      lines:
+      - 'decision/re-ask-card-names-its-cause: "A review card asked again reads as catching up with a later answer even when no later answer exists. How does it show whether it follows a later answer or changes yours?"'
+      - '  Common effects: none'
+      - '  Option cause-shown: "A review card asked again prints the decided line of each later answer whose decision links it with `changes`; with no such link it reads as a new choice; until `changes` is built it prints as today" [proposed]'
+      - "    Proposal: {\"chose\": \"cause-shown\", \"heard\": \"Catch these with checks, so a second model is not needed to read every batch of decisions\", \"why\": \"A catch-up needs only your nod, a new choice needs your thought; the review card must say which from a link, not from the agent's wording, and the answers of 2026-12-02 made that link `changes`.\"}"
+      - '    Reviewed option: {"id": "cause-shown", "label": "A review card asked again prints the decided line of each later answer whose decision links it with `changes`; with no such link it reads as a new choice; until `changes` is built it prints as today"}'
+      - '    Additional effects: none'
+      - '  Option all-new: "Every review card asked again is shown as a new choice that changes your answer; no cause is printed"'
+      - '    Reviewed option: {"id": "all-new", "label": "Every review card asked again is shown as a new choice that changes your answer; no cause is printed"}'
+      - '    Additional effects: none'
+      - "  Option nothing: \"As today: the proposal's why alone says the cause\""
+      - "    Reviewed option: {\"id\": \"nothing\", \"label\": \"As today: the proposal's why alone says the cause\"}"
+      - '    Additional effects: none'
+      - "  Option why-cited: \"The cause stays prose: a review card whose proposal cites a later answered decision in `why` prints that answer's decided line beside the new option; one citing none is shown as a new choice that changes your answer\""
+      - "    Reviewed option: {\"id\": \"why-cited\", \"label\": \"The cause stays prose: a review card whose proposal cites a later answered decision in `why` prints that answer's decided line beside the new option; one citing none is shown as a new choice that changes your answer\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "review", "because": ["decision/made-for-minds"], "src": [{"location": "src/ogy/cause.py#cause", "revision": "unknown"}, {"location": "src/ogy/cause.py#changes_built", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+  meaning: 119813e27d2c2fadac60ffb2f95123637642c1045deaba9d9a2dc2750b1026d8
+at: '2026-12-03T01:47:01+01:00'
+binding: 69398d925cce36dc9683815d8c7500a2789ebce4359e6accead41e24e7b06137

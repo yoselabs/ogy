@@ -1,0 +1,15 @@
+id: one-write-path
+kind: decision
+area: writes
+says: 'Is there one command to create and update entries, taking an array of records? — Merged rule: `ogy put` is the one write path for creating and updating entries; it takes an array of records.'
+options:
+- id: put
+  label: One command, `ogy put`, creates or updates entries from an array of records
+- id: new-from-file
+  label: '`new --from <file>` for many entries, `set` for updates'
+proposal:
+  chose: put
+  why: One path is easier to learn and to check than two.
+src:
+- location: src/ogy/put.py#put
+  revision: unknown

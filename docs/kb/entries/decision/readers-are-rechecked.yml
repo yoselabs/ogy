@@ -1,0 +1,19 @@
+id: readers-are-rechecked
+kind: decision
+area: kind-model
+says: When an entry changes, what do the entries that read it owe, and how far does the change travel?
+because:
+- decision/error-first
+options:
+- id: recheck-nearest-readers
+  label: The changed entry has the one hand item; its nearest tracked readers get a recheck, cleared by a green run once the changed entry is cleared; the change travels no further
+- id: hand-item-each
+  label: 'Every tracked reader of a changed entry is a hand item: its own test or place moved, or a statement'
+- id: transitive
+  label: 'As today: a change travels through every input that reads content, as far as it reaches, and each entry reached is changed'
+- id: not-marked
+  label: Only the changed entry is work; the entries that read it are not marked
+proposal:
+  chose: recheck-nearest-readers
+  why: Only the changed value needs a person, and its readers clear in the next run, which answers the worry that one value marks a whole tree; the residue, a reader holding its own copy of a value, is printed on the value's item, and a hand item for each reader is the way to close it.
+  heard: A changed lower value should not mark every dependent for rework; changing the one value should be enough.

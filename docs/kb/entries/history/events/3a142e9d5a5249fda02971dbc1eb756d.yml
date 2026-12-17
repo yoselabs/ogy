@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/plan-reads-per-session: 5fa7982f232cfa7bc2a3c026b4befa154e9209588f82bdf40ddad6f1a11c36d0
+after:
+  decision/plan-reads-per-session: 5fa7982f232cfa7bc2a3c026b4befa154e9209588f82bdf40ddad6f1a11c36d0
+choice:
+  decision: decision/plan-reads-per-session
+  option: digest-only
+said: Yes all to the eight recommendations on write safety
+receipt:
+  cards:
+  - decision/plan-reads-per-session
+  targets: {}
+  effects:
+    decision/plan-reads-per-session#digest-only: 15573847251594aee05639d25008026bb2e7c5842f302dedd90d908fd2ee0109
+    decision/plan-reads-per-session#session-record: c5e6be4176a29ee23cbe4f5f62e18c0e9681e200b99634cdb1183557fdb931fa
+  authority:
+    decision/plan-reads-per-session:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/plan-reads-per-session
+      lines:
+      - 'decision/plan-reads-per-session: "Does ogy keep, per agent session, what it printed to that session, so a later plan prints only what changed, or does the plan digest the agent passes back stay the only record?"'
+      - '  Common effects: none'
+      - '  Option digest-only: "No session record: the agent passes back the digests it holds; a digest it lost brings the full plan again" [proposed]'
+      - '    Proposal: {"chose": "digest-only", "heard": "Thinking of keeping state per agent session id, unsure it adds anything", "why": "A session record survives compaction and then claims the agent holds what it lost; a lost digest fails safe and costs one full plan."}'
+      - '    Reviewed option: {"id": "digest-only", "label": "No session record: the agent passes back the digests it holds; a digest it lost brings the full plan again"}'
+      - '    Additional effects: none'
+      - '  Option session-record: "ogy keeps per session id the fingerprints it printed; later plans print only changes; the agent resets the record after compaction"'
+      - '    Reviewed option: {"id": "session-record", "label": "ogy keeps per session id the fingerprints it printed; later plans print only changes; the agent resets the record after compaction"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "capture", "because": ["decision/write-plan", "pain/too-much-to-read-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 1b88b74a32943ac2ecf2bb7aefba9ed6e007419f7971697b82dce77a402a92d6
+at: '2026-12-02T17:40:57+01:00'
+binding: b00b085f114e6d95f7d17394150a1e12bf3618eb782cbe36c54682094d3be83e

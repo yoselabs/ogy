@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/lists-copied-from-shipped-files: 6d1ecf5739caf67d821974ec35fe22b31c5ce8c227cb9e75fd19e0d8230f6b38
+after:
+  decision/lists-copied-from-shipped-files: 6d1ecf5739caf67d821974ec35fe22b31c5ce8c227cb9e75fd19e0d8230f6b38
+choice:
+  decision: decision/lists-copied-from-shipped-files
+  option: owner-only
+said: "A on all eight of batch 1: readiness computed, stage filters, reverse links by field word, trace in a workflow's brief, the kind files the only owner of their lists, a ui scheme for the board, I don't know records nothing, kind files carry because"
+receipt:
+  cards:
+  - decision/lists-copied-from-shipped-files
+  targets: {}
+  effects:
+    decision/lists-copied-from-shipped-files#owner-only: 658b2caeac5cb16b19756cc724a9013bf5d0c38f95eb1d45a360db840828a33d
+    decision/lists-copied-from-shipped-files#keep-and-fix: f07611daec5c8d3656f79d508ed5ff820e404ebfea42ca54921d69114cc5af1e
+  authority:
+    decision/lists-copied-from-shipped-files:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/lists-copied-from-shipped-files
+      lines:
+      - 'decision/lists-copied-from-shipped-files: "Four enums copy a list whose owner is a shipped file (software/storage/enum/layers, software/cli/enum/where-schemes, software/checks/enum/checks, software/checks/enum/landing-checks). Nothing links to them, and where-schemes already says `file` where answer.yml says `path`. Do they stay?"'
+      - '  Common effects: none'
+      - '  Option owner-only: "The shipped file is the only owner; the four copies do not exist." [proposed]'
+      - '    Proposal: {"chose": "owner-only", "why": "One owner per fact; a copy cannot be checked against its owner."}'
+      - '    Reviewed option: {"id": "owner-only", "label": "The shipped file is the only owner; the four copies do not exist."}'
+      - '    Additional effects: none'
+      - '  Option keep-and-fix: "Keep the four and correct where-schemes to the schemes answer.yml lists."'
+      - '    Reviewed option: {"id": "keep-and-fix", "label": "Keep the four and correct where-schemes to the schemes answer.yml lists."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "storage"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: b35fe028ca8b57038c2ac3146b3f22ff81e6d402aff45a9d633a11f614d4ea34
+at: '2026-11-28T02:00:06+01:00'
+binding: 39b809d72a964a448ce54097f9595b8c875982fe5ccb88bf7c704ac2087bea4b

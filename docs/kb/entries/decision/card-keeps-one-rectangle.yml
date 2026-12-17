@@ -1,0 +1,16 @@
+id: card-keeps-one-rectangle
+kind: decision
+area: viewing
+says: Does each board card keep one fixed rectangle in board coordinates at every zoom (content fits the box, never the box the content), or does it grow and shrink to hug what it shows in each band?
+because:
+- decision/zoom-bands
+options:
+- id: fixed-rectangle
+  label: One fixed rectangle per board card in all bands; content fits the box
+- id: hug-content
+  label: The board card hugs its content, so its size differs per band
+- id: two-sizes
+  label: Two board card sizes (Names and Map; Flow and Detail), with a second layout and a slide at one threshold
+proposal:
+  chose: fixed-rectangle
+  why: It is the owner's retain-position-and-ratio, it makes card-to-card arrows end at the same border in every band, and it needs one layout. The empty space is the smaller cost; two sizes stay the fallback.

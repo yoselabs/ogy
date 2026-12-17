@@ -1,0 +1,15 @@
+id: write-prints-all-owed
+kind: decision
+area: writes
+says: A write prints one do-now line; other things it created that link to nothing (unused quantities, settings, enums) appear only in ogy work. Should a write list every item it left owed?
+because:
+- decision/fix-the-class
+options:
+- id: all-touched
+  label: A write prints every work item on the entries it wrote, then the do-now line
+- id: first-only
+  label: 'As today: one do-now line'
+proposal:
+  chose: all-touched
+  why: The agent sees what its own write left owed while it still holds the context.
+  heard: Find every similar case and fix it all; preventive detection is our constitution.

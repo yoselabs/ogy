@@ -1,0 +1,4 @@
+id: capture-judges-critically
+kind: decision
+area: writes
+says: When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own where the owner's delegation covers the question, every such decision listed at session end for the owner's veto; elsewhere the owner answers each one.

@@ -6,7 +6,7 @@ lazy from pathlib import Path
 
 import pytest
 
-from ogy.v3 import cli as v3_cli
+from ogy import cli as v3_cli
 
 
 def _abbreviating_parsers(source: str) -> list[int]:

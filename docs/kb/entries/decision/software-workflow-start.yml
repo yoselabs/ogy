@@ -1,0 +1,16 @@
+id: software-workflow-start
+kind: decision
+area: kind-model
+says: Product may not name software, so no product step can lead to a software workflow. How is a software workflow started without repeating an actor step?
+options:
+- id: fold-into-product
+  label: The four become cases of the product rows they detail, or product workflows (`product/checks/workflow/pre-commit-check`, `product/mcp/workflow/call-a-tool`); a software workflow has no actor step and starts by schedule or event only
+- id: details-link
+  label: A software workflow gains a link to the product row it details and counts as started through it; no actor step
+- id: as-today
+  label: 'As today: a software workflow repeats the actor step'
+- id: fold-two-detail-two
+  label: 'Mixed: `product/checks/workflow/pre-commit-check` and `product/mcp/workflow/call-a-tool` move to product with their interfaces (their actors are product now); `software/setup/workflow/init-reads-its-files` and `software/writes/workflow/write-under-the-lock` stay in software, lose their repeated actor step and gain a link to the product row they detail'
+proposal:
+  chose: fold-two-detail-two
+  why: Two of the four reach an outside actor directly, so they are product; the other two read the Git and Claude Code dependencies, which product may not name, and technical-refusal keeps them in software. Two real cases of a detailing flow meet no-flexibility-until-needed. Fable, 2026-11-26.

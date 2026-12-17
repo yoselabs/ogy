@@ -1,0 +1,7 @@
+id: proposal
+kind: term
+area: shared
+says: "The AI's pick for a decision: its additions built until answered; its removals wait."
+avoid:
+- assumed
+- ?assumed

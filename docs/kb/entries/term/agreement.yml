@@ -1,0 +1,10 @@
+id: agreement
+kind: term
+area: shared
+says: A person's yes to an entry's sentence, kept with its fingerprint; only people agree.
+avoid:
+- standing
+- ratified
+- stale
+- signed
+- sign

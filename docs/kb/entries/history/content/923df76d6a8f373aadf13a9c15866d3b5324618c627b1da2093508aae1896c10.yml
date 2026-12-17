@@ -1,0 +1,15 @@
+id: why-nothing-silently-dropped
+kind: decision
+area: removal
+says: Why must nothing leave the knowledge base without a recorded reason?
+options:
+- id: this-pain
+  label: 'Yes, that is the pain: keep the goal'
+  sets:
+    pain/silent-drops:
+      wanted: Nothing leaves the knowledge base without a recorded reason, and what no person has seen is listed.
+- id: drop
+  label: Not a goal of ogy
+proposal:
+  chose: this-pain
+  why: A guess from what the code does; the owner's words replace it.

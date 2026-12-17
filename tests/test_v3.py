@@ -11,13 +11,13 @@ import pytest
 from tests.snapshot_templates import copy_template
 from tests.v3_records import copy_frozen_fixture, edit_options, patch_record, write_answer
 
-from ogy.v3 import cli_check
-from ogy.v3.checks import check
-from ogy.v3.cli import run
-from ogy.v3.model import SHAPES, Record
-from ogy.v3.records import record_data
-from ogy.v3.schema import Reference
-from ogy.v3.snapshot import load
+from ogy import cli_check
+from ogy.checks import check
+from ogy.cli import run
+from ogy.model import SHAPES, Record
+from ogy.records import record_data
+from ogy.schema import Reference
+from ogy.snapshot import load
 
 FIXTURES = Path(__file__).parent / "fixtures" / "v3"
 SOL = Path(__file__).parents[1] / "evals/T1-capture/sol/entries"
@@ -204,9 +204,9 @@ def test_state_move_cannot_cross_term_owners(v3_root, capsys):
 
 
 def test_module_entry_point_help(monkeypatch, capsys):
-    monkeypatch.setattr(sys, "argv", ["ogy3", "--help"])
+    monkeypatch.setattr(sys, "argv", ["ogy", "--help"])
     with pytest.raises(SystemExit) as exited:
-        runpy.run_module("ogy.v3", run_name="__main__")
+        runpy.run_module("ogy", run_name="__main__")
     assert exited.value.code == 0
     assert "candidate writer" in capsys.readouterr().out
 

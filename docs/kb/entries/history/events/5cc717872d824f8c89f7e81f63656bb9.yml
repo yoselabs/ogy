@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/dependency-actor-word: e3c5248044c90516aaa70171760f5b5138611c4e8dc9ea731e5e1233d3a96d39
+after:
+  decision/dependency-actor-word: e3c5248044c90516aaa70171760f5b5138611c4e8dc9ea731e5e1233d3a96d39
+choice:
+  decision: decision/dependency-actor-word
+  option: realizes
+said: A on the last fifteen, with the shared-entries rule dropped because the kind files already say where shared entries live
+receipt:
+  cards:
+  - decision/dependency-actor-word
+  targets: {}
+  effects:
+    decision/dependency-actor-word#realizes: 50d858ead56ba3fcda229b7f92d76ea3882182d68b74166eaa51fd6acdf12c1b
+    decision/dependency-actor-word#plays: ae776475d382a3c29a575f8a91bf1103a1494fbb9c88ef7efce915c215d571c2
+  authority:
+    decision/dependency-actor-word:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/dependency-actor-word
+      lines:
+      - 'decision/dependency-actor-word: "A workflow realizes a capability and a capability realizes a goal, but a dependency \"realizes\" a program actor in another sense: it stands in for that actor, and a vendor swap replaces it. Does that link keep the word `realizes`?"'
+      - '  Common effects: none'
+      - '  Option realizes: "Keep `realizes`." [proposed]'
+      - "    Proposal: {\"chose\": \"realizes\", \"why\": \"One meaning holds across the three uses: the concrete thing makes the abstract one real, as realization does in UML. No real case asks for another word: 0 dependencies in ogy's knowledge base realize an actor, 1 in the tool-library fixture.\"}"
+      - '    Reviewed option: {"id": "realizes", "label": "Keep `realizes`."}'
+      - '    Additional effects: none'
+      - '  Option plays: "Rename to `plays`: the dependency plays the program actor; `renamed: {realizes: plays}` in dependency.yml for ogy migrate."'
+      - '    Reviewed option: {"id": "plays", "label": "Rename to `plays`: the dependency plays the program actor; `renamed: {realizes: plays}` in dependency.yml for ogy migrate."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: d52090df981e72e2c07fa310d464073a8e503b77eab8ca671814ced3abe3ac05
+at: '2026-11-28T02:33:49+01:00'
+binding: 829e90f3405ca55a05d05fd366768e1abd0acbac88191f647ab98b5f2b893629

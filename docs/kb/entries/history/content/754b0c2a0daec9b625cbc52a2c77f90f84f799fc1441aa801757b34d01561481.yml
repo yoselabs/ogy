@@ -1,0 +1,15 @@
+id: init-over-mcp
+kind: decision
+area: mcp
+says: ogy init, which will also install the agent hooks, is a command only, not an MCP tool. Does it become an MCP tool too?
+because:
+- decision/agent-hooks
+options:
+- id: tool-too
+  label: ogy init is also an MCP tool; the rule that keeps it out is changed
+- id: command-only
+  label: 'As today: init stays a command an agent runs in a shell'
+proposal:
+  chose: command-only
+  why: The MCP server is configured by init itself, so before init there is no server to call; agents that use ogy also have a shell.
+  heard: Init will probably need to run over MCP, not sure

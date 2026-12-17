@@ -9,14 +9,14 @@ from tests.test_v3_switches_chain import patch
 from tests.test_v3_switches_oracle import TARGET, ask
 from tests.test_v3_writer import contents
 
-from ogy.v3.answerable import answerable
-from ogy.v3.fingerprints import fingerprint
-from ogy.v3.history_chain import head
-from ogy.v3.history_events import new_event, seal_answer
-from ogy.v3.model import Value, record_data
-from ogy.v3.snapshot import load
-from ogy.v3.storage import read_baseline
-from ogy.v3.writer import save_batch
+from ogy.answerable import answerable
+from ogy.fingerprints import fingerprint
+from ogy.history_chain import head
+from ogy.history_events import new_event, seal_answer
+from ogy.model import Value, record_data
+from ogy.snapshot import load
+from ogy.storage import read_baseline
+from ogy.writer import save_batch
 
 
 def create(root, entries):

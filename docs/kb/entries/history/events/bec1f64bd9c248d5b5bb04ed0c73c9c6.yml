@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/workflow-owes-capability: 81f8daf763b496fc58c36d83fcf50b996dc0a94c19ed303fb970f071de66252d
+after:
+  decision/workflow-owes-capability: 81f8daf763b496fc58c36d83fcf50b996dc0a94c19ed303fb970f071de66252d
+choice:
+  decision: decision/workflow-owes-capability
+  option: unrealized-work
+said: "Yes to Fable's picks: the principle that what is missing is computed, row type from its rule, no-capability for goals, both to-do rules, card 13 as reworded, the because line as shortened"
+receipt:
+  cards:
+  - decision/workflow-owes-capability
+  targets: {}
+  effects:
+    decision/workflow-owes-capability#unrealized-work: 0e24f8432e6bd53beb2cbdb9118a789d319ca9c39eb187df4753df54899bd696
+    decision/workflow-owes-capability#as-today: 269fccc8c04fe401f16e33ed22b634d921c97b6b77233f8b9484b414982e64e6
+  authority:
+    decision/workflow-owes-capability:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/workflow-owes-capability
+      lines:
+      - 'decision/workflow-owes-capability: "Is a product workflow that realizes no capability and is part of no other flow work to do?"'
+      - '  Common effects: none'
+      - "  Option unrealized-work: \"Yes: a workflow that realizes no capability and that no step calls, no row's then names and no step details is design work, status unrealized; never a finding\" [proposed]"
+      - "    Proposal: {\"chose\": \"unrealized-work\", \"why\": \"Fixes the class: every break in the why chain becomes a row (3 in ogy, 0 in the examples), and reason-is-owed's own premise that an entry with no chain is already work becomes true.\"}"
+      - "    Reviewed option: {\"id\": \"unrealized-work\", \"label\": \"Yes: a workflow that realizes no capability and that no step calls, no row's then names and no step details is design work, status unrealized; never a finding\"}"
+      - '    Additional effects: none'
+      - '  Option as-today: "No: a workflow may realize nothing without a row"'
+      - '    Reviewed option: {"id": "as-today", "label": "No: a workflow may realize nothing without a row"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 052f20a83e7184932468821218fa04232ed8518fb0bbd5c60e911794765e56ee
+at: '2026-11-27T04:36:54+01:00'
+binding: 3d453de104f3e6921d2582537c4bff9e1bf9daff16e46240826c1d3a21ac49c0

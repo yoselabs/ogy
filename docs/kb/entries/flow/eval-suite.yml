@@ -1,0 +1,9 @@
+id: eval-suite
+kind: flow
+area: evals
+says: An eval compares two arms that differ in one thing, runs each `product/evals/quantity/runs-per-arm` times, renames the runs blind, splits them into scorer groups of `product/evals/quantity/runs-per-arm-per-group` runs per arm and records the result in the ledger and the metrics.
+src:
+- location: evals/blind.py#main
+  revision: unknown
+because:
+- pain/changes-made-on-feel

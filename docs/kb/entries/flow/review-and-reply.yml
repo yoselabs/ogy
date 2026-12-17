@@ -1,0 +1,73 @@
+id: review-and-reply
+kind: flow
+area: review
+says: The agent shows the owner a review round of review cards and applies the owner's reply to it.
+src:
+- location: src/ogy/reply.py#reply
+  revision: unknown
+steps:
+- id: show
+  who: actor/agent
+  does: The agent runs ogy review; the round is saved and its id printed.
+  outcomes:
+  - id: shown
+    label: Show the round
+    to:
+      step: flow/review-and-reply#steps/reply
+  mode: choice
+- id: reply
+  who: actor/owner
+  does: The owner replies in the reply grammar, or in natural words that the agent reads as its items and records with a short paraphrase; a reading of what the owner said (You said ..., read as B) is confirmed only by its own letter, never by a bare yes.
+  outcomes:
+  - id: replied
+    label: Reply
+    to:
+      step: flow/review-and-reply#steps/apply
+  - id: dont-know
+    label: I do not know
+    to:
+      step: flow/review-and-reply#steps/show
+  mode: choice
+- id: apply
+  who: unknown
+  does: ogy applies each item of the reply to the round, each on its own.
+  outcomes:
+  - id: bare-yes-on-all
+    label: bare-yes-on-all
+    to:
+      complete: The item is refused and its review card stays in the queue.
+    when:
+      text: the round was shown with --all and the yes names no cards
+      reads:
+      - term/review-round#facts/everything
+  - id: changed
+    label: changed
+    to:
+      complete: The item is refused and its review card stays in the queue.
+    when:
+      text: the entry of the card changed since the round was shown
+  - id: otherwise
+    label: otherwise
+    to:
+      complete: Each item is applied to its review card, and what it records carries a short paraphrase of what the owner said.
+    moves:
+    - from:
+      - term/entry#states/nobody-agreed
+      - term/entry#states/changed-since-agreed
+      to: term/entry#states/decided-by-you
+  mode: automatic
+entries:
+- id: start
+  kind: start
+  source: actor/agent
+  to: flow/review-and-reply#steps/show
+- id: reply
+  kind: interaction
+  source: actor/owner
+  to: flow/review-and-reply#steps/reply
+  via: ogy reply <line> --said <paraphrase> --where <uri> [--at <iso>] [--round <id>] [--note <words>]
+- id: review
+  kind: interaction
+  source: actor/agent
+  to: flow/review-and-reply#steps/show
+  via: ogy review [area] [--all] [--from docs|code] [--page <n>] [--md]

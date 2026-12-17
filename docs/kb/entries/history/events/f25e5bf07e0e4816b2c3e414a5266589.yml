@@ -1,0 +1,59 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/readiness-computed: a4e2463b4f2cea85c5ef5a65a514f3961afc55c11bc27e9b7d9c0ff33c4b48d6
+after:
+  decision/readiness-computed: a4e2463b4f2cea85c5ef5a65a514f3961afc55c11bc27e9b7d9c0ff33c4b48d6
+choice:
+  decision: decision/readiness-computed
+  option: unagreed-ai-waits
+said: "A on all five of the audit's second batch: unagreed AI entries wait, yes all skips them, proposals are written as entries once the safeguards are built, a computed overlap read, avoided words refused as phrases"
+receipt:
+  cards:
+  - decision/readiness-computed
+  targets: {}
+  effects:
+    decision/readiness-computed#computed: e2ff563ea97f2c38748c76aa85277dee361fd1737251bf6f490c8b9e35eb6d78
+    decision/readiness-computed#stored-mark: 670bd74bdead595ee1dda9530156a66e448a301937fbbae9688cd628e0660723
+    decision/readiness-computed#none: e0c98281738c9ee2deb463c90897e30f09a876a49d93ebe496b3a345192630dc
+    decision/readiness-computed#computed-unanswered-only: 48a40fc7c078bf7b0705f5910c39d58df6638a3db3cf91ff4167c4d0fa3472f9
+    decision/readiness-computed#unagreed-ai-waits: 17613f968df2df6a0c64612e62dd2e8a491f66a551919a14de505d44bbdc193c
+  authority:
+    decision/readiness-computed:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/readiness-computed
+      lines:
+      - 'decision/readiness-computed: "How does ogy know that a part of the product is not ready for design, for instance because a question about it waits for the owner or an AI decided it and nobody agreed?"'
+      - '  Common effects: none'
+      - '  Option computed: "Computed from decisions and status, never stored: `ready` joins the computed names, `ogy work` lists a row owed for a waiting entry apart, `ogy status` counts ready per area"'
+      - '    Reviewed option: {"id": "computed", "label": "Computed from decisions and status, never stored: `ready` joins the computed names, `ogy work` lists a row owed for a waiting entry apart, `ogy status` counts ready per area"}'
+      - '    Additional effects: none'
+      - '  Option stored-mark: "A field on each entry that a person or agent sets to ready or waiting"'
+      - '    Reviewed option: {"id": "stored-mark", "label": "A field on each entry that a person or agent sets to ready or waiting"}'
+      - '    Additional effects: none'
+      - '  Option none: "No readiness; the owner reads `ogy status` and `ogy review`"'
+      - '    Reviewed option: {"id": "none", "label": "No readiness; the owner reads `ogy status` and `ogy review`"}'
+      - '    Additional effects: none'
+      - '  Option computed-unanswered-only: "Computed, never stored, and no new name: an entry waits when its status is `question waiting`, or it cites an unanswered decision with `because`, or a part of it or an entry it links to waits. `ogy work <layer>` lists a row owed for a waiting entry apart, with the address waited on. Entries decided by AI or changed since agreed stay counted apart. A decision asked again does not make its entries wait."'
+      - '    Reviewed option: {"id": "computed-unanswered-only", "label": "Computed, never stored, and no new name: an entry waits when its status is `question waiting`, or it cites an unanswered decision with `because`, or a part of it or an entry it links to waits. `ogy work <layer>` lists a row owed for a waiting entry apart, with the address waited on. Entries decided by AI or changed since agreed stay counted apart. A decision asked again does not make its entries wait."}'
+      - '    Additional effects: none'
+      - '  Option unagreed-ai-waits: "As computed-unanswered-only, and an entry an AI wrote that nobody agreed to and no answered decision set waits too: its rows are listed apart and the tracker opens no task for it" [proposed]'
+      - '    Proposal: {"chose": "unagreed-ai-waits", "why": "A guess must not reach the work list or the tracker before a person saw it (goal work-follows-the-kb, pain tasks-drift); one of the safeguards before proposal-is-written. Before: computed-unanswered-only."}'
+      - '    Reviewed option: {"id": "unagreed-ai-waits", "label": "As computed-unanswered-only, and an entry an AI wrote that nobody agreed to and no answered decision set waits too: its rows are listed apart and the tracker opens no task for it"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 0ac9c86709b59b1f50468be9f375f28891097f9a7e8154394ef0d9a9f9403f54
+at: '2026-11-28T06:51:56+01:00'
+binding: fe094715bf2b9d8150ab85cdb905b9c4e54ec0ec8bd257dfdd81e927f778dbd8

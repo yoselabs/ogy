@@ -1,0 +1,21 @@
+id: answer-that-builds-nothing
+kind: decision
+area: cli
+says: '`software/cli/decision/answered-uncited-is-work` (answered computed) lists every answered decision that no kind file, entry or code cites. Seven answers chose not now or keep as it is, so nothing was built and nothing can cite them. How does such an answer stop being work?'
+because:
+- decision/rigid-where-checked
+options:
+- id: keeps
+  label: 'An option says `keeps: true` when it changes nothing (not now, keep as it is); an answer that chose such an option is no work'
+- id: cite-what-stays
+  label: 'No new field: the agent cites the answer from the kind file or code it leaves as it is, with `because` or a docstring line'
+- id: stays-work
+  label: They stay work until the owner asks the decision again
+- id: keeps-or-waits
+  label: 'Two marks on an option: `keeps: true` confirms the system as it is; `waits: <trigger>` defers until the trigger; neither is work, and ogy work lists the waiting ones with their triggers'
+- id: boundary
+  label: 'A no is a boundary, of three classes: an absent entry is set to null; forbidden behaviour sets a rule, work until its proof passes; a judgement is cited with `because`'
+proposal:
+  chose: boundary
+  why: ogy already checks a null set and holds a rule unbuilt until its proof passes; the proof is the analysis. Six of the seven are absent entries, one a judgement.
+  heard: A no adds a boundary; some may need the code analysed and rewritten, so the proof must be part of it

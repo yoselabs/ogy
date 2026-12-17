@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/outside-contracts: 242d9ddf82a5086bfa2aeca4ccaaa16fcb5671b5ff1c55a3f1c1fe770b8325ef
+after:
+  decision/outside-contracts: 242d9ddf82a5086bfa2aeca4ccaaa16fcb5671b5ff1c55a3f1c1fe770b8325ef
+choice:
+  decision: decision/outside-contracts
+  option: as-today
+said: A on the last fifteen, with the shared-entries rule dropped because the kind files already say where shared entries live
+receipt:
+  cards:
+  - decision/outside-contracts
+  targets: {}
+  effects:
+    decision/outside-contracts#as-today: b0e7b76d103581737627a9bdad04e84673d0f030b75e53dc7599f9661bb14332
+    decision/outside-contracts#follows-link: cd4ad1e835a08c668772f7e80ddf23a1d8200faa16ffd0692c42b70815034c25
+    decision/outside-contracts#shipped-list: f12db5f7da161fd0262051bd04d7fc2f7dd2e05428fed45fef63dafc5504d1f0
+  authority:
+    decision/outside-contracts:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/outside-contracts
+      lines:
+      - "decision/outside-contracts: \"How does ogy hold a contract another party owns (a published standard, a vendor's queue, an event feed we receive), and a ready-made list of such contracts with their guarantees?\""
+      - '  Common effects: none'
+      - "  Option as-today: \"Nothing new now: a dependency with its pin (the standard's version), a rule the interface satisfies, quantities for limits. Asked again with the second real interface built to an outside contract\" [proposed]"
+      - '    Proposal: {"chose": "as-today", "why": "One real case is held with what exists (a dependency with its pin, rules), so it needs no new link or shipped list yet; three cases before an abstraction, and the second real one decides between a link and a shipped list."}'
+      - "    Reviewed option: {\"id\": \"as-today\", \"label\": \"Nothing new now: a dependency with its pin (the standard's version), a rule the interface satisfies, quantities for limits. Asked again with the second real interface built to an outside contract\"}"
+      - '    Additional effects: none'
+      - '  Option follows-link: "An interface gains a link to the dependency whose contract it follows"'
+      - '    Reviewed option: {"id": "follows-link", "label": "An interface gains a link to the dependency whose contract it follows"}'
+      - '    Additional effects: none'
+      - '  Option shipped-list: "Dependencies, their quantities and rules ship as read-only entries in a data package; a check compares our quantities with theirs"'
+      - '    Reviewed option: {"id": "shipped-list", "label": "Dependencies, their quantities and rules ship as read-only entries in a data package; a check compares our quantities with theirs"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 2eda772545abf236dffcc28a1822232d360838830ea67b70a009197a8090b421
+at: '2026-11-28T02:33:49+01:00'
+binding: c9b152dd95881987d37d6b2dbc36abbf4acfbb721db4cd5f58ec25138c677af2

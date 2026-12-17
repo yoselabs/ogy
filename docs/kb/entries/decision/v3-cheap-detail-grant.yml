@@ -1,0 +1,17 @@
+id: v3-cheap-detail-grant
+kind: decision
+area: kind-model
+says: Does the v3 spec itself let the agent decide cheap, defensible details, shown to the owner for veto?
+because:
+- decision/earned-on-a-real-case
+options:
+- id: format-only
+  label: The spec grants report order and format only
+- id: explicit
+  label: 'Keep it explicit: nothing cheap is decided until the owner grants it'
+- id: in-spec
+  label: 'The spec grants it: the agent decides cheap, defensible details, each recorded and shown for veto'
+proposal:
+  chose: in-spec
+  why: It fits the owner's own words in cut-sheet answer 2; weak, since T1 shows no fewer owner questions.
+  heard: Costly or unguessable gaps go to me; cheap, defensible ones the agent decides, and I can veto them.

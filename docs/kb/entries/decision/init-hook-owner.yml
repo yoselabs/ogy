@@ -1,0 +1,16 @@
+id: init-hook-owner
+kind: decision
+area: setup
+says: Who owns the Git hooks `ogy init` installs, now that a repo on the gate kit has prek own its hooks?
+options:
+- id: follow-the-repo
+  label: "A prek config in the repo: init merges one pre-commit `ogy hook` entry and leaves core.hooksPath alone (pre-push stays in the gate's own entry, since a gate kit allows no other pre-push hook); no prek config: init writes `.githooks` as today and refuses when core.hooksPath already points elsewhere"
+- id: githooks-only
+  label: 'Keep today: always `.githooks` and core.hooksPath'
+- id: prek-only
+  label: Always write the prek entry; a repo with no prek config gets one
+- id: print-only
+  label: Init writes no hook and prints the entry to add
+proposal:
+  chose: follow-the-repo
+  why: Init promises to merge and never clobber, yet it overwrites core.hooksPath; a repo with no hook manager still needs a dependency-free hook because the check runs on every commit.

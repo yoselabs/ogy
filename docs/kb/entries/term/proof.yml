@@ -1,0 +1,4 @@
+id: proof
+kind: term
+area: shared
+says: A test, path.py::function, that shows in code what its entry says; not evidence.

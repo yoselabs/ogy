@@ -1,0 +1,66 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/fix-the-class: 0891175a619adafdaf096d0aecd09f9e1eb088fa21e5bb6e6b6a4a4235074f7c
+  decision/preventive-detection: b73a3a2ff81d965c08b7a00ea7aafa661cb494e6df040439e133ec4762b4c626
+after:
+  decision/fix-the-class: 0891175a619adafdaf096d0aecd09f9e1eb088fa21e5bb6e6b6a4a4235074f7c
+  decision/preventive-detection: b73a3a2ff81d965c08b7a00ea7aafa661cb494e6df040439e133ec4762b4c626
+choice:
+  decision: decision/preventive-detection
+  option: prevent-the-cause
+said: Keeps the widened answer, as Fable advised alongside the wide principle on software/ontology/decision/error-first
+receipt:
+  cards:
+  - decision/preventive-detection
+  targets:
+    decision/fix-the-class: abb8315be61f8b938351b3e1d5995c3005491c355e2755e31f2fce04552ed5f7
+  effects:
+    decision/preventive-detection#sharpen-fix-the-class: e73455e903d1ff6bd7c807f09988a8989b028db053352d8bd3a559d970ad0b02
+    decision/preventive-detection#keep: 006f63c1310a9caa8823bba969f41a02cba0d0d6ae81d2470166bf427bae11f0
+    decision/preventive-detection#prevent-the-cause: f9109e1d96d60817c5a37df033ce025b2f2d611f5a2cae21b2bdc4b052b6dcf7
+    decision/preventive-detection#fail-fast: 2b2bbd54badc0f9d84fabb63198181cd80a522e8fe5167afc07d12295768d838
+  authority:
+    decision/preventive-detection:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/preventive-detection
+      lines:
+      - 'decision/preventive-detection: "Should the constitution say a gap is caught at the earliest write that can see it, not later at answer, build or review?"'
+      - '  Common effects: none'
+      - '  Option sharpen-fix-the-class: "Sharpen `constitution/principle/fix-the-class`: a gap found becomes a check that fires at the earliest write where the gap is visible, for its whole class"'
+      - '    Reviewed option: {"id": "sharpen-fix-the-class", "label": "Sharpen `constitution/principle/fix-the-class`: a gap found becomes a check that fires at the earliest write where the gap is visible, for its whole class", "sets": {"decision/fix-the-class": {"says": "A gap found is fixed for its whole class, by a check that fires at the earliest write where the gap is visible."}}}'
+      - '    decision/fix-the-class.says: "Every bug or problem found, in code, knowledge base or how work is done, is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost." -> "A gap found is fixed for its whole class, by a check that fires at the earliest write where the gap is visible."'
+      - '  Option keep: "Go back to `constitution/principle/fix-the-class` as it read before 2026-12-01; timing is decided per check"'
+      - '    Reviewed option: {"id": "keep", "label": "Go back to `constitution/principle/fix-the-class` as it read before 2026-12-01; timing is decided per check", "sets": {"decision/fix-the-class": {"says": "A gap found is fixed for its whole class: every fix asks where else the same cause applies, and the answer becomes a check, work, or a listed item."}}}'
+      - '    decision/fix-the-class.says: "Every bug or problem found, in code, knowledge base or how work is done, is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost." -> "A gap found is fixed for its whole class: every fix asks where else the same cause applies, and the answer becomes a check, work, or a listed item."'
+      - '  Option prevent-the-cause: "Widen `constitution/principle/fix-the-class` from knowledge-base gaps to every bug or problem, with its root cause, even at extra token cost" [proposed]'
+      - '    Proposal: {"chose": "prevent-the-cause", "why": "Asked again with fail-fast, the alternative to the new principle `software/ontology/decision/error-first` proposes; reporting a problem at once is a value of its own, so `constitution/principle/fix-the-class` stays as answered."}'
+      - '    Reviewed option: {"id": "prevent-the-cause", "label": "Widen `constitution/principle/fix-the-class` from knowledge-base gaps to every bug or problem, with its root cause, even at extra token cost", "sets": {"decision/fix-the-class": {"says": "Every bug or problem found, in code, knowledge base or how work is done, is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost."}}}'
+      - '    decision/fix-the-class.says: unchanged "Every bug or problem found, in code, knowledge base or how work is done, is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost."'
+      - '  Option fail-fast: "Sharpen `constitution/principle/fix-the-class` further: a problem found first fails fast as an error naming it, then is fixed for its whole class"'
+      - '    Reviewed option: {"id": "fail-fast", "label": "Sharpen `constitution/principle/fix-the-class` further: a problem found first fails fast as an error naming it, then is fixed for its whole class", "sets": {"decision/fix-the-class": {"says": "Every bug or problem found, in code, knowledge base or how work is done, fails fast as an error that names it, and is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost."}}}'
+      - '    decision/fix-the-class.says: "Every bug or problem found, in code, knowledge base or how work is done, is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost." -> "Every bug or problem found, in code, knowledge base or how work is done, fails fast as an error that names it, and is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost."'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/fix-the-class: {"area": "principles", "effective": [], "id": "fix-the-class", "kind": "decision", "says": "Every bug or problem found, in code, knowledge base or how work is done, is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost."}'
+      targets:
+      - decision/fix-the-class
+  meaning: 251db0ebeae793fab3033f6bc981cafba8b38c276c81d77cf1087a8765f28bbf
+base:
+  decision/fix-the-class:
+    id: fix-the-class
+    kind: decision
+    area: principles
+    says: 'Every bug or problem found, in code, knowledge base or how work is done, is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost.'
+at: '2026-12-03T22:52:08+01:00'
+binding: 9ea86bf1ede527ae00be21d7a283410b5676161b7b2dca840a9561fe566b3c5b

@@ -1,0 +1,16 @@
+id: v3-answer-speaker
+kind: decision
+area: kind-model
+says: How does the v3 CLI mark an answer as yours or the agent's?
+because:
+- decision/v3-proposed-sections
+options:
+- id: owner-unless-delegated
+  label: "Yours unless it carries --delegated; show prints 'local trust: weak'"
+- id: keyed
+  label: Only an answer carrying your cryptographic key counts as yours
+- id: explicit-owner
+  label: The agent's unless it explicitly names you (a flag such as --by owner); every answer without it prints a hint naming that flag
+proposal:
+  chose: owner-unless-delegated
+  why: Matches how you work today on one machine; signing can come later without changing the record.

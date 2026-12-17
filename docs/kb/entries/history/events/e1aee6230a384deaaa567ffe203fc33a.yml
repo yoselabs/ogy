@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/baseline-first: fb3aa063829591692d44e0784035d16f06e7693f0d26c25094a27bba12401b46
+after:
+  decision/baseline-first: fb3aa063829591692d44e0784035d16f06e7693f0d26c25094a27bba12401b46
+choice:
+  decision: decision/baseline-first
+  option: touched-area
+said: 'Yes: capture the area the change touches first'
+receipt:
+  cards:
+  - decision/baseline-first
+  targets: {}
+  effects:
+    decision/baseline-first#touched-area: 97bc645cca78f08c2eebf11cf78a57c3b84a52764b8ce7caa48038a98b528217
+    decision/baseline-first#whole-product: e0b5e861f03a4937e49a3d4b1a968ecd364d5fd2d40f23e4f526899ac3c3386f
+    decision/baseline-first#as-today: 9e57311fd4a0552ed04a3989d660846c4a4b9bcf8494a412fe8e5f43b79ebdb4
+  authority:
+    decision/baseline-first:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/baseline-first
+      lines:
+      - 'decision/baseline-first: "When a sentence changes a product that exists in code, what does the agent capture first?"'
+      - '  Common effects: none'
+      - '  Option touched-area: "The area the sentence touches, with src from code, down to the rows the change reads; a software decision whose options set nothing is work" [proposed]'
+      - '    Proposal: {"chose": "touched-area", "why": "A change is a difference; with no baseline ogy computes no work. One area keeps the cost proportional."}'
+      - '    Reviewed option: {"id": "touched-area", "label": "The area the sentence touches, with src from code, down to the rows the change reads; a software decision whose options set nothing is work"}'
+      - '    Additional effects: none'
+      - '  Option whole-product: "The whole product first, before any change is written"'
+      - '    Reviewed option: {"id": "whole-product", "label": "The whole product first, before any change is written"}'
+      - '    Additional effects: none'
+      - '  Option as-today: "As today: capture is left to the agent"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: capture is left to the agent"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/agent-guesses-next-step"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 1da01b11ec771817c9ef205de4e22f01fc8d9b26ac371b388a4e21c9a0c66238
+at: '2026-12-01T04:03:08+01:00'
+binding: f4014922a79d4a0f3b6f9def531d8b0d8155411b4faf17e789a82437c162a0cf

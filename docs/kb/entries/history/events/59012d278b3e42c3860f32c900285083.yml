@@ -1,0 +1,69 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/changed-decision-says-so: 6bf4a2120662a3ff277e05e0958e9267d02138903f570d5446bb836ced3fad36
+  decision/changed-by-is-shown: e8f7a92cbe01f81b96b3accfc6ef348c5733907a601fbfd46fd6fb673d7a9f05
+after:
+  decision/changed-decision-says-so: 6bf4a2120662a3ff277e05e0958e9267d02138903f570d5446bb836ced3fad36
+  decision/changed-by-is-shown: e8f7a92cbe01f81b96b3accfc6ef348c5733907a601fbfd46fd6fb673d7a9f05
+choice:
+  decision: decision/changed-by-is-shown
+  option: shown-and-work
+said: Yes all to the eight recommendations on write safety
+receipt:
+  cards:
+  - decision/changed-by-is-shown
+  targets:
+    decision/changed-decision-says-so: 4bbfc123565415afca4cd67b7bbc6ed8658cfe96d86ddad1141ac3c4bb7b23da
+  effects:
+    decision/changed-by-is-shown#shown-and-work: 09f7d113fabf31398e01eaad837b2ae5557a62037b1acf10c6e415a1bc6774d2
+    decision/changed-by-is-shown#nothing: 33295380c4b754d6f4b6d9255d8477e22a57a5a1954d172629fc4055e8fd008b
+  authority:
+    decision/changed-by-is-shown:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/changed-by-is-shown
+      lines:
+      - 'decision/changed-by-is-shown: "Once a later decision links an earlier one with `changes`, does the earlier one print as changed by it in every list, plan line and show, and does an entry citing it become work?"'
+      - '  Common effects: none'
+      - '  Option shown-and-work: "It prints changed by the later decision everywhere, and an entry citing it in `because` is work, as when a reason changes" [proposed]'
+      - '    Proposal: {"chose": "shown-and-work", "why": "A reader sees at once that an answer no longer holds, with no search."}'
+      - '    Reviewed option: {"id": "shown-and-work", "label": "It prints changed by the later decision everywhere, and an entry citing it in `because` is work, as when a reason changes", "sets": {"decision/changed-decision-says-so": {"says": "A decision a later one links with `changes` prints as changed by it wherever it prints, and an entry citing it in `because` is work."}}}'
+      - '    decision/changed-decision-says-so.says: unchanged "A decision a later one links with `changes` prints as changed by it wherever it prints, and an entry citing it in `because` is work."'
+      - '  Option nothing: "The link is kept; nothing prints it"'
+      - '    Reviewed option: {"id": "nothing", "label": "The link is kept; nothing prints it", "sets": {"decision/changed-decision-says-so": null}}'
+      - '    decision/changed-decision-says-so: {"applies_to": ["term/decision"], "area": "kind-model", "id": "changed-decision-says-so", "kind": "decision", "says": "A decision a later one links with `changes` prints as changed by it wherever it prints, and an entry citing it in `because` is work.", "src": [{"location": "src/ogy/changed.py#changed_by", "revision": "unknown"}, {"location": "src/ogy/changed.py#work", "revision": "unknown"}, {"location": "src/ogy/show.py#show", "revision": "unknown"}, {"location": "src/ogy/render.py#render_show", "revision": "unknown"}]} -> remove entry'
+      - '  Question details: {"area": "kind-model", "because": ["decision/new-decision-meets-its-neighbours"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/changed-decision-says-so: {"applies_to": ["term/decision"], "area": "kind-model", "effective": [], "id": "changed-decision-says-so", "kind": "decision", "says": "A decision a later one links with `changes` prints as changed by it wherever it prints, and an entry citing it in `because` is work.", "src": [{"location": "src/ogy/changed.py#changed_by", "revision": "unknown"}, {"location": "src/ogy/changed.py#work", "revision": "unknown"}, {"location": "src/ogy/show.py#show", "revision": "unknown"}, {"location": "src/ogy/render.py#render_show", "revision": "unknown"}]}'
+      targets:
+      - decision/changed-decision-says-so
+  meaning: 902d11fee1f08e5ffa021b0a180e0a3a0fb52af081f39e07f75e28275695a546
+base:
+  decision/changed-decision-says-so:
+    id: changed-decision-says-so
+    kind: decision
+    area: kind-model
+    says: A decision a later one links with `changes` prints as changed by it wherever it prints, and an entry citing it in `because` is work.
+    src:
+    - location: src/ogy/changed.py#changed_by
+      revision: unknown
+    - location: src/ogy/changed.py#work
+      revision: unknown
+    - location: src/ogy/show.py#show
+      revision: unknown
+    - location: src/ogy/render.py#render_show
+      revision: unknown
+    applies_to:
+    - term/decision
+at: '2026-12-02T17:42:19+01:00'
+binding: 9795879b6dc63f520116a62ab5b19dc465102da784ae3d51a3b638301729e0d4

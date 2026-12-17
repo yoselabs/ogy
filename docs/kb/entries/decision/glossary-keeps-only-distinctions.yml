@@ -1,0 +1,12 @@
+id: glossary-keeps-only-distinctions
+kind: decision
+area: checks
+says: Which words belong in ogy's glossary?
+options:
+- id: distinctions
+  label: Only distinct words; plain ones leave
+- id: all
+  label: Keep all 38
+proposal:
+  chose: distinctions
+  why: Plain words (option, agent, skill, capture, card) and names of things (ogy, knowledge base, glossary) carry no meaning beyond English; 30 distinct terms are easier to agree to and to follow.

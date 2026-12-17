@@ -1,0 +1,14 @@
+id: withdraw-keeps-empty-mapping
+kind: decision
+area: kind-model
+says: When an answer created a mapping and a later put wrote inside it then undid it, does withdrawing the answer keep the empty mapping?
+because:
+- decision/v3-switch-slices
+options:
+- id: keep
+  label: 'Keep it: any put inside the mapping counts as maintenance'
+- id: remove
+  label: 'Remove it: only the net visible state counts'
+proposal:
+  chose: keep
+  why: A put is deliberate maintenance of the mapping; losing the mapping would silently drop work the base records, and keep matches the operation oracle.

@@ -1,0 +1,17 @@
+id: v3-ready-unbuilt-checks
+kind: decision
+area: kind-model
+says: What does a v3 readiness claim print and return when an agreed check it would need is not built?
+because:
+- decision/v3-proposed-sections
+- decision/error-first
+options:
+- id: names-gaps
+  label: Ready covers only built checks and names every agreed check it did not run; exit 0
+- id: blocks
+  label: Any agreed but unbuilt check blocks every readiness claim; exit 1
+- id: unstrike
+  label: Bring back evidence claims, selected execution and source inspection
+proposal:
+  chose: names-gaps
+  why: No real case reaches these checks; naming them keeps the claim honest without blocking every claim or rebuilding struck code.

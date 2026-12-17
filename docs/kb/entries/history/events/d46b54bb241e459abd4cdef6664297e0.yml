@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/decision-reads-plain: d286870fd62d7280ad1ea4d9562a8968b970b76ecbb044225687a46129c08bcb
+after:
+  decision/decision-reads-plain: d286870fd62d7280ad1ea4d9562a8968b970b76ecbb044225687a46129c08bcb
+choice:
+  decision: decision/decision-reads-plain
+  option: reach-printed
+said: A on the last fifteen, with the shared-entries rule dropped because the kind files already say where shared entries live
+receipt:
+  cards:
+  - decision/decision-reads-plain
+  targets: {}
+  effects:
+    decision/decision-reads-plain#example-field: dee7c491a091afed7a8033be4e6df299eb94e02dd9e08106b784529ccd87f04b
+    decision/decision-reads-plain#guidance: b4bdbe718d7af4a34c6ea205e62d7e2f14d032113609f0c41e5829d99a3b8e53
+    decision/decision-reads-plain#no: a18d6e3632e40c709692c98b75bbf4fffeaf31fc637b77aadd4ec1793527a34a
+    decision/decision-reads-plain#reach-printed: f9110349b35de1e055b4ca30fed67b7a1a61c737fce22c3ba64d5a40c5e832ae
+  authority:
+    decision/decision-reads-plain:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/decision-reads-plain
+      lines:
+      - 'decision/decision-reads-plain: "Does a decision show, in plain words, the pain it answers on one real example, and what each option makes possible or impossible on that example?"'
+      - '  Common effects: none'
+      - '  Option example-field: "A decision gains an optional field example: one real case in plain words, with what each option does to it. ogy review prints it first. ogy check requires it on a structural decision"'
+      - '    Reviewed option: {"id": "example-field", "label": "A decision gains an optional field example: one real case in plain words, with what each option does to it. ogy review prints it first. ogy check requires it on a structural decision"}'
+      - '    Additional effects: none'
+      - "  Option guidance: \"Only the kind's guidance asks for it; no check reads it\""
+      - "    Reviewed option: {\"id\": \"guidance\", \"label\": \"Only the kind's guidance asks for it; no check reads it\"}"
+      - '    Additional effects: none'
+      - '  Option no: "No; context as today"'
+      - '    Reviewed option: {"id": "no", "label": "No; context as today"}'
+      - '    Additional effects: none'
+      - "  Option reach-printed: \"ogy review prints, under each option, what it sets and what that reaches (computed, as the board's option reach already is). The decision kind's guidance asks for one real example in the context, with what each option does to it; no new field, no check\" [proposed]"
+      - '    Proposal: {"chose": "reach-printed", "why": "What an option changes is computed where it sets entries (deterministic-first). 105 of 129 decisions in software/ontology set nothing, so for those the example in the context is all a reader gets, and the guidance must ask for it. example-field required it on a structural decision, a mark the decision kind dropped. Goal fewest-questions, pain question-not-alone. Before: example-field."}'
+      - "    Reviewed option: {\"id\": \"reach-printed\", \"label\": \"ogy review prints, under each option, what it sets and what that reaches (computed, as the board's option reach already is). The decision kind's guidance asks for one real example in the context, with what each option does to it; no new field, no check\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 842768a0947725dd016cdeb3ecdf95ea3670f6a0dbf10d943afcdfeba89f72b6
+at: '2026-11-28T02:33:49+01:00'
+binding: a9359f642dc77f618a591f78c4aa5afba45f3a2559ed7c59f7c0a8f54a0a8cc5

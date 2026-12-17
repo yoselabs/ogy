@@ -1,0 +1,15 @@
+id: delegation-is-checked
+kind: decision
+area: review
+says: '`--delegated <decision>` passes for any decision answered by a person; nothing checks it is a delegation covering this question. Should it?'
+because:
+- decision/fix-the-class
+options:
+- id: checked
+  label: ogy answer refuses --delegated unless the named decision's answer delegates a set of questions that includes this decision
+- id: unchecked
+  label: As today
+proposal:
+  chose: checked
+  why: Only the owner hands over a choice, and only for what he named.
+  heard: Find every similar case and fix it all; preventive detection is our constitution.

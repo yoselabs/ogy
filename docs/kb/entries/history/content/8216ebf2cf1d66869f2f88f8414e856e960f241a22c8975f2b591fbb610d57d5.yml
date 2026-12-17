@@ -1,0 +1,19 @@
+id: work-brief
+kind: decision
+area: cli
+says: 'When an agent takes one work item from ogy work, does ogy print its whole context: its step and workflow, the capability, goal and pains above, the decisions that set or are cited by them, the rules it is held to, the rules of its area and of shared that name nothing, the data it reads and their rules, its interface and handler, and its proof and built state?'
+options:
+- id: brief-command
+  label: 'Yes: one command prints the brief for an address, computed, never stored; a ticket in a tracker is a print of it'
+- id: show-prints-brief
+  label: Yes, as a mode of ogy show
+- id: no-brief
+  label: 'No: the agent reads the entries itself'
+- id: work-address
+  label: "The brief is ogy work <address>: with a layer or area ogy work lists the work items, with one entry's address it prints that item's context; no second command"
+- id: brief-leads-with-the-change
+  label: A changed, code changed, removed or recheck item's brief starts with what changed, old and new, where it is built, what to do, what clears it and what is rechecked after
+proposal:
+  chose: brief-leads-with-the-change
+  why: An item that names the field, the old and new value and what clears it can be done without rediscovering the change; the context printed today still follows, so the answer in force stays whole.
+  heard: Work created should be explicit about what it should do, with no hidden side effects.

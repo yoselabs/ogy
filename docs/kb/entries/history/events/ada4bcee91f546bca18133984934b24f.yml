@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/dont-know-answer: 985061aafb1ef2563c65539b44764ecd481f11c28134c28696af09cb52265daf
+after:
+  decision/dont-know-answer: 985061aafb1ef2563c65539b44764ecd481f11c28134c28696af09cb52265daf
+choice:
+  decision: decision/dont-know-answer
+  option: parked
+said: "A on all eight of batch 1: readiness computed, stage filters, reverse links by field word, trace in a workflow's brief, the kind files the only owner of their lists, a ui scheme for the board, I don't know records nothing, kind files carry because"
+receipt:
+  cards:
+  - decision/dont-know-answer
+  targets: {}
+  effects:
+    decision/dont-know-answer#delegation: a148181cebc3b1bbcdd83b11f2cfd882423a5d9a5e9b793e3cb60b814edb2dbf
+    decision/dont-know-answer#answer-field: fe29dcbde064a701be55014773c5ac36e19e3a7d7a3932e0935e7dc6783c3f31
+    decision/dont-know-answer#owner-chooses: 9cece75cec192fbf9ec162db65a49ecb770a2f76ca41c434a6d16913f5d4a569
+    decision/dont-know-answer#parked: 7bf75bbf5131ad5562a3e7357e65d21e2260bd5c53e3b0c5d93dbb48eb0360cc
+  authority:
+    decision/dont-know-answer:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/dont-know-answer
+      lines:
+      - 'decision/dont-know-answer: "When the owner says \"I do not know\" to a question, may the agent decide that one question, with a note saying so?"'
+      - '  Common effects: none'
+      - '  Option delegation: "One decision that delegates the question; each such answer is delegated, noted and listed for a veto"'
+      - '    Reviewed option: {"id": "delegation", "label": "One decision that delegates the question; each such answer is delegated, noted and listed for a veto"}'
+      - '    Additional effects: none'
+      - '  Option answer-field: "A new field on the answer meaning \"the owner did not know\""'
+      - '    Reviewed option: {"id": "answer-field", "label": "A new field on the answer meaning \"the owner did not know\""}'
+      - '    Additional effects: none'
+      - '  Option owner-chooses: "The owner always chooses; no delegation for it"'
+      - '    Reviewed option: {"id": "owner-chooses", "label": "The owner always chooses; no delegation for it"}'
+      - '    Additional effects: none'
+      - "  Option parked: \"\\\"I do not know\\\" is `later`: nothing is recorded and the question stays waiting; the agent rewrites the decision's context or proposal so it comes back clearer. The agent decides only when the owner says so for one question or a named group of them, which is the delegation that exists.\" [proposed]"
+      - '    Proposal: {"chose": "parked", "why": "A blanket delegation turns hesitation into consent (AGENTS.md: delegation only when the owner says decide on my behalf for a named group of questions); an answer needs a chosen option."}'
+      - "    Reviewed option: {\"id\": \"parked\", \"label\": \"\\\"I do not know\\\" is `later`: nothing is recorded and the question stays waiting; the agent rewrites the decision's context or proposal so it comes back clearer. The agent decides only when the owner says so for one question or a named group of them, which is the delegation that exists.\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "capture"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 6d406babca6fa0df2907a6a24b2c6ee115b93ba578e863b644017a2758f806ea
+at: '2026-11-28T02:00:06+01:00'
+binding: 67cf12f866c2f9ff1f2145f78171421ac633695b9b8a24d1a1fe6df57ad178d7

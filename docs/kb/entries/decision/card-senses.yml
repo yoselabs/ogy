@@ -1,0 +1,22 @@
+id: card-senses
+kind: decision
+area: language
+says: The term `product/shared/term/review-card` gives `card` the review round sense, yet most uses mean a box on the board. Do review card and board card become terms?
+because:
+- decision/word-senses
+options:
+- id: split
+  label: Add review card and board card; the term with the bare word `card` is then removed
+  sets:
+    term/review-round-card:
+      says: One numbered item of a review round, a question or a sentence to agree.
+    term/board-card:
+      says: One box on the board that stands for an entry.
+- id: nothing
+  label: Keep `card` with its review round sense only, and add no term
+  sets:
+    term/review-round-card:
+    term/board-card:
+proposal:
+  chose: split
+  why: The answered decision asks for one term per sense; the board sense has no term today, so text cannot tell the two apart.

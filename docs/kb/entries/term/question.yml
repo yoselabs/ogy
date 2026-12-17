@@ -1,0 +1,7 @@
+id: question
+kind: term
+area: shared
+says: A decision with no answer, or one asked again; not a review card.
+avoid:
+- ?open
+- open question

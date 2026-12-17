@@ -1,0 +1,14 @@
+id: answer-agrees-shown
+kind: decision
+area: kind-model
+says: When the owner answers a decision whose review card showed the sentences the option sets, do those sentences read decided by you?
+options:
+- id: agrees
+  label: Yes; the answer agrees to the sentences the review card showed
+- id: status-only
+  label: No, but the status says chosen by you in the decision
+- id: keep
+  label: Keep as it is
+proposal:
+  chose: agrees
+  why: The owner chose that exact text.

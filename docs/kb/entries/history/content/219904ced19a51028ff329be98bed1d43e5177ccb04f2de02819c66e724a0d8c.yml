@@ -1,0 +1,91 @@
+id: capture-entries
+kind: flow
+area: capture
+says: An agent turns words, documents or code into entries through one checked write.
+src:
+- location: src/ogy/put.py#put
+  revision: unknown
+steps:
+- id: read-glossary
+  who: actor/agent
+  does: The agent reads the glossary and the kinds before it writes a sentence.
+  outcomes:
+  - id: read
+    label: Read the glossary
+    to:
+      step: flow/capture-entries#steps/search
+  mode: choice
+- id: search
+  who: actor/agent
+  does: The agent searches live and removed entries before it proposes anything.
+  outcomes:
+  - id: searched
+    label: Search
+    to:
+      step: flow/capture-entries#steps/put
+  mode: choice
+- id: put
+  who: actor/agent
+  does: The agent writes the records with ogy put.
+  outcomes:
+  - id: put
+    label: Put the records
+    to:
+      step: flow/capture-entries#steps/check
+  mode: choice
+- id: check
+  who: unknown
+  does: ogy checks the batch together and writes it under the write lock.
+  outcomes:
+  - id: locked
+    label: locked
+    to:
+      complete: Nothing is written; the refusal names each record at fault.
+    when:
+      text: another ogy write holds the write lock
+  - id: refused
+    label: refused
+    to:
+      complete: Nothing is written; the refusal names each record at fault.
+    when:
+      text: a record adds an error to the files or entries it touches
+  - id: otherwise
+    label: otherwise
+    to:
+      complete: Every record is written.
+  mode: automatic
+entries:
+- id: start
+  kind: start
+  source: actor/agent
+  to: flow/capture-entries#steps/read-glossary
+- id: find
+  kind: interaction
+  source: actor/agent
+  to: flow/capture-entries#steps/search
+  via: ogy find [words] [--kind] [--area] [--state] [--removed] [--parent <parent>]
+- id: glossary
+  kind: interaction
+  source: actor/agent
+  to: flow/capture-entries#steps/read-glossary
+  via: ogy glossary
+- id: kinds
+  kind: interaction
+  source: actor/agent
+  to: flow/capture-entries#steps/read-glossary
+  via: ogy kinds [kind]
+- id: put
+  kind: interaction
+  source: actor/agent
+  to: flow/capture-entries#steps/put
+  via: ogy put [records ...] [--file <path> | --file -]
+- id: history
+  kind: interaction
+  source: actor/agent
+  to: flow/capture-entries#steps/search
+  via: ogy history <address> [--limit <commits>]
+- id: show
+  kind: interaction
+  source: actor/agent
+  to: flow/capture-entries#steps/search
+  via: ogy show <address>

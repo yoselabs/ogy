@@ -10,20 +10,20 @@ from tests.test_v3_writer import contents, creates
 from tests.v3_protection import DECISION, remote_approval_claims, remote_policy, shop
 from tests.v3_records import record_answer
 
-from ogy.v3.assignments import effective_answers, prescriptions, projection_sources
-from ogy.v3.candidates import OptionProjection, option_snapshot, reviewed_history
-from ogy.v3.checks import check
-from ogy.v3.cli import run
-from ogy.v3.history import History
-from ogy.v3.history_events import read_event, seal_answer
-from ogy.v3.inspections import binding_value, fingerprint
-from ogy.v3.links import check_links
-from ogy.v3.model import ApprovalClaim, Record, Value, record_data
-from ogy.v3.readiness import Readiness
-from ogy.v3.snapshot import load
-from ogy.v3.storage import read_baseline
-from ogy.v3.transactions import preview_batch
-from ogy.v3.writer import save_batch
+from ogy.assignments import effective_answers, prescriptions, projection_sources
+from ogy.candidates import OptionProjection, option_snapshot, reviewed_history
+from ogy.checks import check
+from ogy.cli import run
+from ogy.history import History
+from ogy.history_events import read_event, seal_answer
+from ogy.inspections import binding_value, fingerprint
+from ogy.links import check_links
+from ogy.model import ApprovalClaim, Record, Value, record_data
+from ogy.readiness import Readiness
+from ogy.snapshot import load
+from ogy.storage import read_baseline
+from ogy.transactions import preview_batch
+from ogy.writer import save_batch
 
 
 def review(snapshot, decision, option, *, identity, pending=False):

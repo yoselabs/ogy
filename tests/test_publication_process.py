@@ -18,7 +18,7 @@ import pytest
 from tests import publication_process as process_module
 from tests.test_v3_publication import publication_fixture
 
-lazy from ogy.v3.model import Value
+lazy from ogy.model import Value
 
 
 def hung_publication(ready: Connection) -> Never:

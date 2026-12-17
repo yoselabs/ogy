@@ -1,0 +1,25 @@
+id: write-plan
+kind: decision
+area: capture
+says: How does ogy make sure an agent writing any entry has seen every entry it might repeat or change, for every kind, without a hand-kept list?
+because:
+- decision/fix-the-class
+- decision/put-dry-run
+- decision/guided-agent
+options:
+- id: plan-with-verdicts
+  label: 'Staged, noticing eval first: put --dry-run takes the full draft, prints the frame whole, other entries one line each, top neighbours whole; a put needs a verdict per neighbour fingerprint'
+- id: receipt-only
+  label: The put needs the digest of the printed read set, and no verdicts
+- id: print-only
+  label: put --dry-run prints the read set; nothing is refused
+- id: whole-base
+  label: The agent reads the whole base, one line per entry, before every write
+- id: plan-predicts-and-binds
+  label: 'As plan-with-verdicts, plus: the sketch takes one line of what the agent believes is decided today before any neighbour prints, and neighbours sharing a build site or a rare backticked name need a verdict whatever their rank'
+- id: binds-predict-as-eval
+  label: 'As plan-with-verdicts, plus: neighbours sharing a build site or a rare backticked name always need a verdict; the prediction line runs only in the noticing eval until it shows an effect'
+proposal:
+  chose: binds-predict-as-eval
+  why: 'Fable split plan-predicts-and-binds: the binding set defines a neighbour and is measured; the prediction is unproven, so it belongs to the eval first.'
+  heard: Something smart and deductive that rests on facts and the nature of things, not only code

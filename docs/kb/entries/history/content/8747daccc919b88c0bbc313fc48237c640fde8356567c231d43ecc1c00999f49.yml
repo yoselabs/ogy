@@ -1,0 +1,5 @@
+id: architect
+kind: actor
+area: shared
+says: The person who designs the system and its boundaries; reads both layers and what waits for a decision.
+nature: human

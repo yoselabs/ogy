@@ -1,0 +1,12 @@
+id: board-replaces-list
+kind: decision
+area: cli
+says: When the board is ready, does it replace the list page that ogy view prints now, or do both stay?
+options:
+- id: replace
+  label: The board is the one page of ogy view; the list code is removed
+- id: keep-both
+  label: Both pages stay; each is kept in the ontology's words
+proposal:
+  chose: replace
+  why: Two pages are two things to keep consistent, and consistency is the problem the board is built to end.

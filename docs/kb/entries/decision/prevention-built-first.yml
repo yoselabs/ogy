@@ -1,0 +1,24 @@
+id: prevention-built-first
+kind: decision
+area: capture
+says: 'Rules the owner answered to hold how decisions are written wait unbuilt while new decisions are written, and those decisions repeat the faults the rules would catch. Do new decisions stay out of review rounds until that build is done? — Merged rule: The do-now line names an unbuilt rule that an answered decision set to hold decisions or review rounds ahead of all other work except a finding; a new decision is listed in review rounds unless its own proposed check rule is unbuilt.'
+because:
+- decision/fix-the-class
+options:
+- id: ranked
+  label: New decisions enter review rounds, except one whose own proposed check rule is unbuilt; the do-now line names that build ahead of other work except a finding
+- id: nothing
+  label: 'As today: build and new decisions go in any order'
+- id: held-back
+  label: While a rule an answered decision set to hold decisions or review rounds is unbuilt, a new decision is written but held out of review rounds; starter review cards excepted
+proposal:
+  chose: ranked
+  why: The hold hides decisions that set nothing and stalls on a rule waiting for the owner; a built rule checks every waiting decision anyway.
+  heard: The owner asked Fable to design the holding rules.
+src:
+- location: src/ogy/held.py#holding
+  revision: unknown
+- location: src/ogy/donow.py#_classes
+  revision: unknown
+applies_to:
+- term/decision

@@ -1,0 +1,19 @@
+id: value-names-its-place
+kind: decision
+area: kind-model
+says: How does a quantity, enum, setting, dependency or handler say where in code it is built?
+because:
+- decision/error-first
+options:
+- id: place-in-proof
+  label: A proof item may name a place in code, `code:<path>#<symbol>`, the scheme `src` uses; a value is witnessed by the symbol that holds it
+- id: src-is-the-place
+  label: 'No new scheme: `src` names where a value is built, so `src` means both where a sentence came from and where it lives'
+- id: generated-values-file
+  label: ogy writes the values to a file the product's code reads, so the code holds no copy of a value
+- id: as-today
+  label: 'As today: a quantity or an enum names no place and is checked only through a rule that constrains it; a setting keeps its own proof'
+proposal:
+  chose: place-in-proof
+  why: The scheme `src` already uses names the symbol, so no new reader is needed, and `src` keeps one meaning. A generated file would make ogy shape every product's code; a change to a value with no rule would stay silent as today.
+  heard: A proof for a value could be a path to the symbol or the place that stores it.

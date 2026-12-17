@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/workflow-realizes-many: bab00a178202548e8f638789786685219e48c44635f52a2f7f607c4440c566f5
+after:
+  decision/workflow-realizes-many: bab00a178202548e8f638789786685219e48c44635f52a2f7f607c4440c566f5
+choice:
+  decision: decision/workflow-realizes-many
+  option: many
+said: A on all thirteen of the second ontology audit
+receipt:
+  cards:
+  - decision/workflow-realizes-many
+  targets: {}
+  effects:
+    decision/workflow-realizes-many#many: 65168cb071d51e3452ef248a15b2dfff1cacc5cd69b003f32a07cf0e8f11cee8
+    decision/workflow-realizes-many#one: e198288172c6661d7861cfbf5017e845ebf381a1669b84ba4fca555848ef1683
+  authority:
+    decision/workflow-realizes-many:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/workflow-realizes-many
+      lines:
+      - 'decision/workflow-realizes-many: "May a workflow realize more than one capability, as a capability may realize more than one goal?"'
+      - '  Common effects: none'
+      - '  Option many: "workflow.realizes takes one or more capabilities" [proposed]'
+      - '    Proposal: {"chose": "many", "why": "The same link keeps one cardinality, and a writer is not forced to drop a true purpose."}'
+      - '    Reviewed option: {"id": "many", "label": "workflow.realizes takes one or more capabilities"}'
+      - '    Additional effects: none'
+      - '  Option one: "It stays one; a second purpose is a second workflow or a call"'
+      - '    Reviewed option: {"id": "one", "label": "It stays one; a second purpose is a second workflow or a call"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: d858b83a187dd3f50fb0a6fd64bc2d4881c3ff4524f07d5d1fd2339aece124f0
+at: '2026-11-28T12:48:33+01:00'
+binding: 6987c410c284b83d5f76a8f76603845b7f9bfad8be2fced1678da1271ea0553d

@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+by: owner
+before:
+  decision/capability-realized-by-workflow: 93491d0c4eccdbb0c8e1b2a4657ccc9c969b4e1e04352fe8dafddf1021232b67
+after:
+  decision/capability-realized-by-workflow: 93491d0c4eccdbb0c8e1b2a4657ccc9c969b4e1e04352fe8dafddf1021232b67
+choice:
+  decision: decision/capability-realized-by-workflow
+  option: work
+said: 'Owner delegated to Fable: agreed to what Fable judged true against the code'
+receipt:
+  cards:
+  - decision/capability-realized-by-workflow
+  targets: {}
+  effects:
+    decision/capability-realized-by-workflow#work: e3d584c9d38f4560e4a44d7ce0aa6d024c162bd6e65e6a7e2df8f4885ce7ce25
+    decision/capability-realized-by-workflow#prose: 272615691d81c0248b7258dd534ed3867492eaa23d247001d3cabe0f7de9556f
+  authority:
+    decision/capability-realized-by-workflow:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/capability-realized-by-workflow
+      lines:
+      - 'decision/capability-realized-by-workflow: "Is a capability that no workflow realizes work left, or does the capability guidance stay prose?"'
+      - '  Common effects: none'
+      - '  Option work: "A capability no workflow realizes is work left (no-workflow) until a workflow realizes it" [proposed]'
+      - '    Proposal: {"chose": "work", "why": "A capability is named before its workflows, so until one realizes it the product does not yet do it: work, never a finding, as unrealized is for a missing goal."}'
+      - '    Reviewed option: {"id": "work", "label": "A capability no workflow realizes is work left (no-workflow) until a workflow realizes it"}'
+      - '    Additional effects: none'
+      - '  Option prose: "Drop the requirement; a capability may have no workflow"'
+      - '    Reviewed option: {"id": "prose", "label": "Drop the requirement; a capability may have no workflow"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 0dded22f48d8e147f3ef09c6a16bd8aaa502fa4ac579211c25c619d74d485870
+at: '2026-11-20T20:52:40+01:00'
+binding: b18523ce5ffe69202988e5765a6cdd282f5c70c8d3fc85034a087274c7aefff4

@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/because-term: f81a4073dd8c222ccfee5fa248ac0dc47497c8470054e8f7d18cb299813d61fc
+after:
+  decision/because-term: f81a4073dd8c222ccfee5fa248ac0dc47497c8470054e8f7d18cb299813d61fc
+choice:
+  decision: decision/because-term
+  option: pain-and-unknown
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/because-term
+  targets: {}
+  effects:
+    decision/because-term#the-reason: 8e41e702bb3c087691daf94dcaf05e7a0db0d3a4fc321ffa4a510cab38b61f66
+    decision/because-term#as-agreed: 00b399ae2f52a8cd965687d57b1814124ea99a3e26e870672cc38ef1f1ba9cd6
+    decision/because-term#pain-and-unknown: e367f488dd5fb7760792bb1b2daa402779bb4cf05cb85c2a934c0565bd05e559
+  authority:
+    decision/because-term:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/because-term
+      lines:
+      - 'decision/because-term: "Does the glossary line for because change to say what the field means since `software/ontology/decision/because-narrowed`?"'
+      - '  Common effects: none'
+      - '  Option the-reason: "Change it to: The reason an entry exists: a principle or a decision it cites; never a source."'
+      - '    Reviewed option: {"id": "the-reason", "label": "Change it to: The reason an entry exists: a principle or a decision it cites; never a source."}'
+      - '    Additional effects: none'
+      - '  Option as-agreed: "Go back to the line agreed on 2026-11-19: Links to the entries a sentence was concluded from; the chain must reach evidence."'
+      - '    Reviewed option: {"id": "as-agreed", "label": "Go back to the line agreed on 2026-11-19: Links to the entries a sentence was concluded from; the chain must reach evidence."}'
+      - '    Additional effects: none'
+      - '  Option pain-and-unknown: "Change it to: Why an entry exists: a principle, decision or pain it cites; never a source." [proposed]'
+      - '    Proposal: {"chose": "pain-and-unknown", "why": "The ontology lets `because` link a pain (src/ogy/ontologies/software/ontology.yml) and a goal cites its pain; the line in force names a principle or decision only. `unknown` stays stated where `product/inspection/decision/relayed-reason-wait` writes it. Codex cross-vendor reading 2026-12-02, section 4. Before: the-reason."}'
+      - '    Reviewed option: {"id": "pain-and-unknown", "label": "Change it to: Why an entry exists: a principle, decision or pain it cites; never a source."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "language"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 77263e228d7db9cb1f850813fd163c74c122f10fd7ab43f94b71130e3ef22422
+at: '2026-12-03T01:47:01+01:00'
+binding: 9cc3eb67c87dbfe3f48ccc47d011abe51cf76cd6fd6d0e05955d6618ad52841f

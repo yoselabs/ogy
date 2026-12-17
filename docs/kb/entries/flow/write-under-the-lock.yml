@@ -1,0 +1,28 @@
+id: write-under-the-lock
+kind: flow
+area: writes
+says: An ogy write takes the write lock in the Git directory before it changes a file.
+src:
+- location: src/ogy/writes.py#locked
+  revision: unknown
+steps:
+- id: lock
+  who: unknown
+  does: ogy takes the write lock.
+  outcomes:
+  - id: locked
+    label: locked
+    to:
+      complete: Nothing is written; a second write is refused, not queued.
+    when:
+      text: another ogy write holds the write lock
+  - id: otherwise
+    label: otherwise
+    to:
+      complete: The write holds the lock until it ends.
+  mode: automatic
+entries:
+- id: start
+  kind: start
+  source: unknown
+  to: flow/write-under-the-lock#steps/lock

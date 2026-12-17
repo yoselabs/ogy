@@ -1,0 +1,59 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/glossary-word-count: ee65845e20fb8f046374f7ce7122f74bcbfebea1b5357e9da84690ae7ee88627
+after:
+  decision/glossary-word-count: ee65845e20fb8f046374f7ce7122f74bcbfebea1b5357e9da84690ae7ee88627
+choice:
+  decision: decision/glossary-word-count
+  option: term-is-one
+said: 'Agrees with all: a glossary term counts as one word'
+receipt:
+  cards:
+  - decision/glossary-word-count
+  targets: {}
+  effects:
+    decision/glossary-word-count#term-is-one: 4702640610a323c49ae01fc9e84b96fe8ab408a265e2058c0fe6d6dfb30cf840
+    decision/glossary-word-count#terms-free: bb6e565568ac9988eee79f194c15f499aee960e77b7cf134e7a594af9560823d
+    decision/glossary-word-count#terms-half: 5aa5bf8da1ff3a7d34c21bc8a9049bfe653f5605f490976babd6d8597a45e6b6
+    decision/glossary-word-count#tighter: 202abcce92206134cb4bc99991a90f6f3927450a4ab46b93ac006a66b9ebebcf
+    decision/glossary-word-count#later: 060b2312e2ae64a0b39cb7cb66b9d6d8a1f2e778d24ca0a9818e3d2f18250d35
+  authority:
+    decision/glossary-word-count:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/glossary-word-count
+      lines:
+      - 'decision/glossary-word-count: "How does a `words: N` limit count glossary terms, backticked spans and symbols?"'
+      - '  Common effects: none'
+      - '  Option term-is-one: "A glossary term (as printed, or plural) counts 1 however many words; a backticked span 1; a lone symbol (→ ≠ ✓ ≤) 1; emoji refused. ogy measures the glossary share per field for a later tighter limit." [proposed]'
+      - '    Proposal: {"chose": "term-is-one", "heard": "Reward glossary words rather than punish: maybe do not count them, count half, or tighten the limit; or park the idea", "why": "Fable: the reward that cannot be gamed; a term never costs more than one word, and an agent can predict the count."}'
+      - '    Reviewed option: {"id": "term-is-one", "label": "A glossary term (as printed, or plural) counts 1 however many words; a backticked span 1; a lone symbol (→ ≠ ✓ ≤) 1; emoji refused. ogy measures the glossary share per field for a later tighter limit."}'
+      - '    Additional effects: none'
+      - '  Option terms-free: "Glossary terms count 0."'
+      - '    Reviewed option: {"id": "terms-free", "label": "Glossary terms count 0."}'
+      - '    Additional effects: none'
+      - '  Option terms-half: "Glossary terms count 0.5."'
+      - '    Reviewed option: {"id": "terms-half", "label": "Glossary terms count 0.5."}'
+      - '    Additional effects: none'
+      - '  Option tighter: "Limits of 10-12 words, glossary terms not counted."'
+      - '    Reviewed option: {"id": "tighter", "label": "Limits of 10-12 words, glossary terms not counted."}'
+      - '    Additional effects: none'
+      - '  Option later: "Not now: every token counts 1."'
+      - '    Reviewed option: {"id": "later", "label": "Not now: every token counts 1."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/intuitive-for-ai", "decision/deterministic-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: f0ee7ab1b40dbd090f85ba090d045ef04ec64e4c557d05fe988bc8c2d4d4fc6d
+at: '2026-11-28T20:51:46+01:00'
+binding: 219f3e309ce06dc6aaad29019a7875cc6ee6f95fc72d4ed6bfa296301edae336

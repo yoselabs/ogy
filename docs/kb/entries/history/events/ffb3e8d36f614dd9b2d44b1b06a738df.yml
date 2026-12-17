@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/history-prints-turns: 544cc7fb90d9a07f57a716f2dcb6aa77f74336fb14d24fab812c0dfbdc4f097c
+after:
+  decision/history-prints-turns: 544cc7fb90d9a07f57a716f2dcb6aa77f74336fb14d24fab812c0dfbdc4f097c
+choice:
+  decision: decision/history-prints-turns
+  option: turns-first
+said: OK to the small ones
+receipt:
+  cards:
+  - decision/history-prints-turns
+  targets: {}
+  effects:
+    decision/history-prints-turns#turns-first: 6c846d577c89aa9395a2b750dd24ab2511875063d4bd54bed12a8df75c8cf4f7
+    decision/history-prints-turns#remove-the-command: 5b8bc92876ac51777308d769e28ab55b5fbbe594b2d00b9c6787bc39ff691ff4
+    decision/history-prints-turns#as-today: ae5e577cd2967f09b7990a5a2a8e763b2468ec3a28fd1d27163bdaf763da1113
+  authority:
+    decision/history-prints-turns:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/history-prints-turns
+      lines:
+      - "decision/history-prints-turns: \"Does ogy history print a decision's turns (what was proposed and why, what was answered and said) and any other entry's changes, with commit lines behind a flag, or does the command go?\""
+      - '  Common effects: none'
+      - "  Option turns-first: \"Keep it: a decision's turns first, newest on top; for other entries when they changed; commit lines behind a flag\" [proposed]"
+      - "    Proposal: {\"chose\": \"turns-first\", \"heard\": \"ogy history prints commit lines like git log; do we need it?\", \"why\": \"Git cannot follow one entry inside a list file or across a move; the turns answer the owner's pain of not recalling why a choice was made.\"}"
+      - "    Reviewed option: {\"id\": \"turns-first\", \"label\": \"Keep it: a decision's turns first, newest on top; for other entries when they changed; commit lines behind a flag\"}"
+      - '    Additional effects: none'
+      - "  Option remove-the-command: \"Remove it: ogy show prints a decision's turns, and Git the rest\""
+      - "    Reviewed option: {\"id\": \"remove-the-command\", \"label\": \"Remove it: ogy show prints a decision's turns, and Git the rest\"}"
+      - '    Additional effects: none'
+      - '  Option as-today: "As today: commit lines"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: commit lines"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: b98317ca5593efa9841ed3dddcc6486591f265e198846efb506297f4b09e2c67
+at: '2026-11-27T20:46:33+01:00'
+binding: 96066f7871116638b517bf0a9a3e4229115953588ad30aa447f7469253c44bab

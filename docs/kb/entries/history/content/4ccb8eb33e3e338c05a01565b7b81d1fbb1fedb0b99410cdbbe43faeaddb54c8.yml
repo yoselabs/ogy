@@ -1,0 +1,11 @@
+id: layers
+kind: parameter
+area: storage
+says: The layer folders of the knowledge base.
+src:
+- location: src/ogy/layout.py#locate
+  revision: unknown
+value:
+- product
+- software
+unit: one of

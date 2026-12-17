@@ -1,0 +1,14 @@
+id: proposal-sets
+kind: decision
+area: kind-model
+says: A guess with no option gives its values with `value`, an option gives the same shape with `sets`. Is the guess's field renamed to `sets`?
+options:
+- id: sets
+  label: A proposal gives its values with sets, as an option does
+- id: keep-value
+  label: Keep guess.value
+- id: chooses-an-option
+  label: 'No values of its own: a proposal chooses an option and builds its sets, as `software/ontology/decision/unused-values` decided later; the rule goes'
+proposal:
+  chose: chooses-an-option
+  why: '`software/ontology/decision/unused-values` (answered 2026-11-28) dropped `proposal.sets` from the kind (src/ogy/ontologies/software/kinds/proposal.yml); the rule this decision set still tells an author to write it. Codex cross-vendor reading 2026-12-02, finding 1.9. Before: sets.'

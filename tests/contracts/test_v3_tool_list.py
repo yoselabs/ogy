@@ -1,7 +1,7 @@
 """The v3 client contract over stdio and repository-pinned HTTP.
 
 Update deliberately with `OGY_UPDATE_SNAPSHOT=1 uv run --frozen --no-sync pytest tests/contracts/test_v3_tool_list.py`,
-then read the diff of `ogy3.snapshot.json` and rerun without the flag. Update mode always fails.
+then read the diff of `ogy.snapshot.json` and rerun without the flag. Update mode always fails.
 """
 
 from __future__ import annotations
@@ -14,9 +14,9 @@ from pathlib import Path
 import pytest
 from tests.contracts.properties import assert_annotations, assert_closed_schemas, assert_descriptions_and_names, live_tools
 
-from ogy.v3.mcp_server import build_v3
+from ogy.mcp_server import build_v3
 
-SNAPSHOT = Path(__file__).parent / "ogy3.snapshot.json"
+SNAPSHOT = Path(__file__).parent / "ogy.snapshot.json"
 READS = {"check", "show", "find", "review"}
 WRITES = {"put", "answer"}
 # Serialized wire-list bytes, with approximately 25% headroom per surface.

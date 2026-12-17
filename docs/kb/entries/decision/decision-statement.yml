@@ -1,0 +1,19 @@
+id: decision-statement
+kind: decision
+area: inspection
+says: What does a reader outside review (a work item, ogy show, the board) get of an answered decision?
+because:
+- pain/decided-costs-tokens
+- decision/deterministic-first
+- decision/one-owner-per-fact
+options:
+- id: computed
+  label: Print the question and the chosen label together; nothing stored.
+- id: stated
+  label: "Field `decided`: one line under 25 words fusing question and chosen option, written by the agent recording the answer. It is the decision's sentence once answered, so work, show and the board print it; any kind may declare the same. ogy checks the length; a new answer in force makes it work. The 276 answered decisions get one in a pass; question, options, said and why stay as evidence."
+- id: none
+  label: 'Not now: readers keep the question.'
+proposal:
+  chose: stated
+  why: A fused line is about 15 words and reads alone; computed keeps 41. Fusing needs judgement, which deterministic-first leaves to the agent; it lives on the decision and follows its answer, so the fact keeps one owner.
+  heard: Once settled, what was said is evidence only; readers need the gist of question and chosen option, short, from one mechanism any kind can reuse

@@ -1,0 +1,15 @@
+id: input-carries-fact
+kind: decision
+area: kind-model
+says: '`software/ontology/decision/inputs-that-are-no-fact` (answered declared-inputs) gives an interface a list of input parts. Does each input name the product fact it carries, or does `accepts` stay the one list of facts?'
+because:
+- decision/one-owner-per-fact
+- decision/rigid-where-checked
+options:
+- id: input-of
+  label: An input has `says`, `optional` and `of` (the entity or attribute it carries, only for a product fact); `accepts` is computed from the inputs, and every `<name>` of invoked_as is an input and every input is in invoked_as
+- id: accepts-apart
+  label: An input has `says` and `optional` only; `accepts` stays a stored list beside it, and the check matches only placeholders to inputs
+proposal:
+  chose: input-of
+  why: 'One home for the fact an input carries: a stored accepts beside the inputs would say it twice and drift.'

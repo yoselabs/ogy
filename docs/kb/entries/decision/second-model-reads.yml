@@ -1,0 +1,20 @@
+id: second-model-reads
+kind: decision
+area: review
+says: 'Checks cannot tell whether a reason holds or an answer was reversed. Is a waiting decision that asks again, delegates or sets a rule read once by another model before it enters a review round? — Merged rule: A waiting decision that asks an answered decision again, names `delegates` or sets a rule is read once, on its change, by a model other than the one that wrote it, before it enters a review round, whichever agent wrote it; the reader lists every file outside the knowledge base that the decision makes false, and its findings are fixed or written as options first.'
+because:
+- decision/fix-the-class
+options:
+- id: three-classes
+  label: A waiting decision that asks again, names `delegates` or sets a rule is read once, on its change, by a model other than its writer's, before it enters a review round; whoever wrote it
+- id: every-decision
+  label: Every waiting decision is read once, on its change, by a model other than its writer's, before it enters a review round
+- id: nothing
+  label: 'As today: checks alone; a second model reads only when asked'
+- id: lists-false-files
+  label: As in force, and the reader also lists every file outside the knowledge base that the decision makes false
+proposal:
+  chose: lists-false-files
+  why: "Fable's catch-at-write study, 2026-12-03: whether a decision makes prose instructions with no payload false is a reader's work, and the second read is its cheapest place, given one added line: list every file outside docs/kb this rule makes false. The two builds that stopped (beads ogy-grfx and ogy-t5zw) each met a file outside the knowledge base. This changes your answer in force by that one line. Not run on today's base."
+applies_to:
+- term/decision

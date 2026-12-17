@@ -1,0 +1,24 @@
+id: mcp-door-home
+kind: decision
+area: mcp
+says: Calling an ogy tool over MCP belongs to no capability. What does it deliver?
+options:
+- id: new-capability
+  label: 'A new capability: a program calls every ogy command as an MCP tool; the reason is yours to give later'
+  sets:
+    flow/tools-over-mcp:
+      says: A program calls every ogy command as an MCP tool and gets what the command line returns.
+    flow/call-a-tool: {}
+- id: write-entries
+  label: It delivers only the writing of entries
+  sets:
+    flow/tools-over-mcp:
+    flow/call-a-tool: {}
+- id: remove
+  label: 'No: the MCP door is dropped'
+  sets:
+    flow/tools-over-mcp:
+    flow/call-a-tool:
+proposal:
+  chose: new-capability
+  why: The door carries reads and writes alike, so write-entries is too narrow. No pain or goal says why it exists, so the new capability will show under 'the why is missing' until the owner gives the reason.

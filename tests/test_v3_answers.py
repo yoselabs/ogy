@@ -13,18 +13,18 @@ from tests.test_v3_receipts import persist_snapshot, shop
 from tests.test_v3_review_cards import delegate
 from tests.v3_records import command_answer, files, record_answer
 
-from ogy.v3 import answers, writer
-from ogy.v3.answers import answer_batch
-from ogy.v3.assignments import effective_answers
-from ogy.v3.fingerprints import fingerprint
-from ogy.v3.history_events import answer_binding, read_event, seal_answer
-from ogy.v3.model import Record, Value, record_data
-from ogy.v3.receipt_records import receipt_meaning
-from ogy.v3.receipts import locked_review
-from ogy.v3.review_cards import review_cards
-from ogy.v3.snapshot import Snapshot, base_path, load
-from ogy.v3.storage import read_baseline
-from ogy.v3.writer import save_batch
+from ogy import answers, writer
+from ogy.answers import answer_batch
+from ogy.assignments import effective_answers
+from ogy.fingerprints import fingerprint
+from ogy.history_events import answer_binding, read_event, seal_answer
+from ogy.model import Record, Value, record_data
+from ogy.receipt_records import receipt_meaning
+from ogy.receipts import locked_review
+from ogy.review_cards import review_cards
+from ogy.snapshot import Snapshot, base_path, load
+from ogy.storage import read_baseline
+from ogy.writer import save_batch
 
 
 def retained_content(snapshot: Snapshot) -> dict[str, Value]:

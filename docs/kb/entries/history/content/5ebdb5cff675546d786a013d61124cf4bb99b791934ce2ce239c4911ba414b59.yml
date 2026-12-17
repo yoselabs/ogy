@@ -1,0 +1,4 @@
+id: term-is-compressed
+kind: decision
+area: language
+says: A term holds its word, one line under 15 words, and the words to avoid; nothing else.

@@ -1,0 +1,29 @@
+id: related-cards-side-by-side
+kind: decision
+area: review
+says: "Two related waiting decisions may sit far apart in a round. Does each review card name the other, and does the round place them together? — Merged rule: Two waiting decisions whose options set the same entry, one of which links the other with `changes` or `because`, or which both cite one entry other than a principle in `because`, print decide with the other's number on their review cards and sit next to each other in one round; an address in text does not relate them."
+because:
+- decision/made-for-minds
+- decision/signal-cards-asked-alone
+options:
+- id: side-by-side
+  label: Waiting decisions that set the same entry, link each other with `changes` or `because`, or share a reason other than a principle print decide with Qn and sit together; a yes takes what it takes today
+- id: together-and-alone
+  label: Waiting decisions that set the same entry, link each other with `changes` or `because`, or share a reason other than a principle sit together; as a structural signal each needs its own yes
+- id: nothing
+  label: 'As today: rounds order review cards without regard to pairs'
+proposal:
+  chose: side-by-side
+  why: You see both halves of one choice at once; a pair does not mean a mistake, so yes all may still take it.
+  heard: Catch these with checks, so a second model is not needed to read every batch of decisions
+src:
+- location: src/ogy/related.py#groups
+  revision: unknown
+- location: src/ogy/related.py#related_pair
+  revision: unknown
+- location: src/ogy/related.py#arrange
+  revision: unknown
+- location: src/ogy/related.py#take
+  revision: unknown
+applies_to:
+- term/review-round

@@ -1,0 +1,17 @@
+id: word-senses
+kind: decision
+area: language
+says: The term `card` means an item of a review round, yet many uses mean a board card; board and Fable have no term. How are two senses kept apart?
+because:
+- decision/fix-the-class
+options:
+- id: split-terms
+  label: Each second sense becomes its own term (board card, review card); the bare word in text is then work in the areas where both live
+- id: collocations
+  label: Each term lists the phrases of its other senses; ogy reports the bare word outside them
+- id: nothing
+  label: As today
+proposal:
+  chose: split-terms
+  why: Two meanings need two words; the glossary already owns words.
+  heard: Find every similar case and fix it all; preventive detection is our constitution.

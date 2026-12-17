@@ -1,0 +1,12 @@
+id: area-first-wording
+kind: decision
+area: language
+says: Does the UI name an area first and call its two halves the business side and the software side, never showing the bare word product as a container?
+options:
+- id: area-first
+  label: Area first, then 'business side' or 'software side'
+- id: layer-first
+  label: 'Layer first as built: product / area'
+proposal:
+  chose: area-first
+  why: The owner's topic is the area; the layer word read first looks like a name.

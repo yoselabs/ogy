@@ -1,0 +1,6 @@
+id: see-the-product-map
+kind: flow
+area: inspection
+says: 'ogy shows the product as pages to dive through: a map of areas, an area page, and one drawn flow or lifecycle at a time, with every link a click away and the entries that wait for the owner in sight.'
+because:
+- pain/decisions-go-back-and-forth

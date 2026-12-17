@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
+by: owner
+before:
+  decision/v3-convert-id-clash-kinds: c3f74b30395789ff88be30a531fdec5e2160e64489bf249c9e80723e5ba5a5e2
+after:
+  decision/v3-convert-id-clash-kinds: c3f74b30395789ff88be30a531fdec5e2160e64489bf249c9e80723e5ba5a5e2
+choice:
+  decision: decision/v3-convert-id-clash-kinds
+  option: merge
+said: Merge each pair of one id into one v3 entry that keeps both sentences.
+receipt:
+  cards:
+  - decision/v3-convert-id-clash-kinds
+  targets: {}
+  effects:
+    decision/v3-convert-id-clash-kinds#merge: 989e96978913653c982e60025d7f344096fc5274186d0df712c2273a8de6c827
+    decision/v3-convert-id-clash-kinds#refuse: a4199c8a1161b418c35e05d3cd0614ac17509008a5c8117f7316ea64f129f9bb
+    decision/v3-convert-id-clash-kinds#rename: 69eb46644e0d967010055f15d85e2c737ac88519c8ef76e993b7689124d09f5e
+  authority:
+    decision/v3-convert-id-clash-kinds:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/v3-convert-id-clash-kinds
+      lines:
+      - 'decision/v3-convert-id-clash-kinds: "v1 holds an entity and a term of one id, and a principle and a decision of one id (5 groups); v3 ids are global. What does the conversion do with each pair?"'
+      - '  Common effects: none'
+      - '  Option merge: "Merge each pair into one v3 entry that keeps the id and carries both sentences" [proposed]'
+      - '    Proposal: {"chose": "merge", "heard": "The coordinator relayed that this id rule is the gap behind class A (10 decisions); lean: merge both.", "why": "A pair of one id names one concept twice; merging keeps both sentences and invents no id, as the rule and decision pairs show."}'
+      - '    Reviewed option: {"id": "merge", "label": "Merge each pair into one v3 entry that keeps the id and carries both sentences"}'
+      - '    Additional effects: none'
+      - '  Option refuse: "Refuse both sides of the pair, as today, and list them for you"'
+      - '    Reviewed option: {"id": "refuse", "label": "Refuse both sides of the pair, as today, and list them for you"}'
+      - '    Additional effects: none'
+      - '  Option rename: "One side keeps the id; you name a new v3 id for the other, pair by pair"'
+      - '    Reviewed option: {"id": "rename", "label": "One side keeps the id; you name a new v3 id for the other, pair by pair"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/v3-convert-v1-answers"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: ff671064e9f73f5173ba4bfaa510fdab4d4952f0668b627b9c902ae1984fe425
+at: '2026-12-17T05:57:54+01:00'
+binding: fc2d1636c58e1b5df4f611e98646867bf6d0614cbc7a44e1cca4ce24e1c5c056

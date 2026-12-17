@@ -1,0 +1,12 @@
+id: interface-kind
+kind: decision
+area: kind-model
+says: Are view and command one kind, interface, in the ArchiMate sense?
+options:
+- id: interface
+  label: 'One kind, interface: where an actor reaches the product; like an ArchiMate application interface, unlike a UML, Java or TypeScript interface'
+- id: keep
+  label: Keep view and command apart
+proposal:
+  chose: interface
+  why: One concept, one kind; a screen and a CLI command for one step are the same construct.

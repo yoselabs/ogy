@@ -10,9 +10,9 @@ from tests.conftest import commit, init_repo
 from tests.test_mcp_v3 import PET_SHOP, build_v3, pinned_repo, v3_verbs
 from tests.test_v3_receipts import persist_snapshot, shop
 
-from ogy.v3 import cli
-from ogy.v3.review_cards import review_cards
-from ogy.v3.snapshot import load
+from ogy import cli
+from ogy.review_cards import review_cards
+from ogy.snapshot import load
 
 
 @pytest.mark.parametrize("pinned", [False, True])

@@ -1,0 +1,4 @@
+id: intuitive-for-ai
+kind: decision
+area: principles
+says: 'The ontology reads the same to people and to models of any vendor: a reader of the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words that keep one reading.'

@@ -1,0 +1,13 @@
+id: harm-tags
+kind: parameter
+area: review
+says: The harm tags a kind or field may declare, in the order the review asks them.
+src:
+- location: src/ogy/declared.py#Declared.harms
+  revision: unknown
+value:
+- structure
+- tells-outside
+- irreversible
+- authorization
+unit: one of

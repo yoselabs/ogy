@@ -1,0 +1,5 @@
+id: operator
+kind: actor
+area: shared
+says: The person who runs the AI factory and watches what is ready, running and blocked.
+nature: human

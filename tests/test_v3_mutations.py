@@ -9,15 +9,15 @@ from tests.snapshot_templates import copy_template
 from tests.test_v3_writer import contents, creates
 from tests.v3_records import write_answer
 
-from ogy.v3 import snapshot as reader
-from ogy.v3 import writer
-from ogy.v3.cli import run
-from ogy.v3.inspections import fingerprint
-from ogy.v3.model import Value, record_data
-from ogy.v3.snapshot import Snapshot, load
-from ogy.v3.storage import read_baseline
-from ogy.v3.transactions import preview_batch
-from ogy.v3.writer import save_batch
+from ogy import snapshot as reader
+from ogy import writer
+from ogy.cli import run
+from ogy.inspections import fingerprint
+from ogy.model import Value, record_data
+from ogy.snapshot import Snapshot, load
+from ogy.storage import read_baseline
+from ogy.transactions import preview_batch
+from ogy.writer import save_batch
 
 
 def inspected(snapshot: Snapshot, address: str, operation: str, fields: Value, **extra: Value) -> Value:

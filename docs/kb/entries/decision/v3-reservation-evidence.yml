@@ -1,0 +1,19 @@
+id: v3-reservation-evidence
+kind: decision
+area: kind-model
+says: How does a v3 save made in a separate CLI call know that the identity reservations seen at preview are still there?
+because:
+- decision/v3-proposed-sections
+options:
+- id: seen-covers-reservations
+  label: The existing seen fingerprint also covers the reservations
+- id: evidence-field
+  label: A new reservation-evidence field in the batch
+- id: narrow
+  label: 'Not now: guarantee freshness within one call only'
+- id: integrity-fault
+  label: A lost reservation is a base fault the reader finds from durable removal records (slice 18)
+proposal:
+  chose: integrity-fault
+  why: "Fable: options 1 and 2 close only the preview-to-save window, not a ledger lost before preview; both would duplicate slice 18's event-derived reservations (one owner per fact); no wire field survives the Rust rewrite. Risk: the gap is forgotten, so finding 12's replay joins slice 18's acceptance."
+  heard: Ask Fable

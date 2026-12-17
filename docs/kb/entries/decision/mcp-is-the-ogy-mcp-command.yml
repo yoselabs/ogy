@@ -1,0 +1,4 @@
+id: mcp-is-the-ogy-mcp-command
+kind: decision
+area: mcp
+says: The MCP server is the subcommand `ogy mcp` of the CLI.

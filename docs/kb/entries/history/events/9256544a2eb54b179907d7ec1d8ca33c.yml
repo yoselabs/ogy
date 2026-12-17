@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/sets-and-parts: 52e550e1717dabf1513f48a63e619ab6b583380c6cfd38666270d34cf6538874
+after:
+  decision/sets-and-parts: 52e550e1717dabf1513f48a63e619ab6b583380c6cfd38666270d34cf6538874
+choice:
+  decision: decision/sets-and-parts
+  option: fields-only
+said: "A: the option sets the workflow's own fields; its steps come in the same write"
+receipt:
+  cards:
+  - decision/sets-and-parts
+  targets: {}
+  effects:
+    decision/sets-and-parts#fields-only: 35f1108e4166e3fe7d77ef19b286dd9dd9022fd0acc1642c60651a4e55b651dd
+    decision/sets-and-parts#parts-too: ce4c6c73352f1c14be16441525e06f6f12b3736f4bdad30a791d4494ae6e18a9
+  authority:
+    decision/sets-and-parts:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/sets-and-parts
+      lines:
+      - "decision/sets-and-parts: \"When an option of a decision brings a whole workflow, does its sets hold the steps too, or only the workflow's own fields?\""
+      - '  Common effects: none'
+      - "  Option fields-only: \"Only the workflow's own fields: its parts come in the same write; null still removes the whole workflow\" [proposed]"
+      - '    Proposal: {"chose": "fields-only", "why": "It works today in both directions: the option brings the workflow and not-now takes it away with its parts. One case so far, and no flexibility until a case needs it."}'
+      - "    Reviewed option: {\"id\": \"fields-only\", \"label\": \"Only the workflow's own fields: its parts come in the same write; null still removes the whole workflow\"}"
+      - '    Additional effects: none'
+      - '  Option parts-too: "sets may hold the parts too, compared as written while the option is in force"'
+      - '    Reviewed option: {"id": "parts-too", "label": "sets may hold the parts too, compared as written while the option is in force"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 0b11e31da65b37c3c1c7b9233d669817229e49fa306413d16b16521aba81d7c1
+at: '2026-11-26T16:54:36+01:00'
+binding: e9cd410a820f6d5783ec417a73ca90be2980e533b7eda8218676494b2233056d

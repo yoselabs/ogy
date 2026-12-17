@@ -1,0 +1,52 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/word-limits-on-write: 80e01d8e288ef50d8fb0438d74d142ee3398240399989c00debcdcd2e51aba93
+after:
+  decision/word-limits-on-write: 80e01d8e288ef50d8fb0438d74d142ee3398240399989c00debcdcd2e51aba93
+choice:
+  decision: decision/word-limits-on-write
+  option: paraphrases-and-questions
+said: Agrees with the limits on write, and asks how agents learn to fit them
+receipt:
+  cards:
+  - decision/word-limits-on-write
+  targets: {}
+  effects:
+    decision/word-limits-on-write#paraphrases-and-questions: 7754d9efb5c04ba197557a2696befa4d6b9a8aa4252ecb4678c9da303439a207
+    decision/word-limits-on-write#paraphrases: 72b9350723fbe9d3e9b354391a10852c20031403bd82b5b34157987edbcc101b
+    decision/word-limits-on-write#none: 05b5738fa9fb532f857989c6e4789a74f92ce4fc1cab141592d50440bb0f7fb0
+  authority:
+    decision/word-limits-on-write:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/word-limits-on-write
+      lines:
+      - 'decision/word-limits-on-write: "Which fields does a write refuse past a word limit?"'
+      - '  Common effects: none'
+      - '  Option paraphrases-and-questions: "`said`, `note` and `heard` under 25 words; a written or changed question or option label under 40. A decision touched for any reason is shortened then." [proposed]'
+      - '    Proposal: {"chose": "paraphrases-and-questions", "heard": "Deterministic assistance so the agent does not forget a step", "why": "wording-standard asks for the fewest words; a refusal at write time enforces it on what is touched, with no backfill."}'
+      - '    Reviewed option: {"id": "paraphrases-and-questions", "label": "`said`, `note` and `heard` under 25 words; a written or changed question or option label under 40. A decision touched for any reason is shortened then."}'
+      - '    Additional effects: none'
+      - '  Option paraphrases: "Only `said`, `note` and `heard`, under 25 words; questions and labels stay free."'
+      - '    Reviewed option: {"id": "paraphrases", "label": "Only `said`, `note` and `heard`, under 25 words; questions and labels stay free."}'
+      - '    Additional effects: none'
+      - '  Option none: "No limit: length stays a habit."'
+      - '    Reviewed option: {"id": "none", "label": "No limit: length stays a habit."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/intuitive-for-ai", "decision/deterministic-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: f64676428cb911f66fba2b753fcd0d40000e9acd4d1e7eeb60e5e9ed9b305e3e
+note: Asks whether glossary words should count less, or the limit be tighter
+at: '2026-11-28T20:47:38+01:00'
+binding: f4a56c9482bcedd1eed79a87fe3d4c2958a2e0a8064892e4bde0734146081602

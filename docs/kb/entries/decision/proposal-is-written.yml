@@ -1,0 +1,14 @@
+id: proposal-is-written
+kind: decision
+area: kind-model
+says: Is a proposed entry written and agreed by its own review card, or asked as a decision first?
+because:
+- pain/flooded-with-questions
+options:
+- id: write-the-entry
+  label: A proposed entry is written and waits for its review card; a decision is written only for two or more alternatives one could live with, a no to something that exists, or a choice with no entry
+- id: decision-first
+  label: 'As today: every proposal becomes a decision before it is acted on'
+proposal:
+  chose: write-the-entry
+  why: The card already offers yes, a reworded sentence and no; a decision around a confirmation asks the same yes twice (goal fewest-questions, pain flooded-with-questions). Safe only behind the four safeguards.

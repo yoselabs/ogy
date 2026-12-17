@@ -1,0 +1,28 @@
+id: option-effects-declared
+kind: decision
+area: writes
+says: Each reader of an option picks by hand which of its fields to read, so a field with an effect, such as `delegates`, hides from some of them. Are those fields declared once and read from that list?
+because:
+- decision/fix-the-class
+- decision/one-owner-per-fact
+options:
+- id: option-fields
+  label: The decision kind file lists the option fields that have an effect, today `sets` and `delegates`; the review card, the fingerprint, the comparison of options and the trial of each option read that list, with a test per field
+- id: every-kind
+  label: 'For every kind: the fingerprint, the review card, the comparison and the trial of each option read the fields and links each kind file declares as carrying meaning, never a list in code; a test per field'
+- id: nothing
+  label: 'As today: each reader keeps its own list of fields'
+proposal:
+  chose: every-kind
+  why: Fable traces `delegates`, a link change the fingerprint misses and a hidden `heard` to one cause, a list of fields kept by hand; `constitution/principle/fix-the-class` asks for the whole class, and bead ogy-xdtq is a field of an entry, not of an option.
+src:
+- location: src/ogy/meaning.py#effects
+  revision: unknown
+- location: src/ogy/meaning.py#meaning
+  revision: unknown
+- location: src/ogy/seen.py#shown_print
+  revision: unknown
+- location: src/ogy/optioncard.py#then_lines
+  revision: unknown
+applies_to:
+- term/decision

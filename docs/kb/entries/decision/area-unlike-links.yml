@@ -1,0 +1,12 @@
+id: area-unlike-links
+kind: decision
+area: kind-model
+says: How does an area say what belongs next door?
+options:
+- id: links-and-says
+  label: unlike links the areas; their clauses move into says
+- id: items
+  label: unlike holds items, each an area link with its text
+proposal:
+  chose: links-and-says
+  why: No new part kind; the harmony review proposed folding the text into says.

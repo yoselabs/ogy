@@ -1,0 +1,23 @@
+id: guided-agent
+kind: decision
+area: inspection
+says: Does ogy become a system that tells an agent, at every step, what it owes next and how to choose?
+options:
+- id: goal
+  label: 'A goal with the pain it relieves: every step tells the agent what it owes next and how to choose; each gap found becomes a decision'
+  sets:
+    pain/agent-guesses-next-step:
+      wanted: At every step, an agent working through ogy is told what it owes next and how to choose among its options.
+      says: An agent working through ogy works out alone what it owes next and how to choose; ogy speaks only after a wrong write.
+- id: sharpen
+  label: 'No new goal: `product/inspection/goal/work-follows-the-kb` gains that each work item says how to do it and how to choose'
+  sets:
+    pain/agent-guesses-next-step:
+- id: not-now
+  label: Not now
+  sets:
+    pain/agent-guesses-next-step:
+proposal:
+  chose: goal
+  why: A result the product exists to reach is a goal; its pain names the gap, and each unguided step found later is a decision under it.
+  heard: Wants ogy to guide an AI agent on everything, at every step

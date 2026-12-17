@@ -1,0 +1,15 @@
+id: inbox-empties
+kind: decision
+area: checks
+says: After the answer the agent moves the starter decision out of the inbox; nothing checks it did. Should an answered starter decision still in the inbox be work?
+because:
+- decision/fix-the-class
+options:
+- id: work
+  label: 'An answered decision or entry still in an inbox area is work: move it; ogy move also carries its null addresses'
+- id: nothing
+  label: As today
+proposal:
+  chose: work
+  why: The inbox is a queue; an answered item left there is a step skipped.
+  heard: Find every similar case and fix it all; preventive detection is our constitution.

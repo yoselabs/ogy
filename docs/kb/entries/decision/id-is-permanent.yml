@@ -1,0 +1,4 @@
+id: id-is-permanent
+kind: decision
+area: storage
+says: An id changes only through `ogy move`, which names the new address wherever the old one was in the same write; the title is renamed freely.

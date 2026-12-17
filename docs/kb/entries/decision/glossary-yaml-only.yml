@@ -1,0 +1,19 @@
+id: glossary-yaml-only
+kind: decision
+area: storage
+says: Is there a glossary document besides the YAML list?
+options:
+- id: yaml-only
+  label: The YAML list only; `ogy glossary` prints it
+- id: generated
+  label: A generated Markdown page pinned by a test
+- id: yaml-per-area
+  label: YAML only, a glossary.yml in each area and at each layer root
+- id: yaml
+  label: YAML only; where the files live is the layout's
+- id: no-rule
+  label: YAML only; where the files live is the layout's; this answer keeps it, no rule
+proposal:
+  chose: yaml-per-area
+  why: The files mirror the areas, so reading the folder reads the same model.
+  heard: A glossary file per area

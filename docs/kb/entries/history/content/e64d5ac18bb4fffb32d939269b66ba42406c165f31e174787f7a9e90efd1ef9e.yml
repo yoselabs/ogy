@@ -1,0 +1,24 @@
+id: re-ask-cites-a-later-answer
+kind: decision
+area: writes
+says: A proposal that asks an answered decision again often names a later answer as its cause. Must each answered decision it names be answered after the answer in force?
+because:
+- decision/fix-the-class
+- decision/re-ask-conditions
+- decision/new-decision-meets-its-neighbours
+options:
+- id: why-names-later
+  label: 'The cause stays prose: each answered decision a re-ask proposal names in `why` has its newest answer after the answer in force; one answered earlier is refused at write'
+- id: changes-link-later
+  label: "The cause is the `changes` link: a put adding one is refused when the linking decision's newest answer is older than the linked decision's answer in force; an unanswered linking decision passes; it is not checked again later"
+- id: nothing
+  label: "As today: the dates of a re-ask's cause are not checked"
+proposal:
+  chose: changes-link-later
+  why: The answers of 2026-12-02 on `software/ontology/decision/new-decision-meets-its-neighbours` and `software/ontology/decision/changed-by-is-shown` make the `changes` link the cause of a re-ask; a check on the prose in `why` would hold a form those answers replace.
+  heard: Catch these with checks, so a second model is not needed to read every batch of decisions
+src:
+- location: src/ogy/changeslater.py#refused
+  revision: unknown
+applies_to:
+- term/decision

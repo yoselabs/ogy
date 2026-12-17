@@ -1,0 +1,20 @@
+id: contextual-view-structure
+kind: decision
+area: inspection
+says: How are situation-specific representations of entries built?
+because:
+- decision/one-owner-per-fact
+- decision/reason-of-a-product-entry
+options:
+- id: projection
+  label: Derive shared inspection data, then compose kind recipes in context adapters
+- id: matrix
+  label: Maintain an independent renderer for every supported kind and context
+- id: generic
+  label: Use a generic board card with kind-driven slots everywhere
+- id: no
+  label: Keep the current rendering structure for now
+proposal:
+  chose: projection
+  why: Typed fact selection has one owner and is reusable by agents; kind recipes preserve distinct meanings while context adapters share layout and interaction.
+  heard: Wants each entry to have a suitable representation for its situation and asks whether a separate view for each is the right structure.

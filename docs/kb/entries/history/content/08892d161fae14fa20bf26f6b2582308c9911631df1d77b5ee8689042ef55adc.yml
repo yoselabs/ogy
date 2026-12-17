@@ -1,0 +1,19 @@
+id: addresses-in-text-resolve
+kind: decision
+area: writes
+says: Addresses in text and in code citations can point at nothing. Should every address-shaped token in KB text and every cited 'decision <address>' resolve, live or removed?
+because:
+- decision/fix-the-class
+options:
+- id: resolve
+  label: A put refuses an address in text that resolves to nothing live or removed; ogy check reports a code citation that does not resolve
+- id: nothing
+  label: As today
+- id: commands-too
+  label: As resolve, and a backticked `ogy <command>` must name a command ogy has; a removed command is refused at write and work where it already stands
+- id: forms-resolve
+  label: "Every address resolves, and every backticked `ogy` line parses against ogy's command-line parser: command, flags and the form of each argument; refused at write, work where it already stands"
+proposal:
+  chose: commands-too
+  why: 'The case that moved the proposal to parsing whole command lines was wrong: `ogy show <layer>/<area>` is a form `software/cli/decision/area-map` decided and ogy has not built, and `show` takes a free string, so a parser would refuse a decided form. Checking command names, as answered on 2026-12-02, stays the proposal; parsing every form remains the alternative.'
+  heard: Catch these with checks, so a second model is not needed to read every batch of decisions

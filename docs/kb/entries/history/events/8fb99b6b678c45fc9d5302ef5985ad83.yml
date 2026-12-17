@@ -1,0 +1,63 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/built-line-writer: 4e7e3bec37d717b7a5e5e0634ab46fe48a2ae5d0e5e9f841c48772a3085c0a3b
+after:
+  decision/built-line-writer: 4e7e3bec37d717b7a5e5e0634ab46fe48a2ae5d0e5e9f841c48772a3085c0a3b
+choice:
+  decision: decision/built-line-writer
+  option: pairs-or-statement
+said: 'Yes: a change clears when the entry and its own test or place move together, else a statement shown to the owner'
+receipt:
+  cards:
+  - decision/built-line-writer
+  targets: {}
+  effects:
+    decision/built-line-writer#test-run-writes: 36bc18a280b02ab559ec55b9ea9d3681af09bdb100428029bc497afca8b043eb
+    decision/built-line-writer#agent-command: f19dc97f015002e07804bcc1d8611bb58249e632b6750a4ee48e633305cf8ff6
+    decision/built-line-writer#no-record: c92b11a419a0c50577cfd06320a2caae7f5d8ff0ad2791b60e1ad8a0ba90d45f
+    decision/built-line-writer#test-run-writes-fingerprint: 43616b04523b51d64f07410f1a5a50ed608aac9fc7e7c9e2b10b005a218a1f35
+    decision/built-line-writer#pairs-or-statement: 87ff77b0187b0b3494cbeb10469f39b13fdb65b3084f2a3a238d412a7370fa09
+    decision/built-line-writer#pairs-or-sealed: e71b6dd5e73ee5aa59ab0dd904d632f2498cf78153930479da3434fd9262a1fa
+  authority:
+    decision/built-line-writer:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/built-line-writer
+      lines:
+      - "decision/built-line-writer: \"A built line records that an entry was as it is when its proof passed. Today no command writes one: only a move and the tests call it, ogy's own knowledge base has 0 built files and 82 unbuilt rows, and a proof is checked only for its spelling. Who writes a built line?\""
+      - '  Common effects: none'
+      - '  Option test-run-writes: "The test run in the gate reports which proofs passed and ogy writes their built lines, with fingerprint and commit; a proof must name a test that exists"'
+      - '    Reviewed option: {"id": "test-run-writes", "label": "The test run in the gate reports which proofs passed and ogy writes their built lines, with fingerprint and commit; a proof must name a test that exists"}'
+      - '    Additional effects: none'
+      - '  Option agent-command: "An agent stamps a built line by a command after running the tests"'
+      - '    Reviewed option: {"id": "agent-command", "label": "An agent stamps a built line by a command after running the tests"}'
+      - '    Additional effects: none'
+      - '  Option no-record: "No built record: an entry with a proof counts as built"'
+      - '    Reviewed option: {"id": "no-record", "label": "No built record: an entry with a proof counts as built"}'
+      - '    Additional effects: none'
+      - '  Option test-run-writes-fingerprint: "As test-run-writes, built with two differences: the lines are written by a test run asked for with --ogy-stamp (just stamp), not by every gate run, because the gate runs in the Git hooks and writing there would leave files uncommitted; and a line holds the build hash and the src receipts, while the commit that adds it is read from Git, since a line cannot name the commit that holds it. A failed proof deletes its line"'
+      - '    Reviewed option: {"id": "test-run-writes-fingerprint", "label": "As test-run-writes, built with two differences: the lines are written by a test run asked for with --ogy-stamp (just stamp), not by every gate run, because the gate runs in the Git hooks and writing there would leave files uncommitted; and a line holds the build hash and the src receipts, while the commit that adds it is read from Git, since a line cannot name the commit that holds it. A failed proof deletes its line"}'
+      - '    Additional effects: none'
+      - "  Option pairs-or-statement: \"A line holds a hash per field, input and proof; a green run clears a change only when the entry's own test or place moved too; else the working agent's statement, listed to the owner\" [proposed]"
+      - '    Proposal: {"chose": "pairs-or-statement", "heard": "The agent gives the test ids and says whether it is built; maybe a separate agent seals a provable entry.", "why": "A green rerun then clears nothing a person owes: an entry and its witness move together, or someone says why one moved alone, in words the owner is shown (`software/ontology/decision/error-first`). A second agent for every statement doubles the passes while listing already shows each statement to the owner."}'
+      - "    Reviewed option: {\"id\": \"pairs-or-statement\", \"label\": \"A line holds a hash per field, input and proof; a green run clears a change only when the entry's own test or place moved too; else the working agent's statement, listed to the owner\"}"
+      - '    Additional effects: none'
+      - '  Option pairs-or-sealed: "As a line per field, input and proof cleared by the entry and its own test or place moving together, but a statement is taken only from a second agent or the owner"'
+      - '    Reviewed option: {"id": "pairs-or-sealed", "label": "As a line per field, input and proof cleared by the entry and its own test or place moving together, but a statement is taken only from a second agent or the owner"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/error-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 9be2bc3ae5fff2a24016a24e1950e7001ed5a8610687b8496d2fd88dd516c8bf
+at: '2026-12-04T01:36:52+01:00'
+binding: 71cec78c41146b00982e5aa1bf721dc5d929e5235943970b3514aa1f15d8f3a8

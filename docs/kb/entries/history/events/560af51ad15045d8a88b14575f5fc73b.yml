@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+by: owner
+before:
+  decision/unused-is-work: 4fccadd11d95f0e60edc9d25a9d9a221768b27fed9948ca0c9cdef16fd071066
+after:
+  decision/unused-is-work: 4fccadd11d95f0e60edc9d25a9d9a221768b27fed9948ca0c9cdef16fd071066
+choice:
+  decision: decision/unused-is-work
+  option: work
+said: 'Yes, all four: unused is work left with status unused, not an error'
+receipt:
+  cards:
+  - decision/unused-is-work
+  targets: {}
+  effects:
+    decision/unused-is-work#work: 7630b101507620a804d2379358915c9b9719e232d0bf9bd3418ef236e9b52af9
+    decision/unused-is-work#error: 448a21e4afe59c9e9a1b1ca08af3e665b0b89f051756573468576ee4d1ca8b10
+  authority:
+    decision/unused-is-work:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/unused-is-work
+      lines:
+      - 'decision/unused-is-work: "How is an entry nothing uses reported?"'
+      - '  Common effects: none'
+      - '  Option work: "Work left with status unused, computed from links" [proposed]'
+      - '    Proposal: {"chose": "work", "why": "ogy check would be red on 82 entries until the sorting round."}'
+      - '    Reviewed option: {"id": "work", "label": "Work left with status unused, computed from links"}'
+      - '    Additional effects: none'
+      - '  Option error: "An error in ogy check"'
+      - '    Reviewed option: {"id": "error", "label": "An error in ogy check"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: cb329a477f66438e22977a216ba5793a5cc0aa6acebacb19274eaedb3caa0209
+at: '2026-11-20T03:51:47+01:00'
+binding: f2ba5bc1d8f5f6888567cf938be3ea2f7fbbfe4d8ca533c719b109dd39ea5599

@@ -1,0 +1,19 @@
+id: v3-history-layout
+kind: decision
+area: kind-model
+says: How does a v3 base store its durable event history on disk?
+because:
+- decision/v3-reservation-evidence
+options:
+- id: event-files
+  label: One file per event plus content files named by fingerprint
+- id: history-plus-content
+  label: One history file plus immutable content files
+- id: single-file
+  label: One YAML file holding events and content
+- id: decision-embedded
+  label: 'No history store: each decision keeps its own answer trail, each area a reserved-id list'
+proposal:
+  chose: event-files
+  why: 'Fable and Astra both pick the designed history over an answer trail inside decisions: receipts span several decisions and states never committed must be recoverable (slices 18, 25, 29), which Git cannot do. Trimmed: decision files hold no answer field (slice 19 removes the inline path), event identity is separate from content identity, and forked answers after a merge are reported, not ordered by time.'
+  heard: Ask Fable and Astra; I would not mind continuing with the initial design

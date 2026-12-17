@@ -1,0 +1,12 @@
+id: one-decision-screen
+kind: decision
+area: review
+says: "Are the waiting list, the decision page and the review flow merged into one screen: a list to enter, a card to answer, one rule for the AI's pick, and the decision's own earlier answers beside it?"
+options:
+- id: one-screen
+  label: "One screen: list in, review card to answer, the decision's history beside it"
+- id: keep-three
+  label: Keep the three screens as built
+proposal:
+  chose: one-screen
+  why: The same question reads the same way wherever the owner meets it, and one rule for the pick holds at every door.

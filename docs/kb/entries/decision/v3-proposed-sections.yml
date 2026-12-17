@@ -1,0 +1,16 @@
+id: v3-proposed-sections
+kind: decision
+area: kind-model
+says: Which of the 17 proposed sections of design-v3 stand, judged only on what a real case needs from now on?
+because:
+- decision/earned-on-a-real-case
+options:
+- id: merged
+  label: "Fable's set: strike source inspection, evidence claims, selected execution, definition hints, unknown placement and the status prefix; cut the protected batch to its R3 refusal and the choice hints to the fill marker and single-option hint; keep the rest"
+- id: astra
+  label: "Astra's set: strike source inspection, selected execution, definition hints, unknown placement, the protected batch and the status prefix; cut five others down"
+- id: all
+  label: All 17 stand as written
+proposal:
+  chose: merged
+  why: Both reviewers strike five of these; Fable's case is stronger on evidence claims and the protected batch; each kept section has a T1 or pet-shop case.

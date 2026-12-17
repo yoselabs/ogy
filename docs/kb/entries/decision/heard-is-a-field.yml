@@ -1,0 +1,12 @@
+id: heard-is-a-field
+kind: decision
+area: kind-model
+says: Is what the owner said that a proposal rests on a text field of the proposal, instead of a part kind of its own?
+options:
+- id: field
+  label: '`heard` is a text field of the proposal, a short paraphrase; the heard kind goes'
+- id: keep
+  label: Keep heard as a part with `said`
+proposal:
+  chose: field
+  why: One kind fewer and the same card; nothing read the part but its one field.

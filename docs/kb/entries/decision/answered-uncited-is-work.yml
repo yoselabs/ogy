@@ -1,0 +1,19 @@
+id: answered-uncited-is-work
+kind: decision
+area: cli
+says: Is an answered decision of software/ontology whose options set no entry, and that no kind file or field cites with `because`, listed as work left?
+because:
+- decision/deterministic-first
+- decision/fix-the-class
+- decision/one-owner-per-fact
+options:
+- id: computed
+  label: 'Yes: `ogy work` lists such a decision as `uncited`, and the tracker runner takes it from there; decision beads opened by hand stop'
+- id: by-hand
+  label: 'As today: the session that records the answer opens a decision bead'
+- id: decision-citation-does-not-clear
+  label: 'Computed as today; a `because` from another decision does not clear it: only an entry it sets, a kind file, an entry that is no decision, or code'
+proposal:
+  chose: decision-citation-does-not-clear
+  why: Five answered decisions in software/structure hold facts no build read prints; a citation from another decision hides them.
+  heard: Decisions are first-class; context holds only what a use case or stage needs.

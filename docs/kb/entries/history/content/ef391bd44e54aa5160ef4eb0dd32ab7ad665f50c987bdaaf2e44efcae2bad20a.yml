@@ -1,0 +1,15 @@
+id: why-fewest-questions
+kind: decision
+area: review
+says: Why ask the owner only what the sources do not answer, a few cards at a time?
+options:
+- id: this-pain
+  label: 'Yes, that is the pain: keep the goal'
+  sets:
+    pain/flooded-with-questions:
+      wanted: The owner is asked only what the sources do not answer, a few cards at a time, each with a recommended answer.
+- id: drop
+  label: Not a goal of ogy
+proposal:
+  chose: this-pain
+  why: A guess from what the code does; the owner's words replace it.

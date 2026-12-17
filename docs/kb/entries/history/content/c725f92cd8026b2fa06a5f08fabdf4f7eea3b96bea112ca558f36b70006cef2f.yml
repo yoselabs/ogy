@@ -1,0 +1,4 @@
+id: ogy
+kind: term
+area: shared
+says: 'The tool: a checked YAML knowledge base kept in Git, with a library, a command line, an MCP server and skills for agents.'

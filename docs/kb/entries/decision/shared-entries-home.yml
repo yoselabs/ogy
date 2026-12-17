@@ -1,0 +1,22 @@
+id: shared-entries-home
+kind: decision
+area: language
+says: 'Terms already have a home rule (product/language/decision/glossary-per-layer). Does the same hold for every shared thing, a term or an actor: where does it live, and who enforces it?'
+options:
+- id: a
+  label: 'One area uses it: it lives in that area; two use it: it lives at the layer root; ogy check enforces it'
+- id: b
+  label: Only terms follow the home rule; an actor lives wherever it was first written
+- id: c
+  label: Only terms, actors and sets follow the home rule; an entry with behaviour or a decision stays in its owning area and is linked
+- id: shared-area
+  label: A reserved area `shared` in each layer holds the terms, actors and sets two areas use; every address keeps its area
+- id: guidance
+  label: Placement is guidance, not enforced; ogy check reads only that the area `shared` holds the kinds marked shared
+- id: guidance-reworded
+  label: "As guidance, with the rule's sentence corrected: it says enum, not set, and names no files"
+- id: kind-guidance-owns
+  label: "No rule entry: the kind files' guidance already owns where a term, an actor or an enum lives (area, actor, term and enum say so); the rule is removed with this decision as its reason"
+proposal:
+  chose: guidance-reworded
+  why: 'The answer in force is guidance, given under a delegation, and it matches what is built. Its sentence says `a set`, which is no kind (the kind is enum), and names two files, which storage-is-a-projection rules out. A chosen option is never edited, so the corrected sentence is a new option. Before: guidance.'

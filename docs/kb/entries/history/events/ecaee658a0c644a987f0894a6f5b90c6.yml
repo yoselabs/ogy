@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/stop-exceptions-computed: 43ed8c4e8b2a0fd6d3643f9ed599a7f4d0598c1bf352214f62c8ea863a84649b
+after:
+  decision/stop-exceptions-computed: 43ed8c4e8b2a0fd6d3643f9ed599a7f4d0598c1bf352214f62c8ea863a84649b
+choice:
+  decision: decision/stop-exceptions-computed
+  option: from-rows
+said: Take all the agent's picks
+receipt:
+  cards:
+  - decision/stop-exceptions-computed
+  targets: {}
+  effects:
+    decision/stop-exceptions-computed#from-rows: 52921ca79f9530f0e0b7de39364622ef1a22e80609177750f56ef61a2b0454b7
+    decision/stop-exceptions-computed#agent-tags: 8cea7cf5456d54eba548533f4f4c41039188bd422d8b663977f7351e9ebf52d0
+  authority:
+    decision/stop-exceptions-computed:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/stop-exceptions-computed
+      lines:
+      - 'decision/stop-exceptions-computed: "What tells ogy that an entry moves money, tells an outside party, ends irreversibly or needs a permission, so its build waits?"'
+      - '  Common effects: none'
+      - '  Option from-rows: "Computed from rows (tells-outside, irreversible and authorization effects, a money attribute); such a row no answer set waits" [proposed]'
+      - '    Proposal: {"chose": "from-rows", "why": "Deterministic and closes the write-around; the harm-tag term would be sharpened."}'
+      - '    Reviewed option: {"id": "from-rows", "label": "Computed from rows (tells-outside, irreversible and authorization effects, a money attribute); such a row no answer set waits"}'
+      - '    Additional effects: none'
+      - '  Option agent-tags: "The agent tags the decision that sets it"'
+      - '    Reviewed option: {"id": "agent-tags", "label": "The agent tags the decision that sets it"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/agent-guesses-next-step", "decision/why-stops"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 84dab0b645a1d9ffc2e17bd2618dd96a39ef5668806ea2cdb93bfe09b5b9a2b0
+at: '2026-12-01T14:20:36+01:00'
+binding: 7e58d83360bd0fb28b84edcedd3ad4e16feb4b3713ff4a2bbaf2f3dac3e1aa99

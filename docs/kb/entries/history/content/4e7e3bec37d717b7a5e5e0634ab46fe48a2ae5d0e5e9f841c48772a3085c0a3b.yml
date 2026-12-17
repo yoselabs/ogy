@@ -1,0 +1,23 @@
+id: built-line-writer
+kind: decision
+area: kind-model
+says: "A built line records that an entry was as it is when its proof passed. Today no command writes one: only a move and the tests call it, ogy's own knowledge base has 0 built files and 82 unbuilt rows, and a proof is checked only for its spelling. Who writes a built line?"
+because:
+- decision/error-first
+options:
+- id: test-run-writes
+  label: The test run in the gate reports which proofs passed and ogy writes their built lines, with fingerprint and commit; a proof must name a test that exists
+- id: agent-command
+  label: An agent stamps a built line by a command after running the tests
+- id: no-record
+  label: 'No built record: an entry with a proof counts as built'
+- id: test-run-writes-fingerprint
+  label: 'As test-run-writes, built with two differences: the lines are written by a test run asked for with --ogy-stamp (just stamp), not by every gate run, because the gate runs in the Git hooks and writing there would leave files uncommitted; and a line holds the build hash and the src receipts, while the commit that adds it is read from Git, since a line cannot name the commit that holds it. A failed proof deletes its line'
+- id: pairs-or-statement
+  label: A line holds a hash per field, input and proof; a green run clears a change only when the entry's own test or place moved too; else the working agent's statement, listed to the owner
+- id: pairs-or-sealed
+  label: As a line per field, input and proof cleared by the entry and its own test or place moving together, but a statement is taken only from a second agent or the owner
+proposal:
+  chose: pairs-or-statement
+  why: 'A green rerun then clears nothing a person owes: an entry and its witness move together, or someone says why one moved alone, in words the owner is shown (`software/ontology/decision/error-first`). A second agent for every statement doubles the passes while listing already shows each statement to the owner.'
+  heard: The agent gives the test ids and says whether it is built; maybe a separate agent seals a provable entry.

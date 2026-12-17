@@ -1,0 +1,15 @@
+id: style-book-home
+kind: decision
+area: kind-model
+says: 'Where do the many small UI decisions made while building the board (arrows hop over arrows, colour carries meaning, anything named is a link, icons per kind, hover then pin) live: as principles, rules and decisions in the knowledge base, as viewer configuration only, or in a new kind?'
+options:
+- id: entries-and-viewer-tokens
+  label: Principles for the big rules, rule entries for the small ones, decisions for the reasons; colours, icon names and spacing stay viewer data
+- id: viewer-only
+  label: Everything stays in the viewer's own configuration and documentation
+- id: new-kind
+  label: A new kind (style or token) holds the style rules and values
+proposal:
+  chose: entries-and-viewer-tokens
+  why: Rules and reasons are requirements the knowledge base already knows how to hold and check; values are viewer data.
+  heard: Many micro decisions together make a style book; it should live somewhere in ogy if ogy allows it.

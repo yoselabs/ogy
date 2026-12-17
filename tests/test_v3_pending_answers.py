@@ -10,20 +10,20 @@ from tests.test_v3_receipts import granted_shop, persist_snapshot, shop
 from tests.v3_records import choose as choose_answer
 from tests.v3_records import files
 
-from ogy.v3 import answers
-from ogy.v3.answers import answer_batch
-from ogy.v3.assignments import effective_answers, pending_answers, prescriptions
-from ogy.v3.checks import check
-from ogy.v3.cli import run
-from ogy.v3.find import search
-from ogy.v3.model import Record, Value, record_data
-from ogy.v3.review_cards import review_cards
-from ogy.v3.review_history import recorded_choices
-from ogy.v3.show_readback import readback_view
-from ogy.v3.snapshot import base_path, load
-from ogy.v3.storage import read_baseline
-from ogy.v3.work import computed_work
-from ogy.v3.writer import save_batch
+from ogy import answers
+from ogy.answers import answer_batch
+from ogy.assignments import effective_answers, pending_answers, prescriptions
+from ogy.checks import check
+from ogy.cli import run
+from ogy.find import search
+from ogy.model import Record, Value, record_data
+from ogy.review_cards import review_cards
+from ogy.review_history import recorded_choices
+from ogy.show_readback import readback_view
+from ogy.snapshot import base_path, load
+from ogy.storage import read_baseline
+from ogy.work import computed_work
+from ogy.writer import save_batch
 
 captured_shop = capture.captured_shop
 

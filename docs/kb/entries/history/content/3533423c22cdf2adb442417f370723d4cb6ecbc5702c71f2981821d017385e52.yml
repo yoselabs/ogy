@@ -1,0 +1,18 @@
+id: answer-needs-decided
+kind: decision
+area: writes
+says: Does `ogy answer` refuse an agent answer whose chosen option has no `decided` and no `--decided`?
+because:
+- decision/deterministic-first
+- decision/decision-statement
+options:
+- id: refuse
+  label: CLI and MCP answers are refused (exit 3) with the instruction to pass `--decided`; board answers stay `unstated` work.
+- id: work
+  label: 'As now: every missing line is `unstated` work.'
+- id: at-put
+  label: Every option carries its `decided` line from its put; reply, the board and answer then record it, and none is left unstated
+proposal:
+  chose: at-put
+  why: A yes all left six lines unstated on 2026-12-01; the line is known when the option is written.
+  heard: Find every similar case and fix it all; preventive detection is our constitution.

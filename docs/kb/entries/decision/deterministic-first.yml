@@ -1,0 +1,15 @@
+id: deterministic-first
+kind: decision
+area: principles
+says: 'Does the constitution gain the principle that what a program can compute, check or render is done by the program, and does it take the place of `constitution/principle/missing-is-computed`? — Merged principle: What a program can compute, check or render is done by the program: nothing it can know is marked by hand, and a skill or a prompt carries only what needs judgement.'
+options:
+- id: one-principle
+  label: One principle deterministic-first with the sentence above; `constitution/principle/missing-is-computed` is removed with this decision as its reason
+- id: two-principles
+  label: A second principle only about skills and prompts; `constitution/principle/missing-is-computed` stays
+- id: no-principle
+  label: No principle; the note on `software/ontology/decision/skill-is-an-interface` stays
+proposal:
+  chose: one-principle
+  why: 'One value, one sentence: fewer principles for every agent to read first, as the owner asked.'
+  heard: We should prefer deterministic logic rather than skills and prompts.

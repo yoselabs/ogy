@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/first-lines-are-baseline: 0a569b46a8ce25046526f57e165fe684ebaefe912a713f67bcb2fcbeac1ba6b2
+after:
+  decision/first-lines-are-baseline: 0a569b46a8ce25046526f57e165fe684ebaefe912a713f67bcb2fcbeac1ba6b2
+choice:
+  decision: decision/first-lines-are-baseline
+  option: baseline-listed
+said: 'Yes: first lines are a baseline, counted apart'
+receipt:
+  cards:
+  - decision/first-lines-are-baseline
+  targets: {}
+  effects:
+    decision/first-lines-are-baseline#baseline-listed: 4d5ef9088ae1ab05be0eeed0643fcf61e2719049d137e14ac46c730f9ef0d354
+    decision/first-lines-are-baseline#all-unbuilt: 1f15fb608d98410f22b2ce762ccad0be5a16d8aaf591ad5be60011d3e4a834b3
+    decision/first-lines-are-baseline#on-next-change: e5f13efe2a96eb9c24ac0d924bf1202b2af70f156f08e5dff0bf22cec97c36dd
+    decision/first-lines-are-baseline#as-today: 7c2fdc8f23c458c118e841d53f93001e096b720f8f75b0b422c1f637364577a2
+  authority:
+    decision/first-lines-are-baseline:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/first-lines-are-baseline
+      lines:
+      - 'decision/first-lines-are-baseline: "How does a tracked entry that has never been through a test run get its first built line?"'
+      - '  Common effects: none'
+      - '  Option baseline-listed: "Their first line is written as a baseline, never checked against code; ogy status counts them, done counts them apart, and the mark goes at their first real change" [proposed]'
+      - '    Proposal: {"chose": "baseline-listed", "why": "Every entry then has an old value to compare with from the start, and the mark keeps what was never checked in view instead of smoothing it over (`software/ontology/decision/error-first`); making each a hand item now would bury real changes under statements that nothing changed."}'
+      - '    Reviewed option: {"id": "baseline-listed", "label": "Their first line is written as a baseline, never checked against code; ogy status counts them, done counts them apart, and the mark goes at their first real change"}'
+      - '    Additional effects: none'
+      - '  Option all-unbuilt: "No first line without a run: each is unbuilt, a hand item cleared by a statement that nothing changed"'
+      - '    Reviewed option: {"id": "all-unbuilt", "label": "No first line without a run: each is unbuilt, a hand item cleared by a statement that nothing changed"}'
+      - '    Additional effects: none'
+      - '  Option on-next-change: "No line until the entry changes: its first change is unbuilt, with no old value to print"'
+      - '    Reviewed option: {"id": "on-next-change", "label": "No line until the entry changes: its first change is unbuilt, with no old value to print"}'
+      - '    Additional effects: none'
+      - '  Option as-today: "As today: only a test run writes a built line; an entry with no run has none"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: only a test run writes a built line; an entry with no run has none"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/error-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 7ec8c212b3ea72e95a2850e74447d3cc32fb9d68002e9b70c73bca5ec00d3375
+at: '2026-12-04T01:37:18+01:00'
+binding: 9abf8fb2e8f9c4bc11a48e119daaa323cd8ebccdbe2bcd01a64dba085d443e77

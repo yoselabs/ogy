@@ -1,0 +1,18 @@
+id: area-projection
+kind: decision
+area: kind-model
+says: Should each software area build exactly one product area, and how does ogy hold that?
+options:
+- id: measure
+  label: 'Computed and printed: software areas per workflow and product areas per software area; no check'
+- id: work
+  label: Printed, and a software area that builds two product areas is work left
+- id: mirror
+  label: A software area carries the name of its product area; anything else is a finding
+- id: nothing
+  label: Nothing; areas of the two layers are independent
+- id: guidance-measure
+  label: A guidance line on area (a software area carries the name of the product area it builds, or of a mechanism several areas share, never of a tier such as cli, api or database) and the printed measure; no check
+proposal:
+  chose: guidance-measure
+  why: The area guidance says nothing on naming, so the writer had no line to follow. Shared mechanisms (storage, writes) are legitimate, so a check would mark them for good; a guidance line and a printed measure show the mismatch without a row that never clears.

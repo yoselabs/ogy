@@ -7,13 +7,13 @@ from tests.test_v3_receipts import granted_shop, persist_snapshot, shop
 from tests.test_v3_review_cards import delegate
 from tests.v3_records import command_answer, files, record_answer
 
-from ogy.v3.assignments import effective_answers
-from ogy.v3.cli import run
-from ogy.v3.history import History
-from ogy.v3.model import Record
-from ogy.v3.review_cards import review_cards
-from ogy.v3.snapshot import load
-lazy from ogy.v3.model import Value
+from ogy.assignments import effective_answers
+from ogy.cli import run
+from ogy.history import History
+from ogy.model import Record
+from ogy.review_cards import review_cards
+from ogy.snapshot import load
+lazy from ogy.model import Value
 
 
 @pytest.mark.parametrize("refusal", ["self-grant", "owner-replacement"])

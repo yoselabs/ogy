@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/term-names: 3018e9082be9902c260cefe54c5bb0a30487929f34ec6731cfdb9b8d4f7f181b
+after:
+  decision/term-names: 3018e9082be9902c260cefe54c5bb0a30487929f34ec6731cfdb9b8d4f7f181b
+choice:
+  decision: decision/term-names
+  option: never-names
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/term-names
+  targets: {}
+  effects:
+    decision/term-names#names: b4bde1e20092fd5d61f1a4ca3e89251d754c22ade6d16bc725fce3da26590ac2
+    decision/term-names#none: 3f15b0aa7c57ff6145a50a6e38905d72e635817ecdd3c2734d6a2d5bdfbafd80
+    decision/term-names#both: ee010ef5b73841263a0e68f63155db18dee8faf7377583c0b0e45ba617375ff3
+    decision/term-names#never-names: f5c780f805619ccf898e148e01cbb267e95fd609b129c2165255303b0e71bb84
+  authority:
+    decision/term-names:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/term-names
+      lines:
+      - 'decision/term-names: "How do a term and the entry of the same name live together?"'
+      - '  Common effects: none'
+      - '  Option names: "The term names the entry and has no sentence of its own"'
+      - '    Reviewed option: {"id": "names", "label": "The term names the entry and has no sentence of its own"}'
+      - '    Additional effects: none'
+      - '  Option none: "No term for a word an entry defines"'
+      - '    Reviewed option: {"id": "none", "label": "No term for a word an entry defines"}'
+      - '    Additional effects: none'
+      - '  Option both: "Keep both sentences"'
+      - '    Reviewed option: {"id": "both", "label": "Keep both sentences"}'
+      - '    Additional effects: none'
+      - '  Option never-names: "A term never names an entry: `term.names` is dropped and every term keeps its own sentence" [proposed]'
+      - '    Proposal: {"chose": "never-names", "why": "`software/ontology/decision/entry-name` later dropped `term.names`: a term never names an entry. The decided line here still says a term names its entry."}'
+      - '    Reviewed option: {"id": "never-names", "label": "A term never names an entry: `term.names` is dropped and every term keeps its own sentence"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 6d8a659fd4369d7b875f131349a26b852318aa17b99806be4e02d8f6b4d301e6
+at: '2026-12-03T01:47:01+01:00'
+binding: 879e05a046c6f764996f907b3410c0c34290f85fe8e0531d7ba866670fea3bf0

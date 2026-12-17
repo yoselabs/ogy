@@ -1,0 +1,7 @@
+id: src
+kind: term
+area: shared
+says: "A sentence's code: or doc: link; not authority, not a decision, outside the fingerprint."
+avoid:
+- origin
+- provenance

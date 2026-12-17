@@ -13,11 +13,11 @@ import pytest
 from tests import conftest
 from tests.test_v3_writer import creates
 
-from ogy.v3 import storage_lock
-from ogy.v3.cli import run
-from ogy.v3.storage import read_baseline
-from ogy.v3.storage_lock import acquire, lock_path
-from ogy.v3.writer import save_batch
+from ogy import storage_lock
+from ogy.cli import run
+from ogy.storage import read_baseline
+from ogy.storage_lock import acquire, lock_path
+from ogy.writer import save_batch
 
 
 def isolated_home(tmp_path, monkeypatch):

@@ -1,0 +1,14 @@
+id: reason-one-home
+kind: decision
+area: kind-model
+says: An entry's reason can be the decision whose answer sets it and also a `because` to a decision. Which holds it?
+because:
+- decision/one-owner-per-fact
+options:
+- id: computed
+  label: The deciding decision is computed from `sets`; `because` names a decision only when no answered option sets the entry, and check reports one that does
+- id: both
+  label: Both stay; readers take the union
+proposal:
+  chose: computed
+  why: One owner per fact; the 5 doubles are cleared once.

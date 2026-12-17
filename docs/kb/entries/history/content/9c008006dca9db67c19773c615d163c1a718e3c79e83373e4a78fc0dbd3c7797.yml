@@ -1,0 +1,16 @@
+id: v3-anonymous-in-effects
+kind: decision
+area: kind-model
+says: Does put give ids to anonymous steps, outcomes and options written inside an unanswered option effect?
+because:
+- decision/v3-anonymous-identity
+options:
+- id: refuse
+  label: 'No: a new anonymous record inside an option effect is R1; the option names explicit ids'
+- id: unify
+  label: Yes, and a hypothetical anonymous record with the same owner and content as a live one is the same identity
+- id: separate
+  label: Yes, allocated on their own; they never share an id with a live record
+proposal:
+  chose: refuse
+  why: It removes the seam where every recent finding sat, costs an agent one id per added part in an option, and keeps the live allocation rule untouched; no real case yet needs anonymous parts in an option.

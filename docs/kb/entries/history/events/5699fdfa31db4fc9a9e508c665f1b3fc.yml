@@ -1,0 +1,52 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/f6fcc5ed
+by: owner
+before:
+  decision/agent-session-view: bc6af8b0249e2f2e8dc23789ea6c36dd2be8688d805230126f3a4331d7bad0cc
+after:
+  decision/agent-session-view: bc6af8b0249e2f2e8dc23789ea6c36dd2be8688d805230126f3a4331d7bad0cc
+choice:
+  decision: decision/agent-session-view
+  option: one-board-session-log
+said: One shared board with a session log for now.
+receipt:
+  cards:
+  - decision/agent-session-view
+  targets: {}
+  effects:
+    decision/agent-session-view#session-tab: fd7c5c0bf27a3a2d61af8c34315da56950b3e8fd33f2c6a573d4b546f6caec21
+    decision/agent-session-view#chat-only: 96a773657ee4676c3b695299d91495507df27946274b69c8a1681b5ffa717b32
+    decision/agent-session-view#one-board-session-log: fa2d31936f52055baef21aa4d544b070cf3c7c5938a9bf72ca5548f9f9d14cd5
+  authority:
+    decision/agent-session-view:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/agent-session-view
+      lines:
+      - 'decision/agent-session-view: "When the owner asks the agent for a change, does the agent create a tab of the board for that session, put the staged change in it for the owner to see and refresh it as the work goes on?"'
+      - '  Common effects: none'
+      - '  Option session-tab: "The agent creates a named board tab per session over MCP, shows the staged change in it, refreshes it on each update; the owner reacts in the chat first, on the board later"'
+      - '    Reviewed option: {"id": "session-tab", "label": "The agent creates a named board tab per session over MCP, shows the staged change in it, refreshes it on each update; the owner reacts in the chat first, on the board later"}'
+      - '    Additional effects: none'
+      - '  Option chat-only: "The agent describes changes in the chat; the board only shows what is already recorded"'
+      - '    Reviewed option: {"id": "chat-only", "label": "The agent describes changes in the chat; the board only shows what is already recorded"}'
+      - '    Additional effects: none'
+      - '  Option one-board-session-log: "One shared board at a time: the agent shows its staged change on it through MCP and a log says which session wrote each update; a second session waits or replaces it" [proposed]'
+      - '    Proposal: {"chose": "one-board-session-log", "heard": "Wants shared interaction: the agent shows things through MCP and he sees them in the UI; one big canvas for all sessions in parallel does not work; start with one session and a log, or several.", "why": "The owner works one tree in one session at a time, so one shared board with a session log is enough to start, and a tab per session can follow when sessions run in parallel."}'
+      - '    Reviewed option: {"id": "one-board-session-log", "label": "One shared board at a time: the agent shows its staged change on it through MCP and a log says which session wrote each update; a second session waits or replaces it"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 2d2adcf7e15b1e23963f35658d6cfc5089b6be7a89643ce64d8be8950f5f9ecf
+note: '"For now": a tab per session can come later.'
+at: '2026-11-22T04:28:42+01:00'
+binding: cf13e786681cd621c83e952d1cc989dc8e6a88386c0a76cb4078bd51b545a3de

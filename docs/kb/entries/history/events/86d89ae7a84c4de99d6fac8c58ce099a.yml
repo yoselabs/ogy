@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/later-sentence: ee7959966ff611daba6bc556b095318031f97dd819ad6d7a685a88db00e04650
+after:
+  decision/later-sentence: ee7959966ff611daba6bc556b095318031f97dd819ad6d7a685a88db00e04650
+choice:
+  decision: decision/later-sentence
+  option: card-unless-detail
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/later-sentence
+  targets: {}
+  effects:
+    decision/later-sentence#card-after-find: 5455ae2038705afe8ee1a7966a43f0cf7bd50260537b70c405e8135321bf701f
+    decision/later-sentence#free: 8efe7836aa689f7a47402e410985c867077aca7804f9a31ce50dc538f083c335
+    decision/later-sentence#card-unless-detail: 7af1a71a533dfef011567ec85e805053ad1f090655e49c3d86717abc708c8633
+  authority:
+    decision/later-sentence:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/later-sentence
+      lines:
+      - 'decision/later-sentence: "Is a later sentence from the person, once the knowledge base has entries, also a starter review card?"'
+      - '  Common effects: none'
+      - '  Option card-after-find: "Yes, after ogy find; it becomes a new option of an old decision when one asks the same question"'
+      - '    Reviewed option: {"id": "card-after-find", "label": "Yes, after ogy find; it becomes a new option of an old decision when one asks the same question"}'
+      - '    Additional effects: none'
+      - '  Option free: "No; once the first chain exists the agent writes entries directly"'
+      - '    Reviewed option: {"id": "free", "label": "No; once the first chain exists the agent writes entries directly"}'
+      - '    Additional effects: none'
+      - '  Option card-unless-detail: "Yes, after ogy find, or a new option of an old decision that asks the same question; a detail inside an agreed goal is an entry with proposal.heard and stops nothing" [proposed]'
+      - '    Proposal: {"chose": "card-unless-detail", "why": "`product/inspection/decision/detail-sentence` (answered heard-entry) took a detail inside an agreed goal out of every later sentence; this option states both in one line."}'
+      - '    Reviewed option: {"id": "card-unless-detail", "label": "Yes, after ogy find, or a new option of an old decision that asks the same question; a detail inside an agreed goal is an entry with proposal.heard and stops nothing"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/agent-guesses-next-step"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: a8e2eee28e5e2e856c9a29d0eb3702f5aad117c967d162db4fb343869819908d
+at: '2026-12-03T01:47:01+01:00'
+binding: 0e45734d9328c6bf64ec8f3c5816399458f2cd39b4f211311004364d2972d6f3

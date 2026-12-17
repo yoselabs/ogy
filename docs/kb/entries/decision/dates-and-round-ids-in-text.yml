@@ -1,0 +1,13 @@
+id: dates-and-round-ids-in-text
+kind: decision
+area: kind-model
+says: A date typed after answered, agreed, chose or said is refused only in a sentence that names an entry holding an answer or an agreement, and the refusal prints the recorded date; a round id is refused in every sentence; any other date is text.
+src:
+- location: src/ogy/typedfacts.py#typed
+  revision: unknown
+- location: src/ogy/typedfacts.py#_record
+  revision: unknown
+- location: src/ogy/typedfacts.py#_days
+  revision: unknown
+applies_to:
+- term/decision

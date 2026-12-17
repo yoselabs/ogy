@@ -1,0 +1,14 @@
+id: board-read-model-home
+kind: decision
+area: inspection
+says: Where do the entries that describe how the board reads and renders (`software/viewing/entity/inspection-request`, `software/viewing/entity/inspection-projection`, the enums `software/viewing/enum/inspection-context` and `software/viewing/enum/inspection-detail`, and rule `software/viewing/rule/one-mention-path`) live?
+because:
+- decision/layers-split-business-from-technical
+options:
+- id: software-viewing
+  label: The five move to software/viewing with `ogy move`; product/inspection keeps what the board promises
+- id: stay
+  label: They stay in product/inspection
+proposal:
+  chose: software-viewing
+  why: How a screen renders is technical (principle layers-split-business-from-technical), and board-is-product already says so.

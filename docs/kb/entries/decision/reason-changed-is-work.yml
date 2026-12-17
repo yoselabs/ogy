@@ -1,0 +1,13 @@
+id: reason-changed-is-work
+kind: decision
+area: kind-model
+says: When a decision is answered differently, are the entries and decisions that cite it with because asked again?
+options:
+- id: computed-row
+  label: 'Yes: a decision answered before a decision it cites was answered with another option is a work item to ask again, computed from the two answer times'
+- id: impact-only
+  label: 'No: ogy impact lists them when someone asks'
+proposal:
+  chose: computed-row
+  why: It is what the owner asked for and stores nothing (principle missing-is-computed); it lists 0 rows today.
+  heard: If the CLI is dropped, we should see which dependency choices to revisit.

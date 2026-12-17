@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/cli-is-kept: 620e69fd610a35abd0193c4121f2ee18fb90a9f98b19b47bca966041493f0258
+after:
+  decision/cli-is-kept: 620e69fd610a35abd0193c4121f2ee18fb90a9f98b19b47bca966041493f0258
+choice:
+  decision: decision/cli-is-kept
+  option: kept
+said: OK to the MCP chain down to the library
+receipt:
+  cards:
+  - decision/cli-is-kept
+  targets: {}
+  effects:
+    decision/cli-is-kept#kept: 9c21ab8d304555fb637480b35e6a34666cf956af4989390dfad0a23b49f3a437
+    decision/cli-is-kept#mcp-only: 093f91859e6c6b0bb31e7edaab24d83f3f31f93608535c9a27a744365db48352
+  authority:
+    decision/cli-is-kept:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/cli-is-kept
+      lines:
+      - 'decision/cli-is-kept: "Does ogy keep a command line beside MCP?"'
+      - '  Common effects: none'
+      - '  Option kept: "Kept: people, hooks and the gate run ogy as a command, and the MCP tools are generated from it" [proposed]'
+      - "    Proposal: {\"chose\": \"kept\", \"heard\": \"If the CLI is no longer necessary we won't need argparse-mcp and fall back to fastmcp.\", \"why\": \"The pre-commit hook, the gate and the owner's terminal run ogy as a command today; dropping it would remove them.\"}"
+      - '    Reviewed option: {"id": "kept", "label": "Kept: people, hooks and the gate run ogy as a command, and the MCP tools are generated from it"}'
+      - '    Additional effects: none'
+      - '  Option mcp-only: "MCP only: the command line goes, and the MCP server is written on fastmcp directly"'
+      - '    Reviewed option: {"id": "mcp-only", "label": "MCP only: the command line goes, and the MCP server is written on fastmcp directly"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 0d2dd4c20c7705aeb21ba3d6537e8298995de14a8d315fb04ee6f2909518d3b3
+at: '2026-11-27T20:46:00+01:00'
+binding: b1548a41d7b69362ff50b5d359cf91f5f6d2e7b4554a38ad2d35b8a68a7f77d8

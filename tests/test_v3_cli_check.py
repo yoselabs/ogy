@@ -5,8 +5,8 @@ from shutil import copytree
 
 import pytest
 
-from ogy.v3 import cli, cli_check, cli_put, cli_show
-from ogy.v3.cli import run
+from ogy import cli, cli_check, cli_put, cli_show
+from ogy.cli import run
 
 POND = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop/entries"
 

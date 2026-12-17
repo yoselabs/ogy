@@ -1,85 +1,151 @@
-"""`ogy find`: live and removed entries by words, kind, area, state or parent. A table of what is there."""
+"""Search by words or stable ids across live entries, removed entries and recorded answers."""
+
+from __future__ import annotations
 
 from dataclasses import dataclass
-lazy from collections.abc import Iterable
+from typing import TYPE_CHECKING
 
-from ogy import removed
-from ogy.graph import PARENT, incoming
-from ogy.model import Address, area_of
-from ogy.near import hint
-from ogy.settle import decisions
-from ogy.status import Status, agreed_hashes, status
-from ogy.verdict import NotFoundError
-lazy from ogy.snapshot import Snapshot
+from ogy.assignments import answer_states
+from ogy.forks import fork_lines, implicated
+from ogy.identities import collision_key
+from ogy.model import record_data
+from ogy.qualified_ids import entry_keys, part_address, retired_keys
+from ogy.reservations import retirements, transitions
+from ogy.schema import IDENTITY
 
-REMOVED = "removed"
-STATES = {Status.QUESTION: "question", Status.CHANGED: "changed", Status.BY_YOU: "you", Status.NOBODY: "nobody"}
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+
+    from ogy.model import Record, Value
+    from ogy.snapshot import Snapshot
+
+ORDER = {"current": 0, "removed": 1, "removed part": 2, "earlier": 3, "answer": 4}
 
 
 @dataclass(frozen=True)
-class Found:
-    """One row: a live entry (its state is the status of its sentence) or a removed one (state `removed`)."""
-
+class Hit:
+    status: str
     address: str
-    kind: str
-    state: str
-    says: str
-    note: str = ""  # a removed entry's why and replacement
+    text: str
+    detail: str = ""
+
+    def line(self) -> str:
+        """One line per hit: authored text may span lines, so whitespace collapses."""
+        text = " ".join(f"{self.status}: {self.address}: {self.text}".split())
+        return text + (f" | {' '.join(self.detail.split())}" if self.detail else "")
 
 
-def _live(snapshot: Snapshot, parent: str | None, cites: Address | None) -> list[Found]:
-    hashes = agreed_hashes(snapshot)
-    asked = {item.address: item for item in decisions(snapshot)}
-    rows: list[Found] = []
-    citing = {edge.address for edge in incoming(snapshot)[cites] if edge.field != PARENT} if cites is not None else set()
-    for address, entry in sorted(snapshot.entries.items()):
-        if cites is not None and address not in citing:
+NAMED = frozenset({"facts", "states", "sets"})
+
+
+def strings(value: Value, *, named: bool = False) -> Iterable[str]:
+    """Authored text and the names an author chose (facts, states, effect targets); never the schema's own field names."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            if named:
+                yield key
+            yield from strings(item, named=not named and key in NAMED)
+    elif isinstance(value, list):
+        for item in value:
+            yield from strings(item, named=named)
+
+
+def summary(data: dict[str, Value], words: tuple[str, ...]) -> str:
+    """The entry's says; without one, the first authored text that matched."""
+    says = data.get("says")
+    if isinstance(says, str) and says.strip():
+        return says
+    authored = [text for text in strings({key: value for key, value in data.items() if key not in IDENTITY}) if text.strip()]
+    return next(
+        (text for text in authored if any(word.casefold() in text.casefold() for word in words)), authored[0] if authored else "(no says)"
+    )
+
+
+def matches(words: tuple[str, ...], *texts: str) -> bool:
+    haystack = "\n".join(texts).casefold()
+    return all(word.casefold() in haystack for word in words)
+
+
+def side(event: Record, name: str) -> dict[str, Value]:
+    value = event.value(name)
+    return value if isinstance(value, dict) else {}
+
+
+def parts_of(address: str, data: dict[str, Value]) -> set[str]:
+    """Qualified addresses of the entry's parts, from the one identity calculation."""
+    return {part_address(*key) for key in entry_keys(address, data) if key[0] != "entries"}
+
+
+def removed_entries(snapshot: Snapshot) -> list[tuple[str, str, dict[str, Value]]]:
+    """Entries any effective event retired as a whole: (event, address, old content)."""
+    found = []
+    for key, address, old, retired in retirements(snapshot.history, snapshot.entries):
+        if ("entries", collision_key(address.partition("/")[2])) in retired:
+            found.append((key, address, old))
+    return sorted(found)
+
+
+def content_texts(address: str, data: dict[str, Value]) -> list[str]:
+    return [address, *sorted(parts_of(address, data)), *strings(data)]
+
+
+def earlier_wordings(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
+    """Live entries found by what an effective event took out of them: a retired part (`removed part`) or replaced wording (`earlier`).
+
+    A transition is credited only when the whole query matched the content before it, no longer matches the content after it and
+    does not match the live entry; an event's own metadata, or text it left in place, credits it with nothing."""
+    hits = []
+    for key, address, old, new in transitions(snapshot.history, snapshot.entries):
+        entry = snapshot.entries.get(address)
+        if entry is None or new is None:
             continue
-        if parent is not None and str(address.parent()) != parent:
+        before, after = content_texts(address, old), content_texts(address, new)
+        if not matches(words, *before) or matches(words, *after) or matches(words, *content_texts(address, record_data(entry))):
             continue
-        says = snapshot.sentence(address) or entry.text(snapshot.ontology.roles.title) or ""
-        if address in asked:
-            state = "question" if not asked[address].answers else "you"
-        else:
-            state = STATES[status(snapshot, address, hashes)] if snapshot.ontology.carded(snapshot.kind_of(address)) else ""
-        rows.append(Found(str(address), address.kind, state, says))
-    return rows
+        gone = sorted(part_address(*part) for part in retired_keys(address, old, new))
+        vanished = [word for word in words if not matches((word,), *after)]
+        part = any(matches((word,), *gone) for word in vanished)
+        event = snapshot.history.events[key]
+        what = f"retired {', '.join(gone)}" if part else "replaced"
+        why = event.text("reason") or event.text("said") or event.text("note")
+        detail = f"{what} {event.text('at')} by {event.text('by')} ({event.text('operation')}): {why} (event {key})"
+        hits.append(Hit("removed part" if part else "earlier", address, summary(old, words), detail))
+    return hits
 
 
-def _gone(items: Iterable[removed.Item], parent: str | None) -> list[Found]:
-    return [
-        Found(
-            item.id,
-            item.kind,
-            REMOVED,
-            item.said or item.title or "",
-            f"why: {item.why or 'none'}; replaced by: {item.replaced_by or 'nothing'}",
-        )
-        for item in removed.search(items, (), parent)
-    ]
+def search(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
+    hits = []
+    for address, entry in snapshot.entries.items():
+        data = record_data(entry)
+        if matches(words, address, *sorted(parts_of(address, data)), *strings(data)):
+            detail = "; ".join(fork_lines(snapshot)) if address in implicated(snapshot)[0] else ""
+            hits.append(Hit("current", address, summary(data, words), detail))
+    for key, address, old in removed_entries(snapshot):
+        event = snapshot.history.events[key]
+        why = event.text("reason") or event.text("said") or event.text("note")  # an answer explains itself by its paraphrase
+        if matches(words, address, key, why, *sorted(parts_of(address, old)), *strings(old)):
+            detail = f"retired {event.text('at')} by {event.text('by')} ({event.text('operation')}): {why} (event {key})"
+            hits.append(Hit("removed", address, summary(old, words), detail))
+    hits.extend(earlier_wordings(snapshot, words))
+    state_of = answer_states(snapshot)
+    for key, event in snapshot.history.events.items():
+        if event.text("operation") != "answer":
+            continue
+        choice = side(event, "choice")
+        decision, option = str(choice.get("decision", "")), str(choice.get("option", ""))
+        said, note = event.text("said"), event.text("note")
+        if matches(words, decision, option, said, note, key):
+            state = state_of(key).replace("superseded", "not effective")
+            if event.text("condition") == "pending" and state != "pending":
+                state += "; condition: pending (superseded)"
+            detail = f"option {option} ({state}, {event.text('at')}, by {event.text('by')}, event {key})" + (
+                f" note: {note}" if note else ""
+            )
+            hits.append(Hit("answer", decision, said, detail))
+    return sorted(hits, key=lambda hit: (ORDER[hit.status], hit.address, hit.detail))
 
 
-def find(
-    snapshot: Snapshot,
-    items: Iterable[removed.Item],
-    words: list[str],
-    kind: str | None,
-    area: str | None,
-    *,
-    state: str | None,
-    parent: str | None,
-    cites: Address | None = None,
-) -> list[Found]:
-    """Rows whose address or sentence hold every word, narrowed by kind, area, state and parent (live children and removed parts)."""
-    if kind is not None and kind not in snapshot.ontology.kinds:
-        raise NotFoundError(f"no kind {kind}" + hint(kind, snapshot.ontology.kinds))
-    rows = [*_live(snapshot, parent, cites), *([] if cites else _gone(items, parent))]
-    needles = [word.casefold() for word in words]
-    return [
-        row
-        for row in rows
-        if all(word in f"{row.address} {row.says}".casefold() for word in needles)
-        and kind in (None, row.kind)
-        and area in (None, area_of(row.address, snapshot.ontology))
-        and state in (None, row.state)
-    ]
+def render(hits: list[Hit]) -> str:
+    return "\n".join(hit.line() for hit in hits) + "\n" if hits else "no hits\n"

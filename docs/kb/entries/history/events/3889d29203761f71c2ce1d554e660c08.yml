@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-20T02:19:48+00:00'
+where: unknown
+by: agent
+before:
+  flow/init-repository: 9b70f75daba0bb9b3c5ed933b7acc182f140635881b2c1d5f77778926d643a24
+after:
+  flow/init-repository: 3fbec790e54254de3c272aa7bd4fa9387628740312645acbbf6ddaef446024be
+reason: software/ontology/decision/technical-refusal
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

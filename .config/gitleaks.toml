@@ -5,3 +5,15 @@ useDefault = true
 [[allowlists]]
 description = "converter evidence: content fingerprints"
 paths = ['''evals/convert/.*/events\.yml''']
+
+# The history events of the knowledge base reference v3 content fingerprints (64 hex characters): hashes, not keys. Only the
+# generic-api-key rule is relaxed, only in those files, and only for a value that is exactly 64 hex characters (both must hold:
+# a path-only allowlist would skip the files whole). Any other rule, any other value and any other file is still scanned.
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "history events: content fingerprints only"
+condition = "AND"
+paths = ['''docs/kb/entries/history/.*\.yml''']
+regexes = ['''^[0-9a-f]{64}$''']

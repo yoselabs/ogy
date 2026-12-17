@@ -11,14 +11,14 @@ import any_yaml
 import pytest
 from tests.v3_records import load_fixture
 
-from ogy.v3.candidates import option_snapshot
-from ogy.v3.checks import check
-from ogy.v3.cli import run
-from ogy.v3.inspections import fingerprint
-from ogy.v3.model import Record, Value, literal_data, record_data, same_literal
-from ogy.v3.snapshot import Snapshot, read_entry
-from ogy.v3.transactions import preview_batch
-from ogy.v3.values import Unresolved
+from ogy.candidates import option_snapshot
+from ogy.checks import check
+from ogy.cli import run
+from ogy.inspections import fingerprint
+from ogy.model import Record, Value, literal_data, record_data, same_literal
+from ogy.snapshot import Snapshot, read_entry
+from ogy.transactions import preview_batch
+from ogy.values import Unresolved
 
 
 def test_equivalent_semantic_unknowns_seed_one_anonymous_identity():
@@ -206,7 +206,7 @@ def test_t1_replay_refuses_changed_meaning_with_unchanged_counts(monkeypatch, mu
             return replace(result, findings=tuple(replace(f, result="other") if f.check == "C5d" else f for f in result.findings))
         return result
 
-    monkeypatch.setattr("ogy.v3.transactions.preview_batch", tampered)
+    monkeypatch.setattr("ogy.transactions.preview_batch", tampered)
     script = str(t1_capture / "revised/capture.py")
     monkeypatch.setattr(sys, "argv", [script])
     with pytest.raises(ValueError, match=r"retained parameter|consumer|call obligations"):

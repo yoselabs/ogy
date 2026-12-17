@@ -1,0 +1,15 @@
+id: made-for-minds
+kind: decision
+area: principles
+says: 'Does the constitution gain a principle that ogy is shaped to how human and neural minds read: grouped under labels, and text that unfolds?'
+options:
+- id: principle
+  label: 'New principle made-for-minds: what a reader chooses from comes grouped under named classes; each text opens with what lets the reader skip the rest.'
+- id: research
+  label: 'No principle yet: a research note in a2kay, linked to ogy, gathers the idea and its cases first.'
+- id: later
+  label: Not now.
+proposal:
+  chose: principle
+  why: Three cases already rest on it; a principle lets decisions cite it with because and judge cards, the board and the glossary by it.
+  heard: 'ogy capitalises on how human brains and neural networks work: categories and labels make choices easier, and text should unfold so each step shows what to skip'

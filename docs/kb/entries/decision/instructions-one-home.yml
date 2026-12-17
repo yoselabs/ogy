@@ -1,0 +1,17 @@
+id: instructions-one-home
+kind: decision
+area: kind-model
+says: About a fifth of instruction sentences repeat another home, and the AGENTS.md block differs from its source agents.md. How is each instruction kept in one place?
+because:
+- decision/fix-the-class
+- decision/agents-text-from-kinds
+options:
+- id: render-and-test
+  label: The AGENTS.md block is the render of agents.md, checked by a test; a skill or guidance line links its source instead of restating it; the proposal line is rewritten to match the answer
+- id: fix-once
+  label: Fix the differences and the proposal line by hand once, with no test
+- id: nothing
+  label: As today
+proposal:
+  chose: render-and-test
+  why: Two homes drift; a test that the copy equals its render fires at the commit that breaks it.

@@ -11,15 +11,15 @@ from tests.test_v3_mutations import inspected
 from tests.test_v3_writer import contents
 from tests.v3_records import write_answer
 
-from ogy.v3.bases import event_bases
-from ogy.v3.checks import check
-from ogy.v3.cli import run
-from ogy.v3.fingerprints import fingerprint
-from ogy.v3.history import History, extend_history
-from ogy.v3.model import Value, record_data
-from ogy.v3.snapshot import load
-from ogy.v3.storage import read_baseline
-from ogy.v3.transactions import preview_batch
+from ogy.bases import event_bases
+from ogy.checks import check
+from ogy.cli import run
+from ogy.fingerprints import fingerprint
+from ogy.history import History, extend_history
+from ogy.model import Value, record_data
+from ogy.snapshot import load
+from ogy.storage import read_baseline
+from ogy.transactions import preview_batch
 
 
 def duplicate_creation(root: Path) -> None:

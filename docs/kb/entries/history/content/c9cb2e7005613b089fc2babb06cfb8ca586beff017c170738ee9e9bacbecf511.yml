@@ -1,0 +1,15 @@
+id: kind-groups
+kind: decision
+area: kind-model
+says: Are the groups of kinds (the why chain, the flows, the data, the build, the record of decisions) declared once in the ontology?
+because:
+- decision/intuitive-for-ai
+- decision/deterministic-first
+options:
+- id: declared
+  label: ontology.yml names each group and its kinds; the map, agents.md and the board print by it
+- id: each-reader
+  label: Every reader groups the kinds as it likes
+proposal:
+  chose: declared
+  why: As with the row set and the derived relations, one declared list instead of several copies.

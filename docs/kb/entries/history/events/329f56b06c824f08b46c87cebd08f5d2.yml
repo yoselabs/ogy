@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/tech-change-sets: 2d65392eea19cbac8b897c61ac80015250f4f14edd52f225abfcb61c955f0b1c
+after:
+  decision/tech-change-sets: 2d65392eea19cbac8b897c61ac80015250f4f14edd52f225abfcb61c955f0b1c
+choice:
+  decision: decision/tech-change-sets
+  option: dependency-rule
+said: Take all the agent's picks
+receipt:
+  cards:
+  - decision/tech-change-sets
+  targets: {}
+  effects:
+    decision/tech-change-sets#dependency-rule: d5bcc98e071bcb131a8dca46413791c7664cd1945b4297cacc6c977b268d3890
+    decision/tech-change-sets#setting: c3bf035769943ce832a1fbb83816613026e01827f8b82c6dd699ef5f4b6400f7
+  authority:
+    decision/tech-change-sets:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/tech-change-sets
+      lines:
+      - 'decision/tech-change-sets: "What does a decision to change technology (Python to Rust) set, so it is work?"'
+      - '  Common effects: none'
+      - '  Option dependency-rule: "A dependency (the toolchain) and a rule its proof holds" [proposed]'
+      - "    Proposal: {\"chose\": \"dependency-rule\", \"why\": \"Uses kinds that exist; the rule's proof makes the rewrite checkable.\"}"
+      - '    Reviewed option: {"id": "dependency-rule", "label": "A dependency (the toolchain) and a rule its proof holds"}'
+      - '    Additional effects: none'
+      - '  Option setting: "A setting of the software area"'
+      - '    Reviewed option: {"id": "setting", "label": "A setting of the software area"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/agent-guesses-next-step", "decision/baseline-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: ba683fb3f6240bb5511ae30596522cdf1acf91935fdd0383f82d880055b0f895
+at: '2026-12-01T14:22:11+01:00'
+binding: ff1b4283e78341666c9a1f143008dfaa2ae8e63ddd79a52387a3ee0bf5b01c77

@@ -4,10 +4,10 @@ import pytest
 from tests.test_v3_receipts import persist_snapshot
 from tests.v3_records import choose, files
 
-from ogy.v3.answers import answer_batch
-from ogy.v3.model import Record, Value
-from ogy.v3.review_cards import review_cards
-from ogy.v3.snapshot import Snapshot, load
+from ogy.answers import answer_batch
+from ogy.model import Record, Value
+from ogy.review_cards import review_cards
+from ogy.snapshot import Snapshot, load
 
 HOLD = "parameter/hold"
 

@@ -1,0 +1,5 @@
+id: built-is-unknown
+kind: pain
+area: checks
+says: 'Nobody can tell which requirements are built: nothing records that a test proved one, so everything reads not done.'
+wanted: What the knowledge base calls built was proved by a test that passed.

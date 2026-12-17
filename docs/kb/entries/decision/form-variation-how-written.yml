@@ -1,0 +1,23 @@
+id: form-variation-how-written
+kind: decision
+area: kind-model
+says: 'When one capability is reached through several forms and one form behaves differently, how is that written: with the kinds as they are, a condition that reads the interface, or a workflow that names its forms?'
+because:
+- decision/interface-area
+- decision/guard-is-a-case
+- decision/target-products
+- decision/earned-on-a-real-case
+- decision/intuitive-for-ai
+options:
+- id: written-with-what-exists
+  label: 'Nothing is added: an interface entry per form, and where the path differs a workflow of its own that calls the shared one, or a case on a kept fact; the kind guidance says which to use'
+- id: condition-reads-interface
+  label: A condition of a case or a choice may read an interface, so one workflow branches by the form it was reached through
+- id: workflow-names-forms
+  label: A workflow names the forms it applies to, so a copy per form is told apart by a field
+- id: not-now
+  label: 'Not now: nothing is written about differences between forms'
+proposal:
+  chose: written-with-what-exists
+  why: Every real case is already written with the kinds as they are; what a writer lacks is one line of guidance, and a new field with no case behind it would be paid for by every workflow.
+  heard: Should one workflow be published under several surfaces, be copied per surface, or carry conditional logic per surface, like a CAPTCHA shown on one?

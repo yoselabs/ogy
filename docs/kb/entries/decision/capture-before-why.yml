@@ -1,0 +1,16 @@
+id: capture-before-why
+kind: decision
+area: inspection
+says: Does capturing existing code come before waiting on the owner's why in the do-now order?
+because:
+- pain/agent-guesses-next-step
+- decision/do-now
+- decision/baseline-first
+options:
+- id: capture-first
+  label: 'Order finding, nothing heard, uncaptured, then the why wait; captured goals carry because: unknown with no review card until the change is agreed'
+- id: as-ordered
+  label: Keep the order as answered in do-now
+proposal:
+  chose: capture-first
+  why: Reading code costs the owner nothing; a card per pain applies only to pains the change rests on.

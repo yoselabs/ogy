@@ -8,18 +8,18 @@ import any_yaml
 import pytest
 from tests.v3_protection import DECISION
 
-from ogy.v3 import qualified_ids
-from ogy.v3.candidates import option_snapshot
-from ogy.v3.checks import check
-from ogy.v3.cli import run
-from ogy.v3.inspections import fingerprint
-from ogy.v3.model import Record, literal_data, parse_fields
-from ogy.v3.records import record_data
-from ogy.v3.snapshot import Snapshot, load
-from ogy.v3.storage import read_baseline
-from ogy.v3.transactions import preview_batch
-from ogy.v3.values import FillValue, Value
-from ogy.v3.writer import save_batch
+from ogy import qualified_ids
+from ogy.candidates import option_snapshot
+from ogy.checks import check
+from ogy.cli import run
+from ogy.inspections import fingerprint
+from ogy.model import Record, literal_data, parse_fields
+from ogy.records import record_data
+from ogy.snapshot import Snapshot, load
+from ogy.storage import read_baseline
+from ogy.transactions import preview_batch
+from ogy.values import FillValue, Value
+from ogy.writer import save_batch
 
 
 def acceptance_edit(root, case):
@@ -102,7 +102,7 @@ def test_acceptance_fill_inheritance_keeps_its_full_ancestry(tmp_path, monkeypat
         if result.snapshot is not None:
             assert result.snapshot.hypothetical and not result.can_save
     else:
-        monkeypatch.setattr("ogy.v3.storage.load", lambda *args, **kwargs: deepcopy(source))
+        monkeypatch.setattr("ogy.storage.load", lambda *args, **kwargs: deepcopy(source))
         batch_file = tmp_path / "batch.yml"
         any_yaml.replace(batch_file, literal_data(cast("Value", members)))
         assert run(["put", str(root), "--preview", "--file", str(batch_file)]) == (0 if accepted else 3)
@@ -188,7 +188,7 @@ def test_missing_reviewed_identity_refuses_without_allocation(tmp_path, monkeypa
     acceptance = cast("list[dict[str, Value]]", options[0]["accepts"])[0]
     cast("dict[str, Value]", acceptance["reviewed"]).pop("id")
     members: Value = [{"address": DECISION, "patch": {"options": cast("Value", options)}}]
-    monkeypatch.setattr("ogy.v3.allocation.allocate_id", lambda *args: pytest.fail("embedded reviewed id must not be allocated"))
+    monkeypatch.setattr("ogy.allocation.allocate_id", lambda *args: pytest.fail("embedded reviewed id must not be allocated"))
     if surface == "api":
         result = preview_batch(baseline.snapshot, members)
         assert result.snapshot is None and any(f.check == "R1" and "id" in f.text for f in result.findings)

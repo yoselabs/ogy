@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/why-stops: eccf80626be38c9c9be269f0bc4d1ac7027ece64fc19347089d550004ac2b2b4
+after:
+  decision/why-stops: eccf80626be38c9c9be269f0bc4d1ac7027ece64fc19347089d550004ac2b2b4
+choice:
+  decision: decision/why-stops
+  option: the-why
+said: 'Yes: only the why stops the agent'
+receipt:
+  cards:
+  - decision/why-stops
+  targets: {}
+  effects:
+    decision/why-stops#the-why: 2e722ee3c044b9c741745b38c0351b71e4aa0ef44fcf4435fffc4e9634d47133
+    decision/why-stops#every: 12a04971cee2317dda5c6ecd41204479fb3d991c09e4eabb7525cb4271b9b911
+    decision/why-stops#none: d33d65f0e9728a2657dc3ecf93e601a05f53bf0579326378dd7ea7d6f0e7c8a2
+  authority:
+    decision/why-stops:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/why-stops
+      lines:
+      - 'decision/why-stops: "Which unanswered decisions stop an agent from going on to build work?"'
+      - '  Common effects: none'
+      - '  Option the-why: "Only the decision that sets the pain or goal stops everything; others go on under their proposal, except money, an outside party, an irreversible end or a permission" [proposed]'
+      - '    Proposal: {"chose": "the-why", "why": "Building under a proposal is how decisions work; only an unagreed why makes every build a guess."}'
+      - '    Reviewed option: {"id": "the-why", "label": "Only the decision that sets the pain or goal stops everything; others go on under their proposal, except money, an outside party, an irreversible end or a permission"}'
+      - '    Additional effects: none'
+      - '  Option every: "Every unanswered decision stops build work until the owner answers"'
+      - '    Reviewed option: {"id": "every", "label": "Every unanswered decision stops build work until the owner answers"}'
+      - '    Additional effects: none'
+      - '  Option none: "As today: none stops; work goes on under every proposal"'
+      - '    Reviewed option: {"id": "none", "label": "As today: none stops; work goes on under every proposal"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/agent-guesses-next-step"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: b679d29848a0294c21e8753f34b4b60f0fb552810e5b656fcb888320a22185cd
+at: '2026-12-01T03:43:42+01:00'
+binding: 77f7cf40c6562be935209863afe699c99fbc15f57366246c82c997f0abf43a55

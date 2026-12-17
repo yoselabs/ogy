@@ -1,0 +1,14 @@
+id: hover-lights-click-dims
+kind: decision
+area: inspection
+says: Does hovering a board card or arrow only light its arrows and labels without dimming anything, while a click also dims everything unrelated and opens the quick look, or do both dim?
+options:
+- id: hover-lights-click-dims
+  label: Hover lights its arrows and labels, nothing dims; click lights the same, dims the unrelated and opens the quick look
+- id: both-dim
+  label: Hover and click both dim everything unrelated
+- id: click-only
+  label: Nothing on hover; click lights and dims
+proposal:
+  chose: hover-lights-click-dims
+  why: Hover is a cheap peek that never changes the picture; focus is a deliberate click, so the dimming never flickers.

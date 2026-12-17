@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+by: owner
+before:
+  decision/dependency-choice-is-a-decision: bcb7ee1dd8bc20c4fd8dfcc75dec9b2aaf39d1bc296653bf3d2aa737f48a2186
+after:
+  decision/dependency-choice-is-a-decision: bcb7ee1dd8bc20c4fd8dfcc75dec9b2aaf39d1bc296653bf3d2aa737f48a2186
+choice:
+  decision: decision/dependency-choice-is-a-decision
+  option: prose
+said: 'Owner delegated to Fable: agreed to what Fable judged true against the code'
+receipt:
+  cards:
+  - decision/dependency-choice-is-a-decision
+  targets: {}
+  effects:
+    decision/dependency-choice-is-a-decision#work: d9cdb1972e9e42e45df2b0c4dbe34f9216ce408d6a9c5d0a03c8740532817855
+    decision/dependency-choice-is-a-decision#prose: 9d79d872d980b3082348f8d25485de058f01669ff95294a5a6781f848c846872
+  authority:
+    decision/dependency-choice-is-a-decision:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/dependency-choice-is-a-decision
+      lines:
+      - 'decision/dependency-choice-is-a-decision: "Must every dependency link a decision that chose it, or is \"choosing a dependency is a decision\" guidance only?"'
+      - '  Common effects: none'
+      - '  Option work: "A dependency with no because to a decision is work left"'
+      - '    Reviewed option: {"id": "work", "label": "A dependency with no because to a decision is work left"}'
+      - '    Additional effects: none'
+      - '  Option prose: "Keep it as guidance; a dependency need not link a decision" [proposed]'
+      - '    Proposal: {"chose": "prose", "why": "Most dependencies (Git, uv, the shelf packages) were never a choice worth a card; requiring one would fill review with decisions nobody made."}'
+      - '    Reviewed option: {"id": "prose", "label": "Keep it as guidance; a dependency need not link a decision"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 825881a2113b7c8ecfdf94a6c033efbfda4e7106e1d9970630fe5ea79def45b9
+at: '2026-11-21T01:43:04+01:00'
+binding: eacdb46c642b9794d098d38ea2b248bd56f53a4f5d7ff079ef22244835292ed5

@@ -1,0 +1,4 @@
+id: storage-is-a-projection
+kind: decision
+area: principles
+says: 'The ontology is a graph of linked entries. How an entry is stored (its own file, an item in a list, inline in its parent) is a projection: no meaning and no address depends on it.'

@@ -1,0 +1,9 @@
+id: 'null'
+kind: term
+area: shared
+says: "In an option's sets, an address set to null: that entry does not exist."
+avoid:
+- scope
+- rejected
+- non_goal
+- disposal

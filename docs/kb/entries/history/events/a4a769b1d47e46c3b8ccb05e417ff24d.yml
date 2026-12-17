@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/a-reading-needs-its-own-yes: 709eaf7dc0f610ac306465ed16235265f5c3c9d8e300eb0f2d3551f6225d0587
+after:
+  decision/a-reading-needs-its-own-yes: 709eaf7dc0f610ac306465ed16235265f5c3c9d8e300eb0f2d3551f6225d0587
+choice:
+  decision: decision/a-reading-needs-its-own-yes
+  option: own-letter
+said: "A on all eight of the audit's first batch: readings need their own letter, put dry run, the two decisions move to product, cards say what they rest on, a refused AI entry stops being built, contexts link entries, kind lines name their option, removals wait for the answer"
+receipt:
+  cards:
+  - decision/a-reading-needs-its-own-yes
+  targets: {}
+  effects:
+    decision/a-reading-needs-its-own-yes#own-letter: b2c67b17f2ba81a4f3610a26cbfa97a1da9b809ee6268c2dbb6ed3c08fa9ef12
+    decision/a-reading-needs-its-own-yes#bare-yes: bc968f8c4aeacd1c39feaf66cbe9defe14b1e083c4d1758ff4aa636c31454899
+  authority:
+    decision/a-reading-needs-its-own-yes:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/a-reading-needs-its-own-yes
+      lines:
+      - "decision/a-reading-needs-its-own-yes: \"Is a proposal that reads the owner's words (You said ..., read as B) confirmed by a bare yes?\""
+      - '  Common effects: none'
+      - "  Option own-letter: \"Only by its own letter; heard holds only words that choose an option, and I don't know or I don't understand is later\" [proposed]"
+      - '    Proposal: {"chose": "own-letter", "why": "Hesitation is not consent (goal requirements-agreed, pain guesses-look-decided)."}'
+      - "    Reviewed option: {\"id\": \"own-letter\", \"label\": \"Only by its own letter; heard holds only words that choose an option, and I don't know or I don't understand is later\"}"
+      - '    Additional effects: none'
+      - '  Option bare-yes: "As today: a bare yes confirms every reading"'
+      - '    Reviewed option: {"id": "bare-yes", "label": "As today: a bare yes confirms every reading"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review", "because": ["pain/guesses-look-decided"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: c605b1235e4b12a7adf64011a02c1624eafb7defe8ae8c4f34460c43887f8e80
+at: '2026-11-28T06:13:33+01:00'
+binding: 08afeb4c9a023e95e862a545a460758f8f4734c28a9221dd16f9bbbad07e8f95

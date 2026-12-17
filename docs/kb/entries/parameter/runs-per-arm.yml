@@ -1,0 +1,9 @@
+id: runs-per-arm
+kind: parameter
+area: evals
+says: How many runs each arm of an eval gets.
+src:
+- location: evals/README.md#steps
+  revision: 61048d84cd375c433ec891246697eb413736ea29
+value: 8
+unit: runs

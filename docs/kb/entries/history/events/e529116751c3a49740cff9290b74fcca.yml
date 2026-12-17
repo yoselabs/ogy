@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-12-09T10:42:18+01:00'
+where: unknown
+by: agent
+before:
+  decision/no-answer-is-a-failure-end: 69caaa07177825a9738894b5a6270c2d5a24ff15df3d02de7a73c62eefbceadf
+after:
+  decision/no-answer-is-a-failure-end:
+reason: software/ontology/decision/no-answer-path
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

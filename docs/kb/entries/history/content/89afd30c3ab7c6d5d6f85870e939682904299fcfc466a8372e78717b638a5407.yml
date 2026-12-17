@@ -1,0 +1,4 @@
+id: knowledge-base
+kind: term
+area: shared
+says: The folder of entries, usually kb/, checked by ogy and kept in Git; it is changed only through ogy, never by editing its YAML.

@@ -1,0 +1,48 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/f6fcc5ed
+by: owner
+before:
+  decision/view-lock-model: b0fd15bdf16fd6e282959e34940c38fa34ab12c1c029eebd63266956d2fcd908
+after:
+  decision/view-lock-model: b0fd15bdf16fd6e282959e34940c38fa34ab12c1c029eebd63266956d2fcd908
+choice:
+  decision: decision/view-lock-model
+  option: per-write-lock
+said: The per-write lock stands; the server holds nothing that cannot be rebuilt from the files.
+receipt:
+  cards:
+  - decision/view-lock-model
+  targets: {}
+  effects:
+    decision/view-lock-model#per-write-lock: ff2305f21bfdb1442f29ed5add87960d9d56b97e4f65a7825803158f087d2dcf
+    decision/view-lock-model#single-owner: f5b5ce24f7cb4ac8e912135acdbd5d6ce905a7c193fac737798f078bd5ebda2c
+  authority:
+    decision/view-lock-model:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/view-lock-model
+      lines:
+      - 'decision/view-lock-model: "While the view server runs, does every write still take the per-write lock of the repository, or does the server become the single owner that everyone writes through?"'
+      - '  Common effects: none'
+      - '  Option per-write-lock: "A stateless server; each write takes the repository lock as today; agents and the command line keep writing directly" [proposed]'
+      - '    Proposal: {"chose": "per-write-lock", "why": "ogy has no derived state to protect, and the single owner would force every agent session through a running server."}'
+      - '    Reviewed option: {"id": "per-write-lock", "label": "A stateless server; each write takes the repository lock as today; agents and the command line keep writing directly"}'
+      - '    Additional effects: none'
+      - '  Option single-owner: "The server is the one owner; every write from an agent session goes through it"'
+      - '    Reviewed option: {"id": "single-owner", "label": "The server is the one owner; every write from an agent session goes through it"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: fc1e27df7ea5b11a90bc45b52ff3eee5210e8cdd66cefdc3a205c67653c05864
+note: Replaces the word stateless; see view-state-store.
+at: '2026-11-22T15:45:11+01:00'
+binding: a4057e74c30179ffdfdc0b4cee313949b9058f8c3656617b72390bbca3882b59

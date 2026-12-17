@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/removal-waits-for-the-answer: 1ce7202cce97cf78bd6a0e51b0fe36246fa126b98991685f3ba45976d0b05bf8
+after:
+  decision/removal-waits-for-the-answer: 1ce7202cce97cf78bd6a0e51b0fe36246fa126b98991685f3ba45976d0b05bf8
+choice:
+  decision: decision/removal-waits-for-the-answer
+  option: additions-only
+said: "A on all eight of the audit's first batch: readings need their own letter, put dry run, the two decisions move to product, cards say what they rest on, a refused AI entry stops being built, contexts link entries, kind lines name their option, removals wait for the answer"
+receipt:
+  cards:
+  - decision/removal-waits-for-the-answer
+  targets: {}
+  effects:
+    decision/removal-waits-for-the-answer#additions-only: 0c00fb02992eb313f10b465d31a71e5b83c78273acc72aa435228e5baf4250ea
+    decision/removal-waits-for-the-answer#as-today: d373baa724110d5c13a526e3c6bd5c4183090c50f78330c495103d90cd1068ac
+  authority:
+    decision/removal-waits-for-the-answer:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/removal-waits-for-the-answer
+      lines:
+      - 'decision/removal-waits-for-the-answer: "Is a proposed removal, or an unset link, built before the owner answers?"'
+      - '  Common effects: none'
+      - '  Option additions-only: "What a proposal adds is built until answered; what it removes or unsets waits for the answer; null is allowed per field, a single link included" [proposed]'
+      - "    Proposal: {\"chose\": \"additions-only\", \"why\": \"A thing a person may have seen should not vanish on an AI's pick (goal nothing-silently-dropped, pain silent-drops); writing the removal as a proposal shows it on the card.\"}"
+      - '    Reviewed option: {"id": "additions-only", "label": "What a proposal adds is built until answered; what it removes or unsets waits for the answer; null is allowed per field, a single link included"}'
+      - '    Additional effects: none'
+      - '  Option as-today: "As today: a proposal is built whole, so a removing proposal cannot be written"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: a proposal is built whole, so a removing proposal cannot be written"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: f51fd35d25560a926d88b25464783275be83c55d2fe6025591a2e94f42576381
+at: '2026-11-28T06:13:33+01:00'
+binding: 9e81be8b3a2badd49580292c8c39c06ff82fc58a42f36b1944b977582de3fe8f

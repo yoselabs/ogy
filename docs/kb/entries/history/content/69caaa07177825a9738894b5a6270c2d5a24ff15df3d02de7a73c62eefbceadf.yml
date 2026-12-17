@@ -1,0 +1,4 @@
+id: no-answer-is-a-failure-end
+kind: decision
+area: kind-model
+says: 'A row that tells a program actor or a dependency owes a no-answer path: a timeout, or a case ending in failure, on its step or the next, and a rule it satisfies on whether a repeat is safe; end.result stays success or failure.'

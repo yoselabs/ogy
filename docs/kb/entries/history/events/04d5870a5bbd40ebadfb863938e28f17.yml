@@ -1,0 +1,48 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/885975e2
+by: owner
+before:
+  decision/slice-word: 39026930f5c57d82d9ff26450f5543320637d7ecfc63a6fc0642d1992f05c5f2
+after:
+  decision/slice-word: 39026930f5c57d82d9ff26450f5543320637d7ecfc63a6fc0642d1992f05c5f2
+choice:
+  decision: decision/slice-word
+  option: use-area
+said: 'Wants one word, area, for the code folder too: simplification is the reason, not how rarely slice is used.'
+receipt:
+  cards:
+  - decision/slice-word
+  targets: {}
+  effects:
+    decision/slice-word#keep-slice: 6ab3cd1e68460935a1971eb7565e359cfcbd58fd4dc6d6f76a30d3574d54ce03
+    decision/slice-word#use-area: 2f3c3f8af1a6e83d1d8c4bff5325451b2d5cbee54230c288b8fb654072a14b5f
+  authority:
+    decision/slice-word:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/slice-word
+      lines:
+      - 'decision/slice-word: "Is the code folder of an area called a slice, with the word kept until a real confusion shows, or is it called an area too?"'
+      - '  Common effects: none'
+      - '  Option keep-slice: "Keep slice for now: the word can be dropped later" [proposed]'
+      - '    Proposal: {"chose": "keep-slice", "heard": "Maybe drop the word slice and use the word area straight away, or it is too early to decide.", "why": "Keeping the word costs nothing: other entries already use it and it can be dropped later without moving a folder. Waiting for a real confusion is this option."}'
+      - '    Reviewed option: {"id": "keep-slice", "label": "Keep slice for now: the word can be dropped later"}'
+      - '    Additional effects: none'
+      - '  Option use-area: "Use area for the code folder too; no second word"'
+      - '    Reviewed option: {"id": "use-area", "label": "Use area for the code folder too; no second word"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "structure", "because": ["decision/slice-is-an-area", "pain/code-speaks-another-language"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: d4cca49effb5cafb0addf3171867bf99102091a318e2372c9f73d1093a9ebc86
+note: 'Hedged: rarity of slice alone is not his reason; simplification is.'
+at: '2026-12-10T00:38:58+01:00'
+binding: c6741edf35b4137456f44eacc30ad7c35fac1db67f16d892c0bcb5f860c3731a

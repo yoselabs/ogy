@@ -1,0 +1,6 @@
+id: show-rival-answers
+kind: flow
+area: inspection
+says: When a goal or decision cites a pain, ogy prints what already reaches that pain; a goal answering an already answered pain owes one line naming that answer, listed as an ogy work row, never refused.
+because:
+- pain/agent-guesses-next-step

@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/program-actor-direction: 0a21cc881ee5d8ef9ce7f2e37cc2c62dbac9947eee00741c2597dfe2dd6fb4bf
+after:
+  decision/program-actor-direction: 0a21cc881ee5d8ef9ce7f2e37cc2c62dbac9947eee00741c2597dfe2dd6fb4bf
+choice:
+  decision: decision/program-actor-direction
+  option: derive
+said: A on the last fifteen, with the shared-entries rule dropped because the kind files already say where shared entries live
+receipt:
+  cards:
+  - decision/program-actor-direction
+  targets: {}
+  effects:
+    decision/program-actor-direction#derive: 16535a2b7fe567194482a4242618810e6a810de9f0d2d5ab6b15abb14c3f7563
+    decision/program-actor-direction#nature-value: 0b79d1bf562450c298c8a26a347aaf3aeee73e039adf559c3cfaaf72daa051f9
+    decision/program-actor-direction#none: 168b10cdd97a4b62345c1407b1d4a36053664ea8c40774e22fdc09313003a8c2
+  authority:
+    decision/program-actor-direction:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/program-actor-direction
+      lines:
+      - 'decision/program-actor-direction: "An actor of nature program is either one we tell (a payment provider: a dependency realizes it) or one that calls us (an MCP client, a scheduler). Does ogy tell them apart by what links to them, or by a new value, or not at all?"'
+      - '  Common effects: none'
+      - "  Option derive: \"Derived from links, never stored: told when an effect `tell` names it, calling us when a step or `allows` names it; the actor kind's `about` is reworded to say so (a kind-file change, filed as a tracker item)\" [proposed]"
+      - '    Proposal: {"chose": "derive", "why": "Direction is already in the links, and a stored value would drift from them (principle one-owner-per-fact); a value before a kind, and a derived fact before a value."}'
+      - "    Reviewed option: {\"id\": \"derive\", \"label\": \"Derived from links, never stored: told when an effect `tell` names it, calling us when a step or `allows` names it; the actor kind's `about` is reworded to say so (a kind-file change, filed as a tracker item)\"}"
+      - '    Additional effects: none'
+      - '  Option nature-value: "Split nature `program` into two values, one we tell and one that calls us"'
+      - '    Reviewed option: {"id": "nature-value", "label": "Split nature `program` into two values, one we tell and one that calls us"}'
+      - '    Additional effects: none'
+      - '  Option none: "No difference; the owed-dependency work stays off for program actors"'
+      - '    Reviewed option: {"id": "none", "label": "No difference; the owed-dependency work stays off for program actors"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 09901dcf6a7f6ea008cc80e95f401f105b27dab4bde539b7a4c1e3b44c15217e
+at: '2026-11-28T02:33:49+01:00'
+binding: 8fc3b73a3f3a581723082e82e4c4b11628109490da6849ca12368daf0646c4b8

@@ -1,0 +1,54 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/option-names-no-sibling: fe6ae0e36824b8eb0f33f44635d0fb7620716b7ce1e1c0dd8e6dcfed56479de3
+after:
+  decision/option-names-no-sibling: fe6ae0e36824b8eb0f33f44635d0fb7620716b7ce1e1c0dd8e6dcfed56479de3
+choice:
+  decision: decision/option-names-no-sibling
+  option: refused
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/option-names-no-sibling
+  targets:
+    term/decision: b0f89231a7be5194c9e9e10774bacfb34dfd47851229e0cc60b0efd54a7af583
+  effects:
+    decision/option-names-no-sibling#refused: 7daf7bf7792d98d1dd5efa813142cf979bc7b36aeb62e1f8091b7effb7637e14
+    decision/option-names-no-sibling#printed: f352280afa75e7028653faaf28f80dc4bf4689a459884b1f2493e62a62c1a561
+    decision/option-names-no-sibling#nothing: 3cc29bec87e9c2af46b45c30c198fcae01787b4d2b4154400b8b49299b9ef5a9
+  authority:
+    decision/option-names-no-sibling:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/option-names-no-sibling
+      lines:
+      - 'decision/option-names-no-sibling: "A label such as \"As `agent-judges`, and ...\" makes the owner look up another option. Is a label or decided line naming another option of its decision by id refused?"'
+      - '  Common effects: none'
+      - '  Option refused: "A label or decided line naming another option of its decision, as a backticked id or a hyphenated id as a whole word, is refused at write, work where it stands; a chosen option is exempt" [proposed]'
+      - "    Proposal: {\"chose\": \"refused\", \"heard\": \"Catch these with checks, so a second model is not needed to read every batch of decisions\", \"why\": \"The owner reads each option alone on the review card; a sibling's id sends him to another line and hides what differs. Matching backticked ids and whole hyphenated ids leaves plain words alone.\"}"
+      - '    Reviewed option: {"id": "refused", "label": "A label or decided line naming another option of its decision, as a backticked id or a hyphenated id as a whole word, is refused at write, work where it stands; a chosen option is exempt"}'
+      - '    Additional effects: none'
+      - '  Option printed: "The put prints each such mention, a backticked id or a hyphenated id as a whole word, as a hint and refuses nothing"'
+      - '    Reviewed option: {"id": "printed", "label": "The put prints each such mention, a backticked id or a hyphenated id as a whole word, as a hint and refuses nothing"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "As today: option text may name another option"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: option text may name another option"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "writes", "because": ["decision/fix-the-class", "decision/intuitive-for-ai"], "src": [{"location": "src/ogy/typedfacts.py#options", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+  meaning: 89500efcb61d13807a0affad1a7beb985bc237a36e772b31d5133bcc2cd2b1ee
+at: '2026-12-03T01:47:01+01:00'
+binding: 70a7ef0e226e01da75b3c8ca974f71fe1b6ceaf1005b03bb6fc156a9d5051704

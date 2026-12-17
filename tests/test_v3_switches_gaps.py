@@ -5,9 +5,9 @@ from tests.test_v3_receipts import shop
 from tests.test_v3_switches_chain import answer_choice, patch, seed
 from tests.test_v3_switches_leaf import assert_omission
 
-from ogy.v3.model import Record, Value
-from ogy.v3.snapshot import load
-from ogy.v3.values import Unresolved
+from ogy.model import Record, Value
+from ogy.snapshot import load
+from ogy.values import Unresolved
 
 
 @pytest.mark.parametrize("surface", ["batch", "cli"])

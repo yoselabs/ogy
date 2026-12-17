@@ -1,0 +1,4 @@
+id: one-owner-per-fact
+kind: decision
+area: principles
+says: 'Each fact has one owner: a rule is a check or prose on its entry, never both; a copy elsewhere points to its owner.'

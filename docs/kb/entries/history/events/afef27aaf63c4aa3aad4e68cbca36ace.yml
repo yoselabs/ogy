@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/made-for-minds: 1326d4c2f33ff2d34eee71a83bbf9eb5ce9fd431167be683f1096bee70aa9a7a
+after:
+  decision/made-for-minds: 1326d4c2f33ff2d34eee71a83bbf9eb5ce9fd431167be683f1096bee70aa9a7a
+choice:
+  decision: decision/made-for-minds
+  option: principle
+said: Agrees to made-for-minds as Fable worded it
+receipt:
+  cards:
+  - decision/made-for-minds
+  targets: {}
+  effects:
+    decision/made-for-minds#principle: b47fe6ca96521c781c37514c910069f1fc6708b409b360c335eefac7286d00d1
+    decision/made-for-minds#research: a0fde70fd065d3b1dccae0d34c52940c61e02030b581fc8764a4b70f54b25cf7
+    decision/made-for-minds#later: 6b6ba40aff7ae49a48154f64bdad0b026d46da361194db15c92f9832d6a06997
+  authority:
+    decision/made-for-minds:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/made-for-minds
+      lines:
+      - 'decision/made-for-minds: "Does the constitution gain a principle that ogy is shaped to how human and neural minds read: grouped under labels, and text that unfolds?"'
+      - '  Common effects: none'
+      - '  Option principle: "New principle made-for-minds: what a reader chooses from comes grouped under named classes; each text opens with what lets the reader skip the rest." [proposed]'
+      - '    Proposal: {"chose": "principle", "heard": "ogy capitalises on how human brains and neural networks work: categories and labels make choices easier, and text should unfold so each step shows what to skip", "why": "Three cases already rest on it; a principle lets decisions cite it with because and judge cards, the board and the glossary by it."}'
+      - '    Reviewed option: {"id": "principle", "label": "New principle made-for-minds: what a reader chooses from comes grouped under named classes; each text opens with what lets the reader skip the rest."}'
+      - '    Additional effects: none'
+      - '  Option research: "No principle yet: a research note in a2kay, linked to ogy, gathers the idea and its cases first."'
+      - '    Reviewed option: {"id": "research", "label": "No principle yet: a research note in a2kay, linked to ogy, gathers the idea and its cases first."}'
+      - '    Additional effects: none'
+      - '  Option later: "Not now."'
+      - '    Reviewed option: {"id": "later", "label": "Not now."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "principles"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 7ff1861554f832e1688fb4f98bbc28162fc394adc6bcfc0beb97dac0a071595b
+at: '2026-11-29T21:55:05+01:00'
+binding: 24b7b579ac8cb00ede4e2beb3455b147ab70abc44492099606d490c4ecabedf6

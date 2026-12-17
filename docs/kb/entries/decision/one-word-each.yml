@@ -1,0 +1,17 @@
+id: one-word-each
+kind: decision
+area: kind-model
+says: 'Five words carry two meanings in the kinds, the glossary and agents.md: `card`, context, row, proposal and unused. How is each resolved?'
+because:
+- decision/intuitive-for-ai
+- decision/words-from-known-tools
+options:
+- id: terms
+  label: 'A glossary term per word, and the clashing use renamed: interface `includes` described as parts not `cards`; a waiting AI entry is "decided by AI"; a pain no goal answers is `unanswered`; row gets its term; context keeps the decision meaning'
+- id: qualified
+  label: Qualified terms only (review card, board card), the uses unchanged
+- id: leave
+  label: As today
+proposal:
+  chose: terms
+  why: An agent reads one meaning per word (principle intuitive-for-ai).

@@ -1,0 +1,16 @@
+id: v3-ontology-area-id
+kind: decision
+area: kind-model
+says: v3 ids are global, so the areas ontology and constitution cannot sit beside the terms of the same word; which side is renamed in v3?
+because:
+- decision/v3-convert-v1-answers
+options:
+- id: refused
+  label: 'Neither side is renamed: the ontology area stays refused and the constitution area stays clashing'
+- id: areas-renamed
+  label: The areas become kind-model and principles in v3; the terms keep their words
+- id: terms-renamed
+  label: The terms become ontology-kinds and constitution-folder in v3; the areas keep their names
+proposal:
+  chose: areas-renamed
+  why: The terms are the owner-agreed words the whole glossary uses; an area is only a folder name and nothing outside its own entries cites its id.

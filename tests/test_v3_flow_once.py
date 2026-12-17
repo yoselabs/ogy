@@ -8,13 +8,13 @@ lazy from collections.abc import Callable
 import pytest
 from tests.v3_records import load_fixture
 
-from ogy.v3 import checks, flows, graph, states
-from ogy.v3.checks import plain_check
-from ogy.v3.model import Record
-from ogy.v3.records import record_data
-from ogy.v3.rules import Rule
-from ogy.v3.snapshot import Snapshot
-lazy from ogy.v3.links import Finding
+from ogy import checks, flows, graph, states
+from ogy.checks import plain_check
+from ogy.model import Record
+from ogy.records import record_data
+from ogy.rules import Rule
+from ogy.snapshot import Snapshot
+lazy from ogy.links import Finding
 
 
 def counted[**P, T](function: Callable[P, T], counts: Counter[str], name: str) -> Callable[P, T]:

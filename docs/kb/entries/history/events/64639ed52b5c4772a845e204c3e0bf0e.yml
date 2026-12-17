@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/question-waiting-line: 718041e2c46efe02d4c0cbaa046330b36e30a77481a37103033d83ca97997ab0
+after:
+  decision/question-waiting-line: 718041e2c46efe02d4c0cbaa046330b36e30a77481a37103033d83ca97997ab0
+choice:
+  decision: decision/question-waiting-line
+  option: additions
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/question-waiting-line
+  targets: {}
+  effects:
+    decision/question-waiting-line#additions: fa5a146e0a6f33e43783dace05a153b673f4a2ca77b83c2a3f46526b43c71c71
+    decision/question-waiting-line#as-today: ddcfdcaebeb8442e97ce96869a48e4b80b712c5ef84ca96426d3af401c6a25a9
+  authority:
+    decision/question-waiting-line:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/question-waiting-line
+      lines:
+      - "decision/question-waiting-line: \"Does the state question-waiting say that a proposal's additions are built while its removals wait?\""
+      - '  Common effects: none'
+      - '  Option additions: "Yes: the state says the additions are built and the removals wait" [proposed]'
+      - '    Proposal: {"chose": "additions", "why": "The state repeats what `software/ontology/decision/removal-waits-for-the-answer` decided, so it says what that answer built."}'
+      - '    Reviewed option: {"id": "additions", "label": "Yes: the state says the additions are built and the removals wait"}'
+      - '    Additional effects: none'
+      - '  Option as-today: "As today: the state says the proposal is built"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: the state says the proposal is built"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 1e3a4cf8735b0b66ec0c54f616692d27452f9dff59552d9db715aa98f3e0c2a2
+at: '2026-12-03T01:47:01+01:00'
+binding: 3364cba99614f3b8b8c8cd7014576804377d161fc7e95384b40e08d7b545fe3d

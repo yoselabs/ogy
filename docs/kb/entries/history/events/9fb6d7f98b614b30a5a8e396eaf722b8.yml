@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/delegation-is-checked: f1bf6cf7a9142e81a310662464bd0e534416718abb6e2967dd28c19a7e84d659
+after:
+  decision/delegation-is-checked: f1bf6cf7a9142e81a310662464bd0e534416718abb6e2967dd28c19a7e84d659
+choice:
+  decision: decision/delegation-is-checked
+  option: checked
+said: Yes to all 18 sweep recommendations
+receipt:
+  cards:
+  - decision/delegation-is-checked
+  targets: {}
+  effects:
+    decision/delegation-is-checked#checked: a265dabbc974e1b17b62241ab31f0f5ed3e2e5d20b8b1f8db83c376f813c57f9
+    decision/delegation-is-checked#unchecked: 8bbe1775fcdfd0e6b6a4d739d1663cf78fae698a6404464a9f49acc9bd426879
+  authority:
+    decision/delegation-is-checked:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/delegation-is-checked
+      lines:
+      - 'decision/delegation-is-checked: "`--delegated <decision>` passes for any decision answered by a person; nothing checks it is a delegation covering this question. Should it?"'
+      - '  Common effects: none'
+      - "  Option checked: \"ogy answer refuses --delegated unless the named decision's answer delegates a set of questions that includes this decision\" [proposed]"
+      - '    Proposal: {"chose": "checked", "heard": "Find every similar case and fix it all; preventive detection is our constitution.", "why": "Only the owner hands over a choice, and only for what he named."}'
+      - "    Reviewed option: {\"id\": \"checked\", \"label\": \"ogy answer refuses --delegated unless the named decision's answer delegates a set of questions that includes this decision\"}"
+      - '    Additional effects: none'
+      - '  Option unchecked: "As today"'
+      - '    Reviewed option: {"id": "unchecked", "label": "As today"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 44acfbc86a793730f66755c754846f748b3649c0878c04970cbc17628b3fc892
+at: '2026-12-01T22:50:46+01:00'
+binding: b4d28d2b9a8afdcc1e69e89a9354d02d9108d1f81a424786718656d5ce7782eb

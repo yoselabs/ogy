@@ -1,6 +1,0 @@
-says: The MCP server library that ogy's stdio server runs on.
-pin: fastmcp >=3.4,<4
-src:
-- code:src/ogy/mcp_server.py#build
-because:
-- product/mcp/decision/mcp-door-home

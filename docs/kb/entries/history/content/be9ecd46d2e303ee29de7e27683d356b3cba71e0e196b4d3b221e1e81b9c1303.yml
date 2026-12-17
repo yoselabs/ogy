@@ -1,0 +1,15 @@
+id: read-alike
+kind: decision
+area: kind-model
+says: Does the constitution require that the knowledge base reads the same to people and to models of any vendor, in the fewest words that keep one reading?
+options:
+- id: sharpen
+  label: 'No new principle: sharpen `constitution/principle/intuitive-for-ai` instead, as `software/ontology/decision/wording-standard` asks again'
+- id: add
+  label: New principle read-alike, beside `constitution/principle/intuitive-for-ai`; with the sharpening proposed in `software/ontology/decision/wording-standard`, two principles would say the same
+- id: none
+  label: 'No principle: the existing principles are enough'
+proposal:
+  chose: sharpen
+  why: The constitution should not only grow; `constitution/principle/intuitive-for-ai` already asks for no hidden conventions and the fewest words, and lacks only people and other vendors.
+  heard: The base should be understood equally well by both vendors' models and by people, without many words

@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/lists-in-text-link: 875451f8efcc0a84841c9a2ea75f23237ffff2665da6ee613c203d8b19d528e7
+after:
+  decision/lists-in-text-link: 875451f8efcc0a84841c9a2ea75f23237ffff2665da6ee613c203d8b19d528e7
+choice:
+  decision: decision/lists-in-text-link
+  option: link-required
+said: Yes to all 18 sweep recommendations
+receipt:
+  cards:
+  - decision/lists-in-text-link
+  targets: {}
+  effects:
+    decision/lists-in-text-link#link-required: 7ebc5c5cf2847610d75f97194e172b76015b914be25e19c6c0090ad79b74356c
+    decision/lists-in-text-link#nothing: 52d32b6d5092cd6bc608908f922a93ab4f40bc61dc9d9c719f4cb9fb3d33c078
+  authority:
+    decision/lists-in-text-link:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/lists-in-text-link
+      lines:
+      - 'decision/lists-in-text-link: "Sentences copy closed lists (interface forms, inspection contexts) and drift: one decided line lists `library`, which the kind no longer has. Should naming three members of one enum or kind-file list require a link to it?"'
+      - '  Common effects: none'
+      - '  Option link-required: "Text that names three or more members of one enum or kind-file list must link to it (a backticked address); otherwise work" [proposed]'
+      - '    Proposal: {"chose": "link-required", "heard": "Find every similar case and fix it all; preventive detection is our constitution.", "why": "A copied list drifts; a link cannot."}'
+      - '    Reviewed option: {"id": "link-required", "label": "Text that names three or more members of one enum or kind-file list must link to it (a backticked address); otherwise work"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "As today"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 44db84e099135e771e4ca2c5ec2b811a1118b30fef6329803df99af5a994109f
+at: '2026-12-01T22:49:51+01:00'
+binding: d47aafbde6f24b481706408650036bd0a6e7e015043d3652f11d1c704d5f59cd

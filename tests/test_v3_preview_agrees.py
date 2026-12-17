@@ -8,13 +8,13 @@ from tests.test_v3_answer_creation import CREATED, FRESH, create_member, creatio
 from tests.test_v3_history_review import account
 from tests.test_v3_mutations import inspected
 
-from ogy.v3.bases import event_bases
-from ogy.v3.fingerprints import fingerprint
-from ogy.v3.history import extend_history
-from ogy.v3.inspections import binding_value
-from ogy.v3.model import Value, record_data
-from ogy.v3.storage import read_baseline
-from ogy.v3.transactions import preview_batch
+from ogy.bases import event_bases
+from ogy.fingerprints import fingerprint
+from ogy.history import extend_history
+from ogy.inspections import binding_value
+from ogy.model import Value, record_data
+from ogy.storage import read_baseline
+from ogy.transactions import preview_batch
 
 
 def inputs(root, case):

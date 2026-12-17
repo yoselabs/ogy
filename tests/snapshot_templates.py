@@ -10,9 +10,9 @@ lazy from collections.abc import Callable
 
 from tests.test_v3_writer import creates
 
-from ogy.v3.snapshot import base_path
-from ogy.v3.storage import read_baseline
-from ogy.v3.writer import save_batch
+from ogy.snapshot import base_path
+from ogy.storage import read_baseline
+from ogy.writer import save_batch
 
 
 @dataclass(frozen=True)

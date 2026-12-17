@@ -1,0 +1,16 @@
+id: why-stops
+kind: decision
+area: inspection
+says: Which unanswered decisions stop an agent from going on to build work?
+because:
+- pain/agent-guesses-next-step
+options:
+- id: the-why
+  label: Only the decision that sets the pain or goal stops everything; others go on under their proposal, except money, an outside party, an irreversible end or a permission
+- id: every
+  label: Every unanswered decision stops build work until the owner answers
+- id: none
+  label: 'As today: none stops; work goes on under every proposal'
+proposal:
+  chose: the-why
+  why: Building under a proposal is how decisions work; only an unagreed why makes every build a guess.

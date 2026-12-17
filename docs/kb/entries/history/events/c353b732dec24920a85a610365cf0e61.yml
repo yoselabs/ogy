@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/intake-of-inputs: 4933230c927eee102f0d4c5d508a0b75fceac9f3dfe2275ca8c2ec808176f64f
+after:
+  decision/intake-of-inputs: 4933230c927eee102f0d4c5d508a0b75fceac9f3dfe2275ca8c2ec808176f64f
+choice:
+  decision: decision/intake-of-inputs
+  option: inputs-folder-headings
+said: A on the last fifteen, with the shared-entries rule dropped because the kind files already say where shared entries live
+receipt:
+  cards:
+  - decision/intake-of-inputs
+  targets: {}
+  effects:
+    decision/intake-of-inputs#inputs-folder: cc26e44420e3e3a35eba4c2e8852b897ba3b7935907d9418d7bf6ec4f18e2221
+    decision/intake-of-inputs#input-kind: 7e288ab35fcfe967bebd50f189edefa9d4a3113dd032a9ad24baa8aed6316e86
+    decision/intake-of-inputs#outside-git: 1844ac3a6d8d4b51ad2d724ea6f879fda4fcec2708dc32e839972bd45bca160a
+    decision/intake-of-inputs#inputs-folder-headings: bf72b4d699dadc8e12b95d00b1c8964d1f38d4c662885bb1e27c9de9e908803b
+  authority:
+    decision/intake-of-inputs:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/intake-of-inputs
+      lines:
+      - 'decision/intake-of-inputs: "When the owner gives a long input (a call transcript, a document), where does it live and how does an entry point to the passage it came from?"'
+      - '  Common effects: none'
+      - '  Option inputs-folder: "An inputs folder in the repository, cited by `doc:` with a section or a line range"'
+      - '    Reviewed option: {"id": "inputs-folder", "label": "An inputs folder in the repository, cited by `doc:` with a section or a line range"}'
+      - '    Additional effects: none'
+      - '  Option input-kind: "A kind `input` in the KB that holds each input"'
+      - '    Reviewed option: {"id": "input-kind", "label": "A kind `input` in the KB that holds each input"}'
+      - '    Additional effects: none'
+      - '  Option outside-git: "Inputs stay outside Git; entries keep only a paraphrase"'
+      - '    Reviewed option: {"id": "outside-git", "label": "Inputs stay outside Git; entries keep only a paraphrase"}'
+      - '    Additional effects: none'
+      - '  Option inputs-folder-headings: "Raw inputs stay in the repository outside the KB, one dated heading per input, cited by `doc:` with that heading; a finer pointer (line range, other file types) waits for the first input that has lines and no headings." [proposed]'
+      - '    Proposal: {"chose": "inputs-folder-headings", "why": "The only real input has one line per heading, so a line range is no finer than the heading anchor (L5)."}'
+      - '    Reviewed option: {"id": "inputs-folder-headings", "label": "Raw inputs stay in the repository outside the KB, one dated heading per input, cited by `doc:` with that heading; a finer pointer (line range, other file types) waits for the first input that has lines and no headings."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "capture"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 43d93f97b5cf622d309a6c388a4f0ec6fc0477db1f096b7eb9664d41b1c660c2
+at: '2026-11-28T02:33:49+01:00'
+binding: b3bbea2d1638cd20e7b4b52be3f2369249938994a87addbbfcfd1333cc28b303

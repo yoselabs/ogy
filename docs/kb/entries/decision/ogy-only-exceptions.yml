@@ -1,0 +1,16 @@
+id: ogy-only-exceptions
+kind: decision
+area: kind-model
+says: What must be shown before the shipped ontology gains something only ogy's own knowledge base would use?
+options:
+- id: principle
+  label: Add the principle
+- id: no
+  label: No principle; judged case by case
+- id: clause
+  label: "No second principle. no-flexibility-until-needed gains one sentence: a case found only in ogy's own knowledge base counts when a decision shows that doing without is impossible or would take at least a year"
+- id: covered-by-earned
+  label: "No clause and no second principle: ogy's own knowledge base is one case among the reference cases, judged by `constitution/principle/earned-on-a-real-case`"
+proposal:
+  chose: covered-by-earned
+  why: 'judged-as-new was answered merged; no-flexibility-until-needed is gone and earned-on-a-real-case holds the test inside the 300-word budget. Before: clause.'

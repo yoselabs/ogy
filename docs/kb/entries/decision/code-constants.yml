@@ -1,0 +1,12 @@
+id: code-constants
+kind: decision
+area: storage
+says: Which numbers that nothing links to stay values in the knowledge base?
+options:
+- id: knobs-only
+  label: Keep rounds-kept, history-limit and near-addresses; cut the four code constants
+- id: keep-all
+  label: Keep all seven
+proposal:
+  chose: keep-all
+  why: Kept until the owner answers.

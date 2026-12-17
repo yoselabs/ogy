@@ -1,0 +1,17 @@
+id: v3-starter-card
+kind: decision
+area: kind-model
+says: v1 writes an owner sentence as a starter card in an inbox area with readings. v3 has no inbox, goal kind or owed-reason state. Port the card, write a plain decision, or drop it?
+because:
+- decision/v3-retire-sync-board
+- decision/earned-on-a-real-case
+options:
+- id: plain-decision
+  label: The sentence becomes one ordinary decision in its area; its options are the readings
+- id: port
+  label: Port the inbox area and the pain, relayed and task readings to v3
+- id: drop
+  label: 'Drop the starter card: no sentence-first capture in v3'
+proposal:
+  chose: plain-decision
+  why: The quickstart already writes a decision with options and leaves it unanswered; one decision per sentence keeps one version of the capture path and needs no inbox, goal kind or reason state.

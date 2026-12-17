@@ -1,0 +1,8 @@
+id: mcp-client
+kind: actor
+area: mcp
+says: A program, such as Claude Code, that starts ogy mcp and calls its tools.
+src:
+- location: src/ogy/mcp_server.py#build
+  revision: unknown
+nature: program

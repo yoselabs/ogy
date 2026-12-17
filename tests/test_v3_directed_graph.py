@@ -4,7 +4,7 @@ from itertools import pairwise, permutations, product
 
 import pytest
 
-from ogy.v3.directed_graph import cyclic_components, derived_closure, path_witnesses, reachable, strongly_connected_components
+from ogy.directed_graph import cyclic_components, derived_closure, path_witnesses, reachable, strongly_connected_components
 
 
 @pytest.mark.parametrize("size", range(5))

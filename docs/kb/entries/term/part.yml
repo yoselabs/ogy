@@ -1,0 +1,4 @@
+id: part
+kind: term
+area: shared
+says: "An entry inside its parent's file, addressed <parent>/<kind>/<key>: a step, an option."

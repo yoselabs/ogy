@@ -6,12 +6,12 @@ from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import persist_snapshot, shop
 from tests.test_v3_switches import choose
 
-from ogy.v3.assignments import effective_answers
-from ogy.v3.model import record_data
-from ogy.v3.snapshot import load
-from ogy.v3.storage import read_baseline
-from ogy.v3.transitions import confirmation
-from ogy.v3.writer import save_batch
+from ogy.assignments import effective_answers
+from ogy.model import record_data
+from ogy.snapshot import load
+from ogy.storage import read_baseline
+from ogy.transitions import confirmation
+from ogy.writer import save_batch
 
 
 def content(root, skip="decision/policy"):

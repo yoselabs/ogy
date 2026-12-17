@@ -1,0 +1,18 @@
+id: system-word
+kind: decision
+area: kind-model
+says: If the ontology gains a kind for one thing the owner ships and names (the engine, the board), is it called system, product or program?
+options:
+- id: system
+  label: '`system`: like a C4 software system'
+- id: product
+  label: '`product`: the word the layer already has'
+- id: program
+  label: '`program`: the nature of an actor we do not ship'
+- id: container
+  label: 'container: the C4 word for one thing shipped inside a bigger system (the CLI, the board, the MCP server of ogy); one level only, no nesting field until a second level has a real case'
+- id: none-yet
+  label: "No kind yet: `system` already means the product in \"system step\" and someone else's program in \"outside system\"; ask again when one knowledge base holds two shipped things that share no handler"
+proposal:
+  chose: none-yet
+  why: One real case (ogy); the CLI, MCP and board are areas of one shipped command set; `system` already means two opposite things in 7 kind files (Fable, final review 2026-11-24).

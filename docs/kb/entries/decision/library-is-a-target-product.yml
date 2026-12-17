@@ -1,0 +1,18 @@
+id: library-is-a-target-product
+kind: decision
+area: kind-model
+says: Is a library or software kit a target product that ogy describes with no kind added for it?
+because:
+- decision/interface-area
+- decision/earned-on-a-real-case
+options:
+- id: add-library
+  label: 'Yes: a library is a target product'
+- id: no-library
+  label: 'No: a library is outside what ogy describes'
+- id: not-now
+  label: 'Not now: wait for a real library'
+proposal:
+  chose: not-now
+  why: No real case exists, and the form value for a library was already dropped for that reason.
+  heard: Most people will say I need to build an app, not support every protocol.

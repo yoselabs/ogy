@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-19T18:12:13+00:00'
+where: unknown
+by: agent
+before:
+  term/review-round: ea08dc2cac982841cc76369da2861791dbd425cef957b6d394459705c2cbf4af
+after:
+  term/review-round: 2c510a2b813029d30bc1b16bd041b6d2a999d05403b21583d97fef86f61e0e11
+reason: 'Fable review 2026-11-19 (owner delegated): a forgotten round is a deleted file; the value rounds-kept says it'
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

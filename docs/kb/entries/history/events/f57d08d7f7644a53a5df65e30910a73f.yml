@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/proposal-sets-nothing: f7f41fc8c1357d28333ba8adea35fb25c3ebb22beb7d8c5f032425b26857ff95
+after:
+  decision/proposal-sets-nothing: f7f41fc8c1357d28333ba8adea35fb25c3ebb22beb7d8c5f032425b26857ff95
+choice:
+  decision: decision/proposal-sets-nothing
+  option: at-proposal
+said: Yes; flag it while proposed, preventive detection
+receipt:
+  cards:
+  - decision/proposal-sets-nothing
+  targets: {}
+  effects:
+    decision/proposal-sets-nothing#at-proposal: e688b533e4d06a103390ff313c0066e9fbfb2db2084240edb0cda05cfec68ee0
+    decision/proposal-sets-nothing#sets-only: 1f3dd3ad1e5f8483ff69f39a7fe311328a193e4492e35e3d1d813640bb4589da
+    decision/proposal-sets-nothing#after-answer: bce737aeb293184171f83d2a0e49fbe242ac52cb9e1ea89f7048079db11bc8ad
+  authority:
+    decision/proposal-sets-nothing:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/proposal-sets-nothing
+      lines:
+      - 'decision/proposal-sets-nothing: "Eight board decisions went in as text that set no entry, with zoom numbers in their context; ogy flags that only after the answer. When should it be flagged?"'
+      - '  Common effects: none'
+      - "  Option at-proposal: \"While proposed: a decision whose options set nothing, or whose text holds a number with a unit, is the agent's work until it sets its entries or cites why none\" [proposed]"
+      - '    Proposal: {"chose": "at-proposal", "heard": "Asks why the problem happened if decisions and entries land together.", "why": "The entries a decision introduces are written before the owner reads it, so the review shows them and other decisions can link them."}'
+      - "    Reviewed option: {\"id\": \"at-proposal\", \"label\": \"While proposed: a decision whose options set nothing, or whose text holds a number with a unit, is the agent's work until it sets its entries or cites why none\"}"
+      - '    Additional effects: none'
+      - '  Option sets-only: "While proposed, only the decision that sets nothing is work; numbers in text stay unchecked"'
+      - '    Reviewed option: {"id": "sets-only", "label": "While proposed, only the decision that sets nothing is work; numbers in text stay unchecked"}'
+      - '    Additional effects: none'
+      - '  Option after-answer: "As today: only an answered decision that sets nothing and nothing cites is work"'
+      - '    Reviewed option: {"id": "after-answer", "label": "As today: only an answered decision that sets nothing and nothing cites is work"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli", "because": ["decision/fix-the-class", "decision/deterministic-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: f1b4b3285c023e1cbc5c194229b7b76d83f5d546272473de30c3fbc054ae7956
+at: '2026-12-01T22:17:06+01:00'
+binding: 35ec7d81d58445838510822b67f7e5c4c86bd4f72cc3f30d4dd1193fd0391a31

@@ -9,13 +9,13 @@ from typing import cast
 import any_yaml
 import pytest
 
-from ogy.v3.checks import check
-from ogy.v3.model import validate_entry
-from ogy.v3.records import record_data
-from ogy.v3.schema import SHAPES, Reference, fields_of
-from ogy.v3.snapshot import load
-from ogy.v3.values import FillValue, Unresolved, Value
-from ogy.v3.work import Status, computed_work
+from ogy.checks import check
+from ogy.model import validate_entry
+from ogy.records import record_data
+from ogy.schema import SHAPES, Reference, fields_of
+from ogy.snapshot import load
+from ogy.values import FillValue, Unresolved, Value
+from ogy.work import Status, computed_work
 
 ROOT = Path(__file__).parent / "fixtures/v3"
 # Shape.field (or a whole shape) -> why no fixture entry exercises it.

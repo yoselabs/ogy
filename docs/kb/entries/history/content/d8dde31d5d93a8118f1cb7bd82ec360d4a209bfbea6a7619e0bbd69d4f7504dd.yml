@@ -1,0 +1,5 @@
+id: analyst
+kind: actor
+area: shared
+says: The person who states what the business needs and answers its questions; reads the product layer.
+nature: human

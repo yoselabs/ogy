@@ -1,0 +1,15 @@
+id: every-option-would-land
+kind: decision
+area: writes
+says: Today only the proposed option's entries are fully checked; another option may fail when the owner picks it. Should each option be checked as if chosen, at its put?
+because:
+- decision/fix-the-class
+options:
+- id: trial
+  label: At put, each option is applied to a trial copy and checked; an option that would fail is refused
+- id: answer-time
+  label: 'As today: an option is fully checked only when it is chosen'
+proposal:
+  chose: trial
+  why: The owner's choice never fails after the fact; the precedent is the reason-twice trial in settle.py.
+  heard: Find every similar case and fix it all; preventive detection is our constitution.

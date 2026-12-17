@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/every-option-would-land: 10eee2dea065fe98d49e280f8521bb10e19dca9a61f781f59c02082cb99dde44
+after:
+  decision/every-option-would-land: 10eee2dea065fe98d49e280f8521bb10e19dca9a61f781f59c02082cb99dde44
+choice:
+  decision: decision/every-option-would-land
+  option: trial
+said: Yes to all 18 sweep recommendations
+receipt:
+  cards:
+  - decision/every-option-would-land
+  targets: {}
+  effects:
+    decision/every-option-would-land#trial: fd3dd2a5a75a9ec43c00adf7a3748601b296a1061344beec82498a4398d6a06b
+    decision/every-option-would-land#answer-time: 2f8b83c0781b1fdd1f854fe20a1f63c8147a76a7b307e43b9169cf248b1c6ac1
+  authority:
+    decision/every-option-would-land:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/every-option-would-land
+      lines:
+      - "decision/every-option-would-land: \"Today only the proposed option's entries are fully checked; another option may fail when the owner picks it. Should each option be checked as if chosen, at its put?\""
+      - '  Common effects: none'
+      - '  Option trial: "At put, each option is applied to a trial copy and checked; an option that would fail is refused" [proposed]'
+      - "    Proposal: {\"chose\": \"trial\", \"heard\": \"Find every similar case and fix it all; preventive detection is our constitution.\", \"why\": \"The owner's choice never fails after the fact; the precedent is the reason-twice trial in settle.py.\"}"
+      - '    Reviewed option: {"id": "trial", "label": "At put, each option is applied to a trial copy and checked; an option that would fail is refused"}'
+      - '    Additional effects: none'
+      - '  Option answer-time: "As today: an option is fully checked only when it is chosen"'
+      - '    Reviewed option: {"id": "answer-time", "label": "As today: an option is fully checked only when it is chosen"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: a3c8713cedefb9aa62f500a2dc7e27717b26ae0c3272b9af37f8752291eccade
+at: '2026-12-01T22:48:02+01:00'
+binding: 50da72965270855cac3058fbc0db7f40c136800f5c96640d1d3d0eb4b9ecb2ea

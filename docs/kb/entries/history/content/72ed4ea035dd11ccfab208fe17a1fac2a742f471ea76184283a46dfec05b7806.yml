@@ -1,0 +1,4 @@
+id: area-is-the-word
+kind: decision
+area: language
+says: The folder under a layer is an area; domain, slice, module and context are not used for it.

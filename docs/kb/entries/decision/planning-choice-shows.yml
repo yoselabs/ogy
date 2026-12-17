@@ -1,0 +1,21 @@
+id: planning-choice-shows
+kind: decision
+area: kind-model
+says: 'What makes a design choice taken while planning a ticket visible: a check on code that adds a door or dependency with no entry, a line required to close the ticket, both, or nothing?'
+because:
+- pain/agents-decide-apart
+- decision/deterministic-first
+- decision/error-first
+options:
+- id: code-check
+  label: A check on code that adds a command, route, dependency or setting with no entry
+- id: close-line
+  label: 'A line required to close a ticket: the decisions made, or none'
+- id: both
+  label: Both the code check and the closing line
+- id: nothing
+  label: 'Neither: agent discipline stays the only guard'
+proposal:
+  chose: both
+  why: The code check sees four kinds of choice without anyone remembering, and the closing line covers the rest; each alone leaves a gap the other fills.
+  heard: Decisions taken while planning a ticket may go unrecognized and lost, and the code then changes without control.

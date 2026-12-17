@@ -1,0 +1,6 @@
+id: output-is-condensed-for-agents
+kind: decision
+area: cli
+says: 'Every command and MCP tool prints for an agent reader: one line per item, short labels, a legend once, no prose repeated per item.'
+applies_to:
+- term/entry

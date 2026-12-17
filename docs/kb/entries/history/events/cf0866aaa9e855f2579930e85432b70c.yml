@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-18T22:49:06+00:00'
+where: unknown
+by: agent
+before:
+  area/people: b8ee0616a9a986f9a6ad6c11ac9b165fefc63b0e8c0c7152e527f6967a008295
+after:
+  area/people:
+reason: product/language/decision/shared-entries-home
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

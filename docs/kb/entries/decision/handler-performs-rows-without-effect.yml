@@ -1,0 +1,12 @@
+id: handler-performs-rows-without-effect
+kind: decision
+area: kind-model
+says: May a handler perform a row that has no effect, or only rows with an effect?
+options:
+- id: may
+  label: A handler may perform a row with no effect; a row with an effect needs one (unhandled), a row without does not
+- id: effect-only
+  label: A handler performs only rows with an effect; the check handler's rows lose their handler
+proposal:
+  chose: may
+  why: Code that refuses or checks without changing anything is still the unit behind the row; only the guidance implied otherwise.

@@ -1,0 +1,4 @@
+id: rule-is-linked-by-its-follower
+kind: decision
+area: kind-model
+says: A behaviour entry (a step, a row, an interface, a handler, a dependency or a workflow) names the rules it is held to with `satisfies`; a rule names the data it constrains with `constrains`; a rule has no `on`; the kind files say which kinds take each.

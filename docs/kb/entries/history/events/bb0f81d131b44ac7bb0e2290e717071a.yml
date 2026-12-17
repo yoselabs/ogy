@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/plain-task-do-now: 9066285507a986147ac4232b024e98e724562dab61940eb50e6a743c651d9b46
+after:
+  decision/plain-task-do-now: 9066285507a986147ac4232b024e98e724562dab61940eb50e6a743c651d9b46
+choice:
+  decision: decision/plain-task-do-now
+  option: outside
+said: Take all the agent's picks
+receipt:
+  cards:
+  - decision/plain-task-do-now
+  targets: {}
+  effects:
+    decision/plain-task-do-now#outside: b4826e6235923906249722855d303ec295084272986658bb7c2f2001dd10e7a5
+    decision/plain-task-do-now#ask-goal: 6c65efda55b6a23922314aed332bbf9c0b7c9887ca3e17da36cd6d1eb5126473
+  authority:
+    decision/plain-task-do-now:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/plain-task-do-now
+      lines:
+      - 'decision/plain-task-do-now: "What does the do-now line print after the owner reads the sentence as a plain task with nothing to record?"'
+      - '  Common effects: none'
+      - '  Option outside: "do-now: do the task outside ogy; nothing owed" [proposed]'
+      - '    Proposal: {"chose": "outside", "why": "The no-software exit ends clearly instead of no work left."}'
+      - '    Reviewed option: {"id": "outside", "label": "do-now: do the task outside ogy; nothing owed"}'
+      - '    Additional effects: none'
+      - '  Option ask-goal: "It asks for a goal behind the task"'
+      - '    Reviewed option: {"id": "ask-goal", "label": "It asks for a goal behind the task"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/agent-guesses-next-step", "decision/do-now"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 4b68abbdd548b1aa05e6a95b4e861e075c7f56c83b81454762f015672eca97a2
+at: '2026-12-01T14:21:04+01:00'
+binding: 50acca0f6127375f6319f44eb4d90a3029289a68440bb652cc864d5e97ce56a0

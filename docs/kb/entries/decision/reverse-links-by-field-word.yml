@@ -1,0 +1,7 @@
+id: reverse-links-by-field-word
+kind: decision
+area: inspection
+says: ogy show, the MCP tools and the board name each reverse link only by the word of the field it came from.
+because:
+- decision/derived-relations-declared
+- decision/one-owner-per-fact

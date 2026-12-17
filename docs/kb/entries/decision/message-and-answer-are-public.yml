@@ -1,0 +1,23 @@
+id: message-and-answer-are-public
+kind: decision
+area: cli
+says: Are `message` and `answer` commands agents use, and does `agree` stay?
+options:
+- id: keep-two
+  label: Keep `message` and `answer`; remove the `agree` command
+  sets:
+    decision/answer-and-reply-are-public:
+      says: '`message` and `answer` are public commands for words said outside a review round; `agree` is not a command, a review round is the only road to agreement.'
+- id: keep-all
+  label: Keep all three
+  sets:
+    decision/answer-and-reply-are-public:
+      says: '`message`, `answer` and `agree` are public commands.'
+- id: answer-only
+  label: 'Only `answer` and `reply`: no `message` and no `agree` command'
+  sets:
+    decision/answer-and-reply-are-public:
+      says: '`answer` and `reply` are the public commands for what a person said; there is no `message` and no `agree` command; a review round is the only road to agreement.'
+proposal:
+  chose: answer-only
+  why: The owner chose it on 2026-11-18, with no messages stored.

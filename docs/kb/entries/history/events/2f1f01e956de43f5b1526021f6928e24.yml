@@ -1,0 +1,54 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/owner-words-logged-first: a7fc25e9a845d3c0134ec6671a8698ff27315411baa2d1c5b140b8ea6a3be286
+after:
+  decision/owner-words-logged-first: a7fc25e9a845d3c0134ec6671a8698ff27315411baa2d1c5b140b8ea6a3be286
+choice:
+  decision: decision/owner-words-logged-first
+  option: hook
+said: Takes the recommended option A on all 12 prevention cards Fable cleared
+receipt:
+  cards:
+  - decision/owner-words-logged-first
+  targets:
+    term/entry: 7ce016cd5ca399e4f1a5ea0a0e9275094dba4d72bdc82d2c25245215c3aa3653
+  effects:
+    decision/owner-words-logged-first#hook: 7f803c6ee109ebf9c7d3775b15e39aef120bd5a337bf89f156523f6963deb679
+    decision/owner-words-logged-first#agent-first: 4d630ebcbc9ed6398ee6504368af6b6a29419936e5dbe76c335bd3560bd85b8b
+    decision/owner-words-logged-first#nothing: fa6658d4904376264e7604185a603f47d8ade77ff8ca04c11c42b92d76a3cb09
+  authority:
+    decision/owner-words-logged-first:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/owner-words-logged-first
+      lines:
+      - "decision/owner-words-logged-first: \"The owner's words reach the inputs file late, after the agent has acted on them. Are they logged as the first act of the turn they are said in, and by a hook or by the agent?\""
+      - '  Common effects: none'
+      - '  Option hook: "ogy init installs a hook that runs when the owner submits a prompt and appends it under a dated heading of the inputs file before the agent acts" [proposed]'
+      - '    Proposal: {"chose": "hook", "why": "A hook logs every prompt the same way, before any agent can act or forget; `constitution/principle/deterministic-first` gives such a step to the program, and `product/capture/decision/agent-hooks` already installs hooks."}'
+      - '    Reviewed option: {"id": "hook", "label": "ogy init installs a hook that runs when the owner submits a prompt and appends it under a dated heading of the inputs file before the agent acts"}'
+      - '    Additional effects: none'
+      - "  Option agent-first: \"The capture skill says the agent's first act in a turn appends the owner's words under a dated heading of the inputs file; no hook\""
+      - "    Reviewed option: {\"id\": \"agent-first\", \"label\": \"The capture skill says the agent's first act in a turn appends the owner's words under a dated heading of the inputs file; no hook\"}"
+      - '    Additional effects: none'
+      - "  Option nothing: \"As today: the agent logs the owner's words when it sees fit\""
+      - "    Reviewed option: {\"id\": \"nothing\", \"label\": \"As today: the agent logs the owner's words when it sees fit\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/entry"], "area": "capture", "because": ["decision/fix-the-class", "decision/intake-of-inputs"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    term/entry: {"area": "capture", "id": "entry", "kind": "term", "says": "What the product keeps of an entry: its sentence, its sources and whether the owner agreed to the sentence now on it, computed. — Merged term: One item of a kind with a permanent id; one file may hold many.", "src": [{"location": "src/ogy/status.py#Status", "revision": "unknown"}], "states": {"changed-since-agreed": {"says": "The sentence changed after the owner agreed to it."}, "decided-by-you": {"says": "The owner agreed to the sentence now on the entry."}, "nobody-agreed": {"says": "No person agreed to the sentence yet."}}}'
+      targets:
+      - term/entry
+  meaning: b5ef393f0b7ac309c3a950e7fb04d168adcfed33ab5c2b7452d2c521d1e87f47
+at: '2026-12-03T03:57:12+01:00'
+binding: d239a03ac8c581aec16da8d0319666410298549c5e2dc0206c1c8e80f19eb3a6

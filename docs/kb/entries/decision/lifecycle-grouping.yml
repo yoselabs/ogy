@@ -1,0 +1,14 @@
+id: lifecycle-grouping
+kind: decision
+area: kind-model
+says: When an entity has more than one lifecycle (a loan is requested, then lent, then returned; its fee is due, then paid), does ogy only report a state nothing reaches, or also group states into named lifecycles?
+options:
+- id: reached-check
+  label: Only the check that a state no transition leads to is work `unused`; a second lifecycle is an enum attribute or its own entity
+- id: grouping
+  label: A lifecycle grouping field or kind on states, besides the check
+- id: none
+  label: Neither
+proposal:
+  chose: reached-check
+  why: One requires line on state. It finds 2 states in ogy's KB, both initial (entry nobody-agreed, decision question-waiting), so it depends on create-on-a-lifecycle; 0 in the fixture.

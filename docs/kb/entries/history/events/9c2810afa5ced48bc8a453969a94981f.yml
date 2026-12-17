@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-20T02:19:43+00:00'
+where: unknown
+by: agent
+before:
+  flow/capture-entries: 219904ced19a51028ff329be98bed1d43e5177ccb04f2de02819c66e724a0d8c
+after:
+  flow/capture-entries: 35e4cc17a9ff299bc4a9c696c1aeebc55f9c205409ede6a00fa8379dc2942dd0
+reason: software/ontology/decision/technical-refusal
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

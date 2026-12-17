@@ -8,9 +8,9 @@ import any_yaml
 import pytest
 from tests.v3_records import write_answer
 
-from ogy.v3.checks import check
-from ogy.v3.inspections import fingerprint
-from ogy.v3.model import (
+from ogy.checks import check
+from ogy.inspections import fingerprint
+from ogy.model import (
     KINDS,
     REQUIRED,
     SHAPES,
@@ -23,13 +23,13 @@ from ogy.v3.model import (
     same_literal,
     validate,
 )
-from ogy.v3.records import record_data, thaw_value
-from ogy.v3.schema import COMMON
-from ogy.v3.snapshot import Snapshot, base_path, load
-from ogy.v3.storage import read_baseline
-from ogy.v3.transactions import preview_batch
-from ogy.v3.values import FillValue, fill_marker, is_known
-from ogy.v3.writer import save_batch
+from ogy.records import record_data, thaw_value
+from ogy.schema import COMMON
+from ogy.snapshot import Snapshot, base_path, load
+from ogy.storage import read_baseline
+from ogy.transactions import preview_batch
+from ogy.values import FillValue, fill_marker, is_known
+from ogy.writer import save_batch
 
 
 def test_raw_marker_parser_does_not_reinterpret_parsed_values():
@@ -41,7 +41,7 @@ def test_raw_marker_parser_does_not_reinterpret_parsed_values():
 def test_only_effective_builder_and_parser_read_raw_decision_choices() -> None:
     """ogy-ss29 D1: Consumers use the effective view; candidate inspection has one boundary."""
     violations = []
-    for path in Path("src/ogy/v3").rglob("*.py"):
+    for path in Path("src/ogy").rglob("*.py"):
         if path.name in {"assignments.py", "model.py", "records.py", "candidates.py"}:
             continue
         for node in ast.walk(ast.parse(path.read_text())):
@@ -131,7 +131,7 @@ def test_decision_views_freeze_nested_effects_and_detach_metadata():
 def test_only_parser_compares_raw_unknown() -> None:
     """ogy-iyeb: All v3 consumers use typed values, including prose and collections."""
     violations = []
-    for path in Path("src/ogy/v3").rglob("*.py"):
+    for path in Path("src/ogy").rglob("*.py"):
         if path.name == "model.py":
             continue
         for node in ast.walk(ast.parse(path.read_text())):
@@ -149,7 +149,7 @@ def test_only_parser_compares_raw_unknown() -> None:
 def test_only_values_classifies_known_values() -> None:
     """ogy-z5gn: Consumers cannot independently classify unknown or fill sentinels."""
     violations = []
-    for path in Path("src/ogy/v3").rglob("*.py"):
+    for path in Path("src/ogy").rglob("*.py"):
         if path.name == "values.py":
             continue
         tree = ast.parse(path.read_text())
@@ -365,6 +365,6 @@ def test_prose_list_unknowns_refuse_before_staging_and_literal_prose_round_trips
                 pytest.fail("invalid typed prose reached staging")
 
             with monkeypatch.context() as blocked:
-                blocked.setattr("ogy.v3.writer.stage_candidate", no_staging)
+                blocked.setattr("ogy.writer.stage_candidate", no_staging)
                 refused = save_batch(root, source, batch)
             assert refused.snapshot is None and any(f.check == "R1" for f in refused.findings)

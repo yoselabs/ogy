@@ -6,15 +6,15 @@ import pytest
 from tests.snapshot_templates import copy_template
 from tests.test_v3_history_review import account, seed
 
-from ogy.v3 import find
-from ogy.v3.cli import run
-from ogy.v3.fingerprints import fingerprint
-from ogy.v3.history_events import seal_answer
-from ogy.v3.model import record_data
-from ogy.v3.snapshot import load
-from ogy.v3.storage import read_baseline
-from ogy.v3.writer import save_batch
-lazy from ogy.v3.model import Value
+from ogy import find
+from ogy.cli import run
+from ogy.fingerprints import fingerprint
+from ogy.history_events import seal_answer
+from ogy.model import record_data
+from ogy.snapshot import load
+from ogy.storage import read_baseline
+from ogy.writer import save_batch
+lazy from ogy.model import Value
 
 OLD: dict[str, Value] = {"kind": "term", "id": "old", "area": "work", "says": "Retired vocabulary."}
 

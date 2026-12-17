@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/quick-look-one-band-deeper: 9c1ce95719ea6d6e13bad03aa681d395caf6572c06e42e329a166c99236f571c
+after:
+  decision/quick-look-one-band-deeper: 9c1ce95719ea6d6e13bad03aa681d395caf6572c06e42e329a166c99236f571c
+choice:
+  decision: decision/quick-look-one-band-deeper
+  option: one-band-deeper
+said: 'Takes every recommendation of the round: board drawing, the delegated citation answer and the whole-code proof'
+receipt:
+  cards:
+  - decision/quick-look-one-band-deeper
+  targets: {}
+  effects:
+    decision/quick-look-one-band-deeper#one-band-deeper: 938a24b95cbffd4635105ff1d358d0307e3f980c813b6f22e0f1820ceff86685
+    decision/quick-look-one-band-deeper#fixed-detail: 69caa2ce25e6ae58f80c26ac933e7d6879d93aa85e444bcd375fab8e672aa031
+    decision/quick-look-one-band-deeper#no-panel: 49c965b343d44a82d9846863de8cb5a8777e8673ab568f37933c4cbf06b65840
+  authority:
+    decision/quick-look-one-band-deeper:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/quick-look-one-band-deeper
+      lines:
+      - 'decision/quick-look-one-band-deeper: "Does the hover card and the quick look panel show the entry one band deeper than the canvas (Names shows Map, Map shows Flow, Flow shows Detail), switching to connections, answers and sources once the canvas is at Detail or the card is larger than the panel, or does the panel always show the same full detail?"'
+      - '  Common effects: none'
+      - '  Option one-band-deeper: "Always one band deeper than the canvas; at Detail it shows connections, answers, because, src and proof" [proposed]'
+      - '    Proposal: {"chose": "one-band-deeper", "why": "The panel adds what the canvas cannot show at that zoom and never repeats it; one renderer keeps it small."}'
+      - '    Reviewed option: {"id": "one-band-deeper", "label": "Always one band deeper than the canvas; at Detail it shows connections, answers, because, src and proof"}'
+      - '    Additional effects: none'
+      - '  Option fixed-detail: "Always the same full detail, whatever the canvas shows"'
+      - '    Reviewed option: {"id": "fixed-detail", "label": "Always the same full detail, whatever the canvas shows"}'
+      - '    Additional effects: none'
+      - '  Option no-panel: "No panel; the canvas is the only view and a click only highlights"'
+      - '    Reviewed option: {"id": "no-panel", "label": "No panel; the canvas is the only view and a click only highlights"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["decision/zoom-bands"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: fc2143a726277b29791a2d330f99ef7660e14508ec171f6e4389e307697ea2a7
+at: '2026-12-01T20:43:14+01:00'
+binding: 00ef2f6141da69c29e215e4fcd3cb641f89ad052b7069b11a3ea433624590d7f

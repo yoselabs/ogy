@@ -1,0 +1,15 @@
+id: layer-placement-rule
+kind: decision
+area: kind-model
+says: For a kind that may live in both layers, which rule that ogy can compute says where an entry lives?
+options:
+- id: links-decide
+  label: 'Three computed rules for entity, enum, quantity, rule and workflow: an entry that names a software entry is software (checked today); an entry that a product entry names is product (the same check); an entry that neither rule places and that only software entries name is software (new, reported as work). An entry no link places is listed as placed by hand. Actor and interface take one layer from the kind file. A decision, a term and an area take the layer of the folder they are written in; no rule'
+- id: one-layer-per-kind
+  label: Every kind has one layer; a kind of both layers is split in two kinds or folded into one layer
+- id: as-today
+  label: 'As today: guidance text in the kind file, judged per entry'
+proposal:
+  chose: links-decide
+  why: The first two rules exist; the third makes the common case computable and names the few entries a person must place. One layer per kind would need new kinds for a software rule, enum, quantity and entity, with no fact of their own.
+  heard: If a kind sits on both layers there must be a deterministic way to tell what goes where and to see a wrong placement.

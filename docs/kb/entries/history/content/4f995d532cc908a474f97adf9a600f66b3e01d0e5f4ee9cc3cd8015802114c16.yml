@@ -1,0 +1,4 @@
+id: entry-wording
+kind: decision
+area: language
+says: The term entry still says its address is area/kind/id. Which wording does the glossary keep?

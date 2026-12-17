@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-12-09T10:34:57+01:00'
+where: unknown
+by: agent
+before:
+  decision/ogy-is-one-package-for-now: ec85ef7e93ce8b24a2f20874ce645642395fde2454cb15e7d672fffa6d80800d
+after:
+  decision/ogy-is-one-package-for-now:
+reason: software/packaging/decision/one-package-now
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

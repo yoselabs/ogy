@@ -1,0 +1,27 @@
+id: which-kinds-need-proof
+kind: decision
+area: kind-model
+says: Which kinds need a proof?
+because:
+- decision/error-first
+options:
+- id: behaviour
+  label: Rows, rule, interface, setting, workaround; entity only with transitions; not step, handler, quantity
+- id: rule-and-quantity
+  label: Only rule and quantity
+- id: keep
+  label: Keep every kind that needs a proof today
+- id: behaviour-and-built-decisions
+  label: 'As behaviour, and an answered decision marked `structure` whose option in force sets nothing is work until it carries a `proof`: a test that reads the kind files and fails when they stop matching that answer; a new answer makes the proof out of date.'
+- id: behaviour-rule-carries-it
+  label: 'As behaviour. A decision proves nothing by itself: when its answer must stay true in the code, its option sets a rule, and the rule needs the proof'
+- id: entry-carries-it
+  label: 'As behaviour. A decision proves nothing by itself. When its answer changes what ogy does, its option sets the entry that states it: the interface, row or handler sentence it changes, or a rule when the statement spans several of them; that entry carries the proof. An answer that lives in a kind file is carried by that kind file citing the decision with because and proved by the tool-library fixture; no rule repeats it'
+- id: every-kind-says-how-it-is-tracked
+  label: 'Every kind file states how it is tracked: proof, place, carried, reason, or record with a written reason; every tracked entry is compared with a built line, checked by a kind lint'
+- id: proved-and-placed-only
+  label: Every kind file states how it is tracked, but only proved and placed entries get a built line; a change to a carried or reason entry shows only as rechecks on its readers
+proposal:
+  chose: every-kind-says-how-it-is-tracked
+  why: Detection is opt-in today, so forgetting a kind looks the same as deciding to leave it out; a line per kind with no default turns that round, and a reason is written wherever something is left out (`software/ontology/decision/error-first`). Lines for proved and placed entries alone would leave a reworded actor or step with no work of its own.
+  heard: Any change to an entry should make work; a work item that needs nothing is better than a change nobody saw.

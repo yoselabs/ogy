@@ -1,0 +1,16 @@
+id: numbers-in-any-text
+kind: decision
+area: checks
+says: '`software/cli/decision/proposal-sets-nothing` reads numbers only in decisions. Should a number with a unit in the says, label, decided or question of any kind be work until it is a quantity or links one?'
+because:
+- decision/fix-the-class
+options:
+- id: sentences
+  label: Work in says, label, decided and question of every kind; context and why skipped; a limit a kind file owns is exempt
+- id: decisions-only
+  label: Only decisions, as `software/cli/decision/proposal-sets-nothing` answers
+- id: every-text
+  label: 'Work in every text field, context and `why` included: a number with a unit is work until a quantity owns it; a count of entries is never written; a limit a kind file owns is exempt'
+proposal:
+  chose: every-text
+  why: "`software/ontology/decision/context-names-entries`, asked again with this one, makes counts typed into a context or `why` findings; the skip of context and `why` in the answer in force is the gap Fable's prevention review names in src/ogy/textwork.py (`_numbers`). This changes your answer: it drops that skip. A count of entries is never written; a measurement with a unit becomes a quantity. Every estimate typed in a context or `why` becomes work, such as 'about 20k tokens a pass' in `product/review/decision/second-model-reads` and the numbers in this decision's own context; a put checks only the text it writes."

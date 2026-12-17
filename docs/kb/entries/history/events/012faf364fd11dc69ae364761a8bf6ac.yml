@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-12-09T10:56:55+01:00'
+where: unknown
+by: agent
+before:
+  decision/term-is-compressed: 5ebdb5cff675546d786a013d61124cf4bb99b791934ce2ce239c4911ba414b59
+after:
+  decision/term-is-compressed:
+reason: product/language/decision/term-shape
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

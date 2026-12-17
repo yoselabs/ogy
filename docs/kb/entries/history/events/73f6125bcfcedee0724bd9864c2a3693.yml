@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-28T15:02:04+01:00'
+where: unknown
+by: agent
+before:
+  parameter/harm-tags: 9319b24e51e8db93f5fa56610275dbed38b7047faa4433d2b7eaabb39d135268
+after:
+  parameter/harm-tags:
+reason: software/ontology/decision/harm-names
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

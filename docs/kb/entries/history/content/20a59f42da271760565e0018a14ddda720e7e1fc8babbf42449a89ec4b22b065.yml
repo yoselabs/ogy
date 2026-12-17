@@ -1,0 +1,4 @@
+id: card
+kind: term
+area: shared
+says: One question or sentence shown to the owner, with options and a recommended answer, so that yes accepts the recommendation.

@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-12-09T10:39:39+01:00'
+where: unknown
+by: agent
+before:
+  decision/actors-split-by-layer: a4b2bf69d28cb69d252ba7b05554d25702ab466ac31aea446c744945c25750f7
+after:
+  decision/actors-split-by-layer:
+reason: software/ontology/decision/actor-layers
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

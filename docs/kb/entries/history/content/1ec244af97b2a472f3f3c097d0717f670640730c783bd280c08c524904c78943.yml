@@ -1,0 +1,7 @@
+id: area-named-like-the-product-warns
+kind: decision
+area: checks
+says: An area named like the repository is a warning in check and status, never a finding, and it never changes the exit code.
+src:
+- location: src/ogy/coverage.py#area_warnings
+  revision: unknown

@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/decision-stands-alone: 1219800a2d34f3ba6139725be2faa0a839ef2d62325aca514a4494d4ad47a2a7
+after:
+  decision/decision-stands-alone: 1219800a2d34f3ba6139725be2faa0a839ef2d62325aca514a4494d4ad47a2a7
+choice:
+  decision: decision/decision-stands-alone
+  option: rule-needs-link
+said: Yes to all 18 sweep recommendations
+receipt:
+  cards:
+  - decision/decision-stands-alone
+  targets: {}
+  effects:
+    decision/decision-stands-alone#alone: 781ca447170fab07848065f1468941bc89158baf2682d7b3e5f05ce014d9ba2d
+    decision/decision-stands-alone#alone-and-sort: e55171c77c5d558fcccbcb7276daf4dc715182cf118e8c73798757d72c487702
+    decision/decision-stands-alone#always-sets: 17baff65d8d4daf8423b09953e72615e31f02b83c1ee40af3bb73bf7d5cd1992
+    decision/decision-stands-alone#rule-needs-link: 4ad4eb26400322caa367748bdb5651f916ee4940f5f60a4fbc26393f4c5bf9a1
+  authority:
+    decision/decision-stands-alone:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/decision-stands-alone
+      lines:
+      - 'decision/decision-stands-alone: "May a decision stand alone, its chosen option being the record, with a rule written only where a test could catch it broken?"'
+      - '  Common effects: none'
+      - '  Option alone: "Yes; a rule only where a test could catch it broken"'
+      - '    Reviewed option: {"id": "alone", "label": "Yes; a rule only where a test could catch it broken"}'
+      - '    Additional effects: none'
+      - '  Option alone-and-sort: "Yes, and sort the 60 mirror rules now"'
+      - '    Reviewed option: {"id": "alone-and-sort", "label": "Yes, and sort the 60 mirror rules now"}'
+      - '    Additional effects: none'
+      - '  Option always-sets: "No; every decision keeps setting an entry"'
+      - '    Reviewed option: {"id": "always-sets", "label": "No; every decision keeps setting an entry"}'
+      - '    Additional effects: none'
+      - '  Option rule-needs-link: "A decision may stand alone; a software rule is refused at put unless it constrains, is satisfied in the same write, or has a proof" [proposed]'
+      - '    Proposal: {"chose": "rule-needs-link", "heard": "Find every similar case and fix it all; preventive detection is our constitution.", "why": "66 of 75 rules link to nothing and have no proof; a rule nothing reaches checks nothing."}'
+      - '    Reviewed option: {"id": "rule-needs-link", "label": "A decision may stand alone; a software rule is refused at put unless it constrains, is satisfied in the same write, or has a proof"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 341b493b6587e858a7eab1236b6539014a070cfd013b1c4dc37ade52fd759078
+at: '2026-12-01T22:51:55+01:00'
+binding: 487d9d3bd0223d8232e8fbce4b190676955f3730b6ad42f2808373183e4abada

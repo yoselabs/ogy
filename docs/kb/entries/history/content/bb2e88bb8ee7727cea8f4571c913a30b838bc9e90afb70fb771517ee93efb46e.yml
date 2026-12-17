@@ -1,0 +1,15 @@
+id: why-changes-are-measured
+kind: decision
+area: evals
+says: Why must every change to the ontology, a skill or the checker name its eval?
+options:
+- id: this-pain
+  label: 'Yes, that is the pain: keep the goal'
+  sets:
+    pain/changes-made-on-feel:
+      wanted: A change to the ontology, a skill or the checker names the eval that tests it, or says it is untested.
+- id: drop
+  label: Not a goal of ogy
+proposal:
+  chose: this-pain
+  why: A guess from what the code does; the owner's words replace it.

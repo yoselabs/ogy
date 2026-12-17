@@ -1,238 +1,392 @@
-"""A whole knowledge base at one commit: its ontology, its entries by address, and what reading them found.
+"""Load a v3 snapshot, recovering interrupted working-copy publication under its lock."""
 
-Built here: decision software/ontology/decision/empty-input-adds-nothing."""
+from __future__ import annotations
 
-import dataclasses
-from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+import os
+import stat
+from contextlib import contextmanager
+from copy import copy
+from dataclasses import dataclass, field, replace
+from typing import TYPE_CHECKING, cast
+lazy from pathlib import Path
 
-from content_digest import digest
+import any_yaml
 
-from ogy.buildparts import own_hashes, plain
-from ogy.built import Parts
-from ogy.kindinput import Record
-from ogy.kinds import Holds, Kind
-from ogy.layout import BUILT_DIR, read_files
-from ogy.meaning import meaning, notes
-from ogy.model import Address, Entry, Finding, Problem, link_values, parse_address
-from ogy.paths import LinkIndex, inputs, inputs_from
-from ogy.reach import How, Read, Reader, index, passes, reads
-from ogy.retype import Retype, applied, problems
-lazy from ogy.ontology import Ontology
-lazy from ogy.source import Source
+from ogy.check_scope import Trust, active_trust
+from ogy.git_reader import GitError, RevisionReader, containing_repository, head_event_files, repository_path, repository_root
+from ogy.history import History, decode_history, validate_history
+from ogy.history_answers import reviewed_answers
+from ogy.identities import collision_key
+from ogy.model import (
+    KINDS,
+    ApprovalClaim,
+    EffectiveAnswer,
+    EffectiveView,
+    Record,
+    ShapeError,
+    Value,
+    shape_error,
+    text_matches,
+    validate_entry,
+)
+from ogy.path_inspection import (
+    HISTORY_DIRECTORY,
+    base_path,
+    classify_root,
+    discovery_error,
+    document_root,
+    entry_path,
+    inspect_path,
+    read_document,
+    refuse_legacy,
+)
+from ogy.publication_recovery import recover_publication
+from ogy.qualified_ids import part_address, reused_part_keys, subject_items
+from ogy.reservations import removed_identities
+from ogy.storage_lock import reading, working_root
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Sequence
-FINGERPRINT_LENGTH = 12
+    from collections.abc import Generator, Iterable
 
 
-def kb_paths(listing: Iterable[str]) -> list[str]:
-    """The files the entry reader accounts for: every file outside the tool-written `built/` record (a stray one is `bad-path`)."""
-    return sorted(path for path in listing if path.split("/")[0] != BUILT_DIR)
+@dataclass(frozen=True)
+class Context:
+    format: str = "ogy-v3"
+    constitution: str = "area/constitution"
+    revision: str | None = "."
+    requested_revision: str = "."
+
+    def header(self) -> str:
+        return f"# snapshot: {self.revision} | format: {self.format}\n"
 
 
-def fingerprint(kind: Kind, entry: Entry, parts: Sequence[object] = ()) -> str:
-    """A short hash of the entry's kind, its fields that are set and are not notes, and the content of its unkeyed parts.
-
-    `src` and the other common fields are outside it, and so is a field the entry leaves unset: a kind that gains a field
-    changes no fingerprint. What the built record compares is `Snapshot.parts` (one hash per field, per input), not this."""
-    payload: dict[str, object] = {
-        "kind": kind.kind,
-        **{name: plain(entry.fields[name]) for name in meaning(kind.fields) if entry.fields.get(name) is not None},
-    }
-    if parts:
-        payload["parts"] = list(parts)
-    return digest(payload, length=FINGERPRINT_LENGTH)
+@dataclass
+class LoadError:
+    subject: str
+    text: str
+    field_path: str = ""
+    subject_collision: bool = False
 
 
 @dataclass
 class Snapshot:
-    """Entries keyed by address. A duplicate keeps the first and is reported."""
+    entries: dict[str, Record] = field(default_factory=dict)
+    subjects: dict[str, Record] = field(default_factory=dict)
+    errors: list[LoadError] = field(default_factory=list)
+    context: Context = field(default_factory=Context)
+    answers: tuple[EffectiveAnswer, ...] | None = None
+    approval_claims: tuple[ApprovalClaim, ...] = ()
+    reserved_ids: frozenset[str] = frozenset()
+    reserved_parts: frozenset[tuple[str, str]] = frozenset()
+    allocated_ids: frozenset[tuple[str, str]] = frozenset()
+    repository: Path | None = None
+    selection_origins: dict[str, Record | None] = field(default_factory=dict)
+    history: History = field(default_factory=History)
+    forks: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    hypothetical: bool = False
+    recovery_notices: tuple[str, ...] = field(default=(), repr=False, compare=False)
+    observed_files: frozenset[Path] = field(default_factory=frozenset, repr=False, compare=False)
+    storage_root: Path | None = field(default=None, repr=False, compare=False)
+    index_trust: Trust | None = field(default=None, init=False, repr=False, compare=False)
+    effective_view: EffectiveView | None = field(default=None, init=False, repr=False, compare=False)
+    answer_source: tuple[tuple[EffectiveAnswer, ...] | None, History] | None = field(default=None, init=False, repr=False, compare=False)
 
-    ontology: Ontology
-    entries: dict[Address, Entry]
-    findings: list[Finding]
-    _links: LinkIndex | None = field(default=None, repr=False)
-    _prints: dict[tuple[Address, str], str] = field(default_factory=dict, repr=False)
-    _parts: dict[Address, Parts] = field(default_factory=dict, repr=False)
-    _visiting: set[Address] = field(default_factory=set, repr=False)
-    _cuts: int = field(default=0, repr=False)  # how many times a cycle was cut: a hash computed across a cut is never memoised
-    _inputs: dict[str, list[tuple[str, ...]]] = field(default_factory=dict, repr=False)
-    _reads: dict[Address, list[Read]] = field(default_factory=dict, repr=False)
-    _readers: dict[Address, list[Reader]] | None = field(default=None, repr=False)
-    _incoming: object | None = field(default=None, repr=False)  # `ogy.graph.incoming`'s map, built once: a snapshot never changes
-    _decisions: Sequence[object] | None = field(
-        default=None, repr=False
-    )  # a list[settle.Decision] (a type snapshot cannot import), built once: a snapshot never changes
+    def __post_init__(self) -> None:
+        entries = self.entries
+        self.entries = {}
+        self.subjects = {}
+        self.errors = list(self.errors)
+        for address, entry in entries.items():
+            self.add(entry, address)
 
-    @property
-    def links(self) -> LinkIndex:
-        if self._links is None:
-            self._links = LinkIndex(self.ontology, self.entries)
-        return self._links
-
-    def kind_of(self, address: Address) -> Kind:
-        kind = self.ontology.get(address.kind)
-        if kind is None:
-            raise KeyError(address.kind)
-        return kind
-
-    def sentence(self, address: Address) -> str | None:
-        """What the entry says: the field its kind names as its sentence."""
-        kind = self.kind_of(address)
-        return self.entries[address].text(kind.sentence) if kind.sentence else None
-
-    def name(self, address: Address) -> str:
-        """The name a person reads: `title` when written, else the id with dashes as spaces
-        (software/ontology/decision/entry-name, answered title-else-id)."""
-        title = self.entries[address].text(self.ontology.roles.title)
-        return title or (address.key or address.kind).replace("-", " ")
-
-    def fingerprint(self, address: Address) -> str:
-        """The meaning: the kind, the fields that are not notes and the unkeyed parts. Agreements, review cards and removed
-        items hold it, so a new proof or a changed dependency never sends an entry back to the owner."""
-        key = (address, "meaning")
-        if key not in self._prints:
-            self._prints[key] = fingerprint(self.kind_of(address), self.entries[address], self._unkeyed(address))
-        return self._prints[key]
-
-    def needs_proof(self, address: Address) -> bool:
-        """The entry is work until built: its kind needs proof, or needs it of entries that hold the part it names."""
-        given = self.kind_of(address).needs_proof
-        if isinstance(given, bool):
-            return given
-        part = self.ontology.get(given.if_part)
-        if part is not None and part.holding is Holds.LIST:
-            return bool(self.entries[address].fields.get(part.key or ""))
-        return bool(self.links.parts(address, given.if_part))
-
-    def tracked(self, address: Address) -> bool:
-        """The entry has a built line, or owes one: its kind needs proof of it, or says it is tracked as a proof, place, carried or
-        reason kind (a record kind builds nothing; a kind that says nothing is untracked)."""
-        tracked = self.kind_of(address).tracked
-        return self.needs_proof(address) or (tracked is not None and not isinstance(tracked, Record))
-
-    def agreed_print(self, address: Address) -> str:
-        """What a person agrees to and a card shows: the fingerprint, with the fingerprints of the rows read with a step. A row
-        that changes sends the entry back to the owner; an entry without rows keeps its plain fingerprint."""
-        also: list[object] = [
-            [str(row), self.fingerprint(row)] for name in sorted(self.ontology.rows()) for row in self.links.parts(address, name)
-        ]
-        meaning = self.fingerprint(address)
-        return digest({"meaning": meaning, "with": also}, length=FINGERPRINT_LENGTH) if also else meaning
-
-    def build_hash(self, address: Address, *, proofs: bool = True) -> str:
-        """What the built record and work left compare, as one hash: `parts(address).digest()`. `proofs=False` is what reaches
-        other entries along `=@fingerprint`: a delivery adding a proof upstream must not make everything downstream stale. A
-        cycle contributes the key, and a hash computed across such a cut is returned but not memoised, so no hash depends on
-        the order the entries are asked in."""
-        if address in self._visiting:
-            self._cuts += 1
-            return address.key
-        found = self.parts(address)
-        return (found if proofs else dataclasses.replace(found, proved=False)).digest()
-
-    def content_hash(self, address: Address) -> str:
-        """What a reader of the entry reads of it (readers-are-rechecked): the entry's own fields, and, for a kind that is carried
-        (no code unit of its own: it is built by what reads it), also what it reads, so a change passes through it to the reader
-        beyond. An entry with a proof of its own stops the reading: it is rechecked by its own proof. A cycle contributes the key."""
-        kind = self.kind_of(address)
-        if not passes(kind):
-            own = own_hashes(kind, self.entries[address], self._unkeyed(address))
-            return digest(dict(sorted(own.items())), length=FINGERPRINT_LENGTH)
-        if address in self._visiting:
-            self._cuts += 1
-            return address.key
-        found = self.parts(address)
-        return dataclasses.replace(found, proofs=(), proved=False).digest()
-
-    def parts(self, address: Address) -> Parts:
-        """What the entry is built from: one hash per field set (`own`, the fields that are not text notes and the unkeyed parts),
-        one per input that reads something (`inputs`: the kind's `input` of its link fields, common fields and parts, with the
-        links of list parts, and its reverse `input_from`), and its proof items. An input that reads nothing is left out, so a
-        kind that gains a link field stales nothing. Memoised."""
-        if address in self._parts:
-            return self._parts[address]
-        cuts = self._cuts
-        self._visiting.add(address)
+    @contextmanager
+    def trusted_index(self) -> Generator[Snapshot]:
+        """Trust a detached index and pure record work until the block ends, even on failure; records must remain unchanged.
+        Only the computed effective view is retained by this snapshot."""
+        detached = replace(self)
+        detached.index_trust = Trust()
+        token = active_trust.set(detached.index_trust)
         try:
-            kind = self.kind_of(address)
-            read = {item.key: self._hash(item) for item in self.reads(address)}
-            entry = self.entries[address]
-            ids = tuple(sorted(set(link_values(entry.fields.get(self.ontology.roles.proof)))))
-            found = Parts(own_hashes(kind, entry, self._unkeyed(address)), read, ids, kind.fingerprint.proofs)
+            yield detached
         finally:
-            self._visiting.discard(address)
-        if self._cuts == cuts:
-            self._parts[address] = found
-        return found
+            active_trust.reset(token)
+            detached.index_trust.valid = False
+            detached.index_trust.memo.clear()
+            self.effective_view = detached.effective_view or self.effective_view
+            self.answer_source = detached.answer_source or self.answer_source
 
-    def _unkeyed(self, address: Address) -> list[object]:
-        """The content of the `holds: list` and `holds: one` parts, notes left out: they have no fingerprint of their own."""
-        found: list[object] = []
-        for part in self.ontology.parts_of(address.kind):
-            left = notes(part.fields)
-            if part.holding is Holds.LIST:
-                items = self.entries[address].fields.get(part.key or "")
-                kept = (
-                    [{k: v for k, v in item.items() if k not in left} if isinstance(item, dict) else item for item in items]
-                    if isinstance(items, list)
-                    else items
-                )
-                found.append([part.key, kept])
-            elif part.holding is Holds.ONE and (one := address.part(part.kind)) in self.entries:
-                found.append([part.key, {k: v for k, v in self.entries[one].fields.items() if k not in left}])
-        return found
+    def derive(self, entries: dict[str, Record], touched: Iterable[str], **changes: object) -> Snapshot:
+        """Index only touched entries during a check (ogy-e9kc). Rebuild outside `trusted_index`, for empty addresses, or subjects whose
+        survivor depends on insertion order."""
+        touched = list(touched)
+        if self.index_trust is None or not self.index_trust.valid or not all(touched):
+            return replace(self, entries=entries, subjects={}, **changes)
+        derived = copy(self)
+        derived.entries, derived.subjects = entries, dict(self.subjects)
+        derived.effective_view = derived.answer_source = None
+        for name, value in changes.items():
+            setattr(derived, name, value)
+        derived.errors = list(derived.errors)
+        for address in touched:
+            if (old := self.entries.get(address)) is not None:
+                for subject, _ in subject_items(address, old):
+                    derived.subjects.pop(subject, None)
+        for address in touched:
+            if (new := entries.get(address)) is not None and not derived.add(new, address):
+                return replace(self, entries=entries, subjects={}, **changes)
+        return derived
 
-    def reads(self, address: Address) -> list[Read]:
-        """What the entry reads, by the `input` of its kind (and its reverse `input_from`): one `Read` for each thing the declared paths
-        find, keyed as its built line keys it (`ogy.reach`). Memoised."""
-        if address not in self._reads:
-            kind = self.kind_of(address)
-            if kind.kind not in self._inputs:
-                self._inputs[kind.kind] = [*inputs(self.ontology, kind), *inputs_from(kind)]
-            self._reads[address] = [read for path in self._inputs[kind.kind] for read in reads(self.links, address, path)]
-        return self._reads[address]
+    def add(self, entry: Record, address: str = "") -> bool:
+        """Index the entry under its qualified subjects; False (and an error) when one of them is already taken."""
+        self.effective_view = None
+        address = address or entry.address
+        subjects = subject_items(address, entry)
+        seen = set(self.subjects)
+        duplicates = []
+        for subject, _ in subjects:
+            if subject in seen:
+                duplicates.append(LoadError(subject, f"duplicate qualified subject {subject}", subject_collision=True))
+            seen.add(subject)
+        if duplicates:
+            self.errors.extend(duplicates)
+            return False
+        self.entries[address] = entry
+        self.subjects.update(subjects)
+        return True
 
-    def reader_index(self) -> dict[Address, list[Reader]]:
-        """Who reads each entry (`ogy.marks.readers`): built once, a snapshot never changes."""
-        if self._readers is None:
-            self._readers = index({at: self.reads(at) for at in sorted(self.entries) if self.tracked(at)})
-        return self._readers
+    def reused_parts(self) -> list[LoadError]:
+        """A qualified identity remains reserved across placement changes."""
+        return [
+            LoadError(part_address(scope, identity), "removed qualified identity cannot be reused")
+            for scope, identity in reused_part_keys(self)
+        ]
 
-    def _hash(self, read: Read) -> str:
-        """What a read contributes to a build hash: the content of the entry read (`content_hash`), its address, or the values picked."""
-        if read.how is How.CONTENT:
-            return self.content_hash(read.targets[0])
-        if read.how is How.ADDRESS:
-            return digest(str(read.targets[0]), length=FINGERPRINT_LENGTH)
-        return digest([plain(value) for value in read.values], length=FINGERPRINT_LENGTH)
+    def completions(self, address: str) -> set[str]:
+        return {
+            subject
+            for subject, record in self.subjects.items()
+            if subject.startswith(f"{address}#outcomes/") and "complete" in record.child("to").data
+        }
 
-    def parent(self, address: Address) -> Address | None:
-        return address.parent()
-
-    def resolve(self, text: str) -> Address | None:
-        """Find an entry by its full address."""
-        address = parse_address(text, self.ontology)
-        return address if address in self.entries else None
+    def flows(self) -> list[Record]:
+        return [entry for entry in self.entries.values() if entry.text("kind") == "flow"]
 
 
-def build(ontology: Ontology, files: dict[str, str]) -> Snapshot:
-    """Read entry files into a snapshot. A file that still holds an old kind name is `needs-migration`; one at an old kind's
-    path is not read (`ogy.retype`)."""
-    work = Retype(ontology)
-    found, findings = read_files(ontology, {rel: text for rel, text in files.items() if work.path(rel) == rel})
-    findings += [Finding(Problem.NEEDS_MIGRATION, rel, why) for rel, why in sorted(problems(ontology, files).items())]
-    entries: dict[Address, Entry] = {}
-    for entry in found:
-        if entry.address in entries:
-            findings.append(Finding(Problem.DUPLICATE_ID, entry.path, f"also in {entries[entry.address].path}", entry.address))
+def working_copy_root(root: Path, repository: Path | None = None) -> Path:
+    """Validate the requested scope before following links; return the one physical storage identity."""
+    requested = (repository / root if repository is not None else root).absolute()
+    owner = working_repository(repository_path(requested), repository)
+    require_contained(requested, owner)
+    return working_root(requested, owner)
+
+
+def load(root: Path, *, revision: str = ".", repository: Path | None = None, bootstrap: bool = False) -> Snapshot:
+    if revision != ".":
+        return load_locked(root, revision=revision, repository=repository, bootstrap=bootstrap)
+    try:
+        target = working_copy_root(root, repository)
+    except (OSError, ValueError, GitError) as error:
+        return Snapshot(errors=[LoadError(str(root), str(error))], repository=repository, storage_root=root)
+    with reading(target):
+        return load_locked(target, repository=repository, bootstrap=bootstrap)
+
+
+def load_locked(
+    root: Path, *, revision: str = ".", repository: Path | None = None, bootstrap: bool = False, recover: bool = True
+) -> Snapshot:
+    """Internal reader: caller supplies the canonical working-copy root under its lock, or an isolated staging root."""
+    snapshot = Snapshot(
+        context=Context(revision="." if revision == "." else None, requested_revision=revision), repository=repository, storage_root=root
+    )
+    try:
+        if revision != ".":
+            # A Git tree path must not follow the checkout's symlinks.
+            root = document_root(repository_path(root, repository))
+            snapshot.storage_root = root
+        if revision == "." and recover:
+            snapshot.recovery_notices = recover_publication(root)
+        files = snapshot_files(root, revision, snapshot, bootstrap=bootstrap)
+    except (OSError, UnicodeError, ValueError, GitError, any_yaml.YAMLError) as error:
+        snapshot.errors.append(LoadError(str(root), str(error)))
+        return snapshot
+    identities: dict[str, Path] = {}
+    history_files = {path: content for path, content in files.items() if path.relative_to(root).parts[0] == HISTORY_DIRECTORY}
+    for path, content in sorted(files.items()):
+        if path in history_files:
             continue
-        entries[entry.address] = entry
-    return Snapshot(ontology, entries, findings)
+        try:
+            relative = path.relative_to(root)
+            if ledger_path(relative):
+                shape_error("legacy removed.yml requires version-specific conversion to history events")
+            # Plain values are a subset of v3 Value; mutable containers are invariant.
+            data = cast("Value", any_yaml.load_plain(content.decode("utf-8")))
+            entry = read_entry(data, path, root)
+            identity = entry.text("id")
+            unique_identity(identity, identities)
+            identities[identity] = path
+            snapshot.add(entry)
+        except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
+            field_path = error.field_path if isinstance(error, ShapeError) else ""
+            subject = path.relative_to(root).with_suffix("").as_posix()
+            snapshot.errors.append(LoadError(subject, f"{path}: {error}", field_path))
+    try:
+        history = decode_history(history_files, root)
+        validate_history(history, snapshot.entries, forks=snapshot.forks)
+        history = history.reviewed(snapshot.entries)
+        reviewed_answers(history, snapshot.entries)
+        reserved, parts = removed_identities(history, snapshot.entries)
+        snapshot.history = history
+        snapshot.reserved_ids, snapshot.reserved_parts = reserved, parts
+    except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
+        snapshot.errors.append(LoadError("history", str(error)))
+    return snapshot
 
 
-def load(source: Source, ontology: Ontology, *, retyped: bool = False) -> Snapshot:
-    """Every entry file of the knowledge base in one batch read; `retyped`: as `ogy migrate` renames the kinds (`ogy.retype`)."""
-    files = source.read(kb_paths(source.listing()))
-    return build(ontology, applied(ontology, files) if retyped else files)
+def read_context(content: bytes | None, revision: str) -> Context:
+    if content is None:
+        return Context(revision=revision)
+    value = cast("Value", any_yaml.load_plain(content.decode("utf-8")))
+    return validate_context(value, revision)
+
+
+def validate_context(value: Value, revision: str = ".") -> Context:
+    """Validate the base envelope shared by the reader and API candidate checks."""
+    if not isinstance(value, dict) or not {"format", "constitution"} <= set(value) or set(value) - {"format", "constitution"}:
+        message = "base.yml requires exactly format and constitution"
+        raise ValueError(message)
+    if value["format"] != "ogy-v3":
+        message = "unsupported format in base.yml; expected ogy-v3"
+        raise ValueError(message)
+    constitution = value["constitution"]
+    if not isinstance(constitution, str) or not constitution.startswith("area/") or not text_matches(constitution[5:], "id"):
+        message = "base.yml constitution must name an area/id"
+        raise ValueError(message)
+    return Context(constitution=constitution, revision=revision)
+
+
+def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: bool = False) -> dict[Path, bytes]:
+    base = base_path(root)
+    repository = None
+    if revision == ".":
+        repository = working_repository(root, snapshot.repository)
+        paths = working_paths(root, repository, bootstrap=bootstrap)
+        if inspect_path(base) is not None:
+            paths.add(base)
+        for path in paths:
+            require_contained(path, repository)
+        files = {path: read_document(path) for path in paths}
+    else:
+        files = revision_files(root, base, revision, snapshot)
+    snapshot.observed_files = frozenset(files)
+    snapshot.context = replace(read_context(files.pop(base, None), snapshot.context.revision or revision), requested_revision=revision)
+    if revision == ".":
+        for path, content in head_event_files(root, repository).items():
+            if files.get(path) != content:
+                shape_error(f"immutable history event at HEAD is missing or changed: {path}")
+    return files
+
+
+def discovered_directory(path: Path, root: Path) -> bool:
+    inspected = inspect_path(path, follow_symlinks=False)
+    if inspected is None:
+        message = f"snapshot path disappeared during discovery: {path}"
+        raise ValueError(message)
+    if path.is_relative_to(root / HISTORY_DIRECTORY) and stat.S_ISLNK(inspected.st_mode):
+        message = f"history path must not be a symlink: {path}"
+        raise ValueError(message)
+    return stat.S_ISDIR(inspected.st_mode)
+
+
+def working_paths(root: Path, repository: Path | None, *, bootstrap: bool = False) -> set[Path]:
+    paths = set()
+    try:
+        require_contained(root, repository)
+        refuse_legacy(root, lambda path: inspect_path(path, follow_symlinks=False) is not None)
+        if not classify_root(root, bootstrap=bootstrap):
+            return paths
+    except OSError as error:
+        discovery_error(error)
+    pending = [root]
+    while pending:
+        directory = pending.pop()
+        try:
+            require_contained(directory, repository)
+            with os.scandir(directory) as entries:
+                for entry in entries:
+                    path = directory / entry.name
+                    if discovered_directory(path, root):
+                        pending.append(path)
+                    # Include YAML directories for the reader to refuse; follow no directory links.
+                    if entry.name.endswith(".yml"):
+                        paths.add(path)
+        except OSError as error:
+            discovery_error(error)
+    return paths
+
+
+def ledger_path(relative: Path) -> bool:
+    """Recognize legacy evidence without stealing a normal kind/removed.yml entry."""
+    return relative.name == "removed.yml" and not (len(relative.parts) == 2 and relative.parts[0] in KINDS)
+
+
+def working_repository(root: Path, selected: Path | None) -> Path | None:
+    if selected is not None:
+        return repository_root(selected).resolve()
+    repository = containing_repository(Path.cwd())
+    # Standalone snapshots outside cwd's repository remain usable without --repo.
+    return repository if repository is not None and root.is_relative_to(repository) else None
+
+
+def require_contained(path: Path, repository: Path | None) -> None:
+    if repository is not None and not path.resolve().is_relative_to(repository):
+        message = f"snapshot target outside repository: {path}"
+        raise ValueError(message)
+
+
+def revision_files(root: Path, base: Path, revision: str, snapshot: Snapshot) -> dict[Path, bytes]:
+    reader = RevisionReader.open(revision, targets=(root, base), start=snapshot.repository)
+    repo = reader.root
+    snapshot.context = replace(snapshot.context, revision=reader.commit)
+    tree = reader.tree()
+    relative = root.relative_to(repo)
+    reader.require_directory(tree, relative)
+    present = {parent.as_posix() for name in tree.files for parent in (Path(name), *Path(name).parents)}
+    refuse_legacy(root, lambda path: path.relative_to(repo).as_posix() in present)
+    prefix = "" if relative == Path() else relative.as_posix() + "/"
+    base_name = base.relative_to(repo).as_posix()
+    paths = [path for path in tree.files if path.startswith(prefix) and path.endswith(".yml")]
+    for path in tree.files:
+        if not path.startswith(prefix):
+            continue
+        for parent in Path(path).parents:
+            if parent.as_posix().startswith(prefix) and ledger_path(parent.relative_to(relative)):
+                message = f"snapshot ledger {parent} is a directory at requested revision {revision} (commit {reader.commit})"
+                raise ValueError(message)
+    if not paths:
+        message = f"entry directory unavailable at revision: {revision}"
+        raise ValueError(message)
+    if base_name in tree.files:
+        paths.append(base_name)
+    files: dict[Path, bytes] = {}
+    for path, content in tree.read_many(paths).items():
+        if content is None:
+            message = f"snapshot file unavailable: {path}"
+            raise ValueError(message)
+        files[base if path == base_name else root / Path(path).relative_to(relative)] = content
+    return files
+
+
+def unique_identity(identity: str, identities: dict[str, Path]) -> None:
+    previous = next((name for name in identities if collision_key(name) == collision_key(identity)), None)
+    if previous is not None:
+        message = f"identity {identity} already used by {identities[previous]}"
+        raise ValueError(message)
+
+
+def read_entry(data: Value, path: Path, root: Path) -> Record:
+    entry = validate_entry(data)
+    # Built here: decision software/storage/decision/v3-entry-envelope
+    if path != entry_path(root, entry.address):
+        message = f"path must match identity {entry.address}.yml"
+        raise ValueError(message)
+    return entry

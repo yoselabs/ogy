@@ -1,0 +1,17 @@
+id: starter-card
+kind: decision
+area: inspection
+says: What does an agent write first when the person says one sentence (an idea, a pain, a task, a complaint, a tech change)?
+because:
+- pain/agent-guesses-next-step
+options:
+- id: starter-card
+  label: 'One decision that heard the sentence; its options are the readings: a pain to relieve, a result wanted without a pain, a change to what exists, or a plain task (null)'
+- id: per-class
+  label: A recipe per starter class; the agent classifies the sentence silently and follows the recipe
+- id: as-today
+  label: 'As today: the agent picks a kind from ogy kinds --map'
+proposal:
+  chose: starter-card
+  why: The one judgement, how to read the sentence, lands as a card the owner confirms; it uses sets, heard and null only.
+  heard: Asked whether any entry change is a healthy start, or some starters should be prevented

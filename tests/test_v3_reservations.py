@@ -15,16 +15,16 @@ from tests.test_v3_writer import contents
 from tests.v3_history import retain_loss
 from tests.v3_records import write_answer
 
-from ogy.v3 import history as history_module
-from ogy.v3 import snapshot as snapshot_module
-from ogy.v3.checks import check
-from ogy.v3.cli import run
-from ogy.v3.inspections import fingerprint
-from ogy.v3.model import Record
-from ogy.v3.snapshot import Snapshot, base_path, load
-from ogy.v3.storage import read_baseline
-from ogy.v3.writer import save_batch
-lazy from ogy.v3.model import Value
+from ogy import history as history_module
+from ogy import snapshot as snapshot_module
+from ogy.checks import check
+from ogy.cli import run
+from ogy.inspections import fingerprint
+from ogy.model import Record
+from ogy.snapshot import Snapshot, base_path, load
+from ogy.storage import read_baseline
+from ogy.writer import save_batch
+lazy from ogy.model import Value
 
 type Trace = Callable[[FrameType, str, object], Trace | None]
 

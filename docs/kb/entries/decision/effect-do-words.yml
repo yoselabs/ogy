@@ -1,0 +1,14 @@
+id: effect-do-words
+kind: decision
+area: kind-model
+says: The `effect.do` value `transition` has the name of a kind, while the other four (create, delete, write, tell) are verbs. Does it become a verb?
+because:
+- decision/words-from-known-tools
+options:
+- id: move
+  label: 'The value is `move` ("do: move, on: <transition>"), declared for `ogy migrate`'
+- id: keep
+  label: The value stays `transition`
+proposal:
+  chose: move
+  why: The word is already in the transition's own definition, and one word keeps one level (principle words-from-known-tools).

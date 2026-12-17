@@ -1,0 +1,14 @@
+id: no-views
+kind: decision
+area: cli
+says: The software ontology has an interface kind; a screen is an interface of form web. ogy prints text on a terminal and returns tables and records over MCP. Does its knowledge base hold a screen beside its command lines?
+options:
+- id: none
+  label: 'No: ogy has no screens; its command line interfaces serve every actor step'
+- id: review-cards
+  label: The printed review round is a screen, an interface of its own
+- id: one-board
+  label: 'One screen: the board served by ogy view; the printed review round and other printed cards are still not screens'
+proposal:
+  chose: one-board
+  why: The owner answered a served board as the canvas; the earlier none was about printed commands and says nothing against one web interface.

@@ -1,0 +1,18 @@
+id: kind-reasons
+kind: decision
+area: kind-model
+says: How does a kind file say which decision or principle is behind a kind, its layers and each of its fields?
+options:
+- id: because-key
+  label: "A kind file gains `because`: addresses of decisions or principles in ogy's own knowledge base, for the kind, for `layers` and for a field. A test in ogy's repository reads them: each address exists, and a kind or field with none sits in a list UNJUSTIFIED with one line of why, as UNEXERCISED does today. A link only, no reason text; other repositories ignore the key"
+- id: decision-names-kind
+  label: 'The other way: a decision gains a link to the kind or field it decides; a kind gets an address'
+- id: kinds-as-entries
+  label: ogy's knowledge base describes each kind and field as an entry of its own with `because`
+- id: comments
+  label: 'As today: comments in the kind file, read by no check'
+- id: because-key-computed
+  label: 'As because-key, with no hand-kept list: a command prints the kinds and fields that name no decision or principle. Decisions are not listed: whether an answer changed a kind file cannot be computed'
+proposal:
+  chose: because-key-computed
+  why: 'The kinds and fields with no reason are the worklist of earned-on-a-real-case, computed instead of kept by hand (deterministic-first). A kind-file answer still leaves no work item; such a task is a tracker item that names the decision. Before: because-key.'

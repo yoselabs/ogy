@@ -1,4 +1,4 @@
-usage: ogy3 find [-h] [--repo REPO] [--rev REV] directory words [words ...]
+usage: ogy find [-h] [--repo REPO] [--rev REV] directory words [words ...]
 
 positional arguments:
   directory

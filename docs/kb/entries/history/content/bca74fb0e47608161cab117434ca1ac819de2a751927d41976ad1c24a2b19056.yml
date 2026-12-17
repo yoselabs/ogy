@@ -1,0 +1,4 @@
+id: who-is-an-actor
+kind: decision
+area: kind-model
+says: Who is an actor of the product, only the people and AI that use it, or anyone who uses or operates it, including a third-party system that invokes a workflow?

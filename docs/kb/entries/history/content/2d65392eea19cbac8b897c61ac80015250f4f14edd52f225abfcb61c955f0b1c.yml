@@ -1,0 +1,15 @@
+id: tech-change-sets
+kind: decision
+area: inspection
+says: What does a decision to change technology (Python to Rust) set, so it is work?
+because:
+- pain/agent-guesses-next-step
+- decision/baseline-first
+options:
+- id: dependency-rule
+  label: A dependency (the toolchain) and a rule its proof holds
+- id: setting
+  label: A setting of the software area
+proposal:
+  chose: dependency-rule
+  why: Uses kinds that exist; the rule's proof makes the rewrite checkable.

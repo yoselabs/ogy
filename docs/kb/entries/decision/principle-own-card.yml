@@ -1,0 +1,13 @@
+id: principle-own-card
+kind: decision
+area: kind-model
+says: Is a principle agreed only by its own review card, never by yes all, as a pain is?
+options:
+- id: own-card
+  label: 'Yes: the principle kind gains `own_card`'
+- id: as-today
+  label: 'No: yes all agrees principles too'
+proposal:
+  chose: own-card
+  why: A principle judges every decision after it; the owner should agree to each one alone.
+  heard: Every time we create a new principle, we should assess it against the ones we have.

@@ -1,0 +1,75 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/claim-names-what-was-shown: d3de3940a566ae46e2b28d84584289f3cfc8c688bae8b2dee3b3fb32f8461bc8
+  decision/claims-name-what-was-shown: 420d5f0339e4e4d434c55d433ba8b47dbb34fe48cc6d7f3d4bcaf33d7a11573a
+after:
+  decision/claim-names-what-was-shown: d3de3940a566ae46e2b28d84584289f3cfc8c688bae8b2dee3b3fb32f8461bc8
+  decision/claims-name-what-was-shown: 420d5f0339e4e4d434c55d433ba8b47dbb34fe48cc6d7f3d4bcaf33d7a11573a
+choice:
+  decision: decision/claims-name-what-was-shown
+  option: fingerprint-everywhere
+said: Yes all to the eight recommendations on write safety
+receipt:
+  cards:
+  - decision/claims-name-what-was-shown
+  targets:
+    decision/claim-names-what-was-shown: eff31a62c9c864ed9550872f218e6496b4078b05a3adec79d813113b77686dd0
+  effects:
+    decision/claims-name-what-was-shown#fingerprint-everywhere: fa8ea655f3b0e5564ff641d3459a3e900746b4db478c06ecc433cef6c9035997
+    decision/claims-name-what-was-shown#options-only: 9cd073ed790b6b91c4665424fbfaf7e39e52c5c265e582d7e74dd8e9f10c63ec
+    decision/claims-name-what-was-shown#as-today: b964bf84ff8f8b7160bb59e080aabd8a2f3b197609235a2ee663f5bef7501500
+  authority:
+    decision/claims-name-what-was-shown:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/claims-name-what-was-shown
+      lines:
+      - 'decision/claims-name-what-was-shown: "An answer, a reply or an update claims something about what its writer saw. Does each carry the fingerprint of what was shown, and is it refused when that changed?"'
+      - '  Common effects: none'
+      - "  Option fingerprint-everywhere: \"A question review card's fingerprint covers each option's label and sets; `ogy answer` and a put on an existing entry take the fingerprint seen and refuse a changed one\" [proposed]"
+      - '    Proposal: {"chose": "fingerprint-everywhere", "why": "Today a reply can agree to a sentence you never saw, against `software/ontology/decision/answer-agrees-shown`; a version on every claim is the one fix for all three gaps."}'
+      - "    Reviewed option: {\"id\": \"fingerprint-everywhere\", \"label\": \"A question review card's fingerprint covers each option's label and sets; `ogy answer` and a put on an existing entry take the fingerprint seen and refuse a changed one\", \"sets\": {\"decision/claim-names-what-was-shown\": {\"says\": \"An answer, a reply or an update of an entry names the fingerprint of what its writer was shown, options and their sets included; ogy refuses it when that changed.\"}}}"
+      - '    decision/claim-names-what-was-shown.says: unchanged "An answer, a reply or an update of an entry names the fingerprint of what its writer was shown, options and their sets included; ogy refuses it when that changed."'
+      - "  Option options-only: \"Only the question review card's fingerprint grows to cover options; `ogy answer` and put take no fingerprint\""
+      - "    Reviewed option: {\"id\": \"options-only\", \"label\": \"Only the question review card's fingerprint grows to cover options; `ogy answer` and put take no fingerprint\", \"sets\": {\"decision/claim-names-what-was-shown\": {\"says\": \"A question review card's fingerprint covers each option's label and the sentences it sets; a reply to a changed card is refused.\"}}}"
+      - "    decision/claim-names-what-was-shown.says: \"An answer, a reply or an update of an entry names the fingerprint of what its writer was shown, options and their sets included; ogy refuses it when that changed.\" -> \"A question review card's fingerprint covers each option's label and the sentences it sets; a reply to a changed card is refused.\""
+      - '  Option as-today: "As today: the fingerprint covers the question only"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: the fingerprint covers the question only", "sets": {"decision/claim-names-what-was-shown": null}}'
+      - '    decision/claim-names-what-was-shown: {"applies_to": ["term/decision"], "area": "kind-model", "id": "claim-names-what-was-shown", "kind": "decision", "says": "An answer, a reply or an update of an entry names the fingerprint of what its writer was shown, options and their sets included; ogy refuses it when that changed.", "src": [{"location": "src/ogy/seen.py#shown_print", "revision": "unknown"}, {"location": "src/ogy/seen.py#stale", "revision": "unknown"}, {"location": "src/ogy/put.py#unseen", "revision": "unknown"}, {"location": "src/ogy/writes.py#answer", "revision": "unknown"}, {"location": "src/ogy/reply.py#_stale", "revision": "unknown"}]} -> remove entry'
+      - '  Question details: {"area": "kind-model", "because": ["decision/answer-agrees-shown"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/claim-names-what-was-shown: {"applies_to": ["term/decision"], "area": "kind-model", "effective": [], "id": "claim-names-what-was-shown", "kind": "decision", "says": "An answer, a reply or an update of an entry names the fingerprint of what its writer was shown, options and their sets included; ogy refuses it when that changed.", "src": [{"location": "src/ogy/seen.py#shown_print", "revision": "unknown"}, {"location": "src/ogy/seen.py#stale", "revision": "unknown"}, {"location": "src/ogy/put.py#unseen", "revision": "unknown"}, {"location": "src/ogy/writes.py#answer", "revision": "unknown"}, {"location": "src/ogy/reply.py#_stale", "revision": "unknown"}]}'
+      targets:
+      - decision/claim-names-what-was-shown
+  meaning: f8b8348c6b5862b301fdbaf940ac28b51afee96b9c4a6414e998ea4c93803acd
+base:
+  decision/claim-names-what-was-shown:
+    id: claim-names-what-was-shown
+    kind: decision
+    area: kind-model
+    says: An answer, a reply or an update of an entry names the fingerprint of what its writer was shown, options and their sets included; ogy refuses it when that changed.
+    src:
+    - location: src/ogy/seen.py#shown_print
+      revision: unknown
+    - location: src/ogy/seen.py#stale
+      revision: unknown
+    - location: src/ogy/put.py#unseen
+      revision: unknown
+    - location: src/ogy/writes.py#answer
+      revision: unknown
+    - location: src/ogy/reply.py#_stale
+      revision: unknown
+    applies_to:
+    - term/decision
+at: '2026-12-02T17:42:47+01:00'
+binding: 8e0e7bc84167c1d2b62e1dc6a20f656d48134483a4704fbe214a5bfe9b6149be

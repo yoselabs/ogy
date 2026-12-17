@@ -1,0 +1,161 @@
+"""The v3 boundary for immutable Git reads, including lazy and batch blob reads."""
+
+from __future__ import annotations
+
+import os
+import stat
+from dataclasses import dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from git_porcelain import GitError, MissingRevision, NotRegularFile, RealRepo, Tree, blob_sha
+
+from ogy.path_inspection import InspectionError, inspect_path
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+__all__ = ["GitError", "NonRegularBlobError", "RevisionReader", "SnapshotUsageError", "Tree", "blob_sha"]
+
+
+class SnapshotUsageError(Exception):
+    """The requested revision or target cannot identify a commit snapshot."""
+
+
+class NonRegularBlobError(ValueError):
+    """A historical file read was refused before decoding."""
+
+
+def repository_path(path: Path, repository: Path | None = None) -> Path:
+    """A lexical repository address, unaffected by the checkout's symlink targets."""
+    return Path(os.path.normpath((repository / path if repository is not None else path).absolute()))
+
+
+def repository_root(start: Path, *, inspected: bool = False) -> Path:
+    """Discover a validated work tree from a directory, never from ambient Git overrides."""
+    if not inspected:
+        metadata = inspect_path(start)
+        if metadata is None or not stat.S_ISDIR(metadata.st_mode):
+            message = f"repository path is not a directory or does not exist: {start}"
+            raise ValueError(message)
+    repository = RealRepo(start, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1"})
+    return Path(repository.run(start, "rev-parse", "--show-toplevel", pin=False).out.strip())
+
+
+@dataclass(frozen=True)
+class RevisionReader:
+    root: Path
+    requested: str
+    commit: str
+    _repository: RealRepo
+
+    @classmethod
+    def open(cls, revision: str, *, targets: Sequence[Path] = (), start: Path | None = None) -> RevisionReader:
+        cwd = Path.cwd() if start is None else start
+        # The same environment is retained by all lazy readers; never change the process environment.
+        root = repository_root(cwd)
+        if any(not target.is_relative_to(root) for target in targets):
+            message = f"snapshot target outside repository: {targets[0]}"
+            raise SnapshotUsageError(message)
+        repository = RealRepo(root, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1"})
+        try:
+            commit = str(repository.commit(revision))
+        except MissingRevision as error:
+            # 0.32.1 has no typed object-existence probe: preserve missing vs non-commit diagnostics here.
+            exists = repository.try_run(root, "rev-parse", "--verify", "--end-of-options", revision)
+            if exists.rc:
+                message = f"revision unavailable: {revision}"
+                raise ValueError(message) from error
+            message = f"revision must name a commit: {revision}"
+            raise SnapshotUsageError(message) from error
+        return cls(root, revision, commit, repository)
+
+    def require_directory(self, tree: Tree, path: Path) -> None:
+        """Reject a non-tree directory or ancestor using the immutable tree's modes."""
+        for length in range(1, len(path.parts) + 1):
+            prefix = Path(*path.parts[:length]).as_posix()
+            item = tree.files.get(prefix)
+            if item is not None and item[0] != "040000":
+                message = (
+                    f"snapshot directory {prefix} is not a tree (mode {item[0]}) "
+                    f"at requested revision {self.requested} (commit {self.commit})"
+                )
+                raise ValueError(message)
+
+    def tree(self) -> Tree:
+        """Return a guarded tree bound to the resolved commit, never a checkout or replacement."""
+        tree = self._repository.tree(self.commit)
+        if tree is None:
+            message = f"revision unavailable: {self.requested}"
+            raise ValueError(message)
+
+        def batch(paths: Sequence[str]) -> list[bytes | None]:
+            try:
+                contents = self._repository.read_regular_many(self.commit, paths)
+            except NotRegularFile as error:
+                message = (
+                    f"snapshot file {error.path} is not a regular blob (mode {error.mode}) "
+                    f"at requested revision {self.requested} (commit {self.commit})"
+                )
+                raise NonRegularBlobError(message) from error
+            return [contents[path] for path in paths]
+
+        def read(path: str) -> bytes | None:
+            return batch([path])[0]
+
+        # Tree consumers retain immutable mode/SHA metadata; shelf owns regular-file reads.
+        return Tree(tree.sha, lambda: tree.files, read, batch=batch)
+
+
+def containing_repository(root: Path) -> Path | None:
+    """Discover the base's repository even when its caller is outside it."""
+    start = root
+    while True:
+        try:
+            return repository_root(start, inspected=True)
+        except GitError as error:
+            if error.output.startswith(
+                (
+                    "fatal: not a git repository (or any of the parent directories): .git",
+                    "fatal: not a git repository (or any parent up to mount point ",
+                )
+            ):
+                return None
+            if inspect_path(start, follow_symlinks=False) is None and start != start.parent:
+                start = start.parent
+                continue
+            raise
+
+
+def head_event_files(root: Path, repository: Path | None) -> dict[Path, bytes]:
+    """HEAD is an integrity anchor, not a second reservation database."""
+    owner = containing_repository(root)
+    if repository is not None and owner is None:
+        message = f"storage repository unavailable for {root}"
+        raise ValueError(message)
+    repository = owner
+    if repository is None:
+        return {}
+    try:
+        reader = RevisionReader.open("HEAD", targets=(root,), start=repository)
+    except InspectionError:
+        raise
+    except ValueError:
+        repo = RealRepo(repository, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1"})
+        symbolic = repo.try_run(repository, "symbolic-ref", "-q", "HEAD")
+        if not symbolic.rc:
+            exists = repo.try_run(repository, "show-ref", "--verify", "--quiet", symbolic.out.strip())
+            if exists.rc == 1:
+                return {}  # A genuinely unborn branch has no committed events yet.
+        raise
+    tree = reader.tree()
+    relative = root.relative_to(reader.root)
+    prefix = (relative / "history" / "events").as_posix() + "/"
+    paths = [path for path in tree.files if path.startswith(prefix) and path.endswith(".yml")]
+    result: dict[Path, bytes] = {}
+    for path, content in tree.read_many(paths).items():
+        if content is None:
+            message = f"HEAD history event unavailable: {path}"
+            raise ValueError(message)
+        result[root / Path(path).relative_to(relative)] = content
+    return result

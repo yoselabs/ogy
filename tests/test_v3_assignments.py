@@ -8,17 +8,17 @@ from typing import cast
 import pytest
 from tests.v3_records import edit_options, load_fixture, patch_record, record_answer
 
-from ogy.v3 import assignments
-from ogy.v3.approvals import check_approvals
-from ogy.v3.assignments import prescriptions
-from ogy.v3.candidates import option_snapshot
-from ogy.v3.checks import check, plain_check
-from ogy.v3.cli import run
-from ogy.v3.data import active_links
-from ogy.v3.graph import dependency_paths
-from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Unresolved, Value
-from ogy.v3.records import record_data
-from ogy.v3.snapshot import Snapshot
+from ogy import assignments
+from ogy.approvals import check_approvals
+from ogy.assignments import prescriptions
+from ogy.candidates import option_snapshot
+from ogy.checks import check, plain_check
+from ogy.cli import run
+from ogy.data import active_links
+from ogy.graph import dependency_paths
+from ogy.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Unresolved, Value
+from ogy.records import record_data
+from ogy.snapshot import Snapshot
 
 
 def test_typed_decision_views_cannot_change_cached_approval():
@@ -410,7 +410,7 @@ def test_ready_shop_follows_only_live_decision_options(answered, monkeypatch, ca
     paths = dependency_paths(snapshot, "flow/launch")
     assert ("parameter/obsolete" in paths) == (not answered)
     assert "parameter/hold" in paths
-    monkeypatch.setattr("ogy.v3.cli.load", lambda *args, **kwargs: snapshot)
+    monkeypatch.setattr("ogy.cli.load", lambda *args, **kwargs: snapshot)
     assert run(["check", ".", "--ready", "flow/launch"]) == int(not answered)
     output = capsys.readouterr().out
     assert any(line.startswith("C6a parameter/obsolete") for line in output.splitlines()) == (not answered)

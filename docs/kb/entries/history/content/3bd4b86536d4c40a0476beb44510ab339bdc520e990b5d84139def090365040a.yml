@@ -1,0 +1,4 @@
+id: review-triage
+kind: decision
+area: kind-model
+says: What happens with the ontology review's findings?

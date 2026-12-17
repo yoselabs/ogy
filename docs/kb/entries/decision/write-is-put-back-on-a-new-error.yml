@@ -1,0 +1,9 @@
+id: write-is-put-back-on-a-new-error
+kind: decision
+area: writes
+says: A write that adds a finding anywhere in the knowledge base puts every file back and is refused; a term that waits for the owner's agreement is no reason to refuse it.
+src:
+- location: src/ogy/writes.py#commit
+  revision: unknown
+because:
+- decision/write-refuses-any-new-finding

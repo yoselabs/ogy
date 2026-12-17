@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/agents-text-from-kinds: e697f96a73343c36ed091ee51d61e606a2a1d826f5c5c99dbf5fb156fc298dd2
+after:
+  decision/agents-text-from-kinds: e697f96a73343c36ed091ee51d61e606a2a1d826f5c5c99dbf5fb156fc298dd2
+choice:
+  decision: decision/agents-text-from-kinds
+  option: printed
+said: A on all thirteen of the second ontology audit
+receipt:
+  cards:
+  - decision/agents-text-from-kinds
+  targets: {}
+  effects:
+    decision/agents-text-from-kinds#printed: 6c0b104293abf0fcb917a8ca052be69ddb8086623c148a8ef96ee3c88fadfe48
+    decision/agents-text-from-kinds#by-hand: 37aed1baf87b1369c4dbb08b93dec0b0db080421bcbe4ea00bdfad2f36b48e2b
+  authority:
+    decision/agents-text-from-kinds:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/agents-text-from-kinds
+      lines:
+      - 'decision/agents-text-from-kinds: "Do the facts about kinds that agents.md and the glossary repeat come from the kind files, or are the texts fixed by hand?"'
+      - '  Common effects: none'
+      - '  Option printed: "agents.md keeps its rules of work; every fact about a kind (its fields, links and the kinds a link may point at) is printed from the kind files, and the glossary entries that restate a kind are checked against it" [proposed]'
+      - '    Proposal: {"chose": "printed", "why": "A copied fact drifts again; one owner per fact (principles one-owner-per-fact and deterministic-first)."}'
+      - '    Reviewed option: {"id": "printed", "label": "agents.md keeps its rules of work; every fact about a kind (its fields, links and the kinds a link may point at) is printed from the kind files, and the glossary entries that restate a kind are checked against it"}'
+      - '    Additional effects: none'
+      - '  Option by-hand: "The nine sentences are fixed by hand"'
+      - '    Reviewed option: {"id": "by-hand", "label": "The nine sentences are fixed by hand"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/one-owner-per-fact", "decision/deterministic-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 2f4d40505df8d0460ed4cfe574017e9504d385bf554aff289aac274458348f3b
+at: '2026-11-28T12:48:07+01:00'
+binding: 02539beeac2dd8e10e9fd8b349af1602f426c8b04eed2e470d467b602740a73f

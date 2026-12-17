@@ -1,0 +1,16 @@
+id: baseline-first
+kind: decision
+area: inspection
+says: When a sentence changes a product that exists in code, what does the agent capture first?
+because:
+- pain/agent-guesses-next-step
+options:
+- id: touched-area
+  label: The area the sentence touches, with src from code, down to the rows the change reads; a software decision whose options set nothing is work
+- id: whole-product
+  label: The whole product first, before any change is written
+- id: as-today
+  label: 'As today: capture is left to the agent'
+proposal:
+  chose: touched-area
+  why: A change is a difference; with no baseline ogy computes no work. One area keeps the cost proportional.

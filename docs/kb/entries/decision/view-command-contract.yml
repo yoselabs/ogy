@@ -1,0 +1,14 @@
+id: view-command-contract
+kind: decision
+area: inspection
+says: Does ogy view serve the board on a loopback address by default, or write a file by default?
+options:
+- id: serve-default
+  label: ogy view serves on loopback and prints the address; --out writes the file; it is not an MCP tool
+- id: file-default
+  label: ogy view writes a file; --serve is opt-in; it is not an MCP tool
+- id: serve-named
+  label: ogy serve serves the board on loopback and prints the address; it writes no page file once the list page is removed; the command is no MCP tool, and the server it starts also speaks MCP
+proposal:
+  chose: serve-named
+  why: 'Three later answers changed the answered line, which still says ogy view and --out: the command is ogy serve, its server speaks MCP, and the list page that --out writes is removed.'

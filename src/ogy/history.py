@@ -1,153 +1,300 @@
-"""`ogy history <address | home>` (`<layer>/<area>`): computed from Git, the agreements, the answers and the removed ledger."""
+"""Retained event accounts and immutable entry content, without effective projection."""
 
-import os
-from dataclasses import dataclass, field
-from datetime import UTC, datetime
-lazy from collections.abc import Iterable
-lazy from pathlib import Path
+from __future__ import annotations
 
-from git_porcelain import RealRepo
+from dataclasses import dataclass, field, replace
+from itertools import combinations
+from types import MappingProxyType
+from typing import TYPE_CHECKING, cast
 
-from ogy.base import read_ledgers
-from ogy.built import Line, read_source
-from ogy.semdiff import diff
-from ogy.settle import decisions
-from ogy.snapshot import Snapshot, load
-from ogy.source import open_source
-from ogy.status import agreed_in
-lazy from ogy.ontology import Ontology
-lazy from ogy.removed import Item
+import any_yaml
 
-LIMIT = 100
+from ogy.base_validation import validate_bases
+from ogy.directed_graph import cyclic_components, reachable
+from ogy.field_fills import bind_options
+from ogy.fingerprints import fingerprint
+from ogy.history_chain import validate_chains
+from ogy.history_events import content_key, read_event, references, require
+from ogy.identities import collision_key, validate_identity
+from ogy.model import Record, Value, record_data, same_literal, validate_entry
+from ogy.path_inspection import HISTORY_GROUPS
+from ogy.qualified_ids import entry_keys, part_address, retired_keys
+from ogy.receipt_records import reviewed_area_members, validate_receipt
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+    from pathlib import Path
 
 
 @dataclass(frozen=True)
-class Row:
-    when: datetime
-    who: str
-    what: str
-    where: str
-
-
-@dataclass
 class History:
-    rows: list[Row] = field(default_factory=list)
-    in_force: str | None = None
-    notes: list[str] = field(default_factory=list)
+    events: Mapping[str, Record] = field(default_factory=dict)
+    content: Mapping[str, Record] = field(default_factory=dict)
+    baseline: Mapping[str, Record] = field(default_factory=dict, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        for name, records in (("events", self.events), ("content", self.content), ("baseline", self.baseline)):
+            object.__setattr__(
+                self, name, MappingProxyType({key: Record(record_data(value), readonly=True) for key, value in records.items()})
+            )
+
+    def __deepcopy__(self, memo: dict[int, object]) -> History:
+        """All mappings and their records are immutable; detached snapshots can share them."""
+        return self
+
+    def reviewed(self, entries: dict[str, Record]) -> History:
+        """Freeze live references for read-only projections without retaining new files."""
+        baseline = dict(self.baseline)
+        for event in self.events.values():
+            for side in ("before", "after"):
+                for address, ref in references(event.value(side)).items():
+                    live = entries.get(address)
+                    if isinstance(ref, str) and ref not in baseline and live is not None and fingerprint(record_data(live)) == ref:
+                        baseline[ref] = Record(record_data(live), readonly=True)
+        return replace(self, baseline=baseline)
+
+    def resolve(self, address: str, ref: str, entries: dict[str, Record]) -> dict[str, Value]:
+        saved = self.content.get(ref) or self.baseline.get(ref)
+        if saved is not None and saved.address == address:
+            return record_data(saved)
+        live = entries.get(address)
+        if live is not None and fingerprint(record_data(live)) == ref:
+            return record_data(live)
+        message = f"dangling history reference {address} at {ref}"
+        raise ValueError(message)
+
+    def data(self) -> Value:
+        return {
+            "events": {key: record_data(event) for key, event in self.events.items()},
+            "content": {key: record_data(entry) for key, entry in self.content.items()},
+        }
+
+    def reviewed_option(self, event: Record, entries: dict[str, Record]) -> Record:
+        """Resolve and bind the selected option from its immutable before-image."""
+        choice = event.child("choice")
+        decision = choice.text("decision")
+        ref = references(event.value("before")).get(decision)
+        require(isinstance(ref, str), "answer choice requires its retained decision baseline")
+        if not isinstance(ref, str):
+            return Record({})
+        baseline = Record(self.resolve(decision, ref, entries))
+        fills = choice.value("fills")
+        supplied: dict[str, Value] = fills if isinstance(fills, dict) else {}
+        options = [option for option in bind_options(baseline, supplied) if option.text("id") == choice.text("option")]
+        require(len(options) == 1, "dangling answer choice option")
+        return options[0]
 
 
-class Nothing:
-    """The knowledge base before its first commit."""
-
-    kb, reads = "", 0
-
-    def describe(self) -> str:
-        return "nothing"
-
-    def tree_id(self) -> str | None:
-        return None
-
-    def listing(self) -> dict[str, str]:
-        return {}
-
-    def read(self, paths: Iterable[str]) -> dict[str, str]:
-        del paths
-        return {}
-
-    def repo_file(self, path: str, rev: str | None = None) -> str | None:
-        del path, rev
-        return None
-
-    def cited_texts(self, paths: tuple[str, ...]) -> dict[str, str]:
-        del paths
-        return {}
-
-    def repo_paths(self) -> list[str]:
-        return []
+def read_content(key: str, value: Value) -> Record:
+    entry = validate_entry(value)
+    require(content_key(key) and fingerprint(record_data(entry)) == key, f"content filename does not match fingerprint: {key}")
+    return Record(record_data(entry), readonly=True)
 
 
-DELETED = "built: line deleted (removal delivered)"
+def decode_history(files: dict[Path, bytes], root: Path) -> History:
+    events: dict[str, Record] = {}
+    content: dict[str, Record] = {}
+    for path, raw in files.items():
+        relative = path.relative_to(root)
+        require(len(relative.parts) == 3 and relative.parts[1] in HISTORY_GROUPS, f"invalid history path: {relative}")
+        value = cast("Value", any_yaml.load_plain(raw.decode("utf-8")))
+        key = path.stem
+        if relative.parts[1] == "events":
+            events[key] = read_event(key, value)
+        else:
+            content[key] = read_content(key, value)
+    return History(events, content)
 
 
-def covers(subject: str, text: str) -> bool:
-    """The address or area `subject` is `text` or holds it."""
-    return text == subject or text.startswith(subject.rstrip("/") + "/")
+@dataclass(frozen=True)
+class IndexedEvent:
+    record: Record
+    before: dict[str, Value]
+    after: dict[str, Value]
+    supersedes: tuple[Record, ...]
 
 
-def built_rows(older: dict[str, Line], newer: dict[str, Line], subject: str, when: datetime, where: str) -> list[Row]:
-    """B4: a `built/` line this commit wrote (added or changed) or deleted. The commit that last wrote a line delivered it."""
-    rows: list[Row] = []
-    for address in sorted({*older, *newer}):
-        if not covers(subject, address) or older.get(address) == newer.get(address):
+@dataclass(frozen=True)
+class HistoryIndex:
+    events: dict[str, IndexedEvent] = field(default_factory=dict)
+    participants: dict[str, set[str]] = field(default_factory=dict)
+    producers: dict[tuple[str, str], set[str]] = field(default_factory=dict)
+    consumers: dict[tuple[str, str], set[str]] = field(default_factory=dict)
+
+
+def index_history(history: History) -> HistoryIndex:
+    index = HistoryIndex()
+    identities: set[str] = set()
+    for key, event in history.events.items():
+        identity = collision_key(key)
+        require(identity not in identities, f"event file identity collision: {key}")
+        identities.add(identity)
+        data = record_data(event)
+        read_event(key, data)
+        before, after = references(data["before"]), references(data["after"])
+        raw = data.get("supersedes", [])
+        supersedes = tuple(Record(item) for item in raw if isinstance(item, dict)) if isinstance(raw, list) else ()
+        index.events[key] = IndexedEvent(event, before, after, supersedes)
+        for target in before:
+            index.participants.setdefault(target, set()).add(key)
+            a, b = before[target], after[target]
+            if a == b:
+                continue
+            if isinstance(a, str):
+                index.consumers.setdefault((target, a), set()).add(key)
+            if isinstance(b, str):
+                index.producers.setdefault((target, b), set()).add(key)
+    return index
+
+
+def explicit_edges(index: HistoryIndex) -> dict[str, set[str]]:
+    edges: dict[str, set[str]] = {key: set() for key in index.events}
+    for key in edges:
+        for item in index.events[key].record.records("follows"):
+            prior, target = item.text("event"), item.text("target")
+            require(prior in edges, f"dangling follows reference {prior} for {target}")
+            require(target in index.events[prior].before, "followed target is outside the earlier event")
+            edges[prior].add(key)
+        for item in index.events[key].supersedes:
+            prior, target = item.text("event"), item.text("target")
+            require(prior in edges, f"dangling supersedes reference {prior} for {target}")
+            require(target in index.events[prior].before, "superseded target is outside the earlier event")
+            require(target in index.events[key].before, "supersedes target is outside this event")
+            edges[prior].add(key)
+    return edges
+
+
+def precedence(index: HistoryIndex) -> dict[str, set[str]]:
+    edges = explicit_edges(index)
+    require(not cyclic_components(edges), "history precedence cycle")
+    explicit = {key: reachable({key}, edges) for key in edges}
+    for match in index.producers.keys() & index.consumers.keys():
+        producers, consumers = index.producers[match], index.consumers[match]
+        # A fingerprint names content, not its occurrence. A repeated baseline cannot order a fork.
+        if len(producers) != 1 or len(consumers) != 1:
             continue
-        what = DELETED if address not in newer else f"built: {newer[address].how} {newer[address].digest()}"
-        rows.append(Row(when, "commit", f"{what} {address}", where))
-    return rows
+        left, right = next(iter(producers)), next(iter(consumers))
+        if right in explicit[left] or left in explicit[right]:
+            continue
+        edges[left].add(right)
+    return edges
 
 
-def git_rows(repo: Path, kb: str, ontology: Ontology, rev: str, subject: str, *, limit: int = LIMIT) -> tuple[list[Row], list[str]]:
-    """One row per entry change and per `built/` line change of each commit that changed `subject`, read from consecutive commits."""
-    log = RealRepo(repo, ambient=os.environ).history([rev], limit=limit)
-    rows: list[Row] = []
-    for number, commit in enumerate(log):
-        older = open_source(repo, log[number + 1].sha, kb, required=False) if number + 1 < len(log) else Nothing()
-        if number + 1 == len(log) and len(log) == limit:
-            return rows, [f"history is cut at {commit.sha[:12]} ({limit} commits); the changes of that commit are not shown"]
-        newer = open_source(repo, commit.sha, kb, required=False)
-        when, where = datetime.fromtimestamp(commit.ts, UTC), f"{commit.sha[:12]} {commit.subject}"
-        for change in diff(older, newer, ontology).changes:
-            if covers(subject, str(change.address)):
-                names = ", ".join(item.name for item in change.fields)
-                rows.append(Row(when, "commit", f"{change.change} {change.address} {names}".strip(), where))
-        if older.tree_id() is None or older.tree_id() != newer.tree_id():
-            rows += built_rows(read_source(older)[0], read_source(newer)[0], subject, when, where)
-    return rows, []
+def validate_history(history: History, entries: dict[str, Record], *, forks: dict[str, tuple[str, ...]] | None = None) -> None:
+    used = set()
+    index = index_history(history)
+    for event in index.events.values():
+        for side in (event.before, event.after):
+            identities: dict[str, str] = {}
+            for address, ref in side.items():
+                if isinstance(ref, str):
+                    identity = Record(history.resolve(address, ref, entries)).text("id")
+                    key = collision_key(identity)
+                    previous = identities.get(key)
+                    validate_identity(identity, () if previous is None else (previous,))
+                    identities[key] = identity
+                    used.add(ref)
+        losses = False
+        for address, before in event.before.items():
+            if not isinstance(before, str):
+                continue
+            after = event.after[address]
+            old = history.resolve(address, before, entries)
+            new = history.resolve(address, after, entries) if isinstance(after, str) else None
+            losses |= bool(retired_keys(address, old, new))
+        operation = event.record.text("operation")
+        require(operation != "remove" or losses, "remove must retain a removed target or part")
+        require(operation != "put" or not losses, "put cannot disguise removed identities; use remove, answer or convert")
+        if event.record.text("operation") == "answer":
+            option = history.reviewed_option(event.record, entries)
+            validate_receipt(event.record, option, events=history.events)
+            validate_area_members(event.record, option, history, entries)
+    for key, entry in history.content.items():
+        read_content(key, record_data(entry))
+    require(history.content.keys() <= used, "orphan history content file")
+    edges = precedence(index)
+    require(not cyclic_components(edges), "history conflict: ambiguous before/after fork cycle")
+    closure = {key: reachable({key}, edges) for key in edges}
+    validate_order(index, closure, forks)
+    validate_chains(history.events, closure, forks=forks)
+    validate_bases(history.events, entries, history.resolve)
+    validate_retirements(history, entries, index, closure)
 
 
-def delivery_commit(rows: Iterable[Row], address: str) -> str | None:
-    """B4: the commit that last wrote the `built/` line of `address` (its sha and subject), read from the Git rows; no `in` is stored."""
-    wrote = [
-        row for row in rows if row.what.startswith("built: ") and not row.what.startswith(DELETED) and row.what.endswith(f" {address}")
-    ]
-    return max(wrote, key=lambda row: row.when).where if wrote else None
+def validate_order(index: HistoryIndex, closure: dict[str, set[str]], forks: dict[str, tuple[str, ...]] | None) -> None:
+    for target, participants in sorted(index.participants.items()):
+        for left, right in combinations(sorted(participants), 2):
+            if right not in closure[left] and left not in closure[right]:
+                require(forks is not None, f"history conflict: fork for {target}: {left} and {right} need explicit supersession")
+                if forks is not None:
+                    forks[target] = tuple(sorted({*forks.get(target, ()), left, right}))
 
 
-def said_rows(snapshot: Snapshot, subject: str) -> list[Row]:
-    """Who said so: the person's yes on each entry, and the answers of the decisions, each as its short paraphrase."""
-    rows = [
-        Row(found.at, "human", f"agreed: {found.said}", found.where) for text, found in agreed_in(snapshot).items() if covers(subject, text)
-    ]
-    for decision in decisions(snapshot):
-        if covers(subject, str(decision.address)):
-            rows += [Row(a.at, a.who, f"answered: {a.chose} ({a.said})", a.where) for a in decision.answers if a.at]
-    return rows
+def validate_area_members(event: Record, option: Record, history: History, entries: dict[str, Record]) -> None:
+    """Retained membership may outlive a decision; removal keeps its historical identity."""
+    if not event.has("area_members"):
+        return
+    members = event.child("area_members")
+    require(
+        members.data == reviewed_area_members(event.child("receipt"), event.child("choice").text("decision"), option.text("id")),
+        "invalid area grant membership: differs from reviewed display",
+    )
+    targets = {target for target in option.child("delegates").strings("targets") if target.startswith("area/")}
+    require(set(members.data) == targets, "invalid area grant membership: targets differ from reviewed grant")
+    known = {
+        entry.address
+        for entry in (*entries.values(), *history.content.values(), *history.baseline.values())
+        if entry.text("kind") == "decision"
+    }
+    for target in members.data:
+        require(set(members.strings(target)) <= known, "invalid area grant membership: unknown decision")
 
 
-def ledger_rows(items: Iterable[Item], subject: str) -> list[Row]:
-    """That it is gone, why, and what replaced it."""
-    return [
-        Row(item.at, "ogy", f"removed (why: {item.why}; replaced by: {item.replaced_by})", item.id)
-        for item in items
-        if covers(subject, item.id)
-    ]
+def validate_retirements(history: History, entries: dict[str, Record], index: HistoryIndex, closure: dict[str, set[str]]) -> None:
+    retirements: dict[tuple[str, str], set[str]] = {}
+    presence: dict[tuple[str, str], set[tuple[str, bool]]] = {}
+    for key, event in index.events.items():
+        if event.record.text("condition") == "pending":
+            continue
+        for address, before in event.before.items():
+            after = event.after[address]
+            old = history.resolve(address, before, entries) if isinstance(before, str) else None
+            new = history.resolve(address, after, entries) if isinstance(after, str) else None
+            for identity in retired_keys(address, old, new):
+                retirements.setdefault(identity, set()).add(key)
+            for identity in entry_keys(address, old):
+                presence.setdefault(identity, set()).add((key, False))
+            for identity in entry_keys(address, new):
+                presence.setdefault(identity, set()).add((key, True))
+    for identity, retired in sorted(retirements.items()):
+        for event, in_after in sorted(presence[identity]):
+            for removed in sorted(retired):
+                require(
+                    (event == removed and not in_after) or (event != removed and removed in closure[event]),
+                    f"history resurrects retired identity {part_address(*identity)} in {event} after {removed}",
+                )
 
 
-def in_force(snapshot: Snapshot, subject: str) -> str | None:
-    for decision in decisions(snapshot):
-        force = decision.in_force
-        if decision.address == snapshot.resolve(subject) and force is not None:
-            newest = max((a.at for a in decision.answers if a.at is not None), default=None)
-            by = f"owner, {newest:%Y-%m-%d}" if force.by_answer and newest else "AI proposal, no answer yet"
-            return f"In force: {force.option} ({by})."
-    return None
+def require_import_mappings(events: object, content: object) -> None:
+    require(isinstance(events, dict) and isinstance(content, dict), "history imports require event and content mappings")
 
 
-def history(repo: Path, kb: str, ontology: Ontology, rev: str, subject: str, *, limit: int = LIMIT) -> History:
-    """The rows about `subject` (an address, its part, or a home), oldest first."""
-    source = open_source(repo, rev, kb)
-    snapshot = load(source, ontology)
-    ledgers, _ = read_ledgers(source)
-    items = [item for ledger in ledgers.values() for item in ledger.items]
-    rows, notes = git_rows(repo, kb, ontology, "HEAD" if rev == "." else rev, subject, limit=limit)
-    rows += said_rows(snapshot, subject) + ledger_rows(items, subject)
-    return History(sorted(rows, key=lambda row: row.when), in_force(snapshot, subject), notes)
+def extend_history(history: History, events: dict[str, Value], content: dict[str, Value]) -> History:
+    require_import_mappings(events, content)
+    require(all(isinstance(key, str) for records in (events, content) for key in records), "history import keys must be text")
+    merged_events, merged_content = dict(history.events), dict(history.content)
+    for key, value in events.items():
+        event = read_event(key, value)
+        require(
+            key not in merged_events or same_literal(record_data(merged_events[key]), record_data(event)),
+            f"immutable event conflict: {key}",
+        )
+        merged_events[key] = event
+    for key, value in content.items():
+        entry = read_content(key, value)
+        require(
+            key not in merged_content or same_literal(record_data(merged_content[key]), record_data(entry)),
+            f"immutable content conflict: {key}",
+        )
+        merged_content[key] = entry
+    return History(merged_events, merged_content)

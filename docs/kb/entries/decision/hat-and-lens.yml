@@ -1,0 +1,20 @@
+id: hat-and-lens
+kind: decision
+area: language
+says: Do hat and lens get glossary terms beside band?
+options:
+- id: terms
+  label: 'Yes: hat selects data, lens recolours'
+  sets:
+    term/hat:
+      says: 'A board filter by job (business, design, build, operate): selects which data shows.'
+    term/lens:
+      says: 'A board colouring (coverage, waiting, work left, one workflow, impact): recolours, moves nothing.'
+- id: none
+  label: "No: the decision's text is enough"
+  sets:
+    term/hat:
+    term/lens:
+proposal:
+  chose: terms
+  why: Two words a reader meets on the board and cannot tell apart from their names alone.

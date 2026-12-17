@@ -1,0 +1,12 @@
+id: workflow-owes-capability
+kind: decision
+area: kind-model
+says: Is a product workflow that realizes no capability and is part of no other flow work to do?
+options:
+- id: unrealized-work
+  label: "Yes: a workflow that realizes no capability and that no step calls, no row's then names and no step details is design work, status unrealized; never a finding"
+- id: as-today
+  label: 'No: a workflow may realize nothing without a row'
+proposal:
+  chose: unrealized-work
+  why: "Fixes the class: every break in the why chain becomes a row (3 in ogy, 0 in the examples), and reason-is-owed's own premise that an entry with no chain is already work becomes true."

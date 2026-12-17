@@ -1,0 +1,22 @@
+id: command-words-home
+kind: decision
+area: kind-model
+says: "Do command names, flags and exit codes belong in the product layer with their interfaces, or do they stay in the software command line area? — Merged rule: A command's shape, which steps it serves and how commands group under a parent, is written in the product layer on its interface; its names, flags, exit codes and help words are written in the software command line area, and each such rule is satisfied by the interface it spells."
+because:
+- decision/area-projection
+- pain/code-speaks-another-language
+options:
+- id: move-to-product-areas
+  label: Move names, flags and exit codes to the product area of each command
+- id: leave-in-software-cli
+  label: Leave names, flags and exit codes in the software command line area
+- id: not-now
+  label: Not now
+- id: split-shape-and-words
+  label: The product layer owns the shape of the commands; the software command line area owns their spelling
+proposal:
+  chose: split-shape-and-words
+  why: A product person owns the shape of what is exposed, which steps and how they group, and not the spelling of the words, so each fact has one home that fits who decides it.
+  heard: Product people own the shape of what is exposed, but not names of endpoints; commands may nest as in a large command line.
+applies_to:
+- term/entry

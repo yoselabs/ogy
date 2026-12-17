@@ -1,0 +1,6 @@
+id: constitution-fits-its-budget
+kind: decision
+area: kind-model
+says: The sentences of the constitution, as printed to every agent, stay within the word budget.
+because:
+- pain/too-much-to-read-first

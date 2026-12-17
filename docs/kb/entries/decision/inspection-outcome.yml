@@ -1,0 +1,17 @@
+id: inspection-outcome
+kind: decision
+area: inspection
+says: Does inspection have one goal shared by reading, the canvas, walking and previews?
+because:
+- decision/layers-split-business-from-technical
+options:
+- id: understand
+  label: Record the common inspection result
+  sets:
+    pain/decisions-go-back-and-forth:
+      wanted: The owner and agent understand the recorded product, its reasons and the consequences of a proposed change before changing it.
+- id: no
+  label: No common inspection goal for now
+proposal:
+  chose: understand
+  why: One result connects the existing inspection capabilities without making canvas mechanics a product goal.

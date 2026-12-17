@@ -1,0 +1,14 @@
+id: engine-names-in-yaml
+kind: decision
+area: kind-model
+says: Does the engine stop knowing the software ontology by name, every kind, field, harm tag and path declared in YAML, tested by a toy ontology with every name changed?
+options:
+- id: all-now
+  label: All of it now, before the kind changes, with a toy ontology as the test
+- id: needed-only
+  label: Only the names the coming kind changes need
+- id: later
+  label: Later
+proposal:
+  chose: all-now
+  why: It makes every later change a YAML edit.

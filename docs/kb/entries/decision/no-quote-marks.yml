@@ -1,0 +1,16 @@
+id: no-quote-marks
+kind: decision
+area: capture
+says: "Does a write refuse a quoted span, in double or single quotation marks, in an answer's said and note, an agreement's said and a proposal's heard, so no quote of the person is stored? — Merged rule: A write refuses a quoted span, in double or single quotation marks, in an answer's `said` and `note`, an agreement's `agreed.said` and a proposal's `heard`; a single quotation mark after a letter is an apostrophe, never a span."
+because:
+- decision/fix-the-class
+options:
+- id: refuse
+  label: 'Yes: a write refuses a quoted span, double or single, in `said`, `note`, `agreed.said` and `heard`; a single mark after a letter is an apostrophe'
+- id: as-today
+  label: 'No: the rule stays prose and the agent keeps to it'
+- id: double-only
+  label: Only double quotation marks are refused, in `said`, `note`, `agreed.said` and `heard`; a single-quoted span is left to the agent
+proposal:
+  chose: refuse
+  why: Both quote styles got past the prose rule in about 27 decision files; a check at the write is the earliest point the gap is visible.

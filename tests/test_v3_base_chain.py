@@ -10,15 +10,15 @@ from tests.test_v3_switches_chain import patch, seed
 from tests.test_v3_switches_oracle import TARGET, ask, seeded
 from tests.v3_records import choose, files
 
-from ogy.v3 import writer
-from ogy.v3.history_chain import head
-from ogy.v3.history_events import read_event, seal_answer
-from ogy.v3.model import Record, Value, record_data, same_literal
-from ogy.v3.publication import candidate_meaning
-from ogy.v3.snapshot import load
-from ogy.v3.storage import read_baseline
-from ogy.v3.values import Unresolved
-from ogy.v3.writer import save_batch
+from ogy import writer
+from ogy.history_chain import head
+from ogy.history_events import read_event, seal_answer
+from ogy.model import Record, Value, record_data, same_literal
+from ogy.publication import candidate_meaning
+from ogy.snapshot import load
+from ogy.storage import read_baseline
+from ogy.values import Unresolved
+from ogy.writer import save_batch
 
 
 def stored(root, target: str = TARGET) -> tuple[str, Value]:

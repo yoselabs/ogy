@@ -1,0 +1,14 @@
+id: v3-direct-fill-markers
+kind: decision
+area: kind-model
+says: 'May a direct patch (not inside an option) save an unbound fill marker such as {fill: x} into an entry?'
+because:
+- decision/v3-proposed-sections
+options:
+- id: option-only
+  label: 'No: a fill marker is admitted only inside an option effect; a direct patch carrying one is R1, so preview and load agree'
+- id: stored
+  label: 'Yes: an entry may keep an unbound fill marker, and load reads it as unresolved like unknown'
+proposal:
+  chose: option-only
+  why: One rule for preview and load, no new stored state; unknown already covers a value not known yet in a direct entry, and a fill is a question an option asks.

@@ -1,0 +1,4 @@
+id: glossary-is-yaml-only
+kind: decision
+area: storage
+says: The glossary is YAML only; no glossary document is generated or kept.

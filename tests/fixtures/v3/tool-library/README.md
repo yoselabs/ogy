@@ -6,7 +6,7 @@ each address in a fresh temporary base; the resulting base was copied here witho
 its YAML. Existing fixture bytes are unchanged. No answers or authority were invented.
 
 `tests/test_v3_fixture_coverage.py` reads all v3 fixture entries, including the separate
-gap decisions, and checks every declared shape and field in `ogy.v3.schema`.
+gap decisions, and checks every declared shape and field in `ogy.schema`.
 It also pins this base's findings and computed work:
 
 | Finding | Subject | Work |

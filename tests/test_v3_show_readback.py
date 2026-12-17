@@ -4,13 +4,13 @@ import pytest
 from tests.test_v3_receipts import granted_shop, persist_snapshot
 from tests.v3_records import record_answer
 
-from ogy.v3 import show_readback
-from ogy.v3.cli import run
-from ogy.v3.history import History
-from ogy.v3.history_events import read_event, seal_answer
-from ogy.v3.model import record_data
-from ogy.v3.snapshot import load
-lazy from ogy.v3.model import Value
+from ogy import show_readback
+from ogy.cli import run
+from ogy.history import History
+from ogy.history_events import read_event, seal_answer
+from ogy.model import record_data
+from ogy.snapshot import load
+lazy from ogy.model import Value
 
 
 def reseal(snapshot, key: str, **changes: Value) -> None:
@@ -96,11 +96,11 @@ def test_a_repeated_show_option_is_a_usage_error_of_show(tmp_path, capsys, optio
     assert refused.value.code == 2
     err = capsys.readouterr().err
     assert "was given twice" in err
-    assert err.startswith("usage: ogy3 show")
+    assert err.startswith("usage: ogy show")
 
 
 def test_a_show_usage_error_prints_the_show_usage_not_the_root_usage(tmp_path, capsys):
     with pytest.raises(SystemExit) as refused:
         run(["show", str(tmp_path), "--view", "diff"])
     assert refused.value.code == 2
-    assert capsys.readouterr().err.startswith("usage: ogy3 show")
+    assert capsys.readouterr().err.startswith("usage: ogy show")

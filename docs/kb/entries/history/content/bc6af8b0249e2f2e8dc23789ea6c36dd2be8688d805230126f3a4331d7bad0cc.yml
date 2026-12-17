@@ -1,0 +1,15 @@
+id: agent-session-view
+kind: decision
+area: inspection
+says: When the owner asks the agent for a change, does the agent create a tab of the board for that session, put the staged change in it for the owner to see and refresh it as the work goes on?
+options:
+- id: session-tab
+  label: The agent creates a named board tab per session over MCP, shows the staged change in it, refreshes it on each update; the owner reacts in the chat first, on the board later
+- id: chat-only
+  label: The agent describes changes in the chat; the board only shows what is already recorded
+- id: one-board-session-log
+  label: 'One shared board at a time: the agent shows its staged change on it through MCP and a log says which session wrote each update; a second session waits or replaces it'
+proposal:
+  chose: one-board-session-log
+  why: The owner works one tree in one session at a time, so one shared board with a session log is enough to start, and a tab per session can follow when sessions run in parallel.
+  heard: 'Wants shared interaction: the agent shows things through MCP and he sees them in the UI; one big canvas for all sessions in parallel does not work; start with one session and a log, or several.'

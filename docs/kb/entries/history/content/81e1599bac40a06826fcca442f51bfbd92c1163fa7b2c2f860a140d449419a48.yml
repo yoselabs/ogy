@@ -1,0 +1,4 @@
+id: reply-is-a-message
+kind: decision
+area: capture
+says: Every reply of the owner is stored whole and once as a message and is never edited.

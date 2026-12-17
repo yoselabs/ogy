@@ -1,0 +1,6 @@
+id: ontology
+kind: term
+area: shared
+says: Kind files saying what entries may be; not the knowledge base, not a plugin.
+avoid:
+- schema

@@ -1,0 +1,58 @@
+id: store-owner-words
+kind: flow
+area: capture
+says: The agent records the owner's choice as an answer on its decision, with a short paraphrase of what the owner said.
+src:
+- location: src/ogy/writes.py#answer
+  revision: unknown
+steps:
+- id: store
+  who: actor/agent
+  does: The agent records the answer with ogy answer, or ogy reply for a review round, giving --said, a short paraphrase.
+  outcomes:
+  - id: stored
+    label: Store the words
+    to:
+      step: flow/store-owner-words#steps/keep
+  mode: choice
+- id: keep
+  who: unknown
+  does: ogy appends the answer to its decision and applies what the chosen option sets.
+  outcomes:
+  - id: not-relayed
+    label: not-relayed
+    to:
+      complete: Nothing is stored.
+    when:
+      text: the answer is an agent's and names no decision whose answer, a person's, let it decide
+  - id: twice
+    label: twice
+    to:
+      complete: Nothing is stored.
+    when:
+      text: the decision already holds an answer with the same time
+  - id: otherwise
+    label: otherwise
+    to:
+      complete: The answer is on its decision, with what the owner said paraphrased, who, when and where.
+    moves:
+    - from:
+      - term/decision#states/question-waiting
+      - term/decision#states/answered
+      to: term/decision#states/answered
+  mode: automatic
+entries:
+- id: start
+  kind: start
+  source: actor/agent
+  to: flow/store-owner-words#steps/store
+- id: answer
+  kind: interaction
+  source: actor/agent
+  to: flow/store-owner-words#steps/store
+  via: ogy answer <decision> <option> --seen <fingerprint> --said <paraphrase> --where <uri> [--at <iso>] [--note <words>] [--follow <promised>] [--decided <line>] [--delegated <delegation>]
+- id: reply
+  kind: interaction
+  source: actor/agent
+  to: flow/store-owner-words#steps/store
+  via: ogy reply <line> --said <paraphrase> --where <uri> [--at <iso>] [--round <id>] [--note <words>]

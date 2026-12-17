@@ -1,4 +1,4 @@
-usage: ogy3 put [-h] [--preview] --file FILE [--repo REPO] [--rev REV] directory
+usage: ogy put [-h] [--preview] --file FILE [--repo REPO] [--rev REV] directory
 
 positional arguments:
   directory

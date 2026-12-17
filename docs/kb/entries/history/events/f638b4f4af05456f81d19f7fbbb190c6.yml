@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/missing-is-computed: 2fea440524795444c2bbaabd8e44a63519a466e1bbbf653f74d4fe68f91b3f06
+after:
+  decision/missing-is-computed: 2fea440524795444c2bbaabd8e44a63519a466e1bbbf653f74d4fe68f91b3f06
+choice:
+  decision: decision/missing-is-computed
+  option: absorbed
+said: "Yes to Fable's picks: one budget of 300 words for the sentences, one detached service per worktree, the principle merges, check before adding, principles on their own card, the rule triage delegated, and the eight cards"
+receipt:
+  cards:
+  - decision/missing-is-computed
+  targets: {}
+  effects:
+    decision/missing-is-computed#principle: d598f12ae9313233223713ab4e2b7b8d92e96b0629feed2efbc9a0dfe3995dae
+    decision/missing-is-computed#no: 6ea19a5a329ab7e7b4fca55e2bb1ea068f17dcce7d13c54d0809c7fc61c14ae6
+    decision/missing-is-computed#absorbed: 8abf2013a87e79689020e405f7893f1326318abd5bfae154787948ffab93f9db
+  authority:
+    decision/missing-is-computed:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/missing-is-computed
+      lines:
+      - "decision/missing-is-computed: \"Does the constitution gain the principle that what is missing is computed from the entries and their rules, never marked by hand, so a later rule of the shape 'X without Y is a to-do' is written without asking the owner one kind at a time?\""
+      - '  Common effects: none'
+      - '  Option principle: "What is missing is computed from the entries and their rules, never marked by hand."'
+      - '    Reviewed option: {"id": "principle", "label": "What is missing is computed from the entries and their rules, never marked by hand."}'
+      - '    Additional effects: none'
+      - '  Option no: "No principle: each such rule is asked"'
+      - '    Reviewed option: {"id": "no", "label": "No principle: each such rule is asked"}'
+      - '    Additional effects: none'
+      - '  Option absorbed: "Absorbed into principle deterministic-first, which says the same for data and for prompts" [proposed]'
+      - '    Proposal: {"chose": "absorbed", "heard": "OK to deterministic first.", "why": "Decision deterministic-first was answered one-principle (2026-11-27): one sentence holds what a program can know and what a prompt carries; the constitution stays small. Before (2026-11-27): principle."}'
+      - '    Reviewed option: {"id": "absorbed", "label": "Absorbed into principle deterministic-first, which says the same for data and for prompts"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 59060e192752d436706c992385d2e3bb25f9711a213cf7444395128cf712a6f0
+at: '2026-11-27T21:21:06+01:00'
+binding: 4c67cc41a942414d74468ba88b0c0505495ceb7a7f6b362bf43c34547bb7938d

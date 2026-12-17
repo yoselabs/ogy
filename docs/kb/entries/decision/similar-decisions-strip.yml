@@ -1,0 +1,14 @@
+id: similar-decisions-strip
+kind: decision
+area: review
+says: Is the strip beside the review card renamed 'Asked together' and kept only as 'same note, same area', or removed, or kept and tuned?
+options:
+- id: rename
+  label: Rename it 'Asked together' and keep only same note and same area
+- id: remove
+  label: Remove the strip
+- id: tune
+  label: Keep it and tune the browser-side scorer
+proposal:
+  chose: rename
+  why: It says only what it knows; overlap is for the program to compute once, not for a second scorer in the browser to guess.

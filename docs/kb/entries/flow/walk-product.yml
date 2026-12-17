@@ -1,0 +1,25 @@
+id: walk-product
+kind: flow
+area: inspection
+says: The owner follows a selected path through a recorded workflow, its calls and ends.
+because:
+- decision/map-modes
+steps:
+- id: walk
+  who: actor/owner
+  does: The owner picks a workflow and its choices or cases one by one, following each call and the end it covers; nothing is performed.
+  outcomes:
+  - id: walk
+    label: Walk the workflow
+    to:
+      complete: The owner has inspected the selected path and its declared effects.
+  mode: choice
+entries:
+- id: start
+  kind: start
+  source: actor/owner
+  to: flow/walk-product#steps/walk
+- id: board
+  kind: interaction
+  source: actor/owner
+  to: flow/walk-product#steps/walk

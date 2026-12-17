@@ -1,0 +1,4 @@
+id: technology-agnostic
+kind: decision
+area: principles
+says: No part of the ontology names a programming language or a tool of one stack; a repository declares its own.

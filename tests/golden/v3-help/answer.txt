@@ -1,7 +1,7 @@
-usage: ogy3 answer [-h] [--file FILE] --seen SEEN [--said SAID] [--where WHERE] [--fills FILLS]
-                   [--pending] [--note NOTE] [--delegated DELEGATED] [--by {owner,agent}]
-                   [--repo REPO] [--rev REV]
-                   directory [decision] [option]
+usage: ogy answer [-h] [--file FILE] --seen SEEN [--said SAID] [--where WHERE] [--fills FILLS]
+                  [--pending] [--note NOTE] [--delegated DELEGATED] [--by {owner,agent}]
+                  [--repo REPO] [--rev REV]
+                  directory [decision] [option]
 
 positional arguments:
   directory

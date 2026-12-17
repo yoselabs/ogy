@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/addresses-in-text-resolve: 08892d161fae14fa20bf26f6b2582308c9911631df1d77b5ee8689042ef55adc
+after:
+  decision/addresses-in-text-resolve: 08892d161fae14fa20bf26f6b2582308c9911631df1d77b5ee8689042ef55adc
+choice:
+  decision: decision/addresses-in-text-resolve
+  option: commands-too
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/addresses-in-text-resolve
+  targets: {}
+  effects:
+    decision/addresses-in-text-resolve#resolve: 36341dc4c1d929dc2923da61865c99563fb5ecbaaa1bb632112235c55c68c0eb
+    decision/addresses-in-text-resolve#nothing: 52d32b6d5092cd6bc608908f922a93ab4f40bc61dc9d9c719f4cb9fb3d33c078
+    decision/addresses-in-text-resolve#commands-too: 57b7e3f78d4b5f859b8090e8f0536178b0b8a8db95448653c0ecbf4e5d47b923
+    decision/addresses-in-text-resolve#forms-resolve: 10e568a1a01eaea71a60802c1185ed27ba3ff637d2aa807e471bb2445caa652c
+  authority:
+    decision/addresses-in-text-resolve:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/addresses-in-text-resolve
+      lines:
+      - "decision/addresses-in-text-resolve: \"Addresses in text and in code citations can point at nothing. Should every address-shaped token in KB text and every cited 'decision <address>' resolve, live or removed?\""
+      - '  Common effects: none'
+      - '  Option resolve: "A put refuses an address in text that resolves to nothing live or removed; ogy check reports a code citation that does not resolve"'
+      - '    Reviewed option: {"id": "resolve", "label": "A put refuses an address in text that resolves to nothing live or removed; ogy check reports a code citation that does not resolve"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "As today"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today"}'
+      - '    Additional effects: none'
+      - '  Option commands-too: "As resolve, and a backticked `ogy <command>` must name a command ogy has; a removed command is refused at write and work where it already stands" [proposed]'
+      - '    Proposal: {"chose": "commands-too", "heard": "Catch these with checks, so a second model is not needed to read every batch of decisions", "why": "The case that moved the proposal to parsing whole command lines was wrong: `ogy show <layer>/<area>` is a form `software/cli/decision/area-map` decided and ogy has not built, and `show` takes a free string, so a parser would refuse a decided form. Checking command names, as answered on 2026-12-02, stays the proposal; parsing every form remains the alternative."}'
+      - '    Reviewed option: {"id": "commands-too", "label": "As resolve, and a backticked `ogy <command>` must name a command ogy has; a removed command is refused at write and work where it already stands"}'
+      - '    Additional effects: none'
+      - "  Option forms-resolve: \"Every address resolves, and every backticked `ogy` line parses against ogy's command-line parser: command, flags and the form of each argument; refused at write, work where it already stands\""
+      - "    Reviewed option: {\"id\": \"forms-resolve\", \"label\": \"Every address resolves, and every backticked `ogy` line parses against ogy's command-line parser: command, flags and the form of each argument; refused at write, work where it already stands\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: e82f1c423b5022f2592c28fdaebc291ac63a5d5d3043d5a84daa084c739ce6d9
+at: '2026-12-03T01:47:01+01:00'
+binding: ec03681cd02a532d24ffc00fe004210208be59ce52a0499326c0c3f29b6dc112

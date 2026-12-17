@@ -1,0 +1,12 @@
+id: landing-checks
+kind: parameter
+area: checks
+says: The checks only check --landing adds.
+src:
+- location: src/ogy/check.py#LANDING
+  revision: unknown
+value:
+- term agreement
+- proposed terms
+- unfinished flows
+unit: one of

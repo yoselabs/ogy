@@ -1,0 +1,14 @@
+id: attribute-nothing-reads
+kind: decision
+area: kind-model
+says: Is an attribute that nothing reads (no interface shows it, no condition or derived value reads it) work left, as one that nothing writes is?
+because:
+- decision/fix-the-class
+options:
+- id: unread-is-work
+  label: 'Yes: one requirement on attribute, status `unread`'
+- id: no
+  label: Only `unwritten` is computed
+proposal:
+  chose: unread-is-work
+  why: The same class both ways (principle fix-the-class).

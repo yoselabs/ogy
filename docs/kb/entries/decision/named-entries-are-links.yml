@@ -1,0 +1,17 @@
+id: named-entries-are-links
+kind: decision
+area: writes
+says: Mentions of a live id sit in text with no link from the entry. Should a hyphenated id in text be refused unless written as a backticked address that resolves?
+because:
+- decision/fix-the-class
+options:
+- id: backticked-address
+  label: A hyphenated live id in text must be a backticked full address; ogy resolves it, lists it as a link and refuses one that resolves to nothing
+- id: see-field
+  label: A new `see` link field on every kind for references that are no reason
+- id: nothing
+  label: 'As today: names in text are free'
+proposal:
+  chose: backticked-address
+  why: 'No new field: the text keeps its link, and ogy can read and resolve it.'
+  heard: Find every similar case and fix it all; preventive detection is our constitution.

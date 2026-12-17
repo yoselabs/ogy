@@ -1,0 +1,9 @@
+id: answered-sets-change-by-answer
+kind: decision
+area: writes
+says: '`ogy check --base` refuses a chosen option whose `sets` differ in effect from the base when no answer newer than the base was given; a `null` added for an entry neither side holds, that another option of the decision sets, is no difference; a dropped `null` is a difference.'
+src:
+- location: src/ogy/setsedit.py#check_sets_edited
+  revision: unknown
+applies_to:
+- term/decision

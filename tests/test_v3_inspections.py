@@ -11,17 +11,17 @@ import pytest
 from tests.v3_protection import DECISION, encoded_policy, remote_approval_claims, remote_policy, shop
 from tests.v3_records import edit_options, load_fixture, patch_record, record_answer, write_answer
 
-from ogy.v3.assignments import effective_answers
-from ogy.v3.candidates import option_snapshot, reviewed_history
-from ogy.v3.checks import check
-from ogy.v3.cli import run
-from ogy.v3.history_events import seal_answer
-from ogy.v3.inspections import binding_value, fingerprint
-from ogy.v3.model import EffectiveAnswer, Record, Supersession, literal_data, parse_fields
-from ogy.v3.records import record_data
-from ogy.v3.snapshot import base_path, load
-from ogy.v3.transactions import preview_batch
-from ogy.v3.values import FillValue, Unresolved, Value
+from ogy.assignments import effective_answers
+from ogy.candidates import option_snapshot, reviewed_history
+from ogy.checks import check
+from ogy.cli import run
+from ogy.history_events import seal_answer
+from ogy.inspections import binding_value, fingerprint
+from ogy.model import EffectiveAnswer, Record, Supersession, literal_data, parse_fields
+from ogy.records import record_data
+from ogy.snapshot import base_path, load
+from ogy.transactions import preview_batch
+from ogy.values import FillValue, Unresolved, Value
 
 SHOP = Path("tests/fixtures/v3/pet-shop/entries")
 
@@ -575,7 +575,7 @@ def test_inherited_fills_follow_qualified_parts(tmp_path, monkeypatch, capsys, s
     before = deepcopy(source)
     accepted = case in {"step-move", "outcome-move", "unidentified-kept"}
     if surface == "cli":
-        monkeypatch.setattr("ogy.v3.storage.load", lambda *args, **kwargs: deepcopy(source))
+        monkeypatch.setattr("ogy.storage.load", lambda *args, **kwargs: deepcopy(source))
         batch_file = tmp_path / "batch.yml"
         any_yaml.replace(batch_file, literal_data(cast("Value", members)))
         assert run(["put", str(root), "--preview", "--file", str(batch_file)]) == (0 if accepted else 3)
@@ -631,8 +631,8 @@ def test_detached_unrelated_edit_preserves_projected_fills(tmp_path, monkeypatch
             observed.append(result)
             return result
 
-        monkeypatch.setattr("ogy.v3.cli_put.preview_batch", capture)
-        monkeypatch.setattr("ogy.v3.storage.load", lambda *args, **kwargs: deepcopy(source))
+        monkeypatch.setattr("ogy.cli_put.preview_batch", capture)
+        monkeypatch.setattr("ogy.storage.load", lambda *args, **kwargs: deepcopy(source))
         batch_file = tmp_path / "batch.yml"
         any_yaml.replace(batch_file, members)
         assert run(["put", str(root), "--preview", "--file", str(batch_file)]) == 0
@@ -662,7 +662,7 @@ def test_detached_projection_refuses_new_direct_fills(tmp_path, monkeypatch, cap
     else:
         root = tmp_path / "entries"
         root.mkdir()
-        monkeypatch.setattr("ogy.v3.storage.load", lambda *args, **kwargs: deepcopy(source))
+        monkeypatch.setattr("ogy.storage.load", lambda *args, **kwargs: deepcopy(source))
         batch_file = tmp_path / "batch.yml"
         any_yaml.replace(batch_file, literal_data(members))
         assert run(["put", str(root), "--preview", "--file", str(batch_file)]) == 3

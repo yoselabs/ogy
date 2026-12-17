@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
+by: owner
+before:
+  decision/v3-reader-consistency: 6cedf2a7c618d2f3eaacf97898207888c8236df227e5838aa26c03fe50bc2378
+after:
+  decision/v3-reader-consistency: 6cedf2a7c618d2f3eaacf97898207888c8236df227e5838aa26c03fe50bc2378
+choice:
+  decision: decision/v3-reader-consistency
+  option: reader-lock
+said: "Readers take the writer's lock: a whole old or new base, or busy"
+receipt:
+  cards:
+  - decision/v3-reader-consistency
+  targets: {}
+  effects:
+    decision/v3-reader-consistency#reader-lock: d128230bfc336b648949fd6f30701ec815e665c32d2dc661688f67886d8ad3b2
+    decision/v3-reader-consistency#generations: 60c8bc3df29eef5043858fbf7a88da039bf46756284873a36b6c85191be3335e
+    decision/v3-reader-consistency#version-marker: 176a101c2f5ee28419a5b40ceac75a56908feda0b465ff65b1a2494640a0dccd
+    decision/v3-reader-consistency#later: 8063c7ff18da0f0a329f50c37e4402528741c68f8cacc0b002c82cc38e67190a
+  authority:
+    decision/v3-reader-consistency:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/v3-reader-consistency
+      lines:
+      - 'decision/v3-reader-consistency: "While the v3 writer publishes a saved candidate file by file, what may a concurrent reader of the working copy see?"'
+      - '  Common effects: none'
+      - "  Option reader-lock: \"Readers take the writer's lock\" [proposed]"
+      - '    Proposal: {"chose": "reader-lock", "why": "Smallest change, reuses the one lock writers already take, no new storage layout, and covers rollback too; only one mechanism to keep."}'
+      - "    Reviewed option: {\"id\": \"reader-lock\", \"label\": \"Readers take the writer's lock\"}"
+      - '    Additional effects: none'
+      - '  Option generations: "Immutable generations behind one pointer"'
+      - '    Reviewed option: {"id": "generations", "label": "Immutable generations behind one pointer"}'
+      - '    Additional effects: none'
+      - '  Option version-marker: "Version marker checked around each read"'
+      - '    Reviewed option: {"id": "version-marker", "label": "Version marker checked around each read"}'
+      - '    Additional effects: none'
+      - '  Option later: "Not now: accept mixed reads until slice 17"'
+      - '    Reviewed option: {"id": "later", "label": "Not now: accept mixed reads until slice 17"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/v3-proposed-sections"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: de69fcf5a79c100b13d2b0caf7b039d42804ce3d26187a76870b39c7a006e06e
+at: '2026-12-14T13:51:11+01:00'
+binding: e1215f2d6ad90e769393436126cb664e4707a2dd3e15525f24a729791fdfc194

@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-18T22:29:53+00:00'
+where: unknown
+by: agent
+before:
+  actor/mcp-clients: 5a91567772610c710be7a49d4954c0e469c2bec4dba97ce2f082d533b14ae8e2
+after:
+  actor/mcp-clients:
+reason: software/ontology/decision/actor-program
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

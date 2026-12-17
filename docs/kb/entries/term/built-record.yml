@@ -1,0 +1,7 @@
+id: built-record
+kind: term
+area: shared
+says: "Tool-written files under built/: each entry's built hash; never in entries, never hand-edited."
+avoid:
+- meta
+- receipts inside entries

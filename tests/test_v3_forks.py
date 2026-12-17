@@ -14,29 +14,29 @@ from tests.test_v3_switches_chain import patch
 from tests.test_v3_switches_oracle import TARGET, ask
 from tests.test_v3_writer import contents
 
-from ogy.v3.answers import answer_batch
-from ogy.v3.assignments import effective_answers, pending_answers, prescriptions
-from ogy.v3.checks import check
-from ogy.v3.cli import run
-from ogy.v3.find import render, search
-from ogy.v3.fingerprints import fingerprint
-from ogy.v3.forks import implicated
-from ogy.v3.history import validate_history
-from ogy.v3.history_chain import head
-from ogy.v3.history_events import new_event
-from ogy.v3.model import Record, record_data
-from ogy.v3.publication import stage_candidate
-from ogy.v3.review_cards import card_authority, review_cards
-from ogy.v3.review_display import build_receipt
-from ogy.v3.review_output import show_review
-from ogy.v3.rules import Rule
-from ogy.v3.show_readback import readback_view
-from ogy.v3.snapshot import load
-from ogy.v3.storage import read_baseline
-from ogy.v3.transactions import preview_batch
-from ogy.v3.work import computed_work
-from ogy.v3.writer import save_batch
-lazy from ogy.v3.model import Value
+from ogy.answers import answer_batch
+from ogy.assignments import effective_answers, pending_answers, prescriptions
+from ogy.checks import check
+from ogy.cli import run
+from ogy.find import render, search
+from ogy.fingerprints import fingerprint
+from ogy.forks import implicated
+from ogy.history import validate_history
+from ogy.history_chain import head
+from ogy.history_events import new_event
+from ogy.model import Record, record_data
+from ogy.publication import stage_candidate
+from ogy.review_cards import card_authority, review_cards
+from ogy.review_display import build_receipt
+from ogy.review_output import show_review
+from ogy.rules import Rule
+from ogy.show_readback import readback_view
+from ogy.snapshot import load
+from ogy.storage import read_baseline
+from ogy.transactions import preview_batch
+from ogy.work import computed_work
+from ogy.writer import save_batch
+lazy from ogy.model import Value
 
 
 def merged_fork(tmp_path, variant):
@@ -296,11 +296,11 @@ def test_fork_guards_run_before_preparation_and_receipt_rendering(tmp_path, monk
         message = "fork reached preparation or receipt rendering"
         raise AssertionError(message)
 
-    monkeypatch.setattr("ogy.v3.writer.prepare_locked", fail)
+    monkeypatch.setattr("ogy.writer.prepare_locked", fail)
     result = save_batch(root, baseline, {"members": [], "inspection": {}})
     assert not result.can_save
     assert all(f.variant == Rule.HISTORY_FORK for f in result.findings)
-    monkeypatch.setattr("ogy.v3.receipts.review_cards", fail)
+    monkeypatch.setattr("ogy.receipts.review_cards", fail)
     result = answer_batch(root, [{"decision": "decision/policy", "option": "apply"}], "stale", said="Use this policy.", by="owner")
     assert not result.can_save
     assert all(f.variant == Rule.HISTORY_FORK for f in result.findings)

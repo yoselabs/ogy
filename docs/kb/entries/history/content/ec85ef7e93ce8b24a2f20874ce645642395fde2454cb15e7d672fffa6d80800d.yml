@@ -1,0 +1,7 @@
+id: ogy-is-one-package-for-now
+kind: decision
+area: packaging
+says: ogy is one package that ships the software ontology; the split into a generic engine is revisited later.
+src:
+- location: src/ogy/ontology.py#packaged
+  revision: unknown

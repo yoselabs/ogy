@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-28T05:14:32+01:00'
+where: unknown
+by: agent
+before:
+  term/inspection-projection: aeb0e5e04c53c64bf13f78608b8b2f22635820dc7d10f354ddfb8ea5337bdc12
+after:
+  term/inspection-projection: 0924b3bbaa55358f74414d386eee6fa687de57814ef4257da28ee0501a1d1fa6
+reason: renamed to the names the code returns (entries, findings), from the review of round rea07bb
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

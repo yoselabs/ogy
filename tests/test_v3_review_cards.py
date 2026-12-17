@@ -8,14 +8,14 @@ import any_yaml
 import pytest
 from tests.v3_records import load_fixture, record_answer
 
-from ogy.v3.checks import check
-from ogy.v3.history import History
-from ogy.v3.model import EffectiveAnswer, Record, ShapeError, Supersession, Value, parse_fields
-from ogy.v3.readiness import exact
-from ogy.v3.records import record_data
-from ogy.v3.review_cards import review_cards
-from ogy.v3.snapshot import Context, Snapshot
-from ogy.v3.values import Unresolved
+from ogy.checks import check
+from ogy.history import History
+from ogy.model import EffectiveAnswer, Record, ShapeError, Supersession, Value, parse_fields
+from ogy.readiness import exact
+from ogy.records import record_data
+from ogy.review_cards import review_cards
+from ogy.snapshot import Context, Snapshot
+from ogy.values import Unresolved
 
 
 def shop() -> Snapshot:

@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/write-prints-all-owed: 287da88a12003f4ed96905c4f1caf9fcb72670e00514a352f7030fc10b11896a
+after:
+  decision/write-prints-all-owed: 287da88a12003f4ed96905c4f1caf9fcb72670e00514a352f7030fc10b11896a
+choice:
+  decision: decision/write-prints-all-owed
+  option: all-touched
+said: Yes to all 18 sweep recommendations
+receipt:
+  cards:
+  - decision/write-prints-all-owed
+  targets: {}
+  effects:
+    decision/write-prints-all-owed#all-touched: 2f47294222227b6f9acf739203f1014c7966216ab41af70650ed0365d7ed71a1
+    decision/write-prints-all-owed#first-only: dc3d4c5bf9ec8c5c8d516b1f1dcc45bf1374ff57f45d9f94758b6f428bc3c0bf
+  authority:
+    decision/write-prints-all-owed:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/write-prints-all-owed
+      lines:
+      - 'decision/write-prints-all-owed: "A write prints one do-now line; other things it created that link to nothing (unused quantities, settings, enums) appear only in ogy work. Should a write list every item it left owed?"'
+      - '  Common effects: none'
+      - '  Option all-touched: "A write prints every work item on the entries it wrote, then the do-now line" [proposed]'
+      - '    Proposal: {"chose": "all-touched", "heard": "Find every similar case and fix it all; preventive detection is our constitution.", "why": "The agent sees what its own write left owed while it still holds the context."}'
+      - '    Reviewed option: {"id": "all-touched", "label": "A write prints every work item on the entries it wrote, then the do-now line"}'
+      - '    Additional effects: none'
+      - '  Option first-only: "As today: one do-now line"'
+      - '    Reviewed option: {"id": "first-only", "label": "As today: one do-now line"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: d7d050cae097ed22ea1736244267bf1db49fe5c612f309aaf5a19e6c9886d4a0
+at: '2026-12-01T22:48:57+01:00'
+binding: 119327776b819c06afbab80015714b8f470c832c131e42f5e81524b2325c4f43

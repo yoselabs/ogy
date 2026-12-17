@@ -1,0 +1,26 @@
+id: next-step-after-entry
+kind: decision
+area: inspection
+says: When a put agrees an entry, does ogy answer with the follow-ups that this exact entry owes, by its kind?
+because:
+- decision/guided-agent
+- pain/agent-guesses-next-step
+options:
+- id: enforce
+  label: Same, and a chain left unfinished is a finding in the check
+  sets:
+    flow/name-the-next-step:
+      says: After every put, ogy tells the agent, about that entry alone, which entry it owes next for that kind, and reports an unfinished chain as a finding.
+- id: not-now
+  label: 'Not now: the work briefs stay as they are'
+  sets:
+    flow/name-the-next-step:
+- id: reason-refused-rest-listed
+  label: A missing reason is refused at put; what an entry owes next is listed as work and printed after the put; no finding for an unfinished chain
+  sets:
+    flow/name-the-next-step:
+      says: After every put, ogy tells the agent, about that entry alone, which entry it owes next for that kind, which neighbours to cite and how to word its options.
+proposal:
+  chose: reason-refused-rest-listed
+  why: The writer knows the reason upward at the write, so it is refused; only a later write can supply the answer downward, so it stays work. A finding would block every session.
+  heard: After a pain, ogy should tell the agent what to do next

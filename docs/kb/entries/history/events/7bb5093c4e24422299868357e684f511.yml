@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/unused-values: d721c98c1b7ff75db915a765728962fddf062f4fb9f9166697af442c4492ef36
+after:
+  decision/unused-values: d721c98c1b7ff75db915a765728962fddf062f4fb9f9166697af442c4492ef36
+choice:
+  decision: decision/unused-values
+  option: drop
+said: A on all thirteen of the second ontology audit
+receipt:
+  cards:
+  - decision/unused-values
+  targets: {}
+  effects:
+    decision/unused-values#drop: 6326c08c2d69bb157c11ea2a3ea3878865f351d9377c2809b3c627721b19ce5a
+    decision/unused-values#staged: a536b76a64e4305554744b3cab745811aec2607fa8668f141270e2106728a46b
+    decision/unused-values#keep: 2fd169952870b58f0fa9c5f796c784f414a82229bfdefe9a29a520acd12ed27e
+  authority:
+    decision/unused-values:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/unused-values
+      lines:
+      - 'decision/unused-values: "Do the values and fields that no instance uses in ogy, pet-shop, task-loop or the tool library stay in the kinds?"'
+      - '  Common effects: none'
+      - '  Option drop: "Each is dropped, declared for `ogy migrate`, and comes back with its first real case" [proposed]'
+      - '    Proposal: {"chose": "drop", "why": "Earned on a real case; a value is cheap to add back when a product needs it. The independent review picked staged: it keeps what the planned products may need."}'
+      - '    Reviewed option: {"id": "drop", "label": "Each is dropped, declared for `ogy migrate`, and comes back with its first real case"}'
+      - '    Additional effects: none'
+      - '  Option staged: "Each stays only with a named real case or a dated plan (the Rust and TypeScript products), written beside it; one with neither is dropped"'
+      - '    Reviewed option: {"id": "staged", "label": "Each stays only with a named real case or a dated plan (the Rust and TypeScript products), written beside it; one with neither is dropped"}'
+      - '    Additional effects: none'
+      - '  Option keep: "All stay as today"'
+      - '    Reviewed option: {"id": "keep", "label": "All stay as today"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/earned-on-a-real-case"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 614d3fb0e70c7005834b06b1aedf61f3c633be6140814a9db72df521d46710fa
+at: '2026-11-28T12:48:58+01:00'
+binding: d9839428dda2a155f9d5c8006983022af9bfa51f4516fbfead6f669f5b2a390f

@@ -1,0 +1,18 @@
+id: hand-off-carries-sources
+kind: decision
+area: capture
+says: When one agent hands work to another, it states facts from memory and passes a reviewer's findings in its own words. Must a hand-off give each fact's source and each finding's exact text?
+because:
+- decision/fix-the-class
+options:
+- id: in-skill
+  label: "The capture skill says: every fact in a hand-off names the address or command output it rests on, and a reviewer's finding goes on as the reviewer's exact text or a condition the receiver can check"
+- id: checked-file
+  label: A hand-off is written to a file, and ogy refuses it unless each fact line names an address that resolves or a command; findings go on as exact text
+- id: nothing
+  label: 'As today: each agent words its hand-off as it sees fit'
+proposal:
+  chose: in-skill
+  why: A check could prove only that a line names a source, not that the fact follows from it; the faults Fable traced were facts with no source at all, which the skill's sentence stops at the moment of writing.
+applies_to:
+- term/entry

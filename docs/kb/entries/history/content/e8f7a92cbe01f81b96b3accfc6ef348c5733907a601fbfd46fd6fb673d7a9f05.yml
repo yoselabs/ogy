@@ -1,0 +1,19 @@
+id: changed-by-is-shown
+kind: decision
+area: kind-model
+says: Once a later decision links an earlier one with `changes`, does the earlier one print as changed by it in every list, plan line and show, and does an entry citing it become work?
+because:
+- decision/new-decision-meets-its-neighbours
+options:
+- id: shown-and-work
+  label: It prints changed by the later decision everywhere, and an entry citing it in `because` is work, as when a reason changes
+  sets:
+    decision/changed-decision-says-so:
+      says: A decision a later one links with `changes` prints as changed by it wherever it prints, and an entry citing it in `because` is work.
+- id: nothing
+  label: The link is kept; nothing prints it
+  sets:
+    decision/changed-decision-says-so:
+proposal:
+  chose: shown-and-work
+  why: A reader sees at once that an answer no longer holds, with no search.

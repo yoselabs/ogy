@@ -2,10 +2,10 @@
 
 import pytest
 
-from ogy.v3.model import Record, reference_form, validate
-from ogy.v3.reference_walk import walk
-from ogy.v3.schema import COMMON, KINDS, SHAPES, Reference
-lazy from ogy.v3.values import Value
+from ogy.model import Record, reference_form, validate
+from ogy.reference_walk import walk
+from ogy.schema import COMMON, KINDS, SHAPES, Reference
+lazy from ogy.values import Value
 
 WITNESSES: dict[str, dict[str, Value]] = {
     "decision": {"applies_to": ["flow/work"], "uses": ["parameter/delay"]},

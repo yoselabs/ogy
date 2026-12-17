@@ -1,0 +1,7 @@
+id: layers-are-mandatory
+kind: decision
+area: storage
+says: Every entry lives under a layer folder, product or software, then an area; the ontology enforces it and nothing skips it.
+src:
+- location: src/ogy/layout.py#locate
+  revision: unknown

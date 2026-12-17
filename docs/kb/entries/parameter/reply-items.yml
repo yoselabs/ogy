@@ -1,0 +1,18 @@
+id: reply-items
+kind: parameter
+area: review
+says: What one item of a reply to a review round may be.
+src:
+- location: src/ogy/reply.py#_apply
+  revision: unknown
+value:
+- yes
+- yes all
+- decide
+- yes <cards>
+- '<n>: <sentence>'
+- no <n> [words]
+- Q<n> <option>
+- 'Q<n>: <words>'
+- later
+unit: one of

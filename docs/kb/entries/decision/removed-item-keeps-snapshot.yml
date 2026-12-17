@@ -1,0 +1,4 @@
+id: removed-item-keeps-snapshot
+kind: decision
+area: storage
+says: A removed.yml item holds a fixed envelope (id, kind, parent, title, said, why, replaced_by, at, last_seen, hash, ontology) and a verbatim snapshot of the entry as it was; the snapshot is checked only when appended.

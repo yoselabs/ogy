@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/principle-check-before-adding: 704120724c47a1c009eed1f31723da5a75a19131e749a9fa139e4352045a9633
+after:
+  decision/principle-check-before-adding: 704120724c47a1c009eed1f31723da5a75a19131e749a9fa139e4352045a9633
+choice:
+  decision: decision/principle-check-before-adding
+  option: skill-lines
+said: "Yes to Fable's picks: one budget of 300 words for the sentences, one detached service per worktree, the principle merges, check before adding, principles on their own card, the rule triage delegated, and the eight cards"
+receipt:
+  cards:
+  - decision/principle-check-before-adding
+  targets: {}
+  effects:
+    decision/principle-check-before-adding#skill-lines: f2ba3cddfdc4a8533647331e11483a141283cbba960ec04081849899a2a98068
+    decision/principle-check-before-adding#no-lines: 14c842d359e916d0306ede3c0371a0018280aa06d509e602025c70ae7822a785
+  authority:
+    decision/principle-check-before-adding:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/principle-check-before-adding
+      lines:
+      - 'decision/principle-check-before-adding: "Do the capture skill and AGENTS.md say how a principle is proposed: one decision whose options are add, replace a named one, sharpen a named one, or none; and a conflict between two principles on a real decision cites both and proposes a sharper sentence for each?"'
+      - '  Common effects: none'
+      - '  Option skill-lines: "Yes: the lines go into skills/ogy-capture/SKILL.md and AGENTS.md, marked untested in the eval ledger" [proposed]'
+      - '    Proposal: {"chose": "skill-lines", "heard": "Every time we create a new principle, we should assess: do we have a similar one, upgrade, absorb, overwrite, conflicts.", "why": "The budget refuses an append but does not say what to do instead; the lines say it. Free to write, no build needed."}'
+      - '    Reviewed option: {"id": "skill-lines", "label": "Yes: the lines go into skills/ogy-capture/SKILL.md and AGENTS.md, marked untested in the eval ledger"}'
+      - '    Additional effects: none'
+      - '  Option no-lines: "No: the word budget alone forces it"'
+      - '    Reviewed option: {"id": "no-lines", "label": "No: the word budget alone forces it"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: a55557df190d05f778c692a8f7c21ef09e9481a992cc2ed6f345103bb82299b2
+at: '2026-11-27T21:21:14+01:00'
+binding: c13000fbd9ef7bdd1021cb294e936a8269016c985a7e2d5900aaaed4164e2b5d

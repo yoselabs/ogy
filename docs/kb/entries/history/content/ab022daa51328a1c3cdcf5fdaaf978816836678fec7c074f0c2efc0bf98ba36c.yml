@@ -1,0 +1,37 @@
+id: init-reads-its-files
+kind: flow
+area: setup
+says: ogy init reads every file it merges into before it writes any.
+src:
+- location: src/ogy/init.py#init
+  revision: unknown
+steps:
+- id: run
+  who: actor/owner
+  does: A person runs ogy init.
+  outcomes:
+  - id: init
+    label: Set up
+    to:
+      step: flow/init-reads-its-files#steps/read
+  mode: choice
+- id: read
+  who: unknown
+  does: ogy init reads ogy.yml, AGENTS.md, CLAUDE.md, .mcp.json, .claude/settings.json, the prek config, core.hooksPath and the flags.
+  outcomes:
+  - id: unreadable
+    label: unreadable
+    to:
+      complete: Nothing is written; the refusal says what is at fault.
+    when:
+      text: a file it reads is not UTF-8, cannot be read or is not of the shape it merges into, a file stands where it needs a folder or a folder where it writes a file, another tool owns core.hooksPath, no land branch is given or named by the remote, the flags contradict ogy.yml, or the ontology named is unknown (a usage error)
+  - id: otherwise
+    label: otherwise
+    to:
+      complete: Every file it merges into was read.
+  mode: automatic
+entries:
+- id: start
+  kind: start
+  source: unknown
+  to: flow/init-reads-its-files#steps/read

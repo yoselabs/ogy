@@ -1,123 +1,118 @@
-"""`context` and `impact`: what an entry is connected to, through typed links and parts."""
+"""Declared continuations and the dependency closure of a readiness claim."""
 
-import dataclasses
-from collections import deque
-from dataclasses import dataclass
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
-from ogy.links import link_items, resolve
-from ogy.marks import Reach, reach
-from ogy.prose import named_in_text
-from ogy.seen import shown_print
-from ogy.termuse import users
-lazy from ogy.snapshot import Snapshot
+from ogy.assignments import live_decision_references
+from ogy.directed_graph import path_witnesses, reachable
+from ogy.links import walked
+lazy from ogy.model import Record
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable
+    from collections.abc import Iterator
 
-    from ogy.model import Address, Entry
-
-PARENT = "of"  # the edge from a part to its parent
-TEXT = "text"  # the edge from an entry to one its sentences name by address (decision software/writes/decision/named-entries-are-links)
+    from ogy.reference_walk import Link
+    from ogy.snapshot import Snapshot
 
 
-@dataclass(frozen=True)
-class Edge:
-    field: str
-    address: Address
+def first_step(flow: Record) -> str:
+    steps = flow.records("steps")
+    return f"{flow.address}#steps/{steps[0].text('id')}" if steps else ""
 
 
-def links_of(snapshot: Snapshot, address: Address) -> list[Edge]:
-    """Resolving links out of an entry, plus the edge to its parent when it is a part."""
-    edges: list[Edge] = []
-    for item in link_items(snapshot.ontology, snapshot.entries[address]):
-        target = resolve(snapshot.ontology, snapshot.entries, address, item).target
-        if target is not None:
-            edges.append(Edge(item.field, target))
-    parent = address.parent()
-    if parent is not None and parent in snapshot.entries:
-        edges.append(Edge(PARENT, parent))
+def destination(snapshot: Snapshot, outcome: Record) -> str:
+    target = outcome.child("to")
+    if "step" in target.data:
+        return target.text("step")
+    if "flow" in target.data:
+        flow = snapshot.entries.get(target.text("flow"))
+        return first_step(flow) if flow else ""
+    return ""
+
+
+def step_graph(snapshot: Snapshot, flows: list[Record] | None = None) -> dict[str, set[str]]:
+    return {
+        f"{flow.address}#steps/{step.text('id')}": {
+            target for outcome in step.records("outcomes") if (target := destination(snapshot, outcome))
+        }
+        for flow in (snapshot.flows() if flows is None else flows)
+        for step in flow.records("steps")
+    }
+
+
+def starts(snapshot: Snapshot, flows: list[Record], continuations: dict[str, set[str]]) -> dict[str, set[str]]:
+    edges = {subject: set(targets) for subject, targets in continuations.items()}
+    roots: set[str] = set()
+    for caller in flows:
+        for step in caller.records("steps"):
+            subject = f"{caller.address}#steps/{step.text('id')}"
+            callee = snapshot.entries.get(step.text("to"))
+            if callee and callee.text("kind") == "flow" and first_step(callee):
+                edges[subject].add(first_step(callee))
+            for outcome in step.records("outcomes"):
+                edges[subject].add(f"{caller.address}#outcomes/{step.text('id')}/{outcome.text('id')}")
+        for entry in caller.records("entries"):
+            source = entry.text("source")
+            target = entry.text("to", first_step(caller))
+            if source not in snapshot.subjects or target.split("#")[0] != caller.address:
+                continue
+            if entry.text("kind") in {"start", "schedule"} or (entry.text("kind") == "event" and source.startswith("term/")):
+                roots.add(target)
+            elif entry.text("kind") == "event":
+                edges.setdefault(source, set()).add(target)
+        # Later interactions can resume a flow only after it has been initiated.
+        interactions = {entry.text("to") for entry in caller.records("entries") if entry.text("kind") == "interaction" and entry.text("to")}
+        for step in caller.records("steps"):
+            edges[f"{caller.address}#steps/{step.text('id')}"].update(interactions)
+    return by_flow(reachable(roots, edges), flows)
+
+
+def by_flow(subjects: set[str], flows: list[Record]) -> dict[str, set[str]]:
+    """Each flow's own steps among `subjects`: a flow owns every step whose subject starts with its address and `#steps/`."""
+    result: dict[str, set[str]] = {flow.address: set() for flow in flows}
+    for subject in subjects:
+        cut = subject.find("#steps/")
+        while cut != -1:
+            if subject[:cut] in result:
+                result[subject[:cut]].add(subject)
+            cut = subject.find("#steps/", cut + 1)
+    return result
+
+
+def live_references(snapshot: Snapshot) -> Iterator[tuple[str, str, Link]]:
+    """Every live (owner, subject, link): ordinary entries plus decisions as their answers leave them."""
+    for address, entry in snapshot.entries.items():
+        if entry.text("kind") != "decision":
+            yield from ((address, subject, link) for subject, link in walked(snapshot, entry, entry.text("kind"), address, address))
+    yield from live_decision_references(snapshot)
+
+
+def dependency_graph(snapshot: Snapshot) -> dict[str, set[str]]:
+    """Qualified containment, reference and eventual call-result edges of the closure."""
+    edges: dict[str, set[str]] = {}
+    for subject in snapshot.subjects:
+        owner = subject.split("#")[0]
+        if subject != owner:
+            edges.setdefault(owner, set()).add(subject)
+            edges.setdefault(subject, set()).add(owner)
+    for address, subject, link in live_references(snapshot):
+        edges.setdefault(address, set()).add(subject)
+        edges.setdefault(subject, set()).add(link.target)
+        target_owner = link.target.split("#")[0]
+        if target_owner != link.target:
+            edges.setdefault(link.target, set()).add(target_owner)
+            edges.setdefault(target_owner, set()).add(link.target)
+        if not link.implicit_area:
+            edges.setdefault(link.target, set()).add(subject)
+            edges.setdefault(subject, set()).add(address)
+    for address, entry in snapshot.entries.items():
+        for step in entry.records("steps"):
+            subject = f"{address}#steps/{step.text('id')}"
+            edges.setdefault(subject, set()).update(snapshot.completions(step.text("to")))
     return edges
 
 
-def incoming(snapshot: Snapshot) -> dict[Address, list[Edge]]:
-    """For each entry, the entries whose links (or part edge) point at it. Built once per snapshot (a brief asks for it once per entry):
-    the caller reads the map and never changes it."""
-    if snapshot._incoming is not None:  # noqa: SLF001 -- the snapshot's own memo, kept beside its other ones
-        return snapshot._incoming  # type: ignore[return-value]  # noqa: SLF001
-    found: dict[Address, list[Edge]] = {address: [] for address in snapshot.entries}
-    for address in snapshot.entries:
-        for edge in links_of(snapshot, address):
-            found[edge.address].append(Edge(edge.field, address))
-    snapshot._incoming = found  # noqa: SLF001
-    return found
-
-
-def closure(start: Address, step: Callable[[Address], Iterable[Address]]) -> set[Address]:
-    seen: set[Address] = set()
-    queue = deque([start])
-    while queue:
-        for nxt in step(queue.popleft()):
-            if nxt not in seen and nxt != start:
-                seen.add(nxt)
-                queue.append(nxt)
-    return seen
-
-
-@dataclass(frozen=True)
-class Impact:
-    """`reaches`: everything the entry's links lead to, transitively. `reached_by`: everything that leads to it. `names` and
-    `named_by`: the entries its sentences name by address and those whose sentences name it (`ogy.prose`); `used_by`: for a
-    term, the entries whose sentences say its word (`ogy.termuse`). `marks`: what a change here marks, decided by `ogy.marks`, the one
-    function that also makes the work (`reached_by` is the closure below it: what leads to it, marked or not)."""
-
-    address: Address
-    reaches: frozenset[Address]
-    reached_by: frozenset[Address]
-    names: frozenset[Address] = frozenset()
-    named_by: frozenset[Address] = frozenset()
-    used_by: frozenset[Address] = frozenset()
-    marks: Reach | None = None
-    hand: bool = False  # the entry is tracked: a change to it is a hand item
-
-
-def impact(snapshot: Snapshot, address: Address) -> Impact:
-    back = incoming(snapshot)
-    reaches = closure(address, lambda at: (edge.address for edge in links_of(snapshot, at)))
-    reached_by = closure(address, lambda at: (edge.address for edge in back[at]))
-    text = named_in_text(snapshot)
-    named_by = frozenset(at for at, targets in text.items() if address in targets)
-    used_by = frozenset(users(snapshot, address))
-    found = Impact(address, frozenset(reaches), frozenset(reached_by), frozenset(text.get(address, [])), named_by, used_by)
-    return dataclasses.replace(found, marks=reach(snapshot, address), hand=snapshot.tracked(address))
-
-
-@dataclass(frozen=True)
-class Context:
-    """What an agent reads before changing one entry."""
-
-    entry: Entry
-    fingerprint: str
-    parents: tuple[Address, ...]
-    parts: tuple[Address, ...]
-    links: tuple[Edge, ...]
-    referenced_by: tuple[Edge, ...]
-    used_by: tuple[Address, ...] = ()  # a term: the entries whose sentences say its word (`ogy.termuse`)
-
-
-def context(snapshot: Snapshot, address: Address) -> Context:
-    parents: list[Address] = []
-    at = address.parent()
-    while at is not None and at in snapshot.entries:
-        parents.append(at)
-        at = at.parent()
-    back = incoming(snapshot)
-    parts = tuple(sorted(edge.address for edge in back[address] if edge.field == PARENT))
-    text = named_in_text(snapshot)  # an address in a sentence is a link of its own field, `text`
-    referenced = (
-        *(edge for edge in back[address] if edge.field != PARENT),
-        *(Edge(TEXT, at) for at, targets in sorted(text.items()) if address in targets),
-    )
-    links = (*(edge for edge in links_of(snapshot, address) if edge.field != PARENT), *(Edge(TEXT, at) for at in text.get(address, [])))
-    found = (snapshot.entries[address], shown_print(snapshot, address), tuple(parents), parts, links, referenced)
-    return Context(*found, tuple(users(snapshot, address)))
+def dependency_paths(snapshot: Snapshot, claimed: str) -> dict[str, tuple[str, ...]]:
+    """Explain the closure with real-edge paths, preferring qualified subjects on ties."""
+    return path_witnesses({claimed}, dependency_graph(snapshot), key=lambda address: ("#" not in address, address))

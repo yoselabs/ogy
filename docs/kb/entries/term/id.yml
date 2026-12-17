@@ -1,0 +1,6 @@
+id: id
+kind: term
+area: shared
+says: An entry's permanent name in its kind and area, never reused; unlike its title.
+avoid:
+- slug

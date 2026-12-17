@@ -1,0 +1,26 @@
+id: task-identity
+kind: decision
+area: inspection
+says: What keys a tracker task to its work item, and what marks that the task must be rewritten?
+because:
+- decision/deterministic-first
+- pain/tasks-drift
+options:
+- id: address-meaning
+  label: "What the runner still does until the answer in force is built (tools/ogy_beads.py `plan`): the address in the tracker's metadata keys a task; the entry's meaning fingerprint marks a change"
+  sets:
+    decision/tracker-task-identity:
+      says: A tracker task is keyed by its entry's address in the tracker's metadata, and rewritten when the entry's meaning fingerprint differs from the one the task holds.
+- id: external-ref
+  label: The tracker's external ref keys a task; a fingerprint over its title and brief, both printed by rule from the knowledge base, marks a change
+  sets:
+    decision/tracker-task-identity:
+      says: A tracker task is keyed by its work item's key (an entry's address, or `check:<status>` for a text check) in the tracker's external ref. Its title and brief are printed by rule from the knowledge base (the address, what is owed, the decided line, the commands that read it), never written by an AI at sync time; the agent that takes the task writes its plan. The task is rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.
+- id: external-ref-code-key
+  label: As the external ref keys a task, and a code symbol, `code:<path>#<symbol>`, is a key too, so one edit of a code symbol is one task
+  sets:
+    decision/tracker-task-identity:
+      says: A tracker task is keyed by its work item's key (an entry's address, `code:<path>#<symbol>` for a change in code, or `check:<status>` for a text check) in the tracker's external ref. Its title and brief are printed by rule from the knowledge base (the address, what is owed, the decided line, the commands that read it), never written by an AI at sync time; the agent that takes the task writes its plan. The task is rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.
+proposal:
+  chose: external-ref-code-key
+  why: 'Asked again for `product/inspection/decision/recheck-is-a-task`, which keys a task by what changed: one edit of a symbol that several entries name is one change, so it is one task, not one per entry. The rest of the answer in force stays.'

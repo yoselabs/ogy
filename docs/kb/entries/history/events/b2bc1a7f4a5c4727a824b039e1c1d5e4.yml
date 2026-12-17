@@ -1,0 +1,54 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/re-ask-card-shows-drops: 78595cbdcd119fb7053036eb0726c964b31ea52810013401f5511b92c3fe46ac
+after:
+  decision/re-ask-card-shows-drops: 78595cbdcd119fb7053036eb0726c964b31ea52810013401f5511b92c3fe46ac
+choice:
+  decision: decision/re-ask-card-shows-drops
+  option: full-diff
+said: Takes the recommended option A on all 12 prevention cards Fable cleared
+receipt:
+  cards:
+  - decision/re-ask-card-shows-drops
+  targets:
+    term/decision: b0f89231a7be5194c9e9e10774bacfb34dfd47851229e0cc60b0efd54a7af583
+  effects:
+    decision/re-ask-card-shows-drops#drops-line: 7556074685e3f5a46ae2b54aab00073d26352927b773b7e0b424d1c23390df8b
+    decision/re-ask-card-shows-drops#full-diff: 65452ab150f6ab4e463a4735dcd6ba05f6af83361a396567c148437ceb176b92
+    decision/re-ask-card-shows-drops#nothing: bd7b558b6536d64aa44f60a7491edc85c32898a8a226e56cf510ecfca3d41582
+  authority:
+    decision/re-ask-card-shows-drops:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/re-ask-card-shows-drops
+      lines:
+      - 'decision/re-ask-card-shows-drops: "A review card asked again shows the new option and the answer in force, but not what the new option leaves out. Does it print what it drops?"'
+      - '  Common effects: none'
+      - '  Option drops-line: "A review card asked again prints a drops line: the words of the in-force label and the set values that the new option leaves out"'
+      - '    Reviewed option: {"id": "drops-line", "label": "A review card asked again prints a drops line: the words of the in-force label and the set values that the new option leaves out"}'
+      - '    Additional effects: none'
+      - '  Option full-diff: "A review card asked again prints what the proposed option drops from and adds to the option in force, from labels, set values and `delegates`" [proposed]'
+      - "    Proposal: {\"chose\": \"full-diff\", \"why\": \"Fable's prevention review, section 2: a drops line misses an option that widens the answer in force, such as a fixer widening a delegation, and printing what the option adds shows it. This changes your answer: the review card prints additions as well as drops.\"}"
+      - '    Reviewed option: {"id": "full-diff", "label": "A review card asked again prints what the proposed option drops from and adds to the option in force, from labels, set values and `delegates`"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "No difference line: the review card shows both options whole"'
+      - '    Reviewed option: {"id": "nothing", "label": "No difference line: the review card shows both options whole"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "review", "because": ["decision/made-for-minds", "decision/deterministic-first"], "src": [{"location": "src/ogy/optioncard.py#difference", "revision": "unknown"}, {"location": "src/ogy/status.py#_differs", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+  meaning: 09225e802571709a8adec768f05a592f0b4476c3441a6414a3eedde4c3f89f2d
+at: '2026-12-03T03:57:12+01:00'
+binding: ee84ee3d10e1ea144d4a248aeeaa51aa7975008036264602af4d2a592d9e79c1

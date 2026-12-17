@@ -1,0 +1,24 @@
+id: re-ask-card-shows-drops
+kind: decision
+area: review
+says: 'A review card asked again shows the new option and the answer in force, but not what the new option leaves out. Does it print what it drops? — Merged rule: A review card asked again prints what the proposed option drops from and adds to the option in force, from labels, set values and `delegates`.'
+because:
+- decision/made-for-minds
+- decision/deterministic-first
+options:
+- id: drops-line
+  label: 'A review card asked again prints a drops line: the words of the in-force label and the set values that the new option leaves out'
+- id: full-diff
+  label: A review card asked again prints what the proposed option drops from and adds to the option in force, from labels, set values and `delegates`
+- id: nothing
+  label: 'No difference line: the review card shows both options whole'
+proposal:
+  chose: full-diff
+  why: "Fable's prevention review, section 2: a drops line misses an option that widens the answer in force, such as a fixer widening a delegation, and printing what the option adds shows it. This changes your answer: the review card prints additions as well as drops."
+src:
+- location: src/ogy/optioncard.py#difference
+  revision: unknown
+- location: src/ogy/status.py#_differs
+  revision: unknown
+applies_to:
+- term/decision

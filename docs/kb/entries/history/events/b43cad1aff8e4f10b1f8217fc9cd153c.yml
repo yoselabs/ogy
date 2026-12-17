@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/read-alike: be9ecd46d2e303ee29de7e27683d356b3cba71e0e196b4d3b221e1e81b9c1303
+after:
+  decision/read-alike: be9ecd46d2e303ee29de7e27683d356b3cba71e0e196b4d3b221e1e81b9c1303
+choice:
+  decision: decision/read-alike
+  option: sharpen
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/read-alike
+  targets: {}
+  effects:
+    decision/read-alike#sharpen: d1c4165de2343fce0eb5a3d29d0a0cf0d43e6881229b15539e3f7acf56bbb815
+    decision/read-alike#add: 4d23e19a1e7b8095070d1aea5077b66241ceca46d04772e51920592d7549168f
+    decision/read-alike#none: 31916a360dbf1d8468fab4129d76e1f111fa6c8c442fedc99811c412ba0b15ca
+  authority:
+    decision/read-alike:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/read-alike
+      lines:
+      - 'decision/read-alike: "Does the constitution require that the knowledge base reads the same to people and to models of any vendor, in the fewest words that keep one reading?"'
+      - '  Common effects: none'
+      - '  Option sharpen: "No new principle: sharpen `constitution/principle/intuitive-for-ai` instead, as `software/ontology/decision/wording-standard` asks again" [proposed]'
+      - "    Proposal: {\"chose\": \"sharpen\", \"heard\": \"The base should be understood equally well by both vendors' models and by people, without many words\", \"why\": \"The constitution should not only grow; `constitution/principle/intuitive-for-ai` already asks for no hidden conventions and the fewest words, and lacks only people and other vendors.\"}"
+      - '    Reviewed option: {"id": "sharpen", "label": "No new principle: sharpen `constitution/principle/intuitive-for-ai` instead, as `software/ontology/decision/wording-standard` asks again"}'
+      - '    Additional effects: none'
+      - '  Option add: "New principle read-alike, beside `constitution/principle/intuitive-for-ai`; with the sharpening proposed in `software/ontology/decision/wording-standard`, two principles would say the same"'
+      - '    Reviewed option: {"id": "add", "label": "New principle read-alike, beside `constitution/principle/intuitive-for-ai`; with the sharpening proposed in `software/ontology/decision/wording-standard`, two principles would say the same"}'
+      - '    Additional effects: none'
+      - '  Option none: "No principle: the existing principles are enough"'
+      - '    Reviewed option: {"id": "none", "label": "No principle: the existing principles are enough"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: a4e06561c99965ee117a97f5620578e25a0861726aa0f04b54f911914c2a957c
+at: '2026-12-03T01:47:01+01:00'
+binding: affcb7d7ba08ece6c2f1baa80955ae652913a1e3ca16173dfe872de7f211eec1

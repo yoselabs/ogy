@@ -1,0 +1,50 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/card-prints-delegates: 44d9fc80aad4a10a7583ff762255d2dff27f3374c341f1cb6f8f591abacf11a8
+after:
+  decision/card-prints-delegates: 44d9fc80aad4a10a7583ff762255d2dff27f3374c341f1cb6f8f591abacf11a8
+choice:
+  decision: decision/card-prints-delegates
+  option: print
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/card-prints-delegates
+  targets:
+    term/decision: b0f89231a7be5194c9e9e10774bacfb34dfd47851229e0cc60b0efd54a7af583
+  effects:
+    decision/card-prints-delegates#print: 867cfbee2bf3c9d2de7381c4a3657aa49e99b786ec6a1b083478c7cf3d943510
+    decision/card-prints-delegates#nothing: 290fdc44716d9351143aa17e32fc028f27512fea49384ab87f7f00fb1ef66d98
+  authority:
+    decision/card-prints-delegates:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/card-prints-delegates
+      lines:
+      - "decision/card-prints-delegates: \"The review card prints what each option sets but not what it delegates, so two options differing only in `delegates` read the same. Does the review card print each option's `delegates`?\""
+      - '  Common effects: none'
+      - '  Option print: "Under each option that names `delegates`, the review card prints the decisions and areas it lets the agent answer for the owner" [proposed]'
+      - '    Proposal: {"chose": "print", "why": "A review card must print every option field that has an effect; `delegates` decides which answers the agent may give, and today two options that differ only there print identical lines."}'
+      - '    Reviewed option: {"id": "print", "label": "Under each option that names `delegates`, the review card prints the decisions and areas it lets the agent answer for the owner"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "As today: the review card prints what an option sets and not what it delegates"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: the review card prints what an option sets and not what it delegates"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "review", "because": ["decision/made-for-minds", "decision/fix-the-class"], "src": [{"location": "src/ogy/optioncard.py#field_line", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+  meaning: eadcd0071df172025ffc951ecd58169fc62803ce71ddcd3837ce3d7f4c1ea5ab
+at: '2026-12-03T01:47:01+01:00'
+binding: d16ec38a647ac2f26473feac715f4b3b94fe1fc9e1365cd7c9f33542bb60259a

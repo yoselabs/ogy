@@ -1,0 +1,16 @@
+id: term-names
+kind: decision
+area: kind-model
+says: How do a term and the entry of the same name live together?
+options:
+- id: names
+  label: The term names the entry and has no sentence of its own
+- id: none
+  label: No term for a word an entry defines
+- id: both
+  label: Keep both sentences
+- id: never-names
+  label: 'A term never names an entry: `term.names` is dropped and every term keeps its own sentence'
+proposal:
+  chose: never-names
+  why: '`software/ontology/decision/entry-name` later dropped `term.names`: a term never names an entry. The decided line here still says a term names its entry.'

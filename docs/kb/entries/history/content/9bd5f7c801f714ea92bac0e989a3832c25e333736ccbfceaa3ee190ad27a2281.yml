@@ -1,0 +1,6 @@
+id: agent-hooks-print-what-is-owed
+kind: decision
+area: capture
+says: Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix.
+applies_to:
+- term/entry

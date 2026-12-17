@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/answer-where-ui: 18cd118754e37f95984e40d17cdde86c284ac82d7cc0b7e41676edec4ec45b36
+after:
+  decision/answer-where-ui: 18cd118754e37f95984e40d17cdde86c284ac82d7cc0b7e41676edec4ec45b36
+choice:
+  decision: decision/answer-where-ui
+  option: yes-ui-token
+said: "A on all eight of batch 1: readiness computed, stage filters, reverse links by field word, trace in a workflow's brief, the kind files the only owner of their lists, a ui scheme for the board, I don't know records nothing, kind files carry because"
+receipt:
+  cards:
+  - decision/answer-where-ui
+  targets: {}
+  effects:
+    decision/answer-where-ui#yes: 16b3810fd37fe3655cfc485ddb1f386afad10b79cfc4df8fb4e560c92fcd4049
+    decision/answer-where-ui#no: 4ef491442350d323be6de148d6079e8fa09a84b358199e1c7e95c4d1b7208531
+    decision/answer-where-ui#yes-ui-token: 86278ef33c1e2db869f706c6e7e6dc9c88f6874fb77212c1c387e819c16cae72
+  authority:
+    decision/answer-where-ui:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/answer-where-ui
+      lines:
+      - "decision/answer-where-ui: \"May an answer's `where` name the board (scheme `ui`), besides `ai`, `bd` and a path?\""
+      - '  Common effects: none'
+      - '  Option yes: "Add the scheme `ui`, for example `ui:board`"'
+      - '    Reviewed option: {"id": "yes", "label": "Add the scheme `ui`, for example `ui:board`"}'
+      - '    Additional effects: none'
+      - '  Option no: "Keep ai, bd and path only"'
+      - '    Reviewed option: {"id": "no", "label": "Keep ai, bd and path only"}'
+      - '    Additional effects: none'
+      - '  Option yes-ui-token: "Add the scheme `ui`, as `ui:board/<token>`; the board stops writing `path:ogy-board/`." [proposed]'
+      - '    Proposal: {"chose": "yes-ui-token", "why": "The board stretches `path` to mean itself; all 352 existing `where` values are `ai:`, so nothing migrates."}'
+      - '    Reviewed option: {"id": "yes-ui-token", "label": "Add the scheme `ui`, as `ui:board/<token>`; the board stops writing `path:ogy-board/`."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 0cd4dfb187c05e46cf0120738b8f14ad22b403197a975b649d4ff19ae96474a2
+at: '2026-11-28T02:00:06+01:00'
+binding: 167b4609c2fa50e4982e6d5291fad8e7058174b516c6d52e259b0681c643fc04

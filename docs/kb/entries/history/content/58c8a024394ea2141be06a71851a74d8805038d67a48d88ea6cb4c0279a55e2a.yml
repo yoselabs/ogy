@@ -1,0 +1,17 @@
+id: entry
+kind: term
+area: capture
+says: 'What the product keeps of an entry: its sentence, its sources and whether the owner agreed to the sentence now on it, computed. — Merged term: One item of a kind with a permanent id; one file may hold many.'
+src:
+- location: src/ogy/status.py#Status
+  revision: unknown
+states:
+  nobody-agreed:
+    says: No person agreed to the sentence yet.
+  decided-by-you:
+    says: The owner agreed to the sentence now on the entry.
+  changed-since-agreed:
+    says: The sentence changed after the owner agreed to it.
+facts:
+  says:
+    says: The sentence the owner reads and agrees to.

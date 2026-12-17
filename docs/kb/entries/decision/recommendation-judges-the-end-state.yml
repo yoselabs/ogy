@@ -1,0 +1,22 @@
+id: recommendation-judges-the-end-state
+kind: decision
+area: capture
+says: What does the agent judge a recommendation by, and what must a new word show before it enters the glossary?
+because:
+- decision/earned-on-a-real-case
+- decision/fix-the-class
+- decision/area-word
+- pain/code-speaks-another-language
+options:
+- id: end-state-and-new-word
+  label: 'Both: a recommendation names what is true once the change is long done, never what changing costs; waiting names what it risks; a new word shows what sets it apart from each term its definition names'
+- id: end-state-only
+  label: 'Only the judge: a recommendation names what is true once the change is long done, and an option that waits names what it risks; new words enter as today'
+- id: new-word-only
+  label: 'Only the word test: a new word shows what sets it apart from each term its definition names; recommendations are reasoned as today'
+- id: not-now
+  label: 'Not now: both skill texts stay as they are. Risk: the next owner doubt is again answered with wait, and the next second word enters unseen'
+proposal:
+  chose: end-state-and-new-word
+  why: 'End state with either half alone: the judge alone still lets a second word for one thing into the glossary before anyone is asked, and the word test alone lets every other question reach a recommendation that waits because waiting is easy. Both halves relieve `product/work-flow/pain/code-speaks-another-language` (a second word for a product word is that pain in small) and answer `constitution/principle/earned-on-a-real-case`, which already says what would not be added today is dropped whatever the change costs; the case shows nothing made the agent apply it. `constitution/principle/fix-the-class`: the text reaches every recommendation and every new word, not this one card. Build: the paragraphs drafted for skills/elicit/SKILL.md (sections two, three, four, six, eight and the pre-send line) and skills/ogy-capture/SKILL.md (sections one and four), with an eval ledger line marked untested until the replay case runs.'
+  heard: Find out why we did not judge it the right way at first; the elicitation skill must improve.

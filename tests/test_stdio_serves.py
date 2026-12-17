@@ -9,7 +9,7 @@ from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
 from tests.test_mcp_v3 import PET_SHOP, VERBS
 
-from ogy.v3.mcp_server import build_v3
+from ogy.mcp_server import build_v3
 
 
 def test_the_real_server_lists_its_tools_answers_a_call_and_survives_a_bad_one(tmp_path: Path) -> None:

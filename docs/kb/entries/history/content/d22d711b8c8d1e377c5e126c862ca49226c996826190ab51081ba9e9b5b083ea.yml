@@ -1,0 +1,4 @@
+id: sync-logs-its-changes
+kind: decision
+area: inspection
+says: "`just tasks --apply` prints on stdout one line per task it created, rewrote or closed, and per error it found, with the task's id and the work item's key; a move shows as one close and one create. It writes no comment to log a change; a task's history is the tracker's own record of its rewritten text (`bd history <id>` today)."

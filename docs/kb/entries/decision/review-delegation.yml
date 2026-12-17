@@ -1,0 +1,14 @@
+id: review-delegation
+kind: decision
+area: review
+says: Does Fable review the entries waiting for the owner's eye and fix what is wrong, or does the owner review them first?
+options:
+- id: fable-reviews
+  label: Fable reviews what waits for the owner and fixes what is wrong; agreements stay the owner's
+- id: owner-reviews
+  label: The owner reviews each waiting entry first
+- id: fable-reviewed-named
+  label: "Fable reviewed what waited for the owner and fixed what was wrong; this closes the delegation: it names the four decisions it answered and no other, and its prose rule goes; agreements stay the owner's"
+proposal:
+  chose: fable-reviewed-named
+  why: "`product/review/decision/delegation-is-checked` (answered checked) refuses an answer under a delegation whose chosen option names no `delegates`; four answers rest on this one. The option names exactly those four decisions, so nothing new is delegated; a wider delegation (an area) is the owner's to name. The `delegates` link then owns what `product/review/rule/review-delegation` says in prose, a rule nothing links to. Before: fable-reviews."

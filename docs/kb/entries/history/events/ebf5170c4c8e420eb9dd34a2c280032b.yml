@@ -1,0 +1,70 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/sync-log: eb8383f7c4e6120067be5d9c0bbb50327caa7f21a70c715faa4707043487631e
+  decision/sync-logs-its-changes: d22d711b8c8d1e377c5e126c862ca49226c996826190ab51081ba9e9b5b083ea
+after:
+  decision/sync-log: eb8383f7c4e6120067be5d9c0bbb50327caa7f21a70c715faa4707043487631e
+  decision/sync-logs-its-changes: d22d711b8c8d1e377c5e126c862ca49226c996826190ab51081ba9e9b5b083ea
+choice:
+  decision: decision/sync-log
+  option: stdout-and-tracker-history
+said: "Yes: the log is printed; the tracker's own history keeps each task's past text"
+receipt:
+  cards:
+  - decision/sync-log
+  targets:
+    decision/sync-logs-its-changes: 1cb456b86e5f1debe8b6add56fed07a2b8b1e10c21a8ab25ec1e0dacb21b853d
+  effects:
+    decision/sync-log#as-today: 0e49db0a9d91ecf058a308adb596d6dcbb86eed5845d3b69704043d08e13c565
+    decision/sync-log#stdout-only: ad19ac43801cd3a36d8c08eac2db205cbe95b475557411521faa88e5e27992d5
+    decision/sync-log#task-comment: e87a31d071a45f36f5a8120049e4576ef4f35a620f9cefdb91593e395682fbaf
+    decision/sync-log#repo-file: 789d8f99ea298d7c73b6e6ef66fc6904e542437e4e677ddb44056daf36f851c1
+    decision/sync-log#stdout-and-tracker-history: dd813315f4e042e170dd8722b787f05d703160a47c1f9fcee18fdacf6badedd0
+  authority:
+    decision/sync-log:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/sync-log
+      lines:
+      - 'decision/sync-log: "Each tracker sync prints what it did to each task; where else is that log kept?"'
+      - '  Common effects: none'
+      - '  Option as-today: "As today: the plan is printed before the write; nothing says afterwards what was done"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: the plan is printed before the write; nothing says afterwards what was done", "sets": {"decision/sync-logs-its-changes": null}}'
+      - "    decision/sync-logs-its-changes: {\"area\": \"inspection\", \"id\": \"sync-logs-its-changes\", \"kind\": \"decision\", \"says\": \"`just tasks --apply` prints on stdout one line per task it created, rewrote or closed, and per error it found, with the task's id and the work item's key; a move shows as one close and one create. It writes no comment to log a change; a task's history is the tracker's own record of its rewritten text (`bd history <id>` today).\"} -> remove entry"
+      - '  Option stdout-only: "The sync prints the log of what it did on stdout; nothing keeps it"'
+      - "    Reviewed option: {\"id\": \"stdout-only\", \"label\": \"The sync prints the log of what it did on stdout; nothing keeps it\", \"sets\": {\"decision/sync-logs-its-changes\": {\"says\": \"`just tasks --apply` prints on stdout one line per task it created, rewrote, closed, set back to work or warned about, with the task's id and the work item's key; a move shows as one close and one create; the log is kept nowhere else.\"}}}"
+      - "    decision/sync-logs-its-changes.says: \"`just tasks --apply` prints on stdout one line per task it created, rewrote or closed, and per error it found, with the task's id and the work item's key; a move shows as one close and one create. It writes no comment to log a change; a task's history is the tracker's own record of its rewritten text (`bd history <id>` today).\" -> \"`just tasks --apply` prints on stdout one line per task it created, rewrote, closed, set back to work or warned about, with the task's id and the work item's key; a move shows as one close and one create; the log is kept nowhere else.\""
+      - "  Option task-comment: \"The sync prints the log on stdout and writes a comment on each task it changed, so the tracker keeps each task's history\""
+      - "    Reviewed option: {\"id\": \"task-comment\", \"label\": \"The sync prints the log on stdout and writes a comment on each task it changed, so the tracker keeps each task's history\", \"sets\": {\"decision/sync-logs-its-changes\": {\"says\": \"`just tasks --apply` prints on stdout one line per task it created, rewrote, closed, set back to work or warned about, with the task's id and the work item's key; a move shows as one close and one create. It writes a comment on each task it changed saying what it did and why.\"}}}"
+      - "    decision/sync-logs-its-changes.says: \"`just tasks --apply` prints on stdout one line per task it created, rewrote or closed, and per error it found, with the task's id and the work item's key; a move shows as one close and one create. It writes no comment to log a change; a task's history is the tracker's own record of its rewritten text (`bd history <id>` today).\" -> \"`just tasks --apply` prints on stdout one line per task it created, rewrote, closed, set back to work or warned about, with the task's id and the work item's key; a move shows as one close and one create. It writes a comment on each task it changed saying what it did and why.\""
+      - '  Option repo-file: "The sync prints the log on stdout and adds it to a log file in the repository"'
+      - "    Reviewed option: {\"id\": \"repo-file\", \"label\": \"The sync prints the log on stdout and adds it to a log file in the repository\", \"sets\": {\"decision/sync-logs-its-changes\": {\"says\": \"`just tasks --apply` prints on stdout one line per task it created, rewrote, closed, set back to work or warned about, with the task's id and the work item's key; a move shows as one close and one create. It adds the same lines to a log file in the repository.\"}}}"
+      - "    decision/sync-logs-its-changes.says: \"`just tasks --apply` prints on stdout one line per task it created, rewrote or closed, and per error it found, with the task's id and the work item's key; a move shows as one close and one create. It writes no comment to log a change; a task's history is the tracker's own record of its rewritten text (`bd history <id>` today).\" -> \"`just tasks --apply` prints on stdout one line per task it created, rewrote, closed, set back to work or warned about, with the task's id and the work item's key; a move shows as one close and one create. It adds the same lines to a log file in the repository.\""
+      - "  Option stdout-and-tracker-history: \"The sync prints the log on stdout and writes no log comments; a task's history is the tracker's own record of its rewritten text\" [proposed]"
+      - "    Proposal: {\"chose\": \"stdout-and-tracker-history\", \"heard\": \"Not sure comments are right for the history; the tracker may already keep each task's history if the description is rewritten.\", \"why\": \"The tracker already keeps every version of a task, so a comment per change repeats it and buries the comments people write; a repository file conflicts across worktrees. The only comment left is the reason a claimed or touched task was closed (`product/inspection/decision/task-and-work-disagree`).\"}"
+      - "    Reviewed option: {\"id\": \"stdout-and-tracker-history\", \"label\": \"The sync prints the log on stdout and writes no log comments; a task's history is the tracker's own record of its rewritten text\", \"sets\": {\"decision/sync-logs-its-changes\": {\"says\": \"`just tasks --apply` prints on stdout one line per task it created, rewrote or closed, and per error it found, with the task's id and the work item's key; a move shows as one close and one create. It writes no comment to log a change; a task's history is the tracker's own record of its rewritten text (`bd history <id>` today).\"}}}"
+      - "    decision/sync-logs-its-changes.says: unchanged \"`just tasks --apply` prints on stdout one line per task it created, rewrote or closed, and per error it found, with the task's id and the work item's key; a move shows as one close and one create. It writes no comment to log a change; a task's history is the tracker's own record of its rewritten text (`bd history <id>` today).\""
+      - '  Question details: {"area": "inspection", "because": ["decision/deterministic-first", "pain/tasks-drift"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    decision/sync-logs-its-changes: {\"area\": \"inspection\", \"effective\": [], \"id\": \"sync-logs-its-changes\", \"kind\": \"decision\", \"says\": \"`just tasks --apply` prints on stdout one line per task it created, rewrote or closed, and per error it found, with the task's id and the work item's key; a move shows as one close and one create. It writes no comment to log a change; a task's history is the tracker's own record of its rewritten text (`bd history <id>` today).\"}"
+      targets:
+      - decision/sync-logs-its-changes
+  meaning: 08d94d8a15aca913cd4572bbb000104f2a0d46cb6b81efec70236759e0d2d22b
+base:
+  decision/sync-logs-its-changes:
+    id: sync-logs-its-changes
+    kind: decision
+    area: inspection
+    says: "`just tasks --apply` prints on stdout one line per task it created, rewrote or closed, and per error it found, with the task's id and the work item's key; a move shows as one close and one create. It writes no comment to log a change; a task's history is the tracker's own record of its rewritten text (`bd history <id>` today)."
+at: '2026-12-04T01:06:00+01:00'
+binding: 84828e2f2195998ce702df06e46f8ad282cda2bb59b4549caa8f1a3ee807685c

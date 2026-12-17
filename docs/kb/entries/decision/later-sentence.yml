@@ -1,0 +1,16 @@
+id: later-sentence
+kind: decision
+area: inspection
+says: Is a later sentence from the person, once the knowledge base has entries, also a starter review card?
+because:
+- pain/agent-guesses-next-step
+options:
+- id: card-after-find
+  label: Yes, after ogy find; it becomes a new option of an old decision when one asks the same question
+- id: free
+  label: No; once the first chain exists the agent writes entries directly
+- id: card-unless-detail
+  label: Yes, after ogy find, or a new option of an old decision that asks the same question; a detail inside an agreed goal is an entry with proposal.heard and stops nothing
+proposal:
+  chose: card-unless-detail
+  why: '`product/inspection/decision/detail-sentence` (answered heard-entry) took a detail inside an agreed goal out of every later sentence; this option states both in one line.'

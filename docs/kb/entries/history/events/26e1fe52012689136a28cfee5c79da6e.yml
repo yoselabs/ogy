@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-12-09T10:36:18+01:00'
+where: unknown
+by: agent
+before:
+  decision/a-question-lives-in-its-decision: d793b16f967b25d53a5ff669c12d21d5850037ec074abe1c8f1b776b5b52389c
+after:
+  decision/a-question-lives-in-its-decision:
+reason: software/storage/decision/questions-live-in-decisions
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

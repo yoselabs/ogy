@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-26T02:55:09+01:00'
+where: unknown
+by: agent
+before:
+  flow/init-reads-its-files: ab022daa51328a1c3cdcf5fdaaf978816836678fec7c074f0c2efc0bf98ba36c
+after:
+  flow/init-reads-its-files: e0b2e16efed1270cecc50857ad3a651bcd984fbf49181b97128711387a753cac
+reason: software/ontology/decision/software-workflow-start
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

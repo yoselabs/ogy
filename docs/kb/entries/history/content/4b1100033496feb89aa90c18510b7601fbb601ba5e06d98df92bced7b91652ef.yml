@@ -1,0 +1,9 @@
+id: removed-ledger-format
+kind: parameter
+area: storage
+says: The format of every removed.yml.
+src:
+- location: src/ogy/removed.py#FORMAT
+  revision: unknown
+value: 1
+unit: format version

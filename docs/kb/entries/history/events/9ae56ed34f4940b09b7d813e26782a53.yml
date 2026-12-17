@@ -1,0 +1,54 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/related-cards-side-by-side: 09b85cfd262ebcbc0c4894721d920a716c3daf47e462d44943595a6593723174
+after:
+  decision/related-cards-side-by-side: 09b85cfd262ebcbc0c4894721d920a716c3daf47e462d44943595a6593723174
+choice:
+  decision: decision/related-cards-side-by-side
+  option: side-by-side
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/related-cards-side-by-side
+  targets:
+    term/review-round: 2c510a2b813029d30bc1b16bd041b6d2a999d05403b21583d97fef86f61e0e11
+  effects:
+    decision/related-cards-side-by-side#side-by-side: dd6f893a826650336d26eef3b42fec1be2aa27c5fd72d5f6145cecad8d91f093
+    decision/related-cards-side-by-side#together-and-alone: ca5d2b49e0df99c5ea78da5bb022eb25543d1687838d12bd95acfccf396e0e6b
+    decision/related-cards-side-by-side#nothing: 8d0dd19ef00669406c631e7a70d78b0584516098e47f8092b0fc175e39ecec18
+  authority:
+    decision/related-cards-side-by-side:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/related-cards-side-by-side
+      lines:
+      - 'decision/related-cards-side-by-side: "Two related waiting decisions may sit far apart in a round. Does each review card name the other, and does the round place them together?"'
+      - '  Common effects: none'
+      - '  Option side-by-side: "Waiting decisions that set the same entry, link each other with `changes` or `because`, or share a reason other than a principle print decide with Qn and sit together; a yes takes what it takes today" [proposed]'
+      - '    Proposal: {"chose": "side-by-side", "heard": "Catch these with checks, so a second model is not needed to read every batch of decisions", "why": "You see both halves of one choice at once; a pair does not mean a mistake, so yes all may still take it."}'
+      - '    Reviewed option: {"id": "side-by-side", "label": "Waiting decisions that set the same entry, link each other with `changes` or `because`, or share a reason other than a principle print decide with Qn and sit together; a yes takes what it takes today"}'
+      - '    Additional effects: none'
+      - '  Option together-and-alone: "Waiting decisions that set the same entry, link each other with `changes` or `because`, or share a reason other than a principle sit together; as a structural signal each needs its own yes"'
+      - '    Reviewed option: {"id": "together-and-alone", "label": "Waiting decisions that set the same entry, link each other with `changes` or `because`, or share a reason other than a principle sit together; as a structural signal each needs its own yes"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "As today: rounds order review cards without regard to pairs"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: rounds order review cards without regard to pairs"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/review-round"], "area": "review", "because": ["decision/made-for-minds", "decision/signal-cards-asked-alone"], "src": [{"location": "src/ogy/related.py#groups", "revision": "unknown"}, {"location": "src/ogy/related.py#related_pair", "revision": "unknown"}, {"location": "src/ogy/related.py#arrange", "revision": "unknown"}, {"location": "src/ogy/related.py#take", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    term/review-round: {"area": "review", "facts": {"cards": {"says": "Each review card as shown: its label, the address, the sentence and its fingerprint."}, "everything": {"says": "The round was shown with --all, so a bare yes is refused."}, "id": {"says": "The short id that ogy review prints and a reply names."}}, "id": "review-round", "kind": "term", "says": "Saved by id in the Git directory, where a reply finds it. — Merged term: The review cards one ogy review showed, kept so ogy reply answers exactly them.", "src": [{"location": "src/ogy/rounds.py#Round", "revision": "unknown"}]}'
+      targets:
+      - term/review-round
+  meaning: ef10203c9af666ba1ccb9cfa460ca0fd25590c2be70d5c68ac291c3a08063124
+at: '2026-12-03T01:47:01+01:00'
+binding: 35ce606885695fadaadeee0bbe75072c74ecfa4c075fa9fdcacf2899334a3020

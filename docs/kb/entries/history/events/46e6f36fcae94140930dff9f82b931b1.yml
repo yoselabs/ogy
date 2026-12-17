@@ -1,0 +1,65 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/tracker-written-from: 1070c43082fc5043310ff6e22ac8c8cdf686ecfe6be827569156182c79c31f14
+  decision/tracker-written-from-main: 4b7e2a8b7937ff86bbc7284467d80bbfec5431228c06f3163fb0cb4251182230
+after:
+  decision/tracker-written-from: 1070c43082fc5043310ff6e22ac8c8cdf686ecfe6be827569156182c79c31f14
+  decision/tracker-written-from-main: 4b7e2a8b7937ff86bbc7284467d80bbfec5431228c06f3163fb0cb4251182230
+choice:
+  decision: decision/tracker-written-from
+  option: main-tip
+said: "Yes: the tracker is written only from main's tip"
+receipt:
+  cards:
+  - decision/tracker-written-from
+  targets:
+    decision/tracker-written-from-main: 0a5825dc540b74180ebd34e4ae73f7268405ee0b43c041d5f7e1d027e30432e6
+  effects:
+    decision/tracker-written-from#any-head: 3c48b868ca94bc074b2cf6e8cd78f827470d09946c4492a2664c3006cb6d08f3
+    decision/tracker-written-from#main-tip: 3259b8ff70f3261ac14e4f97f4d54a4ac97fc77796c77a3db611b677244e0599
+    decision/tracker-written-from#post-merge-hook: ddc561b57e6ad464dc6a603dd2a8bb5afeb7decce88db84a2104072c87fa9c06
+  authority:
+    decision/tracker-written-from:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/tracker-written-from
+      lines:
+      - 'decision/tracker-written-from: "From which commit may the tracker be written?"'
+      - '  Common effects: none'
+      - '  Option any-head: "As today: the tracker is written from whatever commit the sync reads (`just beads --apply` today)"'
+      - '    Reviewed option: {"id": "any-head", "label": "As today: the tracker is written from whatever commit the sync reads (`just beads --apply` today)", "sets": {"decision/tracker-written-from-main": null}}'
+      - "    decision/tracker-written-from-main: {\"area\": \"inspection\", \"id\": \"tracker-written-from-main\", \"kind\": \"decision\", \"says\": \"`just tasks --apply` writes the tracker only when the commit it reads is main's tip; on any other commit it prints the plan, writes nothing and fails.\", \"src\": [{\"location\": \"tools/ogy_beads.py#refusal\", \"revision\": \"unknown\"}]} -> remove entry"
+      - "  Option main-tip: \"Only from main's tip: `just tasks --apply` on any other commit prints the plan and refuses to write\" [proposed]"
+      - "    Proposal: {\"chose\": \"main-tip\", \"heard\": \"Only main writes the tracker, so a feature's knowledge base is merged into main before its tasks exist.\", \"why\": \"One knowledge base state gives one tracker state: main's tip is the only commit every worktree agrees on, so a worktree behind main cannot close or create tasks to match an older knowledge base. The cost is an order of work: design on a branch, merge the knowledge base into main, sync, then take the tasks; a feature has no tasks before its entries reach main. A hook alone takes the write from the session that needs it now.\"}"
+      - "    Reviewed option: {\"id\": \"main-tip\", \"label\": \"Only from main's tip: `just tasks --apply` on any other commit prints the plan and refuses to write\", \"sets\": {\"decision/tracker-written-from-main\": {\"says\": \"`just tasks --apply` writes the tracker only when the commit it reads is main's tip; on any other commit it prints the plan, writes nothing and fails.\"}}}"
+      - "    decision/tracker-written-from-main.says: unchanged \"`just tasks --apply` writes the tracker only when the commit it reads is main's tip; on any other commit it prints the plan, writes nothing and fails.\""
+      - '  Option post-merge-hook: "Only a post-merge hook on main writes the tracker; nobody runs the write by hand"'
+      - '    Reviewed option: {"id": "post-merge-hook", "label": "Only a post-merge hook on main writes the tracker; nobody runs the write by hand", "sets": {"decision/tracker-written-from-main": {"says": "Only a post-merge hook on main writes the tracker; `just tasks --apply` run by hand prints the plan, writes nothing and fails."}}}'
+      - "    decision/tracker-written-from-main.says: \"`just tasks --apply` writes the tracker only when the commit it reads is main's tip; on any other commit it prints the plan, writes nothing and fails.\" -> \"Only a post-merge hook on main writes the tracker; `just tasks --apply` run by hand prints the plan, writes nothing and fails.\""
+      - '  Question details: {"area": "inspection", "because": ["decision/deterministic-first", "pain/tasks-drift"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    decision/tracker-written-from-main: {\"area\": \"inspection\", \"effective\": [], \"id\": \"tracker-written-from-main\", \"kind\": \"decision\", \"says\": \"`just tasks --apply` writes the tracker only when the commit it reads is main's tip; on any other commit it prints the plan, writes nothing and fails.\", \"src\": [{\"location\": \"tools/ogy_beads.py#refusal\", \"revision\": \"unknown\"}]}"
+      targets:
+      - decision/tracker-written-from-main
+  meaning: e0879fd8a0e8a990c5bebbfa48e166c694d2452fd4388870756ff310490fb96b
+base:
+  decision/tracker-written-from-main:
+    id: tracker-written-from-main
+    kind: decision
+    area: inspection
+    says: "`just tasks --apply` writes the tracker only when the commit it reads is main's tip; on any other commit it prints the plan, writes nothing and fails."
+    src:
+    - location: tools/ogy_beads.py#refusal
+      revision: unknown
+at: '2026-12-04T01:04:45+01:00'
+binding: ed11d027613d10785be821a21952a9c244b442fdcb0be65bc25bbe547ee76745

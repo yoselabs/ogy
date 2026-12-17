@@ -1,0 +1,71 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/from-pain-to-built: 81c4cd8e5e58df3d1a6e0ca9c4eac47cf7e242ea2a9d951d467f185f2623ced4
+after:
+  decision/from-pain-to-built: 81c4cd8e5e58df3d1a6e0ca9c4eac47cf7e242ea2a9d951d467f185f2623ced4
+choice:
+  decision: decision/from-pain-to-built
+  option: starter-card-first
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/from-pain-to-built
+  targets: {}
+  effects:
+    decision/from-pain-to-built#decision-first: a6300a5634c12ba71d73a3d33ef72610ef8de188d38d55e547d99eed9c6e4d66
+    decision/from-pain-to-built#goal-first: e71742a0ae825b2269ebbd2506e2b07f708f95b375addd79ef5e9fdc8e36875d
+    decision/from-pain-to-built#pain-kind: 35fc5dc79e9b04018b62adba4e2f03ee84265dfd7a99457dd5ad9b986fbe7d0f
+    decision/from-pain-to-built#no: 7fea63148db566927cdeb37d3b29a504e6bd4e38c76075c3feb41a2993cbd38f
+    decision/from-pain-to-built#same-decision: 3690c6277fb896c353705ed471f9d38ccc12f4088dd7a8183fd48acb48fe9bde
+    decision/from-pain-to-built#pain-first: 1a6dc2a835dba9507ef66e9c36c6cb122005269fc2349c29a4a04c18ce2e3b67
+    decision/from-pain-to-built#start-anywhere: 804a4d7badfb1d7e4e4ce682c323b6ef336b118b3639337b0f4061bb4dabeaac
+    decision/from-pain-to-built#starter-card-first: d3bc3eaa3b5babbd7cf9530febcb8f96b8b549a0a51853a3e3db36826eab5d42
+  authority:
+    decision/from-pain-to-built:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/from-pain-to-built
+      lines:
+      - 'decision/from-pain-to-built: "When a person brings only a pain or an idea about a flow, where is it written first, and in what order is the rest written?"'
+      - '  Common effects: none'
+      - '  Option decision-first: "A pain or an idea is written first as a decision: the pain opens its context, the options say what to do about it, not now is one of them, and the proposal is not now until the owner answers. Its answer writes the goal; capability, workflow, interface and handler follow as ogy work lists them. Decisions come at every stage, in both layers. No new kind"'
+      - '    Reviewed option: {"id": "decision-first", "label": "A pain or an idea is written first as a decision: the pain opens its context, the options say what to do about it, not now is one of them, and the proposal is not now until the owner answers. Its answer writes the goal; capability, workflow, interface and handler follow as ogy work lists them. Decisions come at every stage, in both layers. No new kind"}'
+      - '    Additional effects: none'
+      - '  Option goal-first: "A pain is written first as a goal that nothing realizes yet; a decision is written only when a choice appears"'
+      - '    Reviewed option: {"id": "goal-first", "label": "A pain is written first as a goal that nothing realizes yet; a decision is written only when a choice appears"}'
+      - '    Additional effects: none'
+      - '  Option pain-kind: "A new kind holds pains and ideas that belong to no goal yet"'
+      - '    Reviewed option: {"id": "pain-kind", "label": "A new kind holds pains and ideas that belong to no goal yet"}'
+      - '    Additional effects: none'
+      - '  Option no: "As today: the order is not written down; the capture skill starts from words, documents or code"'
+      - '    Reviewed option: {"id": "no", "label": "As today: the order is not written down; the capture skill starts from words, documents or code"}'
+      - '    Additional effects: none'
+      - '  Option same-decision: "A pain or idea is written first as a decision; a later pain about a goal a decision wrote becomes a new option of that decision, each pain its own dated line"'
+      - '    Reviewed option: {"id": "same-decision", "label": "A pain or idea is written first as a decision; a later pain about a goal a decision wrote becomes a new option of that decision, each pain its own dated line"}'
+      - '    Additional effects: none'
+      - '  Option pain-first: "A pain is written first as a pain entry, one sentence the owner agrees to by its own review card; a decision is written when there is a choice and cites the pain with because; the goal cites every pain it relieves. Capability, workflow, interface and handler follow as ogy work lists them"'
+      - '    Reviewed option: {"id": "pain-first", "label": "A pain is written first as a pain entry, one sentence the owner agrees to by its own review card; a decision is written when there is a choice and cites the pain with because; the goal cites every pain it relieves. Capability, workflow, interface and handler follow as ogy work lists them"}'
+      - '    Additional effects: none'
+      - '  Option start-anywhere: "Start with what you have, written as what it is: a pain as a pain entry agreed by its own review card, an idea as a decision whose options set what it would build with not now among them, a goal as a goal, code as entries with their source. Nothing has to come first; ogy work lists what is missing above and below"'
+      - '    Reviewed option: {"id": "start-anywhere", "label": "Start with what you have, written as what it is: a pain as a pain entry agreed by its own review card, an idea as a decision whose options set what it would build with not now among them, a goal as a goal, code as entries with their source. Nothing has to come first; ogy work lists what is missing above and below"}'
+      - '    Additional effects: none'
+      - "  Option starter-card-first: \"Start with what you have: a person's sentence is a starter review card (`product/inspection/decision/starter-card`), a detail inside an agreed goal excepted (`product/inspection/decision/detail-sentence`); code, documents and agreed entries are entries of their kind; `ogy work` lists what is missing\" [proposed]"
+      - '    Proposal: {"chose": "starter-card-first", "heard": "Should I start with an idea, a pain point, a decision, or what? This is how we will build products, not just work with ogy.", "why": "`product/inspection/decision/starter-card` (answered 2026-12-01) made a starter review card the first write for any sentence the person says; the chosen line here still writes a pain first as a pain entry. Codex cross-vendor reading 2026-12-02, finding 1.8. Before: start-anywhere."}'
+      - "    Reviewed option: {\"id\": \"starter-card-first\", \"label\": \"Start with what you have: a person's sentence is a starter review card (`product/inspection/decision/starter-card`), a detail inside an agreed goal excepted (`product/inspection/decision/detail-sentence`); code, documents and agreed entries are entries of their kind; `ogy work` lists what is missing\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "capture"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: d1debbd7502c5dc653659f48286ced9073ddc9e3959ac84b6ba658ee84d5a90f
+at: '2026-12-03T01:47:01+01:00'
+binding: 67facdd01dccdd4deec1a3f3ceb71281a467ba04244d326c18c54578b5880fbd

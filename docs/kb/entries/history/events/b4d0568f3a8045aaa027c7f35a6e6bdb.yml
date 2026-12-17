@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/view-server-substrate: fbd9a93e38bcadcab64de2b08eb5467243ee4eeb87691312cdd4a6019a13c170
+after:
+  decision/view-server-substrate: fbd9a93e38bcadcab64de2b08eb5467243ee4eeb87691312cdd4a6019a13c170
+choice:
+  decision: decision/view-server-substrate
+  option: local-no-auth
+said: 'Yes to all three stack readings: no login, local only'
+receipt:
+  cards:
+  - decision/view-server-substrate
+  targets: {}
+  effects:
+    decision/view-server-substrate#mirror-on-shelf: e77ac439844a71778177841bb24f4e2921ed75aa681602df887d36ff5ab709ef
+    decision/view-server-substrate#front-end-toolchain: 60b552bdb5e309db1c9798d6cd97738388466b08a828362c1bb988e2516fc5f2
+    decision/view-server-substrate#local-no-auth: 246c8cde0e0fcdd827b72feddc93a9986f9e3dd81cc26a15fcf0b85c3ced3ba4
+  authority:
+    decision/view-server-substrate:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/view-server-substrate
+      lines:
+      - "decision/view-server-substrate: \"Is the view server built on a web library new to ogy plus shelf's asgi packages with a front end of plain static JavaScript, or on something heavier?\""
+      - '  Common effects: none'
+      - "  Option mirror-on-shelf: \"Mirror a2kay's shape (loopback server, token, health check) on shelf packages and a web library confined to one package; plain static JavaScript with no build step; missing pieces are promoted to shelf so a2kay can reuse them\""
+      - "    Reviewed option: {\"id\": \"mirror-on-shelf\", \"label\": \"Mirror a2kay's shape (loopback server, token, health check) on shelf packages and a web library confined to one package; plain static JavaScript with no build step; missing pieces are promoted to shelf so a2kay can reuse them\"}"
+      - '    Additional effects: none'
+      - '  Option front-end-toolchain: "The same server with a front end built by a JavaScript toolchain"'
+      - '    Reviewed option: {"id": "front-end-toolchain", "label": "The same server with a front end built by a JavaScript toolchain"}'
+      - '    Additional effects: none'
+      - '  Option local-no-auth: "A loopback server and health check on shelf packages, with no authentication (ogy is local only; a security strategy comes later as a shelf package)" [proposed]'
+      - '    Proposal: {"chose": "local-no-auth", "heard": "Wipe the security part, like token authentication; ogy is local only, security comes later as a shelf package.", "why": "The owner said ogy is local only and a security strategy will arrive later as a shelf package; the token is removed from the server."}'
+      - '    Reviewed option: {"id": "local-no-auth", "label": "A loopback server and health check on shelf packages, with no authentication (ogy is local only; a security strategy comes later as a shelf package)"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: d1dff11b853084933ccf56c37808d42435a2fc25eec121b2f2507fda11ec5d27
+at: '2026-12-01T19:31:39+01:00'
+binding: 94f89db91908559647880790202b91790b7b6045392a4e5d6bd24767a488de23

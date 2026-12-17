@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/note-follow-up: 9ab66c062aaacdf0e5c6fab4da6755e9a34e286d57c3082b86711ab5bc2873e8
+after:
+  decision/note-follow-up: 9ab66c062aaacdf0e5c6fab4da6755e9a34e286d57c3082b86711ab5bc2873e8
+choice:
+  decision: decision/note-follow-up
+  option: follow-flag
+said: Yes to all 18 sweep recommendations
+receipt:
+  cards:
+  - decision/note-follow-up
+  targets: {}
+  effects:
+    decision/note-follow-up#follow-flag: b31d8f46ead19e09f2223378c07264c4ef8022b76d1b3963e644e69cd8e4f7a6
+    decision/note-follow-up#nothing: 62b5e0593692bfa2d4e878941bb209d3e8056b3e59f3233d48da3699f0da305b
+  authority:
+    decision/note-follow-up:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/note-follow-up
+      lines:
+      - "decision/note-follow-up: \"An answer's note can say 'to be settled in a separate decision', and nothing tracks it. Should a promised follow-up name its decision?\""
+      - '  Common effects: none'
+      - '  Option follow-flag: "`ogy answer --follow <decision>` names the follow-up; ogy dropped lists a note without one until the named decision exists" [proposed]'
+      - '    Proposal: {"chose": "follow-flag", "heard": "Find every similar case and fix it all; preventive detection is our constitution.", "why": "A promise becomes a link ogy can check."}'
+      - '    Reviewed option: {"id": "follow-flag", "label": "`ogy answer --follow <decision>` names the follow-up; ogy dropped lists a note without one until the named decision exists"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "As today: notes are read by people only"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: notes are read by people only"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: cc521b227ec9474f3aa102d1f08b8d73f7f7348091480ea0d9dd702240cdd215
+at: '2026-12-01T22:49:10+01:00'
+binding: f606c34cd998b62f537fad1f5ff385b1a9e5707e0118357d3154863137f998db

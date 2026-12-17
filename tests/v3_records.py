@@ -9,17 +9,17 @@ from unittest.mock import patch as mock_patch
 
 import any_yaml
 
-from ogy.v3 import answers, history_events
-from ogy.v3.bases import event_bases
-from ogy.v3.cli import run
-from ogy.v3.fingerprints import fingerprint
-from ogy.v3.history import History
-from ogy.v3.model import Record, Value, literal_data
-from ogy.v3.path_inspection import document_root
-from ogy.v3.records import record_data, thaw_value
-from ogy.v3.review_cards import review_cards
-from ogy.v3.review_display import build_receipt
-from ogy.v3.snapshot import Snapshot, base_path, load
+from ogy import answers, history_events
+from ogy.bases import event_bases
+from ogy.cli import run
+from ogy.fingerprints import fingerprint
+from ogy.history import History
+from ogy.model import Record, Value, literal_data
+from ogy.path_inspection import document_root
+from ogy.records import record_data, thaw_value
+from ogy.review_cards import review_cards
+from ogy.review_display import build_receipt
+from ogy.snapshot import Snapshot, base_path, load
 
 
 def files(root: Path) -> dict[str, bytes]:

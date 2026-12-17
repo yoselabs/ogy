@@ -1,0 +1,16 @@
+id: decision-reads-plain
+kind: decision
+area: kind-model
+says: Does a decision show, in plain words, the pain it answers on one real example, and what each option makes possible or impossible on that example?
+options:
+- id: example-field
+  label: 'A decision gains an optional field example: one real case in plain words, with what each option does to it. ogy review prints it first. ogy check requires it on a structural decision'
+- id: guidance
+  label: Only the kind's guidance asks for it; no check reads it
+- id: no
+  label: No; context as today
+- id: reach-printed
+  label: ogy review prints, under each option, what it sets and what that reaches (computed, as the board's option reach already is). The decision kind's guidance asks for one real example in the context, with what each option does to it; no new field, no check
+proposal:
+  chose: reach-printed
+  why: 'What an option changes is computed where it sets entries (deterministic-first). 105 of 129 decisions in software/ontology set nothing, so for those the example in the context is all a reader gets, and the guidance must ask for it. example-field required it on a structural decision, a mark the decision kind dropped. Goal fewest-questions, pain question-not-alone. Before: example-field.'

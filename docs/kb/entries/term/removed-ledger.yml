@@ -1,0 +1,7 @@
+id: removed-ledger
+kind: term
+area: shared
+says: "An area's append-only removed.yml: each removed entry's snapshot; its id is never reused."
+avoid:
+- tombstone
+- retired

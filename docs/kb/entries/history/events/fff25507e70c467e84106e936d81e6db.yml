@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/plan-verdicts-home: 3158721af766888fc937bf8fe05a7ecbc503001e23d2095ca5d5ad0fe9edfbfe
+after:
+  decision/plan-verdicts-home: 3158721af766888fc937bf8fe05a7ecbc503001e23d2095ca5d5ad0fe9edfbfe
+choice:
+  decision: decision/plan-verdicts-home
+  option: tool-record
+said: 'Agrees with all nine: write plan, area ranking, verdict home, split, ranked neighbours, commands resolve, changes link, unknown words, one home'
+receipt:
+  cards:
+  - decision/plan-verdicts-home
+  targets: {}
+  effects:
+    decision/plan-verdicts-home#tool-record: c486d7671261cea7bc3f334fe7839cd643d0aafb3333d24fb8ad032b6dea6a51
+    decision/plan-verdicts-home#entry-field: 686137d4f356c4c0b3c6d4d800976be744e42850082f81e65bffc8fe3ab0355c
+    decision/plan-verdicts-home#nowhere: 7c552fa68e9dcac06e1417a85bb2f1f586b9e116f985d9e20638053388b746df
+  authority:
+    decision/plan-verdicts-home:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/plan-verdicts-home
+      lines:
+      - 'decision/plan-verdicts-home: "A put records same, changes or apart per neighbour. Where does an apart verdict stay, so the review card and the sweep can check it?"'
+      - '  Common effects: none'
+      - "  Option tool-record: \"In a tool-written record beside the built lines, keyed by the entry's address: neighbour, its fingerprint, the verdict; no kind file changes\" [proposed]"
+      - "    Proposal: {\"chose\": \"tool-record\", \"why\": \"An audit trail is no meaning of an entry; kept beside the built lines it stays out of every reader's way and is still checkable.\"}"
+      - "    Reviewed option: {\"id\": \"tool-record\", \"label\": \"In a tool-written record beside the built lines, keyed by the entry's address: neighbour, its fingerprint, the verdict; no kind file changes\"}"
+      - '    Additional effects: none'
+      - '  Option entry-field: "An optional field on every entry listing the neighbours it was judged apart from"'
+      - '    Reviewed option: {"id": "entry-field", "label": "An optional field on every entry listing the neighbours it was judged apart from"}'
+      - '    Additional effects: none'
+      - '  Option nowhere: "Not kept: an apart verdict lasts only for its put"'
+      - '    Reviewed option: {"id": "nowhere", "label": "Not kept: an apart verdict lasts only for its put"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "storage", "because": ["decision/write-plan", "decision/receipts-in-built"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: c69b60c46edc8a9d06e107208b21b3b5e157d078eb13d83e1540edc301e3c107
+at: '2026-12-02T06:22:08+01:00'
+binding: 621cf5c9edcf7b7ecb215f4964ad00f1f0139014b9e8627fa405daca4fc7a875

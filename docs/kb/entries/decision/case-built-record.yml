@@ -1,0 +1,12 @@
+id: case-built-record
+kind: decision
+area: kind-model
+says: How does a reference case read from another repository's code say which parts are built and which are planned?
+options:
+- id: decisions-only
+  label: 'As today: a planned part is an unanswered decision with a proposal; everything else is taken as built, and ogy work of a case is read as owed, not as unbuilt'
+- id: foreign-built
+  label: A case may hold built lines that name the other repository and commit its proof ran in
+proposal:
+  chose: decisions-only
+  why: One case; the planned parts are already told apart by their decisions. A foreign built record is a new kind of evidence that no product needs yet.
