@@ -12,3 +12,5 @@ options:
 proposal:
   chose: yes-handler-performs
   why: An orphan stays invisible otherwise (fix-the-class); a check written on inbound links would flag all 11 handlers.
+because:
+- decision/fix-the-class

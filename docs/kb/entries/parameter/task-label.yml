@@ -5,3 +5,5 @@ says: 'The label the tracker sync puts on every task it creates and filters the 
 value:
 - kb
 unit: one of
+because:
+- decision/task-labelled

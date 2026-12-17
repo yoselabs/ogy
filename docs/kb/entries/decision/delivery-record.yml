@@ -15,3 +15,5 @@ proposal:
   chose: tracker-names-the-entry
   why: "What a task is for is a fact about the task, so the tracker holds it, keyed by the entry's permanent address; a bead id on the entry would be one fact in two homes and name one tracker (principle one-owner-per-fact). Decision work-to-tracker builds on it. Before: computed."
   heard: Mark in the ontology which bead is a task for which work.
+because:
+- decision/one-owner-per-fact

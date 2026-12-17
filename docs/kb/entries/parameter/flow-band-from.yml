@@ -4,3 +4,5 @@ area: viewing
 says: The zoom where the Flow band starts.
 value: 75
 unit: percent
+because:
+- decision/band-thresholds

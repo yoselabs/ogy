@@ -12,3 +12,6 @@ options:
 proposal:
   chose: all-four
   why: 'Each condition closes a concrete way for the re-ask to fail silently, loop, or answer for you (principles one-owner-per-fact, intuitive-for-ai; AGENTS.md: never answer for the owner).'
+because:
+- decision/one-owner-per-fact
+- decision/intuitive-for-ai

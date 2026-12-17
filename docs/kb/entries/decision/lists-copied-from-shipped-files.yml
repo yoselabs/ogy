@@ -10,3 +10,5 @@ options:
 proposal:
   chose: owner-only
   why: One owner per fact; a copy cannot be checked against its owner.
+because:
+- decision/one-owner-per-fact

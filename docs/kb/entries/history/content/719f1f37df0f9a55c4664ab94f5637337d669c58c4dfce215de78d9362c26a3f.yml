@@ -1,0 +1,6 @@
+id: detail-band-from
+kind: parameter
+area: viewing
+says: The zoom where the Detail band starts.
+value: 135
+unit: percent

@@ -1,0 +1,20 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  parameter/names-band-from: 24a229d698c512a8bcbdebb0a11c1bf8a76310fd130ab67e34447c0b2f35d4fe
+after:
+  parameter/names-band-from: 5e5798c361302fbcf218d70aa3d44258d78f9aa07a52515115fb6aaf80a78598
+base:
+  parameter/names-band-from:
+    id: names-band-from
+    kind: parameter
+    area: viewing
+    says: The zoom where the Names band starts.
+    value: 20
+    unit: percent
+    because:
+    - decision/band-thresholds
+at: '2026-12-17T13:29:26.742868+00:00'

@@ -10,3 +10,5 @@ options:
 proposal:
   chose: option-and-landing-check
   why: A kind-file change can be written with its proposal and cannot land against the answer (principle deterministic-first); the hand-made task is no longer needed for new ones.
+because:
+- decision/deterministic-first

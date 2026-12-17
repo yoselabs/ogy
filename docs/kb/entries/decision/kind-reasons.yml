@@ -16,3 +16,5 @@ options:
 proposal:
   chose: because-key-computed
   why: 'The kinds and fields with no reason are the worklist of earned-on-a-real-case, computed instead of kept by hand (deterministic-first). A kind-file answer still leaves no work item; such a task is a tracker item that names the decision. Before: because-key.'
+because:
+- decision/deterministic-first

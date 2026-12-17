@@ -12,3 +12,5 @@ value:
 - flow
 - detail
 unit: one of
+because:
+- decision/zoom-bands

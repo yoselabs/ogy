@@ -4,3 +4,5 @@ area: viewing
 says: The zoom where the Names band starts.
 value: 20
 unit: percent
+because:
+- decision/band-thresholds

@@ -1,0 +1,20 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  parameter/map-band-from: aba0b830c128be72ac6d374939a9361d1986a47022ec41b11fa0f8a50df38a20
+after:
+  parameter/map-band-from: be36dc13b0c7c8472d582c9bfa09381489c2e689851f4125d06edd9a12368305
+base:
+  parameter/map-band-from:
+    id: map-band-from
+    kind: parameter
+    area: viewing
+    says: The zoom where the Map band starts.
+    value: 45
+    unit: percent
+    because:
+    - decision/band-thresholds
+at: '2026-12-17T13:29:26.740114+00:00'

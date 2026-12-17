@@ -14,3 +14,5 @@ options:
 proposal:
   chose: hedges-stand
   why: 'ask-each would put 13 cards in front of the owner, against goal fewest-questions (pain flooded-with-questions); reason-changed-is-work (computed-row) already brings an answer back when what it rests on changes. Before: ask-each.'
+because:
+- pain/flooded-with-questions
