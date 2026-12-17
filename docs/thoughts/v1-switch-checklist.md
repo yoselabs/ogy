@@ -7,6 +7,36 @@ and its row A remain in `docs/thoughts/v1-retirement.md:304`.
 The own-knowledge-base gate at `tests/test_convert_gate.py:114` is another
 switch consumer; port or retire it with the phase 4 conversion in that inventory.
 
+## ogy-4uvz: completed entry switch
+
+- **Done — `ogy mcp`:** `src/ogy/entry.py` injects
+  `ogy.v3.mcp_server.main` into the existing CLI dispatcher. The CLI imports
+  no MCP framework. The v1 `build` remains until phase 5.
+- **Done — launcher coverage:** `tests/test_mcp.py` checks the v3 starter;
+  `tests/test_stdio_serves.py` starts `python -m ogy mcp`, verifies exactly
+  `check`, `show`, `find`, `put`, `answer`, `review`, calls v3 tools and checks
+  recovery after a bad call. The two module launchers still serve v3.
+  The smoke test imports no v1 code and leaves the computed row A test list
+  in `docs/thoughts/v1-retirement.md`; its launcher still needs the phase 4 edit below.
+- **Done — init launcher:** `tests/test_init.py` starts the generated checkout
+  configuration and calls a v3 tool. Existing published `ogy mcp` and checkout
+  `python -I -m ogy mcp` arguments remain valid through the switched entry.
+  The later six-verb console switch still needs the direct module arguments below.
+
+## ogy-4uvz: the board and its /mcp/ mount retire with v1
+
+The owner answered `software/ontology/decision/v3-retire-sync-board` as retire:
+the board retires with v1, so nothing replaces its `/mcp/` mount and v3 gets no
+board adapter. They go with row A, not before: `src/ogy/web/serve.py` mounts
+the v1 `build` at `/mcp/` (about lines 50-53); the board-only tools `sketch`
+and `spotlight` (`_sketch_tool`, `_spotlight_tool`, `SpotlightPort` in
+`src/ogy/mcp_server.py`; state and stream in `src/ogy/web/spotlight.py`,
+validation and impact in `src/ogy/web/sketch.py`) and the tests that call them
+through `/mcp/`: `tests/test_web_sketch.py`, `tests/test_web_spotlight.py`
+and the `/mcp/` parts of `tests/test_web.py` (about line 138). No HTTP
+v3 `check` through the board is built; the `ogy-4uvz` HTTP-client criterion
+falls with the board.
+
 ## At the switch
 
 - **At the switch — console script:** `pyproject.toml:30-31`, change
@@ -136,10 +166,12 @@ switch consumer; port or retire it with the phase 4 conversion in that inventory
   the final `"ogy", "mcp"` arguments with just `"ogy.v3.mcp_server"`;
   keep `uv run --frozen --no-sync python -I -m` and the server key `ogy`.
   V3's six-verb CLI has no `mcp` subcommand (`src/ogy/v3/cli.py:26-39`).
-  `tests/test_stdio_serves.py:27` launches the old module with `mcp`; port the
-  smoke scenario to the v3 server before deleting its v1 test with row A.
+  **Done in ogy-4uvz:** `tests/test_stdio_serves.py` now exercises v3 through
+  `python -m ogy mcp`; when the console switches, point its launcher directly
+  at the v3 server before deleting the legacy entry with row A.
   `tests/test_init.py:38-41` pins the generated glossary block and MCP default
-  arguments; update or retire those setup assertions with their v1 init job,
+  arguments; ogy-4uvz additionally proves the generated checkout launcher serves
+  the six v3 tools. Update or retire those setup assertions with their v1 init job,
   rather than allowing a generator to recreate the old launcher.
   Include the checkout launcher assertions at `tests/test_init.py:164-166`
   and the `just ogy hook pre-commit` assertion at `tests/test_init.py:363`.
@@ -210,4 +242,5 @@ switch consumer; port or retire it with the phase 4 conversion in that inventory
 After edits, rerun the four-pattern search over AGENTS.md, README.md and
 docs/agents/, then audit bare commands throughout skills/. Run the v3 contract,
 MCP, console-help and deletion-wave tests before the coordinator's full gate.
-This pre-switch change performs none of the switch or deletion edits above.
+Only the completed ogy-4uvz entry switch above has been applied here; the
+console switch and deletion edits remain assigned to their later phases.
