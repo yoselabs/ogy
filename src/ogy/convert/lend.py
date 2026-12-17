@@ -48,7 +48,7 @@ def lend(data: dict[str, Value], other: V1Entry, host: str, ctx: Context) -> Non
             tr.lose(
                 "why", "A principle's why is text, or a reference beside its `because`; v3 `because` keeps the references of `because`."
             )
-    join_list(data, "because", list(because))
+    join_list(data, "because", [reason for reason in because if reason != host])  # a reason naming the host is a self-reference
     join_list(data, "src", list(sources(tr.take("src"))))
     if other.kind == "rule":
         applies, dropped = constrained(tr, ctx)

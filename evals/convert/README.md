@@ -20,19 +20,19 @@ it is clean; the fixture needs an `ogy.yml` naming its evidence suffixes, as its
 
 | Run | v3 entries | invalid | events | groups merged | clashes refused | fields: converted / lost / refused / awaiting 4b |
 |---|---:|---:|---:|---:|---:|---|
-| `own-kb` (docs/kb, v1) | 676 | 0 | 259 | 49 | 5 | 2266 converted / 268 partial / 1151 lost / 55 refused / 439 awaiting |
+| `own-kb` (docs/kb, v1) | 676 | 0 | 260 | 49 | 5 | 2267 converted / 268 partial / 1151 lost / 55 refused / 439 awaiting |
 | `tool-library` (fixture) | 28 | 0 | 1 | 2 | 2 | 84 converted / 16 partial / 55 lost / 18 refused / 9 awaiting |
 
 Files per run: `loss-report.md` (summary by §9 row), `loss-detail.md` (every loss, one row each, with address, field path
 and what was lost), `identity-map.md` (v1 address to v3 identity, parts and options included; one v1 address may map to
 several rows), `events.yml` (the loss events and the owner-answer events with their retained content; `answers.md` lists every v1 answer as emitted or listed with its reason). The fixture run also ran the v3
-check over the converted entries: 43 findings: missing reasons and alternatives, flows with no start. The same check on the 676 entries of `own-kb` takes about 12 s now and gives 866 findings; `docs/thoughts/phase4-rehearsal.md` reads them.
+check over the converted entries: 43 findings: missing reasons and alternatives, flows with no start. The same check on the 676 entries of `own-kb` takes about 12 s now and gives 861 findings; `docs/thoughts/phase4-rehearsal.md` reads them.
 
 ## Reading
 
 - Conversion is conservative: **no id is invented.** Entries of one id merge into one v3 entry in five shapes: a decision with a rule,
   a decision with a principle, a decision with both, an entity with a term, an actor with a term (owner, 2026-12-17,
-  `software/ontology/decision/v3-convert-id-clash-kinds` = merge). The host keeps its fields and its `says`; the other entry lends its
+  `software/ontology/decision/v3-convert-id-clash-kinds` = merge). The host keeps its fields and its `says` (a merged principle puts the entry in the constitution's area, the only way v3 knows a principle, so the 12 principles stay 12); the other entry lends its
   sources and reasons (a rule its `constrains`, a term its `avoid` to an entity) and its own sentence is a listed loss row, as for the 41
   rule/decision pairs, because a v3 entry has one `says`. An option's effect on the merged-in entry has no v3 form and is listed. Every
   other clash (a decision with a quantity, a capability or a term) is refused whole and listed: the owner's answer names no host for them.

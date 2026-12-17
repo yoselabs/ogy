@@ -36,4 +36,5 @@ def build(entry: V1Entry, ctx: Context, host: str, partners: list[V1Entry]) -> d
         lend(data, other, host, ctx)
     tr.finish(top=True)
     kind, ident = host.split("/", 1)
-    return {"id": ident, "kind": kind, "area": v3_area(entry.area), **data}
+    principle = next((other for other in partners if other.kind == "principle"), None)  # v3 knows a principle by its area alone
+    return {"id": ident, "kind": kind, "area": v3_area((principle or entry).area), **data}
