@@ -31,11 +31,46 @@ class History:
     events: Mapping[str, Record] = field(default_factory=dict)
     content: Mapping[str, Record] = field(default_factory=dict)
     baseline: Mapping[str, Record] = field(default_factory=dict, repr=False, compare=False)
+    # Pure functions of the immutable events; a replaced History starts empty.
+    memo: dict[object, object] = field(default_factory=dict, init=False, repr=False, compare=False)
+
+    def __getstate__(self) -> dict[str, object]:
+        """The memo is derived scratch, not content: copies and serialisations carry the records only."""
+        return {name: value for name, value in self.__dict__.items() if name != "memo"}
+
+    def __setstate__(self, state: dict[str, object]) -> None:
+        self.__dict__.update(state, memo={})
+
+    def event_references(self, key: str) -> tuple[dict[str, Value], dict[str, Value]]:
+        """The validated before and after address-to-fingerprint maps of one event, parsed once per History."""
+        found = self.memo.get(("refs", key))
+        if found is None:
+            event = self.events[key]
+            found = self.memo[("refs", key)] = (references(event.value("before")), references(event.value("after")))
+        return cast("tuple[dict[str, Value], dict[str, Value]]", found)
+
+    def unretained_references(self) -> tuple[tuple[str, str], ...]:
+        """Distinct (address, fingerprint) pairs the events cite that no stored content holds, built once per History."""
+        found = self.memo.get("unretained")
+        if found is None:
+            pairs = {
+                (address, ref)
+                for key in self.events
+                for side in self.event_references(key)
+                for address, ref in side.items()
+                if isinstance(ref, str) and ref not in self.content
+            }
+            found = self.memo["unretained"] = tuple(sorted(pairs))
+        return cast("tuple[tuple[str, str], ...]", found)
 
     def __post_init__(self) -> None:
         for name, records in (("events", self.events), ("content", self.content), ("baseline", self.baseline)):
             object.__setattr__(
-                self, name, MappingProxyType({key: Record(record_data(value), readonly=True) for key, value in records.items()})
+                self,
+                name,
+                MappingProxyType(
+                    {key: value if value.frozen else Record(record_data(value), readonly=True) for key, value in records.items()}
+                ),
             )
 
     def __deepcopy__(self, memo: dict[int, object]) -> History:
@@ -45,13 +80,16 @@ class History:
     def reviewed(self, entries: dict[str, Record]) -> History:
         """Freeze live references for read-only projections without retaining new files."""
         baseline = dict(self.baseline)
-        for event in self.events.values():
-            for side in ("before", "after"):
-                for address, ref in references(event.value(side)).items():
-                    live = entries.get(address)
-                    if isinstance(ref, str) and ref not in baseline and live is not None and fingerprint(record_data(live)) == ref:
-                        baseline[ref] = Record(record_data(live), readonly=True)
-        return replace(self, baseline=baseline)
+        live_refs: dict[str, str] = {}
+        for address, ref in self.unretained_references():
+            live = entries.get(address)
+            if ref in baseline or live is None:
+                continue
+            if address not in live_refs:
+                live_refs[address] = fingerprint(record_data(live))
+            if live_refs[address] == ref:
+                baseline[ref] = Record(record_data(live), readonly=True)
+        return replace(self, baseline=baseline) if len(baseline) != len(self.baseline) else self
 
     def resolve(self, address: str, ref: str, entries: dict[str, Record]) -> dict[str, Value]:
         saved = self.content.get(ref) or self.baseline.get(ref)

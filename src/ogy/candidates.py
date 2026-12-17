@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import cast
 lazy from collections.abc import Callable, Iterator
 
 from ogy.check_scope import per_snapshot
 from ogy.forks import implicated
 from ogy.history_answers import reviewed_answers as history_answers
-from ogy.history_events import references
 from ogy.identities import collision_key
 from ogy.model import EffectiveAnswer, Record, Value, record_data, same_literal
 from ogy.records import thaw_value
@@ -108,6 +108,9 @@ class CreationConflictError(ValueError):
 
 def creations(history: History, *, excluded: set[str] | frozenset[str] = frozenset()) -> dict[str, tuple[str, str]]:
     """Map each created target to its effective creating answer event and decision."""
+    memo_key = ("creations", frozenset(excluded))
+    if (cached := history.memo.get(memo_key)) is not None:
+        return dict(cast("dict[str, tuple[str, str]]", cached))
     found: dict[str, tuple[str, str]] = {}
     displaced = {
         (item.text("event"), item.text("target"))
@@ -122,13 +125,14 @@ def creations(history: History, *, excluded: set[str] | frozenset[str] = frozens
             continue
         if event.text("operation") != "answer" or event.text("condition") == "pending":
             continue
-        before, after = references(event.value("before")), references(event.value("after"))
+        before, after = history.event_references(key)
         for target, ref in before.items():
             if ref is None and after.get(target) is not None and (key, target) not in displaced:
                 if target in found:
                     raise CreationConflictError(target)
                 found[target] = (key, event.child("choice").text("decision"))
-    return found
+    history.memo[memo_key] = found
+    return dict(found)
 
 
 def replay_patch(
