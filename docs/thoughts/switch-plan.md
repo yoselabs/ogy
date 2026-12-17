@@ -1,5 +1,7 @@
 # The switch: what goes, row by row (plan only; bead ogy-hpkmp)
 
+**Status 2026-12-17: done.** PRs 220, 221, 222 and 223 landed the steps below; this page is history.
+
 Owner, 2026-12-14: only one version of everything in the end. This lists the thirteen duplicate-mechanism rows of
 [one-version.md](one-version.md) that go with the switch (ogy-slr7m, the v1 deletion), with the exact files each deletes or edits, so
 the switch is one mechanical pull request after the coordinator says it is done. Nothing is deleted by this document. The v1 module
