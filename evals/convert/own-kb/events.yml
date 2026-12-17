@@ -890,18 +890,18 @@ events:
       flow/write-under-the-lock: 0100ec9b57c51841a7a58cd53cd79aea8de02e9b61762029f8e34120d5a80a49
     reason: software/ontology/decision/software-workflow-start
     note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent
-  47d3dc2494f54ff39c72bbe8b573b013:
+  26e7e33c4e9a48238e3e7057e93ded11:
     condition: effective
     supersedes: []
     operation: answer
     where: ai:claude/ontology-review-session-749f16
     by: owner
     before:
-      decision/agent-hooks: 0252835b3173a98db539268c0b6c007642cdf6ef3bc09e843ded54ec1f89c38c
       decision/agent-hooks-print-what-is-owed: 9bd5f7c801f714ea92bac0e989a3832c25e333736ccbfceaa3ee190ad27a2281
+      decision/agent-hooks: 0252835b3173a98db539268c0b6c007642cdf6ef3bc09e843ded54ec1f89c38c
     after:
-      decision/agent-hooks: 0252835b3173a98db539268c0b6c007642cdf6ef3bc09e843ded54ec1f89c38c
       decision/agent-hooks-print-what-is-owed: 9bd5f7c801f714ea92bac0e989a3832c25e333736ccbfceaa3ee190ad27a2281
+      decision/agent-hooks: 0252835b3173a98db539268c0b6c007642cdf6ef3bc09e843ded54ec1f89c38c
     choice:
       decision: decision/agent-hooks
       option: start-and-stop
@@ -955,8 +955,8 @@ events:
         applies_to:
         - term/entry
     at: '2026-12-02T18:58:00+01:00'
-    binding: d67e9b0ef48d51ad8fc0eda787bf4e56ac86eb5c7c8d6908f1f6252c063970ce
-  029d1fb9fc274234bb1a0aeb44d01f37:
+    binding: 824c2cc79daffd166bedc8fd9c9adc99558512f0caa31d565a62f6bad535b5c4
+  68837932f031490ea7d85845ed0f9290:
     condition: effective
     supersedes: []
     operation: answer
@@ -964,14 +964,14 @@ events:
     by: owner
     before:
       decision/capabilities-realize-goals: 0ec98e1582c4ab014c4a969903eb7d892575c10fa3fa42abae26d2a62568aaec
+      flow/store-words: d12bdfafde74c4b19c6e1bb591157f9552a84a42fcea00dbc02cb4df4f9e67f2
       flow/answer-under-delegation: f25efea467193ddab4acdb1f570e82e73ef7d078d13ef7795f2b64a051b95216
       flow/see-what-limits-the-product: 0cd6f1abd84b8dab61a1b56701d921d4a55a13fb8858abd54c12fbd928e05d86
-      flow/store-words: d12bdfafde74c4b19c6e1bb591157f9552a84a42fcea00dbc02cb4df4f9e67f2
     after:
       decision/capabilities-realize-goals: 0ec98e1582c4ab014c4a969903eb7d892575c10fa3fa42abae26d2a62568aaec
+      flow/store-words: d12bdfafde74c4b19c6e1bb591157f9552a84a42fcea00dbc02cb4df4f9e67f2
       flow/answer-under-delegation: f25efea467193ddab4acdb1f570e82e73ef7d078d13ef7795f2b64a051b95216
       flow/see-what-limits-the-product: 0cd6f1abd84b8dab61a1b56701d921d4a55a13fb8858abd54c12fbd928e05d86
-      flow/store-words: d12bdfafde74c4b19c6e1bb591157f9552a84a42fcea00dbc02cb4df4f9e67f2
     choice:
       decision: decision/capabilities-realize-goals
       option: named-goals
@@ -1021,6 +1021,16 @@ events:
           - flow/store-words
       meaning: 1af7433b35eb2f3bc9bc7cbb31375bacf4fa5065d4b3103dfeaada17d355df93
     base:
+      flow/store-words:
+        id: store-words
+        kind: flow
+        area: capture
+        says: When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.
+        src:
+        - location: src/ogy/writes.py#said
+          revision: unknown
+        because:
+        - pain/guesses-look-decided
       flow/answer-under-delegation:
         id: answer-under-delegation
         kind: flow
@@ -1038,19 +1048,9 @@ events:
         says: ogy shows each product step the software cannot yet carry, and for each software limit the product steps it holds back.
         because:
         - pain/decisions-go-back-and-forth
-      flow/store-words:
-        id: store-words
-        kind: flow
-        area: capture
-        says: When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.
-        src:
-        - location: src/ogy/writes.py#said
-          revision: unknown
-        because:
-        - pain/guesses-look-decided
     at: '2026-12-03T01:47:01+01:00'
-    binding: aacbdeb3abccae7e10e40884a6665c3f73783037c8f38a097d4d6b13ffdd9466
-  f5bcef18a9794fb58cc4a2db53732b6e:
+    binding: 0857283f3afc284d144619236976090e469fc1d4602b7f26ff52612282470079
+  5142ff322f494a99ae6a6c8276d92723:
     condition: effective
     supersedes: []
     operation: answer
@@ -1105,8 +1105,8 @@ events:
           targets: []
       meaning: 6d406babca6fa0df2907a6a24b2c6ee115b93ba578e863b644017a2758f806ea
     at: '2026-11-28T02:00:06+01:00'
-    binding: 26ae04f321d2679069a56286df72d96cc1933ed097dec349b03c07f713da8fc3
-  8de716300f564a5bbecd3b36ee52bbce:
+    binding: dc1b9172c753dc919e710adc7eb55f7bd491ff048df406aecfe4b5a202021970
+  8d7dce9e9ec34424ae4d5e8a86634cda:
     condition: effective
     supersedes: []
     operation: answer
@@ -1177,8 +1177,8 @@ events:
           targets: []
       meaning: d1debbd7502c5dc653659f48286ced9073ddc9e3959ac84b6ba658ee84d5a90f
     at: '2026-12-03T01:47:01+01:00'
-    binding: 38b3f38986f4c71d4482a81549f3c11dced13a74ac9722f9d5d6e88839a126d2
-  dca2c247b3704eae9681891b4f56f04d:
+    binding: 9290729e9de86e4c05e5f995366110e3bb34243798aa77e093612c79983f9304
+  3799cb6bd50643d19b908908eca148f4:
     condition: effective
     supersedes: []
     operation: answer
@@ -1232,8 +1232,8 @@ events:
           - term/entry
       meaning: 60147f7cd5f700183d895701677555895da3f91f96decfb3e6e6910184e4f624
     at: '2026-12-03T03:57:12+01:00'
-    binding: d73d343b7f962a9ffb4c93e6c365889acbb934c29cf7eb4bcfd47248dda05dcc
-  24ec264492d4409d883a0fef83ec63ee:
+    binding: 678ee59e256dd8c70556bb8d502f58295b3c2ec0ec2610af13367399f47717b4
+  8f93ed0ad2a048a191f9683460882fcb:
     condition: effective
     supersedes: []
     operation: answer
@@ -1288,8 +1288,8 @@ events:
           targets: []
       meaning: 43d93f97b5cf622d309a6c388a4f0ec6fc0477db1f096b7eb9664d41b1c660c2
     at: '2026-11-28T02:33:49+01:00'
-    binding: 09ec3ef38c7516e1b3e03d6701979f41a49be48fc5e36eb9be757ccfbc09548b
-  0c67641a7dd14e129852b9adfc65d427:
+    binding: f547cf7dcbefb91e5dfebc7fc5cbd1f5021a40cc6e11cf779758d505541d7af1
+  e369ce793da74703b92835e49c175f75:
     condition: effective
     supersedes: []
     operation: answer
@@ -1336,8 +1336,8 @@ events:
           targets: []
       meaning: ac5fc6e83f5925a54229889abd8a9ccbebc3a05d9b58beddbeb53e892731482a
     at: '2026-11-27T03:26:57+01:00'
-    binding: 27a9aec76a1079d061500aca044f4924fa01065949cffeb99f18203be1101950
-  9380244458a248e1b5cf944e4c47898a:
+    binding: bf2dc87c4f0b0ad46607eb04b0a114d7cffede872a029568cb8989765440b324
+  c87df10f7f614bd1ba5f6b205eff1cac:
     condition: effective
     supersedes: []
     operation: answer
@@ -1388,8 +1388,8 @@ events:
           targets: []
       meaning: 0269336426f217fc0d79a1be593d45a6b65534091c08b33e38a4ed299923e74e
     at: '2026-12-03T01:47:01+01:00'
-    binding: 6ab1199650c8b4458cd8a8c23878f1d54468f4cf9f8b67565a1af1eb3601c1b7
-  0be0d5c3d477410d9393b1b3c5f9cb31:
+    binding: 5176dee951346060d73684c32114cee028e33f1ba82cfc4e767b23325915046c
+  dacadb92ea8f44939d66d0d6e5b69cdd:
     condition: effective
     supersedes: []
     operation: answer
@@ -1443,8 +1443,8 @@ events:
           - term/entry
       meaning: 9a0d6b38344e2c04aeb2d3299dddff01de4f3e2e353c90881c7a4e1a71a04d25
     at: '2026-12-03T03:57:12+01:00'
-    binding: be427818900cae1c677e411776cee4e9a8a3b56fce46bc1d6e25f6c7e23e6eed
-  e99dd85974ec49e089a5fb007f200b03:
+    binding: 4f97735f4ab865d591a1fcf5e147959e759560be86babcebace898c102c962c1
+  2df7701e7ee64cf48e9f553060e654fb:
     condition: effective
     supersedes: []
     operation: answer
@@ -1491,8 +1491,8 @@ events:
           targets: []
       meaning: 4fff4200aebc4a6c613de76ca079e16c14876f1f3dd5cf00cb1727faf09dc85c
     at: '2026-12-02T06:22:08+01:00'
-    binding: e2b86c8c5f8c68110512199e9c879d0527b51dc1924c992d8432d2d33a510440
-  5a041ac065f740acad31e60e28ff7b5a:
+    binding: 401df408755c57f369086b9d014d1c710fc471336648461fe29b80a16e562f61
+  d76543200b154215b3973ded263497ed:
     condition: effective
     supersedes: []
     operation: answer
@@ -1539,8 +1539,8 @@ events:
           targets: []
       meaning: 1b88b74a32943ac2ecf2bb7aefba9ed6e007419f7971697b82dce77a402a92d6
     at: '2026-12-02T17:40:57+01:00'
-    binding: fb84934b8fe67dc96ee603a542a2fbc9d9fd33244aba003363c4b379535b4001
-  1b72df9d8fcc4529b0cfe39ff550e1f5:
+    binding: 9e727773ac0a734f7bd7ab9c3837a3af28ea619b91d627f48017fc8968a0861b
+  eb0770fc9ee847ac960fd68ae33f9171:
     condition: effective
     supersedes: []
     operation: answer
@@ -1587,8 +1587,8 @@ events:
           targets: []
       meaning: 39d8944255ef3c196cf4651d41edd73d76136c7e7cefc89e5469bf61bbdbe6c9
     at: '2026-11-28T06:13:33+01:00'
-    binding: 45e7c1fc4878c58c0addff56dfdda46fd6a90c3c35307bd86bddfbe25f4ed0c6
-  1dc0322ab5634c8fbb6b3dd539c3d5d6:
+    binding: 5eb58957fac70af25b60ea2b4f78efaee26a24bf8ab5100983f632413a58a656
+  3e33c488de2940debb2f14d263cb203b:
     condition: effective
     supersedes: []
     operation: answer
@@ -1639,8 +1639,8 @@ events:
           targets: []
       meaning: 015d35815d7694d97ceac2807d8c25a046b26f91b1d0704b32d6b5a53c485b84
     at: '2026-11-28T02:33:49+01:00'
-    binding: ece36adaf99abd84b2c60aa8d216a3ae7867c15cbe5f58ec2b1bca51c2795b37
-  43ee519bbf9641e58b9ce86667903366:
+    binding: c0a28f5873ed8634aebb55e8dd3251dbb234305a8cbf607ea829800548d4b326
+  1013b98dd32e4f03993964e920dbda50:
     condition: effective
     supersedes: []
     operation: answer
@@ -1703,8 +1703,8 @@ events:
           targets: []
       meaning: 21d6bbbf965d393503646c0debe7dca6200fe5b7b1b9b6b69488dd8b3f3039ca
     at: '2026-12-02T17:43:43+01:00'
-    binding: 99d011f60514247703c3193ad12e4aa9d6a851b7fb8c472ef34d4f77006739ec
-  ef56be5ca1d34e84bd618e9e669ea98c:
+    binding: 6dab8afc1344812877401a65ad8e6eeff1da3737f43defffeeaa9d30f3852838
+  9d965aa831d1424e956a3f61580650b2:
     condition: effective
     supersedes: []
     operation: answer
@@ -1756,8 +1756,8 @@ events:
       meaning: f911950c3bc276ea3c1d89d39ba99012a6e0c653c49b195f90ade5601aee7510
     note: 'Follows the critic: being moved while answering is how wrong answers get recorded. The option text says a card and a move; the idle versus busy rule is his condition.'
     at: '2026-11-22T17:11:58+01:00'
-    binding: 3039793ede69d80034c1f4a5898dc69b10dcbd2807b720e0c3ed2a8106b6c8e4
-  76fdd9bed269465f8c3fb69d68620dd7:
+    binding: cee4f5dbeee7b2d86f0b1c89986bfa85201ed96746da5eab1aafa9c7ddfb5cbc
+  b59b4d0474274b29a96bd1d11852ab83:
     condition: effective
     supersedes: []
     operation: answer
@@ -1809,8 +1809,8 @@ events:
       meaning: 2d2adcf7e15b1e23963f35658d6cfc5089b6be7a89643ce64d8be8950f5f9ecf
     note: '"For now": a tab per session can come later.'
     at: '2026-11-22T04:28:42+01:00'
-    binding: 94c242381bafea29ed742213a171175436bfec3b6c38c78b958622a2e0d1a982
-  090e2383a7394bcfa07edf686fe5bcd5:
+    binding: 068d78ed211ab018a1b60aa7bb9eaa59e34db01b8cdd67410f5b01aa16213181
+  21a4f412df96449ca79f2571037a592d:
     condition: effective
     supersedes: []
     operation: answer
@@ -1861,8 +1861,8 @@ events:
           targets: []
       meaning: 1da01b11ec771817c9ef205de4e22f01fc8d9b26ac371b388a4e21c9a0c66238
     at: '2026-12-01T04:03:08+01:00'
-    binding: d23f69f998772ed01faa34a7b50084fe2e671e6c2f062389cf3391be7acff469
-  30e30800db93415a9f66c9ea266554ed:
+    binding: 224dfc27711bf72f30a1e647a9322f682d09581b90cc593a8155bbf8d7d1cd1d
+  c8fb831dead8449eaf1c7589199985f2:
     condition: effective
     supersedes: []
     operation: answer
@@ -1909,8 +1909,8 @@ events:
           targets: []
       meaning: f393ce85df9534d434f4b6202960423feaff0a2838545ea5a356bc3de9da8a1f
     at: '2026-12-01T03:46:09+01:00'
-    binding: 3c1942455ba3886b80d0093808855ad0191aaa775b292d12c01d1ad34068b667
-  61bce63f50374745ae3f68695287183d:
+    binding: 8ff39b9e2d2ea39bbf6ba2c34e47f4e59ed9ba6e614428edf865745365b26c7d
+  b581328f4c684ae1a65eefb1ce0d9d58:
     condition: effective
     supersedes: []
     operation: answer
@@ -1965,8 +1965,8 @@ events:
           targets: []
       meaning: e36fed03ec631b84fa6d61c9c7fc7c4ab8c6a75aa37cd3899139751837d848a3
     at: '2026-12-03T07:10:39+01:00'
-    binding: a2ae436705a9f0398bb25b8d6c0592ad388c5817412e026b839de5b1a147db15
-  12eceeb0bd114add85b20d7afe90a608:
+    binding: 325926aed9a04936ef21d116c6e12a027c920428143ef3b5d3040b13fc803ffa
+  1124ebded380493487563d57a8b89f53:
     condition: effective
     supersedes: []
     operation: answer
@@ -2013,8 +2013,8 @@ events:
           targets: []
       meaning: 1d0dd7f95315459692b620208e13f624e08e4e05e25d35498e3d39048c8f1e1e
     at: '2026-12-01T14:21:29+01:00'
-    binding: c0290ba168bff7869c31c62c14c5bdf9fe951de11c93eb4c81995eb7b0e8bd27
-  2d5f86bbde3e4c6f893917ff87c5dcac:
+    binding: c341a010df0b312dc808b6fa3121aa03d7c9f9a4544ba160c5382250962314a4
+  d8874f1876044ce9a4b883ea6e01578d:
     condition: effective
     supersedes: []
     operation: answer
@@ -2061,8 +2061,8 @@ events:
           targets: []
       meaning: 05cc99a69500a3ee3da2548893e75052297d816869ce5be1858d8f5822f5baa1
     at: '2026-12-01T14:21:57+01:00'
-    binding: 2c2d8b73b5b45d88d433e1948dba95246d22189c80707bc00659499e1c405268
-  149c93e01e924af9808f3f9ece99bbf9:
+    binding: 44ae1fd7461e5e16473cd7de0ca8d5c08c06f490d0841b9380d8aedb16b26159
+  21439472a61e4717950686a0124ff828:
     condition: effective
     supersedes: []
     operation: answer
@@ -2113,8 +2113,8 @@ events:
           targets: []
       meaning: a8e2eee28e5e2e856c9a29d0eb3702f5aad117c967d162db4fb343869819908d
     at: '2026-12-03T01:47:01+01:00'
-    binding: 0c2ac740b9f7ad49a22d4b5d3ff1dda974da3c8e67d93917f93b8f04a1f962e9
-  2e5acdb7e47447929547ddf2e47f07bf:
+    binding: d6eff2946b16d298cd8cb91451bb805475deaabb2793497382c086e464f7d5ba
+  b0c9156a983a408195510febe683bd66:
     condition: effective
     supersedes: []
     operation: answer
@@ -2165,8 +2165,8 @@ events:
           targets: []
       meaning: b396b2b1e22e2190c8c4ea7e42d8927bf461e58b6886bc9560d89ae1d50bcf5b
     at: '2026-11-30T14:35:46+01:00'
-    binding: 60fb6bd34281cd673b8015a8abe3a54f81f3ae093f68515f6a358d127e664ccb
-  c3a317e708714c8f8e46f76db36d1d8f:
+    binding: b1451c24b849c2ca464b0ccc3b5667c23de1107d6fbcc3fe2796fc8cb2c4a3fb
+  012656c28a8a4a7f99c1120b9ab0707b:
     condition: effective
     supersedes: []
     operation: answer
@@ -2213,8 +2213,8 @@ events:
           targets: []
       meaning: 4b68abbdd548b1aa05e6a95b4e861e075c7f56c83b81454762f015672eca97a2
     at: '2026-12-01T14:21:04+01:00'
-    binding: d0e43fd344f828336b4e9df89192e7ac52a80a220b2337d1269be9082645dde9
-  377b64e2a6254497884568986c431be3:
+    binding: 7a8d4a0cc60d8ed5cc12e15929a06c7d89226623e52cb060422485a382ce591a
+  bc2ea238c907427d9f4db3cd6f263a8f:
     condition: effective
     supersedes: []
     operation: answer
@@ -2265,19 +2265,19 @@ events:
           targets: []
       meaning: fc2143a726277b29791a2d330f99ef7660e14508ec171f6e4389e307697ea2a7
     at: '2026-12-01T20:43:14+01:00'
-    binding: 00afae2c14fd0437ced9a820de8bb8714efc4c18fa7af8001e496454fab2a3f3
-  6e5bf2946f3b4956904ec536c800a9a7:
+    binding: 1deec2288497a913dda8c47528997e6d72635760baa73676f92ab2a1a6cfb802
+  362b710e553449d5a8caaa21114bf4ca:
     condition: effective
     supersedes: []
     operation: answer
     where: ai:claude/ontology-review-session-749f16
     by: owner
     before:
-      decision/recheck-is-a-task: 277dc207a4337b5a2a8b2485b18db2cb74d8ff8d3e36ead9c9545f7c213c96b9
       decision/recheck-in-the-tracker: 8a640e1a1d0589b8b85a13a840358599315b14b69abf79753931ef0cc1620ecc
+      decision/recheck-is-a-task: 277dc207a4337b5a2a8b2485b18db2cb74d8ff8d3e36ead9c9545f7c213c96b9
     after:
-      decision/recheck-is-a-task: 277dc207a4337b5a2a8b2485b18db2cb74d8ff8d3e36ead9c9545f7c213c96b9
       decision/recheck-in-the-tracker: 8a640e1a1d0589b8b85a13a840358599315b14b69abf79753931ef0cc1620ecc
+      decision/recheck-is-a-task: 277dc207a4337b5a2a8b2485b18db2cb74d8ff8d3e36ead9c9545f7c213c96b9
     choice:
       decision: decision/recheck-is-a-task
       option: inside-the-change-task
@@ -2328,8 +2328,8 @@ events:
         area: inspection
         says: A recheck is never a tracker task of its own. The sync makes a task only for a work item that needs hands and lists each recheck that change caused in that task and under the change in `ogy work`. A recheck that goes red is deleted from both, and its entry, now unbuilt, is a task of its own.
     at: '2026-12-04T00:32:47+01:00'
-    binding: 138d8b60fef75e21028f46b501e36d6e1fec5ec998578f8d1f9a0770653df976
-  2f651d1e5786414aa36f7c20f4e77dff:
+    binding: a3a41bc702a130c8bff2326dc76efe9a795342986d82fa00b4f2ed5b512cd6d6
+  8b9dee872f3b4358a3989e4bcc9f9d6b:
     condition: effective
     supersedes: []
     operation: answer
@@ -2381,8 +2381,8 @@ events:
       meaning: 1298dcea0569758db395150f3c67c316db63cd156ed1b5e11b9711afaac9f1c2
     note: Followed the critic's recommendation on all open items.
     at: '2026-11-22T17:11:54+01:00'
-    binding: e9fad951657851f3bf773f6e748a2330e34676759ce4f979ac0944c0315123ee
-  4d06a7bd839e4bd997620526ed326fbb:
+    binding: 088beb4be0c8283938335216db473654a90534da71ef03a6892cc912a99bc70d
+  620e40df32da474c9691830d940747b7:
     condition: effective
     supersedes: []
     operation: answer
@@ -2429,19 +2429,19 @@ events:
           targets: []
       meaning: 84dab0b645a1d9ffc2e17bd2618dd96a39ef5668806ea2cdb93bfe09b5b9a2b0
     at: '2026-12-01T14:20:36+01:00'
-    binding: ac38d3b90734838fcc1990bab9f1c8ab2e16cab10162171161cc37341b190599
-  449cb6f712964e409a8a16e75f5d8ab9:
+    binding: 5332ed5ef6f07ef4b89c2cfbdbe117e3b9e0a8e1edd29fd6a7f71c797bf757da
+  45af4a35f5e345249df92e6396cf1d75:
     condition: effective
     supersedes: []
     operation: answer
     where: ai:claude/ontology-review-session-749f16
     by: owner
     before:
-      decision/sync-log: eb8383f7c4e6120067be5d9c0bbb50327caa7f21a70c715faa4707043487631e
       decision/sync-logs-its-changes: d22d711b8c8d1e377c5e126c862ca49226c996826190ab51081ba9e9b5b083ea
+      decision/sync-log: eb8383f7c4e6120067be5d9c0bbb50327caa7f21a70c715faa4707043487631e
     after:
-      decision/sync-log: eb8383f7c4e6120067be5d9c0bbb50327caa7f21a70c715faa4707043487631e
       decision/sync-logs-its-changes: d22d711b8c8d1e377c5e126c862ca49226c996826190ab51081ba9e9b5b083ea
+      decision/sync-log: eb8383f7c4e6120067be5d9c0bbb50327caa7f21a70c715faa4707043487631e
     choice:
       decision: decision/sync-log
       option: stdout-and-tracker-history
@@ -2500,19 +2500,19 @@ events:
         area: inspection
         says: "`just tasks --apply` prints on stdout one line per task it created, rewrote or closed, and per error it found, with the task's id and the work item's key; a move shows as one close and one create. It writes no comment to log a change; a task's history is the tracker's own record of its rewritten text (`bd history <id>` today)."
     at: '2026-12-04T01:06:00+01:00'
-    binding: a82ae0d5d654e5dd425942c85a7c6461acd0aa1d50bdd3f5965d4b140e294f3c
-  13c0631caab34d68be991b266e486474:
+    binding: 1d2b2260074d8ec0562b97175cbae44b19f6c4a3a6ccce909af683bf1f0f02ed
+  e64763e2bb9a4ad49bd8258e3b5a5b7f:
     condition: effective
     supersedes: []
     operation: answer
     where: ai:claude/ontology-review-session-749f16
     by: owner
     before:
-      decision/task-and-work-disagree: 8259a362335f21885bcf4deedde48f9d6867c78b062941770171e4f0278b3b61
       decision/task-follows-its-work: bdc19793e84712c1b6b18f46ead46d385857cc38e2e6f8e176783ef330d1cfe4
+      decision/task-and-work-disagree: 8259a362335f21885bcf4deedde48f9d6867c78b062941770171e4f0278b3b61
     after:
-      decision/task-and-work-disagree: 8259a362335f21885bcf4deedde48f9d6867c78b062941770171e4f0278b3b61
       decision/task-follows-its-work: bdc19793e84712c1b6b18f46ead46d385857cc38e2e6f8e176783ef330d1cfe4
+      decision/task-and-work-disagree: 8259a362335f21885bcf4deedde48f9d6867c78b062941770171e4f0278b3b61
     choice:
       decision: decision/task-and-work-disagree
       option: close-refreshed-owed-is-error
@@ -2572,19 +2572,19 @@ events:
         area: inspection
         says: "When a task's work item is gone, `just tasks --apply` closes the task. Before closing, it prints the task's text for the entry as it now stands: the text `product/inspection/rule/task-text-carries-the-work` names, without the statuses, the proof and the built rows; when that text's fingerprint differs from the one the task holds, the task is rewritten with it, so a closed task reads as the work the knowledge base states, never as a report of delivery. An unchanged task is not rewritten, and the task of a removed entry is closed unrewritten. A task closed while claimed, in progress or touched gets a comment saying why the sync closed it. When a work item is still owed and no unclosed task holds its key while a closed one does, `just tasks` prints an error naming the task and what is owed and exits non-zero; `just tasks --apply` still writes the rest of the plan first. Nothing is set back to work, and a person decides."
     at: '2026-12-04T01:05:35+01:00'
-    binding: 3224cf3849accdd6785ecb1bf5e6f17761e8e8b0c7a4075006e827472435b86f
-  32154826ec39479c8ba424cc713d9592:
+    binding: 1f925e65017dfb2f9cbc5142073cc4a73c926b098015ba8b0527914f958ba2bc
+  e37fb6d22a064911b2603b27f9ce8afe:
     condition: effective
     supersedes: []
     operation: answer
     where: ai:claude/ontology-review-session-749f16
     by: owner
     before:
-      decision/task-text-carries-the-work: 4050a0fe726b8ab11a71e39bf53fb28912e86a98e6e928efafb07f18665d92de
       decision/task-body: 2e6541ecbfc316bf32e53d2ebdafda1e08b9f15ef6c350376dedd67d9b97cfee
+      decision/task-text-carries-the-work: 4050a0fe726b8ab11a71e39bf53fb28912e86a98e6e928efafb07f18665d92de
     after:
-      decision/task-text-carries-the-work: 4050a0fe726b8ab11a71e39bf53fb28912e86a98e6e928efafb07f18665d92de
       decision/task-body: 2e6541ecbfc316bf32e53d2ebdafda1e08b9f15ef6c350376dedd67d9b97cfee
+      decision/task-text-carries-the-work: 4050a0fe726b8ab11a71e39bf53fb28912e86a98e6e928efafb07f18665d92de
     choice:
       decision: decision/task-body
       option: what-why-how-when
@@ -2635,23 +2635,23 @@ events:
         area: inspection
         says: A task's text, printed by rule from the knowledge base, opens with what the task achieves; then why (the pain, goal or decision it serves), how (the rules and interfaces it touches) and when (the decision and the answer that made it, with its date); then the full brief of `ogy work <address>`. It is written for a person reading the task now, later or in a UI; whether an agent reads it is not decided here.
     at: '2026-12-04T01:05:10+01:00'
-    binding: 00476e97e535a2582c2d01e5514848789ba7c6783680f8e8a494126533436fa8
-  64f99313e6f644b89c7dd2cbb2f749d6:
+    binding: ec308833b5ff7ba572e6cd3baa7aa6635e3e4a8a31a0b6b54a01a13b1ad439db
+  fa812e1eafe44b569abd2a0002df2bb5:
     condition: effective
     supersedes: []
     operation: answer
     where: ai:claude/ontology-review-session-749f16
     by: owner
     before:
-      parameter/task-label: 88925bba1dc95b41d13d3e5debbc9ae0361c045e6e02c24a7ad8b630df274bcd
-      decision/task-is-labelled: 0dbf0e0a1651973cb19391ff96931dc56fd5fab7b0ae94c6830271d74dd4c426
-      decision/task-labelled: 78a8b0036b9355a4429268999aa0e1d1dcf629a6b823e4aa77ebf6337eaae66d
       decision/task-label-is-a-value: b8ff54a2961d503cadded468b6d63a41bdc5442d2dad944810f57644cb8349dd
+      parameter/task-label: 88925bba1dc95b41d13d3e5debbc9ae0361c045e6e02c24a7ad8b630df274bcd
+      decision/task-labelled: 78a8b0036b9355a4429268999aa0e1d1dcf629a6b823e4aa77ebf6337eaae66d
+      decision/task-is-labelled: 0dbf0e0a1651973cb19391ff96931dc56fd5fab7b0ae94c6830271d74dd4c426
     after:
-      parameter/task-label: 88925bba1dc95b41d13d3e5debbc9ae0361c045e6e02c24a7ad8b630df274bcd
-      decision/task-is-labelled: 0dbf0e0a1651973cb19391ff96931dc56fd5fab7b0ae94c6830271d74dd4c426
-      decision/task-labelled: 78a8b0036b9355a4429268999aa0e1d1dcf629a6b823e4aa77ebf6337eaae66d
       decision/task-label-is-a-value: b8ff54a2961d503cadded468b6d63a41bdc5442d2dad944810f57644cb8349dd
+      parameter/task-label: 88925bba1dc95b41d13d3e5debbc9ae0361c045e6e02c24a7ad8b630df274bcd
+      decision/task-labelled: 78a8b0036b9355a4429268999aa0e1d1dcf629a6b823e4aa77ebf6337eaae66d
+      decision/task-is-labelled: 0dbf0e0a1651973cb19391ff96931dc56fd5fab7b0ae94c6830271d74dd4c426
     choice:
       decision: decision/task-labelled
       option: label-kb
@@ -2732,6 +2732,13 @@ events:
           - parameter/task-label
       meaning: 730d055672dcf96213334a20dbc00f40cd23243b7208957153818373fb037b44
     base:
+      decision/task-label-is-a-value:
+        id: task-label-is-a-value
+        kind: decision
+        area: inspection
+        says: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.
+        applies_to:
+        - parameter/task-label
       parameter/task-label:
         id: task-label
         kind: parameter
@@ -2745,16 +2752,9 @@ events:
         kind: decision
         area: inspection
         says: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.
-      decision/task-label-is-a-value:
-        id: task-label-is-a-value
-        kind: decision
-        area: inspection
-        says: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.
-        applies_to:
-        - parameter/task-label
     at: '2026-12-04T00:32:03+01:00'
-    binding: 6089b7c88f5a5dcc3f8eddb380d31c43651472ba7836439142e8f0a0ebc1d5b1
-  dd4acca21615414b925bb663cb223419:
+    binding: ffbb2b03f1ef47011b109f051022b4cb06a1df162ff8eb5a0e5915fd399513ab
+  1c2e41bccfd04a41a8629d409fd9f815:
     condition: effective
     supersedes: []
     operation: answer
@@ -2801,19 +2801,19 @@ events:
           targets: []
       meaning: ba683fb3f6240bb5511ae30596522cdf1acf91935fdd0383f82d880055b0f895
     at: '2026-12-01T14:22:11+01:00'
-    binding: 45131bdfe0317696b05fd93fc2b2ededf0afc288f625ccfd0059325f59207b57
-  b196bd2eaa5f4dadb96a34027fd8e435:
+    binding: 5594c6a43683e14a3bce2d5ace5de60828e8a0909e799f8cf988c89aa4b6594b
+  909e3db8dd284b90aac26ac15b72b911:
     condition: effective
     supersedes: []
     operation: answer
     where: ai:claude/ontology-review-session-749f16
     by: owner
     before:
-      decision/tracker-written-from-main: 4b7e2a8b7937ff86bbc7284467d80bbfec5431228c06f3163fb0cb4251182230
       decision/tracker-written-from: 1070c43082fc5043310ff6e22ac8c8cdf686ecfe6be827569156182c79c31f14
+      decision/tracker-written-from-main: 4b7e2a8b7937ff86bbc7284467d80bbfec5431228c06f3163fb0cb4251182230
     after:
-      decision/tracker-written-from-main: 4b7e2a8b7937ff86bbc7284467d80bbfec5431228c06f3163fb0cb4251182230
       decision/tracker-written-from: 1070c43082fc5043310ff6e22ac8c8cdf686ecfe6be827569156182c79c31f14
+      decision/tracker-written-from-main: 4b7e2a8b7937ff86bbc7284467d80bbfec5431228c06f3163fb0cb4251182230
     choice:
       decision: decision/tracker-written-from
       option: main-tip
@@ -2867,8 +2867,8 @@ events:
         - location: tools/ogy_beads.py#refusal
           revision: unknown
     at: '2026-12-04T01:04:45+01:00'
-    binding: 37071bde2fa1b4efa4782af705c4e33ce61aa0c2a2680fa3348f1769deebeee4
-  52fa1c92cae744f8be5b0a3d50418af1:
+    binding: 5b4b39f3c73a551f839d5bfc1d147dbfe0258ba111f648b5eeb7f0db54f87b1c
+  17348202d12a44dbb2a0a0c6bfd2b86b:
     condition: effective
     supersedes: []
     operation: answer
@@ -2919,8 +2919,8 @@ events:
           targets: []
       meaning: 9f210bb02e2ef8e97e20e0d6282659969702fc4deff269319770883cec040925
     at: '2026-12-01T20:43:14+01:00'
-    binding: 1b112b1d367c830987720a3a85666fa6032786b6a36bea7dbe62bd6529b64e9c
-  db0e133e9e124a3c8ea8a73e881b8124:
+    binding: 0643cf876059676f04dc705b738c7f084f3d23c2871653ba839f1214a3ae920a
+  11a6d65deece422a8cea3db394cd9ac1:
     condition: effective
     supersedes: []
     operation: answer
@@ -2971,8 +2971,8 @@ events:
           targets: []
       meaning: b679d29848a0294c21e8753f34b4b60f0fb552810e5b656fcb888320a22185cd
     at: '2026-12-01T03:43:42+01:00'
-    binding: 904ac6175e63a7a0e972172a6cd9001ce7b89cd7828bb1e457d3de2e7e65ed05
-  01d27b7269a5416390f3675d4680842d:
+    binding: 05bc955196fefac6754e829e9a5f0e37b282e7b836a573131df17e68de275200
+  878c7a8c6bb3475cbe5337baec18cac0:
     condition: effective
     supersedes: []
     operation: answer
@@ -3019,8 +3019,8 @@ events:
           targets: []
       meaning: e396c37a36925fdde9b5d546d9c4ab828a205fffa1a672c448eb51714a850c45
     at: '2026-11-30T14:35:35+01:00'
-    binding: 18f48960bf0d6cd65e494221216fd7c32fd73c43a987b8c177843310da66524e
-  3599a1828b6b489a985da00ffb6dfe99:
+    binding: 2e5e08188749981565f2873ce95a1b498e34ae8388b3c695f33eb40e14b5c88f
+  ed8dab8ab4bd490d9eb798aea36b9157:
     condition: effective
     supersedes: []
     operation: answer
@@ -3067,8 +3067,8 @@ events:
           targets: []
       meaning: bce570a529a7f363e8d6e6cec931b4f043b6b158eeccc1c7ee1c40e10362947b
     at: '2026-11-28T02:17:00+01:00'
-    binding: 4b9d6ddd8e4feb47d9dc1a7537b382ee9a0ce54c1b7a9e58e22a88579cf51101
-  5ca9345048724162adcea3b588433e2f:
+    binding: 111f7cb353c33cff0d42b4bfa9b98ef76614c23e933b8a9268a650b91d76b74c
+  d97dfd39e091481b8e064851906e0869:
     condition: effective
     supersedes: []
     operation: answer
@@ -3115,8 +3115,8 @@ events:
           targets: []
       meaning: df11b9b18c2db62d83385054680836e6da710d00eafc43a1f49ef78d43cb74cb
     at: '2026-11-28T06:51:56+01:00'
-    binding: 382126371506fde79cd81528e43bed4ea9915087c63472a5958b31017f1e86af
-  abd893f2a13c453d9bf4949f903bc77c:
+    binding: 465d77a188bd306d7805b3e03def7345458769af88eef5d561338167e45e8902
+  6a76cd13ddcc4d42b2c3d7282f9de0b0:
     condition: effective
     supersedes: []
     operation: answer
@@ -3167,21 +3167,21 @@ events:
           targets: []
       meaning: 77263e228d7db9cb1f850813fd163c74c122f10fd7ab43f94b71130e3ef22422
     at: '2026-12-03T01:47:01+01:00'
-    binding: bd35a04cba82aadc07efe29b67ab0e0aff318d31db61a1877b22fb5e6f7e16e3
-  7f4a878f528b458885fbace1c8e1f9ea:
+    binding: 5c5b4d2955c08f1032c03fddda5493a622e17dfec810f141d70aed221a001495
+  d0c9281fcba34abe8e721a89462e59b2:
     condition: effective
     supersedes: []
     operation: answer
     where: ai:claude/ontology-review-session-749f16
     by: owner
     before:
+      decision/card-senses: f42ed309816e92318ff1c7b77763f11e4cc33b5ebf2bbd3d421f51ac084488e9
       term/review-round-card: 7006d9b5ea49b8d65770a2b1647479a874cb40318149379f168705c0efd263c6
       term/board-card: 672dc18b322fd6c7c4897f256fba96af2c836680431d19eeb6c38db211932656
-      decision/card-senses: f42ed309816e92318ff1c7b77763f11e4cc33b5ebf2bbd3d421f51ac084488e9
     after:
+      decision/card-senses: f42ed309816e92318ff1c7b77763f11e4cc33b5ebf2bbd3d421f51ac084488e9
       term/review-round-card: 7006d9b5ea49b8d65770a2b1647479a874cb40318149379f168705c0efd263c6
       term/board-card: 672dc18b322fd6c7c4897f256fba96af2c836680431d19eeb6c38db211932656
-      decision/card-senses: f42ed309816e92318ff1c7b77763f11e4cc33b5ebf2bbd3d421f51ac084488e9
     choice:
       decision: decision/card-senses
       option: split
@@ -3238,8 +3238,8 @@ events:
         area: shared
         says: One box on the board that stands for an entry.
     at: '2026-12-02T03:02:25+01:00'
-    binding: 12493ca4225bf90180a2d9a4abb124ba361aaa5a0c30dbe60cc942f70480785a
-  a1456f6b30a447cfb1bc2914f6574ddc:
+    binding: ab14433e19ccc5d327de36ca1c6f2602f8cb903f7527b2f422789b71d88c824f
+  f3221efb4efd4d8e9a78eee35e93eb65:
     condition: effective
     supersedes: []
     operation: answer
@@ -3309,8 +3309,8 @@ events:
         area: inspection
         says: 'A board colouring (coverage, waiting, work left, one workflow, impact): recolours, moves nothing.'
     at: '2026-12-03T01:47:01+01:00'
-    binding: fb38172e96533bba1e229dacee0431584f6192b461db9a288be8cb8c4eae1d05
-  19e9f10be550437994db3bb821549d12:
+    binding: 55a57c36368d52779b336a9e30537615eb0cdebcdc3f724a6481db9de96e00a8
+  cb0fef779ac14a0f83bd62684fddc427:
     condition: effective
     supersedes: []
     operation: answer
@@ -3377,8 +3377,8 @@ events:
           targets: []
       meaning: 2bd1b83ca1edb59576e260cebd70717c41f50c0025988707f9355a9b0cef141a
     at: '2026-11-28T02:33:49+01:00'
-    binding: e8b8c5d5919192d6b438184e9dc3da089321ad042b12fac752c57d4da9883a7a
-  01a2037e67b04668b91fc64c1d1c746c:
+    binding: 9a6ea52074d99598248af92ac5034303d6c06fd4330da9e1c8d9d669343af24b
+  d63200c09ac44589b3e57bd999ea2e56:
     condition: effective
     supersedes: []
     operation: answer
@@ -3429,8 +3429,8 @@ events:
           targets: []
       meaning: 8ca4155d753e6ed413704b4bfd0b6cc21b3cdd8a88d57a4f4ca2a40e97d1d8c7
     at: '2026-12-02T06:22:08+01:00'
-    binding: 848d279177f39862cbf7a821da532e9339a0cd97a6e71e42c34baeffc13e4127
-  d9f7bc9bd3f045e6a8ab280de8683e42:
+    binding: 225a9c88782b0b415aff05cdf16310bdc8cca1808ceb3079b20f75aa248e0424
+  a54a03e9358a4d2db6e3af2c015523b1:
     condition: effective
     supersedes: []
     operation: answer
@@ -3485,8 +3485,8 @@ events:
           targets: []
       meaning: df60b34813333f61805ec0ac8bc64fafafe02d66239b043e1c27e7442e0e72a9
     at: '2026-11-28T02:33:49+01:00'
-    binding: c7093b793f6dfea407692b28a2bc37ee59b81ee2f4aaf8bd7e8fa494867570cf
-  2b1836d38e16491bad7da4981e589983:
+    binding: 5e9f219dd3f2e91eef8cb0ead92fa359711a647b280b6eaa7a0d19f0a43fd404
+  0bc1c266d0ca43c38574a163b5d61fae:
     condition: effective
     supersedes: []
     operation: answer
@@ -3610,8 +3610,8 @@ events:
           to: flow/remove-entry#steps/ask
           via: ogy remove <address> --why <why> [--to <replacement>]
     at: '2026-12-03T01:47:01+01:00'
-    binding: 229268de157e8a53efc6b10d714196097764abe6e8f59d5d2f75125381e5222a
-  7912baca1dfb48e8a432cb549b0b086f:
+    binding: 469bfd3738d4b5ee076d7a8942cbe8050a478801cf8c8756a4ee49a2e87dcb62
+  a0d09d9db1f8404795729dd8c34b4132:
     condition: effective
     supersedes: []
     operation: answer
@@ -3658,8 +3658,8 @@ events:
           targets: []
       meaning: c605b1235e4b12a7adf64011a02c1624eafb7defe8ae8c4f34460c43887f8e80
     at: '2026-11-28T06:13:33+01:00'
-    binding: e9a6d331dae88348f253e1532e47ce406dc35334a56a83d2492bb77162a135ac
-  ef64e52aa0a946d38de8bc571a3d97a9:
+    binding: bd08741f3d783e0594379aa4799c8d826d55e5c945115c7b81ebb3e783a64e42
+  5e23223198e14aecb13b193385a387e3:
     condition: effective
     supersedes: []
     operation: answer
@@ -3710,8 +3710,8 @@ events:
           targets: []
       meaning: 16419e75e4606236278151d4a732c70848c2e604af0499eed9547810ea980ec5
     at: '2026-12-03T01:47:01+01:00'
-    binding: b72ff5208ec3e53d01b9f8f1a79e049dad9126c7220d445b07d50519c4b61098
-  c9d568dd03cb42eeb285b1b09e26fdde:
+    binding: 78fb01e80e8ee13bc072562e1add96ec798eb17417a8f9c950efb45e172d2a22
+  15599a7bd1534738a650ee9b9b4fb6b4:
     condition: effective
     supersedes: []
     operation: answer
@@ -3766,19 +3766,19 @@ events:
           targets: []
       meaning: 66f27f705e56f655baff8caa4213090a85bebe26efe9b71951437b05681a0401
     at: '2026-12-03T01:47:01+01:00'
-    binding: b48b45d38d6a4abbad89d825762c50a34b0eb235de0b33b602eb7fe1e9b3dc8f
-  808613cd27684bc498828bb5fd579216:
+    binding: 5e3b77c1218bf4be2490f93fa8c566fb5b71b62ba464b4212885e4c9020d959b
+  a4f7b160972641cdaee66d28e5575c8a:
     condition: effective
     supersedes: []
     operation: answer
     where: ai:claude/ontology-review-session-749f16
     by: owner
     before:
-      decision/bulk-reply-one-table: dad6407b45eddae084eb29727d2e01ba919332a162ac3c11c54e39c124f1f736
       decision/bulk-reply-levels: 0e27adba6a0ffab5e4e43192bf3c9e36ebcccf9833b82e3f1f72408d7930ce4e
+      decision/bulk-reply-one-table: dad6407b45eddae084eb29727d2e01ba919332a162ac3c11c54e39c124f1f736
     after:
-      decision/bulk-reply-one-table: dad6407b45eddae084eb29727d2e01ba919332a162ac3c11c54e39c124f1f736
       decision/bulk-reply-levels: 0e27adba6a0ffab5e4e43192bf3c9e36ebcccf9833b82e3f1f72408d7930ce4e
+      decision/bulk-reply-one-table: dad6407b45eddae084eb29727d2e01ba919332a162ac3c11c54e39c124f1f736
     choice:
       decision: decision/bulk-reply-one-table
       option: one-table
@@ -3834,8 +3834,8 @@ events:
         applies_to:
         - term/review-round
     at: '2026-12-02T17:43:15+01:00'
-    binding: 11c4424617eb7fc4698ba57a7f0831d2d5a936806260ffc3f2431017a3657cd8
-  36e372c91c8b47a286bf8dac43e0f7c2:
+    binding: d0f3a1b47fadc1c23cef75ed8fad6753f32c3b886ff3ee350d2082fe5ef38cef
+  e12154f7fe5a4a17a8374edacfb7971d:
     condition: effective
     supersedes: []
     operation: answer
@@ -3885,8 +3885,8 @@ events:
           - term/decision
       meaning: 57e921daa429958954d42a7a44caa3a33e2fdc213908c5ad791a8d08c50d6cfd
     at: '2026-12-03T01:47:01+01:00'
-    binding: 7c1e608ea69c74b4575a958c45cff79e4e3c4d1d1ca3fd4a086b8428781e9d5d
-  c34326590bf441498703d258a1b62a90:
+    binding: fabea064b6d9cd7cf186cc4e142e7e983b1d420ffbfd32c749ac1120374078ba
+  c615ca2cfca340ab83036aa72f2235c0:
     condition: effective
     supersedes: []
     operation: answer
@@ -3941,8 +3941,8 @@ events:
           targets: []
       meaning: e576328bd2f5255903044d7fd1f27ef65f31055a0c45c014a086f835db79e359
     at: '2026-11-28T02:33:49+01:00'
-    binding: ee4520e07042b7e06e981631fbd8ed3b0681fe56a72184aed4a3e0b42cdff689
-  df3126bd28764370b8b5377bbd3e136b:
+    binding: 9855cc65ecfc1fa199fc981ee36b87cbe974307cf986df67a420eb70ec154d06
+  a33ea90cd88f40ec8eb8c4546d4cc063:
     condition: effective
     supersedes: []
     operation: answer
@@ -3989,8 +3989,8 @@ events:
           targets: []
       meaning: 44acfbc86a793730f66755c754846f748b3649c0878c04970cbc17628b3fc892
     at: '2026-12-01T22:50:46+01:00'
-    binding: e779f538e881eff6ab4945686c1956190b0625a36f92251f3ef624531150a9fc
-  3e9a5cbbfa9b48e48d99a79213e964ce:
+    binding: 03e020df9faf271303e02ddaab860f876cea4c1c5c968fe84b89de3f5933d94e
+  367537ce4c2a4069885ecbe0f0805bba:
     condition: effective
     supersedes: []
     operation: answer
@@ -4037,8 +4037,8 @@ events:
           targets: []
       meaning: 1e3a4cf8735b0b66ec0c54f616692d27452f9dff59552d9db715aa98f3e0c2a2
     at: '2026-12-03T01:47:01+01:00'
-    binding: 1c5e1cfb3138661d6245e9a2b6486f0bfddbe39b90fe35a04a268c3d578c2b77
-  b7efa521415a46d98f6503357563f688:
+    binding: 1d620c3df7cd89964d875f37c083ae3ea44155755c7fab7fd3c2d255362451b9
+  e96ee9728b56441999fe937748f9d90f:
     condition: effective
     supersedes: []
     operation: answer
@@ -4096,8 +4096,8 @@ events:
           - term/decision
       meaning: e00c4c99e72f025d2f1c88cbae6601e8d3735849e1365f6c97f77b0b2809cf1a
     at: '2026-12-03T01:47:01+01:00'
-    binding: fc11c5a184eec41bc980f010cfd92021e38db55a511a217ac82573181961e43a
-  392c6e3cceb44536be1d42381ab5ada3:
+    binding: a510f872e49a8dc10a442f17bd0a9fe36aaef3f24c690098acb4e16f6990bf52
+  75b708a726eb4150af0418bd4ff722b7:
     condition: effective
     supersedes: []
     operation: answer
@@ -4151,8 +4151,8 @@ events:
           - term/decision
       meaning: 16f875faea5bbfc5b216a7272b21dd0b80694a9a10871b177194540b82e85463
     at: '2026-12-03T03:57:12+01:00'
-    binding: aacf46b64989f09ff759b4ed0579400dbfc081eccd2fdb262fe1c4d94cd77d7c
-  37c3946ad3d44034afb2fcbcf0e793ea:
+    binding: 49a3ccfe5ff8e7b10c3ff542d94eacf7148e3fde86e3c02d708d857b29ced40a
+  849c52fc4d27452d8c5833858c0aff47:
     condition: effective
     supersedes: []
     operation: answer
@@ -4206,8 +4206,8 @@ events:
           - term/review-round
       meaning: c7b88234449486cfcc83edafb094faeff8140d4e4538b0d6bed2d95112cb3fc9
     at: '2026-12-03T01:47:01+01:00'
-    binding: e366be76c3c3fc77e2351c908da19bab68b03484e9998138b0e683a240d95f59
-  832a54594c7c485fa618b56ccb521729:
+    binding: dec3baf43adfecebecfffb5886431adf3142b0281b1ba57394e89bc649cbd9f8
+  2ec3e1a05e194d24ae10cf0e63a72a49:
     condition: effective
     supersedes: []
     operation: answer
@@ -4265,8 +4265,8 @@ events:
           - term/decision
       meaning: ff7cfd174cbe0faabcb4f908e815ccad6fef2d5b8069bf043d5daedf0a774362
     at: '2026-12-03T07:10:39+01:00'
-    binding: 01d11ea9ba01e12b473fdeca93e1782496ec9c14cad08d113c37a47244b8490f
-  39e583e14045442c98b44b6356fa46d9:
+    binding: 1058537eae132d8fc797184b8e75b6cd757951f8eb7441001a314e355743cf09
+  8fd8f47298ce45a1aba480c1b51e4b81:
     condition: effective
     supersedes: []
     operation: answer
@@ -4320,8 +4320,8 @@ events:
           - term/review-round
       meaning: b530d78ce7a7cd30122442cd06f54ed1c8ca7ecb6c64d3e80b07e00c05f7c6b2
     at: '2026-12-03T03:57:12+01:00'
-    binding: 03acc36b926ef8fd99f82e2dd5b503c26dd4c5861dbf0d1bdcaa4168d6223c10
-  572e5ef506804094a12692bc9c456703:
+    binding: d1d50121ee574bd3c26d6033ea14e7b5d7857de152d75d6b98e1061ca4afcb63
+  7d7b12e23ac145baacabdc117f902377:
     condition: effective
     supersedes: []
     operation: answer
@@ -4392,8 +4392,8 @@ events:
         applies_to:
         - term/decision
     at: '2026-12-02T17:41:51+01:00'
-    binding: 3de34558851892a898c21fa1fb8d838eff608df3f1e7ebbc1083c3e7c258e68e
-  b20342a3f50241b4b35cd7e49df4d050:
+    binding: f312a0719ca324b654790d24e103444aecbd5c5834989d5f3aebfde70e06b319
+  4e7e5914dc694e8bbb546cc38e5e7bb3:
     condition: effective
     supersedes: []
     operation: answer
@@ -4451,8 +4451,8 @@ events:
           - term/entry
       meaning: aeb22f12436f7c13562c101115d265b4e2e20d0d6d3c13bb9816ea9bbfbfa841
     at: '2026-12-05T17:48:21+01:00'
-    binding: c5ad9d17a16f49d70510a397ba28f92f13d0573a892e1d8c197103c13a406474
-  002d6ac5f1594a759978f95af3458801:
+    binding: eab005243450b1df27ff0b7a83c1c4dfbcc7aadd879689e4584187547d1082c1
+  ea2ae0583ac54513b9d99edb3a151504:
     condition: effective
     supersedes: []
     operation: answer
@@ -4503,8 +4503,8 @@ events:
           targets: []
       meaning: 5656cf938fb685621116fdb03860cab27d07c1de164b09c51bfdeeee46466f78
     at: '2026-12-03T03:57:12+01:00'
-    binding: 79c2f07d9c691aef04209536683f71f71549360a03c4baf3d8a323be075f9c7b
-  29270b90b33c48d68c801f577bec6fec:
+    binding: 098d23a854b51f3044182a8a8e607329543b3dad7c661cea493970ef5eb97c60
+  2ea921eefe0f4ad98bcd90b8c34d0b0e:
     condition: effective
     supersedes: []
     operation: answer
@@ -4555,8 +4555,8 @@ events:
           targets: []
       meaning: 233e944eeb4a9dc71a06f579b68e47cd61ac6c4d02e82bd3f06855049d3fcc04
     at: '2026-11-28T20:47:23+01:00'
-    binding: 657a8fe7b93f62912cd9dc52bf7716a2655e075e580ca6cae170683a8bb27d8b
-  964803f7e6394edea24cac214d873f52:
+    binding: 4b047a612d350d7973f4391ae5f6ba56a95f7290eaf0c2d9a8af1a3f0061af13
+  dd9da48add6d47b8bcd4895b3958c531:
     condition: effective
     supersedes: []
     operation: answer
@@ -4603,8 +4603,8 @@ events:
           targets: []
       meaning: bab5fa80741b587bed78fb7abd1fc33c3fd09258b2cd64e1932b5caf2f4b8de7
     at: '2026-12-01T22:51:00+01:00'
-    binding: 5197323f7bc10f410fb8b2e15f7c801a92dad738e96cfb193b840d745db1c8e4
-  069404c6aecb4b079129d00f22d71bce:
+    binding: 5961ce6211bfb053f8a3277f1271326540c2f505f51b1e3861fdee9287ecfc1d
+  c8959f8199274fde9bb795405bdbdda7:
     condition: effective
     supersedes: []
     operation: answer
@@ -4651,8 +4651,8 @@ events:
           targets: []
       meaning: 0d2dd4c20c7705aeb21ba3d6537e8298995de14a8d315fb04ee6f2909518d3b3
     at: '2026-11-27T20:46:00+01:00'
-    binding: 08b97f4e02fdcd346184b0588d192aa0fef85176f25859b212755591ba87110d
-  3793c8c7dd8c46e7b1862a43a3140fdc:
+    binding: c00a39c82d674df950bdc8903eeda5d0d432ab272ea361b50cb42233bb4f8070
+  e05d72376d2044cd98923531450c6379:
     condition: effective
     supersedes: []
     operation: answer
@@ -4707,8 +4707,8 @@ events:
           targets: []
       meaning: 4845f4d1a04aacda546dfe70f5fc2181eab2020a79cc833d5942ceb3d6f83b79
     at: '2026-12-04T00:31:27+01:00'
-    binding: ef24b429a9ee7aae3fa41bd53f9c3079f936b93da4066050496b9c1399c85fd0
-  8fd871393ce64e608e25bebd4d8388a7:
+    binding: a48aaef5bfe3a07bdfe47ca7ffda8d45eee9e72274fac563c524acad2336d6e4
+  fd0ad5cb4ed942da9a28562459eb35d7:
     condition: effective
     supersedes: []
     operation: answer
@@ -4759,19 +4759,19 @@ events:
           targets: []
       meaning: b98317ca5593efa9841ed3dddcc6486591f265e198846efb506297f4b09e2c67
     at: '2026-11-27T20:46:33+01:00'
-    binding: 664df276fa240720655ef2a9713ec58558350c0db3c8d94825c9c660baf9ba5a
-  8f90734b89b5416aaf001719a8f2ba3f:
+    binding: 623ff00f0a759530aa483b1c134d2abd64742da90594b221cb44146d44a1590d
+  6caff66dfc7e440cbfd0b63a6563d2f1:
     condition: effective
     supersedes: []
     operation: answer
     where: ai:claude/ontology-review-session-749f16
     by: owner
     before:
-      decision/output-for-agent-readers: 3771c48d31cff6783c001948c6d2cc0c983f45fe1fa67acd35261c1d76c09f3e
       decision/output-is-condensed-for-agents: 4016f723e67cd7f7adad57798cc9db80ff775009f2a7c4c3b9dae3f2fd00dc61
+      decision/output-for-agent-readers: 3771c48d31cff6783c001948c6d2cc0c983f45fe1fa67acd35261c1d76c09f3e
     after:
-      decision/output-for-agent-readers: 3771c48d31cff6783c001948c6d2cc0c983f45fe1fa67acd35261c1d76c09f3e
       decision/output-is-condensed-for-agents: 4016f723e67cd7f7adad57798cc9db80ff775009f2a7c4c3b9dae3f2fd00dc61
+      decision/output-for-agent-readers: 3771c48d31cff6783c001948c6d2cc0c983f45fe1fa67acd35261c1d76c09f3e
     choice:
       decision: decision/output-for-agent-readers
       option: condensed
@@ -4820,8 +4820,8 @@ events:
         applies_to:
         - term/entry
     at: '2026-12-02T19:10:01+01:00'
-    binding: 55bb0207aeca439d0065ca2bd94277e183da1c94093de2c3183e928df22f6890
-  75ccbbd1adf44f5092c0c1ba283c2feb:
+    binding: 3734820be1ccf1b77ecdfe2c43a498f29a9e19c430d75fcd233d560231d26d08
+  c7f9c90b474e4a8eba986a8c2166ae84:
     condition: effective
     supersedes: []
     operation: answer
@@ -4872,8 +4872,8 @@ events:
           targets: []
       meaning: f1b4b3285c023e1cbc5c194229b7b76d83f5d546272473de30c3fbc054ae7956
     at: '2026-12-01T22:17:06+01:00'
-    binding: 37764e2b411484b84697ab763811fd7167c3ac90b0dc115b1fe31e284192c258
-  88d4b660295a4d829ab5c6350b4f9c45:
+    binding: b806cd8c2d7696f3bfbbc3c3d306fa7422befd6f86dc9b47652b8c3ffd95df61
+  70a3b8e8a73a42cabdc285b1f4a1593b:
     condition: effective
     supersedes: []
     operation: answer
@@ -4921,8 +4921,8 @@ events:
       meaning: b310d4b723427a61d0aaacd3fdaca1012bfd96fd8c666351c28768b4dc0c6bc7
     note: "Process shape only: no single owner lock for writes and the server never commits; the owner's word is still needed to commit."
     at: '2026-11-22T15:45:06+01:00'
-    binding: 076788ca141f0084e920a279f5b072448402f0963d61d7f6e6946d1edace3afa
-  62e4aa7e6a264143adb0e911b5261038:
+    binding: 7aecc18173dab3e772411cf0b9f4e78d4fa3be38fb0cf307b195cbba1d9005f2
+  1a777cbd0a9a41b7837602bd399361d1:
     condition: effective
     supersedes: []
     operation: answer
@@ -4969,8 +4969,8 @@ events:
           targets: []
       meaning: 4211850ace6032e04bbc4139949614fdff41d697483f61c60d6a83a47fd4c428
     at: '2026-11-28T20:51:53+01:00'
-    binding: 91865e3d72aef00249e7780a8702825920c2c077767b7aca54f312c0d36172dd
-  a785ece88688450a9a3f0de4a7718462:
+    binding: d73ca0454b447a1b899c0e0f472eb56923b2347ba5218a6eb45691355e4795d0
+  1089948c15b643b7b83b1cefcaf7bc7d:
     condition: effective
     supersedes: []
     operation: answer
@@ -5025,8 +5025,8 @@ events:
           targets: []
       meaning: ae0b016b7abc072882d297cc4c2c10761d2b2e74c2bb85444fef67598fbc014f
     at: '2026-11-28T02:00:06+01:00'
-    binding: 1154417a2ff1f3099a45a89a68e18e5e9f33da1d47a6cc6e9df2fbe5897343eb
-  ef446d1506ec464cb7f9db1d04d735e8:
+    binding: fd44f11007ed8c7c3443703c7d6e785888001470b9278bb3bd7d4b47e4ab75c6
+  1750324ddf8b4e82a675a4d86c7f3183:
     condition: effective
     supersedes: []
     operation: answer
@@ -5081,8 +5081,8 @@ events:
           targets: []
       meaning: 3cf76df64ebd250a48b2d8409968ea5f9ad6f7278d6f968f63014513c80f7519
     at: '2026-12-01T19:31:56+01:00'
-    binding: 12b0d398714c6c2026d418ffa6073e904773f7c6e88aaa34bb2d6ba6d60d0c11
-  5f4ff082876e4ae082e45a1b34aef8b7:
+    binding: ccd68c512f16f711da1a6c4b9b740def324555afdd8ca090601e63f00b021d37
+  54605e5e7b9c4199b8de93d48ed30dbb:
     condition: effective
     supersedes: []
     operation: answer
@@ -5130,8 +5130,8 @@ events:
       meaning: fc1e27df7ea5b11a90bc45b52ff3eee5210e8cdd66cefdc3a205c67653c05864
     note: Replaces the word stateless; see view-state-store.
     at: '2026-11-22T15:45:11+01:00'
-    binding: a2f02980fe93284824f0f291e2e8dd2402cd3f4b4b9ce0ec6afcef0ffa1ba8e6
-  065caa08fa07475b9cc383a37b4af146:
+    binding: 2aeb8e344ddd6e1b2c54516c81d0272252c405520575161ae0cd77716084d904
+  287903133fea465c82579639b5047917:
     condition: effective
     supersedes: []
     operation: answer
@@ -5182,8 +5182,8 @@ events:
           targets: []
       meaning: d1dff11b853084933ccf56c37808d42435a2fc25eec121b2f2507fda11ec5d27
     at: '2026-12-01T19:31:39+01:00'
-    binding: 5e9d0c0692a2068b022b4caac58b70b04523fc4e78b6d5c47031b5bc216d6557
-  441eda7860a147bfb151518eef6ee2dd:
+    binding: 34301f7d9bbb5bbf17a558d73d251d921e72764f491a9763a1ad481d6900be40
+  89c0860ab7f14b39a88aaaf7261a7b64:
     condition: effective
     supersedes: []
     operation: answer
@@ -5242,8 +5242,8 @@ events:
           targets: []
       meaning: 247d64519f2803ea41739a3f81eb3967288fa4ba411b576a5bd9b0fd440e4d98
     at: '2026-12-04T01:48:58+01:00'
-    binding: ec29cd9699d5a9eea4cfba7618f911666ba7604380f3e038a131156521d5c1b1
-  b3dbe649fc7a4fc780be85f34e8b9ac3:
+    binding: 54e44e16df6285b29b92c8dcd64f4e959cb0a7ad5bb8728c7d5001fd51e234fd
+  1401cc4efdde42c9af70d6f8e1de3403:
     condition: effective
     supersedes: []
     operation: answer
@@ -5290,8 +5290,8 @@ events:
           targets: []
       meaning: 1db2ded5b51ff26d9165463d033ab49b9c6fbab930eed424732d332c4c517dba
     at: '2026-11-26T16:54:30+01:00'
-    binding: 3a7b305397cfddb8b68f3ce8817840be040fcd0176fe2ba74807823c5dc75ce6
-  882642eb80724e41ada49b1c8cf5b0f5:
+    binding: 2410705bf53e231bdde17afa1a2718a57c697765746da6538c8782f6902284a5
+  361f1517711849bf849e345728b0652a:
     condition: effective
     supersedes: []
     operation: answer
@@ -5354,8 +5354,8 @@ events:
           targets: []
       meaning: e19aad2e320804e2aa487da550d526464b786edc60c774adb245ffc56beb33fa
     at: '2026-11-27T04:36:54+01:00'
-    binding: 793f7cf44d05de3ed00a2549a53252bb7c004d302540d220761d747d783510c2
-  7726d93ebaf64b6b9e75e2bd50e42f16:
+    binding: e8d78aaa2d3d2a16fde8aa93f53f5e1209dd1e476d95a15ccc90d10eb1f7c630
+  c44a751398354abba828f2c85298843b:
     condition: effective
     supersedes: []
     operation: answer
@@ -5402,8 +5402,8 @@ events:
           targets: []
       meaning: 2e63e458606e4bb5b5fdf4f791d386fc8689ff90fd88257bf14838f4061c4c44
     at: '2026-12-02T19:09:09+01:00'
-    binding: fcf3a465d39c18f1453313ed1b88509a2de7f9a9e94831a97bf11b56bc63eed1
-  8ab41191f57642b19444637a08a5bf82:
+    binding: 0040e546e52bbc10eb2938a8d617946931ec7a65c8893f3cacc741bc64771da9
+  7f139ef5d98b4e9fa20f87f6b829ddea:
     condition: effective
     supersedes: []
     operation: answer
@@ -5469,8 +5469,8 @@ events:
         value: 15
         unit: minutes
     at: '2026-11-27T21:20:45+01:00'
-    binding: 37b3050a899d4321a3bf72636f111c7237e3992a56ede85014bd977a05576b8e
-  7cb8e51b36eb44988a2c17b49a477435:
+    binding: d0e12546884e626ec3b8b489678eef5169cf8fe8b80788f4be3747f273b8fe7f
+  ff8f96165e5248bdbaa9d0d3516b7de7:
     condition: effective
     supersedes: []
     operation: answer
@@ -5517,8 +5517,8 @@ events:
           targets: []
       meaning: 2f4d40505df8d0460ed4cfe574017e9504d385bf554aff289aac274458348f3b
     at: '2026-11-28T12:48:07+01:00'
-    binding: b3df12b2c9c0782368599ef63c11c0494866eecf5991ddac9bc72db4a493e9cc
-  5201af3ac1444a00a99cd595434abc7c:
+    binding: cc4a5a2de61726f08a8afdf1836f1ea739ca412994e36815fdcf7c84c660309d
+  f95fa731c0f34ad397232e678f6b1b0f:
     condition: effective
     supersedes: []
     operation: answer
@@ -5569,8 +5569,8 @@ events:
           targets: []
       meaning: 0cd4dfb187c05e46cf0120738b8f14ad22b403197a975b649d4ff19ae96474a2
     at: '2026-11-28T02:00:06+01:00'
-    binding: 90e628add0f0df7cdfd094cdc4dda1f27290cbec1540dcb57a087d5dd51980ad
-  9efa5734f7774b23b00cb4d7d102a0a5:
+    binding: cfcd0c1176f7815d0b3ed1ec35ae36be4558af13673f2a48771d0b012218c433
+  d754937541c44aa089507a718bf51d7e:
     condition: effective
     supersedes: []
     operation: answer
@@ -5621,8 +5621,8 @@ events:
           targets: []
       meaning: 03e47d72bf906b0a6b09182b6a2232c503e4ee14e718e60ca245fdbbb8eebc04
     at: '2026-12-03T01:47:01+01:00'
-    binding: 7a5d323aae7d409ca7175689de591b81314614181610f67edcbf7e037dce96b0
-  c8021350a08b49fea32abc9d563890dd:
+    binding: 1ad25d27d3c174bfe69916fe4aa9e1ef2e48a4d250853a1357da99e92e8a3901
+  4afe3773d7684893bf5b1324856ec76e:
     condition: effective
     supersedes: []
     operation: answer
@@ -5681,8 +5681,8 @@ events:
           targets: []
       meaning: b07df92c6de3437f4e46f4a808aa0aff5ae6cb0cbb7c61b5be20ad4328bf837c
     at: '2026-11-28T02:17:00+01:00'
-    binding: 0324f71667c2bf2eab999ce4e93ba90a66be65149ede8ade876f8da97fc6dc37
-  7b6370a04e7146c4ad04f2f56ec6fe74:
+    binding: e2fa524dfa482c963ca124031e2267bffc93a270179b159ea136f4f43e6853a1
+  fa9b3df95fa84c46bf9dc3fb218336fe:
     condition: effective
     supersedes: []
     operation: answer
@@ -5729,8 +5729,8 @@ events:
           targets: []
       meaning: f655a650afe9ca90eaaf74f0aa3dca4ed583bc725e712a042428f6eeee871458
     at: '2026-11-20T03:52:00+01:00'
-    binding: b51cd935a80d08fdb3d30e108786bac5bb43c73077b5b998c3e7dd09d75a2c6a
-  1abc7c865bcf4639a2ce8c29b2697ffb:
+    binding: f04621905dfbfdc684537b6aff7312a67f1a2c3a9b3ca71646e116e226ed4846
+  002fdd3d2abe4d4489fd41da406ac74a:
     condition: effective
     supersedes: []
     operation: answer
@@ -5777,8 +5777,8 @@ events:
           targets: []
       meaning: 91f6346065cc066a574e86e9b17b418251d71a472d52b6c46fa8497f3fa2ac2a
     at: '2026-11-28T12:48:16+01:00'
-    binding: 60fa17f21fb2cc0083852dc95ca6304eb5e79662dd4065913b6ffaa47e64c29a
-  b0898ff8fc6b472eaedde866b599ee7e:
+    binding: 4da7b88e5cbcf20e64b003d178db923ef96a84a91a943d632f2db90f84783400
+  1f8373bae7f1404fb3812c8dcba0d011:
     condition: effective
     supersedes: []
     operation: answer
@@ -5841,8 +5841,8 @@ events:
           targets: []
       meaning: 9be2bc3ae5fff2a24016a24e1950e7001ed5a8610687b8496d2fd88dd516c8bf
     at: '2026-12-04T01:36:52+01:00'
-    binding: 8eccf87de6d3eab807f77c692f1208791e8bbfa35e7a1fdb886f7f9618169989
-  16cb786741c04841a1eb2bfd76eda979:
+    binding: d90b1e71d9ead8a77d778885d7d113089970ccfef371eae52e595db89c2717b0
+  8bfa1dfa485a4f868e8831bbef95e02e:
     condition: effective
     supersedes: []
     operation: answer
@@ -5897,8 +5897,8 @@ events:
           targets: []
       meaning: 4b38c90c4481791446bec6344d9f415af5c06f6c5f7a19ba2ef62ca15b67913c
     at: '2026-12-03T01:47:01+01:00'
-    binding: 0a99a36a37d29f057eda52d9115e65f76d69ff3660e1842c907968ab202689ed
-  048f0a0aecdc4abd84cf0e2b2f1aed57:
+    binding: 091f3c35e81718ef1980aed446151cb08ec3b8729eaf5cf8e02a747e941ad2d9
+  35ecd3dcf9b84500960c66d749ec5ae1:
     condition: effective
     supersedes: []
     operation: answer
@@ -5945,8 +5945,8 @@ events:
           targets: []
       meaning: 0dded22f48d8e147f3ef09c6a16bd8aaa502fa4ac579211c25c619d74d485870
     at: '2026-11-20T20:52:40+01:00'
-    binding: 2805fc6b3173d0d5d5ea047851b5ff44868a55578901ad035c46eb99ed976da6
-  787c63c59d784a9cb2b62e3dbed7ae72:
+    binding: da6bcac68497f05936473a18bdfc3d7a1691627a5fde4bc7ba430fe33ea0ca6a
+  482bed3e32b0437eb822c18752efc2d4:
     condition: effective
     supersedes: []
     operation: answer
@@ -5993,8 +5993,8 @@ events:
           targets: []
       meaning: db0b679a4492f3bd5354c3126c6de91274c4a12e790c435902236a38e451b234
     at: '2026-11-20T03:51:53+01:00'
-    binding: 5981c1a6b59c8a1634ecf40a770fe0f8e41da9649bbb07c42631e5e72e011242
-  baf0d2e8d4074319bf63bf3e2ac6238b:
+    binding: 332c566c1bff6fbc94aa11675b954cfe6dfe8dbb57b1e234264f8db9c2159a11
+  decfcd75e09f473d8cc1d4878b0756e8:
     condition: effective
     supersedes: []
     operation: answer
@@ -6042,19 +6042,19 @@ events:
       meaning: 23942a687d6dc94e1aacca6dc3b04ca4355365af31e9758fd8164f7ae8c6f22a
     note: "Relies on Fable: 'ok I rely on you'"
     at: '2026-11-26T17:05:30+01:00'
-    binding: 40a02224ad7beea1bcf2420727b1465dab946b034a0969636780d434a0d1dbd4
-  f2ae245bc6b043c39bc9ffe6ec583df7:
+    binding: 1ef0166fc8f7d7c7e6d97e04587e3ac6255f1438e12fc000c133a0b4525261c3
+  fadb48353a534a18a8840ba07789eb04:
     condition: effective
     supersedes: []
     operation: answer
     where: ai:claude/ontology-review-session-749f16
     by: owner
     before:
-      decision/changed-by-is-shown: e8f7a92cbe01f81b96b3accfc6ef348c5733907a601fbfd46fd6fb673d7a9f05
       decision/changed-decision-says-so: 6bf4a2120662a3ff277e05e0958e9267d02138903f570d5446bb836ced3fad36
+      decision/changed-by-is-shown: e8f7a92cbe01f81b96b3accfc6ef348c5733907a601fbfd46fd6fb673d7a9f05
     after:
-      decision/changed-by-is-shown: e8f7a92cbe01f81b96b3accfc6ef348c5733907a601fbfd46fd6fb673d7a9f05
       decision/changed-decision-says-so: 6bf4a2120662a3ff277e05e0958e9267d02138903f570d5446bb836ced3fad36
+      decision/changed-by-is-shown: e8f7a92cbe01f81b96b3accfc6ef348c5733907a601fbfd46fd6fb673d7a9f05
     choice:
       decision: decision/changed-by-is-shown
       option: shown-and-work
@@ -6112,8 +6112,8 @@ events:
         applies_to:
         - term/decision
     at: '2026-12-02T17:42:19+01:00'
-    binding: 1e391aa71fc653ff0599e0e4e2df7ee1b92c659360ccb68b0aa3f435c053894a
-  b38c753cd1dc407aa31f69e1ba357ef0:
+    binding: b034c8492ccd57235c2835170b9bd79ed29265112b72318edd845db69c49cabc
+  6eea2f0f63bd4584907e64a60c541d07:
     condition: effective
     supersedes: []
     operation: answer
@@ -6188,8 +6188,8 @@ events:
         applies_to:
         - term/decision
     at: '2026-12-02T17:42:47+01:00'
-    binding: b6b0b48fbc39369c3865798030949fdad97bdf4688b0a10c4b269cb629b0755d
-  519964fd60504be09a02fef36af95ebb:
+    binding: 61fdd10ac826a49c7403af8680f3fe25ffcdf45c0619e3ffbd35947c809481a3
+  2af48ef183ab41d49ac764ac3b737f86:
     condition: effective
     supersedes: []
     operation: answer
@@ -6240,8 +6240,8 @@ events:
           targets: []
       meaning: d161fba0e9a33f40edc36346a9dbdda95797c5198329a697eeaf49eff8d2bf53
     at: '2026-11-28T02:17:00+01:00'
-    binding: 7d957dd031ddf028ad7dfd3acc12d4e2e68b21f4bea4eea63508bb1af37d6da2
-  fb238a7f79104e698156fcd6dd1cdf72:
+    binding: 51b0204b21e3f784946b3e311d022be3b11184667a7be28cbe8f3714e0d2bbbf
+  89cf3538c6a14ee8ae37c9e4c242138f:
     condition: effective
     supersedes: []
     operation: answer
@@ -6295,8 +6295,8 @@ events:
           - term/entry
       meaning: 883da9483f95119a152cc10bc81e4aa40dfbb3e1f1bd68cf42224526775da5b2
     at: '2026-12-05T17:47:21+01:00'
-    binding: c2b27e4e278ee0edebc3f64abc309bd008ba09d7fbd607b5c6e4cb0c9504a1e8
-  c8512d70d9a5484faacd07fa868eec33:
+    binding: a17dfb45fc80e96735b95fe44b5356660bb805e442a2d8bb0ce7a73a7094c762
+  4356dae9a43b470882927544a27cbe55:
     condition: effective
     supersedes: []
     operation: answer
@@ -6348,8 +6348,8 @@ events:
           targets: []
       meaning: 21c4dd242399427c272f1fcaedd80f285b76384e109317f6fcabe6ea8fd1bead
     at: '2026-12-03T03:57:12+01:00'
-    binding: aab614d74c998d9e241f846910fd87a44c7ca0e9a035a46eab8a2bad3e4d75dd
-  e6a36a1371dc48d89f4e453c10a974dc:
+    binding: 23139b60e38c5f99182375c417c0d89e4cf92ee7df2e2043425c97479d248953
+  f040541413254a09838a2aa4922e6bed:
     condition: effective
     supersedes: []
     operation: answer
@@ -6404,8 +6404,8 @@ events:
           targets: []
       meaning: 2a0c65783916796e339958d9f1505ea58ff719bb77cc73e824e7bae1bf8166ae
     at: '2026-12-03T01:47:01+01:00'
-    binding: 629ed963cd89a6338470d81a6113cbfed49cfa456130bebab3f4ce3dfd58e31c
-  70b4b4192aab4ce39ed69f33fb448ce2:
+    binding: 52b726161a5b497ea2943eacfb8f4cd9464f439ad5a93b9ad9daebd1b581a5b4
+  3c6732a2d8c8479c8af943727cfa538b:
     condition: effective
     supersedes: []
     operation: answer
@@ -6459,8 +6459,8 @@ events:
           - term/decision
       meaning: 90a0c49894ac196a0ce571097b539c472edd92279f8b361dc9f93b53719ee3d8
     at: '2026-12-05T17:46:21+01:00'
-    binding: 89d5e8841cd116912ead298a80b1f85822acef949199e307a1f416adf422e840
-  fd5471dde48c4000a2b8268892d85795:
+    binding: e52ce2b1eea7f0f747c412764b4d0ff393783f5f7fc72ec0f21d0e8e2b542ce3
+  caaf98458c12456690e363549cc4ed93:
     condition: effective
     supersedes: []
     operation: answer
@@ -6511,8 +6511,8 @@ events:
           targets: []
       meaning: b95a8a6be7940db911deb5994db60e221c8043408ddbb4dd9a151f0b56fb65b8
     at: '2026-11-27T03:26:57+01:00'
-    binding: 8c509afd261ef2c901fafaf8a9efc50939fd1aab3734891b62a163d4b592e171
-  a94bdba64cf34ad8adedd8939af24458:
+    binding: 56db297489f06633bbeb49b40f4c30203a79db921acf62d75d9c23097a686ff1
+  7bb46a18236745438cfd2e570ac38783:
     condition: effective
     supersedes: []
     operation: answer
@@ -6567,8 +6567,8 @@ events:
           targets: []
       meaning: 842768a0947725dd016cdeb3ecdf95ea3670f6a0dbf10d943afcdfeba89f72b6
     at: '2026-11-28T02:33:49+01:00'
-    binding: 8f61b78dd77a9a3abb9d2b9b138874db7269835e5e308903a08365a24e1c0aad
-  90801d1c6c14426ba5e5dd7c071a5392:
+    binding: 9c9e36bf069fd21245438170f59557a5c7a6bf4426db5c5c68b4c623a5e0fc60
+  4967b76425084980a4ae06c93b98b192:
     condition: effective
     supersedes: []
     operation: answer
@@ -6623,8 +6623,8 @@ events:
           targets: []
       meaning: 341b493b6587e858a7eab1236b6539014a070cfd013b1c4dc37ade52fd759078
     at: '2026-12-01T22:51:55+01:00'
-    binding: be60e0102a0207d73ab6814bee4ee449f9746715d0e21ac104c32e8fdbe786a5
-  efa045ed16954ebeac25c635e18beae7:
+    binding: 418cc836515b18fabd0408abfbef5e13792d588f80fb0b3f665bc1170ce286ac
+  67f90ea097154dde927ceaa6c52452f7:
     condition: effective
     supersedes: []
     operation: answer
@@ -6671,8 +6671,8 @@ events:
           targets: []
       meaning: 57d188c48f36dc55e19347dd6f5030a58f75fe1966fca38d44101efc7684e6bb
     at: '2026-11-26T21:37:22+01:00'
-    binding: e384f185c89f591f6cdba08eb868f780a38882454f39dff416e448f573736132
-  02c8bd9ed30743b78eeed46ce438d3b2:
+    binding: 033f9a176447267299ac7b27fca9e717f1843408e4cf882d70fd0ba60b057a0d
+  34015e6673134f12a066f575ce914ba8:
     condition: effective
     supersedes: []
     operation: answer
@@ -6727,8 +6727,8 @@ events:
           targets: []
       meaning: 537625a711ce6c76f4466b5b74b5eefce1f4edb8a439d6d2014fe7761f55cbfe
     at: '2026-11-27T23:17:03+01:00'
-    binding: a1953701226d92235c058dc4ff8df91cdd5f833890ace9d0a8e25f7f719d8ee1
-  a6bebb28f52c43fba3c87fbf5c7ba3e5:
+    binding: 7375f9f98a917922552837409de45b654ccb6dd5bbce5a2ca91418dd630e3843
+  fdcad58585794287a29b783574e6b1fa:
     condition: effective
     supersedes: []
     operation: answer
@@ -6775,8 +6775,8 @@ events:
           targets: []
       meaning: d52090df981e72e2c07fa310d464073a8e503b77eab8ca671814ced3abe3ac05
     at: '2026-11-28T02:33:49+01:00'
-    binding: 700fe4dc7577d7379213d5fd6f28daef071f08f36101ab93dc52a179c2644f50
-  24d89bfab5174ac98ecd46cc6907d432:
+    binding: b9c989a5aeba7c8b1a03561ff7598a0471a107f296f7eb5ef8589440d5deb4d8
+  518f130441d448f3acc6b30be05dece1:
     condition: effective
     supersedes: []
     operation: answer
@@ -6823,8 +6823,8 @@ events:
           targets: []
       meaning: 825881a2113b7c8ecfdf94a6c033efbfda4e7106e1d9970630fe5ea79def45b9
     at: '2026-11-21T01:43:04+01:00'
-    binding: 3919a9277c7d7b5b04f69007af038236b88cf2078e532dd8a1d95572429e55ab
-  76475cbb826442008f38aed32629ae7e:
+    binding: bc45126c98f23bfd2ea22ccdc0ee3996cdf1bc1124d416e1b0634436c50b0509
+  5f7fae4284ac4992a3adf3746a82fcf5:
     condition: effective
     supersedes: []
     operation: answer
@@ -6875,8 +6875,8 @@ events:
           targets: []
       meaning: 5ee252da1975b3b35ebfe121ddf9fdee90cbfebfb9cd4b143c533693a4f9f660
     at: '2026-11-28T02:33:49+01:00'
-    binding: 9bb06823ff16e5e525c9358835c399cb6402ee14b6f763cf7c3583d7c4bd50a9
-  aab0621a822e47dc8a5e332fc9d934ec:
+    binding: 4c9b0ae0831fd26dd9ea3f6badccc509c3b24c749f12b9e3c58a48b67b68d13a
+  e2b2a4f388ae4696ba7d31cf48e76810:
     condition: effective
     supersedes: []
     operation: answer
@@ -6931,8 +6931,8 @@ events:
           targets: []
       meaning: e37dd4733525392865b4da1156f6fd521365a7cd10bd3ed9716318eaacf5fbc5
     at: '2026-12-04T01:37:43+01:00'
-    binding: 0eed55180e799bc97c26fb0915d73613a0afac5600c27a42404bfe91a29a1ee5
-  2d6f3eb0119d41d382f08b042ee6ffe8:
+    binding: b519349dddc4c3819384688996e28fa42392c0b1e1ce5f949a798287d5e45345
+  60708bae032b4de8915b1c09146f10a8:
     condition: effective
     supersedes: []
     operation: answer
@@ -6991,8 +6991,8 @@ events:
           targets: []
       meaning: f457dd1e8931fd239bf413deaf3d428995d14bd63dc57af79c5f378c388e067b
     at: '2026-11-28T02:33:49+01:00'
-    binding: 7ebd0e78e9c755a4617279713ae7eb629c149c35cf6a5c59f62c60b3a21cdfc8
-  3048d10681aa460eb818c2b64c418300:
+    binding: 8d2e868c4bcdb01e6798f709fe6622ff7785e45228f24df3c62aeac41a360dd4
+  0aa154fa73924565a91a5ff5aabb0cd9:
     condition: effective
     supersedes: []
     operation: answer
@@ -7039,8 +7039,8 @@ events:
           targets: []
       meaning: 6c3e248e3cea3e3147d489e109449766e1af7dc85fd1e76c81867faceacbf2b2
     at: '2026-11-20T02:01:10+01:00'
-    binding: d71a80ac91aabc92de01d2446c7b10423de9544c7095cc1694be6305d9fe193a
-  3fcc5538b44340d1931ef17bdf154434:
+    binding: 078de6f0dfaebdde47480034d868d6fb02b2c2e48558cdda9e643568c287e025
+  2df5c6d5fac74d89a6489854bbe9eb89:
     condition: effective
     supersedes: []
     operation: answer
@@ -7091,17 +7091,17 @@ events:
           targets: []
       meaning: 3bc2b0966bb8073424e5c32d13d1b9bcd0f965bd207a3a5c7a8d46a3f02ee5d0
     at: '2026-11-28T12:48:43+01:00'
-    binding: 7f184b80234ba4234e23ab805db85016e12ac6eb1acd523bb5e363753a4ab9b5
-  330dfb9ae1564e3fadbbad98ae579941:
+    binding: 12cfb27eec16a97d81d1227434b1ff4c1eca9f9379756e81884584692c43cc76
+  5900d85c93444dce8f2391c06a2e0372:
     condition: effective
     supersedes: []
     operation: answer
     where: ai:claude/ontology-review-session-749f16
     by: owner
     before:
-      decision/error-first: f1d66e330216015bd72d0c7468133fbb838f7177f39ea499de1c732439b32a1d
+      decision/error-first: 07a5fecaaa29eb7652f733e3377bbd3c48ea3967efce8c17637448f075c247de
     after:
-      decision/error-first: f1d66e330216015bd72d0c7468133fbb838f7177f39ea499de1c732439b32a1d
+      decision/error-first: 07a5fecaaa29eb7652f733e3377bbd3c48ea3967efce8c17637448f075c247de
     choice:
       decision: decision/error-first
       option: add-wide
@@ -7143,16 +7143,16 @@ events:
           - '  Option two-principles: "Two new principles: error-first as worded narrow, and nothing-passes-silently: a change ogy cannot show to be in order is a work item, and leaving something unchecked takes a written reason"'
           - '    Reviewed option: {"id": "two-principles", "label": "Two new principles: error-first as worded narrow, and nothing-passes-silently: a change ogy cannot show to be in order is a work item, and leaving something unchecked takes a written reason"}'
           - '    Additional effects: none'
-          - '  Question details: {"area": "kind-model"}'
+          - '  Question details: {"area": "principles"}'
           - '  Current effective answers: none'
           - '  Pending answers: none'
           - '  Authority: {"grants": {}, "owner": "owner"}'
           - '  Baselines (effective; omitted fields stay unchanged): none'
           targets: []
-      meaning: 922c5fa7df292c3001622596f2f78bd58a5538910413a98371f0b7acb485104a
+      meaning: ba6dedc76724895754ed4246d4aa2f0d140c5af5658b1c64d91797346d15c5f2
     at: '2026-12-03T22:42:11+01:00'
-    binding: b423c33c467552968dc75683decf66e567b6d5bfd10ddeb550033cfab3cc5b02
-  2b97301940b54cafbe8d5c33137dd819:
+    binding: 59eb7df119031a118f2be9c63cbdc983a544257c16badb508bb65a2e93dbd4f0
+  577335f3fa1a43bb9a8fd58962679f09:
     condition: effective
     supersedes: []
     operation: answer
@@ -7207,8 +7207,8 @@ events:
           targets: []
       meaning: 7ec8c212b3ea72e95a2850e74447d3cc32fb9d68002e9b70c73bca5ec00d3375
     at: '2026-12-04T01:37:18+01:00'
-    binding: f284b93aad9f92b8409d1ad51ad4747d396f23bcbc841e5e975ce66429bf5c7d
-  e598440f713c4cfcb06dfe090a3f7bc3:
+    binding: a94478ed37d504c60ba3362f04b2c4f5517e1defb04f6d48cbb2ecaa1c8f09ca
+  49bda79ae99c49fa967900ac8b6ae4ca:
     condition: effective
     supersedes: []
     operation: answer
@@ -7259,8 +7259,8 @@ events:
           targets: []
       meaning: a7c61642dcbed7f37754d30c499e99897c0c1dc0c10a14ebdf9a7aaf5bccbd29
     at: '2026-12-03T01:47:01+01:00'
-    binding: 17aa6060ce7f429ac5329f2897cb6595efb7eba9259c4415132c8e4d6f4545cd
-  91430a50a6394c2d90973c6840d11750:
+    binding: 31cb777b75c85bfd339bc731646f98e1d9a4b6553e35d381abb824dc1c718070
+  8abc772aed6243beb58021d5e857426d:
     condition: effective
     supersedes: []
     operation: answer
@@ -7307,8 +7307,8 @@ events:
           targets: []
       meaning: 8d582c5762b4d498ecad35cc5d23b999c345975893c705031ec8d1bc88247084
     at: '2026-11-27T04:36:54+01:00'
-    binding: 70127c527795af99ffeb835ee69daeca4aa5a5a48e99f0976f4ee06808270bf5
-  9fe455fb875145f99f6d6b1b0e345c1a:
+    binding: 52f37402eea31397b5f10704f004e59b3b35df912586e6be0a825de0f35a24dc
+  eeb6f2bdd7244fc892113d9c6a80bc3f:
     condition: effective
     supersedes: []
     operation: answer
@@ -7355,8 +7355,8 @@ events:
           targets: []
       meaning: bfd0463041ac862084ec3380774766ec83ff17a301a760eecb1dae01f126f57a
     at: '2026-11-21T01:43:12+01:00'
-    binding: e43702ca5a7eb264b182a5a1d117777339607bd7c8818b6ba63eebdb44d1e617
-  f9486b15224b4591b8772a5bb2be76d5:
+    binding: 7b29e0189c492235413e1228111b59f4e1249d8f83b7ed6debc42ccd76588dcb
+  5da334c8b95241df902a666ef632cbff:
     condition: effective
     supersedes: []
     operation: answer
@@ -7407,8 +7407,8 @@ events:
           targets: []
       meaning: 6cd11ed17a75b3599283bc140c9b9973375d7d5eab06136598db5a1ce77abb0b
     at: '2026-11-28T15:02:00+01:00'
-    binding: f7d9f193a347f930ccdae8ab1c230cdaa7d8fc80d84dd1b5a15b0bc2fa4009d1
-  75cb93db5a6441f0a07c64e2bbc840a6:
+    binding: e1298d8fa3be6ffd173585fc2f918ab4f0c1af9ce3aeea455c837d66712d78c7
+  af602382fd754ec9992090e4cc854a76:
     condition: effective
     supersedes: []
     operation: answer
@@ -7463,8 +7463,8 @@ events:
           targets: []
       meaning: 549b13c85368a33ed4746352b0091d5880279a4459bf7ce95129e50f0083b0a0
     at: '2026-11-28T02:17:00+01:00'
-    binding: 33a50ee62fc19ed12f2053922993a0323711a7d92405c0d28ea6261de08fbf7f
-  64be42188c5d4a178d9e186eb3fc24e1:
+    binding: dabd138034c2a23dfa7ac1cf8f02bc154616cb753bd6924c245a0a00e9f589bb
+  d3997a4e8ee747a5ac4db682f049e943:
     condition: effective
     supersedes: []
     operation: answer
@@ -7519,8 +7519,8 @@ events:
           targets: []
       meaning: 446c9145cf76cd621dad1fc551a8ebe051bbd686f3eedb4fb3fc7ca6f1ec2567
     at: '2026-11-28T02:17:00+01:00'
-    binding: 70614aea162b58cbcf32cd91ca9e46207f951b74eb4db1358f3b3cd54fe1ebd7
-  dd9f2c36590b4726b42e3045fdfbc131:
+    binding: 9f899268f28697668eb16d06a879c0c2f711a78fb3380c79fd8293b7721b5adf
+  3e99a4bf13d348468ff72a97b2781384:
     condition: effective
     supersedes: []
     operation: answer
@@ -7567,8 +7567,8 @@ events:
           targets: []
       meaning: 6729d1983787e74387aa0592e62c9a6cb1a8d57d3db5e295fa6bf534405f3856
     at: '2026-11-28T12:48:51+01:00'
-    binding: c660c2c429d614b40e4b6887713c8a690e45d62c88baabb968e9fb6c53aa1c76
-  4f4fe67d635643c1b7b69d39fc816587:
+    binding: 3c9ed433d656640fc5f9242d7a5651e358b1d6046af8bb4f76264c98fa6f7357
+  ac8bd15445fa475cb46be01349c13fd9:
     condition: effective
     supersedes: []
     operation: answer
@@ -7615,8 +7615,8 @@ events:
           targets: []
       meaning: a2efd088d51bc0e507c45bafe8edd42571cccaca73e599db4a35970037fe00df
     at: '2026-11-28T06:13:33+01:00'
-    binding: 21e74927389500a07193770ac13076d2e30d1018c007e86e7bbe90d4e46df19e
-  703885ef65d4452c84824bb923a8d4e9:
+    binding: 73792eb86bcae1620d384da3e6df7f031357d7a938563573eb195a534f997b8e
+  a74e5111eb744c4db0260a7689597372:
     condition: effective
     supersedes: []
     operation: answer
@@ -7675,8 +7675,8 @@ events:
           targets: []
       meaning: 6bc52174143e74ba57f86e631cccb246e75c997ae0031dfab93a3ab773dc3f8d
     at: '2026-11-28T02:00:06+01:00'
-    binding: c3cca2872163a80ffa830a4488a8d362b100d70c49f414926acbfda8bb2ad99b
-  bf59b41d35d142f89f10adbda8bf82ef:
+    binding: e946ba791e53c741f1f30ae2132a02923d2708c3cecb0364672a66ef8fca43bd
+  e2cc22aeef594dfca2047729c3cecb29:
     condition: effective
     supersedes: []
     operation: answer
@@ -7723,8 +7723,8 @@ events:
           targets: []
       meaning: fb26f6a0abdb65d0f26b3532d3379d1456f71479e0ca21607a9d6353fb5ee2e2
     at: '2026-11-27T22:48:23+01:00'
-    binding: 9f5e6b481e287344e468baeffa96ffc14d746de6ba6491ce20f36661d6d4f995
-  fb0b1813f0fe49508cf6f0a6174b4123:
+    binding: 699a0942e9e38aa51d89822b18abf793bf7ef99988844233824787d29ea5a6a7
+  f24c5d8fc47844ea91f82e7bcaad6706:
     condition: effective
     supersedes: []
     operation: answer
@@ -7775,8 +7775,8 @@ events:
           targets: []
       meaning: a4133f08caeaab9a1e906c9965f5a7c4df352b70d445ece3a018fb38f3c7cfe4
     at: '2026-11-28T02:17:00+01:00'
-    binding: 836c4eb647d3119200917bd69d172810eeb0aa6b682eb9b84a9a09733f3c7e80
-  7295714254464ff9b4644f8978702edf:
+    binding: 315caeecc982ebbf4130ab6ad71fac20eb9343da8c30ebf49befa09e8f1d2b64
+  09fb0fd2eb0643f08e8d661d4218bc46:
     condition: effective
     supersedes: []
     operation: answer
@@ -7827,17 +7827,17 @@ events:
           targets: []
       meaning: 4fbcf33b43dc710983a494b4b152f73190aead938e90f5d19098011a7b922014
     at: '2026-12-04T01:32:17+01:00'
-    binding: 4e391940c927c48307732dca15499ca2e65c30d243ac89f8c5847294132308aa
-  d8fa762de22f4a77a802fa1782937e36:
+    binding: 3a0987e7463509e4955223fe047b01358ede5187010badabefb1ae62e1383e48
+  04354e02b2bd40ba8085a444f09879c9:
     condition: effective
     supersedes: []
     operation: answer
     where: ai:claude/ontology-review-session-749f16
     by: owner
     before:
-      decision/made-for-minds: b966756499bc0d1bae73f9cfc4f6563989733cd60172911f84ab4acb14681f0a
+      decision/made-for-minds: 1326d4c2f33ff2d34eee71a83bbf9eb5ce9fd431167be683f1096bee70aa9a7a
     after:
-      decision/made-for-minds: b966756499bc0d1bae73f9cfc4f6563989733cd60172911f84ab4acb14681f0a
+      decision/made-for-minds: 1326d4c2f33ff2d34eee71a83bbf9eb5ce9fd431167be683f1096bee70aa9a7a
     choice:
       decision: decision/made-for-minds
       option: principle
@@ -7871,16 +7871,16 @@ events:
           - '  Option later: "Not now."'
           - '    Reviewed option: {"id": "later", "label": "Not now."}'
           - '    Additional effects: none'
-          - '  Question details: {"area": "kind-model"}'
+          - '  Question details: {"area": "principles"}'
           - '  Current effective answers: none'
           - '  Pending answers: none'
           - '  Authority: {"grants": {}, "owner": "owner"}'
           - '  Baselines (effective; omitted fields stay unchanged): none'
           targets: []
-      meaning: 6c613f4a0fc4cdc22b8142ce837cf89a6e76574f14ced4da1e12f9b711ada279
+      meaning: 7ff1861554f832e1688fb4f98bbc28162fc394adc6bcfc0beb97dac0a071595b
     at: '2026-11-29T21:55:05+01:00'
-    binding: 27153dd22f8d0d97f27d01d0002f7f048d4a891e648a0e05825d2484b28e6940
-  82227da6f8824abcbb04171bcffdb187:
+    binding: 1b0f95ad40c46f3ba99396d81ebd1d52e19c61d8a283993ea9196bebc4ecedaa
+  40534bba26444234ad113f59b5d6216a:
     condition: effective
     supersedes: []
     operation: answer
@@ -7931,8 +7931,8 @@ events:
           targets: []
       meaning: 59060e192752d436706c992385d2e3bb25f9711a213cf7444395128cf712a6f0
     at: '2026-11-27T21:21:06+01:00'
-    binding: df9b6376a03fd867b467a7ffaf55afb1736bcdda7289172a7020aa37ba62f382
-  fa2b31b003764c6594619e7a7688a016:
+    binding: 2275ce85d84c5c27b2c20b3c6c9934b5dfadc46ecaa4af712543b1bda98e8a22
+  1add9628d6eb4b8daa54b52169490968:
     condition: effective
     supersedes: []
     operation: answer
@@ -7983,8 +7983,8 @@ events:
           targets: []
       meaning: 2eda772545abf236dffcc28a1822232d360838830ea67b70a009197a8090b421
     at: '2026-11-28T02:33:49+01:00'
-    binding: 7f39782d7875c97b63bbda03f2960f4224591eb982cf1e5471afd05e34d4e541
-  7592c7d5ce49410cb914703325f571eb:
+    binding: 296b0b3e17708bba298053c45c49d27e715461b50c8d25fac61329d15ded9864
+  8b3130f7399647768cc756de5abb6423:
     condition: effective
     supersedes: []
     operation: answer
@@ -8039,8 +8039,8 @@ events:
           targets: []
       meaning: 4315b14c78f504fcdea80421e87cfdb7b5818d1115311bf9c5695c0e2177d5ef
     at: '2026-11-26T02:53:36+01:00'
-    binding: 003d1787438c68e852e31e560f683baa809948153afcb70b20c2518ade3ca7a7
-  47d6f51d9c584d0ab7344b82c02dca25:
+    binding: 0723e7cf2c283779e6c05f66b3075c51abecbd712d610eb713c7e26ae2e494b9
+  4cfffbc3e656436f94cb57bd22a0677c:
     condition: effective
     supersedes: []
     operation: answer
@@ -8087,8 +8087,8 @@ events:
           targets: []
       meaning: 3db15c7efa8e457f017e5ee18d35c150ba8eee26365d24b98cbbef8e4cd42bfe
     at: '2026-11-27T04:36:54+01:00'
-    binding: 03a8c10e158554e942ddf4d500c18361c28a4b28108cb14b6f39188e757c557a
-  fd7496c227ea42438194ff30c99d7f84:
+    binding: e13721d0de8cc05f89e020f6f424bafafd2bfc0386aa103261ccba302fb0cd1b
+  c3db1150c77b44768a56c88084d04738:
     condition: effective
     supersedes: []
     operation: answer
@@ -8154,8 +8154,8 @@ events:
         area: principles
         says: 'Every bug or problem found, in code, knowledge base or how work is done, is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost.'
     at: '2026-12-03T22:52:08+01:00'
-    binding: d022c9859f69fda743121ae55081baae829e4cddfc39dde0a0602ad1aeac5430
-  e29b1a9d31d649d5b6711074d32c7186:
+    binding: 199ffb02ceeea398514ebc39f9c15212743b122b0dae57c85cf1eaa08567bf7f
+  da2fdb975caf4ae0ba775b3609a94d64:
     condition: effective
     supersedes: []
     operation: answer
@@ -8202,8 +8202,8 @@ events:
           targets: []
       meaning: a55557df190d05f778c692a8f7c21ef09e9481a992cc2ed6f345103bb82299b2
     at: '2026-11-27T21:21:14+01:00'
-    binding: 3b63011c98c4687b908a6b5c020e043e11ef0a28df37635bfd7001a42fe50069
-  e15cbf33b0ef4aec8853e24ca300e321:
+    binding: 2011235ac00cbf05623a4560f259772347fef836cc7dd58d9db6224a494d5bd3
+  710cdc93b8c6447794d88a3f23333dde:
     condition: effective
     supersedes: []
     operation: answer
@@ -8254,8 +8254,8 @@ events:
           targets: []
       meaning: 09901dcf6a7f6ea008cc80e95f401f105b27dab4bde539b7a4c1e3b44c15217e
     at: '2026-11-28T02:33:49+01:00'
-    binding: b4b06e804be706042ead81ee8749e0752d0455a14e4226bda4d8a1bd23694674
-  6dfd3f102e2a47a88a8751d5e4c3e0a7:
+    binding: 760e50c0a28f422985d2e4b93c11ac5ff4b29a4f351a85462b878b9caceb61f3
+  d409a112ae2a4fc4bb4b61ccb8a9a1aa:
     condition: effective
     supersedes: []
     operation: answer
@@ -8306,8 +8306,8 @@ events:
           targets: []
       meaning: 1444b12e3626a06e45f167121e724043863b067528f9261a3d9f5a81b6955608
     at: '2026-11-28T02:33:49+01:00'
-    binding: 20d4826540c2a3b3cff7c9021c9e049c739adcb27cd5d5c714b29238eb018af6
-  04c592bd48784cc0be4ccc8556e8dfaa:
+    binding: ed3e465f72d40c9e05cdcf654161dbaf1a934e3fb8111a520563513f3dd53b21
+  e1fa74c1f9974b9792019c199b78a237:
     condition: effective
     supersedes: []
     operation: answer
@@ -8358,8 +8358,8 @@ events:
           targets: []
       meaning: 6cda691f663de8436a24280a4aa6db52c63cd0f7a089c9ed5a2bfcd18cee3a00
     at: '2026-12-03T01:47:01+01:00'
-    binding: a37c84a28433dcfa96bbf9ce928cae8ce3c579ad265358fce6d62d586bdf9fe7
-  9e236670f9414ae2b7b357e9c05f8547:
+    binding: 0c58ba5f68fdf8ae7f769a8cfbcffa8966ccb28187f297f29356e154b5bf709a
+  3018f35d81e943e0b2f1d7dcd8b4338e:
     condition: effective
     supersedes: []
     operation: answer
@@ -8410,8 +8410,8 @@ events:
           targets: []
       meaning: a4e06561c99965ee117a97f5620578e25a0861726aa0f04b54f911914c2a957c
     at: '2026-12-03T01:47:01+01:00'
-    binding: ad9a05f5125608d1f64dc74da1736aeb283aeaa394afec4691f91036fcd3f3ce
-  6cb814642ba94381a3425c7a7b502075:
+    binding: 53f55c5140938cb8d0172de4d0cae92f9bbad4ce0b6cd4b805235ea598d408c5
+  975f03a3d9cf412ba77522ced9c402e2:
     condition: effective
     supersedes: []
     operation: answer
@@ -8466,8 +8466,8 @@ events:
           targets: []
       meaning: 992e062eda4e6fb90dcb335ef551d73f1a2497f60992e06222eb73b4bb2900b7
     at: '2026-12-04T01:32:42+01:00'
-    binding: 71937645efab713529a42ea8ced8b2ca35afb0605e724d5fd1d402edadfacb3d
-  19a2d722065d4d6183d74127ee918a24:
+    binding: 0e87d2709648492a122b4278d69d4e59655cacc3cd3b18fbcc004a1432742cb6
+  8036d87686854659ba718e0419bb9829:
     condition: effective
     supersedes: []
     operation: answer
@@ -8526,8 +8526,8 @@ events:
           targets: []
       meaning: 0ac9c86709b59b1f50468be9f375f28891097f9a7e8154394ef0d9a9f9403f54
     at: '2026-11-28T06:51:56+01:00'
-    binding: 1d3510b4ac1c4f5f6722aa38d08dc25ba22312f039a16d7cb97fa09844bfa0bb
-  7d0b12b3306848588cc5ef081e1f4748:
+    binding: a127847fc152390fb5139c45a5324f32e814dd958670b92d78212a34f93b57c0
+  814b2deffb7040dc8238631941766c28:
     condition: effective
     supersedes: []
     operation: answer
@@ -8574,8 +8574,8 @@ events:
           targets: []
       meaning: bb13e6199d5e55a8f9428faa10c8635b4ff5c9558bcab8154f1ad7e985328753
     at: '2026-11-27T20:46:08+01:00'
-    binding: 479f7d111c8fc8aa441ea4e08e07abcbee65ec80f49279391a3e984776d368be
-  d31d2dfc036247559a3393ec61054a3a:
+    binding: 590a5e8ce24672d042cc3edaea3f9b93b516d1ac4680e1ba71b8f39b1ed19589
+  a94a9dbef3774287a727f797bcefd298:
     condition: effective
     supersedes: []
     operation: answer
@@ -8622,8 +8622,8 @@ events:
           targets: []
       meaning: 6daa2fe3db4db95eb4207b4f9911007b52a1a0d76e913ba9cad959cba0543baf
     at: '2026-11-28T12:49:13+01:00'
-    binding: 2ae3172036c670ef9d9191b36f4ed9b23da4a0a7687ef0ab27b37245bd084459
-  b711880eac594b21acba633ebf4f639d:
+    binding: 0b8975249ef566843f8c6b1f79f8efa0066ca906af36f9cf109e05bc8dcd971d
+  82e92ae9b9134bc3a2aeb5a1b86aa896:
     condition: effective
     supersedes: []
     operation: answer
@@ -8670,17 +8670,17 @@ events:
           targets: []
       meaning: f51fd35d25560a926d88b25464783275be83c55d2fe6025591a2e94f42576381
     at: '2026-11-28T06:13:33+01:00'
-    binding: 34edd7e1e07d41a9575aeb9c0f1ef55e1f7f53837db8b3f3bfcb7306332b0fff
-  48af0c96512e44b0a63969c296ee9bd7:
+    binding: edbe232f74da381aa7c2ab37b235b795f32e8e3c25039e6ffc57b48045633f27
+  1d22cc5e85284c4d8687b1d616a3913e:
     condition: effective
     supersedes: []
     operation: answer
     where: ai:claude/ontology-review-session-749f16
     by: owner
     before:
-      decision/rigid-where-checked: 49f2a63e86d887a4f1cfc0df850b19427d44a82ed65473929fcd321c4fab6e29
+      decision/rigid-where-checked: 80ad8a698e4219d26e7c725ec221d8256b94385187946b14455466232ceb6bd5
     after:
-      decision/rigid-where-checked: 49f2a63e86d887a4f1cfc0df850b19427d44a82ed65473929fcd321c4fab6e29
+      decision/rigid-where-checked: 80ad8a698e4219d26e7c725ec221d8256b94385187946b14455466232ceb6bd5
     choice:
       decision: decision/rigid-where-checked
       option: how-only-not-seeded
@@ -8722,16 +8722,16 @@ events:
           - '  Option guide-not-principle: "Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships the guide (docs/guidance.md, Rigid where checked) to a new repository, not the principle; work to build"'
           - '    Reviewed option: {"id": "guide-not-principle", "label": "Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships the guide (docs/guidance.md, Rigid where checked) to a new repository, not the principle; work to build"}'
           - '    Additional effects: none'
-          - '  Question details: {"area": "kind-model", "because": ["decision/rigid-where-checked"]}'
+          - '  Question details: {"area": "principles"}'
           - '  Current effective answers: none'
           - '  Pending answers: none'
           - '  Authority: {"grants": {}, "owner": "owner"}'
           - '  Baselines (effective; omitted fields stay unchanged): none'
           targets: []
-      meaning: 58143310b86fa24c7e569c4110c78d42ded8c9079f0345ff996001985c8dabad
+      meaning: 5f07d5235a7347e0d9e1b8b8c5f82ee52b017fc732de44cc793e435ca292ec09
     at: '2026-12-03T01:47:01+01:00'
-    binding: 770ce7c266498f9fc9d8c65c5d0400119b983725df244027b429d2386019c6ac
-  0a8f84b66ce445319d3ea1b59502faeb:
+    binding: cda3502c6f5970e1db890faed44ffb03ddb87e785542f8288082e520551ddb33
+  f55f13631d684e22980a73c2aec1d453:
     condition: effective
     supersedes: []
     operation: answer
@@ -8782,8 +8782,8 @@ events:
           targets: []
       meaning: 936d607fd5e637fb406e889c77ae6968dbf13a1e6b5cd92771d9b9139e10fd16
     at: '2026-12-01T20:43:14+01:00'
-    binding: 4473109dd34bfd89a833c3c5296f5c5cc2555fce9908a0132d2f7c0d9f5e420d
-  f4dbb5d4abe0465daf619bc72279ebcb:
+    binding: 05cd56360ec60e37860fe4cf71c83ca8ff5587c05fdabedf9d7a74d353ac1d5e
+  197f6691e3014ec782e8d0939f390c8b:
     condition: effective
     supersedes: []
     operation: answer
@@ -8834,8 +8834,8 @@ events:
           targets: []
       meaning: 20685835c3af5918f0c682580e3fa9cb6e3e3cc5ba9eaa33b1381602d98bb589
     at: '2026-12-04T01:33:10+01:00'
-    binding: 0504e1c65f3d84de01e08b70a6022e1d1bac2186f0686de767c55092d416af4b
-  a84cecb0836a44ce8cae14821220100e:
+    binding: 1f1f8b42d3149f5739a23b0ac6430fdbf60e1bef4231fe587b46b62e5831834d
+  fcb9783069f740bab137e95c157eed83:
     condition: effective
     supersedes: []
     operation: answer
@@ -8882,8 +8882,8 @@ events:
           targets: []
       meaning: 0b11e31da65b37c3c1c7b9233d669817229e49fa306413d16b16521aba81d7c1
     at: '2026-11-26T16:54:36+01:00'
-    binding: e598fc681a64e5c1a2fbaf8bc9b3be3671c0db4f44b823a0085416e39d67018f
-  256168bd93e149acbfd87ab590eaf7fc:
+    binding: 779388fdba4ff0ec0b9cb36fedec76671ec268d2b833f685a99fdf7c066b0160
+  e4803dfbb5ef46439c656c72291ac63a:
     condition: effective
     supersedes: []
     operation: answer
@@ -8934,8 +8934,8 @@ events:
           targets: []
       meaning: a623b9e04474e606a9493a1931c21dffb03232df79d03d8f4f163481e1c906e2
     at: '2026-12-04T01:38:08+01:00'
-    binding: 08cce77e28fa082d427e9c81f64303715e53e02f22e9b4d82c47cf28b8c107d1
-  9e28b801264648d399bcf07097037f19:
+    binding: cfba8b61c2fdffd7e8221b122caabb11f3909cc827ee89ba12a9b94b2306e4c1
+  9ce9e6a1d8d24e1ca33e2dbd46d23584:
     condition: effective
     supersedes: []
     operation: answer
@@ -8990,8 +8990,8 @@ events:
           targets: []
       meaning: 6d8a659fd4369d7b875f131349a26b852318aa17b99806be4e02d8f6b4d301e6
     at: '2026-12-03T01:47:01+01:00'
-    binding: 68224fa6a45149ac463ba7a640bd38df1abe363799c9b9adab06819a56003fa1
-  b69683ebf70b430c8e3da6debd526b5b:
+    binding: 7587a35fe4570e37afa4d4951fa8c5b66ac749863e5cdc3466a7cf2dc6b0f424
+  91247d38f7184e84b2455cd2f4d4a136:
     condition: effective
     supersedes: []
     operation: answer
@@ -9038,8 +9038,8 @@ events:
           targets: []
       meaning: cb329a477f66438e22977a216ba5793a5cc0aa6acebacb19274eaedb3caa0209
     at: '2026-11-20T03:51:47+01:00'
-    binding: 2ee647d660370b085f52b5d29fca26bb30b1e65b73a7d2ce79c90c6a78403b42
-  8d9eea4837d043a79fee9c225e46623c:
+    binding: 958dc8de7078056830fef893986b50c84f9bf9a9e98e4dfbb57a85645a5a230c
+  3a0514d6508641ffa847858caa713218:
     condition: effective
     supersedes: []
     operation: answer
@@ -9090,8 +9090,8 @@ events:
           targets: []
       meaning: 614d3fb0e70c7005834b06b1aedf61f3c633be6140814a9db72df521d46710fa
     at: '2026-11-28T12:48:58+01:00'
-    binding: b6984c484911d8a63167df72d6f46bcf3079d550c18888f86ab813932ca8b498
-  86cddae9ea8344afab73c6e4033a3238:
+    binding: 6f9f6805cc844bf5ca26f292dba3e9f4d51ac791864e0dbb39173c986df8af27
+  3ebb87b6461942ea88cdc3f813ecf2bb:
     condition: effective
     supersedes: []
     operation: answer
@@ -9142,8 +9142,8 @@ events:
           targets: []
       meaning: 10face253d000331c5a8629f0615a5178a1d402660760463b2f24c6c17e14154
     at: '2026-12-14T09:36:57+01:00'
-    binding: 4fa6776a803fdad3242d7791f854651414f172523181bdbc2bd69a7e0ea400a5
-  7c01861b399d4b5b95aa43307bdb0484:
+    binding: 2ef3dd00cebb3ca10a4b9e8a1a7e7e09f8e7dfdc9e46038b9b2fefbe6507087b
+  3734a9891d1646b0aaf0a7ac8c5e3693:
     condition: effective
     supersedes: []
     operation: answer
@@ -9194,8 +9194,60 @@ events:
           targets: []
       meaning: bb75106148af610d70b8d779df8fbc8de41bed7daadb18c1925fc9d84ac3b6d6
     at: '2026-12-14T09:36:36+01:00'
-    binding: e2681e40af4b19cf6c2bc750cd961a916b3638bdf10675a368b65de99e46a22e
-  fef28af358224e558230aacf3503eac1:
+    binding: 19a21a51e53bd4f43ed6db427ad05b7b26dfe85b991938b432108640b8b0e2b2
+  3c5b68b16b5240a4bf0511dfe0beffe1:
+    condition: effective
+    supersedes: []
+    operation: answer
+    where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
+    by: owner
+    before:
+      decision/v3-convert-id-clash-kinds: c3f74b30395789ff88be30a531fdec5e2160e64489bf249c9e80723e5ba5a5e2
+    after:
+      decision/v3-convert-id-clash-kinds: c3f74b30395789ff88be30a531fdec5e2160e64489bf249c9e80723e5ba5a5e2
+    choice:
+      decision: decision/v3-convert-id-clash-kinds
+      option: merge
+    said: Merge each pair of one id into one v3 entry that keeps both sentences.
+    receipt:
+      cards:
+      - decision/v3-convert-id-clash-kinds
+      targets: {}
+      effects:
+        decision/v3-convert-id-clash-kinds#merge: 989e96978913653c982e60025d7f344096fc5274186d0df712c2273a8de6c827
+        decision/v3-convert-id-clash-kinds#refuse: a4199c8a1161b418c35e05d3cd0614ac17509008a5c8117f7316ea64f129f9bb
+        decision/v3-convert-id-clash-kinds#rename: 69eb46644e0d967010055f15d85e2c737ac88519c8ef76e993b7689124d09f5e
+      authority:
+        decision/v3-convert-id-clash-kinds:
+          owner: owner
+          grants: {}
+      display:
+        header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+        cards:
+        - id: decision/v3-convert-id-clash-kinds
+          lines:
+          - 'decision/v3-convert-id-clash-kinds: "v1 holds an entity and a term of one id, and a principle and a decision of one id (5 groups); v3 ids are global. What does the conversion do with each pair?"'
+          - '  Common effects: none'
+          - '  Option merge: "Merge each pair into one v3 entry that keeps the id and carries both sentences" [proposed]'
+          - '    Proposal: {"chose": "merge", "heard": "The coordinator relayed that this id rule is the gap behind class A (10 decisions); lean: merge both.", "why": "A pair of one id names one concept twice; merging keeps both sentences and invents no id, as the rule and decision pairs show."}'
+          - '    Reviewed option: {"id": "merge", "label": "Merge each pair into one v3 entry that keeps the id and carries both sentences"}'
+          - '    Additional effects: none'
+          - '  Option refuse: "Refuse both sides of the pair, as today, and list them for you"'
+          - '    Reviewed option: {"id": "refuse", "label": "Refuse both sides of the pair, as today, and list them for you"}'
+          - '    Additional effects: none'
+          - '  Option rename: "One side keeps the id; you name a new v3 id for the other, pair by pair"'
+          - '    Reviewed option: {"id": "rename", "label": "One side keeps the id; you name a new v3 id for the other, pair by pair"}'
+          - '    Additional effects: none'
+          - '  Question details: {"area": "kind-model", "because": ["decision/v3-convert-v1-answers"]}'
+          - '  Current effective answers: none'
+          - '  Pending answers: none'
+          - '  Authority: {"grants": {}, "owner": "owner"}'
+          - '  Baselines (effective; omitted fields stay unchanged): none'
+          targets: []
+      meaning: ff671064e9f73f5173ba4bfaa510fdab4d4952f0668b627b9c902ae1984fe425
+    at: '2026-12-17T05:57:54+01:00'
+    binding: 356a03664c0406cfd3bac26d56ce3c3c1cc64691ad0e1f1ba2150524dcd2c7ca
+  44f1c857b5d6469aa283d61a4ea45a75:
     condition: effective
     supersedes: []
     operation: answer
@@ -9242,8 +9294,8 @@ events:
           targets: []
       meaning: 629ec426f40730defdcf5842a8c85f9359a825adde4ddcbc136ebaebaa73162b
     at: '2026-12-14T10:01:28+01:00'
-    binding: a1293cf18503709f70fbebbb566de243a7afbbb0d4c02d9077e6cef91427f5aa
-  70007c93d0564b0fa16014a7a363cc9e:
+    binding: 1731d7bd46667d6d49d87c32029f399ff0882c776d495a2441a1a540f31c1df5
+  4d37f31b8c4a49c085b31361ac5fa793:
     condition: effective
     supersedes: []
     operation: answer
@@ -9290,8 +9342,8 @@ events:
           targets: []
       meaning: deb90c8868c6492adc9294055bc81870bd5339b9eb1bc6f3debcdfdded82b9c5
     at: '2026-12-16T03:37:57+01:00'
-    binding: f0188cf036ba2c560c5b55df804f4dc0dbe7381305cf8bb9b073a305275b70b4
-  bab8eea61e104cb082b99e029fddee4c:
+    binding: 5891ce81e0e905ee07442fbf3888a617af83cf6842d5c574b863f2cbe2618a1b
+  06748ef7bc8249fba99221a54ae1294b:
     condition: effective
     supersedes: []
     operation: answer
@@ -9346,8 +9398,8 @@ events:
           targets: []
       meaning: de69fcf5a79c100b13d2b0caf7b039d42804ce3d26187a76870b39c7a006e06e
     at: '2026-12-14T13:51:11+01:00'
-    binding: e709bec0e444e6e9b8668a78e6228f40e222681eedf0c7ed234d86cfeada0eb2
-  b2fda63e19a743a4a586194256125a8d:
+    binding: 625e3571614db6bab624b118f9347daecf97a90716dadea877162638978546ab
+  a80f33138fd94b639e27310b7263f50c:
     condition: effective
     supersedes: []
     operation: answer
@@ -9402,8 +9454,8 @@ events:
           targets: []
       meaning: b1d62260bbced559714f375d1b115a30903d68b35fbdf7aeb381a7b6fc23651e
     at: '2026-12-04T01:31:52+01:00'
-    binding: 74c9a917a669bdfca9afc76bab1c51ebdcd4e17f26b9c5f2536653b3afc4ab8b
-  178dd06967604604891d5a4ca5b87e88:
+    binding: 0153e85f5a588316619bdd4c3615da3da564c42863624110b727b50b9c2a453a
+  5c3bb345d91b4a71ace1815f207fcc10:
     condition: effective
     supersedes: []
     operation: answer
@@ -9474,8 +9526,8 @@ events:
           targets: []
       meaning: 8f05918fb355df3524132a55f5937d93664c58990fa8cbed0363945cbbcb66e0
     at: '2026-12-04T01:31:27+01:00'
-    binding: e834fd2e761bb94fa1c3c43d1492d8abec28724277b305a4d8db6f84f0294400
-  7c6af86621134e0cafa06ce6188f0972:
+    binding: a846e0dbb27207347feec00391ac95d48d2ad37630384f0715d8b3baf526f44b
+  75c03581a6b34575842ad4db298ff82a:
     condition: effective
     supersedes: []
     operation: answer
@@ -9522,8 +9574,8 @@ events:
           targets: []
       meaning: 052f20a83e7184932468821218fa04232ed8518fb0bbd5c60e911794765e56ee
     at: '2026-11-27T04:36:54+01:00'
-    binding: ee2e46b4cdcf476f0edd3631e47295f2fafff36278bc9331b7018743dddf5b2e
-  f0aa5917f5dd4d8089f5c2fc8a43a0c5:
+    binding: c43e3eb5392054b39e4beab76858da2fd9f4aca53b8016ceabf737dbfdf8545e
+  f45b3c38f5d04d7bad14ef6d5a9c7ab4:
     condition: effective
     supersedes: []
     operation: answer
@@ -9570,8 +9622,8 @@ events:
           targets: []
       meaning: d858b83a187dd3f50fb0a6fd64bc2d4881c3ff4524f07d5d1fd2339aece124f0
     at: '2026-11-28T12:48:33+01:00'
-    binding: 7fb5a9d29aa04647a3e7e1abe9ea9b6cc9802822fe4abc4400ff2d911414fc41
-  f4f7313035c142f7850d9eda415c36ec:
+    binding: 976faa4f12bb6226b67db1ab7126a00b652926c5cce635127926051f3013aeed
+  91766022d7864112b52cf073a827c595:
     condition: effective
     supersedes: []
     operation: answer
@@ -9618,8 +9670,8 @@ events:
           targets: []
       meaning: b35fe028ca8b57038c2ac3146b3f22ff81e6d402aff45a9d633a11f614d4ea34
     at: '2026-11-28T02:00:06+01:00'
-    binding: 719d69a569efc77333b5912901361946af433eff0b85e0b68a0214ddd1db3a58
-  efceca9bc9c84b65b41b10fb3cccc069:
+    binding: ffbb66b1dd3d121e6a1361c93921c7a26359bfa1ff06b8aa637ea7d8dd7fdade
+  1812d6b7f9af434b817d003a99253c97:
     condition: effective
     supersedes: []
     operation: answer
@@ -9670,8 +9722,8 @@ events:
           targets: []
       meaning: c69b60c46edc8a9d06e107208b21b3b5e157d078eb13d83e1540edc301e3c107
     at: '2026-12-02T06:22:08+01:00'
-    binding: 14ba5dee767d3d14e12458afdb65c9406c36a160c655ff457f2d883f1692f3bf
-  410413298ce745b79d61dc7437528316:
+    binding: 8e983e7529df91a6aec7f3c43c321b6c91d604fbdd9351ce63983d769d65c248
+  f1f5eae559294d948cc58eecdec5d499:
     condition: effective
     supersedes: []
     operation: answer
@@ -9719,8 +9771,8 @@ events:
       meaning: d4cca49effb5cafb0addf3171867bf99102091a318e2372c9f73d1093a9ebc86
     note: 'Hedged: rarity of slice alone is not his reason; simplification is.'
     at: '2026-12-10T00:38:58+01:00'
-    binding: 383a6f70273d866ebd28c9f0e317c2fd100d4fcb9a92c520526dbd7162afe007
-  d09de072046046f1b964629405ccdb3c:
+    binding: 8795e006b5c7661206ccdae50c6827b85ccf17443ad7129ba7f550cf54a072f0
+  6a2459e1c2614189ad3ca97d15993f3c:
     condition: effective
     supersedes: []
     operation: answer
@@ -9771,8 +9823,8 @@ events:
           targets: []
       meaning: 43ae855ea26318221234c3e3ee1de286aea4dd53d4cf66be96a1c101fdfdb9de
     at: '2026-11-22T17:12:03+01:00'
-    binding: b9d56568a996db4a69bc86eb10d9b3697e678c238f696cecc92ec5bec312a067
-  1c7a993dc5b24df18f6e0a97b65eb60d:
+    binding: 54d653da5ddf98a452f2cfb3db267fae17437c07e2db9d175cec34780f8e629d
+  cff4a1c871e24049881cc5d171314dec:
     condition: effective
     supersedes: []
     operation: answer
@@ -9827,8 +9879,8 @@ events:
           targets: []
       meaning: e82f1c423b5022f2592c28fdaebc291ac63a5d5d3043d5a84daa084c739ce6d9
     at: '2026-12-03T01:47:01+01:00'
-    binding: 05ce1d5f70c52745530e8dbaa83d3990eff11d62ab2face22627a843c2111eee
-  f5356e1ec8274a67aed2c27e02224617:
+    binding: b54653d1c018fb9056d3bfb40b99fc3fde9a936d44528680c147ef705242175a
+  5c39c77ea49041c9911b72ee52a4caa8:
     condition: effective
     supersedes: []
     operation: answer
@@ -9879,8 +9931,8 @@ events:
           targets: []
       meaning: a167216db70852fc2c0745e70638f924458f0b320eeeb8f2da03b2df3a1ba53d
     at: '2026-12-01T22:51:41+01:00'
-    binding: ec450c44382e4e2628056f8dd4f01cbb5f47e839c8f1734f4f3d45b9234838bc
-  c81e29e8232c48d59628c1fff86edfbd:
+    binding: fd78512d7e90d5d7a1dc922fcf244b4f72595c24a7c4848576a33786b47aa5d3
+  bca22da6a03a4d84b3f28913ee3d4fa0:
     condition: effective
     supersedes: []
     operation: answer
@@ -9927,8 +9979,8 @@ events:
           targets: []
       meaning: 5c5be62dfa0aeda8877ab9a4a79b0a3c67bca70faa06f48d765095c644eccedb
     at: '2026-12-01T22:50:18+01:00'
-    binding: f5b2cf8edcff659e950221864bc38b7a70c498d72f04291ce6e5fd971a847b43
-  f15ab1c982d34411a59cf8a9379b8003:
+    binding: 447d4bca3328158ced6ef5d9a1d1f5fbec582bacb39a64bf824c4ef80b700327
+  4e780c921c9a4d9d88269e0ed417cfcb:
     condition: effective
     supersedes: []
     operation: answer
@@ -9975,8 +10027,8 @@ events:
           targets: []
       meaning: a3c8713cedefb9aa62f500a2dc7e27717b26ae0c3272b9af37f8752291eccade
     at: '2026-12-01T22:48:02+01:00'
-    binding: d1836628040fe0dc20a9a6b9544a77d88fc35c641c14653e6aeba39cd23308a7
-  9f2e633331ef43f0ba0b18da330599c8:
+    binding: 0eed20266c462ebc863dcde459261febb8364a392e28235f55db613243fbc6de
+  297f7961835c4c159098da3b54d1aca2:
     condition: effective
     supersedes: []
     operation: answer
@@ -10035,8 +10087,8 @@ events:
           targets: []
       meaning: f0ee7ab1b40dbd090f85ba090d045ef04ec64e4c557d05fe988bc8c2d4d4fc6d
     at: '2026-11-28T20:51:46+01:00'
-    binding: c870f9176be5910eeb05c71c0236cf238b43822c345698255702354b399c178e
-  e4523c84405b4758b7332fd005e9ca4f:
+    binding: a8a0adb658550027c368dddfe1e4e3314a4029df664602c2e994e12e63535b19
+  c5528be9c2b847bd8f6955331bced002:
     condition: effective
     supersedes: []
     operation: answer
@@ -10083,8 +10135,8 @@ events:
           targets: []
       meaning: 44db84e099135e771e4ca2c5ec2b811a1118b30fef6329803df99af5a994109f
     at: '2026-12-01T22:49:51+01:00'
-    binding: 298922af4afbfdf6d0e7bf5636087826902662845a4318f15ec421697b7b2379
-  56153ad8ead74c1fabe0248c61fe01ac:
+    binding: 8856aa8c452432a56135d24f78a1a2b8bbe8e9dee95c68f069f37da942ba2b5e
+  0524255d11664869ad42f17f0ea0dd40:
     condition: effective
     supersedes: []
     operation: answer
@@ -10142,8 +10194,8 @@ events:
           - term/decision
       meaning: a8e4f735adf489cd83f6307e1677aa6b55ce5d7c6093e98e0d5b1f929f657c17
     at: '2026-12-10T21:45:31+01:00'
-    binding: 74eff43f8509cb1093e4149f51d2c8230ac27084591a7a04f0c96d2f57acd121
-  05a4ba96ced84257befea2ca095fdd8b:
+    binding: ddfc84d15841e5e279e43fe6a2e8f06a22ebbfa43ecec334e16922b96beda8de
+  838d6cfc7c0748379ee22b0eccb6a6d2:
     condition: effective
     supersedes: []
     operation: answer
@@ -10190,8 +10242,8 @@ events:
           targets: []
       meaning: cc521b227ec9474f3aa102d1f08b8d73f7f7348091480ea0d9dd702240cdd215
     at: '2026-12-01T22:49:10+01:00'
-    binding: 5cb4b6cbbbb5deeed5499d44dd42f6bfb9d44e757f1ab0e5f2e78afef39c864c
-  d41c83d66fa14568813fa137fa32a8b7:
+    binding: a5d6b8f1cbacef9e15c90dce4f75ff9cb74d6c53039bf15210e97766af1293f3
+  719683f627794d4a94e4b8b932d3bc5e:
     condition: effective
     supersedes: []
     operation: answer
@@ -10245,8 +10297,8 @@ events:
           - term/decision
       meaning: ebf8a1a65e9101c64631abd422fcc36bf62ee5a1df2349cdd23d5747e9e7f9a8
     at: '2026-12-03T03:57:12+01:00'
-    binding: f4f5e2fe1403ec6905917aef0472218022f6cf503ab4bd9dd04ae1da0fb30559
-  94cd448c0cbe4753bba9f62e6f2a5c83:
+    binding: 9a51e37aa437cf50ec4962a9c8f3a8ddc8b19e273dc5ea2fb9ae5013112f56d2
+  1aabbf475dce47789200e43aaf0e6166:
     condition: effective
     supersedes: []
     operation: answer
@@ -10300,8 +10352,8 @@ events:
           - term/decision
       meaning: e3d2c81272631973dcb27f8a46d3f6f145a3ce5eaf08fd2cb8050a3094e9db7c
     at: '2026-12-03T01:47:01+01:00'
-    binding: 80502fb6a23c327a0e697ef7daf77a3b83f165091c24aa0365c2718df417da72
-  52cf4498e79d47b69dcb012138bba72d:
+    binding: 0a483a4f00f60e0787f6ab228aca6d64093a2c60d21436f9c8aa2a86c9244ef0
+  3e0c4164683d4c41bd4605e53a044946:
     condition: effective
     supersedes: []
     operation: answer
@@ -10359,8 +10411,8 @@ events:
           - term/decision
       meaning: 20a6ee5e9ca323e32b932f23e33020ba7aceee344e8c50086821c578fa9a6c82
     at: '2026-12-03T01:47:01+01:00'
-    binding: c10d76d2e56a00cc8d8d8906d269dfe893626196f9510395c908b4df250e9d57
-  6a2497e33caa4c1ab5eab60e34e6025a:
+    binding: e5470f4fe1e7f714eb547643c577d38862393187fed6b7fe66255b20cae717f9
+  e2122601b8654f2b89b2d6c709a3cf56:
     condition: effective
     supersedes: []
     operation: answer
@@ -10414,8 +10466,8 @@ events:
           - term/decision
       meaning: a393d3a9f6d36feb1f64cbc15aff7182599ab8e47f8fe51f762efcdae55d0717
     at: '2026-12-03T03:57:12+01:00'
-    binding: a46f36b4cac756b64d3c5b0ff7d237ce2c519a42175fc1703c8ad0fc8b2de2e8
-  100e82632ac047b4a3577b2557b663a1:
+    binding: 2707b3ebc0dadc008f485f8fb9e7bb6107e9053d3cf4aff8b5520478c51d88d4
+  bf4b1856ee934fd4ae4cc13321a93a6f:
     condition: effective
     supersedes: []
     operation: answer
@@ -10466,8 +10518,8 @@ events:
           targets: []
       meaning: 2644f2b7a8b27b10fab5a8e4081008e5c40dc193d778ebe56a621e8f91128388
     at: '2026-12-02T06:24:40+01:00'
-    binding: 761f6650e5af4b4e8b0550edfd39d7decd19e7879b775695d9555268a8e9eef3
-  2899ce9785264de1904e301143a5ded0:
+    binding: 895fab3744b2f028a1de999edea53c68bc10e5fa563a576f7a4ad5dd43e0a2ae
+  d314c352587445a3b9f3edd92d634cf2:
     condition: effective
     supersedes: []
     operation: answer
@@ -10521,8 +10573,8 @@ events:
           - term/decision
       meaning: 2831e7f217ed4f7f20bed91852c65ad9a8aade5e52fa2d3340f48f1cefeca955
     at: '2026-12-03T01:47:01+01:00'
-    binding: 6afc65de9c2a113bfa105dec8c2c0ba7158f323add6ab649a75c6b2820669f04
-  a87dd92556414a56a95cc0da034895ec:
+    binding: 92dc2d90eee37612c7e68a3a86f41fdf5e6fd53d0b0aa38cf22a23fd2f2376ee
+  6590efbc444a4ab7a41453ff4749c30a:
     condition: effective
     supersedes: []
     operation: answer
@@ -10574,8 +10626,8 @@ events:
       meaning: f64676428cb911f66fba2b753fcd0d40000e9acd4d1e7eeb60e5e9ed9b305e3e
     note: Asks whether glossary words should count less, or the limit be tighter
     at: '2026-11-28T20:47:38+01:00'
-    binding: 82fbd2a31ba3c10ea3865264daa28d0d1fba364707c58f30a7f37bd08dd2823b
-  399f85831d70410d8a2a3fe42d262bd5:
+    binding: 9947786dbe29da57e59feb7a64f9ac5bd2b44cba8a73bf2d925d13e3fbeb7488
+  80f85e43a06b4eeca1e2f553d7922a25:
     condition: effective
     supersedes: []
     operation: answer
@@ -10622,8 +10674,8 @@ events:
           targets: []
       meaning: d7d050cae097ed22ea1736244267bf1db49fe5c612f309aaf5a19e6c9886d4a0
     at: '2026-12-01T22:48:57+01:00'
-    binding: 74e8ac56f7857249d7cf33bded805ac99e19a423c8a6c2a0d878227c52e3004c
-  a602110c9898438ab01989d30f49bbf7:
+    binding: b96c6c30d0744a20b3c0085e2af1ee55d79580ea462431e94d420d2556fde799
+  431df726a5f546ce8c2d515fce1ad4ba:
     condition: effective
     supersedes: []
     operation: answer
@@ -10670,7 +10722,7 @@ events:
           targets: []
       meaning: a0154535cff7fdad8cb72f556833ea70523a0e6ce40f2815393dffdffe50ef4c
     at: '2026-12-01T22:50:32+01:00'
-    binding: c4af2f4471a98ba7abe16371fb468f4a9d517428b24e04d2eb94a9b37c500af9
+    binding: fa8c9e9741a4a4f688c8f11f48731a01e6bb388a1d656bec26c3b92d53d9fb40
 content:
   57488dc692c7329d92194563aa1073d39f14c3c421e46026e700b9df4215fa08:
     id: no-flexibility-until-needed
@@ -11742,6 +11794,13 @@ content:
       kind: start
       source: unknown
       to: flow/write-under-the-lock#steps/lock
+  9bd5f7c801f714ea92bac0e989a3832c25e333736ccbfceaa3ee190ad27a2281:
+    id: agent-hooks-print-what-is-owed
+    kind: decision
+    area: capture
+    says: Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix.
+    applies_to:
+    - term/entry
   0252835b3173a98db539268c0b6c007642cdf6ef3bc09e843ded54ec1f89c38c:
     id: agent-hooks
     kind: decision
@@ -11768,13 +11827,6 @@ content:
       chose: start-and-stop
       why: 'A hook reaches the agent at the moments it forgets: a new session, a compaction, and the urge to stop early.'
       heard: Hooks like beads, for Claude Code and Codex, telling what is still pending at start or stop
-  9bd5f7c801f714ea92bac0e989a3832c25e333736ccbfceaa3ee190ad27a2281:
-    id: agent-hooks-print-what-is-owed
-    kind: decision
-    area: capture
-    says: Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix.
-    applies_to:
-    - term/entry
   0ec98e1582c4ab014c4a969903eb7d892575c10fa3fa42abae26d2a62568aaec:
     id: capabilities-realize-goals
     kind: decision
@@ -11796,6 +11848,16 @@ content:
     proposal:
       chose: named-goals
       why: A recorded answer and a delegated answer keep every requirement agreed or still answerable; showing the product's limits is understanding the recorded product.
+  d12bdfafde74c4b19c6e1bb591157f9552a84a42fcea00dbc02cb4df4f9e67f2:
+    id: store-words
+    kind: flow
+    area: capture
+    says: When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.
+    src:
+    - location: src/ogy/writes.py#said
+      revision: unknown
+    because:
+    - pain/guesses-look-decided
   f25efea467193ddab4acdb1f570e82e73ef7d078d13ef7795f2b64a051b95216:
     id: answer-under-delegation
     kind: flow
@@ -11813,16 +11875,6 @@ content:
     says: ogy shows each product step the software cannot yet carry, and for each software limit the product steps it holds back.
     because:
     - pain/decisions-go-back-and-forth
-  d12bdfafde74c4b19c6e1bb591157f9552a84a42fcea00dbc02cb4df4f9e67f2:
-    id: store-words
-    kind: flow
-    area: capture
-    says: When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.
-    src:
-    - location: src/ogy/writes.py#said
-      revision: unknown
-    because:
-    - pain/guesses-look-decided
   985061aafb1ef2563c65539b44764ecd481f11c28134c28696af09cb52265daf:
     id: dont-know-answer
     kind: decision
@@ -12224,6 +12276,11 @@ content:
     proposal:
       chose: one-band-deeper
       why: The panel adds what the canvas cannot show at that zoom and never repeats it; one renderer keeps it small.
+  8a640e1a1d0589b8b85a13a840358599315b14b69abf79753931ef0cc1620ecc:
+    id: recheck-in-the-tracker
+    kind: decision
+    area: inspection
+    says: A recheck is never a tracker task of its own. The sync makes a task only for a work item that needs hands and lists each recheck that change caused in that task and under the change in `ogy work`. A recheck that goes red is deleted from both, and its entry, now unbuilt, is a task of its own.
   277dc207a4337b5a2a8b2485b18db2cb74d8ff8d3e36ead9c9545f7c213c96b9:
     id: recheck-is-a-task
     kind: decision
@@ -12249,11 +12306,6 @@ content:
     proposal:
       chose: inside-the-change-task
       why: A task is work a person takes; a recheck clears itself in the next green run, so a task for each would bury the one item that needs hands. Printing rechecks under the change keeps them in view.
-  8a640e1a1d0589b8b85a13a840358599315b14b69abf79753931ef0cc1620ecc:
-    id: recheck-in-the-tracker
-    kind: decision
-    area: inspection
-    says: A recheck is never a tracker task of its own. The sync makes a task only for a work item that needs hands and lists each recheck that change caused in that task and under the change in `ogy work`. A recheck that goes red is deleted from both, and its entry, now unbuilt, is a task of its own.
   ecc99f64c47539a77a71e5f3e72bfcfe6a3eab87c7aefa50020e086a5afc08e5:
     id: show-what-does-not-exist-yet
     kind: decision
@@ -12286,6 +12338,11 @@ content:
     proposal:
       chose: from-rows
       why: Deterministic and closes the write-around; the harm-tag term would be sharpened.
+  d22d711b8c8d1e377c5e126c862ca49226c996826190ab51081ba9e9b5b083ea:
+    id: sync-logs-its-changes
+    kind: decision
+    area: inspection
+    says: "`just tasks --apply` prints on stdout one line per task it created, rewrote or closed, and per error it found, with the task's id and the work item's key; a move shows as one close and one create. It writes no comment to log a change; a task's history is the tracker's own record of its rewritten text (`bd history <id>` today)."
   eb8383f7c4e6120067be5d9c0bbb50327caa7f21a70c715faa4707043487631e:
     id: sync-log
     kind: decision
@@ -12323,11 +12380,11 @@ content:
       chose: stdout-and-tracker-history
       why: The tracker already keeps every version of a task, so a comment per change repeats it and buries the comments people write; a repository file conflicts across worktrees. The only comment left is the reason a claimed or touched task was closed (`product/inspection/decision/task-and-work-disagree`).
       heard: Not sure comments are right for the history; the tracker may already keep each task's history if the description is rewritten.
-  d22d711b8c8d1e377c5e126c862ca49226c996826190ab51081ba9e9b5b083ea:
-    id: sync-logs-its-changes
+  bdc19793e84712c1b6b18f46ead46d385857cc38e2e6f8e176783ef330d1cfe4:
+    id: task-follows-its-work
     kind: decision
     area: inspection
-    says: "`just tasks --apply` prints on stdout one line per task it created, rewrote or closed, and per error it found, with the task's id and the work item's key; a move shows as one close and one create. It writes no comment to log a change; a task's history is the tracker's own record of its rewritten text (`bd history <id>` today)."
+    says: "When a task's work item is gone, `just tasks --apply` closes the task. Before closing, it prints the task's text for the entry as it now stands: the text `product/inspection/rule/task-text-carries-the-work` names, without the statuses, the proof and the built rows; when that text's fingerprint differs from the one the task holds, the task is rewritten with it, so a closed task reads as the work the knowledge base states, never as a report of delivery. An unchanged task is not rewritten, and the task of a removed entry is closed unrewritten. A task closed while claimed, in progress or touched gets a comment saying why the sync closed it. When a work item is still owed and no unclosed task holds its key while a closed one does, `just tasks` prints an error naming the task and what is owed and exits non-zero; `just tasks --apply` still writes the rest of the plan first. Nothing is set back to work, and a person decides."
   8259a362335f21885bcf4deedde48f9d6867c78b062941770171e4f0278b3b61:
     id: task-and-work-disagree
     kind: decision
@@ -12360,16 +12417,6 @@ content:
       chose: close-refreshed-owed-is-error
       why: "The owner's own words: a closed task keeps the work as the knowledge base states it, a task closed in another state says why, and a closed task with owed work fails loudly for a person to decide instead of a silent repair (`software/ontology/decision/error-first`, `constitution/principle/deterministic-first`). The rest of the plan is still written: one owed task waiting on a person must not hold back every other task the knowledge base changed, and the run still fails."
       heard: Comment when closing in the wrong state; refresh a changed description first; a closed task with owed work is an error for a person.
-  bdc19793e84712c1b6b18f46ead46d385857cc38e2e6f8e176783ef330d1cfe4:
-    id: task-follows-its-work
-    kind: decision
-    area: inspection
-    says: "When a task's work item is gone, `just tasks --apply` closes the task. Before closing, it prints the task's text for the entry as it now stands: the text `product/inspection/rule/task-text-carries-the-work` names, without the statuses, the proof and the built rows; when that text's fingerprint differs from the one the task holds, the task is rewritten with it, so a closed task reads as the work the knowledge base states, never as a report of delivery. An unchanged task is not rewritten, and the task of a removed entry is closed unrewritten. A task closed while claimed, in progress or touched gets a comment saying why the sync closed it. When a work item is still owed and no unclosed task holds its key while a closed one does, `just tasks` prints an error naming the task and what is owed and exits non-zero; `just tasks --apply` still writes the rest of the plan first. Nothing is set back to work, and a person decides."
-  4050a0fe726b8ab11a71e39bf53fb28912e86a98e6e928efafb07f18665d92de:
-    id: task-text-carries-the-work
-    kind: decision
-    area: inspection
-    says: A task's text, printed by rule from the knowledge base, opens with what the task achieves; then why (the pain, goal or decision it serves), how (the rules and interfaces it touches) and when (the decision and the answer that made it, with its date); then the full brief of `ogy work <address>`. It is written for a person reading the task now, later or in a UI; whether an agent reads it is not decided here.
   2e6541ecbfc316bf32e53d2ebdafda1e08b9f15ef6c350376dedd67d9b97cfee:
     id: task-body
     kind: decision
@@ -12397,6 +12444,18 @@ content:
       chose: what-why-how-when
       why: 'The owner reads tasks for history and in a UI, where no command runs: the text must stand alone, opening with what the task achieves so a reader can stop there (`constitution/principle/made-for-minds`). Printed by rule, it stays the same for the same knowledge base (`constitution/principle/deterministic-first`).'
       heard: "A task's text must carry what is needed to start the work: what, how, when and why, for people, history and a UI first."
+  4050a0fe726b8ab11a71e39bf53fb28912e86a98e6e928efafb07f18665d92de:
+    id: task-text-carries-the-work
+    kind: decision
+    area: inspection
+    says: A task's text, printed by rule from the knowledge base, opens with what the task achieves; then why (the pain, goal or decision it serves), how (the rules and interfaces it touches) and when (the decision and the answer that made it, with its date); then the full brief of `ogy work <address>`. It is written for a person reading the task now, later or in a UI; whether an agent reads it is not decided here.
+  b8ff54a2961d503cadded468b6d63a41bdc5442d2dad944810f57644cb8349dd:
+    id: task-label-is-a-value
+    kind: decision
+    area: inspection
+    says: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.
+    applies_to:
+    - parameter/task-label
   88925bba1dc95b41d13d3e5debbc9ae0361c045e6e02c24a7ad8b630df274bcd:
     id: task-label
     kind: parameter
@@ -12405,11 +12464,6 @@ content:
     value:
     - kb
     unit: one of
-  0dbf0e0a1651973cb19391ff96931dc56fd5fab7b0ae94c6830271d74dd4c426:
-    id: task-is-labelled
-    kind: decision
-    area: inspection
-    says: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.
   78a8b0036b9355a4429268999aa0e1d1dcf629a6b823e4aa77ebf6337eaae66d:
     id: task-labelled
     kind: decision
@@ -12476,13 +12530,11 @@ content:
       chose: label-kb
       why: kb names where the task comes from, the knowledge base, and outlives a rename of the product; spec reads as a document, derived says nothing of its source. One label marks the sync's own tasks, so every other task is left alone with no triage and no manual label; the name is a value in an enum, so a rename is work (`constitution/principle/deterministic-first`).
       heard: Label kb for filtering; the link stays; the name is a value that can change.
-  b8ff54a2961d503cadded468b6d63a41bdc5442d2dad944810f57644cb8349dd:
-    id: task-label-is-a-value
+  0dbf0e0a1651973cb19391ff96931dc56fd5fab7b0ae94c6830271d74dd4c426:
+    id: task-is-labelled
     kind: decision
     area: inspection
-    says: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.
-    applies_to:
-    - parameter/task-label
+    says: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.
   2d65392eea19cbac8b897c61ac80015250f4f14edd52f225abfcb61c955f0b1c:
     id: tech-change-sets
     kind: decision
@@ -12499,14 +12551,6 @@ content:
     proposal:
       chose: dependency-rule
       why: Uses kinds that exist; the rule's proof makes the rewrite checkable.
-  4b7e2a8b7937ff86bbc7284467d80bbfec5431228c06f3163fb0cb4251182230:
-    id: tracker-written-from-main
-    kind: decision
-    area: inspection
-    says: "`just tasks --apply` writes the tracker only when the commit it reads is main's tip; on any other commit it prints the plan, writes nothing and fails."
-    src:
-    - location: tools/ogy_beads.py#refusal
-      revision: unknown
   1070c43082fc5043310ff6e22ac8c8cdf686ecfe6be827569156182c79c31f14:
     id: tracker-written-from
     kind: decision
@@ -12534,6 +12578,14 @@ content:
       chose: main-tip
       why: "One knowledge base state gives one tracker state: main's tip is the only commit every worktree agrees on, so a worktree behind main cannot close or create tasks to match an older knowledge base. The cost is an order of work: design on a branch, merge the knowledge base into main, sync, then take the tasks; a feature has no tasks before its entries reach main. A hook alone takes the write from the session that needs it now."
       heard: Only main writes the tracker, so a feature's knowledge base is merged into main before its tasks exist.
+  4b7e2a8b7937ff86bbc7284467d80bbfec5431228c06f3163fb0cb4251182230:
+    id: tracker-written-from-main
+    kind: decision
+    area: inspection
+    says: "`just tasks --apply` writes the tracker only when the commit it reads is main's tip; on any other commit it prints the plan, writes nothing and fails."
+    src:
+    - location: tools/ogy_beads.py#refusal
+      revision: unknown
   86ce47a580333efb13242aaf127c8fd61039dbd1b00391e4948a5901b0123d14:
     id: two-layouts-hats-and-lenses
     kind: decision
@@ -12625,16 +12677,6 @@ content:
     proposal:
       chose: pain-and-unknown
       why: 'The ontology lets `because` link a pain (src/ogy/ontologies/software/ontology.yml) and a goal cites its pain; the line in force names a principle or decision only. `unknown` stays stated where `product/inspection/decision/relayed-reason-wait` writes it. Codex cross-vendor reading 2026-12-02, section 4. Before: the-reason.'
-  7006d9b5ea49b8d65770a2b1647479a874cb40318149379f168705c0efd263c6:
-    id: review-round-card
-    kind: term
-    area: shared
-    says: One numbered item of a review round, a question or a sentence to agree.
-  672dc18b322fd6c7c4897f256fba96af2c836680431d19eeb6c38db211932656:
-    id: board-card
-    kind: term
-    area: shared
-    says: One box on the board that stands for an entry.
   f42ed309816e92318ff1c7b77763f11e4cc33b5ebf2bbd3d421f51ac084488e9:
     id: card-senses
     kind: decision
@@ -12658,6 +12700,16 @@ content:
     proposal:
       chose: split
       why: The answered decision asks for one term per sense; the board sense has no term today, so text cannot tell the two apart.
+  7006d9b5ea49b8d65770a2b1647479a874cb40318149379f168705c0efd263c6:
+    id: review-round-card
+    kind: term
+    area: shared
+    says: One numbered item of a review round, a question or a sentence to agree.
+  672dc18b322fd6c7c4897f256fba96af2c836680431d19eeb6c38db211932656:
+    id: board-card
+    kind: term
+    area: shared
+    says: One box on the board that stands for an entry.
   4140d1d62e1c5f6ecbb747ba9818fc175210ddfd0743444f00303c449084ab91:
     id: hat
     kind: term
@@ -12890,6 +12942,20 @@ content:
     proposal:
       chose: src-sentences
       why: 'The chosen label says `src` sentences and `ogy reply` is built so (src/ogy/status.py leaves only a sentence decided by AI); its decided line and the recorded paraphrase say code. A document sentence is no guess (`product/review/pain/guesses-look-decided`). Codex cross-vendor reading 2026-12-02, finding 1.3. Before: said-only.'
+  0e27adba6a0ffab5e4e43192bf3c9e36ebcccf9833b82e3f1f72408d7930ce4e:
+    id: bulk-reply-levels
+    kind: decision
+    area: review
+    says: Which review cards a bare yes, yes all or only their own yes takes is one table of signal to level; a new signal is a row in it.
+    src:
+    - location: src/ogy/levels.py#level
+      revision: unknown
+    - location: src/ogy/levels.py#why_not
+      revision: unknown
+    - location: src/ogy/levels.py#entry_signals
+      revision: unknown
+    applies_to:
+    - term/review-round
   dad6407b45eddae084eb29727d2e01ba919332a162ac3c11c54e39c124f1f736:
     id: bulk-reply-one-table
     kind: decision
@@ -12910,20 +12976,6 @@ content:
     proposal:
       chose: one-table
       why: Each new signal would otherwise be a new rule and a new branch; one table keeps policy apart from the reply mechanism.
-  0e27adba6a0ffab5e4e43192bf3c9e36ebcccf9833b82e3f1f72408d7930ce4e:
-    id: bulk-reply-levels
-    kind: decision
-    area: review
-    says: Which review cards a bare yes, yes all or only their own yes takes is one table of signal to level; a new signal is a row in it.
-    src:
-    - location: src/ogy/levels.py#level
-      revision: unknown
-    - location: src/ogy/levels.py#why_not
-      revision: unknown
-    - location: src/ogy/levels.py#entry_signals
-      revision: unknown
-    applies_to:
-    - term/review-round
   44d9fc80aad4a10a7583ff762255d2dff27f3374c341f1cb6f8f591abacf11a8:
     id: card-prints-delegates
     kind: decision
@@ -13300,6 +13352,13 @@ content:
       chose: turns-first
       why: Git cannot follow one entry inside a list file or across a move; the turns answer the owner's pain of not recalling why a choice was made.
       heard: ogy history prints commit lines like git log; do we need it?
+  4016f723e67cd7f7adad57798cc9db80ff775009f2a7c4c3b9dae3f2fd00dc61:
+    id: output-is-condensed-for-agents
+    kind: decision
+    area: cli
+    says: 'Every command and MCP tool prints for an agent reader: one line per item, short labels, a legend once, no prose repeated per item.'
+    applies_to:
+    - term/entry
   3771c48d31cff6783c001948c6d2cc0c983f45fe1fa67acd35261c1d76c09f3e:
     id: output-for-agent-readers
     kind: decision
@@ -13322,13 +13381,6 @@ content:
       chose: condensed
       why: Every printed word is paid in every session; the agent rewords for the owner anyway.
       heard: Output may look ugly but must use few tokens and stay informative; only AI reads it
-  4016f723e67cd7f7adad57798cc9db80ff775009f2a7c4c3b9dae3f2fd00dc61:
-    id: output-is-condensed-for-agents
-    kind: decision
-    area: cli
-    says: 'Every command and MCP tool prints for an agent reader: one line per item, short labels, a legend once, no prose repeated per item.'
-    applies_to:
-    - term/entry
   f7f41fc8c1357d28333ba8adea35fb25c3ebb22beb7d8c5f032425b26857ff95:
     id: proposal-sets-nothing
     kind: decision
@@ -13718,6 +13770,22 @@ content:
     proposal:
       chose: decisions-only
       why: One case; the planned parts are already told apart by their decisions. A foreign built record is a new kind of evidence that no product needs yet.
+  6bf4a2120662a3ff277e05e0958e9267d02138903f570d5446bb836ced3fad36:
+    id: changed-decision-says-so
+    kind: decision
+    area: kind-model
+    says: A decision a later one links with `changes` prints as changed by it wherever it prints, and an entry citing it in `because` is work.
+    src:
+    - location: src/ogy/changed.py#changed_by
+      revision: unknown
+    - location: src/ogy/changed.py#work
+      revision: unknown
+    - location: src/ogy/show.py#show
+      revision: unknown
+    - location: src/ogy/render.py#render_show
+      revision: unknown
+    applies_to:
+    - term/decision
   e8f7a92cbe01f81b96b3accfc6ef348c5733907a601fbfd46fd6fb673d7a9f05:
     id: changed-by-is-shown
     kind: decision
@@ -13738,22 +13806,6 @@ content:
     proposal:
       chose: shown-and-work
       why: A reader sees at once that an answer no longer holds, with no search.
-  6bf4a2120662a3ff277e05e0958e9267d02138903f570d5446bb836ced3fad36:
-    id: changed-decision-says-so
-    kind: decision
-    area: kind-model
-    says: A decision a later one links with `changes` prints as changed by it wherever it prints, and an entry citing it in `because` is work.
-    src:
-    - location: src/ogy/changed.py#changed_by
-      revision: unknown
-    - location: src/ogy/changed.py#work
-      revision: unknown
-    - location: src/ogy/show.py#show
-      revision: unknown
-    - location: src/ogy/render.py#render_show
-      revision: unknown
-    applies_to:
-    - term/decision
   d3de3940a566ae46e2b28d84584289f3cfc8c688bae8b2dee3b3fb32f8461bc8:
     id: claim-names-what-was-shown
     kind: decision
@@ -14089,10 +14141,10 @@ content:
     proposal:
       chose: title-else-id
       why: It is what 162 entries already do and needs no new field; term.names has no use in ogy.
-  f1d66e330216015bd72d0c7468133fbb838f7177f39ea499de1c732439b32a1d:
+  07a5fecaaa29eb7652f733e3377bbd3c48ea3967efce8c17637448f075c247de:
     id: error-first
     kind: decision
-    area: kind-model
+    area: principles
     says: Does the constitution gain the principle that a problem found fails fast as an error, so imperfections are found?
     options:
     - id: add
@@ -14314,10 +14366,10 @@ content:
       chose: read-unless-reasoned
       why: A link left unread then always carries a written reason, so forgetting can no longer pass as a choice (`software/ontology/decision/error-first`); reading every link with no opt-out would mark whole workflows for a reworded reason.
       heard: Relationships should tell more about what a change impacts and what needs to change.
-  b966756499bc0d1bae73f9cfc4f6563989733cd60172911f84ab4acb14681f0a:
+  1326d4c2f33ff2d34eee71a83bbf9eb5ce9fd431167be683f1096bee70aa9a7a:
     id: made-for-minds
     kind: decision
-    area: kind-model
+    area: principles
     says: 'Does the constitution gain a principle that ogy is shaped to how human and neural minds read: grouped under labels, and text that unfolds?'
     options:
     - id: principle
@@ -14581,10 +14633,10 @@ content:
     proposal:
       chose: additions-only
       why: A thing a person may have seen should not vanish on an AI's pick (goal nothing-silently-dropped, pain silent-drops); writing the removal as a proposal shows it on the card.
-  49f2a63e86d887a4f1cfc0df850b19427d44a82ed65473929fcd321c4fab6e29:
+  80ad8a698e4219d26e7c725ec221d8256b94385187946b14455466232ceb6bd5:
     id: rigid-where-checked
     kind: decision
-    area: kind-model
+    area: principles
     says: Which facts of an entry are rigid (a field or a link) and which are text on the entry?
     options:
     - id: hybrid
@@ -14600,8 +14652,6 @@ content:
     proposal:
       chose: how-only-not-seeded
       why: '`software/ontology/decision/what-a-new-kb-starts-with` chose that `ogy init` seeds no principle, and the kind value is now quantity; the rule still says init ships the principle and its guidance.'
-    because:
-    - decision/rigid-where-checked
   ded5d8ba8a20b4ef23d0e58886342f7dcd6103f595b829936628fb051b14a72b:
     id: rule-proof-reach
     kind: decision
@@ -14745,6 +14795,24 @@ content:
     proposal:
       chose: refuse
       why: It removes the seam where every recent finding sat, costs an agent one id per added part in an option, and keeps the live allocation rule untouched; no real case yet needs anonymous parts in an option.
+  c3f74b30395789ff88be30a531fdec5e2160e64489bf249c9e80723e5ba5a5e2:
+    id: v3-convert-id-clash-kinds
+    kind: decision
+    area: kind-model
+    says: v1 holds an entity and a term of one id, and a principle and a decision of one id (5 groups); v3 ids are global. What does the conversion do with each pair?
+    because:
+    - decision/v3-convert-v1-answers
+    options:
+    - id: merge
+      label: Merge each pair into one v3 entry that keeps the id and carries both sentences
+    - id: refuse
+      label: Refuse both sides of the pair, as today, and list them for you
+    - id: rename
+      label: One side keeps the id; you name a new v3 id for the other, pair by pair
+    proposal:
+      chose: merge
+      why: A pair of one id names one concept twice; merging keeps both sentences and invents no id, as the rule and decision pairs show.
+      heard: 'The coordinator relayed that this id rule is the gap behind class A (10 decisions); lean: merge both.'
   408358f5cfeb3d056f233e3332ad0b2cdb3ad3a9aa88c183d20d60da836f23f7:
     id: v3-direct-fill-markers
     kind: decision

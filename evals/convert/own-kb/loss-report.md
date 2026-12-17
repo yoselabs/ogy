@@ -5,17 +5,17 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 ## Summary
 
 - v3 entries built: 676 (invalid: 0)
-- history events built: 259; retained content: 283
-- owner answers: 178 emitted as answer events, 407 listed (history cannot establish them)
+- history events built: 260; retained content: 284
+- owner answers: 179 emitted as answer events, 407 listed (history cannot establish them)
 - groups of one id merged into one entry: 49
 - id clashes refused: 5
 - identity rows by status: converted 2168, folded 5, lost 41, merged 136, refused 28, removed 97
-- top-level fields (partial: read, part of it has no home) by status: awaiting-4b 439, converted 2266, lost 1151, partial 268, refused 55
+- top-level fields (partial: read, part of it has no home) by status: awaiting-4b 439, converted 2267, lost 1151, partial 268, refused 55
 - loss rows: 2263; reviewed readings: 1949
 - built files not carried: 147 (299 lines)
 - unaccounted values: 0
 - unread inputs: 0
-- v3 check findings on the converted base: 866 (CALL_DESCRIPTION 2, CALL_HANDLING 8, CALL_TIMING 2, DATA_REASON 5, ENTRY_LINK 168, FACT_SUPPLY 1, FLOW_START 25, INITIAL_STATE 2, KNOWN_REASON 337, MISSING_ALTERNATIVES 66, MOVE_REACHABILITY 2, NONTERMINAL_ACTION 1, PARAMETER_CONSUMER 11, ROOTED_REASON 216, STATE_REACHABILITY 5, STEP_ACTION 12, STEP_REACHABILITY 2, UNANSWERED_PAIN 1)
+- v3 check findings on the converted base: 861 (CALL_DESCRIPTION 2, CALL_HANDLING 8, CALL_TIMING 2, DATA_REASON 5, ENTRY_LINK 168, FACT_SUPPLY 1, FLOW_START 25, INITIAL_STATE 2, KNOWN_REASON 333, MISSING_ALTERNATIVES 66, MOVE_REACHABILITY 2, NONTERMINAL_ACTION 1, PARAMETER_CONSUMER 11, ROOTED_REASON 215, STATE_REACHABILITY 5, STEP_ACTION 12, STEP_REACHABILITY 2, UNANSWERED_PAIN 1)
 
 ## awaiting phase 4b (owner decision)
 

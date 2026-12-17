@@ -137,3 +137,19 @@ def test_a_part_of_a_merged_entity_is_proven_like_a_workflow_part(tmp_path: Path
     conversion = convert_kb(small(tmp_path, cast("dict[str, object]", after)), history=fake)
     row = next(row for row in conversion.answers if row.v1 == "product/shop/decision/is-live")
     assert row.emitted, row.reason
+
+
+def test_a_merged_principle_keeps_the_constitutions_area(tmp_path: Path) -> None:
+    """v3 knows a principle only by its area: merging it into a decision must not move it out of the constitution."""
+    root = small(tmp_path, {LAW: ASKED, PRINCIPLES: [PRINCIPLE, {"id": "other", "says": "Another."}], **PAIN})
+    conversion = convert_kb(root)
+    constitution = {a for a, e in conversion.entries.items() if e["kind"] == "decision" and e["area"] == "principles"}
+    assert constitution == {"decision/hold-law", "decision/other"}
+    assert conversion.invalid == []
+
+
+def test_a_rule_reason_naming_the_merged_decision_is_no_self_reference(tmp_path: Path) -> None:
+    rule = {"says": "Keep holds.", "because": ["product/shop/decision/hold-law"]}
+    root = small(tmp_path, {LAW: ASKED, PRINCIPLES: [PRINCIPLE], "product/shop/rule/hold-law.yml": rule, **PAIN})
+    because = sequence(convert_kb(root).entries["decision/hold-law"].get("because"))
+    assert "decision/hold-law" not in because
