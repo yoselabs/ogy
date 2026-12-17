@@ -18,23 +18,26 @@ uv run python -m ogy.convert /tmp/tl/docs/kb --check --out evals/convert/tool-li
 The command first runs v1's own `check` (the ontology resolved as `ogy check` resolves it) and **exits 3 and builds nothing** unless
 it is clean; the fixture needs an `ogy.yml` naming its evidence suffixes, as its own tests do.
 
-| Run | v3 entries | invalid | events | pairs merged | clashes refused | fields: converted / lost / refused / awaiting 4b |
+| Run | v3 entries | invalid | events | groups merged | clashes refused | fields: converted / lost / refused / awaiting 4b |
 |---|---:|---:|---:|---:|---:|---|
-| `own-kb` (docs/kb, v1) | 668 | 0 | 251 | 41 | 13 | 2139 converted / 349 partial / 1126 lost / 136 refused / 429 awaiting |
-| `tool-library` (fixture) | 25 | 0 | 1 | 0 | 4 | 71 converted / 15 partial / 53 lost / 37 refused / 6 awaiting |
+| `own-kb` (docs/kb, v1) | 676 | 0 | 259 | 49 | 5 | 2266 converted / 268 partial / 1151 lost / 55 refused / 439 awaiting |
+| `tool-library` (fixture) | 28 | 0 | 1 | 2 | 2 | 84 converted / 16 partial / 55 lost / 18 refused / 9 awaiting |
 
 Files per run: `loss-report.md` (summary by §9 row), `loss-detail.md` (every loss, one row each, with address, field path
 and what was lost), `identity-map.md` (v1 address to v3 identity, parts and options included; one v1 address may map to
 several rows), `events.yml` (the loss events and the owner-answer events with their retained content; `answers.md` lists every v1 answer as emitted or listed with its reason). The fixture run also ran the v3
-check over the converted entries: 47 findings (v3 classes 28 as owner work and 19 as agent work): missing reasons and
-alternatives, no `area/constitution` entry, flows whose start entity was refused in a clash. The same check on the 667 entries of `own-kb` takes about 12 s now and gives 831 findings; `docs/thoughts/phase4-rehearsal.md` reads them.
+check over the converted entries: 43 findings: missing reasons and alternatives, flows with no start. The same check on the 676 entries of `own-kb` takes about 12 s now and gives 866 findings; `docs/thoughts/phase4-rehearsal.md` reads them.
 
 ## Reading
 
-- Conversion is conservative: **no id is invented, no owner answer converted.** Rule and decision pairs of one id merge; every
-  other clash is refused whole and listed.
-- `docs/kb` has **41** clean rule/decision pairs. The coordinator counted 42: the 42nd (`rigid-where-checked`) is a rule, a
-  decision and a principle of one id, so the whole group is refused, not merged.
+- Conversion is conservative: **no id is invented.** Entries of one id merge into one v3 entry in five shapes: a decision with a rule,
+  a decision with a principle, a decision with both, an entity with a term, an actor with a term (owner, 2026-12-17,
+  `software/ontology/decision/v3-convert-id-clash-kinds` = merge). The host keeps its fields and its `says`; the other entry lends its
+  sources and reasons (a rule its `constrains`, a term its `avoid` to an entity) and its own sentence is a listed loss row, as for the 41
+  rule/decision pairs, because a v3 entry has one `says`. An option's effect on the merged-in entry has no v3 form and is listed. Every
+  other clash (a decision with a quantity, a capability or a term) is refused whole and listed: the owner's answer names no host for them.
+- `docs/kb` has 49 merged groups: 41 rule/decision pairs, 3 entity/term pairs, 4 principle/decision pairs and the
+  `rigid-where-checked` rule, principle and decision. 5 clashes stay refused.
 - Removed ledgers: 117 items; 77 became `remove` events (whole entries rebuilt from their snapshot through the live mappers,
   and the parts `facts`, `states`, `steps` with their outcomes, `options`, `cases` and `choices`, ordered by UTC instant);
   the rest are listed (a cut v1 kind has no v3 identity to reserve, an owner removed itself, a removed id reused by a

@@ -1,6 +1,6 @@
 # Owner answers
 
-## emitted as a v3 answer event: 174
+## emitted as a v3 answer event: 178
 
 - product/capture/decision/agent-hooks (answer 1)
 - product/capture/decision/capabilities-realize-goals (answer 1)
@@ -55,6 +55,7 @@
 - product/review/decision/card-prints-delegates (answer 1)
 - product/review/decision/confirm-hedged-answers (answer 1)
 - product/review/decision/delegation-is-checked (answer 1)
+- product/review/decision/question-waiting-line (answer 1)
 - product/review/decision/re-ask-card-names-its-cause (answer 1)
 - product/review/decision/re-ask-card-shows-drops (answer 2)
 - product/review/decision/related-cards-side-by-side (answer 1)
@@ -111,6 +112,7 @@
 - software/ontology/decision/effect-value (answer 1)
 - software/ontology/decision/empty-input-adds-nothing (answer 1)
 - software/ontology/decision/entry-name (answer 1)
+- software/ontology/decision/error-first (answer 1)
 - software/ontology/decision/first-lines-are-baseline (answer 1)
 - software/ontology/decision/goal-realized-by-capability (answer 3)
 - software/ontology/decision/goal-status-word (answer 1)
@@ -124,6 +126,7 @@
 - software/ontology/decision/later-answer-changes-an-earlier-set (answer 1)
 - software/ontology/decision/lifecycle-grouping (answer 1)
 - software/ontology/decision/links-read-unless-reasoned (answer 1)
+- software/ontology/decision/made-for-minds (answer 2)
 - software/ontology/decision/missing-is-computed (answer 2)
 - software/ontology/decision/outside-contracts (answer 1)
 - software/ontology/decision/own-part-contracts (answer 1)
@@ -139,6 +142,7 @@
 - software/ontology/decision/reason-changed-is-work (answer 1)
 - software/ontology/decision/reason-one-home (answer 1)
 - software/ontology/decision/removal-waits-for-the-answer (answer 1)
+- software/ontology/decision/rigid-where-checked (answer 3)
 - software/ontology/decision/rule-proof-reach (answer 1)
 - software/ontology/decision/satisfier-reaches-its-rule (answer 1)
 - software/ontology/decision/sets-and-parts (answer 1)
@@ -177,7 +181,7 @@
 - software/writes/decision/write-prints-all-owed (answer 1)
 - software/writes/decision/write-refuses-any-new-finding (answer 1)
 
-## the question, an option, its decided line or the proposal was edited after the answer: not what the owner saw: 112
+## the question, an option, its decided line or the proposal was edited after the answer: not what the owner saw: 113
 
 - product/capture/decision/pain-kind (answer 1): the question, an option, its decided line or the proposal was edited after the answer: not what the owner saw
 - product/checks/decision/one-check-workflow (answer 1): the question, an option, its decided line or the proposal was edited after the answer: not what the owner saw
@@ -233,6 +237,7 @@
 - software/ontology/decision/constitution-home (answer 3): the question, an option, its decided line or the proposal was edited after the answer: not what the owner saw
 - software/ontology/decision/create-on-a-lifecycle (answer 1): the question, an option, its decided line or the proposal was edited after the answer: not what the owner saw
 - software/ontology/decision/create-writes-attributes (answer 1): the question, an option, its decided line or the proposal was edited after the answer: not what the owner saw
+- software/ontology/decision/deterministic-first (answer 1): the question, an option, its decided line or the proposal was edited after the answer: not what the owner saw
 - software/ontology/decision/duplicate-decisions (answer 1): the question, an option, its decided line or the proposal was edited after the answer: not what the owner saw
 - software/ontology/decision/effect-do-words (answer 1): the question, an option, its decided line or the proposal was edited after the answer: not what the owner saw
 - software/ontology/decision/engine-names-in-yaml (answer 1): the question, an option, its decided line or the proposal was edited after the answer: not what the owner saw
@@ -365,7 +370,7 @@
 - software/writes/decision/one-write-path (answer 1): the decision was moved: its history before the move is not followed, so the question the owner answered cannot be proven
 - software/writes/decision/who-may-say-yes (answer 1): the decision was moved: its history before the move is not followed, so the question the owner answered cannot be proven
 
-## the answer commit also created the decision: what the owner saw before it cannot be compared: 68
+## the answer commit also created the decision: what the owner saw before it cannot be compared: 69
 
 - product/capture/decision/code-is-an-entry (answer 1): the answer commit also created the decision: what the owner saw before it cannot be compared
 - product/capture/decision/recommendation-judges-the-end-state (answer 1): the answer commit also created the decision: what the owner saw before it cannot be compared
@@ -429,6 +434,7 @@
 - software/ontology/decision/v3-working-copy-accounts (answer 1): the answer commit also created the decision: what the owner saw before it cannot be compared
 - software/ontology/decision/view-contract (answer 1): the answer commit also created the decision: what the owner saw before it cannot be compared
 - software/ontology/decision/view-hint-fields (answer 1): the answer commit also created the decision: what the owner saw before it cannot be compared
+- software/ontology/decision/words-from-known-tools (answer 1): the answer commit also created the decision: what the owner saw before it cannot be compared
 - software/ontology/decision/work-status-unserved (answer 1): the answer commit also created the decision: what the owner saw before it cannot be compared
 - software/storage/decision/v3-entry-envelope (answer 1): the answer commit also created the decision: what the owner saw before it cannot be compared
 - software/viewing/decision/staged-changes-home (answer 1): the answer commit also created the decision: what the owner saw before it cannot be compared
@@ -494,7 +500,7 @@
 - software/writes/decision/question-asked-before (answer 1): superseded by the owner's answer 2 of this decision; not replayed
 - software/writes/decision/set-edited-with-no-answer (answer 1): superseded by the owner's answer 2 of this decision; not replayed
 
-## superseded by the owner's answer 3 of this decision; not replayed: 26
+## superseded by the owner's answer 3 of this decision; not replayed: 28
 
 - product/capture/decision/from-pain-to-built (answer 1): superseded by the owner's answer 3 of this decision; not replayed
 - product/capture/decision/from-pain-to-built (answer 2): superseded by the owner's answer 3 of this decision; not replayed
@@ -516,6 +522,8 @@
 - software/ontology/decision/preventive-detection (answer 1): superseded by the owner's answer 3 of this decision; not replayed
 - software/ontology/decision/preventive-detection (answer 2): superseded by the owner's answer 3 of this decision; not replayed
 - software/ontology/decision/proposal-sets (answer 2): superseded by the owner's answer 3 of this decision; not replayed
+- software/ontology/decision/rigid-where-checked (answer 1): superseded by the owner's answer 3 of this decision; not replayed
+- software/ontology/decision/rigid-where-checked (answer 2): superseded by the owner's answer 3 of this decision; not replayed
 - software/ontology/decision/status-quo-names-what-holds (answer 1): superseded by the owner's answer 3 of this decision; not replayed
 - software/ontology/decision/status-quo-names-what-holds (answer 2): superseded by the owner's answer 3 of this decision; not replayed
 - software/writes/decision/addresses-in-text-resolve (answer 1): superseded by the owner's answer 3 of this decision; not replayed
@@ -540,23 +548,6 @@
 - software/writes/decision/rule-decision-runs-its-check (answer 3): the answer commit also edited the question, an option or the proposal: what the owner saw is not what it holds
 - software/writes/decision/set-edited-with-no-answer (answer 2): the answer commit also edited the question, an option or the proposal: what the owner saw is not what it holds
 
-## the decision has no converted entry: 14
-
-- product/inspection/decision/overlap-read (answer 1): the decision has no converted entry
-- product/inspection/decision/preview-a-new-requirement (answer 1): the decision has no converted entry
-- product/inspection/decision/stage-views (answer 1): the decision has no converted entry
-- software/ontology/decision/constitution-budget (answer 1): the decision has no converted entry
-- software/ontology/decision/deterministic-first (answer 1): the decision has no converted entry
-- software/ontology/decision/error-first (answer 1): the decision has no converted entry
-- software/ontology/decision/made-for-minds (answer 1): the decision has no converted entry
-- software/ontology/decision/made-for-minds (answer 2): the decision has no converted entry
-- software/ontology/decision/no-answer-path (answer 1): the decision has no converted entry
-- software/ontology/decision/no-answer-path (answer 2): the decision has no converted entry
-- software/ontology/decision/rigid-where-checked (answer 1): the decision has no converted entry
-- software/ontology/decision/rigid-where-checked (answer 2): the decision has no converted entry
-- software/ontology/decision/rigid-where-checked (answer 3): the decision has no converted entry
-- software/ontology/decision/words-from-known-tools (answer 1): the decision has no converted entry
-
 ## superseded by the owner's answer 4 of this decision; not replayed: 7
 
 - software/ontology/decision/rule-linked-by-follower (answer 1): superseded by the owner's answer 4 of this decision; not replayed
@@ -566,6 +557,15 @@
 - software/ontology/decision/which-kinds-need-proof (answer 3): superseded by the owner's answer 4 of this decision; not replayed
 - software/storage/decision/moving-entries (answer 1): superseded by the owner's answer 4 of this decision; not replayed
 - software/storage/decision/moving-entries (answer 2): superseded by the owner's answer 4 of this decision; not replayed
+
+## the decision has no converted entry: 6
+
+- product/inspection/decision/overlap-read (answer 1): the decision has no converted entry
+- product/inspection/decision/preview-a-new-requirement (answer 1): the decision has no converted entry
+- product/inspection/decision/stage-views (answer 1): the decision has no converted entry
+- software/ontology/decision/constitution-budget (answer 1): the decision has no converted entry
+- software/ontology/decision/no-answer-path (answer 1): the decision has no converted entry
+- software/ontology/decision/no-answer-path (answer 2): the decision has no converted entry
 
 ## existed before the answer and the answer commit changed more than its stamp: 6
 
@@ -585,12 +585,13 @@
 - software/ontology/decision/guide-kind (answer 2): agent answer under software/ontology/decision/rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 1 sets, so it adds nothing to that answer (which is not carried)
 - software/ontology/decision/smaller-next-step (answer 2): agent answer under software/ontology/decision/rule-triage-delegation: not carried; no v3 effect: its option sets what the owner's answer 1 sets, so it adds nothing to that answer (which is not carried)
 
-## agent answer under not carried; superseded by the owner's answer 2: 5
+## agent answer under not carried; superseded by the owner's answer 2: 6
 
 - software/cli/decision/citations-outside-python (answer 1): agent answer under software/cli/decision/fable-decides-citations: not carried; superseded by the owner's answer 2
 - software/ontology/decision/actor-program (answer 1): agent answer under product/review/decision/structural-delegation: not carried; superseded by the owner's answer 2
 - software/ontology/decision/dependency-choice-is-a-decision (answer 1): agent answer under product/review/decision/judgement-delegation: not carried; superseded by the owner's answer 2
 - software/ontology/decision/handler-performs-rows-without-effect (answer 1): agent answer under product/review/decision/judgement-delegation: not carried; superseded by the owner's answer 2
+- software/ontology/decision/made-for-minds (answer 1): agent answer under software/ontology/decision/fable-decides-minds: not carried; superseded by the owner's answer 2
 - software/setup/decision/init-hook-owner (answer 1): agent answer under product/review/decision/judgement-delegation: not carried; superseded by the owner's answer 2
 
 ## agent answer under not carried; superseded by the owner's answer 3: 4
@@ -642,10 +643,6 @@
 
 - software/writes/decision/every-reply-is-a-message (answer 1): a ledger removal already touches the decision
 - software/writes/decision/every-reply-is-a-message (answer 2): a ledger removal already touches the decision
-
-## the effect on waits for the id-clash decision: its entry was refused: 1
-
-- product/review/decision/question-waiting-line (answer 1): the effect on product/review/entity/decision/state/question-waiting waits for the id-clash decision: its entry was refused
 
 ## agent answer under not carried; no v3 effect: its option sets what the owner's answer 2 sets, and that answer stays in force: 1
 

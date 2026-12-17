@@ -51,6 +51,14 @@ def v3_ident(entry: V1Entry) -> str:
     return v3_area(entry.ident) if entry.kind == "area" else entry.ident
 
 
+HOSTS_OF_GROUP: dict[tuple[str, ...], str] = {
+    ("decision", "rule"): "decision",
+    ("decision", "principle"): "decision",
+    ("decision", "principle", "rule"): "decision",
+    ("entity", "term"): "entity",
+    ("actor", "term"): "actor",
+}  # kinds of one id that merge into one v3 entry, and the v1 kind that hosts it (owner: v3-convert-id-clash-kinds = merge)
+
 PRODUCT_FIRST = {"product": 0, "software": 1, "": 2}
 
 
@@ -67,6 +75,7 @@ class Plan:
 
     accepted: dict[str, str] = field(default_factory=dict)
     merged: dict[str, str] = field(default_factory=dict)
+    hosted_by: dict[str, str] = field(default_factory=dict)
     folded: dict[str, str] = field(default_factory=dict)
     refused: dict[str, str] = field(default_factory=dict)
     refusals: list[Refusal] = field(default_factory=list)
@@ -102,14 +111,20 @@ def resolve_group(members: list[V1Entry], plan: Plan) -> None:
     if len(members) == 1:
         plan.accepted[members[0].address] = f"{host_kind(members[0])}/{v3_ident(members[0])}"
         return
-    decision = next((m for m in members if m.kind == "decision"), None)
-    rule = next((m for m in members if m.kind == "rule"), None)
-    if kinds == ["decision", "rule"] and decision is not None and rule is not None and decision.ident == rule.ident:
-        plan.accepted[decision.address] = f"decision/{decision.ident}"
-        plan.merged[rule.address] = f"decision/{decision.ident}"
+    host_of = HOSTS_OF_GROUP.get(tuple(kinds))
+    host = next((m for m in members if m.kind == host_of), None)
+    if host is not None and len({m.ident for m in members}) == 1:
+        plan.accepted[host.address] = f"{host_kind(host)}/{host.ident}"
+        for member in members:
+            if member is not host:
+                plan.merged[member.address] = plan.accepted[host.address]
+                plan.hosted_by[member.address] = host.address
         plan.pairs += 1
         return
-    reason = "one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others"
+    reason = (
+        "one id, several v1 entries; only a decision with a rule or a principle, an entity and a term, or an actor and a term "
+        "of the very same id merge, so no entry is invented for the others"
+    )
     for member in members:
         plan.refused[member.address] = reason
     plan.refusals.append(Refusal(members[0].ident, tuple(sorted(m.address for m in members)), reason))
@@ -133,7 +148,8 @@ def identity_rows(entries: list[V1Entry], plan: Plan) -> list[IdentityRow]:
         if address in plan.refused:
             rows.append(IdentityRow(address, None, REFUSED, plan.refused[address]))
         elif address in plan.merged:
-            rows.append(IdentityRow(address, plan.merged[address], MERGED, "rule merged into the decision of the same id"))
+            host = plan.hosted_by[address].split("/")[-2]
+            rows.append(IdentityRow(address, plan.merged[address], MERGED, f"{entry.kind} merged into the {host} of the same id"))
         elif address in plan.folded:
             rows.append(IdentityRow(address, plan.folded[address], FOLDED, "area of the same name in the other layer"))
         elif address in plan.accepted:

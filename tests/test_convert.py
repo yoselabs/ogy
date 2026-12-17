@@ -136,17 +136,17 @@ def test_other_clashes_are_refused_and_no_id_is_invented(tmp_path: Path) -> None
     root = small(
         tmp_path,
         {
-            "product/shop/actors.yml": [{"id": "clerk", "says": "Sells.", "nature": "human"}],
+            "product/shop/quantities.yml": [{"id": "clerk", "says": "How many clerks.", "is": 2, "unit": "clerks"}],
             "product/shared/glossary.yml": [{"id": "clerk", "word": "clerk", "says": "A seller."}],
             "product/shared/area.yml": {"says": "Shared."},
         },
     )
     conversion = convert_kb(root)
-    assert statuses(conversion, "product/shop/actor/clerk") == ["refused"]
+    assert statuses(conversion, "product/shop/quantity/clerk") == ["refused"]
     assert statuses(conversion, "product/shared/term/clerk") == ["refused"]
     assert not [address for address in conversion.entries if address.endswith("/clerk")]
     assert len(conversion.refusals) == 1
-    assert set(conversion.refusals[0].members) == {"product/shop/actor/clerk", "product/shared/term/clerk"}
+    assert set(conversion.refusals[0].members) == {"product/shop/quantity/clerk", "product/shared/term/clerk"}
 
 
 def test_removed_ledger_becomes_a_valid_loss_event(tmp_path: Path) -> None:
@@ -283,11 +283,14 @@ def test_identity_map_text_lists_each_v1_address(library: Path) -> None:
     assert "parameter/max-loans" in text
 
 
-def test_fixture_clashes_are_the_four_listed_ones(library: Path) -> None:
-    """A setting and a pinned dependency are cut, so they take no part in a clash (remind-every, mailer)."""
+def test_fixture_clashes_are_the_two_a_decision_and_a_quantity_make(library: Path) -> None:
+    """A setting and a pinned dependency are cut, so they take no part in a clash (remind-every, mailer); the entity and term `loan` and
+    the actor and term `member` merge (owner, v3-convert-id-clash-kinds)."""
     conversion = convert_kb(library)
     clashing = {refusal.identity for refusal in conversion.refusals}
-    assert clashing == {"member", "late-fee", "reply-wait", "loan"}
+    assert clashing == {"late-fee", "reply-wait"}
+    assert statuses(conversion, "product/shared/term/loan") == ["merged"]
+    assert statuses(conversion, "product/shared/term/member") == ["merged"]
 
 
 def test_the_converter_imports_no_v1_module() -> None:

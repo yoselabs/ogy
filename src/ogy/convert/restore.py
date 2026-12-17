@@ -52,7 +52,7 @@ def whole_content(item: dict[str, Value], kind: str, host: str, area: str, ctx: 
     inner = scratch(ctx)
     data = view(snapshot, RENAMED)
     entry = V1Entry(str(item["id"]), "", area, kind, ident, data)
-    content = build(entry, inner, f"{host}/{ident}", {})
+    content = build(entry, inner, f"{host}/{ident}", [])
     content["area"] = v3_area(area)
     try:
         validate_entry(strip(content))

@@ -3,20 +3,20 @@
 | v1 address | v3 identity | status | part | note |
 |---|---|---|---|---|
 | constitution | area/principles | converted |  | the v1 layer folder; v3 names its constitution area |
-| constitution/principle/deterministic-first | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| constitution/principle/deterministic-first | decision/deterministic-first | merged |  | principle merged into the decision of the same id |
 | constitution/principle/earned-on-a-real-case | decision/earned-on-a-real-case | converted |  |  |
-| constitution/principle/error-first | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| constitution/principle/error-first | decision/error-first | merged |  | principle merged into the decision of the same id |
 | constitution/principle/fix-the-class | decision/fix-the-class | converted |  |  |
 | constitution/principle/intuitive-for-ai | decision/intuitive-for-ai | converted |  |  |
 | constitution/principle/layers-split-business-from-technical | decision/layers-split-business-from-technical | converted |  |  |
-| constitution/principle/made-for-minds | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| constitution/principle/made-for-minds | decision/made-for-minds | merged |  | principle merged into the decision of the same id |
 | constitution/principle/missing-is-computed | - | refused | removed | the removed id missing-is-computed is reused by the live entry decision/missing-is-computed |
 | constitution/principle/no-flexibility-until-needed | decision/no-flexibility-until-needed | removed | removed |  |
 | constitution/principle/one-owner-per-fact | decision/one-owner-per-fact | converted |  |  |
-| constitution/principle/rigid-where-checked | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| constitution/principle/rigid-where-checked | decision/rigid-where-checked | merged |  | principle merged into the decision of the same id |
 | constitution/principle/storage-is-a-projection | decision/storage-is-a-projection | converted |  |  |
 | constitution/principle/technology-agnostic | decision/technology-agnostic | converted |  |  |
-| constitution/principle/words-from-known-tools | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| constitution/principle/words-from-known-tools | decision/words-from-known-tools | merged |  | principle merged into the decision of the same id |
 | product/capture/area/capture | area/capture | converted |  |  |
 | product/capture/capability/answer-under-delegation | flow/answer-under-delegation | converted |  |  |
 | product/capture/capability/store-words | flow/store-words | converted |  |  |
@@ -101,9 +101,14 @@
 | product/capture/decision/write-plan/option/print-only | decision/write-plan#options/print-only | converted | options |  |
 | product/capture/decision/write-plan/option/receipt-only | decision/write-plan#options/receipt-only | converted | options |  |
 | product/capture/decision/write-plan/option/whole-base | decision/write-plan#options/whole-base | converted | options |  |
-| product/capture/entity/entry | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
-| product/capture/entity/entry/attr/says | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
+| product/capture/entity/entry | term/entry | converted |  |  |
+| product/capture/entity/entry/attr/says | term/entry#facts/says | removed | removed | part key stays reserved |
 | product/capture/entity/entry/attr/src | - | lost | removed | the snapshot does not pass v1's field check, so it is listed whole |
+| product/capture/entity/entry/state/changed-since-agreed | term/entry#states/changed-since-agreed | converted | states |  |
+| product/capture/entity/entry/state/decided-by-you | term/entry#states/decided-by-you | converted | states |  |
+| product/capture/entity/entry/state/nobody-agreed | term/entry#states/nobody-agreed | converted | states |  |
+| product/capture/entity/entry/transition/agree | term/entry#states/decided-by-you | merged | transitions | moves on the outcomes that perform it |
+| product/capture/entity/entry/transition/change | - | lost | transitions | moves on the outcomes that perform it |
 | product/capture/entity/message | term/message | removed | removed |  |
 | product/capture/goal/one-checked-door | pain/hand-edits-break-the-kb | converted | wanted | pain.wanted |
 | product/capture/interface/answer | flow/store-owner-words#entries/answer | merged | entries | interaction entry on flow/store-owner-words#steps/store |
@@ -213,12 +218,12 @@
 | product/inspection/area/inspection | area/inspection | converted |  |  |
 | product/inspection/capability/inspect | flow/inspect | converted |  |  |
 | product/inspection/capability/name-the-next-step | flow/name-the-next-step | converted |  |  |
-| product/inspection/capability/overlap-read | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
-| product/inspection/capability/preview-a-new-requirement | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| product/inspection/capability/overlap-read | - | refused |  | one id, several v1 entries; only a decision with a rule or a principle, an entity and a term, or an actor and a term of the very same id merge, so no entry is invented for the others |
+| product/inspection/capability/preview-a-new-requirement | - | refused |  | one id, several v1 entries; only a decision with a rule or a principle, an entity and a term, or an actor and a term of the very same id merge, so no entry is invented for the others |
 | product/inspection/capability/see-the-product-map | flow/see-the-product-map | converted |  |  |
 | product/inspection/capability/see-what-limits-the-product | flow/see-what-limits-the-product | converted |  |  |
 | product/inspection/capability/show-rival-answers | flow/show-rival-answers | converted |  |  |
-| product/inspection/capability/stage-views | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| product/inspection/capability/stage-views | - | refused |  | one id, several v1 entries; only a decision with a rule or a principle, an entity and a term, or an actor and a term of the very same id merge, so no entry is invented for the others |
 | product/inspection/capability/walk-the-product | flow/walk-the-product | converted |  |  |
 | product/inspection/capability/work-as-tracker-items | flow/work-as-tracker-items | converted |  |  |
 | product/inspection/decision/agent-points-owner | decision/agent-points-owner | converted |  |  |
@@ -348,14 +353,14 @@
 | product/inspection/decision/next-step-after-entry/option/enforce | decision/next-step-after-entry#options/enforce | converted | options |  |
 | product/inspection/decision/next-step-after-entry/option/not-now | decision/next-step-after-entry#options/not-now | converted | options |  |
 | product/inspection/decision/next-step-after-entry/option/reason-refused-rest-listed | decision/next-step-after-entry#options/reason-refused-rest-listed | converted | options |  |
-| product/inspection/decision/overlap-read | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| product/inspection/decision/overlap-read | - | refused |  | one id, several v1 entries; only a decision with a rule or a principle, an entity and a term, or an actor and a term of the very same id merge, so no entry is invented for the others |
 | product/inspection/decision/pain-with-goal | decision/pain-with-goal | converted |  |  |
 | product/inspection/decision/pain-with-goal/option/one-letter | decision/pain-with-goal#options/one-letter | converted | options |  |
 | product/inspection/decision/pain-with-goal/option/two-cards | decision/pain-with-goal#options/two-cards | converted | options |  |
 | product/inspection/decision/plain-task-do-now | decision/plain-task-do-now | converted |  |  |
 | product/inspection/decision/plain-task-do-now/option/ask-goal | decision/plain-task-do-now#options/ask-goal | converted | options |  |
 | product/inspection/decision/plain-task-do-now/option/outside | decision/plain-task-do-now#options/outside | converted | options |  |
-| product/inspection/decision/preview-a-new-requirement | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| product/inspection/decision/preview-a-new-requirement | - | refused |  | one id, several v1 entries; only a decision with a rule or a principle, an entity and a term, or an actor and a term of the very same id merge, so no entry is invented for the others |
 | product/inspection/decision/product-map | decision/product-map | converted |  |  |
 | product/inspection/decision/product-map/option/canvas | decision/product-map#options/canvas | converted | options |  |
 | product/inspection/decision/product-map/option/canvas-again | decision/product-map#options/canvas-again | converted | options |  |
@@ -385,7 +390,7 @@
 | product/inspection/decision/show-what-does-not-exist-yet/option/both | decision/show-what-does-not-exist-yet#options/both | converted | options |  |
 | product/inspection/decision/show-what-does-not-exist-yet/option/illustration-only | decision/show-what-does-not-exist-yet#options/illustration-only | converted | options |  |
 | product/inspection/decision/show-what-does-not-exist-yet/option/unagreed-entries | decision/show-what-does-not-exist-yet#options/unagreed-entries | converted | options |  |
-| product/inspection/decision/stage-views | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| product/inspection/decision/stage-views | - | refused |  | one id, several v1 entries; only a decision with a rule or a principle, an entity and a term, or an actor and a term of the very same id merge, so no entry is invented for the others |
 | product/inspection/decision/starter-card | decision/starter-card | converted |  |  |
 | product/inspection/decision/starter-card/option/as-today | decision/starter-card#options/as-today | converted | options |  |
 | product/inspection/decision/starter-card/option/per-class | decision/starter-card#options/per-class | converted | options |  |
@@ -835,13 +840,19 @@
 | product/review/decision/why-requirements-agreed | decision/why-requirements-agreed | removed | removed |  |
 | product/review/decision/why-requirements-agreed/option/drop | decision/why-requirements-agreed#options/drop | removed | options | part of a removed entry; its key stays reserved |
 | product/review/decision/why-requirements-agreed/option/this-pain | decision/why-requirements-agreed#options/this-pain | removed | options | part of a removed entry; its key stays reserved |
-| product/review/entity/decision | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| product/review/entity/decision | term/decision | converted |  |  |
 | product/review/entity/decision/attr/answers | - | lost | removed | the snapshot does not pass v1's field check, so it is listed whole |
-| product/review/entity/decision/attr/question | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
-| product/review/entity/decision/attr/structure | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
+| product/review/entity/decision/attr/question | term/decision#facts/question | removed | removed | part key stays reserved |
+| product/review/entity/decision/attr/structure | term/decision#facts/structure | removed | removed | part key stays reserved |
+| product/review/entity/decision/state/answered | term/decision#states/answered | converted | states |  |
+| product/review/entity/decision/state/question-waiting | term/decision#states/question-waiting | converted | states |  |
+| product/review/entity/decision/transition/answer | term/decision#states/answered | merged | transitions | moves on the outcomes that perform it |
 | product/review/entity/decision/transition/answer-again | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
-| product/review/entity/review-round | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
-| product/review/entity/review-round/state/forgotten | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
+| product/review/entity/review-round | term/review-round | converted |  |  |
+| product/review/entity/review-round/attribute/cards | term/review-round#facts/cards | converted | facts |  |
+| product/review/entity/review-round/attribute/everything | term/review-round#facts/everything | converted | facts |  |
+| product/review/entity/review-round/attribute/id | term/review-round#facts/id | converted | facts |  |
+| product/review/entity/review-round/state/forgotten | term/review-round#states/forgotten | removed | removed | part key stays reserved |
 | product/review/entity/review-round/state/kept | - | lost | removed | the snapshot does not pass v1's field check, so it is listed whole |
 | product/review/entity/review-round/transition/forget | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
 | product/review/entity/review-round/transition/save | - | lost | removed | the removed part has no qualified key in v3, or its owner was not converted |
@@ -933,8 +944,8 @@
 | product/shared/term/constitution | term/constitution | converted |  |  |
 | product/shared/term/context | term/context | converted |  |  |
 | product/shared/term/decided-by-ai | term/decided-by-ai | converted |  |  |
-| product/shared/term/decision | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
-| product/shared/term/entry | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| product/shared/term/decision | term/decision | merged |  | term merged into the entity of the same id |
+| product/shared/term/entry | term/entry | merged |  | term merged into the entity of the same id |
 | product/shared/term/evidence | term/evidence | converted |  |  |
 | product/shared/term/fingerprint | term/fingerprint | converted |  |  |
 | product/shared/term/glossary | term/glossary | removed | removed |  |
@@ -944,7 +955,7 @@
 | product/shared/term/knowledge-base | term/knowledge-base | removed | removed |  |
 | product/shared/term/layer | term/layer | converted |  |  |
 | product/shared/term/message | - | refused | removed | the id message was removed twice; first by product/capture/entity/message |
-| product/shared/term/no-answer-path | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| product/shared/term/no-answer-path | - | refused |  | one id, several v1 entries; only a decision with a rule or a principle, an entity and a term, or an actor and a term of the very same id merge, so no entry is invented for the others |
 | product/shared/term/null | term/null | converted |  |  |
 | product/shared/term/ogy | term/ogy | removed | removed |  |
 | product/shared/term/ontology | term/ontology | converted |  |  |
@@ -958,7 +969,7 @@
 | product/shared/term/read-back | term/read-back | converted |  |  |
 | product/shared/term/removed-ledger | term/removed-ledger | converted |  |  |
 | product/shared/term/review-card | term/review-card | removed | removed |  |
-| product/shared/term/review-round | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| product/shared/term/review-round | term/review-round | merged |  | term merged into the entity of the same id |
 | product/shared/term/review-round-card | term/review-round-card | converted |  |  |
 | product/shared/term/row | term/row | converted |  |  |
 | product/shared/term/skill | term/skill | removed | removed |  |
@@ -1315,7 +1326,7 @@
 | software/ontology/decision/command-words-home/option/move-to-product-areas | decision/command-words-home#options/move-to-product-areas | converted | options |  |
 | software/ontology/decision/command-words-home/option/not-now | decision/command-words-home#options/not-now | converted | options |  |
 | software/ontology/decision/command-words-home/option/split-shape-and-words | decision/command-words-home#options/split-shape-and-words | converted | options |  |
-| software/ontology/decision/constitution-budget | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| software/ontology/decision/constitution-budget | - | refused |  | one id, several v1 entries; only a decision with a rule or a principle, an entity and a term, or an actor and a term of the very same id merge, so no entry is invented for the others |
 | software/ontology/decision/constitution-home | decision/constitution-home | converted |  |  |
 | software/ontology/decision/constitution-home/option/layer-tag | decision/constitution-home#options/layer-tag | converted | options |  |
 | software/ontology/decision/constitution-home/option/no-rule | decision/constitution-home#options/no-rule | converted | options |  |
@@ -1393,7 +1404,10 @@
 | software/ontology/decision/design-reference/option/evidence-scheme | decision/design-reference#options/evidence-scheme | converted | options |  |
 | software/ontology/decision/design-reference/option/field | decision/design-reference#options/field | converted | options |  |
 | software/ontology/decision/design-reference/option/not-now | decision/design-reference#options/not-now | converted | options |  |
-| software/ontology/decision/deterministic-first | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| software/ontology/decision/deterministic-first | decision/deterministic-first | converted |  |  |
+| software/ontology/decision/deterministic-first/option/no-principle | decision/deterministic-first#options/no-principle | converted | options |  |
+| software/ontology/decision/deterministic-first/option/one-principle | decision/deterministic-first#options/one-principle | converted | options |  |
+| software/ontology/decision/deterministic-first/option/two-principles | decision/deterministic-first#options/two-principles | converted | options |  |
 | software/ontology/decision/done-is-rolled-up | decision/done-is-rolled-up | converted |  |  |
 | software/ontology/decision/done-is-rolled-up/option/computed | decision/done-is-rolled-up#options/computed | converted | options |  |
 | software/ontology/decision/done-is-rolled-up/option/computed-over-lines | decision/done-is-rolled-up#options/computed-over-lines | converted | options |  |
@@ -1429,7 +1443,12 @@
 | software/ontology/decision/entry-name/option/id-only | decision/entry-name#options/id-only | converted | options |  |
 | software/ontology/decision/entry-name/option/term-names | decision/entry-name#options/term-names | converted | options |  |
 | software/ontology/decision/entry-name/option/title-else-id | decision/entry-name#options/title-else-id | converted | options |  |
-| software/ontology/decision/error-first | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| software/ontology/decision/error-first | decision/error-first | converted |  |  |
+| software/ontology/decision/error-first/option/add | decision/error-first#options/add | converted | options |  |
+| software/ontology/decision/error-first/option/add-wide | decision/error-first#options/add-wide | converted | options |  |
+| software/ontology/decision/error-first/option/not-now | decision/error-first#options/not-now | converted | options |  |
+| software/ontology/decision/error-first/option/sharpen-instead | decision/error-first#options/sharpen-instead | converted | options |  |
+| software/ontology/decision/error-first/option/two-principles | decision/error-first#options/two-principles | converted | options |  |
 | software/ontology/decision/exits-on-rows | decision/exits-on-rows | converted |  |  |
 | software/ontology/decision/exits-on-rows/option/both | decision/exits-on-rows#options/both | converted | options |  |
 | software/ontology/decision/exits-on-rows/option/rows | decision/exits-on-rows#options/rows | converted | options |  |
@@ -1595,7 +1614,10 @@
 | software/ontology/decision/list-attr-of/option/no-rule | decision/list-attr-of#options/no-rule | converted | options |  |
 | software/ontology/decision/list-attr-of/option/of-and-many | decision/list-attr-of#options/of-and-many | converted | options |  |
 | software/ontology/decision/list-attr-of/option/one-only | decision/list-attr-of#options/one-only | converted | options |  |
-| software/ontology/decision/made-for-minds | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| software/ontology/decision/made-for-minds | decision/made-for-minds | converted |  |  |
+| software/ontology/decision/made-for-minds/option/later | decision/made-for-minds#options/later | converted | options |  |
+| software/ontology/decision/made-for-minds/option/principle | decision/made-for-minds#options/principle | converted | options |  |
+| software/ontology/decision/made-for-minds/option/research | decision/made-for-minds#options/research | converted | options |  |
 | software/ontology/decision/mainstream-field-names | decision/mainstream-field-names | converted |  |  |
 | software/ontology/decision/mainstream-field-names/option/keep | decision/mainstream-field-names#options/keep | converted | options |  |
 | software/ontology/decision/mainstream-field-names/option/rename | decision/mainstream-field-names#options/rename | converted | options |  |
@@ -1619,7 +1641,7 @@
 | software/ontology/decision/new-form-owes-written-interfaces/option/every-step | decision/new-form-owes-written-interfaces#options/every-step | converted | options |  |
 | software/ontology/decision/new-form-owes-written-interfaces/option/not-now | decision/new-form-owes-written-interfaces#options/not-now | converted | options |  |
 | software/ontology/decision/new-form-owes-written-interfaces/option/written-only | decision/new-form-owes-written-interfaces#options/written-only | converted | options |  |
-| software/ontology/decision/no-answer-path | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| software/ontology/decision/no-answer-path | - | refused |  | one id, several v1 entries; only a decision with a rule or a principle, an entity and a term, or an actor and a term of the very same id merge, so no entry is invented for the others |
 | software/ontology/decision/note-facts-and-record-facts | decision/note-facts-and-record-facts | converted |  |  |
 | software/ontology/decision/note-facts-and-record-facts/option/not-now | decision/note-facts-and-record-facts#options/not-now | converted | options |  |
 | software/ontology/decision/note-facts-and-record-facts/option/record-or-note | decision/note-facts-and-record-facts#options/record-or-note | converted | options |  |
@@ -1753,7 +1775,12 @@
 | software/ontology/decision/repository-kinds/option/own-folder | decision/repository-kinds#options/own-folder | converted | options |  |
 | software/ontology/decision/repository-kinds/option/repo-kinds | decision/repository-kinds#options/repo-kinds | converted | options |  |
 | software/ontology/decision/review-triage | decision/review-triage | removed | removed |  |
-| software/ontology/decision/rigid-where-checked | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| software/ontology/decision/rigid-where-checked | decision/rigid-where-checked | converted |  |  |
+| software/ontology/decision/rigid-where-checked/option/all-rigid | decision/rigid-where-checked#options/all-rigid | converted | options |  |
+| software/ontology/decision/rigid-where-checked/option/guide-not-principle | decision/rigid-where-checked#options/guide-not-principle | converted | options |  |
+| software/ontology/decision/rigid-where-checked/option/how-only-not-seeded | decision/rigid-where-checked#options/how-only-not-seeded | converted | options |  |
+| software/ontology/decision/rigid-where-checked/option/hybrid | decision/rigid-where-checked#options/hybrid | converted | options |  |
+| software/ontology/decision/rigid-where-checked/option/hybrid-how-only | decision/rigid-where-checked#options/hybrid-how-only | converted | options |  |
 | software/ontology/decision/rows-are-a-family | decision/rows-are-a-family | converted |  |  |
 | software/ontology/decision/rows-are-a-family/option/family | decision/rows-are-a-family#options/family | converted | options |  |
 | software/ontology/decision/rows-are-a-family/option/one-kind | decision/rows-are-a-family#options/one-kind | converted | options |  |
@@ -2010,7 +2037,9 @@
 | software/ontology/decision/wording-standard/option/new | decision/wording-standard#options/new | converted | options |  |
 | software/ontology/decision/wording-standard/option/none | decision/wording-standard#options/none | converted | options |  |
 | software/ontology/decision/wording-standard/option/sharpen | decision/wording-standard#options/sharpen | converted | options |  |
-| software/ontology/decision/words-from-known-tools | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| software/ontology/decision/words-from-known-tools | decision/words-from-known-tools | converted |  |  |
+| software/ontology/decision/words-from-known-tools/option/add | decision/words-from-known-tools#options/add | converted | options |  |
+| software/ontology/decision/words-from-known-tools/option/no | decision/words-from-known-tools#options/no | converted | options |  |
 | software/ontology/decision/work-status-unserved | decision/work-status-unserved | converted |  |  |
 | software/ontology/decision/work-status-unserved/option/unmet | decision/work-status-unserved#options/unmet | converted | options |  |
 | software/ontology/decision/work-status-unserved/option/unserved | decision/work-status-unserved#options/unserved | converted | options |  |
@@ -2025,7 +2054,7 @@
 | software/ontology/decision/zero-base-when/option/every-audit | decision/zero-base-when#options/every-audit | converted | options |  |
 | software/ontology/decision/zero-base-when/option/on-challenge | decision/zero-base-when#options/on-challenge | converted | options |  |
 | software/ontology/decision/zero-base-when/option/trial-then-monthly | decision/zero-base-when#options/trial-then-monthly | converted | options |  |
-| software/ontology/quantity/constitution-budget | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| software/ontology/quantity/constitution-budget | - | refused |  | one id, several v1 entries; only a decision with a rule or a principle, an entity and a term, or an actor and a term of the very same id merge, so no entry is invented for the others |
 | software/ontology/rule/actor-program | decision/actor-program | merged |  | rule merged into the decision of the same id |
 | software/ontology/rule/actors-split-by-layer | decision/actors-split-by-layer | removed | removed |  |
 | software/ontology/rule/area-entry | - | refused | removed | the removed id area-entry is reused by the live entry decision/area-entry |
@@ -2051,7 +2080,7 @@
 | software/ontology/rule/proposal-sets | - | refused | removed | the removed id proposal-sets is reused by the live entry decision/proposal-sets |
 | software/ontology/rule/repository-names-its-ontology | decision/repository-names-its-ontology | converted |  |  |
 | software/ontology/rule/review-fix-order | decision/review-fix-order | removed | removed |  |
-| software/ontology/rule/rigid-where-checked | - | refused |  | one id, several v1 entries; only a rule and a decision of the very same id merge, so no entry is invented for the others |
+| software/ontology/rule/rigid-where-checked | decision/rigid-where-checked | merged |  | rule merged into the decision of the same id |
 | software/ontology/rule/rule-is-linked-by-its-follower | decision/rule-is-linked-by-its-follower | removed | removed |  |
 | software/ontology/rule/software-ontology-ships-with-ogy | decision/software-ontology-ships-with-ogy | converted |  |  |
 | software/ontology/rule/starter-card-reason | decision/starter-card-reason | merged |  | rule merged into the decision of the same id |

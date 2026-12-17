@@ -46,11 +46,11 @@ def under(address: str, failed: set[str]) -> bool:
     return any(address == f or address.startswith(f + "/") for f in failed)
 
 
-def fail(out: Conversion, ctx: Context, entry: V1Entry, rules: dict[str, V1Entry], error: Exception) -> None:
-    """A build that raised: the entry, and the rule merged into it, are refused and listed whole; whatever the half-built mapper
+def fail(out: Conversion, ctx: Context, entry: V1Entry, partners: dict[str, list[V1Entry]], error: Exception) -> None:
+    """A build that raised: the entry, and the entries merged into it, are refused and listed whole; whatever the half-built mapper
     reported for them is taken back, so neither stays `merged` and no row points into a destination that was never written."""
     plan = ctx.plan
-    members = [entry] + ([rules[entry.ident]] if entry.kind == "decision" and entry.ident in rules else [])
+    members = [entry, *partners.get(entry.address, [])]
     why = f"could not be read: {error}"
     failed = {member.address for member in members}
     for member in members:
@@ -124,13 +124,16 @@ def convert_kb(root: Path, gate: Gate = OPEN, history: V1History | None = None) 
     ctx.gate = gate
     out = Conversion(built_files=read.built_files, built_lines=read.built_lines, unread=read.unread, merged_pairs=plan.pairs)
     out.identity_map.extend(identity_rows(read.entries, plan))
-    rules = {e.ident: e for e in read.entries if e.address in plan.merged}
+    by_address = {e.address: e for e in read.entries}
+    partners: dict[str, list[V1Entry]] = {}
+    for other, host in plan.hosted_by.items():
+        partners.setdefault(host, []).append(by_address[other])
     hosted = [e for e in read.entries if e.address in plan.accepted]
     for entry in sorted(hosted, key=lambda e: ORDER.get(e.kind, 0)):
         try:
-            out.entries[plan.accepted[entry.address]] = build(entry, ctx, plan.accepted[entry.address], rules)
+            out.entries[plan.accepted[entry.address]] = build(entry, ctx, plan.accepted[entry.address], partners.get(entry.address, []))
         except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError) as error:
-            fail(out, ctx, entry, rules, error)
+            fail(out, ctx, entry, partners, error)
     for entry in read.entries:
         if entry.address in plan.refused:
             account_unconverted(entry, ctx, plan, out)
@@ -152,7 +155,7 @@ def convert_kb(root: Path, gate: Gate = OPEN, history: V1History | None = None) 
     emit_answers(out, read.entries, plan, history)
     validate(out)
     out.losses.sort(key=lambda row: (row.v1, row.name))
-    out.merged_pairs = sum(1 for v3 in plan.merged.values() if v3 in out.entries)
+    out.merged_pairs = len({v3 for v3 in plan.merged.values() if v3 in out.entries})
     return out
 
 
