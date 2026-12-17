@@ -14,3 +14,6 @@ options:
 proposal:
   chose: reach-printed
   why: 'What an option changes is computed where it sets entries (deterministic-first). 105 of 129 decisions in software/ontology set nothing, so for those the example in the context is all a reader gets, and the guidance must ask for it. example-field required it on a structural decision, a mark the decision kind dropped. Goal fewest-questions, pain question-not-alone. Before: example-field.'
+because:
+- decision/deterministic-first
+- pain/question-not-alone

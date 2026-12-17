@@ -1,0 +1,6 @@
+id: map-band-from
+kind: parameter
+area: viewing
+says: The zoom where the Map band starts.
+value: 45
+unit: percent

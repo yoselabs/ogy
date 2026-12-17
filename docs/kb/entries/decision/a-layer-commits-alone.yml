@@ -10,3 +10,5 @@ options:
 proposal:
   chose: work
   why: Business facts and build facts are kept apart (layers-split-business-from-technical); a gap in a later stage is work left, as unserved already is.
+because:
+- decision/layers-split-business-from-technical

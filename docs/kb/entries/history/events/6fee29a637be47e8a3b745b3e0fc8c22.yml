@@ -1,0 +1,23 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  parameter/service-idle-stop: 740fd2bb9cb92f61dc5e0aefabb387d60b2b092e7046cbdffc55e2a8d3fee895
+after:
+  parameter/service-idle-stop: a75a01ad111f86856ffcf711b49d5e3896f1b9ad4d17ed227b533b6ebfec60c4
+base:
+  parameter/service-idle-stop:
+    id: service-idle-stop
+    kind: parameter
+    area: mcp
+    says: How long the ogy service of a worktree runs with no session and no browser before it stops.
+    value: 15
+    unit: minutes
+    because:
+    - decision/service-owner
+follows:
+- event: 95478050dda44ccc963acfe36aec8378
+  target: parameter/service-idle-stop
+at: '2026-12-17T13:29:26.747524+00:00'

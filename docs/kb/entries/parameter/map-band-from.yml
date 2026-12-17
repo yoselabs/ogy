@@ -4,3 +4,5 @@ area: viewing
 says: The zoom where the Map band starts.
 value: 45
 unit: percent
+because:
+- decision/band-thresholds

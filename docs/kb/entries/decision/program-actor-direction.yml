@@ -12,3 +12,5 @@ options:
 proposal:
   chose: derive
   why: Direction is already in the links, and a stored value would drift from them (principle one-owner-per-fact); a value before a kind, and a derived fact before a value.
+because:
+- decision/one-owner-per-fact

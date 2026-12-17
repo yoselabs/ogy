@@ -14,3 +14,5 @@ options:
 proposal:
   chose: units-later
   why: 'No second deployed unit exists to place yet; the first will come with the detached service (service-owner). Cloud resources are described when the first product that needs them is: later, not never (principle earned-on-a-real-case).'
+because:
+- decision/earned-on-a-real-case

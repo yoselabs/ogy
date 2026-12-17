@@ -1,0 +1,20 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  parameter/pilot-commits: 53ad6713854501f415312dea22fa0535da79934722ae5f0843a68e3ae757a36e
+after:
+  parameter/pilot-commits: 49852dc2249ea066d05e8c31f91dad315d9365265306b78f75f459376da8951f
+base:
+  parameter/pilot-commits:
+    id: pilot-commits
+    kind: parameter
+    area: structure
+    says: How many code commits follow the pilot area's move before the cut is measured.
+    value: 30
+    unit: commits
+    because:
+    - decision/slice-cut-proof
+at: '2026-12-17T13:29:26.745542+00:00'

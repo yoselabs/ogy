@@ -10,3 +10,5 @@ options:
 proposal:
   chose: additions-only
   why: A thing a person may have seen should not vanish on an AI's pick (goal nothing-silently-dropped, pain silent-drops); writing the removal as a proposal shows it on the card.
+because:
+- pain/silent-drops

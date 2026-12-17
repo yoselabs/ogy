@@ -16,3 +16,5 @@ options:
 proposal:
   chose: unagreed-ai-waits
   why: 'A guess must not reach the work list or the tracker before a person saw it (goal work-follows-the-kb, pain tasks-drift); one of the safeguards before proposal-is-written. Before: computed-unanswered-only.'
+because:
+- pain/tasks-drift

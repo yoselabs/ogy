@@ -1,0 +1,20 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  parameter/flow-band-from: 1292a31c5023376d2649c4442cdd73a96c57be78a79fc130cb08de83799470b0
+after:
+  parameter/flow-band-from: a419d6829a4a203f5efd1cefa9acd5cc6d65b4d4cbf34cdd9cbcdf2e7392d013
+base:
+  parameter/flow-band-from:
+    id: flow-band-from
+    kind: parameter
+    area: viewing
+    says: The zoom where the Flow band starts.
+    value: 75
+    unit: percent
+    because:
+    - decision/band-thresholds
+at: '2026-12-17T13:29:26.737003+00:00'

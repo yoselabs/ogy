@@ -1,0 +1,24 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  parameter/task-label: 88925bba1dc95b41d13d3e5debbc9ae0361c045e6e02c24a7ad8b630df274bcd
+after:
+  parameter/task-label: 7df2c6be059e44f692cde423235882c7be344627a989479e509d9355936beb60
+base:
+  parameter/task-label:
+    id: task-label
+    kind: parameter
+    area: inspection
+    says: 'The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work.'
+    value:
+    - kb
+    unit: one of
+    because:
+    - decision/task-labelled
+follows:
+- event: 12b320f09be949b0bccb48387a711c98
+  target: parameter/task-label
+at: '2026-12-17T13:29:26.749828+00:00'

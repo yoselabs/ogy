@@ -14,3 +14,5 @@ options:
 proposal:
   chose: links
   why: 'Kept as answered. Interfaces serving one step differ in content: 11 on inspect-kb read; in the tool library borrow-cli accepts parts while borrow-page shows the tool. A step field would be a second home for one fact (one-owner-per-fact). If interface-layer is answered both-layers, shown content has a product home.'
+because:
+- decision/one-owner-per-fact

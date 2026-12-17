@@ -4,3 +4,5 @@ area: mcp
 says: How long the ogy service of a worktree runs with no session and no browser before it stops.
 value: 15
 unit: minutes
+because:
+- decision/service-owner

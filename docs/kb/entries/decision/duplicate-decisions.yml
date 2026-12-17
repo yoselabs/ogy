@@ -16,3 +16,6 @@ options:
 proposal:
   chose: shown-on-put
   why: '126 decisions set nothing, so links alone could not have caught Q16 (it asked what mcp-door-home answered). The program shows the candidates, the agent only judges (principle deterministic-first). Capability ask-the-owner realizes goal fewest-questions, which answers pain design-errors-pass-checks. Before: links-only.'
+because:
+- decision/deterministic-first
+- pain/design-errors-pass-checks

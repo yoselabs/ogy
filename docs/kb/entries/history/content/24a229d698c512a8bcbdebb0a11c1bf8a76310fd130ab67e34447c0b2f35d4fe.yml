@@ -1,0 +1,6 @@
+id: names-band-from
+kind: parameter
+area: viewing
+says: The zoom where the Names band starts.
+value: 20
+unit: percent

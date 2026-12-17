@@ -15,3 +15,5 @@ proposal:
   chose: computed-over-lines
   why: It keeps done computed, as answered, and lets a changed step or actor under a workflow reopen it; counting baseline lines apart keeps done from hiding what was never checked (`software/ontology/decision/error-first`).
   heard: Any change to an entry should make work; a work item that needs nothing is better than a change nobody saw.
+because:
+- decision/error-first
