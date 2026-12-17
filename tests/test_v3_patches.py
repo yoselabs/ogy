@@ -8,15 +8,15 @@ import any_yaml
 import pytest
 from tests.v3_records import copy_frozen_fixture, edit_options, load_fixture, record_answer, write_answer
 
-from ogy.v3 import cli
-from ogy.v3.assignments import prescribed_options, projection_sources
-from ogy.v3.candidates import option_snapshot
-from ogy.v3.checks import check
-from ogy.v3.cli import run
-from ogy.v3.links import check_links
-from ogy.v3.model import EffectiveAnswer, Record, Supersession, Value
-from ogy.v3.records import record_data
-from ogy.v3.snapshot import load
+from ogy import cli
+from ogy.assignments import prescribed_options, projection_sources
+from ogy.candidates import option_snapshot
+from ogy.checks import check
+from ogy.cli import run
+from ogy.links import check_links
+from ogy.model import EffectiveAnswer, Record, Supersession, Value
+from ogy.records import record_data
+from ogy.snapshot import load
 
 FIXTURES = Path(__file__).parent / "fixtures/v3"
 

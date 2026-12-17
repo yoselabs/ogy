@@ -1,6 +1,6 @@
 """An operation-based oracle for switches: replay what happened without the displaced answer (ogy-zl2fy).
 
-The oracle shares no code and no representation with `ogy.v3.transitions`. It keeps the real timeline of one target as
+The oracle shares no code and no representation with `ogy.transitions`. It keeps the real timeline of one target as
 operations (answers and independent edits), then asks what the target would be had the answer chain never happened:
 start from the state before the first answer and replay every independent edit as the change it made.
 """
@@ -13,13 +13,13 @@ from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import persist_snapshot
 from tests.v3_records import choose
 
-from ogy.v3.answers import answer_batch
-from ogy.v3.model import Record, Value, record_data
-from ogy.v3.records import thaw_value
-from ogy.v3.review_cards import review_cards
-from ogy.v3.snapshot import Snapshot, load
-from ogy.v3.storage import read_baseline
-from ogy.v3.writer import save_batch
+from ogy.answers import answer_batch
+from ogy.model import Record, Value, record_data
+from ogy.records import thaw_value
+from ogy.review_cards import review_cards
+from ogy.snapshot import Snapshot, load
+from ogy.storage import read_baseline
+from ogy.writer import save_batch
 
 Tree = dict[str, Value]
 TARGET = "term/animal"

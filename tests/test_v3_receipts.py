@@ -9,25 +9,25 @@ from tests.test_v3_review_cards import shop as review_shop
 from tests.test_v3_writer import creates
 from tests.v3_records import record_answer, write_history
 
-from ogy.v3 import history_events
-from ogy.v3 import receipts as receipts_module
-from ogy.v3 import review_cards as cards_module
-from ogy.v3.assignments import effective_answers, effective_snapshot
-from ogy.v3.checks import check
-from ogy.v3.fingerprints import fingerprint
-from ogy.v3.history import History, validate_history
-from ogy.v3.history_events import answer_binding, new_event, read_event, seal_answer
-from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Value, literal_data, parse_fields, record_data
-from ogy.v3.receipt_records import receipt_meaning
-from ogy.v3.receipts import ReceiptError, locked_review
-from ogy.v3.review_cards import review_cards
-from ogy.v3.review_display import build_receipt
-from ogy.v3.snapshot import Context, LoadError, Snapshot, load
-from ogy.v3.storage import read_baseline
-from ogy.v3.storage_lock import BusyError, acquire
-from ogy.v3.values import FillValue, Unresolved
-from ogy.v3.work import Status, computed_work
-from ogy.v3.writer import save_batch
+from ogy import history_events
+from ogy import receipts as receipts_module
+from ogy import review_cards as cards_module
+from ogy.assignments import effective_answers, effective_snapshot
+from ogy.checks import check
+from ogy.fingerprints import fingerprint
+from ogy.history import History, validate_history
+from ogy.history_events import answer_binding, new_event, read_event, seal_answer
+from ogy.model import ApprovalClaim, EffectiveAnswer, Record, Value, literal_data, parse_fields, record_data
+from ogy.receipt_records import receipt_meaning
+from ogy.receipts import ReceiptError, locked_review
+from ogy.review_cards import review_cards
+from ogy.review_display import build_receipt
+from ogy.snapshot import Context, LoadError, Snapshot, load
+from ogy.storage import read_baseline
+from ogy.storage_lock import BusyError, acquire
+from ogy.values import FillValue, Unresolved
+from ogy.work import Status, computed_work
+from ogy.writer import save_batch
 
 if TYPE_CHECKING:
     from pathlib import Path

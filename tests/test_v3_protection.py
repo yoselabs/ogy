@@ -8,13 +8,13 @@ import pytest
 from tests.v3_protection import DECISION, rejected, shop, unrelated_edit_preserves_answers
 from tests.v3_records import record_answer
 
-from ogy.v3.assignments import effective_answers, prescriptions
-from ogy.v3.candidates import option_snapshot
-from ogy.v3.inspections import binding_value, fingerprint
-from ogy.v3.model import ApprovalClaim, Record, Value
-from ogy.v3.records import record_data
-from ogy.v3.transactions import preview_batch
-from ogy.v3.values import same_literal
+from ogy.assignments import effective_answers, prescriptions
+from ogy.candidates import option_snapshot
+from ogy.inspections import binding_value, fingerprint
+from ogy.model import ApprovalClaim, Record, Value
+from ogy.records import record_data
+from ogy.transactions import preview_batch
+from ogy.values import same_literal
 
 
 @pytest.mark.parametrize("pending", [False, True])

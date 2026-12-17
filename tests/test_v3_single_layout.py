@@ -12,15 +12,15 @@ from tests.test_v3_history import event
 from tests.test_v3_publication_layout import area_batch
 from tests.test_v3_writer import contents
 
-from ogy.v3 import publication, writer
-from ogy.v3.cli import run
-from ogy.v3.inspections import fingerprint
-from ogy.v3.mcp_server import build_v3
-from ogy.v3.snapshot import load
-from ogy.v3.storage import read_baseline
-from ogy.v3.storage_lock import established_lock_path, lock_path, working_root
-from ogy.v3.writer import save_batch
-lazy from ogy.v3.model import Value
+from ogy import publication, writer
+from ogy.cli import run
+from ogy.inspections import fingerprint
+from ogy.mcp_server import build_v3
+from ogy.snapshot import load
+from ogy.storage import read_baseline
+from ogy.storage_lock import established_lock_path, lock_path, working_root
+from ogy.writer import save_batch
+lazy from ogy.model import Value
 
 
 def test_base_and_document_root_are_aliases(tmp_path):

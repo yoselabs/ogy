@@ -1,4 +1,4 @@
-usage: ogy3 show [-h] [--view {entry,context,schema,impact,diff,readback}] [--where session]
+usage: ogy show [-h] [--view {entry,context,schema,impact,diff,readback}] [--where session]
                  [--against revision] [--repo REPO] [--rev REV]
                  [address|kind|directory] [directory]
 

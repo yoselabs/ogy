@@ -1,4 +1,4 @@
-usage: ogy3 review [-h] [--cards decision/id [decision/id ...] | --all] [--fills FILLS]
+usage: ogy review [-h] [--cards decision/id [decision/id ...] | --all] [--fills FILLS]
                    [--repo REPO] [--rev REV]
                    [directory]
 

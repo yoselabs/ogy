@@ -14,18 +14,18 @@ import any_yaml
 import pytest
 from tests.v3_records import load_fixture, write_answer
 
-from ogy.v3.assignments import effective_answers, projection_sources, supersession_cycles
-from ogy.v3.candidates import OptionProjection, option_snapshot
-from ogy.v3.checks import check, plain_check
-from ogy.v3.cli import run
-from ogy.v3.graph import dependency_graph, dependency_paths
-from ogy.v3.links import Finding, check_links, walk
-from ogy.v3.model import EffectiveAnswer, Record
-from ogy.v3.readiness import explanation
-from ogy.v3.records import record_data
-from ogy.v3.rules import POLICIES, DiagnosticPolicy, Rule
-from ogy.v3.snapshot import Context, Snapshot, load
-from ogy.v3.transactions import preview_batch
+from ogy.assignments import effective_answers, projection_sources, supersession_cycles
+from ogy.candidates import OptionProjection, option_snapshot
+from ogy.checks import check, plain_check
+from ogy.cli import run
+from ogy.graph import dependency_graph, dependency_paths
+from ogy.links import Finding, check_links, walk
+from ogy.model import EffectiveAnswer, Record
+from ogy.readiness import explanation
+from ogy.records import record_data
+from ogy.rules import POLICIES, DiagnosticPolicy, Rule
+from ogy.snapshot import Context, Snapshot, load
+from ogy.transactions import preview_batch
 
 SOL = Path("evals/T1-capture/sol/entries")
 
@@ -57,7 +57,7 @@ def test_unregistered_policy_fails_at_construction(monkeypatch):
 
 def test_diagnostic_registry_covers_every_used_code():
     """ogy-a0md: Any v3 rule reference or diagnostic code literal must be registered."""
-    for path in sorted(Path("src/ogy/v3").rglob("*.py")):
+    for path in sorted(Path("src/ogy").rglob("*.py")):
         for node in ast.walk(ast.parse(path.read_text())):
             if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "Rule":
                 assert node.attr in Rule.__members__, (path, node.lineno, node.attr)
@@ -307,7 +307,7 @@ def test_duplicate_answer_ids_fail_before_indexing(projected, reverse, monkeypat
     assert snapshot.answers is not None
     with pytest.raises(ValueError, match="duplicate answer id same"):
         supersession_cycles(snapshot.answers)
-    monkeypatch.setattr("ogy.v3.cli.load", lambda *args, **kwargs: snapshot)
+    monkeypatch.setattr("ogy.cli.load", lambda *args, **kwargs: snapshot)
     assert run(["check", ".", "--ready", "flow/work"]) == 3
     assert "duplicate answer id same" in capsys.readouterr().out
 
@@ -338,7 +338,7 @@ def test_rewording_creates_no_delta_or_duplicate():
 def test_emit_sites_use_registered_variants_without_ambiguous_reuse():
     """ogy-nmch: Every emitting rule is registered; shared sites need distinct explicit occurrences."""
     sites = defaultdict(list)
-    for path in sorted(Path("src/ogy/v3").glob("*.py")):
+    for path in sorted(Path("src/ogy").glob("*.py")):
         tree = ast.parse(path.read_text())
         for function in (node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)):
             bindings = {

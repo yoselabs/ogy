@@ -4,13 +4,13 @@ import pytest
 from tests.test_v3_receipts import shop
 from tests.test_v3_switches_chain import answer_choice, patch, seed
 
-from ogy.v3.assignments import effective_answers, prescriptions
-from ogy.v3.model import Record, Value, record_data
-from ogy.v3.readiness import exact
-from ogy.v3.review_cards import review_cards
-from ogy.v3.snapshot import load
-from ogy.v3.transitions import at
-from ogy.v3.values import Unresolved
+from ogy.assignments import effective_answers, prescriptions
+from ogy.model import Record, Value, record_data
+from ogy.readiness import exact
+from ogy.review_cards import review_cards
+from ogy.snapshot import load
+from ogy.transitions import at
+from ogy.values import Unresolved
 
 
 def assert_omission(root, surface, target, expected):

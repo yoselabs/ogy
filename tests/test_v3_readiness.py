@@ -9,13 +9,13 @@ import any_yaml
 import pytest
 from tests.v3_records import load_fixture, record_answer, write_answer
 
-from ogy.v3 import cli, readiness
-from ogy.v3.checks import check
-from ogy.v3.graph import dependency_paths
-from ogy.v3.model import ApprovalClaim, Record, Value
-from ogy.v3.readiness import Readiness
-from ogy.v3.snapshot import Snapshot, load
-from ogy.v3.transactions import preview_batch
+from ogy import cli, readiness
+from ogy.checks import check
+from ogy.graph import dependency_paths
+from ogy.model import ApprovalClaim, Record, Value
+from ogy.readiness import Readiness
+from ogy.snapshot import Snapshot, load
+from ogy.transactions import preview_batch
 
 T1 = Path("evals/T1-capture/sol/entries")
 SHOP = Path("tests/fixtures/v3/pet-shop/entries")

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from ogy.v3 import cli
+from ogy import cli
 
 GOLDENS = Path(__file__).parent / "golden/v3-help"
 VERBS = sorted(cli.MODULES)

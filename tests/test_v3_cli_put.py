@@ -2,7 +2,7 @@
 
 import pytest
 
-from ogy.v3.cli import run
+from ogy.cli import run
 
 
 def test_put_requires_file(capsys):

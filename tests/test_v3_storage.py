@@ -13,16 +13,16 @@ from tests.test_v3_writer import contents, creates, edit
 from tests.v3_history import retain_loss
 from tests.v3_records import write_answer
 
-from ogy.v3 import git_reader, writer
-from ogy.v3 import snapshot as snapshot_module
-from ogy.v3.candidates import reviewed_history, same_projection
-from ogy.v3.cli import run
-from ogy.v3.inspections import fingerprint
-from ogy.v3.model import EffectiveAnswer, Record, Value, record_data
-from ogy.v3.snapshot import base_path, load
-from ogy.v3.storage import read_baseline
-from ogy.v3.transactions import preview_batch
-from ogy.v3.writer import save_batch
+from ogy import git_reader, writer
+from ogy import snapshot as snapshot_module
+from ogy.candidates import reviewed_history, same_projection
+from ogy.cli import run
+from ogy.inspections import fingerprint
+from ogy.model import EffectiveAnswer, Record, Value, record_data
+from ogy.snapshot import base_path, load
+from ogy.storage import read_baseline
+from ogy.transactions import preview_batch
+from ogy.writer import save_batch
 
 
 def path_predicate_calls(source):
@@ -68,7 +68,7 @@ def test_storage_predicate_guard_detects_alternative_spellings(source):
 
 def test_storage_has_no_error_swallowing_path_predicates():
     """ogy-o8rp: all storage classification uses the explicit inspector."""
-    source = Path(__file__).parents[1] / "src/ogy/v3"
+    source = Path(__file__).parents[1] / "src/ogy"
     violations = []
     for path in source.rglob("*.py"):
         violations.extend((path.name, line) for line in path_predicate_calls(path.read_text(encoding="utf-8")))

@@ -9,9 +9,9 @@ from tests.conftest import commit
 from tests.test_v3_git_reader import blob_batches
 from tests.test_v3_publication_layout import area_batch
 
-from ogy.v3.cli import run
-from ogy.v3.publication_journal import UndoImage, UndoRecord, retain_undo
-from ogy.v3.snapshot import load
+from ogy.cli import run
+from ogy.publication_journal import UndoImage, UndoRecord, retain_undo
+from ogy.snapshot import load
 
 
 @pytest.mark.parametrize("shape", ["envelope", "markerless", "history"])

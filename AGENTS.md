@@ -244,7 +244,7 @@ The blueprint renders `docs/agents/` whole from the any-knowledge templates; the
   `just ogy put`, `answer`, `reply`; never edit the YAML by hand; `just ogy check` before handing over. Draft a decision as a
   proposal; only the owner answers.
 - Layers (import-linter, `[tool.importlinter]` in `pyproject.toml`, `just arch`): entry (`ogy.__main__`, `ogy.entry`) -> adapter
-  (`ogy.mcp_server` and `ogy.v3.mcp_server`, the only modules importing fastmcp, mcp, argparse_mcp) -> CLI (`ogy.cli`) -> commands (`ogy.commands`) ->
+  (`ogy.mcp_server` and `ogy.mcp_server`, the only modules importing fastmcp, mcp, argparse_mcp) -> CLI (`ogy.cli`) -> commands (`ogy.commands`) ->
   operations and the other `ogy.*` modules (acyclic siblings). A new module is placed in the map on purpose; the v3 MCP contract is `tests/contracts/test_v3_tool_list.py`.
 - bd in a git worktree resolves the main checkout's `.beads`, not the worktree's, unless `BEADS_DIR` is set
   (`BEADS_DIR=<worktree>/.beads bd ...`); check with `bd where` before the first write. `bd config set` edits the tracked

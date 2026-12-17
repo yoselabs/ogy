@@ -7,19 +7,19 @@ from tests.test_v3_check_scaling import grown_shop, listed, store
 from tests.v3_records import edit_options, patch_record
 lazy import pytest
 
-from ogy.v3 import assignments, candidates, qualified_ids
-from ogy.v3.candidates import option_snapshot
-from ogy.v3.checks import check
-from ogy.v3.model import EffectiveAnswer, Record
-from ogy.v3.records import thaw_value
-lazy from ogy.v3.snapshot import Snapshot
+from ogy import assignments, candidates, qualified_ids
+from ogy.candidates import option_snapshot
+from ogy.checks import check
+from ogy.model import EffectiveAnswer, Record
+from ogy.records import thaw_value
+lazy from ogy.snapshot import Snapshot
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-    from ogy.v3.candidates import OptionProjection
-    from ogy.v3.history import History
-    from ogy.v3.model import Value
+    from ogy.candidates import OptionProjection
+    from ogy.history import History
+    from ogy.model import Value
 
 
 def test_options_build_once_per_record_per_check(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -15,17 +15,17 @@ from tests.v3_history import retain_loss
 from tests.v3_legacy import write_removed_ledger
 from tests.v3_records import write_answer
 
-from ogy.v3 import git_reader
-from ogy.v3 import snapshot as reader
-from ogy.v3.candidates import option_snapshot
-from ogy.v3.checks import check
-from ogy.v3.cli import run
-from ogy.v3.graph import dependency_paths, step_graph
-from ogy.v3.model import Record, Unresolved, Value, literal_data, same_literal
-from ogy.v3.records import record_data
-from ogy.v3.rules import Rule
-from ogy.v3.snapshot import Snapshot, load
-from ogy.v3.transactions import preview_batch
+from ogy import git_reader
+from ogy import snapshot as reader
+from ogy.candidates import option_snapshot
+from ogy.checks import check
+from ogy.cli import run
+from ogy.graph import dependency_paths, step_graph
+from ogy.model import Record, Unresolved, Value, literal_data, same_literal
+from ogy.records import record_data
+from ogy.rules import Rule
+from ogy.snapshot import Snapshot, load
+from ogy.transactions import preview_batch
 
 SOL = Path("evals/T1-capture/sol")
 
@@ -605,7 +605,7 @@ def test_snapshot_flags_are_exact_and_help_does_not_load(command, monkeypatch, c
     def forbidden(*args, **kwargs):
         pytest.fail("help must not load snapshots")
 
-    monkeypatch.setattr("ogy.v3.cli.load", forbidden)
+    monkeypatch.setattr("ogy.cli.load", forbidden)
     for flag, code in (("--help", 0), ("--re", 2), ("--revision", 2)):
         with pytest.raises(SystemExit) as result:
             run([*command, flag])

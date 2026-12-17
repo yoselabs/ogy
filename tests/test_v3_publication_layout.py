@@ -9,13 +9,13 @@ import pytest
 from tests.test_v3_history import event
 from tests.test_v3_writer import contents, creates, edit
 
-from ogy.v3.cli import run
-from ogy.v3.inspections import fingerprint
-from ogy.v3.snapshot import base_path, load
-from ogy.v3.storage import read_baseline
-from ogy.v3.storage_lock import lock_home, working_root
-from ogy.v3.writer import save_batch
-lazy from ogy.v3.model import Value
+from ogy.cli import run
+from ogy.inspections import fingerprint
+from ogy.snapshot import base_path, load
+from ogy.storage import read_baseline
+from ogy.storage_lock import lock_home, working_root
+from ogy.writer import save_batch
+lazy from ogy.model import Value
 
 
 @pytest.mark.parametrize("surroundings", ["fresh", "project", "sibling", "kb", "fixture"])

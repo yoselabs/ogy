@@ -5,9 +5,9 @@ from pathlib import Path
 
 import any_yaml
 
-from ogy.v3.cli import run
-from ogy.v3.model import record_data
-from ogy.v3.snapshot import load
+from ogy.cli import run
+from ogy.model import record_data
+from ogy.snapshot import load
 
 FIXTURES = Path(__file__).parent / "fixtures" / "v3"
 

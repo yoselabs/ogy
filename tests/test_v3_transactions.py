@@ -10,12 +10,12 @@ import any_yaml
 import pytest
 from tests.v3_records import load_fixture, record_answer
 
-from ogy.v3.candidates import option_snapshot
-from ogy.v3.checks import check
-from ogy.v3.cli import run
-from ogy.v3.inspections import fingerprint
-from ogy.v3.links import Finding
-from ogy.v3.model import (
+from ogy.candidates import option_snapshot
+from ogy.checks import check
+from ogy.cli import run
+from ogy.inspections import fingerprint
+from ogy.links import Finding
+from ogy.model import (
     KINDS,
     REQUIRED,
     SHAPES,
@@ -27,12 +27,12 @@ from ogy.v3.model import (
     literal_data,
     parse_fields,
 )
-from ogy.v3.records import record_data
-from ogy.v3.rules import Rule
-from ogy.v3.schema import COMMON
-from ogy.v3.snapshot import Context, Snapshot, base_path, load, read_entry
-from ogy.v3.transactions import preview_batch
-from ogy.v3.values import FillValue, Unresolved
+from ogy.records import record_data
+from ogy.rules import Rule
+from ogy.schema import COMMON
+from ogy.snapshot import Context, Snapshot, base_path, load, read_entry
+from ogy.transactions import preview_batch
+from ogy.values import FillValue, Unresolved
 
 
 @pytest.mark.parametrize("contract", [{}, {"runner": ""}, {"runner": " \t\n"}])
@@ -568,7 +568,7 @@ def test_storage_gate_preserves_candidate_approval_diagnostics(tmp_path, monkeyp
         assert any(f.check == "C10a" for f in result.findings) is missing
         assert {f.identity for f in result.findings if f.check != "R1"} == {f.identity for f in check(result.snapshot) if f.check != "R1"}
     else:
-        monkeypatch.setattr("ogy.v3.storage.load", lambda *args, **kwargs: source)
+        monkeypatch.setattr("ogy.storage.load", lambda *args, **kwargs: source)
         path = tmp_path / "batch.yml"
         any_yaml.replace(path, batch)
         assert run(["put", str(tmp_path / "entries"), "--preview", "--file", str(path)]) == 0

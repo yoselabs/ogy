@@ -8,15 +8,15 @@ import any_yaml
 import pytest
 from tests.v3_records import copy_frozen_fixture, load_fixture, write_answer
 
-from ogy.v3 import reference_walk
-from ogy.v3.checks import check
-from ogy.v3.cli import run
-from ogy.v3.data import check_data, check_supply
-from ogy.v3.graph import dependency_graph, dependency_paths
-from ogy.v3.reasons import grounded
-from ogy.v3.records import record_data
-from ogy.v3.snapshot import Snapshot, load
-lazy from ogy.v3.model import Record, Value
+from ogy import reference_walk
+from ogy.checks import check
+from ogy.cli import run
+from ogy.data import check_data, check_supply
+from ogy.graph import dependency_graph, dependency_paths
+from ogy.reasons import grounded
+from ogy.records import record_data
+from ogy.snapshot import Snapshot, load
+lazy from ogy.model import Record, Value
 
 
 @pytest.mark.parametrize("seed", [False, True])

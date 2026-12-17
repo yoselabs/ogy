@@ -11,11 +11,11 @@ from tests.test_v3_switches_oracle import TARGET, seeded
 from tests.test_v3_writer import contents
 from tests.v3_records import choose
 
-from ogy.v3.bases import event_bases
-from ogy.v3.fingerprints import fingerprint
-from ogy.v3.model import Value, record_data
-from ogy.v3.snapshot import load
-from ogy.v3.storage import read_baseline
+from ogy.bases import event_bases
+from ogy.fingerprints import fingerprint
+from ogy.model import Value, record_data
+from ogy.snapshot import load
+from ogy.storage import read_baseline
 
 
 def test_merged_independent_fact_refuses_switch_without_writing(tmp_path):

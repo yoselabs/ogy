@@ -12,18 +12,18 @@ import pytest
 from process_lock import ProcessLock
 from tests.v3_records import write_answer
 
-from ogy.v3 import publication, writer
-from ogy.v3.assignments import prescriptions
-from ogy.v3.candidates import option_snapshot, reviewed_history, same_projection
-from ogy.v3.checks import check
-from ogy.v3.cli import run
-from ogy.v3.inspections import fingerprint
-from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Value, record_data, same_literal
-from ogy.v3.snapshot import LoadError, Snapshot, base_path, load
-from ogy.v3.storage import StorageBaseline, read_baseline
-from ogy.v3.storage_lock import lock_path
-from ogy.v3.transactions import BatchPreview, preview_batch
-from ogy.v3.writer import save_batch
+from ogy import publication, writer
+from ogy.assignments import prescriptions
+from ogy.candidates import option_snapshot, reviewed_history, same_projection
+from ogy.checks import check
+from ogy.cli import run
+from ogy.inspections import fingerprint
+from ogy.model import ApprovalClaim, EffectiveAnswer, Record, Value, record_data, same_literal
+from ogy.snapshot import LoadError, Snapshot, base_path, load
+from ogy.storage import StorageBaseline, read_baseline
+from ogy.storage_lock import lock_path
+from ogy.transactions import BatchPreview, preview_batch
+from ogy.writer import save_batch
 
 
 def creates() -> Value:

@@ -6,10 +6,10 @@ lazy from pathlib import Path
 import any_yaml
 import pytest
 
-from ogy.v3.checks import check, plain_check
-from ogy.v3.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Value, parse_fields
-from ogy.v3.snapshot import Snapshot, load
-from ogy.v3.values import FillValue
+from ogy.checks import check, plain_check
+from ogy.model import ApprovalClaim, EffectiveAnswer, Record, Supersession, Value, parse_fields
+from ogy.snapshot import Snapshot, load
+from ogy.values import FillValue
 
 
 @pytest.mark.parametrize("field", ["says", "label"])

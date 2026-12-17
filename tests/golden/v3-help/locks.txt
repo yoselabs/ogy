@@ -1,4 +1,4 @@
-usage: ogy3 locks [-h] [--older-than SECONDS] [--dry-run] {prune}
+usage: ogy locks [-h] [--older-than SECONDS] [--dry-run] {prune}
 
 Prune old unheld account lock metadata. Stop older ogy binaries before the first prune.
 

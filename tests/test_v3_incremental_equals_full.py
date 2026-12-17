@@ -5,12 +5,12 @@ import random
 import pytest
 from tests.test_v3_check_scaling import grown_shop, listed, store
 
-from ogy.v3 import checks, links
-from ogy.v3.checks import check
-from ogy.v3.graph import by_flow
-from ogy.v3.model import Record, Value
-from ogy.v3.reference_walk import Link
-from ogy.v3.snapshot import Snapshot
+from ogy import checks, links
+from ogy.checks import check
+from ogy.graph import by_flow
+from ogy.model import Record, Value
+from ogy.reference_walk import Link
+from ogy.snapshot import Snapshot
 
 
 def patched_shop(seed):

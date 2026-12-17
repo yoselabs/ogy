@@ -6,14 +6,14 @@ from pathlib import Path
 import pytest
 from tests.v3_records import edit_options, load_fixture, record_answer
 
-from ogy.v3.checks import check
-from ogy.v3.cli import run
-from ogy.v3.links import Finding
-from ogy.v3.model import EffectiveAnswer, Record, parse_fields
-from ogy.v3.records import record_data
-from ogy.v3.rules import Rule
-from ogy.v3.snapshot import Context, Snapshot, load
-from ogy.v3.work import Status, computed_work
+from ogy.checks import check
+from ogy.cli import run
+from ogy.links import Finding
+from ogy.model import EffectiveAnswer, Record, parse_fields
+from ogy.records import record_data
+from ogy.rules import Rule
+from ogy.snapshot import Context, Snapshot, load
+from ogy.work import Status, computed_work
 
 SHOP = Path("tests/fixtures/v3/pet-shop/entries")
 T1 = Path("evals/T1-capture/sol/entries")
@@ -123,7 +123,7 @@ def test_loaded_five_remains_snapshot_settled_while_three_waits(monkeypatch, cap
     snapshot = load_fixture(SHOP)
     snapshot.entries["parameter/hold"].write("value", 5)
     record_answer(snapshot, "decision/hold-policy", "long")
-    monkeypatch.setattr("ogy.v3.cli.load", lambda *args, **kwargs: snapshot)
+    monkeypatch.setattr("ogy.cli.load", lambda *args, **kwargs: snapshot)
     assert run(["check", str(SHOP)]) == 0
     output = capsys.readouterr().out
     assert "decision/hold-policy#effective/long: settled on this snapshot" in output

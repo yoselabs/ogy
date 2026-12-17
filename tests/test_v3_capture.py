@@ -10,9 +10,9 @@ from typing import TYPE_CHECKING, cast
 import any_yaml
 import pytest
 
-from ogy.v3.cli import run
-from ogy.v3.snapshot import base_path
-lazy from ogy.v3.model import Value
+from ogy.cli import run
+from ogy.snapshot import base_path
+lazy from ogy.model import Value
 
 if TYPE_CHECKING:
     from collections.abc import Callable

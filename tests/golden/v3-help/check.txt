@@ -1,4 +1,4 @@
-usage: ogy3 check [-h] [--ready flow/id] [--repo REPO] [--rev REV] directory
+usage: ogy check [-h] [--ready flow/id] [--repo REPO] [--rev REV] directory
 
 positional arguments:
   directory

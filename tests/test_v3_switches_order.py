@@ -7,11 +7,11 @@ from tests.test_v3_mutations import inspected
 from tests.test_v3_receipts import persist_snapshot
 from tests.v3_records import choose
 
-from ogy.v3 import history_events
-from ogy.v3.model import Record, Value
-from ogy.v3.snapshot import Snapshot, load
-from ogy.v3.storage import read_baseline
-from ogy.v3.writer import save_batch
+from ogy import history_events
+from ogy.model import Record, Value
+from ogy.snapshot import Snapshot, load
+from ogy.storage import read_baseline
+from ogy.writer import save_batch
 
 
 def world() -> Snapshot:

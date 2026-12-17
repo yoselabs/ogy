@@ -328,7 +328,7 @@ blocks (`settings-base`, `managed-region`). `test-reach` is a dev dependency wit
 `just install`, then `just check` and `just test`. `just ogy <args>` runs the CLI from this checkout.
 
 For v3 account lock metadata, stop older ogy binaries before the first prune.
-Use `just ogy3 locks prune --dry-run` to observe candidates, then `just ogy3 locks prune`
+Use `just ogy locks prune --dry-run` to observe candidates, then `just ogy locks prune`
 to remove old unheld files (default minimum age: one day). `--older-than 0` includes
 freshly used files. Maintenance is CLI-only and takes no `--repo` or `--rev`.
 

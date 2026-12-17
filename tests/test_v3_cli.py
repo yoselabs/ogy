@@ -19,11 +19,11 @@ from git_porcelain import run_git
 from tests.conftest import commit, init_repo
 from tests.v3_records import copy_frozen_fixture
 
-from ogy.v3 import cli as cli_module
-from ogy.v3 import snapshot as snapshot_module
-from ogy.v3.checks import check
-from ogy.v3.cli import run
-from ogy.v3.snapshot import load, read_context, working_paths
+from ogy import cli as cli_module
+from ogy import snapshot as snapshot_module
+from ogy.checks import check
+from ogy.cli import run
+from ogy.snapshot import load, read_context, working_paths
 
 PROJECT = Path(__file__).parents[1]
 FIXTURES = sorted((PROJECT / "tests/fixtures/v3").iterdir())

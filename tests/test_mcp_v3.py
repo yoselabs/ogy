@@ -1,4 +1,4 @@
-"""The phase 5 MCP server (`ogy.v3.mcp_server.build_v3`) offers one tool per verb of the v3 parser and answers like the v3 CLI
+"""The phase 5 MCP server (`ogy.mcp_server.build_v3`) offers one tool per verb of the v3 parser and answers like the v3 CLI
 (bead ogy-4kq5: argparse-mcp over the v3 parsers, beside the v1 server until `ogy` points at v3)."""
 
 import asyncio
@@ -14,8 +14,8 @@ from fastmcp.exceptions import ToolError
 from tests.conftest import commit, init_repo
 from tests.v3_records import files
 
-from ogy.v3 import cli as v3_cli
-from ogy.v3.mcp_server import build_v3
+from ogy import cli as v3_cli
+from ogy.mcp_server import build_v3
 
 PET_SHOP = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop"
 VERBS = {"check", "show", "put", "review", "find", "answer"}
@@ -324,7 +324,7 @@ def test_parser_positionals_keep_their_slots(tmp_path: Path, monkeypatch: pytest
         captured.append(list(argv))
         return 0, ["forwarded"]
 
-    monkeypatch.setattr("ogy.v3.mcp_server._run_v3", run)
+    monkeypatch.setattr("ogy.mcp_server._run_v3", run)
 
     async def scenario() -> None:
         async with Client(build_v3(tmp_path if pinned else None)) as client:
@@ -498,11 +498,11 @@ def test_an_explicit_repository_is_the_base_of_a_relative_batch_name(tmp_path: P
 
 
 def test_the_module_serves_v3_over_a_real_stdio_transport(tmp_path: Path) -> None:
-    """`python -m ogy.v3.mcp_server` starts the v3 server on stdio; a refused call leaves it answering the next one."""
+    """`python -m ogy.mcp_server` starts the v3 server on stdio; a refused call leaves it answering the next one."""
     root = copytree(PET_SHOP, tmp_path / "shop")
 
     async def session() -> tuple[set[str], object]:
-        async with Client(StdioTransport(sys.executable, ["-m", "ogy.v3.mcp_server"])) as client:
+        async with Client(StdioTransport(sys.executable, ["-m", "ogy.mcp_server"])) as client:
             names = {tool.name for tool in await client.list_tools()}
             with pytest.raises(ToolError, match=r"usage.*address.*directory"):
                 await client.call_tool("show", {"directory": str(root)})
@@ -623,5 +623,5 @@ def test_a_pinned_tool_does_not_describe_repo_or_rev(tmp_path: Path) -> None:
     for name, description in pinned.items():
         assert "--repo" not in description and "--rev" not in description, name
         assert "[--repo REPO]" in stdio[name] and "[--rev REV]" in stdio[name], name  # stdio still names both
-        assert description.startswith(f"usage: ogy3 {name}"), name
+        assert description.startswith(f"usage: ogy {name}"), name
         assert description == stdio[name].replace(" [--repo REPO]", "").replace(" [--rev REV]", ""), name  # and nothing else is lost

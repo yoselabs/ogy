@@ -9,11 +9,11 @@ from tests.conftest import commit, init_repo
 from tests.test_v3_receipts import granted_shop
 from tests.v3_records import record_answer, write_answer
 
-from ogy.v3 import show_views
-from ogy.v3.cli import run
-from ogy.v3.kind_example import LIMIT
-from ogy.v3.model import KINDS, EffectiveAnswer, Record
-from ogy.v3.snapshot import load
+from ogy import show_views
+from ogy.cli import run
+from ogy.kind_example import LIMIT
+from ogy.model import KINDS, EffectiveAnswer, Record
+from ogy.snapshot import load
 
 POND = Path(__file__).parents[1] / "tests/fixtures/v3/pet-shop/entries"
 

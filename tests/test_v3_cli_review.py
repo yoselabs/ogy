@@ -12,17 +12,17 @@ from tests.test_v3_receipts import list_at, persist_snapshot, shop, value_at
 from tests.test_v3_review_cards import delegate
 from tests.v3_records import files, record_answer
 
-from ogy.v3.checks import check
-from ogy.v3.cli import run
-from ogy.v3.fingerprints import fingerprint
-from ogy.v3.history import History
-from ogy.v3.history_events import read_event, seal_answer
-from ogy.v3.model import Record, Value, literal_data, parse_fields, record_data
-from ogy.v3.receipts import ReceiptError, locked_review
-from ogy.v3.review_cards import review_cards
-from ogy.v3.review_display import build_receipt
-from ogy.v3.review_history import review_changes
-from ogy.v3.snapshot import base_path, load
+from ogy.checks import check
+from ogy.cli import run
+from ogy.fingerprints import fingerprint
+from ogy.history import History
+from ogy.history_events import read_event, seal_answer
+from ogy.model import Record, Value, literal_data, parse_fields, record_data
+from ogy.receipts import ReceiptError, locked_review
+from ogy.review_cards import review_cards
+from ogy.review_display import build_receipt
+from ogy.review_history import review_changes
+from ogy.snapshot import base_path, load
 
 
 def decoded(output: str) -> dict[str, Value]:
@@ -66,7 +66,7 @@ def test_help_and_bad_flags_never_load_or_write(tmp_path, monkeypatch, verb, fla
     def forbidden(*args, **kwargs):
         pytest.fail("parser invoked a reader")
 
-    monkeypatch.setattr("ogy.v3.cli.load", forbidden)
+    monkeypatch.setattr("ogy.cli.load", forbidden)
     root = tmp_path / "entries"
     args = ["review", str(root)] if verb == "review" else ["show", "decision/policy", str(root)]
     with pytest.raises(SystemExit) as exited:

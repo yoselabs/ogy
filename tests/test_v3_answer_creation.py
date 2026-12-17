@@ -8,21 +8,21 @@ from tests.test_v3_history_review import account, seed
 from tests.test_v3_mutations import inspected
 from tests.test_v3_writer import contents
 
-from ogy.v3 import links, protection
-from ogy.v3.assignments import effective_snapshot
-from ogy.v3.bases import event_bases
-from ogy.v3.checks import check
-from ogy.v3.fingerprints import fingerprint
-from ogy.v3.history import extend_history
-from ogy.v3.history_events import seal_answer
-from ogy.v3.history_write import resolve_history
-from ogy.v3.model import EffectiveAnswer, Record, Value, record_data
-from ogy.v3.review_cards import review_cards
-from ogy.v3.review_display import build_receipt
-from ogy.v3.snapshot import Snapshot, load
-from ogy.v3.storage import read_baseline
-from ogy.v3.transactions import preview_batch
-from ogy.v3.writer import save_batch
+from ogy import links, protection
+from ogy.assignments import effective_snapshot
+from ogy.bases import event_bases
+from ogy.checks import check
+from ogy.fingerprints import fingerprint
+from ogy.history import extend_history
+from ogy.history_events import seal_answer
+from ogy.history_write import resolve_history
+from ogy.model import EffectiveAnswer, Record, Value, record_data
+from ogy.review_cards import review_cards
+from ogy.review_display import build_receipt
+from ogy.snapshot import Snapshot, load
+from ogy.storage import read_baseline
+from ogy.transactions import preview_batch
+from ogy.writer import save_batch
 
 CREATED: dict[str, Value] = {"area": "work", "value": 7, "unit": "days", "because": ["pain/need"]}
 FRESH = "parameter/fresh"

@@ -9,16 +9,16 @@ import pytest
 from git_porcelain import Sha, Tree
 from tests.v3_records import load_fixture, record_answer, write_answer
 
-from ogy.v3 import git_reader
-from ogy.v3.assignments import effective_answers, prescriptions
-from ogy.v3.candidates import option_snapshot
-from ogy.v3.checks import check
-from ogy.v3.fingerprints import fingerprint
-from ogy.v3.history_events import seal_answer
-from ogy.v3.model import Record, Value, record_data, validate_entry
-from ogy.v3.review_cards import review_cards
-from ogy.v3.review_display import build_receipt
-from ogy.v3.snapshot import Snapshot, load
+from ogy import git_reader
+from ogy.assignments import effective_answers, prescriptions
+from ogy.candidates import option_snapshot
+from ogy.checks import check
+from ogy.fingerprints import fingerprint
+from ogy.history_events import seal_answer
+from ogy.model import Record, Value, record_data, validate_entry
+from ogy.review_cards import review_cards
+from ogy.review_display import build_receipt
+from ogy.snapshot import Snapshot, load
 
 
 def reviewed_shop(root, *, pending=False):

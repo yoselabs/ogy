@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from ogy.v3.path_inspection import InspectionError, inspect_path
+from ogy.path_inspection import InspectionError, inspect_path
 
 
 @pytest.mark.parametrize("state", ["absent", "file", "directory", "dangling-symlink", "file-symlink"])

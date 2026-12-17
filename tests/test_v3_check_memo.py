@@ -7,16 +7,16 @@ from typing import TYPE_CHECKING
 import pytest
 from tests.test_v3_check_scaling import grown_shop, listed, store
 
-from ogy.v3 import data, links, reasons, reference_walk
-from ogy.v3.checks import check
-from ogy.v3.model import Record
-from ogy.v3.snapshot import Snapshot
+from ogy import data, links, reasons, reference_walk
+from ogy.checks import check
+from ogy.model import Record
+from ogy.snapshot import Snapshot
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-    from ogy.v3.model import Value
-    from ogy.v3.reference_walk import Link
+    from ogy.model import Value
+    from ogy.reference_walk import Link
 
 
 def test_check_reuses_validation_and_walks_for_unchanged_records(monkeypatch: pytest.MonkeyPatch) -> None:

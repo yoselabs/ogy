@@ -237,11 +237,11 @@ runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 
 [tool.ruff.lint.per-file-ignores]
 # Rollback aggregates all restoration failures before raising; no independent path is skipped.
-"src/ogy/v3/publication*.py" = ["BLE001"]
+"src/ogy/publication*.py" = ["BLE001"]
 # The record codec shares its module with the representation it serializes; readers get typed accessors only.
-"src/ogy/v3/records.py" = ["SLF001"]
+"src/ogy/records.py" = ["SLF001"]
 # argparse exposes positional order only through its actions; mirror the parser used by argparse-mcp.
-"src/ogy/v3/mcp_server.py" = ["SLF001"]
+"src/ogy/mcp_server.py" = ["SLF001"]
 # One relaxation list, shared with every consumer. A test asserts, uses magic numbers and fake tokens, binds a boolean
 # positionally, reaches into the private of the thing it tests, and prints its report: all of that is what a test is for.
 # TID251: tests are pytest, set repositories up with raw git (conftest) and read the CLI parser's subcommands (test_mcp);
@@ -360,19 +360,11 @@ root_package = "ogy"
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "The independent v3 package imports no v1 implementation"
+name = "Only the immutable Git adapter imports git-porcelain"
 type = "forbidden"
-source_modules = ["ogy.v3"]
-forbidden_modules = ["ogy.*"]
-ignore_imports = ["ogy.v3.* -> ogy.v3.*"]
-allow_indirect_imports = true
-
-[[tool.importlinter.contracts]]
-name = "Only the immutable v3 Git adapter imports git-porcelain"
-type = "forbidden"
-source_modules = ["ogy.v3"]
+source_modules = ["ogy"]
 forbidden_modules = ["git_porcelain"]
-ignore_imports = ["ogy.v3.git_reader -> git_porcelain"]
+ignore_imports = ["ogy.git_reader -> git_porcelain"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
@@ -380,18 +372,13 @@ name = "Only the MCP adapters import the MCP libraries"
 type = "forbidden"
 source_modules = ["ogy"]
 forbidden_modules = ["fastmcp", "mcp", "argparse_mcp"]
-ignore_imports = ["ogy.v3.mcp_server -> fastmcp", "ogy.v3.mcp_server -> argparse_mcp"]
+ignore_imports = ["ogy.mcp_server -> fastmcp", "ogy.mcp_server -> argparse_mcp"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
-name = "The console entry sits above the v3 package"
+name = "The console entry sits above the MCP adapter, the dispatcher and its independent verb modules"
 type = "layers"
-layers = ["ogy.__main__", "ogy.entry", "ogy.v3"]
-
-[[tool.importlinter.contracts]]
-name = "The v3 MCP adapter sits above the dispatcher and its independent verb modules"
-type = "layers"
-layers = ["ogy.v3.mcp_server", "ogy.v3.cli", "ogy.v3.cli_answer | ogy.v3.cli_check | ogy.v3.cli_find | ogy.v3.cli_locks | ogy.v3.cli_put | ogy.v3.cli_review | ogy.v3.cli_show", "ogy.v3.speaker"]
+layers = ["ogy.__main__", "ogy.entry", "ogy.mcp_server", "ogy.cli", "ogy.cli_answer | ogy.cli_check | ogy.cli_find | ogy.cli_locks | ogy.cli_put | ogy.cli_review | ogy.cli_show", "ogy.speaker"]
 
 [[tool.importlinter.contracts]]
 name = "No import cycles between the modules of ogy"

@@ -11,17 +11,17 @@ from tests.test_v3_receipts import granted_shop, persist_snapshot, shop
 from tests.test_v3_review_cards import delegate
 from tests.v3_records import choose, command_answer, files, record_answer
 
-from ogy.v3 import answers
-from ogy.v3.answers import answer_batch
-from ogy.v3.assignments import effective_answers
-from ogy.v3.fingerprints import fingerprint
-from ogy.v3.history import History
-from ogy.v3.history_events import answer_binding
-from ogy.v3.model import Record, Value, record_data
-from ogy.v3.review_cards import review_cards
-from ogy.v3.snapshot import load
-from ogy.v3.storage import read_baseline
-from ogy.v3.writer import save_batch
+from ogy import answers
+from ogy.answers import answer_batch
+from ogy.assignments import effective_answers
+from ogy.fingerprints import fingerprint
+from ogy.history import History
+from ogy.history_events import answer_binding
+from ogy.model import Record, Value, record_data
+from ogy.review_cards import review_cards
+from ogy.snapshot import load
+from ogy.storage import read_baseline
+from ogy.writer import save_batch
 
 
 def edit(root, address, field, value, *, corrupt=False):

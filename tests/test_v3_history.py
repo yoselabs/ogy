@@ -13,17 +13,17 @@ import pytest
 from tests.snapshot_templates import bootstrap
 from tests.test_v3_writer import contents, edit
 
-from ogy.v3 import history as history_module
-from ogy.v3 import history_events, publication, publication_recovery, writer
-from ogy.v3.assignments import effective_answers, prescriptions
-from ogy.v3.history_events import new_event, seal_answer
-from ogy.v3.inspections import fingerprint
-from ogy.v3.model import Record, Value, record_data, same_literal
-from ogy.v3.review_cards import review_cards
-from ogy.v3.review_display import build_receipt
-from ogy.v3.snapshot import Snapshot, load
-from ogy.v3.storage import read_baseline
-from ogy.v3.writer import save_batch
+from ogy import history as history_module
+from ogy import history_events, publication, publication_recovery, writer
+from ogy.assignments import effective_answers, prescriptions
+from ogy.history_events import new_event, seal_answer
+from ogy.inspections import fingerprint
+from ogy.model import Record, Value, record_data, same_literal
+from ogy.review_cards import review_cards
+from ogy.review_display import build_receipt
+from ogy.snapshot import Snapshot, load
+from ogy.storage import read_baseline
+from ogy.writer import save_batch
 
 
 def policy() -> dict[str, Value]:

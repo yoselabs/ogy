@@ -17,16 +17,16 @@ from tests.test_v3_history import event
 from tests.test_v3_writer import contents, creates, edit
 from tests.v3_records import record_answer
 
-from ogy.v3 import publication, publication_recovery, writer
-from ogy.v3.candidates import reviewed_history
-from ogy.v3.cli import run
-from ogy.v3.inspections import fingerprint
-from ogy.v3.model import record_data
-from ogy.v3.publication import publish
-from ogy.v3.snapshot import base_path, load
-from ogy.v3.storage import read_baseline
-from ogy.v3.writer import save_batch
-lazy from ogy.v3.model import Value
+from ogy import publication, publication_recovery, writer
+from ogy.candidates import reviewed_history
+from ogy.cli import run
+from ogy.inspections import fingerprint
+from ogy.model import record_data
+from ogy.publication import publish
+from ogy.snapshot import base_path, load
+from ogy.storage import read_baseline
+from ogy.writer import save_batch
+lazy from ogy.model import Value
 
 
 @pytest.fixture

@@ -16,11 +16,11 @@ from tests.git_spawns import _spawned
 from tests.test_v3_mutations import seed
 from tests.v3_history import retain_loss
 
-from ogy.v3 import cli as cli_module
-from ogy.v3 import git_reader
-from ogy.v3 import snapshot as snapshot_module
-from ogy.v3.cli import run
-from ogy.v3.snapshot import load
+from ogy import cli as cli_module
+from ogy import git_reader
+from ogy import snapshot as snapshot_module
+from ogy.cli import run
+from ogy.snapshot import load
 
 
 @pytest.fixture
@@ -629,7 +629,7 @@ def git_access(source):
 
 def test_git_access_stays_in_adapter():
     """ogy-az1i: Every v3 Git import and raw access belongs to one adapter."""
-    adapter = Path("src/ogy/v3/git_reader.py")
+    adapter = Path("src/ogy/git_reader.py")
     violations = {str(path): list(git_access(path.read_text())) for path in adapter.parent.rglob("*.py") if path != adapter}
     assert not {name: calls for name, calls in violations.items() if calls}
 

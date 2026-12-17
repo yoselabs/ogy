@@ -3,8 +3,8 @@
 import pytest
 from tests.test_v3_switches_chain import answer_choice, nested_shop, patch, seed
 
-from ogy.v3.review_cards import review_cards
-from ogy.v3.snapshot import load
+from ogy.review_cards import review_cards
+from ogy.snapshot import load
 
 
 def lines(root, prefix):

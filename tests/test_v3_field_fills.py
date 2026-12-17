@@ -4,8 +4,8 @@ from copy import deepcopy
 
 import pytest
 
-from ogy.v3 import answers, field_fills, history, review_cards, review_history, transactions, work
-from ogy.v3.model import ShapeError, Value
+from ogy import answers, field_fills, history, review_cards, review_history, transactions, work
+from ogy.model import ShapeError, Value
 
 
 def test_binding_consumers_share_the_binding_sequence():

@@ -21,11 +21,6 @@ install:
 ogy *args:
     uv run --frozen --no-sync python -I -m ogy "$@"
 
-# The independent, read-only v3 checker.
-[positional-arguments]
-ogy3 *args:
-    uv run --frozen --no-sync python -I -m ogy.v3 "$@"
-
 # Separate pytest CPU and wall time from time waiting for the gate's test slot.
 [positional-arguments]
 gate-times *args:
@@ -62,7 +57,7 @@ shell-test:
 [group('gate')]
 [script]
 kb:
-    uv run --frozen --no-sync python -I -m ogy.v3 check docs/kb
+    uv run --frozen --no-sync python -I -m ogy check docs/kb
 
 # Write the text the lens skills share (the panel format, the authority sentence) from its one source; a test fails when a copy is stale.
 [group('gate')]

@@ -14,13 +14,13 @@ import any_yaml
 import pytest
 from tests.test_v3_writer import creates, edit
 
-from ogy.v3 import publication, publication_recovery, snapshot, storage_lock, writer
-from ogy.v3.cli import run
-from ogy.v3.inspections import fingerprint
-from ogy.v3.snapshot import load
-from ogy.v3.storage import read_baseline
-from ogy.v3.storage_lock import lock_path
-from ogy.v3.writer import save_batch
+from ogy import publication, publication_recovery, snapshot, storage_lock, writer
+from ogy.cli import run
+from ogy.inspections import fingerprint
+from ogy.snapshot import load
+from ogy.storage import read_baseline
+from ogy.storage_lock import lock_path
+from ogy.writer import save_batch
 
 
 def hold_registration(path: Path, **kwargs):

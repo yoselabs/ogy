@@ -15,15 +15,15 @@ from typing import TYPE_CHECKING, cast
 import pytest
 from tests.v3_records import load_fixture
 
-from ogy.v3 import checks
-from ogy.v3.candidates import option_snapshot
-from ogy.v3.checks import check
-from ogy.v3.model import Record
-from ogy.v3.records import record_data
-from ogy.v3.snapshot import Snapshot
+from ogy import checks
+from ogy.candidates import option_snapshot
+from ogy.checks import check
+from ogy.model import Record
+from ogy.records import record_data
+from ogy.snapshot import Snapshot
 
 if TYPE_CHECKING:
-    from ogy.v3.values import Value
+    from ogy.values import Value
 
 SHOP = Path("tests/fixtures/v3/pet-shop/entries")
 PAIRS = 60

@@ -6,7 +6,7 @@ description: Turn an owner's words, docs or code into entries of an ogy v3 knowl
 
 # OGY capture (v3)
 
-Commands: `ogy <verb> <base>` (`just ogy3 <verb> <base>` until the switch). `<base>` is the folder with `entries/` beside `base.yml`,
+Commands: `ogy <verb> <base>`. `<base>` is the folder with `entries/` beside `base.yml`,
 or `facts/` holding it. Verbs: `show`, `find`, `put`, `review`, `answer`, `check`. The exact files and a worked run:
 `docs/thoughts/v3-capture-quickstart.md`.
 - Never write entries by hand: `put --file batch.yml` (keep batch files outside `<base>`; `--preview` first).
