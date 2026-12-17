@@ -15,6 +15,36 @@ cp -r tests/fixtures/tool-library /tmp/tl && printf 'evidence:\n  code: [.py]\np
 uv run python -m ogy.convert /tmp/tl/docs/kb --check --out evals/convert/tool-library
 ```
 
+### `--base DIR`: the converted base as files
+
+```bash
+uv run python -m ogy.convert docs/kb --base /tmp/v3base
+```
+
+`DIR` must be absent or an empty folder (a non-empty one is refused, nothing written). It cannot be `docs/kb`: the converter reads
+v1's files and Git history there. What it writes is the v3 base layout, the files v3's own publication names for the converted snapshot:
+
+- `DIR/base.yml`: `format: ogy-v3` and `constitution: area/principles`;
+- `DIR/entries/<kind>/<id>.yml`: one file per converted entry;
+- `DIR/entries/history/events/<key>.yml` and `history/content/<key>.yml`: the owner-answer events and their retained content.
+
+The run then reads `DIR/entries` back with v3's loader and runs v3's check on it, and prints the saved base's findings next to the
+in-memory check (`--base` implies `--check`): `v3 check on the saved base: N findings; in-memory check: N findings (equal)`. The
+exit code is 1 when v3 cannot read it back or the two differ. The check counts include the answer events (history).
+
+Putting it in this repository in place of v1 (switch steps, owner's go first): convert from the commit that is to be replaced
+(`--base` to a folder outside the repository), remove v1's `docs/kb` with `git rm -r docs/kb` in the switch commit, copy
+`DIR/base.yml` to `docs/kb/base.yml` and `DIR/entries` to `docs/kb/entries`, run `ogy3 check` there and compare with the printed count, and commit.
+The v1 history stays in Git; the converter reads it only from that earlier commit.
+
+Why the files are not written with v3's batch writer (`save_batch`), which refuses the converted set: (a) an answer event's
+before-image can name an entry the same batch creates (`decision/agent-hooks-print-what-is-owed`, set by an answer on
+`decision/agent-hooks`), and the writer compares it with the base as it was before the batch; (b) two answers that leave one entry
+unchanged count as a fork (`flow/answer-under-delegation`, set by both options of `decision/capabilities-realize-goals`),
+which the writer refuses and the loader tolerates. Neither trips a real answer on the saved base: answering
+`decision/agent-hooks` and `decision/capabilities-realize-goals` on it was accepted (`can_save`; the findings it printed are
+the base's own, already counted).
+
 The command first runs v1's own `check` (the ontology resolved as `ogy check` resolves it) and **exits 3 and builds nothing** unless
 it is clean; the fixture needs an `ogy.yml` naming its evidence suffixes, as its own tests do.
 
@@ -26,7 +56,7 @@ it is clean; the fixture needs an `ogy.yml` naming its evidence suffixes, as its
 Files per run: `loss-report.md` (summary by §9 row), `loss-detail.md` (every loss, one row each, with address, field path
 and what was lost), `identity-map.md` (v1 address to v3 identity, parts and options included; one v1 address may map to
 several rows), `events.yml` (the loss events and the owner-answer events with their retained content; `answers.md` lists every v1 answer as emitted or listed with its reason). The fixture run also ran the v3
-check over the converted entries: 43 findings: missing reasons and alternatives, flows with no start. The same check on the 676 entries of `own-kb` takes about 12 s now and gives 861 findings; `docs/thoughts/phase4-rehearsal.md` reads them.
+check over the converted entries: 43 findings: missing reasons and alternatives, flows with no start. The same check on the 676 entries of `own-kb` takes about 12 s now and gives 829 findings (861 over the entries alone, without the answer events); `docs/thoughts/phase4-rehearsal.md` reads them.
 
 ## Reading
 

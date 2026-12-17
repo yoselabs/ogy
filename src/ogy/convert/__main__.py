@@ -9,6 +9,7 @@ from pathlib import Path
 import any_yaml
 
 from ogy.cli import target_of as cli_target
+from ogy.convert.base import render_saved, write_base
 from ogy.convert.githistory import GitHistory
 from ogy.convert.model import Gate
 from ogy.convert.plan import BASE
@@ -136,6 +137,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("kb", type=Path, help="the v1 knowledge base folder (docs/kb)")
     parser.add_argument("--out", type=Path, help="a folder outside the knowledge base for the report files")
     parser.add_argument("--check", action="store_true", help="also run the v3 check over the converted entries (slow on a large base)")
+    parser.add_argument("--base", type=Path, help="write the v3 base (base.yml and entries/ with history) into this new or empty folder")
     args = parser.parse_args(argv)
     kb = args.kb.resolve()
     if not kb.as_posix().endswith("/" + KB_DIR):
@@ -154,7 +156,7 @@ def main(argv: list[str] | None = None) -> int:
         conversion = convert_kb(kb, v1_gate(ontology), GitHistory(target.repo, KB_DIR) if (target.repo / ".git").exists() else None)
     except OSError as error:
         parser.error(f"the knowledge base cannot be read: {error}")
-    findings = check_findings(conversion) if args.check else None
+    findings = check_findings(conversion) if args.check or args.base else None
     if args.out is not None:
         out = args.out.resolve()
         if out == kb or kb in out.parents:
@@ -167,7 +169,13 @@ def main(argv: list[str] | None = None) -> int:
         any_yaml.replace(out / "base.yml", BASE)
         any_yaml.replace(out / "events.yml", literal_data({"events": dict(conversion.events), "content": dict(conversion.content)}))
     sys.stdout.write(render_summary(conversion, findings))
-    return 1 if conversion.unread or conversion.unaccounted() else 0
+    failed = bool(conversion.unread or conversion.unaccounted())
+    if args.base is not None:
+        saved = write_base(conversion, args.base.resolve()) if not conversion.invalid else None
+        lines = render_saved(saved, findings or {}) if saved is not None else ["base not written: some entries are invalid"]
+        sys.stdout.write("\n".join(lines) + "\n")
+        failed = failed or saved is None or bool(saved.load_errors) or saved.findings != (findings or {})
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
