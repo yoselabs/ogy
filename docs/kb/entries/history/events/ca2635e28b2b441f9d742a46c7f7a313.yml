@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/decision-items-close: 7a36c7fe5f0f228332168dfddc868bb49d0ffdfb81759a250705d8a2a9451699
+after:
+  decision/decision-items-close: 7a36c7fe5f0f228332168dfddc868bb49d0ffdfb81759a250705d8a2a9451699
+choice:
+  decision: decision/decision-items-close
+  option: external-ref-key
+said: "Yes: key a decision's task by the external ref decision:<address>"
+receipt:
+  cards:
+  - decision/decision-items-close
+  targets: {}
+  effects:
+    decision/decision-items-close#computed-close: 67ddc4e0e0994fd87920d5bb1064a68b56c2840d74a7c8174f74409ef9cda96c
+    decision/decision-items-close#list-uncited: 33903297072e1d7aad05580bc1f437208bba3dd7b3764b5b788c84c1d1b71f49
+    decision/decision-items-close#manual: 85d64ca68a51240279c94af33041db3a2a3ca4297ba59221275bb660c2d54003
+    decision/decision-items-close#external-ref-key: e2e359448e8d3e495ca253f756378006261ca51e76e7ca78b0a31fdcea0664ae
+  authority:
+    decision/decision-items-close:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/decision-items-close
+      lines:
+      - 'decision/decision-items-close: "An answer that changes a kind file leaves no work item, so its task is a tracker item that names the decision, not an entry. How does such a task close?"'
+      - '  Common effects: none'
+      - '  Option computed-close: "The runner also reads items labelled ogy-decision: it closes one when a kind file cites its decision with because, and rewrites or closes it when that decision is answered again with another option; the session that records the answer opens it"'
+      - '    Reviewed option: {"id": "computed-close", "label": "The runner also reads items labelled ogy-decision: it closes one when a kind file cites its decision with because, and rewrites or closes it when that decision is answered again with another option; the session that records the answer opens it"}'
+      - '    Additional effects: none'
+      - '  Option list-uncited: "ogy work lists every answered decision that sets nothing and that nothing cites"'
+      - '    Reviewed option: {"id": "list-uncited", "label": "ogy work lists every answered decision that sets nothing and that nothing cites"}'
+      - '    Additional effects: none'
+      - '  Option manual: "Such tasks are closed by hand; the runner never reads a task named by a decision"'
+      - '    Reviewed option: {"id": "manual", "label": "Such tasks are closed by hand; the runner never reads a task named by a decision"}'
+      - '    Additional effects: none'
+      - '  Option external-ref-key: "Such a task is keyed by the external ref decision:<address>; the session that records the answer opens it, and it closes when a kind file cites its decision with because" [proposed]'
+      - "    Proposal: {\"chose\": \"external-ref-key\", \"why\": \"The tracker's external ref now keys every task the sync holds; a decision's task keyed `decision:<address>` joins that one key space, so no second key lives in tracker metadata, and the close rule in force stays.\"}"
+      - '    Reviewed option: {"id": "external-ref-key", "label": "Such a task is keyed by the external ref decision:<address>; the session that records the answer opens it, and it closes when a kind file cites its decision with because"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli", "because": ["pain/tasks-drift"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 4845f4d1a04aacda546dfe70f5fc2181eab2020a79cc833d5942ceb3d6f83b79
+at: '2026-12-04T00:31:27+01:00'
+binding: 2b5c6f2a6f5317b50871852e286606d28548d9bf3a3da1995cd9d47d433169f0

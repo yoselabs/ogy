@@ -1,0 +1,63 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/write-plan: a103413f5de5d3c3fcf5140be75bdcc82a9d885821432c48d2da217b18ea87a8
+after:
+  decision/write-plan: a103413f5de5d3c3fcf5140be75bdcc82a9d885821432c48d2da217b18ea87a8
+choice:
+  decision: decision/write-plan
+  option: binds-predict-as-eval
+said: Yes all to the eight recommendations on write safety
+receipt:
+  cards:
+  - decision/write-plan
+  targets: {}
+  effects:
+    decision/write-plan#plan-with-verdicts: 76f3653ca1658bc50887ed4231559d2d08a8291c0cbbfca1eba7955eb758ddfc
+    decision/write-plan#receipt-only: 6039a6ad3cadd75597db8eed74888d47e777065136c0c13051aad2e92e185839
+    decision/write-plan#print-only: 9170a1139613a391e7e30d4bb0f227c1f53d6014d7cefbea7cb1f0112e4f21bf
+    decision/write-plan#whole-base: b0558a87ea995bf44ba5b4cf2c13baceaf4008a1c054078947f111fc18b0e458
+    decision/write-plan#plan-predicts-and-binds: d699c62937e30fb638bcbd512885df7c840a51c35f03f94b099ec6c0a5fafa07
+    decision/write-plan#binds-predict-as-eval: 66edb7ff3bbacd3a8a83a05376b40b1dc8213d52930cd8ee67aeb4a7640fc178
+  authority:
+    decision/write-plan:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/write-plan
+      lines:
+      - 'decision/write-plan: "How does ogy make sure an agent writing any entry has seen every entry it might repeat or change, for every kind, without a hand-kept list?"'
+      - '  Common effects: none'
+      - '  Option plan-with-verdicts: "Staged, noticing eval first: put --dry-run takes the full draft, prints the frame whole, other entries one line each, top neighbours whole; a put needs a verdict per neighbour fingerprint"'
+      - '    Reviewed option: {"id": "plan-with-verdicts", "label": "Staged, noticing eval first: put --dry-run takes the full draft, prints the frame whole, other entries one line each, top neighbours whole; a put needs a verdict per neighbour fingerprint"}'
+      - '    Additional effects: none'
+      - '  Option receipt-only: "The put needs the digest of the printed read set, and no verdicts"'
+      - '    Reviewed option: {"id": "receipt-only", "label": "The put needs the digest of the printed read set, and no verdicts"}'
+      - '    Additional effects: none'
+      - '  Option print-only: "put --dry-run prints the read set; nothing is refused"'
+      - '    Reviewed option: {"id": "print-only", "label": "put --dry-run prints the read set; nothing is refused"}'
+      - '    Additional effects: none'
+      - '  Option whole-base: "The agent reads the whole base, one line per entry, before every write"'
+      - '    Reviewed option: {"id": "whole-base", "label": "The agent reads the whole base, one line per entry, before every write"}'
+      - '    Additional effects: none'
+      - '  Option plan-predicts-and-binds: "As plan-with-verdicts, plus: the sketch takes one line of what the agent believes is decided today before any neighbour prints, and neighbours sharing a build site or a rare backticked name need a verdict whatever their rank"'
+      - '    Reviewed option: {"id": "plan-predicts-and-binds", "label": "As plan-with-verdicts, plus: the sketch takes one line of what the agent believes is decided today before any neighbour prints, and neighbours sharing a build site or a rare backticked name need a verdict whatever their rank"}'
+      - '    Additional effects: none'
+      - '  Option binds-predict-as-eval: "As plan-with-verdicts, plus: neighbours sharing a build site or a rare backticked name always need a verdict; the prediction line runs only in the noticing eval until it shows an effect" [proposed]'
+      - '    Proposal: {"chose": "binds-predict-as-eval", "heard": "Something smart and deductive that rests on facts and the nature of things, not only code", "why": "Fable split plan-predicts-and-binds: the binding set defines a neighbour and is measured; the prediction is unproven, so it belongs to the eval first."}'
+      - '    Reviewed option: {"id": "binds-predict-as-eval", "label": "As plan-with-verdicts, plus: neighbours sharing a build site or a rare backticked name always need a verdict; the prediction line runs only in the noticing eval until it shows an effect"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "capture", "because": ["decision/fix-the-class", "decision/put-dry-run", "decision/guided-agent"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 21d6bbbf965d393503646c0debe7dca6200fe5b7b1b9b6b69488dd8b3f3039ca
+at: '2026-12-02T17:43:43+01:00'
+binding: 7694985cbd5defc799c9fd966c373fb94e17bd481d6299f42a7446ba04791a12

@@ -1,0 +1,26 @@
+id: put-tries-changed-options
+kind: decision
+area: writes
+says: "When a put changes a decision, which of its options are tried as if chosen: every option but the one in force, or only those the put adds or changes? — Merged rule: At a put, an option of a decision is tried as if chosen when the put adds it or changes a field of it that has an effect; a put that writes the decision's proposal tries every option. An option the put leaves as it was is not tried; a choice of it that would fail is refused when it is answered."
+because:
+- decision/every-option-would-land
+- decision/error-first
+- decision/fix-the-class
+options:
+- id: changed-options
+  label: Only the options the put adds or changes are tried, and every option when the put writes the proposal; one it leaves alone is checked when it is answered, so a fault in it is seen later
+- id: repair-first
+  label: Every option is tried, as built; each old option that fails is repaired, or the check that fails it is, before other edits of its decision land
+- id: not-now
+  label: 'Not now: the trial stays as built and no rule is written; decisions with an old failing option keep their wording'
+proposal:
+  chose: changed-options
+  why: "The writer can fix only what the put writes. An old option that would fail is still refused at its answer, and a put of the proposal tries all, so the owner is never asked with an untried option. Today such an option blocks every repair of its decision's wording. Build: would_fail in src/ogy/trial.py and its call in src/ogy/put.py get the snapshot before the put; proof in tests/test_writes.py (a context edit passes beside an old failing option, a changed option and a new proposal are still refused); an eval ledger line, or the word untested."
+  heard: 'Move on: a put should check only what it changes.'
+src:
+- location: src/ogy/trial.py#_to_try
+  revision: unknown
+- location: src/ogy/trial.py#would_fail
+  revision: unknown
+applies_to:
+- term/decision

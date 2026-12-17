@@ -1,0 +1,9 @@
+id: new-decision-cites-what-it-changes
+kind: decision
+area: kind-model
+says: A decision that changes what an answered decision decided links it with `changes`, and the changed decision is asked again on its own review card.
+src:
+- location: src/ogy/changed.py#standing
+  revision: unknown
+- location: src/ogy/changed.py#work
+  revision: unknown

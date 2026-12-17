@@ -1,0 +1,21 @@
+id: shared-files-merge-apart
+kind: decision
+area: structure
+says: 'How do files that every change touches stop colliding when agents work in parallel: each by its class, one file per ledger line, or left as they are?'
+because:
+- pain/agents-collide
+- decision/change-scatter
+- decision/fix-the-class
+options:
+- id: by-file-class
+  label: "Each by its class: appended files keep both sides' lines, files a command writes are written again after the merge"
+- id: union-only
+  label: Appended files keep both sides' lines; files a command writes are still merged by hand
+- id: one-file-per-line
+  label: One file per ledger line, so two changes seldom meet in one file
+- id: leave
+  label: 'Leave them: conflicts in shared files are resolved by hand'
+proposal:
+  chose: by-file-class
+  why: It removes the two largest classes of conflict found in the replayed merges and changes no file that people read; one file per ledger line makes the ledgers hard to read for a gain not measured.
+  heard: Yes, shared-file collisions get their own decision.

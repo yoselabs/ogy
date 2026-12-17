@@ -1,0 +1,12 @@
+id: removal-waits-for-the-answer
+kind: decision
+area: kind-model
+says: Is a proposed removal, or an unset link, built before the owner answers?
+options:
+- id: additions-only
+  label: What a proposal adds is built until answered; what it removes or unsets waits for the answer; null is allowed per field, a single link included
+- id: as-today
+  label: 'As today: a proposal is built whole, so a removing proposal cannot be written'
+proposal:
+  chose: additions-only
+  why: A thing a person may have seen should not vanish on an AI's pick (goal nothing-silently-dropped, pain silent-drops); writing the removal as a proposal shows it on the card.

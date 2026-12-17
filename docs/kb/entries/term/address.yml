@@ -1,0 +1,4 @@
+id: address
+kind: term
+area: shared
+says: An entry's name, <layer>/<area>/<kind>/<id>, not its file path; links hold one.

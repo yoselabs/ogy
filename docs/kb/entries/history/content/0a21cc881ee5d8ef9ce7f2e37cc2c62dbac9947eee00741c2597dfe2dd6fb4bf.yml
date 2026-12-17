@@ -1,0 +1,14 @@
+id: program-actor-direction
+kind: decision
+area: kind-model
+says: 'An actor of nature program is either one we tell (a payment provider: a dependency realizes it) or one that calls us (an MCP client, a scheduler). Does ogy tell them apart by what links to them, or by a new value, or not at all?'
+options:
+- id: derive
+  label: "Derived from links, never stored: told when an effect `tell` names it, calling us when a step or `allows` names it; the actor kind's `about` is reworded to say so (a kind-file change, filed as a tracker item)"
+- id: nature-value
+  label: Split nature `program` into two values, one we tell and one that calls us
+- id: none
+  label: No difference; the owed-dependency work stays off for program actors
+proposal:
+  chose: derive
+  why: Direction is already in the links, and a stored value would drift from them (principle one-owner-per-fact); a value before a kind, and a derived fact before a value.

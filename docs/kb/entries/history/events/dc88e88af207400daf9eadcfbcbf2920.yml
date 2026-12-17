@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/delivery-record: 93b83b627b15ff4624db4c5e28d238211ec6a81e8395a7b721d2f3b72413fab2
+after:
+  decision/delivery-record: 93b83b627b15ff4624db4c5e28d238211ec6a81e8395a7b721d2f3b72413fab2
+choice:
+  decision: decision/delivery-record
+  option: tracker-names-the-entry
+said: "Yes to Fable's picks: ogy work prints the tracker items and a runner applies them, the tracker names the entry, and the pain and goal of tasks that drift"
+receipt:
+  cards:
+  - decision/delivery-record
+  targets: {}
+  effects:
+    decision/delivery-record#computed: 755522f570b01be7dbd3ec44f3475fc3c7a531400c1f34649a735d61d6705f03
+    decision/delivery-record#stored-block: 86070d1d806141dc0de86a0ab12174899794bea28c2097d0971d49e31638ffbc
+    decision/delivery-record#task-field: d82ac7957fc87ad1f5893390f2dd23b870d9a7391d025db3166405236501b398
+    decision/delivery-record#tracker-names-the-entry: 9da08f3a550ea61343efb05a12dc47ace65004473491450a6cd51a8d0cec6e4a
+  authority:
+    decision/delivery-record:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/delivery-record
+      lines:
+      - 'decision/delivery-record: "Where do the code, tests, commits, date, author and task of a built entry live?"'
+      - '  Common effects: none'
+      - '  Option computed: "Nothing new stored: show prints handler and code, interfaces, proof, built or not, and the last commit, date and author from Git; the task is read from the commit message"'
+      - '    Reviewed option: {"id": "computed", "label": "Nothing new stored: show prints handler and code, interfaces, proof, built or not, and the last commit, date and author from Git; the task is read from the commit message"}'
+      - '    Additional effects: none'
+      - '  Option stored-block: "A delivered block stored on each entry"'
+      - '    Reviewed option: {"id": "stored-block", "label": "A delivered block stored on each entry"}'
+      - '    Additional effects: none'
+      - '  Option task-field: "As computed, plus a stored task field"'
+      - '    Reviewed option: {"id": "task-field", "label": "As computed, plus a stored task field"}'
+      - '    Additional effects: none'
+      - "  Option tracker-names-the-entry: \"Nothing new stored in the entry: a tracker item names the entry's address and fingerprint; show prints proof, built and the Git facts\" [proposed]"
+      - "    Proposal: {\"chose\": \"tracker-names-the-entry\", \"heard\": \"Mark in the ontology which bead is a task for which work.\", \"why\": \"What a task is for is a fact about the task, so the tracker holds it, keyed by the entry's permanent address; a bead id on the entry would be one fact in two homes and name one tracker (principle one-owner-per-fact). Decision work-to-tracker builds on it. Before: computed.\"}"
+      - "    Reviewed option: {\"id\": \"tracker-names-the-entry\", \"label\": \"Nothing new stored in the entry: a tracker item names the entry's address and fingerprint; show prints proof, built and the Git facts\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 537625a711ce6c76f4466b5b74b5eefce1f4edb8a439d6d2014fe7761f55cbfe
+at: '2026-11-27T23:17:03+01:00'
+binding: 23b6ab04144f41f02e08022820c35111526cdeedbe20c152e8393fb3c9da91c2

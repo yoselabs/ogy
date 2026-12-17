@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/by-on-every-kind: 54463fea5fdfc08dfc8f228415f2ba7c7ca8abb446a234204cb3a6983627470b
+after:
+  decision/by-on-every-kind: 54463fea5fdfc08dfc8f228415f2ba7c7ca8abb446a234204cb3a6983627470b
+choice:
+  decision: decision/by-on-every-kind
+  option: behaviour-kinds
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/by-on-every-kind
+  targets: {}
+  effects:
+    decision/by-on-every-kind#common: 7446509f7ebc721cb6bd9bd4bc02abe0aca0a77d26987c38e1d18d6234ef4f8d
+    decision/by-on-every-kind#more: 840318130bff177a80147f5c238f8036318be27237727b90c3cc1e2080122a51
+    decision/by-on-every-kind#keep: 9b0cd556e97b5ba7e39250d0c56bf93f089f71d4c07b149b484200138b487ac7
+    decision/by-on-every-kind#behaviour-kinds: 068a1183a1152922bf9b14d6aca125e1c0a89efa409ce0bf74a0d2c58e8085b5
+  authority:
+    decision/by-on-every-kind:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/by-on-every-kind
+      lines:
+      - 'decision/by-on-every-kind: "Which kinds may name the rules they are held to with `by`?"'
+      - '  Common effects: none'
+      - '  Option common: "Every kind; `by` is a common field like `because`"'
+      - '    Reviewed option: {"id": "common", "label": "Every kind; `by` is a common field like `because`"}'
+      - '    Additional effects: none'
+      - '  Option more: "The kinds that have it today plus command, view, operation and capability"'
+      - '    Reviewed option: {"id": "more", "label": "The kinds that have it today plus command, view, operation and capability"}'
+      - '    Additional effects: none'
+      - '  Option keep: "Keep the 8"'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the 8"}'
+      - '    Additional effects: none'
+      - '  Option behaviour-kinds: "Only the behaviour kinds the kind files declare; the field is `satisfies`, no common field" [proposed]'
+      - '    Proposal: {"chose": "behaviour-kinds", "why": "`software/ontology/decision/mainstream-field-names` (answered 2026-11-20) renamed the common `by` to `satisfies`, and `software/ontology/decision/rule-constrains` (answered 2026-11-27) declared `satisfies` on the behaviour kinds only; the decided line here still says every kind and `by`."}'
+      - '    Reviewed option: {"id": "behaviour-kinds", "label": "Only the behaviour kinds the kind files declare; the field is `satisfies`, no common field"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 4b38c90c4481791446bec6344d9f415af5c06f6c5f7a19ba2ef62ca15b67913c
+at: '2026-12-03T01:47:01+01:00'
+binding: 599ee7b741b49d74346310332015b88086e19b373d7a68ae3fada182c2330c6f

@@ -1,0 +1,13 @@
+id: viewer-is-an-interface
+kind: decision
+area: inspection
+says: Is the board declared in the knowledge base as web interfaces (`interface.form`) serving the same steps as the CLI and MCP ones, so a step with no web interface is work (parity), or is it outside the knowledge base?
+options:
+- id: declared
+  label: Declare the board as web interface entries serving the same steps; a step with no web interface is work
+- id: outside
+  label: The board stays outside the knowledge base
+proposal:
+  chose: declared
+  why: Parity becomes visible and checkable with the vocabulary the ontology already has.
+  heard: The UI should reflect the experience the agent has; alternative interfaces with parity.

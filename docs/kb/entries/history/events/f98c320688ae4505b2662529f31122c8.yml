@@ -1,0 +1,48 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/case-built-record: 176ab56162967e3fe4496088538caaad53f5c0a4938180909de103088110b9c6
+after:
+  decision/case-built-record: 176ab56162967e3fe4496088538caaad53f5c0a4938180909de103088110b9c6
+choice:
+  decision: decision/case-built-record
+  option: decisions-only
+said: "Ok to Fable's pick: planned parts stay unanswered decisions"
+receipt:
+  cards:
+  - decision/case-built-record
+  targets: {}
+  effects:
+    decision/case-built-record#decisions-only: 50d0ee098d3924fba6a112a24cd832c025c4665eced93a0121e633f8abe6024c
+    decision/case-built-record#foreign-built: da67b51d6d4a947978b2c1133c280f3d9e6d25dedad476629fb958295bf5aa8f
+  authority:
+    decision/case-built-record:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/case-built-record
+      lines:
+      - "decision/case-built-record: \"How does a reference case read from another repository's code say which parts are built and which are planned?\""
+      - '  Common effects: none'
+      - '  Option decisions-only: "As today: a planned part is an unanswered decision with a proposal; everything else is taken as built, and ogy work of a case is read as owed, not as unbuilt" [proposed]'
+      - '    Proposal: {"chose": "decisions-only", "why": "One case; the planned parts are already told apart by their decisions. A foreign built record is a new kind of evidence that no product needs yet."}'
+      - '    Reviewed option: {"id": "decisions-only", "label": "As today: a planned part is an unanswered decision with a proposal; everything else is taken as built, and ogy work of a case is read as owed, not as unbuilt"}'
+      - '    Additional effects: none'
+      - '  Option foreign-built: "A case may hold built lines that name the other repository and commit its proof ran in"'
+      - '    Reviewed option: {"id": "foreign-built", "label": "A case may hold built lines that name the other repository and commit its proof ran in"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 23942a687d6dc94e1aacca6dc3b04ca4355365af31e9758fd8164f7ae8c6f22a
+note: "Relies on Fable: 'ok I rely on you'"
+at: '2026-11-26T17:05:30+01:00'
+binding: 85ba7519304f9e9fa5a2236cde1d6168476d5125f6a360eb325c082f7c6bcce6

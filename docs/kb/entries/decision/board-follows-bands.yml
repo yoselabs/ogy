@@ -1,0 +1,10 @@
+id: board-follows-bands
+kind: decision
+area: viewing
+says: The board draws exactly the `product/inspection/enum/zoom-band` members, switching at the band quantities.
+applies_to:
+- parameter/zoom-band
+- parameter/names-band-from
+- parameter/map-band-from
+- parameter/flow-band-from
+- parameter/detail-band-from

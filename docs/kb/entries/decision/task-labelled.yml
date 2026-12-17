@@ -1,0 +1,65 @@
+id: task-labelled
+kind: decision
+area: inspection
+says: Which tasks carry a label, and which tasks does the tracker sync read, close or warn about?
+because:
+- decision/deterministic-first
+- pain/tasks-drift
+options:
+- id: anything
+  label: 'As today: a task may be anything; the sync touches only tasks labelled ogy-work or ogy-decision'
+  sets:
+    parameter/task-label:
+    decision/task-label-is-a-value:
+    decision/task-is-labelled:
+- id: linked-or-manual
+  label: An unclosed task names an ogy entry or decision, or carries the label manual (the owner's own tasks); after one triage `just tasks` lists the rest as unlinked, never closing or warning about them
+  sets:
+    parameter/task-label:
+    decision/task-label-is-a-value:
+    decision/task-is-labelled:
+      says: Every unclosed task names an ogy entry or decision, or carries the label manual, as the owner's own ideas and refactors do; `just tasks` lists every other unclosed task as unlinked; ogy never closes, rewrites or warns about a task it is not linked to.
+- id: ogy-linked-only
+  label: Every unclosed task must name an ogy entry or decision; the owner's own tasks are listed as unlinked every run
+  sets:
+    parameter/task-label:
+    decision/task-label-is-a-value:
+    decision/task-is-labelled:
+      says: Every unclosed task names an ogy entry or decision; `just tasks` lists every other unclosed task as unlinked and never closes it.
+- id: label-kb
+  label: Every task the sync creates keeps its link and carries the one label kb, a value kept in an enum; other tasks do not carry it, and the sync never reads, closes or warns about them
+  sets:
+    parameter/task-label:
+      says: 'The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work.'
+      value:
+      - kb
+    decision/task-label-is-a-value:
+      says: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.
+    decision/task-is-labelled:
+      says: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.
+- id: label-spec
+  label: Every task the sync creates keeps its link and carries the one label spec, a value kept in an enum; other tasks do not carry it, and the sync never reads, closes or warns about them
+  sets:
+    parameter/task-label:
+      says: 'The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work.'
+      value:
+      - spec
+    decision/task-label-is-a-value:
+      says: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.
+    decision/task-is-labelled:
+      says: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (spec), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.
+- id: label-derived
+  label: Every task the sync creates keeps its link and carries the one label derived, a value kept in an enum; other tasks do not carry it, and the sync never reads, closes or warns about them
+  sets:
+    parameter/task-label:
+      says: 'The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work.'
+      value:
+      - derived
+    decision/task-label-is-a-value:
+      says: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.
+    decision/task-is-labelled:
+      says: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (derived), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.
+proposal:
+  chose: label-kb
+  why: kb names where the task comes from, the knowledge base, and outlives a rename of the product; spec reads as a document, derived says nothing of its source. One label marks the sync's own tasks, so every other task is left alone with no triage and no manual label; the name is a value in an enum, so a rename is work (`constitution/principle/deterministic-first`).
+  heard: Label kb for filtering; the link stays; the name is a value that can change.

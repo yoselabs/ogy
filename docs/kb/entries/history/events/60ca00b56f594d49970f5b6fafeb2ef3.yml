@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/links-read-unless-reasoned: 228e3b40fa0ada231fbbd59706de0c57f12fe7dfd4f8fc4f1646199e9a365528
+after:
+  decision/links-read-unless-reasoned: 228e3b40fa0ada231fbbd59706de0c57f12fe7dfd4f8fc4f1646199e9a365528
+choice:
+  decision: decision/links-read-unless-reasoned
+  option: read-unless-reasoned
+said: 'Yes: a change reaches every linking entry unless the kind file says why not'
+receipt:
+  cards:
+  - decision/links-read-unless-reasoned
+  targets: {}
+  effects:
+    decision/links-read-unless-reasoned#read-unless-reasoned: 1cb2772533c8da0e7f7ebdd0311f111a5836ad23115ceee283dea0489045dc6a
+    decision/links-read-unless-reasoned#always-read: 7cb145b2a8fc704d083acd7fa49102da163a843fb959ed6333202277708bee77
+    decision/links-read-unless-reasoned#as-today: a3533619bde73f50dd20ad2b9ccac6b67e7d5523f0f406ef88af6627569ed0e6
+  authority:
+    decision/links-read-unless-reasoned:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/links-read-unless-reasoned
+      lines:
+      - 'decision/links-read-unless-reasoned: "When an entry links to another, does a change to the target reach it unless the kind file says why not?"'
+      - '  Common effects: none'
+      - '  Option read-unless-reasoned: "Every link field of a tracked kind states its input; an input of none carries a written reason; a part may read its parent; a reason kind names the links that follow from it; a kind lint checks them" [proposed]'
+      - '    Proposal: {"chose": "read-unless-reasoned", "heard": "Relationships should tell more about what a change impacts and what needs to change.", "why": "A link left unread then always carries a written reason, so forgetting can no longer pass as a choice (`software/ontology/decision/error-first`); reading every link with no opt-out would mark whole workflows for a reworded reason."}'
+      - '    Reviewed option: {"id": "read-unless-reasoned", "label": "Every link field of a tracked kind states its input; an input of none carries a written reason; a part may read its parent; a reason kind names the links that follow from it; a kind lint checks them"}'
+      - '    Additional effects: none'
+      - "  Option always-read: \"No opt-out: every link reads its target's content\""
+      - "    Reviewed option: {\"id\": \"always-read\", \"label\": \"No opt-out: every link reads its target's content\"}"
+      - '    Additional effects: none'
+      - '  Option as-today: "As today: a link is read only where a kind that needs a proof declared its input, and none needs no reason"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: a link is read only where a kind that needs a proof declared its input, and none needs no reason"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/error-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 4fbcf33b43dc710983a494b4b152f73190aead938e90f5d19098011a7b922014
+at: '2026-12-04T01:32:17+01:00'
+binding: baac7285e7ccfacd4532a111da8a930075cca7674aa785e619d72eef01b613a8

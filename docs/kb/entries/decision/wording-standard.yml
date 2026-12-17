@@ -1,0 +1,31 @@
+id: wording-standard
+kind: decision
+area: kind-model
+says: Does the constitution require every entry to be worded concretely, in professional terms and the fewest words?
+because:
+- pain/decided-costs-tokens
+options:
+- id: sharpen
+  label: 'Sharpen `constitution/principle/intuitive-for-ai`: entries are worded concretely, in professional terms and the fewest words. Entries are rewritten when next touched.'
+  sets:
+    decision/intuitive-for-ai:
+      says: 'The ontology is designed to be intuitive for AI agents: an agent reading the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words.'
+- id: new
+  label: New principle precise-wording, beside `constitution/principle/intuitive-for-ai`.
+  sets:
+    decision/intuitive-for-ai:
+      says: 'The ontology is designed to be intuitive for AI agents: an agent reading the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions.'
+- id: none
+  label: 'No principle: wording stays a habit.'
+  sets:
+    decision/intuitive-for-ai:
+      says: 'The ontology is designed to be intuitive for AI agents: an agent reading the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions.'
+- id: every-reader
+  label: 'Sharpen `constitution/principle/intuitive-for-ai` further: people and models of any vendor read each entry the same, in the fewest words that keep one reading. Entries are rewritten when next touched.'
+  sets:
+    decision/intuitive-for-ai:
+      says: 'The ontology reads the same to people and to models of any vendor: a reader of the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words that keep one reading.'
+proposal:
+  chose: every-reader
+  why: 'The owner asked on 2026-12-02 that people and models of any vendor read the base alike (`software/ontology/decision/read-alike`); a model of another vendor misread ten entries. Sharpening keeps the constitution from only growing. Before: sharpen.'
+  heard: The base should be understood equally well by both vendors' models and by people, without many words

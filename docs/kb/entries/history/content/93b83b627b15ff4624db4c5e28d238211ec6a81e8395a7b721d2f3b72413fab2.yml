@@ -1,0 +1,17 @@
+id: delivery-record
+kind: decision
+area: kind-model
+says: Where do the code, tests, commits, date, author and task of a built entry live?
+options:
+- id: computed
+  label: 'Nothing new stored: show prints handler and code, interfaces, proof, built or not, and the last commit, date and author from Git; the task is read from the commit message'
+- id: stored-block
+  label: A delivered block stored on each entry
+- id: task-field
+  label: As computed, plus a stored task field
+- id: tracker-names-the-entry
+  label: "Nothing new stored in the entry: a tracker item names the entry's address and fingerprint; show prints proof, built and the Git facts"
+proposal:
+  chose: tracker-names-the-entry
+  why: "What a task is for is a fact about the task, so the tracker holds it, keyed by the entry's permanent address; a bead id on the entry would be one fact in two homes and name one tracker (principle one-owner-per-fact). Decision work-to-tracker builds on it. Before: computed."
+  heard: Mark in the ontology which bead is a task for which work.

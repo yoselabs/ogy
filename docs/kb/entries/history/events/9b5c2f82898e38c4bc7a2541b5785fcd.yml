@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-12-09T10:55:22+01:00'
+where: unknown
+by: agent
+before:
+  decision/glossary-is-an-ontology-kind: 005fcee6ae0da59c248ac10a7de96fb86f0057bbe42d28ca66d94ed06e79c0dc
+after:
+  decision/glossary-is-an-ontology-kind:
+reason: product/language/decision/glossary-is-in-the-ontology
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

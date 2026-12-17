@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-19T20:11:52+01:00'
+where: unknown
+by: agent
+before:
+  flow/check-and-land: 6ceaa17563fc4ea27f1b5ed48dc38cf9f5ccd4edf0bca5e01bf0acde59d973e3
+after:
+  flow/check-and-land: 7207680d4be3362e1e6e0fe0343cbc65fa5bd919dea50510adb878407f6ba491
+reason: product/checks/decision/one-check-workflow
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

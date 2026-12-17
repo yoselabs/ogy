@@ -1,0 +1,20 @@
+id: removal-end-line
+kind: decision
+area: removal
+says: Does the end removed of the remove workflow say what `product/removal/decision/what-a-removal-records` answered, a removed item also for what a person agreed to and for answered decisions and their options?
+because:
+- decision/what-a-removal-records
+options:
+- id: as-answered
+  label: 'Yes: the end names every entry the answer records'
+  sets:
+    flow/remove-entry:
+      says: An agent removes an entry with a reason; ogy records it in the removed ledger when the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one, then deletes it.
+- id: as-built
+  label: 'As built: only what the base had or ogy init starts with'
+  sets:
+    flow/remove-entry:
+      says: An agent removes an entry with a reason; ogy records it in the removed ledger when the base commit had it or ogy init starts with it, then deletes it.
+proposal:
+  chose: as-answered
+  why: The end follows the answer in force of `product/removal/decision/what-a-removal-records`; the build then follows the end.

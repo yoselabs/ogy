@@ -1,0 +1,4 @@
+id: shape
+kind: term
+area: kind-model
+says: 'How a kind is stored: file, list, single or inline; not its fields.'

@@ -1,0 +1,4 @@
+id: a-question-lives-in-its-decision
+kind: decision
+area: storage
+says: A question and its answers live only in a decision entry; a tracker item may mirror them and is never the source.

@@ -1,0 +1,9 @@
+id: round-digest-length
+kind: parameter
+area: storage
+says: The length of the digest in a review round's id, after the letter r.
+src:
+- location: src/ogy/rounds.py#make
+  revision: unknown
+value: 6
+unit: hex digits

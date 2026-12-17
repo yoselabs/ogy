@@ -1,0 +1,58 @@
+id: pre-commit-check
+kind: flow
+area: checks
+says: 'Every commit is made only when ogy check passes on the staged tree: a code rename can break a code: source without a knowledge-base change.'
+src:
+- location: src/ogy/init.py#HOOK
+  revision: unknown
+because:
+- decision/pre-commit-realizes
+steps:
+- id: commit
+  who: actor/committer
+  does: Git starts a commit of a person or an agent and runs the hook.
+  outcomes:
+  - id: commit
+    label: Commit
+    to:
+      step: flow/pre-commit-check#steps/check
+  mode: choice
+- id: check
+  who: unknown
+  does: The hook writes the staged tree as a commit and runs the shared check on it.
+  to: flow/check
+  outcomes:
+  - id: clean
+    label: clean
+    to:
+      complete: The commit is made.
+  - id: blocked
+    label: blocked
+    to:
+      complete: The commit is refused and the findings are printed.
+  mode: call
+- id: skip
+  who: unknown
+  does: A commit that changes nothing under docs/kb is not checked.
+  outcomes:
+  - id: untouched
+    label: untouched
+    to:
+      complete: The commit is made.
+    when:
+      text: the commit changes nothing under docs/kb
+  - id: otherwise
+    label: otherwise
+    to:
+      step: flow/pre-commit-check#steps/check
+  mode: automatic
+entries:
+- id: start
+  kind: start
+  source: actor/committer
+  to: flow/pre-commit-check#steps/commit
+- id: pre-commit-hook
+  kind: interaction
+  source: actor/committer
+  to: flow/pre-commit-check#steps/commit
+  via: git commit (runs the prek entry `ogy hook pre-commit` when the repo has a prek config, else .githooks/pre-commit)

@@ -1,0 +1,17 @@
+id: find-reads-avoid
+kind: decision
+area: cli
+says: 'Does `ogy find` on a word some term avoids print that term and the decision whose option set the avoid? — Merged rule: `ogy find` on an avoided word prints its term and the decision whose option sets that avoid.'
+because:
+- decision/deterministic-first
+options:
+- id: prints
+  label: Prints the term and the decision
+- id: as-today
+  label: Finds nothing
+proposal:
+  chose: prints
+  why: Other entries then never need the word; the search leads to the one decision that names it.
+  heard: Use one word, area, for the code folder too; drop the word `slice`.
+applies_to:
+- term/entry

@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/reason-one-home: 67f7fa2fb546b6c321863bb0711f9cf95db8afb9ace71e4b82ec861a4e0eb99e
+after:
+  decision/reason-one-home: 67f7fa2fb546b6c321863bb0711f9cf95db8afb9ace71e4b82ec861a4e0eb99e
+choice:
+  decision: decision/reason-one-home
+  option: computed
+said: A on all thirteen of the second ontology audit
+receipt:
+  cards:
+  - decision/reason-one-home
+  targets: {}
+  effects:
+    decision/reason-one-home#computed: 5ff042dd9554421a3ce77db17e68ad76ea7661fb43a539e817bc309668b60f33
+    decision/reason-one-home#both: 6b40119a415b3d4ac69cf6b2cf756cf3373925e8b9e44b317c7666d07cc97233
+  authority:
+    decision/reason-one-home:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/reason-one-home
+      lines:
+      - "decision/reason-one-home: \"An entry's reason can be the decision whose answer sets it and also a `because` to a decision. Which holds it?\""
+      - '  Common effects: none'
+      - '  Option computed: "The deciding decision is computed from `sets`; `because` names a decision only when no answered option sets the entry, and check reports one that does" [proposed]'
+      - '    Proposal: {"chose": "computed", "why": "One owner per fact; the 5 doubles are cleared once."}'
+      - '    Reviewed option: {"id": "computed", "label": "The deciding decision is computed from `sets`; `because` names a decision only when no answered option sets the entry, and check reports one that does"}'
+      - '    Additional effects: none'
+      - '  Option both: "Both stay; readers take the union"'
+      - '    Reviewed option: {"id": "both", "label": "Both stay; readers take the union"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 6daa2fe3db4db95eb4207b4f9911007b52a1a0d76e913ba9cad959cba0543baf
+at: '2026-11-28T12:49:13+01:00'
+binding: 1ad73a7019022f6f977aad470a14d8683476e84678f40be5e750a0188acb7d1b

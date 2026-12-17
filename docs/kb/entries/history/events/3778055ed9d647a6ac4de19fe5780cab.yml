@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/satisfier-reaches-its-rule: b782400e9c5ee6a49b7720169234fc36aa142da657eaf82650fe1a2650a8afca
+after:
+  decision/satisfier-reaches-its-rule: b782400e9c5ee6a49b7720169234fc36aa142da657eaf82650fe1a2650a8afca
+choice:
+  decision: decision/satisfier-reaches-its-rule
+  option: holder-changed-rule-rechecked
+said: 'Yes: the entry that changed gets a task; the old and new rule are rechecked'
+receipt:
+  cards:
+  - decision/satisfier-reaches-its-rule
+  targets: {}
+  effects:
+    decision/satisfier-reaches-its-rule#holder-changed-rule-rechecked: 5473b51dc4b37d8bb6e74a95cd31de36ec33fe8ededdbb9c5c2820c0606ab1b6
+    decision/satisfier-reaches-its-rule#rule-rechecked-only: 998381e90ef8ca1461743fbfb9e2c671e10054ebc82b233ab0b76687a06f0237
+    decision/satisfier-reaches-its-rule#as-today: 87689f8c27b241e1a99c9d125dd3b35ddf04f5477bedc2487844f4fd62f1366a
+  authority:
+    decision/satisfier-reaches-its-rule:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/satisfier-reaches-its-rule
+      lines:
+      - 'decision/satisfier-reaches-its-rule: "When an entry starts or stops naming a rule with `satisfies`, who must look?"'
+      - '  Common effects: none'
+      - "  Option holder-changed-rule-rechecked: \"`satisfies` is in the holder's built line: a retarget is a hand item on the holder, and the old and the new rule are rechecked\" [proposed]"
+      - '    Proposal: {"chose": "holder-changed-rule-rechecked", "why": "A new claim to satisfy a rule changes what the holder must do, so a person reads it; a recheck alone would let a green run clear a claim nobody read (`software/ontology/decision/error-first`)."}'
+      - "    Reviewed option: {\"id\": \"holder-changed-rule-rechecked\", \"label\": \"`satisfies` is in the holder's built line: a retarget is a hand item on the holder, and the old and the new rule are rechecked\"}"
+      - '    Additional effects: none'
+      - '  Option rule-rechecked-only: "Only the old and the new rule are rechecked; a green run clears it and nobody reads the new claim"'
+      - '    Reviewed option: {"id": "rule-rechecked-only", "label": "Only the old and the new rule are rechecked; a green run clears it and nobody reads the new claim"}'
+      - '    Additional effects: none'
+      - "  Option as-today: \"As today: a rule reads only a dependency's pin, so a handler, step or workflow that newly names a rule makes no work\""
+      - "    Reviewed option: {\"id\": \"as-today\", \"label\": \"As today: a rule reads only a dependency's pin, so a handler, step or workflow that newly names a rule makes no work\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/error-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 20685835c3af5918f0c682580e3fa9cb6e3e3cc5ba9eaa33b1381602d98bb589
+at: '2026-12-04T01:33:10+01:00'
+binding: 125c0f9f4c354fe6fcce014a8da751cfac7ebbde7f48d99ce5a9153840652068

@@ -1,0 +1,4 @@
+id: part-wording
+kind: decision
+area: language
+says: The term part still writes its address as area/kind/id/part-kind/key. Which wording does the glossary keep?

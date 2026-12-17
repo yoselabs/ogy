@@ -1,0 +1,71 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/which-kinds-need-proof: 9a8b72db4cc1b98a72bb2d0dfc858e119f54198543e98efe704da7c8c08e4547
+after:
+  decision/which-kinds-need-proof: 9a8b72db4cc1b98a72bb2d0dfc858e119f54198543e98efe704da7c8c08e4547
+choice:
+  decision: decision/which-kinds-need-proof
+  option: every-kind-says-how-it-is-tracked
+said: 'Yes: every kind file states how its entries are tracked'
+receipt:
+  cards:
+  - decision/which-kinds-need-proof
+  targets: {}
+  effects:
+    decision/which-kinds-need-proof#behaviour: 20ad9a6d2d38754972f82eff6232ceb2e67698cd25861a11c352147f1ab997b0
+    decision/which-kinds-need-proof#rule-and-quantity: c0d65c240b1c7ba774f8ee4998962932e91a5caaa9ef160cfe2bfbdcc298beb8
+    decision/which-kinds-need-proof#keep: 9bc39b978929089ed6cbfe94a68d89ccc78b53fef17a4c86095bc05e5f034043
+    decision/which-kinds-need-proof#behaviour-and-built-decisions: e7021b0069b3d89ee1b220960d8e998d8e0244b5bc45d9e293e0448a9882b657
+    decision/which-kinds-need-proof#behaviour-rule-carries-it: 84106f6cb5fb526391642090639dedcf94a57ab900e39d68be7a989a4fc550e5
+    decision/which-kinds-need-proof#entry-carries-it: 3a060ac17e2f17cf4057812e5a4fe9de3b903c265ff33cd2c70187af0b3c39f7
+    decision/which-kinds-need-proof#every-kind-says-how-it-is-tracked: bdf0023382dfe3eec338b71a29b7d7dc50172d6a60274402c96ee57ea53d79ff
+    decision/which-kinds-need-proof#proved-and-placed-only: 40bcaaa9507631dce46e649dc92c0c6ea96dbe696f613dc2bc7e0fb46a81d03c
+  authority:
+    decision/which-kinds-need-proof:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/which-kinds-need-proof
+      lines:
+      - 'decision/which-kinds-need-proof: "Which kinds need a proof?"'
+      - '  Common effects: none'
+      - '  Option behaviour: "Rows, rule, interface, setting, workaround; entity only with transitions; not step, handler, quantity"'
+      - '    Reviewed option: {"id": "behaviour", "label": "Rows, rule, interface, setting, workaround; entity only with transitions; not step, handler, quantity"}'
+      - '    Additional effects: none'
+      - '  Option rule-and-quantity: "Only rule and quantity"'
+      - '    Reviewed option: {"id": "rule-and-quantity", "label": "Only rule and quantity"}'
+      - '    Additional effects: none'
+      - '  Option keep: "Keep every kind that needs a proof today"'
+      - '    Reviewed option: {"id": "keep", "label": "Keep every kind that needs a proof today"}'
+      - '    Additional effects: none'
+      - '  Option behaviour-and-built-decisions: "As behaviour, and an answered decision marked `structure` whose option in force sets nothing is work until it carries a `proof`: a test that reads the kind files and fails when they stop matching that answer; a new answer makes the proof out of date."'
+      - '    Reviewed option: {"id": "behaviour-and-built-decisions", "label": "As behaviour, and an answered decision marked `structure` whose option in force sets nothing is work until it carries a `proof`: a test that reads the kind files and fails when they stop matching that answer; a new answer makes the proof out of date."}'
+      - '    Additional effects: none'
+      - '  Option behaviour-rule-carries-it: "As behaviour. A decision proves nothing by itself: when its answer must stay true in the code, its option sets a rule, and the rule needs the proof"'
+      - '    Reviewed option: {"id": "behaviour-rule-carries-it", "label": "As behaviour. A decision proves nothing by itself: when its answer must stay true in the code, its option sets a rule, and the rule needs the proof"}'
+      - '    Additional effects: none'
+      - '  Option entry-carries-it: "As behaviour. A decision proves nothing by itself. When its answer changes what ogy does, its option sets the entry that states it: the interface, row or handler sentence it changes, or a rule when the statement spans several of them; that entry carries the proof. An answer that lives in a kind file is carried by that kind file citing the decision with because and proved by the tool-library fixture; no rule repeats it"'
+      - '    Reviewed option: {"id": "entry-carries-it", "label": "As behaviour. A decision proves nothing by itself. When its answer changes what ogy does, its option sets the entry that states it: the interface, row or handler sentence it changes, or a rule when the statement spans several of them; that entry carries the proof. An answer that lives in a kind file is carried by that kind file citing the decision with because and proved by the tool-library fixture; no rule repeats it"}'
+      - '    Additional effects: none'
+      - '  Option every-kind-says-how-it-is-tracked: "Every kind file states how it is tracked: proof, place, carried, reason, or record with a written reason; every tracked entry is compared with a built line, checked by a kind lint" [proposed]'
+      - '    Proposal: {"chose": "every-kind-says-how-it-is-tracked", "heard": "Any change to an entry should make work; a work item that needs nothing is better than a change nobody saw.", "why": "Detection is opt-in today, so forgetting a kind looks the same as deciding to leave it out; a line per kind with no default turns that round, and a reason is written wherever something is left out (`software/ontology/decision/error-first`). Lines for proved and placed entries alone would leave a reworded actor or step with no work of its own."}'
+      - '    Reviewed option: {"id": "every-kind-says-how-it-is-tracked", "label": "Every kind file states how it is tracked: proof, place, carried, reason, or record with a written reason; every tracked entry is compared with a built line, checked by a kind lint"}'
+      - '    Additional effects: none'
+      - '  Option proved-and-placed-only: "Every kind file states how it is tracked, but only proved and placed entries get a built line; a change to a carried or reason entry shows only as rechecks on its readers"'
+      - '    Reviewed option: {"id": "proved-and-placed-only", "label": "Every kind file states how it is tracked, but only proved and placed entries get a built line; a change to a carried or reason entry shows only as rechecks on its readers"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/error-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 8f05918fb355df3524132a55f5937d93664c58990fa8cbed0363945cbbcb66e0
+at: '2026-12-04T01:31:27+01:00'
+binding: 6223ad9aba8a41d2f0e4112b08868776922d747487c8425fd38eba5102cf2c3a

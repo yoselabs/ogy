@@ -1,0 +1,14 @@
+id: area-entry
+kind: decision
+area: kind-model
+says: Does each area get an entry of its own, and what does it hold?
+options:
+- id: area-yml
+  label: 'An area.yml per area: says (what the area covers) and distinct (what belongs in a neighbouring area)'
+- id: none
+  label: 'No area entry: an area is only a folder'
+- id: area-yml-unlike
+  label: 'An area.yml per area: `says` (what the area covers, ending with what is not here) and `unlike` (links to the neighbouring areas)'
+proposal:
+  chose: area-yml-unlike
+  why: '`software/ontology/decision/area-unlike-links` renamed `distinct` to `unlike` and made it links to areas; the rule and the decided line here still say `distinct`.'

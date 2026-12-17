@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/proposal-sets: 11d135604215b61eb148a718f6652cd18b5d2755b5e3954d64e1c4920fb54594
+after:
+  decision/proposal-sets: 11d135604215b61eb148a718f6652cd18b5d2755b5e3954d64e1c4920fb54594
+choice:
+  decision: decision/proposal-sets
+  option: chooses-an-option
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/proposal-sets
+  targets: {}
+  effects:
+    decision/proposal-sets#sets: 70da03e5317cca32a570c92f27776d1063d8ceb937a395c7f5f9f7d7f60f0dc8
+    decision/proposal-sets#keep-value: ebdcc5dff4898d1ec378ef82d85370bc018939ef5881d0bfbe8fcdab648191f3
+    decision/proposal-sets#chooses-an-option: b12749e49d6f341e3c998d2d7693b96ae0a88f6e1557b64603450e7247b6da54
+  authority:
+    decision/proposal-sets:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/proposal-sets
+      lines:
+      - "decision/proposal-sets: \"A guess with no option gives its values with `value`, an option gives the same shape with `sets`. Is the guess's field renamed to `sets`?\""
+      - '  Common effects: none'
+      - '  Option sets: "A proposal gives its values with sets, as an option does"'
+      - '    Reviewed option: {"id": "sets", "label": "A proposal gives its values with sets, as an option does"}'
+      - '    Additional effects: none'
+      - '  Option keep-value: "Keep guess.value"'
+      - '    Reviewed option: {"id": "keep-value", "label": "Keep guess.value"}'
+      - '    Additional effects: none'
+      - '  Option chooses-an-option: "No values of its own: a proposal chooses an option and builds its sets, as `software/ontology/decision/unused-values` decided later; the rule goes" [proposed]'
+      - '    Proposal: {"chose": "chooses-an-option", "why": "`software/ontology/decision/unused-values` (answered 2026-11-28) dropped `proposal.sets` from the kind (src/ogy/ontologies/software/kinds/proposal.yml); the rule this decision set still tells an author to write it. Codex cross-vendor reading 2026-12-02, finding 1.9. Before: sets."}'
+      - '    Reviewed option: {"id": "chooses-an-option", "label": "No values of its own: a proposal chooses an option and builds its sets, as `software/ontology/decision/unused-values` decided later; the rule goes"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 6cda691f663de8436a24280a4aa6db52c63cd0f7a089c9ed5a2bfcd18cee3a00
+at: '2026-12-03T01:47:01+01:00'
+binding: f3ffb97ee49ed92299f94d17e7cf34461ba803c13da509efbe386ad12174553a

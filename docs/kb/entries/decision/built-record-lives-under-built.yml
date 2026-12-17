@@ -1,0 +1,4 @@
+id: built-record-lives-under-built
+kind: decision
+area: storage
+says: The built record lives under built/, one file per source file, written only by the tool; ogy show and the library join it to the entry.

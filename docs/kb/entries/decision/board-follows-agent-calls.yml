@@ -1,0 +1,15 @@
+id: board-follows-agent-calls
+kind: decision
+area: viewing
+says: When the agent calls the server's tools, how does the board on the owner's screen update?
+options:
+- id: push
+  label: The server pushes each change to the board over a live connection as soon as the call completes, and a change made by a file edit or the command line reaches it by the server's own file watch
+- id: poll
+  label: The board asks the server for the version every second or two and reloads what changed
+- id: manual
+  label: The owner refreshes the page
+proposal:
+  chose: push
+  why: The one process already sees every agent call, so it can tell the board at once; polling adds delay and load for nothing.
+  heard: Wants every agent call to show on the board immediately, with no refresh.

@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/accept-all-skips-new-ai-entries: 76eb621add2b650188b6b23b64da02a9c1701fe620e1917e40873e82b8e388d8
+after:
+  decision/accept-all-skips-new-ai-entries: 76eb621add2b650188b6b23b64da02a9c1701fe620e1917e40873e82b8e388d8
+choice:
+  decision: decision/accept-all-skips-new-ai-entries
+  option: ai-needs-yes-all
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/accept-all-skips-new-ai-entries
+  targets: {}
+  effects:
+    decision/accept-all-skips-new-ai-entries#own-number: 612686f80193287e9c31b7d2301f5b4cfb3fd75ba153ed4b0431ce59a4cc2163
+    decision/accept-all-skips-new-ai-entries#as-today: 2b8a3fbd50891e176aa8d9b540c52b4bbb54fa3fdab97adc51606f2b80ab51a5
+    decision/accept-all-skips-new-ai-entries#ai-needs-yes-all: 98b952e47f05c3655918c4320be219ab10e4f37644a012729e0d3427cc362b31
+  authority:
+    decision/accept-all-skips-new-ai-entries:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/accept-all-skips-new-ai-entries
+      lines:
+      - 'decision/accept-all-skips-new-ai-entries: "Does yes all agree to an entry an AI wrote that cites no answered decision?"'
+      - '  Common effects: none'
+      - '  Option own-number: "No: such an entry is agreed only by its own number; yes all leaves it and says so"'
+      - '    Reviewed option: {"id": "own-number", "label": "No: such an entry is agreed only by its own number; yes all leaves it and says so"}'
+      - '    Additional effects: none'
+      - '  Option as-today: "As today: yes all agrees every review card"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: yes all agrees every review card"}'
+      - '    Additional effects: none'
+      - '  Option ai-needs-yes-all: "Yes: `yes all` or its own number agrees it, and only a bare yes leaves it, as `product/review/decision/ai-sentence-yes` decided later; a pain and a review card with a structural signal still need their own yes" [proposed]'
+      - '    Proposal: {"chose": "ai-needs-yes-all", "why": "`product/review/decision/ai-sentence-yes` (answered said-only on 2026-12-01) decided later that a sentence decided by AI needs yes all or its number, and `ogy reply` is built so; the decided line here still says yes all leaves it. Pains `product/review/pain/guesses-look-decided` and `product/review/pain/design-errors-pass-checks`. Before: own-number."}'
+      - '    Reviewed option: {"id": "ai-needs-yes-all", "label": "Yes: `yes all` or its own number agrees it, and only a bare yes leaves it, as `product/review/decision/ai-sentence-yes` decided later; a pain and a review card with a structural signal still need their own yes"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review", "because": ["pain/guesses-look-decided"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 16419e75e4606236278151d4a732c70848c2e604af0499eed9547810ea980ec5
+at: '2026-12-03T01:47:01+01:00'
+binding: f92feea4f587b454415ea2fa9ab87c6ae6e26a3ea3116947457d1213388f3c78

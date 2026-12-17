@@ -1,0 +1,15 @@
+id: taskloop-fit-fixture
+kind: decision
+area: kind-model
+says: Once examples/task-loop exists, does tests/fixtures/taskloop-fit stay?
+options:
+- id: replace
+  label: examples/task-loop lands first with the land and claim areas; then the fixture goes in the same change that rewrites test_examples.py, which pins per example folder only that it loads and that check finds nothing but terms awaiting the owner's yes. No entry counts, no exact addresses
+- id: both
+  label: Keep the fixture and the example; two copies of one product
+- id: keep-fixture
+  label: Keep only the fixture
+proposal:
+  chose: replace
+  why: Two copies of one product drift; a pinned count freezes design input.
+  heard: The fixture may be removed and replaced with examples.

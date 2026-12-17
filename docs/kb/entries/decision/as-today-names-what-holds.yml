@@ -1,0 +1,9 @@
+id: as-today-names-what-holds
+kind: decision
+area: kind-model
+says: An option that keeps things as they are links with `keeps` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused.
+src:
+- location: src/ogy/astoday.py#refused
+  revision: unknown
+applies_to:
+- term/decision

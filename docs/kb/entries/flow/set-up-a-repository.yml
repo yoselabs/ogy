@@ -1,0 +1,9 @@
+id: set-up-a-repository
+kind: flow
+area: setup
+says: A person sets a repository up for ogy with ogy init; running it again creates what is missing, updates what is outdated and never re-adds what was removed.
+src:
+- location: src/ogy/init.py#init
+  revision: unknown
+because:
+- pain/setup-before-use

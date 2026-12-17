@@ -1,0 +1,14 @@
+id: ai-pick-on-business-questions
+kind: decision
+area: review
+says: On the decision screen, is the AI's pick hidden until asked for business questions and shown for technical ones, or hidden for all, or shown for all?
+options:
+- id: hide-business
+  label: Hide the pick on product-layer questions, show it on software-layer ones
+- id: hide-all
+  label: Hide the pick everywhere until asked
+- id: show-all
+  label: Show the pick everywhere
+proposal:
+  chose: hide-business
+  why: Business questions are the owner's own judgement and the pick would anchor it; technical ones are where the owner already follows the agent.

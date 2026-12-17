@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/card-readings: 68f6b45360f5e258cfdedc85aa19bd008fa7b5b338152ef88ae04e48e6e9849f
+after:
+  decision/card-readings: 68f6b45360f5e258cfdedc85aa19bd008fa7b5b338152ef88ae04e48e6e9849f
+choice:
+  decision: decision/card-readings
+  option: one-unknown-reason
+said: Takes the recommended option A on all 4 catch-at-write cards Fable read
+receipt:
+  cards:
+  - decision/card-readings
+  targets: {}
+  effects:
+    decision/card-readings#detected-change: 1bc2030d5cd0e72b9ce2b58cfff6861fc204aad6520c0c83aa88642257ba423a
+    decision/card-readings#multi: 56578d41a6c895fd621b57c2a82604c53d99f7189f26e92541e6c23bb147397a
+    decision/card-readings#one-unknown-reason: a7275f684396595c6d62bf662b03aa9e1cae63a48730b415286c007bd62eed6a
+    decision/card-readings#both-kept-exempt: ebee67eb5e491863f93ed8d722f6cdd6a1bbdf54c5e9aaa666fc354f9d03310e
+  authority:
+    decision/card-readings:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/card-readings
+      lines:
+      - 'decision/card-readings: "Which readings does the starter review card show, when two can be true at once (relayed and a change, a pain and a change)?"'
+      - '  Common effects: none'
+      - "  Option detected-change: \"Change to what exists stops being a reading; ogy detects code; the review card shows readings the owner's words support, plus relayed\""
+      - "    Reviewed option: {\"id\": \"detected-change\", \"label\": \"Change to what exists stops being a reading; ogy detects code; the review card shows readings the owner's words support, plus relayed\"}"
+      - '    Additional effects: none'
+      - '  Option multi: "The owner may pick several readings"'
+      - '    Reviewed option: {"id": "multi", "label": "The owner may pick several readings"}'
+      - '    Additional effects: none'
+      - "  Option one-unknown-reason: \"As in force, and a result wanted with no pain named and a result given to me are one reading, a result whose reason is not known; the heard line keeps the owner's wording\" [proposed]"
+      - "    Proposal: {\"chose\": \"one-unknown-reason\", \"why\": \"Fable's catch-at-write study, 2026-12-03, picks the merge; nothing stored tells the two readings apart, and the proposal's heard line keeps the owner's wording. This changes your answer in force by folding one reading into another; the files the context names are fixed with the build.\"}"
+      - "    Reviewed option: {\"id\": \"one-unknown-reason\", \"label\": \"As in force, and a result wanted with no pain named and a result given to me are one reading, a result whose reason is not known; the heard line keeps the owner's wording\"}"
+      - '    Additional effects: none'
+      - '  Option both-kept-exempt: "As in force, the two readings stay apart; the decision on equal options is asked again to exempt starter review card readings"'
+      - '    Reviewed option: {"id": "both-kept-exempt", "label": "As in force, the two readings stay apart; the decision on equal options is asked again to exempt starter review card readings"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/agent-guesses-next-step", "decision/starter-card"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: e36fed03ec631b84fa6d61c9c7fc7c4ab8c6a75aa37cd3899139751837d848a3
+at: '2026-12-03T07:10:39+01:00'
+binding: 42c42460c9db1269d2c56db2b7fa7bd558830ac1c0513d9e2c5cc13ed2bc73a0

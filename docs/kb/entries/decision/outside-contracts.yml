@@ -1,0 +1,14 @@
+id: outside-contracts
+kind: decision
+area: kind-model
+says: How does ogy hold a contract another party owns (a published standard, a vendor's queue, an event feed we receive), and a ready-made list of such contracts with their guarantees?
+options:
+- id: as-today
+  label: "Nothing new now: a dependency with its pin (the standard's version), a rule the interface satisfies, quantities for limits. Asked again with the second real interface built to an outside contract"
+- id: follows-link
+  label: An interface gains a link to the dependency whose contract it follows
+- id: shipped-list
+  label: Dependencies, their quantities and rules ship as read-only entries in a data package; a check compares our quantities with theirs
+proposal:
+  chose: as-today
+  why: One real case is held with what exists (a dependency with its pin, rules), so it needs no new link or shipped list yet; three cases before an abstraction, and the second real one decides between a link and a shipped list.

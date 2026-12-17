@@ -1,0 +1,15 @@
+id: rule-triage-delegation
+kind: decision
+area: kind-model
+says: May the agent triage the rules counted when asked, under proof-or-decision for you, each answer listed for your veto, or is each re-ask a review card of its own?
+options:
+- id: delegated
+  label: 'Delegated: the agent answers each re-ask under this decision, area by area, and ogy dropped lists every one for your veto'
+- id: one-by-one
+  label: 'One by one: each re-ask is a review card for you'
+- id: delegated-named
+  label: 'Delegated for the named decisions: the agent answers each with its option `no-rule`, the same answer without its rule, and `ogy dropped` lists every one for your veto'
+proposal:
+  chose: delegated-named
+  why: The delegation answered in November names no decisions, so ogy refuses every answer under it; this option names the decisions whose rule no test can prove or a kind file already checks.
+  heard: "Agrees with Fable's card: the agent drops the listed rules and each decision keeps its sentence."

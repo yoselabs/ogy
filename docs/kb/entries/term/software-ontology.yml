@@ -1,0 +1,7 @@
+id: software-ontology
+kind: term
+area: shared
+says: ogy's shipped ontology for software, named in ogy.yml; never copied, no plugin, not requirements-only.
+avoid:
+- v5
+- requirements ontology

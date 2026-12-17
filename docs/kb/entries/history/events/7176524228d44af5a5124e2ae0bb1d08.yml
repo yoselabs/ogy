@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/target-products: fc7c7575662849b188e3f94ec8c88724ff3e1c967c70269ab8987a0312d84e60
+after:
+  decision/target-products: fc7c7575662849b188e3f94ec8c88724ff3e1c967c70269ab8987a0312d84e60
+choice:
+  decision: decision/target-products
+  option: goal-and-cases
+said: A on the last fifteen, with the shared-entries rule dropped because the kind files already say where shared entries live
+receipt:
+  cards:
+  - decision/target-products
+  targets: {}
+  effects:
+    decision/target-products#goal-and-cases: 0a162266ad37cffb1fe231ca168ea17ea9b5ef305250db0beb2bfe3d912c516b
+    decision/target-products#goal-per-product: 3e230edac3288f2292902aec1209edf9fc6a65238aa4f3b8254601418292c39a
+    decision/target-products#document: d834f57819f5edf3fa8d9af6f393379bcd8dd7acbb8b222d9425f786cb2742f5
+    decision/target-products#no: 807d7c3a67c08d1d76e6d4ea1f1ac0c25a9820d6a8f6b40e694e8da32b602289
+  authority:
+    decision/target-products:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/target-products
+      lines:
+      - 'decision/target-products: "Where is it written which products the shipped ontology must be able to describe, so that a design pass judges a kind against them?"'
+      - '  Common effects: none'
+      - '  Option goal-and-cases: "One goal in product/ontology says which sorts of product the ontology must describe; the reference cases (software/ontology/decision/reference-cases) are worked examples of some of them. A product is added or dropped by answering this decision again, so its answers are the history" [proposed]'
+      - '    Proposal: {"chose": "goal-and-cases", "heard": "My intent is not written in the KB: nothing says ogy must describe the task loop.", "why": "A goal is a result the product exists to reach, and this is one. One goal cannot pile up; the cases are counted by folders; a change of mind is a new answer here, not a new entry."}'
+      - '    Reviewed option: {"id": "goal-and-cases", "label": "One goal in product/ontology says which sorts of product the ontology must describe; the reference cases (software/ontology/decision/reference-cases) are worked examples of some of them. A product is added or dropped by answering this decision again, so its answers are the history"}'
+      - '    Additional effects: none'
+      - '  Option goal-per-product: "One goal per named product"'
+      - '    Reviewed option: {"id": "goal-per-product", "label": "One goal per named product"}'
+      - '    Additional effects: none'
+      - '  Option document: "A document outside the knowledge base (README or docs/thoughts); no check reads it"'
+      - '    Reviewed option: {"id": "document", "label": "A document outside the knowledge base (README or docs/thoughts); no check reads it"}'
+      - '    Additional effects: none'
+      - '  Option no: "Not written; each design pass asks the owner"'
+      - '    Reviewed option: {"id": "no", "label": "Not written; each design pass asks the owner"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: df60b34813333f61805ec0ac8bc64fafafe02d66239b043e1c27e7442e0e72a9
+at: '2026-11-28T02:33:49+01:00'
+binding: ff8150e013eff4df70f4a2ead87c1dece24393aacea7207e8393da3561d1a57f

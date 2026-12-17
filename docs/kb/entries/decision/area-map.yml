@@ -1,0 +1,19 @@
+id: area-map
+kind: decision
+area: cli
+says: How does a person or an agent read one area?
+options:
+- id: map
+  label: '`ogy show <layer>/<area>` prints the area as a map'
+  sets:
+    decision/show-area-is-a-map:
+      says: '`ogy show <layer>/<area>` prints the area as a map: its goals, capabilities, workflows, steps with the rules they follow, decisions and what they set, values, questions, and the entries that link nothing.'
+- id: index-file
+  label: A generated index file per area
+  sets:
+    decision/show-area-is-a-map:
+      says: Each area has a generated index file that lists its entries and their links; a person reads that file.
+proposal:
+  chose: map
+  why: One command reads the area from the entries themselves; a generated file is a second copy that drifts.
+  heard: Liked the map

@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/own-part-contracts: 70cf5544ce9b2ef170088f3c0f638629335af643b463f7c47b60859d2c507645
+after:
+  decision/own-part-contracts: 70cf5544ce9b2ef170088f3c0f638629335af643b463f7c47b60859d2c507645
+choice:
+  decision: decision/own-part-contracts
+  option: none-yet
+said: Ok to Fable's pick on all three, read on the pet shop cards
+receipt:
+  cards:
+  - decision/own-part-contracts
+  targets: {}
+  effects:
+    decision/own-part-contracts#none-yet: 516b9f69db0cb9dc02df75e84654611aa05cb574d585417afce4c9f11ef7aa3c
+    decision/own-part-contracts#handler-link: ff5e90978008084b575439ae1458b7237ee544ab767b87aa31a830f40257a5f5
+    decision/own-part-contracts#software-interface: b5c852a5016d22a4b2cb756410cbd626cde0f60d2e2fe4bb390edaeda51e8175
+    decision/own-part-contracts#one-kb-each: 0ed0fb60e82d981ed7ad0b40cc503f4952cfa0f12c66cc7cf8ba5390d0f3a6f5
+  authority:
+    decision/own-part-contracts:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/own-part-contracts
+      lines:
+      - 'decision/own-part-contracts: "How does ogy hold the point where one part we own calls another (a backend API for our own frontend, a library seam, a call between two of our services)?"'
+      - '  Common effects: none'
+      - '  Option none-yet: "No entry of its own: the handler that answers the call holds it in its sentence, rules and proof. Asked again with three real cases" [proposed]'
+      - '    Proposal: {"chose": "none-yet", "why": "One real case, and it duplicates a handler; three cases before an abstraction."}'
+      - '    Reviewed option: {"id": "none-yet", "label": "No entry of its own: the handler that answers the call holds it in its sentence, rules and proof. Asked again with three real cases"}'
+      - '    Additional effects: none'
+      - '  Option handler-link: "A handler may use another handler; the link is the contract"'
+      - '    Reviewed option: {"id": "handler-link", "label": "A handler may use another handler; the link is the contract"}'
+      - '    Additional effects: none'
+      - '  Option software-interface: "Interface stays a kind of both layers; a software one names no actor and is used by handlers"'
+      - '    Reviewed option: {"id": "software-interface", "label": "Interface stays a kind of both layers; a software one names no actor and is used by handlers"}'
+      - '    Additional effects: none'
+      - '  Option one-kb-each: "A part with its own contract keeps its own knowledge base; the caller reads it as a dependency"'
+      - '    Reviewed option: {"id": "one-kb-each", "label": "A part with its own contract keeps its own knowledge base; the caller reads it as a dependency"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 4315b14c78f504fcdea80421e87cfdb7b5818d1115311bf9c5695c0e2177d5ef
+at: '2026-11-26T02:53:36+01:00'
+binding: ef3e7509770a7f664dbf179e537977023b773b423d32346011acb314cd37aaf1

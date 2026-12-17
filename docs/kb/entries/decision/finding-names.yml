@@ -1,0 +1,12 @@
+id: finding-names
+kind: decision
+area: kind-model
+says: Do findings and work statuses say what happened in plain words?
+options:
+- id: rename
+  label: never-started, link-to-removed; a changed dependency reads changed
+- id: keep
+  label: Keep orphan, broken-link and dependency changed
+proposal:
+  chose: rename
+  why: dependency is now a kind; orphan and broken-link named the symptom, not what happened.

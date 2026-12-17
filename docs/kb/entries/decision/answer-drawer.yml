@@ -1,0 +1,15 @@
+id: answer-drawer
+kind: decision
+area: inspection
+says: On the board, how does the owner see and answer what waits for him?
+options:
+- id: drawer-by-area
+  label: A drawer, opened from anywhere on the board, lists what waits for the owner grouped by area; an item shows its question, context and options on the board, with the entries around it highlighted; the answer is recorded with a paraphrase he can read back
+- id: one-at-a-time
+  label: The board shows one waiting item at a time, in the order of the review round
+- id: review-only
+  label: The board only links to the command line review
+proposal:
+  chose: drawer-by-area
+  why: It is what the owner described, and grouping by area shows how much waits where.
+  heard: A drawer or menu always at hand, aggregated by area; click an item to see its question and context around it; the same as the yes and option replies of the command line.

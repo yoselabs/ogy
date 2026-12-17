@@ -1,0 +1,12 @@
+id: sets-and-parts
+kind: decision
+area: kind-model
+says: When an option of a decision brings a whole workflow, does its sets hold the steps too, or only the workflow's own fields?
+options:
+- id: fields-only
+  label: "Only the workflow's own fields: its parts come in the same write; null still removes the whole workflow"
+- id: parts-too
+  label: sets may hold the parts too, compared as written while the option is in force
+proposal:
+  chose: fields-only
+  why: 'It works today in both directions: the option brings the workflow and not-now takes it away with its parts. One case so far, and no flexibility until a case needs it.'

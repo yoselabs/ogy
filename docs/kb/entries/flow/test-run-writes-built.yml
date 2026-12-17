@@ -1,0 +1,9 @@
+id: test-run-writes-built
+kind: flow
+area: checks
+says: A test report writes a built line for each entry whose proofs all passed in it, and a proof must name a test that exists.
+src:
+- location: src/ogy/stamping.py#stamp_passed
+  revision: unknown
+because:
+- pain/built-is-unknown

@@ -1,0 +1,14 @@
+id: kind-example
+kind: decision
+area: inspection
+says: Where does a weak agent see the shape of an entry (decision sets, workflow steps, cases) before writing one?
+because:
+- pain/agent-guesses-next-step
+options:
+- id: in-kinds
+  label: ogy kinds <kind> prints one snippet from a reference case
+- id: docs
+  label: Shapes stay in the docs
+proposal:
+  chose: in-kinds
+  why: Shown where the agent already looks before a write.

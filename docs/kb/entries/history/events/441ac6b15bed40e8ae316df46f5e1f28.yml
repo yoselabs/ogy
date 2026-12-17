@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/rule-proof-reach: ded5d8ba8a20b4ef23d0e58886342f7dcd6103f595b829936628fb051b14a72b
+after:
+  decision/rule-proof-reach: ded5d8ba8a20b4ef23d0e58886342f7dcd6103f595b829936628fb051b14a72b
+choice:
+  decision: decision/rule-proof-reach
+  option: scans
+said: 'Takes every recommendation of the round: board drawing, the delegated citation answer and the whole-code proof'
+receipt:
+  cards:
+  - decision/rule-proof-reach
+  targets: {}
+  effects:
+    decision/rule-proof-reach#scans: ac1d6eb1b9b18da92a2d35e53475d12e59a05d81cc1861729bcf3f3ba37dcd46
+    decision/rule-proof-reach#gate-only: 5dbc505a6a0ed0152525614ef4c7de095bfcaeded72ce1d6b680dc911f735d19
+    decision/rule-proof-reach#new-file-reopens: 2ac3de39f602a6b8450017899f170785ef1916d90bf5f60f96159e7e5826f2eb
+  authority:
+    decision/rule-proof-reach:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/rule-proof-reach
+      lines:
+      - 'decision/rule-proof-reach: "A rule for the whole code is proved by a test; how does that proof hold for code written after it?"'
+      - '  Common effects: none'
+      - '  Option scans: "The rule kind guidance says: a rule for the whole code is proved by a test that reads every file the evidence scheme reads, never chosen examples; the gate runs it on every commit" [proposed]'
+      - '    Proposal: {"chose": "scans", "heard": "Afraid new code slips past a rule test that does not cover it", "why": "A test that reads all files covers new code by construction; reopening on a new file is restamped by the same passing run, so it adds nothing."}'
+      - '    Reviewed option: {"id": "scans", "label": "The rule kind guidance says: a rule for the whole code is proved by a test that reads every file the evidence scheme reads, never chosen examples; the gate runs it on every commit"}'
+      - '    Additional effects: none'
+      - '  Option gate-only: "Nothing new: the gate already runs every proof on every commit"'
+      - '    Reviewed option: {"id": "gate-only", "label": "Nothing new: the gate already runs every proof on every commit"}'
+      - '    Additional effects: none'
+      - '  Option new-file-reopens: "A new code file makes every whole-code rule work again until the next test run stamps it"'
+      - '    Reviewed option: {"id": "new-file-reopens", "label": "A new code file makes every whole-code rule work again until the next test run stamps it"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 936d607fd5e637fb406e889c77ae6968dbf13a1e6b5cd92771d9b9139e10fd16
+at: '2026-12-01T20:43:14+01:00'
+binding: 38af079014e702a1c32152cc8874388e653dc66486e18ef32fa182b8cdb79cae

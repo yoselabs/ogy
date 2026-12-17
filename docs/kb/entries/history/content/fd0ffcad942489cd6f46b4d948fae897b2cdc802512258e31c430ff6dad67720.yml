@@ -1,0 +1,6 @@
+id: typed-relation-conservation
+kind: decision
+area: inspection
+says: Each relation fact is accounted for by visible endpoints, a typed bundle, an internal count or a labelled boundary; bundling preserves field, direction, operation, overlay identity and witnesses without inventing ancestor relations.
+because:
+- decision/board-is-product

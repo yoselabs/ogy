@@ -1,0 +1,5 @@
+id: guesses-look-decided
+kind: pain
+area: review
+says: Requirements written by AI looked decided though no person had agreed to them, so nobody could tell a choice from a guess.
+wanted: Every requirement of a product is an entry that names where it came from, and the owner has agreed to it or can still answer it.

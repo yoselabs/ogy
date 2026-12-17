@@ -1,0 +1,54 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/owner-words-cite-a-record: 0886424d1794a104fa50a4e16cc56b9c91bfe122a5f94eec1cea7fe03f875070
+after:
+  decision/owner-words-cite-a-record: 0886424d1794a104fa50a4e16cc56b9c91bfe122a5f94eec1cea7fe03f875070
+choice:
+  decision: decision/owner-words-cite-a-record
+  option: printed
+said: Takes the recommended option A on all 12 prevention cards Fable cleared
+receipt:
+  cards:
+  - decision/owner-words-cite-a-record
+  targets:
+    term/decision: b0f89231a7be5194c9e9e10774bacfb34dfd47851229e0cc60b0efd54a7af583
+  effects:
+    decision/owner-words-cite-a-record#refused: cc2d46485fc86ed18812826b0eac4070f87d537a66169059dc4fbfc716a2074d
+    decision/owner-words-cite-a-record#printed: 2ec41bc18d34a430d37ce41c297afdc4febf3ab64431ea6d0a4b1a1ed71f36fa
+    decision/owner-words-cite-a-record#nothing: 57bb7948bbc90b4f8ecdbab164d38406780aab9f6bfba1d9cd22d694e0923080
+  authority:
+    decision/owner-words-cite-a-record:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/owner-words-cite-a-record
+      lines:
+      - 'decision/owner-words-cite-a-record: "A context or `why` can say the owner said or ruled something with no record behind it. Must such a sentence name a recorded answer or a heading of the inputs file?"'
+      - '  Common effects: none'
+      - '  Option refused: "A context or `why` that says the owner said, asked, ruled or chose something names the decision that records it or a heading of the inputs file; a put whose new text does not is refused"'
+      - '    Reviewed option: {"id": "refused", "label": "A context or `why` that says the owner said, asked, ruled or chose something names the decision that records it or a heading of the inputs file; a put whose new text does not is refused"}'
+      - '    Additional effects: none'
+      - '  Option printed: "A put prints each such sentence that names no record, as a hint, and refuses nothing" [proposed]'
+      - '    Proposal: {"chose": "printed", "why": "The only match written so far is a first draft whose hits are mostly legitimate; a printed hint shows the writer each sentence at the write that adds it, as `constitution/principle/fix-the-class` asks, without refusing sound text until the exact match is known."}'
+      - '    Reviewed option: {"id": "printed", "label": "A put prints each such sentence that names no record, as a hint, and refuses nothing"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "As today: such sentences are not checked"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: such sentences are not checked"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "writes", "because": ["decision/fix-the-class"], "src": [{"location": "src/ogy/ownerwords.py#hints", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+  meaning: e8a9940434e721c4e09cc0b1c6318a9f50565b27b4a7eed3da8a937e5214acde
+at: '2026-12-03T03:57:12+01:00'
+binding: f025128c3fc90302e3b794fb66dd31b92a182926aa04ec1c60d431177f748931

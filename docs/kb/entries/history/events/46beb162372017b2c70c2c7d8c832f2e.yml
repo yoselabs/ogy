@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-18T20:45:04+01:00'
+where: unknown
+by: agent
+before:
+  parameter/message-digest-length: c107c11eef9dcb607ef5b791e98edaa0d2319a12c29ae081cfc3d75d3b87ca51
+after:
+  parameter/message-digest-length:
+reason: software/writes/decision/every-reply-is-a-message
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+by: owner
+before:
+  decision/capability-realizes-goal: 469f699349e5b2d094654eae3ff668d37e3477f94414d26387bc9ab25a4b3115
+after:
+  decision/capability-realizes-goal: 469f699349e5b2d094654eae3ff668d37e3477f94414d26387bc9ab25a4b3115
+choice:
+  decision: decision/capability-realizes-goal
+  option: work
+said: 'Yes, all four: a capability without a goal is work left, unrealized, until goals are written'
+receipt:
+  cards:
+  - decision/capability-realizes-goal
+  targets: {}
+  effects:
+    decision/capability-realizes-goal#work: 143f525453fb92bb3e1096dc1ce01c564da94dc443c3b3c555d8aacc9c8cd4f9
+    decision/capability-realizes-goal#error: f582dac6713b1b5715f709c9d9f480d000c7bfbacbb659c971a14a91646bc930
+  authority:
+    decision/capability-realizes-goal:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/capability-realizes-goal
+      lines:
+      - 'decision/capability-realizes-goal: "Must a capability realize a goal?"'
+      - '  Common effects: none'
+      - '  Option work: "Required, listed as work left (unrealized) until the goal is written" [proposed]'
+      - '    Proposal: {"chose": "work", "why": "The goals are not written yet; the coordinator chose work over a red check."}'
+      - '    Reviewed option: {"id": "work", "label": "Required, listed as work left (unrealized) until the goal is written"}'
+      - '    Additional effects: none'
+      - '  Option error: "Required, an error at once"'
+      - '    Reviewed option: {"id": "error", "label": "Required, an error at once"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: db0b679a4492f3bd5354c3126c6de91274c4a12e790c435902236a38e451b234
+at: '2026-11-20T03:51:53+01:00'
+binding: 405932e31fb51994e3686d2a4c395c8007ec2fb906b676d12fbda05db631facf

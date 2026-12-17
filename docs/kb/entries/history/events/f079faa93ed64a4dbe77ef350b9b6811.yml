@@ -1,0 +1,52 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/f6fcc5ed
+by: owner
+before:
+  decision/agent-points-owner: 67e3a15cc88d29224a1f29b4bfff65ef3c930f04df5aec11b9f5740698324b5d
+after:
+  decision/agent-points-owner: 67e3a15cc88d29224a1f29b4bfff65ef3c930f04df5aec11b9f5740698324b5d
+choice:
+  decision: decision/agent-points-owner
+  option: focus-request
+said: The agent points over MCP; the board follows it when he is idle and shows a request he can accept when he is typing or reading a decision.
+receipt:
+  cards:
+  - decision/agent-points-owner
+  targets: {}
+  effects:
+    decision/agent-points-owner#focus-request: 1026aacbf61a2ae0a4d6482f4b3e63e032832e0a380f1e4e84114aa50fd574b9
+    decision/agent-points-owner#link-in-chat: f4fbaecc59c04b94eeb7bf0ff8491ec03c07d121642327575ab498f33536c303
+    decision/agent-points-owner#no: 43c6b72a43f303b181e68ab985977a51acdc01c6cea752449693021a202687c0
+  authority:
+    decision/agent-points-owner:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/agent-points-owner
+      lines:
+      - 'decision/agent-points-owner: "When the agent needs the owner to look at an entry or assess a decision, how does it show him where?"'
+      - '  Common effects: none'
+      - '  Option focus-request: "The agent posts a request over MCP: a target entry, what it asks (look, assess a decision, confirm a structure) and one sentence; the board shows it as a card and moves to the target" [proposed]'
+      - '    Proposal: {"chose": "focus-request", "heard": "Wants the agent to be able to point him at something, such as asking him to assess a decision or zooming to a workflow or entity.", "why": "A stored request survives the chat, can be answered from the board, and lets the board move to the target by itself."}'
+      - '    Reviewed option: {"id": "focus-request", "label": "The agent posts a request over MCP: a target entry, what it asks (look, assess a decision, confirm a structure) and one sentence; the board shows it as a card and moves to the target"}'
+      - '    Additional effects: none'
+      - '  Option link-in-chat: "The agent sends a link in the chat that opens the board focused on the entry; no request is stored"'
+      - '    Reviewed option: {"id": "link-in-chat", "label": "The agent sends a link in the chat that opens the board focused on the entry; no request is stored"}'
+      - '    Additional effects: none'
+      - '  Option no: "The agent describes it in the chat; the owner finds it himself"'
+      - '    Reviewed option: {"id": "no", "label": "The agent describes it in the chat; the owner finds it himself"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: f911950c3bc276ea3c1d89d39ba99012a6e0c653c49b195f90ade5601aee7510
+note: 'Follows the critic: being moved while answering is how wrong answers get recorded. The option text says a card and a move; the idle versus busy rule is his condition.'
+at: '2026-11-22T17:11:58+01:00'
+binding: 7c0c3c38d7e86a4091613fa3f4f5cc9a70bbbc31256820456029487df65faf99

@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/shared-used-by-one: 912cfd304e78896ec87cab9ed53ac21ed05bd9d87243a39fa43c60aad9ef0823
+after:
+  decision/shared-used-by-one: 912cfd304e78896ec87cab9ed53ac21ed05bd9d87243a39fa43c60aad9ef0823
+choice:
+  decision: decision/shared-used-by-one
+  option: report
+said: Yes to all 18 sweep recommendations
+receipt:
+  cards:
+  - decision/shared-used-by-one
+  targets: {}
+  effects:
+    decision/shared-used-by-one#report: 33eb81e52461d334b75dbf1f47cc32e4719f21a07053656d6dcf77e8f1acd55d
+    decision/shared-used-by-one#as-is: 2368a5325fb54e3e9d759351c8a69264b4496554d4dcb88f40f0ba3ce6bea2cf
+  authority:
+    decision/shared-used-by-one:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/shared-used-by-one
+      lines:
+      - 'decision/shared-used-by-one: "An entry in a shared area must be used by two areas; ogy checks only its kind. Should it report a shared entry one area uses?"'
+      - '  Common effects: none'
+      - '  Option report: "ogy check reports a shared entry that links from one area only, with ogy move as the fix" [proposed]'
+      - '    Proposal: {"chose": "report", "heard": "Find every similar case and fix it all; preventive detection is our constitution.", "why": "Shared means used by two; otherwise it belongs to its area."}'
+      - '    Reviewed option: {"id": "report", "label": "ogy check reports a shared entry that links from one area only, with ogy move as the fix"}'
+      - '    Additional effects: none'
+      - '  Option as-is: "As today"'
+      - '    Reviewed option: {"id": "as-is", "label": "As today"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "checks", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: bab5fa80741b587bed78fb7abd1fc33c3fd09258b2cd64e1932b5caf2f4b8de7
+at: '2026-12-01T22:51:00+01:00'
+binding: aea068293320c60e707f51c01a04cbf231180c040af30155085af90e5df34f7f

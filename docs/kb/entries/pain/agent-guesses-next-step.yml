@@ -1,0 +1,5 @@
+id: agent-guesses-next-step
+kind: pain
+area: inspection
+says: An agent working through ogy works out alone what it owes next and how to choose; ogy speaks only after a wrong write.
+wanted: At every step, an agent working through ogy is told what it owes next and how to choose among its options.

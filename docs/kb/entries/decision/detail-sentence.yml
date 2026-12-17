@@ -1,0 +1,15 @@
+id: detail-sentence
+kind: decision
+area: inspection
+says: Is a detail the owner says in passing (the dog is a dachshund called Kolbaska) a starter review card that stops work?
+because:
+- pain/agent-guesses-next-step
+- decision/later-sentence
+options:
+- id: heard-entry
+  label: A detail inside an agreed goal becomes an entry the AI wrote with proposal.heard; it stops nothing
+- id: card
+  label: A review card, as `product/inspection/decision/later-sentence` says now
+proposal:
+  chose: heard-entry
+  why: The owner's words still show on review; only a new end or pain needs a card.

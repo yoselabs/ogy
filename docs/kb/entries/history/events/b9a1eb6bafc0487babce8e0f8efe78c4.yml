@@ -1,0 +1,54 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/code-citation-pattern: 41b9b49a53cab7cb2bd376423859f19cf37e9ef21213b584750eb95f02ab5e1b
+after:
+  decision/code-citation-pattern: 41b9b49a53cab7cb2bd376423859f19cf37e9ef21213b584750eb95f02ab5e1b
+choice:
+  decision: decision/code-citation-pattern
+  option: ast-grep-pattern
+said: 'Yes: keep the code: scheme; after # a symbol or an ast-grep pattern, looked up by ast-grep'
+receipt:
+  cards:
+  - decision/code-citation-pattern
+  targets:
+    term/entry: 7ce016cd5ca399e4f1a5ea0a0e9275094dba4d72bdc82d2c25245215c3aa3653
+  effects:
+    decision/code-citation-pattern#ast-grep-pattern: dad162a7142ce55cd96fece4a0dd80fc72e117ddfd5434e2706b69719346365e
+    decision/code-citation-pattern#tree-sitter-query: 39dfc453586806fa4fad596f95d7f5bc661f48ebafad58a2e278b538bf08c01a
+    decision/code-citation-pattern#as-today: 8abf9d0a42ee8bcaca93e5c2799aacd856491ee3be614e643f4c3d61e586a7b1
+  authority:
+    decision/code-citation-pattern:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/code-citation-pattern
+      lines:
+      - 'decision/code-citation-pattern: "Does a `code:` citation keep its scheme and take, after `#`, either a symbol or an ast-grep pattern, looked up by ast-grep for every language?"'
+      - '  Common effects: none'
+      - '  Option ast-grep-pattern: "The `code:` scheme stays; the fragment is a symbol (meaning unchanged) or an ast-grep pattern; ast-grep looks up every language; a pattern matching no place or several is an error" [proposed]'
+      - '    Proposal: {"chose": "ast-grep-pattern", "heard": "Keep the prefix, put the query in it; ast-grep, yes; performance is key.", "why": "A pattern names less than a whole function, so a split stops moving what a citation names; one engine reads Rust, TypeScript and Python and is fast on large codebases, and every symbol citation keeps its meaning."}'
+      - '    Reviewed option: {"id": "ast-grep-pattern", "label": "The `code:` scheme stays; the fragment is a symbol (meaning unchanged) or an ast-grep pattern; ast-grep looks up every language; a pattern matching no place or several is an error"}'
+      - '    Additional effects: none'
+      - '  Option tree-sitter-query: "The `code:` scheme stays; the fragment is a symbol or a tree-sitter query; tree-sitter looks up every language; a query matching no place or several is an error"'
+      - '    Reviewed option: {"id": "tree-sitter-query", "label": "The `code:` scheme stays; the fragment is a symbol or a tree-sitter query; tree-sitter looks up every language; a query matching no place or several is an error"}'
+      - '    Additional effects: none'
+      - '  Option as-today: "As today: the fragment is a symbol only, read by the Python AST through py_symbols"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: the fragment is a symbol only, read by the Python AST through py_symbols"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/entry"], "area": "kind-model", "because": ["decision/technology-agnostic", "decision/fix-the-class"], "src": [{"location": "src/ogy/astgrep.py#find", "revision": "unknown"}, {"location": "src/ogy/evidence.py#lookup", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    term/entry: {"area": "capture", "id": "entry", "kind": "term", "says": "What the product keeps of an entry: its sentence, its sources and whether the owner agreed to the sentence now on it, computed. — Merged term: One item of a kind with a permanent id; one file may hold many.", "src": [{"location": "src/ogy/status.py#Status", "revision": "unknown"}], "states": {"changed-since-agreed": {"says": "The sentence changed after the owner agreed to it."}, "decided-by-you": {"says": "The owner agreed to the sentence now on the entry."}, "nobody-agreed": {"says": "No person agreed to the sentence yet."}}}'
+      targets:
+      - term/entry
+  meaning: cf2b15c5ff347fb0435f60a6bbf155ecaa0679538a5a4f69baf0e789fecb9848
+at: '2026-12-05T17:47:21+01:00'
+binding: 91e4a03e1ee8a74b069f829099f66e4d5ea402fb609a0d75e5441aec02b0ee44

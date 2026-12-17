@@ -1,0 +1,6 @@
+id: because
+kind: term
+area: shared
+says: 'The reason an entry exists: a principle or decision it cites, never a source.'
+because:
+- decision/because-term

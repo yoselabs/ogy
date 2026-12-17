@@ -1,0 +1,13 @@
+id: cli-is-kept
+kind: decision
+area: cli
+says: Does ogy keep a command line beside MCP?
+options:
+- id: kept
+  label: 'Kept: people, hooks and the gate run ogy as a command, and the MCP tools are generated from it'
+- id: mcp-only
+  label: 'MCP only: the command line goes, and the MCP server is written on fastmcp directly'
+proposal:
+  chose: kept
+  why: The pre-commit hook, the gate and the owner's terminal run ogy as a command today; dropping it would remove them.
+  heard: If the CLI is no longer necessary we won't need argparse-mcp and fall back to fastmcp.

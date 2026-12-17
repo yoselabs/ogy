@@ -1,0 +1,12 @@
+id: code-is-an-entry
+kind: decision
+area: capture
+says: How is what the code does today captured, and when is a question a decision?
+options:
+- id: entry-with-src
+  label: Code behaviour is an entry with src agreed in review; a decision needs an alternative the owner could pick
+- id: decision
+  label: Code behaviour is recorded as a decision with the code as its option
+proposal:
+  chose: entry-with-src
+  why: A decision with one real option repeats the entry and asks the owner nothing.

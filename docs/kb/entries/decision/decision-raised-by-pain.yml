@@ -1,0 +1,14 @@
+id: decision-raised-by-pain
+kind: decision
+area: kind-model
+says: How does a decision link to the pain that made someone ask it?
+options:
+- id: raised-by
+  label: A decision gains an optional link raised_by to the pains that raised it. An entry's because still names the decision, so entry -> decision -> pain -> goal reads as one chain
+- id: because-pain
+  label: because on an entry may also cite a pain directly
+- id: context-only
+  label: "As today: the decision's context names the pain in words"
+proposal:
+  chose: because-pain
+  why: 'Decision product/capture/decision/pain-kind, answered now (2026-11-26): a pain is its own entry, one sentence, agreed by its own card. A decision cites the pain that raised it with because, as a goal does; nothing else is needed. Before: context-only.'

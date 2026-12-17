@@ -1,0 +1,15 @@
+id: rule-proof-reach
+kind: decision
+area: kind-model
+says: A rule for the whole code is proved by a test; how does that proof hold for code written after it?
+options:
+- id: scans
+  label: 'The rule kind guidance says: a rule for the whole code is proved by a test that reads every file the evidence scheme reads, never chosen examples; the gate runs it on every commit'
+- id: gate-only
+  label: 'Nothing new: the gate already runs every proof on every commit'
+- id: new-file-reopens
+  label: A new code file makes every whole-code rule work again until the next test run stamps it
+proposal:
+  chose: scans
+  why: A test that reads all files covers new code by construction; reopening on a new file is restamped by the same passing run, so it adds nothing.
+  heard: Afraid new code slips past a rule test that does not cover it

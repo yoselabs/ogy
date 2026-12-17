@@ -1,0 +1,22 @@
+id: why-chain-on-board
+kind: decision
+area: inspection
+says: For the question what problem a workflow solves, does ogy first show the chain it already has (goal text, capability, workflow) on the board, add an optional pain text to a goal, or add a new problem kind?
+options:
+- id: expose-existing
+  label: "Expose the existing chain: goal text on the board, and need to goal to capability to workflow on a workflow's board card"
+- id: goal-pain
+  label: Also add an optional pain text to a goal, read by a missing-pain work check
+- id: problem-kind
+  label: A new problem kind with its own evidence and review
+- id: pain-and-trace
+  label: 'No new kind. A goal gains one optional text, `pain`: what goes wrong today for the actors it is for; a goal without it is work. A product workflow that realizes no capability, and is not called by one that does, is work. The board shows pain, goal, capability, workflow'
+- id: pains-list
+  label: No new top kind. A goal holds a list pains; each pain is a short paraphrase with when and where it was heard, added and never rewritten. A goal with no pain is work; a product workflow realizing no capability is work. The board shows pains, goal, capability, workflow
+- id: because-decisions
+  label: 'No new field. A pain lives in the context of the decision it raised; the goal cites that decision with because. The board shows, under a goal, each cited decision with its title, date and place, then capability and workflow. A goal citing none reads: purpose not recorded'
+- id: pain-entries
+  label: 'A pain is its own entry; a goal cites with because every pain it relieves. The board shows, under a goal, its pains with whether a person agreed, then the decisions, capability and workflow. A goal citing none reads: purpose not recorded'
+proposal:
+  chose: pain-entries
+  why: 'Decision product/capture/decision/pain-kind, answered now (2026-11-26): a pain is its own entry, one sentence, agreed by its own card. Before: because-decisions.'

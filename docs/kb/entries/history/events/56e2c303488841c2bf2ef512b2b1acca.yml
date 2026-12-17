@@ -1,0 +1,58 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/second-model-reads: 920203f167735cbb6ee9eddde39734caceeffb0f19683148f640da530757f8d6
+after:
+  decision/second-model-reads: 920203f167735cbb6ee9eddde39734caceeffb0f19683148f640da530757f8d6
+choice:
+  decision: decision/second-model-reads
+  option: lists-false-files
+said: Takes the recommended option A on all 4 catch-at-write cards Fable read
+receipt:
+  cards:
+  - decision/second-model-reads
+  targets:
+    term/decision: b0f89231a7be5194c9e9e10774bacfb34dfd47851229e0cc60b0efd54a7af583
+  effects:
+    decision/second-model-reads#three-classes: 39f65b13ccc70fd82a779a6027302aaa2e8698e6eb75cf10f897810ce23702c1
+    decision/second-model-reads#every-decision: 8ae5892b04e2bc175be26f12c6a02d7a00d730b5daefb3a2b134ff766e436b15
+    decision/second-model-reads#nothing: 2ca9ab5c3de0d0810d32e2accd8e5925457576e9dc74f95b94d4ba4fed9abeb9
+    decision/second-model-reads#lists-false-files: 035b5b557fc892025001a6b450f8af970b5f0f5a3c8c76d851df25fd2ecb8747
+  authority:
+    decision/second-model-reads:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/second-model-reads
+      lines:
+      - 'decision/second-model-reads: "Checks cannot tell whether a reason holds or an answer was reversed. Is a waiting decision that asks again, delegates or sets a rule read once by another model before it enters a review round?"'
+      - '  Common effects: none'
+      - "  Option three-classes: \"A waiting decision that asks again, names `delegates` or sets a rule is read once, on its change, by a model other than its writer's, before it enters a review round; whoever wrote it\""
+      - "    Reviewed option: {\"id\": \"three-classes\", \"label\": \"A waiting decision that asks again, names `delegates` or sets a rule is read once, on its change, by a model other than its writer's, before it enters a review round; whoever wrote it\"}"
+      - '    Additional effects: none'
+      - "  Option every-decision: \"Every waiting decision is read once, on its change, by a model other than its writer's, before it enters a review round\""
+      - "    Reviewed option: {\"id\": \"every-decision\", \"label\": \"Every waiting decision is read once, on its change, by a model other than its writer's, before it enters a review round\"}"
+      - '    Additional effects: none'
+      - '  Option nothing: "As today: checks alone; a second model reads only when asked"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: checks alone; a second model reads only when asked"}'
+      - '    Additional effects: none'
+      - '  Option lists-false-files: "As in force, and the reader also lists every file outside the knowledge base that the decision makes false" [proposed]'
+      - "    Proposal: {\"chose\": \"lists-false-files\", \"why\": \"Fable's catch-at-write study, 2026-12-03: whether a decision makes prose instructions with no payload false is a reader's work, and the second read is its cheapest place, given one added line: list every file outside docs/kb this rule makes false. The two builds that stopped (beads ogy-grfx and ogy-t5zw) each met a file outside the knowledge base. This changes your answer in force by that one line. Not run on today's base.\"}"
+      - '    Reviewed option: {"id": "lists-false-files", "label": "As in force, and the reader also lists every file outside the knowledge base that the decision makes false"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "review", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+  meaning: bedf82b6778b2efe9c0666833316c9ed8316ce8663e2effa2ec97157a9e1b48c
+at: '2026-12-03T07:10:39+01:00'
+binding: 6d6ba9381641960ce16fcd7fb673edfec8a2e74bea595351a3db37591e0d380d

@@ -1,0 +1,17 @@
+id: unknown-words
+kind: decision
+area: language
+says: Should a word in new text that is neither common English nor a glossary term nor an entry id be refused, or flagged as a term candidate?
+because:
+- decision/fix-the-class
+options:
+- id: capitalised-hint
+  label: 'No refusal: a capitalised word mid-sentence that is no term, entry or known tool name is work, asking for a term or an enum'
+- id: refuse-unknown
+  label: A word outside a common-English list, the glossary and entry ids is refused at write
+- id: nothing
+  label: 'As today: special words are caught by the bare-word and named-entry checks only'
+proposal:
+  chose: capitalised-hint
+  why: The refusal would flag a third to half of all entries and still miss zoom; the capitalised hint caught the band names at 17 flags.
+  heard: Words a new entry uses that the glossary lacks raise an error, or are marked as entities

@@ -1,0 +1,14 @@
+id: click-is-an-answer
+kind: decision
+area: inspection
+says: When the owner clicks an option on the board, what is recorded as his answer?
+options:
+- id: click-and-paraphrase
+  label: The click chooses the option and a one-line paraphrase is filled in with the option's label, editable by him, and shown back to him after it is recorded
+- id: click-only
+  label: The click alone is recorded, with the option's label as the paraphrase
+- id: typed-paraphrase
+  label: He must type his own paraphrase before the answer is recorded
+proposal:
+  chose: click-and-paraphrase
+  why: One Enter records the plain case, his own words replace the label when he has any, and the read-back keeps every answer visible to him.

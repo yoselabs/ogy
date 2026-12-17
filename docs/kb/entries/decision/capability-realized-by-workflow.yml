@@ -1,0 +1,12 @@
+id: capability-realized-by-workflow
+kind: decision
+area: kind-model
+says: Is a capability that no workflow realizes work left, or does the capability guidance stay prose?
+options:
+- id: work
+  label: A capability no workflow realizes is work left (no-workflow) until a workflow realizes it
+- id: prose
+  label: Drop the requirement; a capability may have no workflow
+proposal:
+  chose: work
+  why: 'A capability is named before its workflows, so until one realizes it the product does not yet do it: work, never a finding, as unrealized is for a missing goal.'

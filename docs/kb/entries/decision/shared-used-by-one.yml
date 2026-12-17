@@ -1,0 +1,15 @@
+id: shared-used-by-one
+kind: decision
+area: checks
+says: An entry in a shared area must be used by two areas; ogy checks only its kind. Should it report a shared entry one area uses?
+because:
+- decision/fix-the-class
+options:
+- id: report
+  label: ogy check reports a shared entry that links from one area only, with ogy move as the fix
+- id: as-is
+  label: As today
+proposal:
+  chose: report
+  why: Shared means used by two; otherwise it belongs to its area.
+  heard: Find every similar case and fix it all; preventive detection is our constitution.

@@ -1,0 +1,8 @@
+id: ontology-derived-detail
+kind: decision
+area: viewing
+says: Local detail follows declared parts and typed motivation or flow projections; layer, call depth, context and layout rank remain independent, hidden parts retain inspectable summaries, and hidden geometry has no interaction targets.
+because:
+- decision/contextual-view-structure
+applies_to:
+- parameter/inspection-detail

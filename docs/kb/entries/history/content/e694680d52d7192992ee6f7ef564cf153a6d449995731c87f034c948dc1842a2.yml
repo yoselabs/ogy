@@ -1,0 +1,14 @@
+id: later-answer-changes-an-earlier-set
+kind: decision
+area: kind-model
+says: When a new answer means an entry set by an earlier decision should change or go, how is that written?
+because:
+- decision/one-owner-per-fact
+options:
+- id: re-ask-with-heard
+  label: The earlier decision is asked again with a new option, and its proposal carries what the owner just said, so a plain yes confirms it
+- id: takeover
+  label: A later decision may name an address an earlier one set; the newer answer wins
+proposal:
+  chose: re-ask-with-heard
+  why: One address keeps one owning decision (principle one-owner-per-fact); the cost is one card a plain yes clears, held down for goal fewest-questions. Two cases this week.

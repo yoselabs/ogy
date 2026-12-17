@@ -1,0 +1,17 @@
+id: v3-parameter-line
+kind: decision
+area: kind-model
+says: Which literal values does the v3 spec make parameters?
+because:
+- decision/earned-on-a-real-case
+- decision/intuitive-for-ai
+options:
+- id: obligations
+  label: Only values that define an obligation someone can demand of the product
+- id: config-too
+  label: Obligation values and observed config defaults
+- id: keep
+  label: Leave design-v3 section 2 as it is
+proposal:
+  chose: obligations
+  why: A model upgrade no longer edits requirements; on paper Sol keeps 4 of 20 and Astra 8 of 15 (t1-fold.md:59-60).

@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/goal-status-word: ff81e6f63e33441bc472006e7ee2f8d464ec2985534828edb62430d6abce2206
+after:
+  decision/goal-status-word: ff81e6f63e33441bc472006e7ee2f8d464ec2985534828edb62430d6abce2206
+choice:
+  decision: decision/goal-status-word
+  option: no-capability
+said: "Yes to Fable's picks: the principle that what is missing is computed, row type from its rule, no-capability for goals, both to-do rules, card 13 as reworded, the because line as shortened"
+receipt:
+  cards:
+  - decision/goal-status-word
+  targets: {}
+  effects:
+    decision/goal-status-word#no-capability: 8002a75eef1a54969df43379c7de67315d253a2f339a97b01fe2453c9ce3ed5e
+    decision/goal-status-word#unused: 453f46d645c381f53beb74103f0cbfe17eb41c53809c7d9697bebe22e66944e6
+  authority:
+    decision/goal-status-word:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/goal-status-word
+      lines:
+      - 'decision/goal-status-word: "Does the to-do line for a goal that no capability delivers read no-capability instead of unused?"'
+      - '  Common effects: none'
+      - '  Option no-capability: "Yes: a goal nothing delivers reads no-capability" [proposed]'
+      - '    Proposal: {"chose": "no-capability", "why": "One word, one meaning; the line says what is missing."}'
+      - '    Reviewed option: {"id": "no-capability", "label": "Yes: a goal nothing delivers reads no-capability"}'
+      - '    Additional effects: none'
+      - '  Option unused: "No: keep unused"'
+      - '    Reviewed option: {"id": "unused", "label": "No: keep unused"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 8d582c5762b4d498ecad35cc5d23b999c345975893c705031ec8d1bc88247084
+at: '2026-11-27T04:36:54+01:00'
+binding: 125349ca52b091a80f1ce102f01b022b04fb607207ac7461203020d81af155e4

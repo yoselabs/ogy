@@ -1,0 +1,9 @@
+id: projection-contract
+kind: decision
+area: viewing
+says: Every inspection model is derived deterministically from the resolved snapshot, ontology and request, preserves exact field names and authored text, and identifies each selected or summarized fact by its source and ordered witnesses.
+because:
+- decision/contextual-view-structure
+- decision/one-owner-per-fact
+applies_to:
+- term/inspection-projection

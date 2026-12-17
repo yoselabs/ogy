@@ -1,0 +1,15 @@
+id: guide-kind
+kind: decision
+area: kind-model
+says: An SOP or runbook is a workflow whose steps an operator actor performs. What serves such a step, and how is it proved built?
+options:
+- id: rendered
+  label: A guide, rendered deterministically from the workflows it serves by a separate tool or extension
+- id: hand-written
+  label: A hand-written guide, proved by a recorded run
+- id: no-rule
+  label: A guide, rendered deterministically from the workflows it serves by a separate tool or extension; this answer keeps it, no rule
+proposal:
+  chose: rendered
+  why: A render keeps the guide equal to the workflow and makes its work left computable; a recorded run proves one moment only.
+  heard: A guide is rendered from the workflow YAML, deterministically; the renderer is separate software or an extension.

@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/f6fcc5ed
+by: owner
+before:
+  decision/board-follows-agent-calls: f217a3f568becbf0e4504c0f2f4cc25b2d0c39f17975ad5e2541d15f513f7956
+after:
+  decision/board-follows-agent-calls: f217a3f568becbf0e4504c0f2f4cc25b2d0c39f17975ad5e2541d15f513f7956
+choice:
+  decision: decision/board-follows-agent-calls
+  option: push
+said: The server pushes changes to the board at once; the page shows the connection state.
+receipt:
+  cards:
+  - decision/board-follows-agent-calls
+  targets: {}
+  effects:
+    decision/board-follows-agent-calls#push: 62a4ec38bf206fde6a5d4447f95da491afe8a92c3b497c0fb50b197830f7a67d
+    decision/board-follows-agent-calls#poll: a8a50a22a0e55d7bc1b2850f557bf467cc505338c7d4f54dc3327976ec63b008
+    decision/board-follows-agent-calls#manual: 3ffbec5ef1cd7406817bb4d615fca307e88ae6d9f6d06e1b7d6e9a874ec208d1
+  authority:
+    decision/board-follows-agent-calls:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/board-follows-agent-calls
+      lines:
+      - "decision/board-follows-agent-calls: \"When the agent calls the server's tools, how does the board on the owner's screen update?\""
+      - '  Common effects: none'
+      - "  Option push: \"The server pushes each change to the board over a live connection as soon as the call completes, and a change made by a file edit or the command line reaches it by the server's own file watch\" [proposed]"
+      - '    Proposal: {"chose": "push", "heard": "Wants every agent call to show on the board immediately, with no refresh.", "why": "The one process already sees every agent call, so it can tell the board at once; polling adds delay and load for nothing."}'
+      - "    Reviewed option: {\"id\": \"push\", \"label\": \"The server pushes each change to the board over a live connection as soon as the call completes, and a change made by a file edit or the command line reaches it by the server's own file watch\"}"
+      - '    Additional effects: none'
+      - '  Option poll: "The board asks the server for the version every second or two and reloads what changed"'
+      - '    Reviewed option: {"id": "poll", "label": "The board asks the server for the version every second or two and reloads what changed"}'
+      - '    Additional effects: none'
+      - '  Option manual: "The owner refreshes the page"'
+      - '    Reviewed option: {"id": "manual", "label": "The owner refreshes the page"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "viewing"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 43ae855ea26318221234c3e3ee1de286aea4dd53d4cf66be96a1c101fdfdb9de
+at: '2026-11-22T17:12:03+01:00'
+binding: 0b1d6645a35d68c5bc14f28018f4ac8d841103cd9d592dfa1bcd4515f646cf2a

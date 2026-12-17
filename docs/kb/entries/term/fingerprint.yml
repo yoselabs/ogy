@@ -1,0 +1,4 @@
+id: fingerprint
+kind: term
+area: shared
+says: Hash of an entry's meaning fields, without notes and src; not a commit hash.

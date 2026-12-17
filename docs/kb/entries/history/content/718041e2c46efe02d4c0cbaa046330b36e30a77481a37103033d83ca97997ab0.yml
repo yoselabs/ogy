@@ -1,0 +1,12 @@
+id: question-waiting-line
+kind: decision
+area: review
+says: Does the state question-waiting say that a proposal's additions are built while its removals wait?
+options:
+- id: additions
+  label: 'Yes: the state says the additions are built and the removals wait'
+- id: as-today
+  label: 'As today: the state says the proposal is built'
+proposal:
+  chose: additions
+  why: The state repeats what `software/ontology/decision/removal-waits-for-the-answer` decided, so it says what that answer built.

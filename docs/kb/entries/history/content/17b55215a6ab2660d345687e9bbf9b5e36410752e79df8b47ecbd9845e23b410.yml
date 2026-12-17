@@ -1,0 +1,15 @@
+id: v3-html-export
+kind: decision
+area: kind-model
+says: The v1 static HTML export (serve --out, view, viewpage) has no v3 verb. Retire it with v1 or port it to v3?
+because:
+- decision/v3-retire-sync-board
+- decision/earned-on-a-real-case
+options:
+- id: retire
+  label: Retire the HTML export with v1; rebuild only for a named v3 reader
+- id: port
+  label: Port the HTML export to v3 before v1 goes
+proposal:
+  chose: retire
+  why: 'One version of everything: no gate, recipe or workflow reads the export, v3 show prints the same meaning, and the export can return when a reader names it.'

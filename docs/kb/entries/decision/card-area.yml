@@ -1,0 +1,15 @@
+id: card-area
+kind: decision
+area: inspection
+says: Where is a starter review card written before the owner says what the sentence is?
+because:
+- pain/agent-guesses-next-step
+- decision/starter-card
+options:
+- id: inbox
+  label: In an inbox area of its layer; ogy move takes it to its area after the answer
+- id: agent-picks
+  label: The agent picks the area, as today
+proposal:
+  chose: inbox
+  why: The guess moves after the owner's answer, and move keeps every agreement.

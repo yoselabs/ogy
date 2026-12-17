@@ -1,0 +1,9 @@
+id: runs-per-arm-per-group
+kind: parameter
+area: evals
+says: How many runs of each arm one scorer group holds.
+src:
+- location: evals/blind.py#main
+  revision: unknown
+value: 2
+unit: runs

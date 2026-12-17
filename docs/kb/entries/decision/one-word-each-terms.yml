@@ -1,0 +1,31 @@
+id: one-word-each-terms
+kind: decision
+area: kind-model
+says: '`software/ontology/decision/one-word-each` (answered terms) gives `card`, context, row, proposal and unused one meaning each. Are these five terms the words it adds?'
+because:
+- decision/one-word-each
+options:
+- id: add
+  label: Add the five terms as written
+  sets:
+    term/row:
+      says: 'A choice, case or timeout of a step: one way the step goes on.'
+    term/context:
+      says: A decision's note on why its question comes up; not a board situation.
+    term/unused:
+      says: 'Work status: nothing links to the entry, so nothing needs it yet.'
+    term/unanswered:
+      says: Work status of a pain that no goal or decision answers yet.
+    term/decided-by-ai:
+      says: An agent's entry waiting for the owner's yes; not a decision's proposal.
+- id: none
+  label: Add none of them
+  sets:
+    term/row:
+    term/context:
+    term/unused:
+    term/unanswered:
+    term/decided-by-ai:
+proposal:
+  chose: add
+  why: Each one names a meaning the kind files use with no term today.

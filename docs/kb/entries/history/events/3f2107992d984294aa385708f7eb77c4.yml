@@ -1,0 +1,58 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/options-set-different-values: bc82c1c796441f1ecb46254d14cd517c82df06551f82bf223e265de0af9eb039
+after:
+  decision/options-set-different-values: bc82c1c796441f1ecb46254d14cd517c82df06551f82bf223e265de0af9eb039
+choice:
+  decision: decision/options-set-different-values
+  option: delegates-count
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/options-set-different-values
+  targets:
+    term/decision: b0f89231a7be5194c9e9e10774bacfb34dfd47851229e0cc60b0efd54a7af583
+  effects:
+    decision/options-set-different-values#equal-values: b9df9dd2f431c384314227444764ed8928bcdaad2f29b1ea8ed988d624c18740
+    decision/options-set-different-values#delegates-count: 5d6b6b4366ed240c4bdf847ff3914b3e6caffba292e267c72adc98c1b546781e
+    decision/options-set-different-values#every-pair: 235928c8832b4735a8ffb9485895469dd78f67bcb58cbb989eae638de5fc6d0b
+    decision/options-set-different-values#nothing: 966ec85b5bb85744a2bcaa737a82f9f6cec9fbf042ba7728df2de4e5daf8e15e
+  authority:
+    decision/options-set-different-values:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/options-set-different-values
+      lines:
+      - 'decision/options-set-different-values: "Two options of one decision can set the same entries to the same values, so the review card shows the same then-lines twice. Is such a pair refused?"'
+      - '  Common effects: none'
+      - '  Option equal-values: "Only set values are compared: two options setting the same values, one not null, are refused even when they delegate different decisions; null-only sets may match, and so may a re-ask equal to the answer in force"'
+      - '    Reviewed option: {"id": "equal-values", "label": "Only set values are compared: two options setting the same values, one not null, are refused even when they delegate different decisions; null-only sets may match, and so may a re-ask equal to the answer in force"}'
+      - '    Additional effects: none'
+      - '  Option delegates-count: "Two options equal in both what they set and what they delegate, one value not null, are refused at write, work where they stand; null-only sets may match, and so may a re-ask equal to the answer in force" [proposed]'
+      - "    Proposal: {\"chose\": \"delegates-count\", \"heard\": \"Catch these with checks, so a second model is not needed to read every batch of decisions\", \"why\": \"An option's effect is what it sets and what it delegates together; two options equal in both print the same then-lines and do the same. A no and a not now both set null by design, and a re-ask that only rewords the option in force repeats it on purpose.\"}"
+      - '    Reviewed option: {"id": "delegates-count", "label": "Two options equal in both what they set and what they delegate, one value not null, are refused at write, work where they stand; null-only sets may match, and so may a re-ask equal to the answer in force"}'
+      - '    Additional effects: none'
+      - '  Option every-pair: "Any two options with equal sets are refused, null-only sets included"'
+      - '    Reviewed option: {"id": "every-pair", "label": "Any two options with equal sets are refused, null-only sets included"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "As today: options may set the same values"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: options may set the same values"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "writes", "because": ["decision/fix-the-class", "decision/rigid-where-checked"], "src": [{"location": "src/ogy/optionpairs.py#twins", "revision": "unknown"}, {"location": "src/ogy/optionpairs.py#refused", "revision": "unknown"}, {"location": "src/ogy/optionpairs.py#standing", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+  meaning: 4f4012eb5a8732d55087a3317cae121519a55ad918a7a1b7a06a925db7fb6945
+at: '2026-12-03T01:47:01+01:00'
+binding: 21064231fb37fc80d01b4f89d809b35dce8d4cd44c71c577d70718399e179257

@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/goal-realized-by-capability: 8067aa734ca2eb1630660c5be51093556c32fd40563beae6439e4004e9b79126
+after:
+  decision/goal-realized-by-capability: 8067aa734ca2eb1630660c5be51093556c32fd40563beae6439e4004e9b79126
+choice:
+  decision: decision/goal-realized-by-capability
+  option: work-no-capability
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/goal-realized-by-capability
+  targets: {}
+  effects:
+    decision/goal-realized-by-capability#work: b7b4ab90f01c8ae0a28abd7d6a1f4c5d7571ba5e77caf3e0a2b06938d4477bc0
+    decision/goal-realized-by-capability#prose: e24dd5c283d91cd9b8207594ce95bd61f2a169d3e71e329e1704015043c89b65
+    decision/goal-realized-by-capability#work-no-capability: d89338b3ac0e94cfdfc4335167934043599b7c5976a04bbd1a9183afeca3323a
+  authority:
+    decision/goal-realized-by-capability:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/goal-realized-by-capability
+      lines:
+      - 'decision/goal-realized-by-capability: "Is a goal that no capability realizes work left, or does the goal guidance stay prose?"'
+      - '  Common effects: none'
+      - '  Option work: "A goal no capability realizes is work left (unused) until a capability realizes it"'
+      - '    Reviewed option: {"id": "work", "label": "A goal no capability realizes is work left (unused) until a capability realizes it"}'
+      - '    Additional effects: none'
+      - '  Option prose: "Drop the requirement; a goal may have no capability"'
+      - '    Reviewed option: {"id": "prose", "label": "Drop the requirement; a goal may have no capability"}'
+      - '    Additional effects: none'
+      - '  Option work-no-capability: "A goal no capability realizes is work left, read `no-capability`, until a capability realizes it" [proposed]'
+      - '    Proposal: {"chose": "work-no-capability", "why": "`software/ontology/decision/goal-status-word` (answered no-capability on 2026-11-27) later named this row `no-capability`, and `ogy work` prints it so; the chosen line here still says `unused`. Codex cross-vendor reading 2026-12-02 (docs/research/2026-12-02-codex-cross-vendor-reading.md, section 2). Before: work."}'
+      - '    Reviewed option: {"id": "work-no-capability", "label": "A goal no capability realizes is work left, read `no-capability`, until a capability realizes it"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: a7c61642dcbed7f37754d30c499e99897c0c1dc0c10a14ebdf9a7aaf5bccbd29
+at: '2026-12-03T01:47:01+01:00'
+binding: db54718ab7521982d6a8b47548e6a433b056fa11a27dd2d3f6f4af6a1ce45c2d

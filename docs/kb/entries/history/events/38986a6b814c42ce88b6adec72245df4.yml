@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/view-frontend-build: c14d5bb3ccdf9220d31eb2b5ea96a964b4dc1bd9a2f4c17483c1f27fb6d036ca
+after:
+  decision/view-frontend-build: c14d5bb3ccdf9220d31eb2b5ea96a964b4dc1bd9a2f4c17483c1f27fb6d036ca
+choice:
+  decision: decision/view-frontend-build
+  option: react-built
+said: 'Yes to all three stack readings: React built with pnpm'
+receipt:
+  cards:
+  - decision/view-frontend-build
+  targets: {}
+  effects:
+    decision/view-frontend-build#tailwind-built: ce5add3bfeff7d2fcfdf01afb3abbaeae9b61c6ebfea4e327dd49b7d25718fb8
+    decision/view-frontend-build#tailwind-script: 8b777430c2df98cf5910ed6f77780735cf10b75ee115f840c6a62144d9c85d16
+    decision/view-frontend-build#plain: 0e7e9150227a9812620733a518c56309476d410f4de54787a9bc5ed53089a014
+    decision/view-frontend-build#react-built: 3050ffcb21216e2f118cc39eacadda881b526eccc3d2c3085a1b084c3cc96953
+  authority:
+    decision/view-frontend-build:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/view-frontend-build
+      lines:
+      - 'decision/view-frontend-build: "Is the board front end styled with Tailwind CSS built by a tool at release time, or written as plain CSS and JavaScript files with no build step?"'
+      - '  Common effects: none'
+      - '  Option tailwind-built: "Tailwind CSS compiled by its standalone tool at release time; the built files ship inside the ogy package and the served page needs no network"'
+      - '    Reviewed option: {"id": "tailwind-built", "label": "Tailwind CSS compiled by its standalone tool at release time; the built files ship inside the ogy package and the served page needs no network"}'
+      - '    Additional effects: none'
+      - '  Option tailwind-script: "Tailwind loaded in the browser from a network address on each start"'
+      - '    Reviewed option: {"id": "tailwind-script", "label": "Tailwind loaded in the browser from a network address on each start"}'
+      - '    Additional effects: none'
+      - '  Option plain: "Plain CSS and JavaScript files, no Tailwind and no build step"'
+      - '    Reviewed option: {"id": "plain", "label": "Plain CSS and JavaScript files, no Tailwind and no build step"}'
+      - '    Additional effects: none'
+      - '  Option react-built: "React 19, Tailwind v4 and shadcn/ui in TypeScript, installed with pnpm and built at release; the built files ship in the ogy package and one process serves them" [proposed]'
+      - "    Proposal: {\"chose\": \"react-built\", \"heard\": \"Do proper mainstream React: React 19, Tailwind v4, shadcn/ui; a build stage is fine, one process serves it.\", \"why\": \"Main already builds the board this way (ui/, pnpm, React); the answer on record still says Tailwind's standalone tool only.\"}"
+      - '    Reviewed option: {"id": "react-built", "label": "React 19, Tailwind v4 and shadcn/ui in TypeScript, installed with pnpm and built at release; the built files ship in the ogy package and one process serves them"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 3cf76df64ebd250a48b2d8409968ea5f9ad6f7278d6f968f63014513c80f7519
+at: '2026-12-01T19:31:56+01:00'
+binding: d713698c23814dadbda001b6d087fd097beff3bfa100540b84151ba288e7f797

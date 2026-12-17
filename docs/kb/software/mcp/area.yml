@@ -1,3 +1,0 @@
-says: 'The MCP server ogy mcp, which serves every command but init and mcp as a tool over stdio. Not here: the commands themselves: cli.'
-unlike:
-- software/cli/area/cli

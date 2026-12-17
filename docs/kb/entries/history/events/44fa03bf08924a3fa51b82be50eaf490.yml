@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/stamping-across-languages: 809bd6b6eb0c692f55f1c8093a66ca784231a137af6a4672f9505482961859fc
+after:
+  decision/stamping-across-languages: 809bd6b6eb0c692f55f1c8093a66ca784231a137af6a4672f9505482961859fc
+choice:
+  decision: decision/stamping-across-languages
+  option: junit-report
+said: 'Yes: one ogy command stamps from a JUnit XML report'
+receipt:
+  cards:
+  - decision/stamping-across-languages
+  targets: {}
+  effects:
+    decision/stamping-across-languages#skill-now: 74d52036a825e9731dc8c92d61ba08af7ce0fa327c2272b78f656a80376b1044
+    decision/stamping-across-languages#junit-report: 48d1547c012f26d02fcd2975a76bc7ff048f21d862d9665b75c7614c4ff0e89d
+    decision/stamping-across-languages#plugin-per-runner: e8f873fe75235b23fb662aae67ac3b16f0b6fd2c80d28a2215889d8ee1d79870
+  authority:
+    decision/stamping-across-languages:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/stamping-across-languages
+      lines:
+      - 'decision/stamping-across-languages: "Products proven with ogy are Python, TypeScript and soon Rust, and ogy itself will be rewritten in Rust; only a pytest plugin writes built lines today. How do builds in other languages get proven for now?"'
+      - '  Common effects: none'
+      - '  Option skill-now: "For now a skill, ogy-build, says how to build with ogy: what needs a proof, how a proof names a test, how stamping works and what it requires; the pytest plugin stays as the Python writer; a deterministic writer for every language is decided later"'
+      - '    Reviewed option: {"id": "skill-now", "label": "For now a skill, ogy-build, says how to build with ogy: what needs a proof, how a proof names a test, how stamping works and what it requires; the pytest plugin stays as the Python writer; a deterministic writer for every language is decided later"}'
+      - '    Additional effects: none'
+      - '  Option junit-report: "Now: one ogy command reads a JUnit XML report any runner writes and stamps from it" [proposed]'
+      - "    Proposal: {\"chose\": \"junit-report\", \"heard\": \"Python, TypeScript and Rust products must all be proved; do not tie ogy to pytest.\", \"why\": \"The clearing rules asked in `software/ontology/decision/built-line-writer` then have one writer for every language, and a Rust ogy needs an XML reader, nothing of a product's toolchain; a plugin per runner writes those rules once per runner.\"}"
+      - '    Reviewed option: {"id": "junit-report", "label": "Now: one ogy command reads a JUnit XML report any runner writes and stamps from it"}'
+      - '    Additional effects: none'
+      - '  Option plugin-per-runner: "Now: a plugin per test runner (pytest, vitest, cargo)"'
+      - '    Reviewed option: {"id": "plugin-per-runner", "label": "Now: a plugin per test runner (pytest, vitest, cargo)"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: a623b9e04474e606a9493a1931c21dffb03232df79d03d8f4f163481e1c906e2
+at: '2026-12-04T01:38:08+01:00'
+binding: 99c8f8e97bef2e03f3b62cfaa7b36a9b747d71689885e167bdd72310ba6d4906

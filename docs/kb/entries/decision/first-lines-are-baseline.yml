@@ -1,0 +1,18 @@
+id: first-lines-are-baseline
+kind: decision
+area: kind-model
+says: How does a tracked entry that has never been through a test run get its first built line?
+because:
+- decision/error-first
+options:
+- id: baseline-listed
+  label: Their first line is written as a baseline, never checked against code; ogy status counts them, done counts them apart, and the mark goes at their first real change
+- id: all-unbuilt
+  label: 'No first line without a run: each is unbuilt, a hand item cleared by a statement that nothing changed'
+- id: on-next-change
+  label: 'No line until the entry changes: its first change is unbuilt, with no old value to print'
+- id: as-today
+  label: 'As today: only a test run writes a built line; an entry with no run has none'
+proposal:
+  chose: baseline-listed
+  why: Every entry then has an old value to compare with from the start, and the mark keeps what was never checked in view instead of smoothing it over (`software/ontology/decision/error-first`); making each a hand item now would bury real changes under statements that nothing changed.

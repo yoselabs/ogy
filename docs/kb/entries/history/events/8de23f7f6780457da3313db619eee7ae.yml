@@ -1,0 +1,62 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/recheck-is-a-task: 277dc207a4337b5a2a8b2485b18db2cb74d8ff8d3e36ead9c9545f7c213c96b9
+  decision/recheck-in-the-tracker: 8a640e1a1d0589b8b85a13a840358599315b14b69abf79753931ef0cc1620ecc
+after:
+  decision/recheck-is-a-task: 277dc207a4337b5a2a8b2485b18db2cb74d8ff8d3e36ead9c9545f7c213c96b9
+  decision/recheck-in-the-tracker: 8a640e1a1d0589b8b85a13a840358599315b14b69abf79753931ef0cc1620ecc
+choice:
+  decision: decision/recheck-is-a-task
+  option: inside-the-change-task
+said: "Yes: rechecks are listed inside the change's task"
+receipt:
+  cards:
+  - decision/recheck-is-a-task
+  targets:
+    decision/recheck-in-the-tracker: 9ed356475ba4d453a60b98527900b3577abbd5a298cead2095227bd486bbcf09
+  effects:
+    decision/recheck-is-a-task#inside-the-change-task: c9f444412fce04c3d1bd2d509ab553f1be047bc7a719aa90ad6783cf25eb2d29
+    decision/recheck-is-a-task#task-each: 1443a20f939d8431c1ffcc235a956c29404bfa35cab246aa569b4856ff8272de
+    decision/recheck-is-a-task#not-shown: aed3942a51abd888f55f707944c6b2d037712a6bf31502b3e5a770edafcf43d8
+  authority:
+    decision/recheck-is-a-task:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/recheck-is-a-task
+      lines:
+      - 'decision/recheck-is-a-task: "The tracker sync makes one task per work item; does a recheck of an entry that reads a changed one become a task?"'
+      - '  Common effects: none'
+      - '  Option inside-the-change-task: "A task per item that needs hands; the rechecks its change caused are listed in that task and in ogy work; a recheck that goes red is deleted and its unbuilt entry is a task" [proposed]'
+      - '    Proposal: {"chose": "inside-the-change-task", "why": "A task is work a person takes; a recheck clears itself in the next green run, so a task for each would bury the one item that needs hands. Printing rechecks under the change keeps them in view."}'
+      - '    Reviewed option: {"id": "inside-the-change-task", "label": "A task per item that needs hands; the rechecks its change caused are listed in that task and in ogy work; a recheck that goes red is deleted and its unbuilt entry is a task", "sets": {"decision/recheck-in-the-tracker": {"says": "A recheck is never a tracker task of its own. The sync makes a task only for a work item that needs hands and lists each recheck that change caused in that task and under the change in `ogy work`. A recheck that goes red is deleted from both, and its entry, now unbuilt, is a task of its own."}}}'
+      - '    decision/recheck-in-the-tracker.says: unchanged "A recheck is never a tracker task of its own. The sync makes a task only for a work item that needs hands and lists each recheck that change caused in that task and under the change in `ogy work`. A recheck that goes red is deleted from both, and its entry, now unbuilt, is a task of its own."'
+      - '  Option task-each: "As the sync does today for every work item: each recheck is its own task, closing by itself on the next green run"'
+      - '    Reviewed option: {"id": "task-each", "label": "As the sync does today for every work item: each recheck is its own task, closing by itself on the next green run", "sets": {"decision/recheck-in-the-tracker": null}}'
+      - '    decision/recheck-in-the-tracker: {"area": "inspection", "id": "recheck-in-the-tracker", "kind": "decision", "says": "A recheck is never a tracker task of its own. The sync makes a task only for a work item that needs hands and lists each recheck that change caused in that task and under the change in `ogy work`. A recheck that goes red is deleted from both, and its entry, now unbuilt, is a task of its own."} -> remove entry'
+      - '  Option not-shown: "Against the answered principle that a change not shown to be in order is work: rechecks appear in no task and no list; a reader held back shows only once its run is red"'
+      - '    Reviewed option: {"id": "not-shown", "label": "Against the answered principle that a change not shown to be in order is work: rechecks appear in no task and no list; a reader held back shows only once its run is red", "sets": {"decision/recheck-in-the-tracker": {"says": "A recheck appears in no tracker task and not in `ogy work`; the sync makes no task for it, and a reader held back by a change shows only once its run is red and its entry is unbuilt."}}}'
+      - '    decision/recheck-in-the-tracker.says: "A recheck is never a tracker task of its own. The sync makes a task only for a work item that needs hands and lists each recheck that change caused in that task and under the change in `ogy work`. A recheck that goes red is deleted from both, and its entry, now unbuilt, is a task of its own." -> "A recheck appears in no tracker task and not in `ogy work`; the sync makes no task for it, and a reader held back by a change shows only once its run is red and its entry is unbuilt."'
+      - '  Question details: {"area": "inspection", "because": ["pain/tasks-drift"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/recheck-in-the-tracker: {"area": "inspection", "effective": [], "id": "recheck-in-the-tracker", "kind": "decision", "says": "A recheck is never a tracker task of its own. The sync makes a task only for a work item that needs hands and lists each recheck that change caused in that task and under the change in `ogy work`. A recheck that goes red is deleted from both, and its entry, now unbuilt, is a task of its own."}'
+      targets:
+      - decision/recheck-in-the-tracker
+  meaning: af003e81b1a059dd21d09c64854fee5d53b7236520215ee1778143624ad533fe
+base:
+  decision/recheck-in-the-tracker:
+    id: recheck-in-the-tracker
+    kind: decision
+    area: inspection
+    says: A recheck is never a tracker task of its own. The sync makes a task only for a work item that needs hands and lists each recheck that change caused in that task and under the change in `ogy work`. A recheck that goes red is deleted from both, and its entry, now unbuilt, is a task of its own.
+at: '2026-12-04T00:32:47+01:00'
+binding: 64c0be014b1784245d11449edebe58102d829ec5c8eaac42a43d279e97ff7df7

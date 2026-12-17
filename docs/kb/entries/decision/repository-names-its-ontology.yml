@@ -1,0 +1,7 @@
+id: repository-names-its-ontology
+kind: decision
+area: kind-model
+says: 'A repository names its ontology in ogy.yml: a shipped name gives the kinds of the installed ogy, a name holding a `/` gives the kinds of that folder in the repository.'
+src:
+- location: src/ogy/config.py#KEYS
+  revision: unknown

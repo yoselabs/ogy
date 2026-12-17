@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/next-on-write: 9f2d71a684480e5985e0306ec57c7e226d4eac5942d41d7d2ede13ee0928d12f
+after:
+  decision/next-on-write: 9f2d71a684480e5985e0306ec57c7e226d4eac5942d41d7d2ede13ee0928d12f
+choice:
+  decision: decision/next-on-write
+  option: write-prints-next
+said: 'Yes: every write prints what comes next'
+receipt:
+  cards:
+  - decision/next-on-write
+  targets: {}
+  effects:
+    decision/next-on-write#write-prints-next: 288bcc86a3f181eae824f1afa333d975d91a14739a28a351447db9925d8fb709
+    decision/next-on-write#agent-asks: 630da429df0fe7b70a2ee04bf4aa3b9b2f2a0759f3aadae9587e6d3780ec924f
+    decision/next-on-write#next-command: e45c8ebe4faaffc2c48ade4baf6e00fc874f00c290bdfab2b85b63c548cb529b
+  authority:
+    decision/next-on-write:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/next-on-write
+      lines:
+      - 'decision/next-on-write: "How does an agent learn what an entry it has just written owes next?"'
+      - '  Common effects: none'
+      - '  Option write-prints-next: "Every write (put, answer, reply) prints under each entry it wrote what that entry still owes and how, by the rules ogy work uses" [proposed]'
+      - '    Proposal: {"chose": "write-prints-next", "heard": "Does not know how the AI learns what is next for an item it just created", "why": "The guidance arrives at the moment of the write, with no call the agent may forget; ogy work keeps the whole list."}'
+      - '    Reviewed option: {"id": "write-prints-next", "label": "Every write (put, answer, reply) prints under each entry it wrote what that entry still owes and how, by the rules ogy work uses"}'
+      - '    Additional effects: none'
+      - '  Option agent-asks: "As today: the agent calls ogy work <address> after a write, as AGENTS.md says"'
+      - '    Reviewed option: {"id": "agent-asks", "label": "As today: the agent calls ogy work <address> after a write, as AGENTS.md says"}'
+      - '    Additional effects: none'
+      - '  Option next-command: "A separate ogy next command and MCP tool that returns the one item to do next"'
+      - '    Reviewed option: {"id": "next-command", "label": "A separate ogy next command and MCP tool that returns the one item to do next"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/agent-guesses-next-step"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: b396b2b1e22e2190c8c4ea7e42d8927bf461e58b6886bc9560d89ae1d50bcf5b
+at: '2026-11-30T14:35:46+01:00'
+binding: d2d188ac87d21c3f46515ee98ee797ae25460f9d1a0eb9b5b2483f1c8d75607c

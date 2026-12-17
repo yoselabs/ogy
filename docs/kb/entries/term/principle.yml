@@ -1,0 +1,6 @@
+id: principle
+kind: term
+area: shared
+says: A statement decisions are judged against and cite; the owner calls them values.
+avoid:
+- value-as-principle

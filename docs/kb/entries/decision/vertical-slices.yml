@@ -1,0 +1,18 @@
+id: vertical-slices
+kind: decision
+area: structure
+says: Does ogy organise its code by feature, in one folder per area, rather than by layer?
+because:
+- pain/scatter-loses-context
+- pain/agents-collide
+options:
+- id: adopt
+  label: Adopt it; the map of areas and its check come as the next decision
+- id: stay
+  label: No, ogy stays layered
+- id: adopt-with-rule
+  label: "Adopt it, held by a rule a test can catch: each area's code sits in one folder of its own"
+proposal:
+  chose: adopt-with-rule
+  why: The answer in force is a fact no build read prints; a rule a test can catch holds it where build and deliver read it.
+  heard: Organising code by feature is needed urgently, and ogy should adopt it.

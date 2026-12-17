@@ -1,0 +1,14 @@
+id: inspection-detail
+kind: parameter
+area: viewing
+says: 'How much of an entry one view shows: a named set of facts, chosen apart from layer and place.'
+because:
+- decision/contextual-view-structure
+- decision/board-read-model-home
+value:
+- area
+- purpose
+- work
+- parts
+- contract
+unit: one of

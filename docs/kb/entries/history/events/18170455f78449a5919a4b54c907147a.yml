@@ -1,0 +1,48 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/f6fcc5ed
+by: owner
+before:
+  decision/serve-includes-mcp: 226a8ac7a6fe160df1e2b1dbc1b7c55e48df6172e95a5d40f04744c23cbd8e73
+after:
+  decision/serve-includes-mcp: 226a8ac7a6fe160df1e2b1dbc1b7c55e48df6172e95a5d40f04744c23cbd8e73
+choice:
+  decision: decision/serve-includes-mcp
+  option: one-process
+said: 'Confirms: the server includes MCP in one process; a2kay is the model for the process shape only.'
+receipt:
+  cards:
+  - decision/serve-includes-mcp
+  targets: {}
+  effects:
+    decision/serve-includes-mcp#one-process: 2205b7748329bf7824ab7c06daaaf0ac2bd30b6c70c3874efe43ef6bafa77e69
+    decision/serve-includes-mcp#two-processes: 8a5d7ca31474e468e6cec63896a68bcc55bb702e972c3d3e6fa3b0d83caf5f4b
+  authority:
+    decision/serve-includes-mcp:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/serve-includes-mcp
+      lines:
+      - 'decision/serve-includes-mcp: "Does ogy serve run the MCP server and the board API in the same process, so an agent changes and shows the topology through the process the browser reads?"'
+      - '  Common effects: none'
+      - '  Option one-process: "ogy serve serves the board, its API and the MCP tools over HTTP from one process; the stdio MCP server stays for clients that need it" [proposed]'
+      - '    Proposal: {"chose": "one-process", "heard": "The MCP server and the API should be the same process, like a2kay.", "why": "One process can tell the board a person is looking at to refresh when an agent changes something, which the session-tab idea needs."}'
+      - '    Reviewed option: {"id": "one-process", "label": "ogy serve serves the board, its API and the MCP tools over HTTP from one process; the stdio MCP server stays for clients that need it"}'
+      - '    Additional effects: none'
+      - '  Option two-processes: "The board server and the MCP server stay separate processes that read the same files"'
+      - '    Reviewed option: {"id": "two-processes", "label": "The board server and the MCP server stay separate processes that read the same files"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: b310d4b723427a61d0aaacd3fdaca1012bfd96fd8c666351c28768b4dc0c6bc7
+note: "Process shape only: no single owner lock for writes and the server never commits; the owner's word is still needed to commit."
+at: '2026-11-22T15:45:06+01:00'
+binding: 1568ce295bfa2e2f97208804894a14fcc54094a7b1bedffad1d460029ce4da59

@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-12-09T10:43:00+01:00'
+where: unknown
+by: agent
+before:
+  decision/rule-is-linked-by-its-follower: be671c90bd4a2906599ab589492f8b8d089e091c169935a7e5930fbc7dcb5c91
+after:
+  decision/rule-is-linked-by-its-follower:
+reason: software/ontology/decision/rule-linked-by-follower
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

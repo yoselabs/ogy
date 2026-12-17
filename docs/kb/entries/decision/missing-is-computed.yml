@@ -1,0 +1,15 @@
+id: missing-is-computed
+kind: decision
+area: kind-model
+says: Does the constitution gain the principle that what is missing is computed from the entries and their rules, never marked by hand, so a later rule of the shape 'X without Y is a to-do' is written without asking the owner one kind at a time?
+options:
+- id: principle
+  label: What is missing is computed from the entries and their rules, never marked by hand.
+- id: no
+  label: 'No principle: each such rule is asked'
+- id: absorbed
+  label: Absorbed into principle deterministic-first, which says the same for data and for prompts
+proposal:
+  chose: absorbed
+  why: 'Decision deterministic-first was answered one-principle (2026-11-27): one sentence holds what a program can know and what a prompt carries; the constitution stays small. Before (2026-11-27): principle.'
+  heard: OK to deterministic first.

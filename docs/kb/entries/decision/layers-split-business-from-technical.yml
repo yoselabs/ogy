@@ -1,0 +1,4 @@
+id: layers-split-business-from-technical
+kind: decision
+area: principles
+says: 'What the business decides is kept apart from how it is built: a business fact lives in the product layer, a build fact in the software layer.'

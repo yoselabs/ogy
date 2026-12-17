@@ -1,0 +1,6 @@
+id: answer
+kind: term
+area: shared
+says: The option the owner or a delegated agent chose for a decision; newest wins.
+avoid:
+- ratified

@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/work-classes: 5dd550ff4f9bdaefa8b6b8da458f67bbecc08efedb423c1b086eca76279cd884
+after:
+  decision/work-classes: 5dd550ff4f9bdaefa8b6b8da458f67bbecc08efedb423c1b086eca76279cd884
+choice:
+  decision: decision/work-classes
+  option: two-classes
+said: 'Yes: two classes of work'
+receipt:
+  cards:
+  - decision/work-classes
+  targets: {}
+  effects:
+    decision/work-classes#two-classes: f27793b7625e82b579b6bafe59a31fb81a75a76957212ae467d5556462fcf0a2
+    decision/work-classes#one-list: 6b697380c334d7e8a1dc0a0581711731c407adbcab4f5593e37e0906e918c145
+  authority:
+    decision/work-classes:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/work-classes
+      lines:
+      - 'decision/work-classes: "Does ogy work sort what is owed into knowledge-base work and build work, each item saying which?"'
+      - '  Common effects: none'
+      - '  Option two-classes: "Two classes: knowledge-base work (an answer, a decided line, an agreement, a citation, an entry the next layer owes) and build work (unbuilt, changed, a failing proof)" [proposed]'
+      - '    Proposal: {"chose": "two-classes", "heard": "Work in the ontology and work in the software are different kinds", "why": "A different person or agent does each, at a different time: knowledge-base work comes before the build it unblocks."}'
+      - '    Reviewed option: {"id": "two-classes", "label": "Two classes: knowledge-base work (an answer, a decided line, an agreement, a citation, an entry the next layer owes) and build work (unbuilt, changed, a failing proof)"}'
+      - '    Additional effects: none'
+      - '  Option one-list: "One list as today; the status word says what it is"'
+      - '    Reviewed option: {"id": "one-list", "label": "One list as today; the status word says what it is"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/agent-guesses-next-step"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: e396c37a36925fdde9b5d546d9c4ab828a205fffa1a672c448eb51714a850c45
+at: '2026-11-30T14:35:35+01:00'
+binding: 4d9a9dd1de416c05f4529217b0a343036faf70c4bcdc504d8ce080f5a21b44a9

@@ -1,0 +1,17 @@
+id: do-now
+kind: decision
+area: inspection
+says: What tells an agent the one action to take now, from any state of the knowledge base, an empty one included?
+because:
+- pain/agent-guesses-next-step
+options:
+- id: head-line
+  label: 'ogy work and every write end with one do-now line: the first non-empty class in a fixed order (finding, nothing heard, owner wait on the why, uncaptured, this layer, owner wait, next layer, build)'
+- id: next-command
+  label: A separate ogy next command returns the one action; this asks `product/inspection/decision/next-on-write` again, which chose write-prints-next
+- id: as-today
+  label: 'As today: the agent reads ogy work and the next lines and picks'
+proposal:
+  chose: head-line
+  why: The order is derived from work ogy already computes, so no stored state; one line where the agent already looks.
+  heard: Wants ogy to take the AI by the hand from what the person said to pending work, ideally deterministically

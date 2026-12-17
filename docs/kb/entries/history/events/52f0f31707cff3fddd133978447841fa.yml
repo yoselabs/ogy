@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-19T18:01:33+00:00'
+where: unknown
+by: agent
+before:
+  term/removed-item: cb8324859a37445f5a5a5f03bdfbe54079e4892a19e668b035e2961dd19724e7
+after:
+  term/removed-item: ac6e3ec6b56ccba157cb0e3baea309d636628b0d6ea13360eb4fb60dcb970073
+reason: 'Fable review 2026-11-19: the agreed rule removed-item-keeps-snapshot lists the same fields'
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

@@ -1,0 +1,4 @@
+id: lens
+kind: term
+area: inspection
+says: 'A board colouring (coverage, waiting, work left, one workflow, impact): recolours, moves nothing.'

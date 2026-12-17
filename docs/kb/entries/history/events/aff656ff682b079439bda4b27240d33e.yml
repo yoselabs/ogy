@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-26T22:19:18+00:00'
+where: unknown
+by: agent
+before:
+  decision/why-nothing-silently-dropped: 923df76d6a8f373aadf13a9c15866d3b5324618c627b1da2093508aae1896c10
+after:
+  decision/why-nothing-silently-dropped:
+reason: product/capture/decision/pain-kind
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

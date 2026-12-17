@@ -1,0 +1,4 @@
+id: option
+kind: term
+area: shared
+says: One way to answer a decision, with the field values it gives to the entries the decision covers, or null for an entry that does not exist under it.

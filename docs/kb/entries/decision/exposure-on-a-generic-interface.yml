@@ -1,0 +1,20 @@
+id: exposure-on-a-generic-interface
+kind: decision
+area: kind-model
+says: When one interface reaches many flows, such as the tool server, how is it recorded that one flow is exposed and another is deliberately not?
+because:
+- decision/init-over-mcp
+- decision/deterministic-first
+options:
+- id: interface-lists-steps
+  label: The generic interface lists the steps it serves
+- id: decision-per-withheld
+  label: A decision per withheld flow whose no-option sets that interface to null
+- id: rule-names-exclusions
+  label: A rule names the exclusions, as today
+- id: interface-names-withheld-steps
+  label: The interface of a form links each step it deliberately keeps off, with the decision as its reason; built when a check reads reach per form
+proposal:
+  chose: interface-lists-steps
+  why: The link is computed and checked, so a flow left off is visible as a missing link, where a sentence in a rule is read by nobody.
+  heard: Exposure to partners or agents is a business decision; not every flow goes over the tool server.

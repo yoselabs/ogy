@@ -1,0 +1,9 @@
+id: rename-is-a-move
+kind: decision
+area: storage
+says: '`ogy move` to a full address of the same kind gives an entry a new id: every address naming it follows in the same write, and check --base pairs the old and new id by meaning.'
+src:
+- location: src/ogy/relocate.py#destination
+  revision: unknown
+- location: src/ogy/moves.py#detect
+  revision: unknown

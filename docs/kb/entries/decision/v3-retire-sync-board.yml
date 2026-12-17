@@ -1,0 +1,14 @@
+id: v3-retire-sync-board
+kind: decision
+area: kind-model
+says: What happens to the tracker sync, the board, and the decisions waiting in v1 when v1 goes?
+because:
+- decision/v3-proposed-sections
+options:
+- id: retire
+  label: Retire the sync and the board with v1; waiting decisions convert as unanswered
+- id: port
+  label: Port the sync and the board to v3 before v1 goes
+proposal:
+  chose: retire
+  why: 'One version of everything: neither is needed to capture or build, and the board can return later if still wanted.'

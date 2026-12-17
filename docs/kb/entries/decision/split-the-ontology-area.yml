@@ -1,0 +1,14 @@
+id: split-the-ontology-area
+kind: decision
+area: kind-model
+says: '`software/ontology` holds nearly half of all decisions and nearly every entry in the known duplicate chains. Is it split into smaller areas?'
+because:
+- decision/write-plan
+options:
+- id: split
+  label: An agent proposes four to six areas, each with its area file, as one decision; after your yes it moves each entry with ogy move
+- id: keep
+  label: Keep one area
+proposal:
+  chose: split
+  why: An area is the unit an agent reads whole; one area holding nearly half the decisions is where the duplicates are.

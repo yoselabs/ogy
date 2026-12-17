@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-12-09T10:40:57+01:00'
+where: unknown
+by: agent
+before:
+  decision/constitution-is-one-folder: 14fa838d49f684c3903a24e4b3528d75df8cf70a24a2de3d90b50fb2ce0e9d4e
+after:
+  decision/constitution-is-one-folder:
+reason: software/ontology/decision/constitution-home
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

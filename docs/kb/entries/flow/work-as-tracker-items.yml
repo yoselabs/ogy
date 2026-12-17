@@ -1,0 +1,6 @@
+id: work-as-tracker-items
+kind: flow
+area: inspection
+says: ogy brings any tracker in line with the work left through shelf's any-tracker package (a protocol, the pure plan and an adapter per tracker); ogy depends on that package, never on a tracker's client. `just tasks` prints the plan (create, rewrite, close, set back to work, warn, list unlinked); `just tasks --apply` writes it and prints on stdout what it did to each task.
+because:
+- pain/tasks-drift

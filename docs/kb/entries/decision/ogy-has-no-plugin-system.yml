@@ -1,0 +1,4 @@
+id: ogy-has-no-plugin-system
+kind: decision
+area: checks
+says: ogy has no plugin system; checks are built in and switched on by kind data.

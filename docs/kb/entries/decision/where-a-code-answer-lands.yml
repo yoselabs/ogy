@@ -1,0 +1,17 @@
+id: where-a-code-answer-lands
+kind: decision
+area: cli
+says: '`software/cli/decision/answered-uncited-is-work` lists an answered decision that sets no entry and that nothing cites. Many changed only code, which neither a kind file nor an entry can cite. What lets one stop being work?'
+because:
+- decision/deterministic-first
+- decision/earned-on-a-real-case
+options:
+- id: code-cites
+  label: ogy reads a citation in code (the text "decision <address>" in a docstring of the source files the ontology names); a decision cited by a kind file, an entry or code is not work; the 143 are cited in batches, and the rest are real work
+- id: kinds-only
+  label: Only decisions of software/ontology are listed (a kind file can cite them); a decision that changes code stays a decision bead opened by hand
+- id: backfill-first
+  label: 'As answered, with no code citation: an agent first cites each of the 143 from the kind or entry it changed, and one that changed only code gets an entry that states its behaviour (entry-carries-it)'
+proposal:
+  chose: code-cites
+  why: The citations already exist in the docstrings; reading them is deterministic and leaves only real work listed.

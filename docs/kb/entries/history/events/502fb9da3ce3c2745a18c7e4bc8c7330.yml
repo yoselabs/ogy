@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-12-02T02:05:07+00:00'
+where: unknown
+by: agent
+before:
+  term/review-card: 8406ac37b75ddec051a64a6fb72be7ffcb3e2ef9e4332dc776c699ced823a027
+after:
+  term/review-card:
+reason: product/language/decision/card-senses
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

@@ -1,0 +1,7 @@
+id: kb-is-docs-kb
+kind: decision
+area: storage
+says: The knowledge base is always the folder docs/kb of the repository; no flag or setting moves it.
+src:
+- location: src/ogy/source.py#KB_DIR
+  revision: unknown

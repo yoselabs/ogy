@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/decision-raised-by-pain: 876d4859738621383a979f6f99d4ab3a170b83540af1fd210769fb93e62bf2c7
+after:
+  decision/decision-raised-by-pain: 876d4859738621383a979f6f99d4ab3a170b83540af1fd210769fb93e62bf2c7
+choice:
+  decision: decision/decision-raised-by-pain
+  option: because-pain
+said: "Yes to Fable's picks: start with what you have, pains under each goal on the board, a decision cites its pain with because; measured results not yet"
+receipt:
+  cards:
+  - decision/decision-raised-by-pain
+  targets: {}
+  effects:
+    decision/decision-raised-by-pain#raised-by: 43fa0c38ac8eccae47784dba1df8d0110838ccb08ca21c1dc9e1b5133c0beab2
+    decision/decision-raised-by-pain#because-pain: 07c99daaa9174b4554b3b6813c21a5567ab25b7a77e05cbb6512aa33b198487f
+    decision/decision-raised-by-pain#context-only: bbfcfa03eb8028dfe3dc93d28accc6de9a43690e780e1381d6047dbe15452164
+  authority:
+    decision/decision-raised-by-pain:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/decision-raised-by-pain
+      lines:
+      - 'decision/decision-raised-by-pain: "How does a decision link to the pain that made someone ask it?"'
+      - '  Common effects: none'
+      - "  Option raised-by: \"A decision gains an optional link raised_by to the pains that raised it. An entry's because still names the decision, so entry -> decision -> pain -> goal reads as one chain\""
+      - "    Reviewed option: {\"id\": \"raised-by\", \"label\": \"A decision gains an optional link raised_by to the pains that raised it. An entry's because still names the decision, so entry -> decision -> pain -> goal reads as one chain\"}"
+      - '    Additional effects: none'
+      - '  Option because-pain: "because on an entry may also cite a pain directly" [proposed]'
+      - '    Proposal: {"chose": "because-pain", "why": "Decision product/capture/decision/pain-kind, answered now (2026-11-26): a pain is its own entry, one sentence, agreed by its own card. A decision cites the pain that raised it with because, as a goal does; nothing else is needed. Before: context-only."}'
+      - '    Reviewed option: {"id": "because-pain", "label": "because on an entry may also cite a pain directly"}'
+      - '    Additional effects: none'
+      - "  Option context-only: \"As today: the decision's context names the pain in words\""
+      - "    Reviewed option: {\"id\": \"context-only\", \"label\": \"As today: the decision's context names the pain in words\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: b95a8a6be7940db911deb5994db60e221c8043408ddbb4dd9a151f0b56fb65b8
+at: '2026-11-27T03:26:57+01:00'
+binding: d2db003691ec5d42887cd52f639f347294a44f1d7160f7256c420eca3045eaad

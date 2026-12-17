@@ -1,0 +1,59 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/area-projection: 27c777c2ca209dbbf7c9903a877e8d3189d657b370ffc6223642a40596427bd3
+after:
+  decision/area-projection: 27c777c2ca209dbbf7c9903a877e8d3189d657b370ffc6223642a40596427bd3
+choice:
+  decision: decision/area-projection
+  option: guidance-measure
+said: "Yes to Fable's picks on batch 2: no new audience actors, software areas named after product areas, steps shared by calls, infrastructure later, the three unused rules, create always, the reached-state check, and the return workflow in the fixture"
+receipt:
+  cards:
+  - decision/area-projection
+  targets: {}
+  effects:
+    decision/area-projection#measure: 59477740d1c5f55a8b488bf68485d04a0a23ca997421790f65455bc4b9667017
+    decision/area-projection#work: 58e595002e9cb02b8ae706fcf467e7c9baf887574dd0598b42cab82c3cc386c3
+    decision/area-projection#mirror: 399af68ba4aa810ea152badceffb9abb82f87498fa368634dda5b6aa2a15db62
+    decision/area-projection#nothing: 914ce9bf4eb3eeb91a47ed47db535e9063642dcefb353b9adf9209f85b9e750f
+    decision/area-projection#guidance-measure: a36870c3598cddf53b6b5180b5555491c9017523d09a6b2d933ecbb74a0f7864
+  authority:
+    decision/area-projection:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/area-projection
+      lines:
+      - 'decision/area-projection: "Should each software area build exactly one product area, and how does ogy hold that?"'
+      - '  Common effects: none'
+      - '  Option measure: "Computed and printed: software areas per workflow and product areas per software area; no check"'
+      - '    Reviewed option: {"id": "measure", "label": "Computed and printed: software areas per workflow and product areas per software area; no check"}'
+      - '    Additional effects: none'
+      - '  Option work: "Printed, and a software area that builds two product areas is work left"'
+      - '    Reviewed option: {"id": "work", "label": "Printed, and a software area that builds two product areas is work left"}'
+      - '    Additional effects: none'
+      - '  Option mirror: "A software area carries the name of its product area; anything else is a finding"'
+      - '    Reviewed option: {"id": "mirror", "label": "A software area carries the name of its product area; anything else is a finding"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "Nothing; areas of the two layers are independent"'
+      - '    Reviewed option: {"id": "nothing", "label": "Nothing; areas of the two layers are independent"}'
+      - '    Additional effects: none'
+      - '  Option guidance-measure: "A guidance line on area (a software area carries the name of the product area it builds, or of a mechanism several areas share, never of a tier such as cli, api or database) and the printed measure; no check" [proposed]'
+      - '    Proposal: {"chose": "guidance-measure", "why": "The area guidance says nothing on naming, so the writer had no line to follow. Shared mechanisms (storage, writes) are legitimate, so a check would mark them for good; a guidance line and a printed measure show the mismatch without a row that never clears."}'
+      - '    Reviewed option: {"id": "guidance-measure", "label": "A guidance line on area (a software area carries the name of the product area it builds, or of a mechanism several areas share, never of a tier such as cli, api or database) and the printed measure; no check"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: b07df92c6de3437f4e46f4a808aa0aff5ae6cb0cbb7c61b5be20ad4328bf837c
+at: '2026-11-28T02:17:00+01:00'
+binding: e2b8d77d30f636c6852e370040cfa5f748a6c3ffc7de4db660ac31b2686f24d8

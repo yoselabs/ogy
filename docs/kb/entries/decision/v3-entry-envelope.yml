@@ -1,0 +1,19 @@
+id: v3-entry-envelope
+kind: decision
+area: storage
+says: Where does a v3 entry file say what it is?
+because:
+- decision/storage-is-a-projection
+- decision/rigid-where-checked
+options:
+- id: fields
+  label: Fields id, kind and area beside the content
+- id: outer-key
+  label: One outer kind/id key holding the content
+- id: path-only
+  label: The file path alone, as v1 files do
+- id: both
+  label: The loader accepts fields and the outer key
+proposal:
+  chose: fields
+  why: The loader already checks these fields against the path; one layout for every reader; Astra's 52 files are rewritten, Sol's 54 stay.

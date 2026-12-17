@@ -1,0 +1,12 @@
+id: kind-line-names-its-option
+kind: decision
+area: kind-model
+says: May a kind file's because name the option it comes from, and is a line naming an unanswered decision, or an option not in force, a landing finding?
+options:
+- id: option-and-landing-check
+  label: 'Yes: because may name <decision>/option/<key>; a line naming an unanswered decision or an option not in force blocks a land'
+- id: decision-only
+  label: 'As today: because names the decision only, and nothing checks the answer'
+proposal:
+  chose: option-and-landing-check
+  why: A kind-file change can be written with its proposal and cannot land against the answer (principle deterministic-first); the hand-made task is no longer needed for new ones.

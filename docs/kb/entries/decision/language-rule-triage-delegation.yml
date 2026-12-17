@@ -1,0 +1,18 @@
+id: language-rule-triage-delegation
+kind: decision
+area: review
+says: May the agent re-ask five language decisions, keeping each answer without its rule and listing each for your veto, or is each a review card?
+because:
+- pain/flooded-with-questions
+- decision/delegation-is-checked
+options:
+- id: delegated-named
+  label: 'Delegated for the five named decisions: the agent answers each with its option no-rule and ogy dropped lists every one for your veto'
+- id: one-by-one
+  label: 'One by one: each of the five is a review card for you'
+- id: not-now
+  label: 'Not now: the five keep their rules as they are'
+proposal:
+  chose: delegated-named
+  why: It repeats the named delegation you already agreed in the software layer, in the layer these five belong to, so nothing wider is delegated.
+  heard: Wants the five language decisions cleaned up too, under the same delegation as the others.

@@ -1,0 +1,65 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/agent-hooks: 0252835b3173a98db539268c0b6c007642cdf6ef3bc09e843ded54ec1f89c38c
+  decision/agent-hooks-print-what-is-owed: 9bd5f7c801f714ea92bac0e989a3832c25e333736ccbfceaa3ee190ad27a2281
+after:
+  decision/agent-hooks: 0252835b3173a98db539268c0b6c007642cdf6ef3bc09e843ded54ec1f89c38c
+  decision/agent-hooks-print-what-is-owed: 9bd5f7c801f714ea92bac0e989a3832c25e333736ccbfceaa3ee190ad27a2281
+choice:
+  decision: decision/agent-hooks
+  option: start-and-stop
+said: Agrees with agent hooks; keep their output condensed for AI readers
+receipt:
+  cards:
+  - decision/agent-hooks
+  targets:
+    decision/agent-hooks-print-what-is-owed: 083cf56b9c420c38a63683bf1b132d34602a8daabeb92767360d363b2f8b0f67
+  effects:
+    decision/agent-hooks#start-and-stop: f73c0c9a91d3b0dc6dd08252c7e212b81eab290d67d79d5244ca27f0c296a4aa
+    decision/agent-hooks#start-only: f12e66115d8333daa68c166cb5a858eca27a841fefe89bf4ed42bff12995779e
+    decision/agent-hooks#text-only: 2978bdf99e0ca1191f6fbb7a37570ee47e5ce8abfa106b42542bdbc324c7fe94
+  authority:
+    decision/agent-hooks:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/agent-hooks
+      lines:
+      - 'decision/agent-hooks: "Does ogy install hooks into the agents it supports, as beads does, so it tells the agent what is owed at session start, after compaction and at stop, instead of relying on instruction text alone?"'
+      - '  Common effects: none'
+      - "  Option start-and-stop: \"ogy init installs hooks for Claude Code and Codex: session start and after compaction print the waiting count and the agent's owed work; stop refuses while a fixable finding is left\" [proposed]"
+      - '    Proposal: {"chose": "start-and-stop", "heard": "Hooks like beads, for Claude Code and Codex, telling what is still pending at start or stop", "why": "A hook reaches the agent at the moments it forgets: a new session, a compaction, and the urge to stop early."}'
+      - "    Reviewed option: {\"id\": \"start-and-stop\", \"label\": \"ogy init installs hooks for Claude Code and Codex: session start and after compaction print the waiting count and the agent's owed work; stop refuses while a fixable finding is left\", \"sets\": {\"decision/agent-hooks-print-what-is-owed\": {\"says\": \"Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix.\"}}}"
+      - '    decision/agent-hooks-print-what-is-owed.says: unchanged "Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix."'
+      - '  Option start-only: "Only session start and after compaction print; stop is never blocked"'
+      - '    Reviewed option: {"id": "start-only", "label": "Only session start and after compaction print; stop is never blocked", "sets": {"decision/agent-hooks-print-what-is-owed": {"says": "A hook that ogy init installs for each supported agent prints, at session start and after compaction, what waits on the owner and what the agent owes."}}}'
+      - '    decision/agent-hooks-print-what-is-owed.says: "Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix." -> "A hook that ogy init installs for each supported agent prints, at session start and after compaction, what waits on the owner and what the agent owes."'
+      - '  Option text-only: "As today: instruction text in AGENTS.md only"'
+      - '    Reviewed option: {"id": "text-only", "label": "As today: instruction text in AGENTS.md only", "sets": {"decision/agent-hooks-print-what-is-owed": null}}'
+      - '    decision/agent-hooks-print-what-is-owed: {"applies_to": ["term/entry"], "area": "capture", "id": "agent-hooks-print-what-is-owed", "kind": "decision", "says": "Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix."} -> remove entry'
+      - '  Question details: {"area": "capture", "because": ["decision/plan-reads-per-session"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/agent-hooks-print-what-is-owed: {"applies_to": ["term/entry"], "area": "capture", "effective": [], "id": "agent-hooks-print-what-is-owed", "kind": "decision", "says": "Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix."}'
+      targets:
+      - decision/agent-hooks-print-what-is-owed
+  meaning: 31d2a4f401aa290769238c0063eea68bfc7403bb934021cd4bb395661702c4e9
+note: Output may be ugly but few tokens and informative; init may need to run over MCP
+base:
+  decision/agent-hooks-print-what-is-owed:
+    id: agent-hooks-print-what-is-owed
+    kind: decision
+    area: capture
+    says: Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix.
+    applies_to:
+    - term/entry
+at: '2026-12-02T18:58:00+01:00'
+binding: 7bfb9a8a1d97c6657cf215ad02559d3740d0a57cb3a2942cfc4f40102209ef11

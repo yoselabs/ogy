@@ -1,0 +1,15 @@
+id: write-refuses-any-new-finding
+kind: decision
+area: writes
+says: A write refuses only new findings in its own files, areas or entries; one it causes elsewhere (an avoided word, a second home) passes. Should any new finding refuse the write?
+because:
+- decision/fix-the-class
+options:
+- id: anywhere
+  label: A write is refused when it causes a new finding anywhere; old findings stay excluded
+- id: touched-only
+  label: 'As today: only findings in what it touched'
+proposal:
+  chose: anywhere
+  why: The writer is the one who can fix it, and only at that moment.
+  heard: Find every similar case and fix it all; preventive detection is our constitution.

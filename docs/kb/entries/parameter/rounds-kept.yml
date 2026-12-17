@@ -1,0 +1,9 @@
+id: rounds-kept
+kind: parameter
+area: storage
+says: How many review rounds the Git directory keeps; older ones are forgotten.
+src:
+- location: src/ogy/rounds.py#KEEP
+  revision: unknown
+value: 10
+unit: rounds

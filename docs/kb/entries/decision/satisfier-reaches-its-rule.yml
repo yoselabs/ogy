@@ -1,0 +1,16 @@
+id: satisfier-reaches-its-rule
+kind: decision
+area: kind-model
+says: When an entry starts or stops naming a rule with `satisfies`, who must look?
+because:
+- decision/error-first
+options:
+- id: holder-changed-rule-rechecked
+  label: "`satisfies` is in the holder's built line: a retarget is a hand item on the holder, and the old and the new rule are rechecked"
+- id: rule-rechecked-only
+  label: Only the old and the new rule are rechecked; a green run clears it and nobody reads the new claim
+- id: as-today
+  label: "As today: a rule reads only a dependency's pin, so a handler, step or workflow that newly names a rule makes no work"
+proposal:
+  chose: holder-changed-rule-rechecked
+  why: A new claim to satisfy a rule changes what the holder must do, so a person reads it; a recheck alone would let a green run clear a claim nobody read (`software/ontology/decision/error-first`).

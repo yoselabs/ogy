@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-18T19:44:56+00:00'
+where: unknown
+by: agent
+before:
+  decision/every-reply-is-a-message: 77c930919b3f80b8fb3d24d9ea54ec13df76efb56aaa7467be8f7739ef31f598
+after:
+  decision/every-reply-is-a-message: 37fa7b4afec4adf71e78c54f5fed2f72f2a81d3158319fec042f8e05b6aac08a
+reason: software/writes/decision/every-reply-is-a-message
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

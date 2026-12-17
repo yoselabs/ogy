@@ -1,0 +1,4 @@
+id: address-wording
+kind: decision
+area: language
+says: The term address still says area/kind/id; an address is now <layer>/<area>/<kind>/<id>, and a term is glossary/term/<id> with no layer. Which wording does the glossary keep?

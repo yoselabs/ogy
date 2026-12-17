@@ -1,0 +1,9 @@
+id: remove-with-reason
+kind: flow
+area: removal
+says: An agent deletes an entry only with a reason; an entry the base commit had, one ogy init starts with, one a person agreed to, an answered decision or an option of one is kept in its area's removed ledger so its id is never reused.
+src:
+- location: src/ogy/removal.py#remove
+  revision: unknown
+because:
+- pain/silent-drops

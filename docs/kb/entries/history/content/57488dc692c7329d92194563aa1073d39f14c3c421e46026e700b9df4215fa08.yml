@@ -1,0 +1,4 @@
+id: no-flexibility-until-needed
+kind: decision
+area: principles
+says: 'The ontology gains no flexibility until a real case shows it is needed: no field, option or way to change the ontology ships on the chance a product may want it.'

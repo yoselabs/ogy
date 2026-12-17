@@ -1,0 +1,5 @@
+id: agent
+kind: actor
+area: shared
+says: An AI model that works on the knowledge base through ogy; it decides only where the owner delegated.
+nature: ai

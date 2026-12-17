@@ -1,0 +1,16 @@
+id: interface-shows-accepts
+kind: decision
+area: kind-model
+says: How does an interface say what it shows and what it takes in?
+options:
+- id: links
+  label: shows and accepts link to entities and attributes (content inputs); one that only shows may serve no step, one that accepts or offers serves a step
+- id: step-shows
+  label: A step's shows field
+- id: step-first
+  label: A step says what its actor is shown and gives; an interface serving it takes both from the step, as it takes who may use it; its own shows and accepts stay for one that serves no step
+- id: step-and-interface
+  label: A step says what its actor is shown and gives, in product entities; an interface keeps shows and accepts for what only the build has
+proposal:
+  chose: links
+  why: 'Kept as answered. Interfaces serving one step differ in content: 11 on inspect-kb read; in the tool library borrow-cli accepts parts while borrow-page shows the tool. A step field would be a second home for one fact (one-owner-per-fact). If interface-layer is answered both-layers, shown content has a product home.'

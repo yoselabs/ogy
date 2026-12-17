@@ -1,0 +1,14 @@
+id: relayed-why
+kind: decision
+area: inspection
+says: When the person relays an assignment (add subscriptions to the pet shop) without its reason, whose why is written?
+because:
+- pain/agent-guesses-next-step
+options:
+- id: reason-not-known
+  label: The starter review card offers given to me, reason not known; the goal owes its reason as an owner wait, never an AI guess
+- id: agent-proposes
+  label: The agent proposes a why on the review card for the owner to confirm
+proposal:
+  chose: reason-not-known
+  why: A guessed why looks like an agreed one a month later.

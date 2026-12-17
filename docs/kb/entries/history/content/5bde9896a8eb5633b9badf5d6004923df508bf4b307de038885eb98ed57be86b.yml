@@ -1,0 +1,9 @@
+id: fingerprint-length
+kind: parameter
+area: storage
+says: The length of an entry's fingerprint.
+src:
+- location: src/ogy/fieldtypes.py#FINGERPRINT_LENGTH
+  revision: unknown
+value: 12
+unit: hex digits

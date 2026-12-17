@@ -1,0 +1,12 @@
+id: lists-copied-from-shipped-files
+kind: decision
+area: storage
+says: Four enums copy a list whose owner is a shipped file (software/storage/enum/layers, software/cli/enum/where-schemes, software/checks/enum/checks, software/checks/enum/landing-checks). Nothing links to them, and where-schemes already says `file` where answer.yml says `path`. Do they stay?
+options:
+- id: owner-only
+  label: The shipped file is the only owner; the four copies do not exist.
+- id: keep-and-fix
+  label: Keep the four and correct where-schemes to the schemes answer.yml lists.
+proposal:
+  chose: owner-only
+  why: One owner per fact; a copy cannot be checked against its owner.

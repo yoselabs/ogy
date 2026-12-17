@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
+by: owner
+before:
+  decision/v3-anonymous-identity: 33d262c960a02464e4b60146971fed8678ba204b58a404fe61ac739a6b22b2af
+after:
+  decision/v3-anonymous-identity: 33d262c960a02464e4b60146971fed8678ba204b58a404fe61ac739a6b22b2af
+choice:
+  decision: decision/v3-anonymous-identity
+  option: refuse
+said: Refuse identical id-less siblings with R1 and ask for explicit ids
+receipt:
+  cards:
+  - decision/v3-anonymous-identity
+  targets: {}
+  effects:
+    decision/v3-anonymous-identity#refuse: 3fdf6a5c4ed3e24d8fd500f7d9569abcc0fb749589f1cef6f63f6fc3f2322e81
+    decision/v3-anonymous-identity#positional: 9a2f08b11a2ae13c30656e9d5eca22e777eb09bfcc74f0327071e54fb9395317
+    decision/v3-anonymous-identity#explicit: 766665c382289ca32ea6fc72f7c4bb44dd29aff282d3c769ecaf1aaa6ea85d5e
+  authority:
+    decision/v3-anonymous-identity:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/v3-anonymous-identity
+      lines:
+      - 'decision/v3-anonymous-identity: "When put allocates ids for anonymous steps, outcomes and options, what happens to two siblings that look the same?"'
+      - '  Common effects: none'
+      - '  Option refuse: "Refuse indistinguishable anonymous siblings with R1 and ask for explicit ids; seed from content with child order ignored; callers carry returned ids forward" [proposed]'
+      - '    Proposal: {"chose": "refuse", "why": "It is the only option that keeps both line 15 and line 225 without making the agent invent ids for the common case; a real tie is rare and an R1 names the member."}'
+      - '    Reviewed option: {"id": "refuse", "label": "Refuse indistinguishable anonymous siblings with R1 and ask for explicit ids; seed from content with child order ignored; callers carry returned ids forward"}'
+      - '    Additional effects: none'
+      - '  Option positional: "Break ties by position among identical siblings"'
+      - '    Reviewed option: {"id": "positional", "label": "Break ties by position among identical siblings"}'
+      - '    Additional effects: none'
+      - '  Option explicit: "Allocate nothing: every new step, outcome and option needs an explicit id"'
+      - '    Reviewed option: {"id": "explicit", "label": "Allocate nothing: every new step, outcome and option needs an explicit id"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/v3-proposed-sections"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 10face253d000331c5a8629f0615a5178a1d402660760463b2f24c6c17e14154
+at: '2026-12-14T09:36:57+01:00'
+binding: 8a3915327726bfeb0e1e01a80b4cff665d817dbd0f221fcc2a6df4084c49198b

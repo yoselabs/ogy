@@ -1,0 +1,54 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/set-frozen-while-fixed: d273777020391c792b2651b0cd8dfd6a0702732ed434bc41cfffc76775b132aa
+after:
+  decision/set-frozen-while-fixed: d273777020391c792b2651b0cd8dfd6a0702732ed434bc41cfffc76775b132aa
+choice:
+  decision: decision/set-frozen-while-fixed
+  option: held-apart
+said: Takes the recommended option A on all 12 prevention cards Fable cleared
+receipt:
+  cards:
+  - decision/set-frozen-while-fixed
+  targets:
+    term/review-round: 2c510a2b813029d30bc1b16bd041b6d2a999d05403b21583d97fef86f61e0e11
+  effects:
+    decision/set-frozen-while-fixed#held-apart: 5ed79a416c9f9f1f23ac6cf7c589809c71590f9ef0a25f01d75bd460397e02b9
+    decision/set-frozen-while-fixed#noted-later: 89e1c09be92c3b2c5cbc0b2413c421e515082189b85d55364c56435351617153
+    decision/set-frozen-while-fixed#nothing: 37c2b65b08b17cc273d4bd816035f498335de6cba444f03e8a9b8173544f272a
+  authority:
+    decision/set-frozen-while-fixed:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/set-frozen-while-fixed
+      lines:
+      - "decision/set-frozen-while-fixed: \"While a reviewer's findings on a set of waiting decisions are fixed, new decisions join the set and the whole set is read again. Is the set frozen until the reviewer clears it?\""
+      - '  Common effects: none'
+      - "  Option held-apart: \"From a reviewer's findings until the reviewer clears them, a new decision is written but held out of that set's review round, and each fix is re-read against its own finding, not the whole set\" [proposed]"
+      - '    Proposal: {"chose": "held-apart", "why": "The set under review stops growing while each proposal still becomes a decision before it is acted on, as AGENTS.md asks; re-reading a fix against its finding alone stops the regressions Fable traced."}'
+      - "    Reviewed option: {\"id\": \"held-apart\", \"label\": \"From a reviewer's findings until the reviewer clears them, a new decision is written but held out of that set's review round, and each fix is re-read against its own finding, not the whole set\"}"
+      - '    Additional effects: none'
+      - "  Option noted-later: \"From a reviewer's findings until the reviewer clears them, a new proposal is noted in the issue tracker and written as a decision after the clear, and each fix is re-read against its own finding\""
+      - "    Reviewed option: {\"id\": \"noted-later\", \"label\": \"From a reviewer's findings until the reviewer clears them, a new proposal is noted in the issue tracker and written as a decision after the clear, and each fix is re-read against its own finding\"}"
+      - '    Additional effects: none'
+      - '  Option nothing: "As today: new decisions may join a set while it is fixed"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: new decisions may join a set while it is fixed"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/review-round"], "area": "review", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    term/review-round: {"area": "review", "facts": {"cards": {"says": "Each review card as shown: its label, the address, the sentence and its fingerprint."}, "everything": {"says": "The round was shown with --all, so a bare yes is refused."}, "id": {"says": "The short id that ogy review prints and a reply names."}}, "id": "review-round", "kind": "term", "says": "Saved by id in the Git directory, where a reply finds it. — Merged term: The review cards one ogy review showed, kept so ogy reply answers exactly them.", "src": [{"location": "src/ogy/rounds.py#Round", "revision": "unknown"}]}'
+      targets:
+      - term/review-round
+  meaning: af53b282f35d4630ddee985f512d8054a782bdc4e2155a805d344dbc086cea8c
+at: '2026-12-03T03:57:12+01:00'
+binding: 903296294e60485d99cc2206633ae5b4e1f507f201380b14076846e253727a2b

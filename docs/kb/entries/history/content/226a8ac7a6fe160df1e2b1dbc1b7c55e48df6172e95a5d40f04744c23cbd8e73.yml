@@ -1,0 +1,13 @@
+id: serve-includes-mcp
+kind: decision
+area: cli
+says: Does ogy serve run the MCP server and the board API in the same process, so an agent changes and shows the topology through the process the browser reads?
+options:
+- id: one-process
+  label: ogy serve serves the board, its API and the MCP tools over HTTP from one process; the stdio MCP server stays for clients that need it
+- id: two-processes
+  label: The board server and the MCP server stay separate processes that read the same files
+proposal:
+  chose: one-process
+  why: One process can tell the board a person is looking at to refresh when an agent changes something, which the session-tab idea needs.
+  heard: The MCP server and the API should be the same process, like a2kay.

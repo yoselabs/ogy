@@ -1,0 +1,16 @@
+id: arrows-attach-to-parts
+kind: decision
+area: viewing
+says: Does an arrow end at the named part it is about (a row, else a step, else the board card), with every route computed once per layout and band, or at the board card, recomputed whenever the zoom changes?
+because:
+- decision/zoom-bands
+options:
+- id: parts-fallback-fixed
+  label: Attach to the part with the fallback row, step, board card; routes computed per layout and band, never on zoom
+- id: card-only
+  label: Attach to the board card only; routes computed per layout and band
+- id: recompute-on-zoom
+  label: Attach to the part and recompute routes whenever the zoom changes
+proposal:
+  chose: parts-fallback-fixed
+  why: The arrow says what it is about, the fallback keeps it attached in every band, and fixed routes keep the map stable and let every state be checked.

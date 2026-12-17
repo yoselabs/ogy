@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-28T01:01:24+00:00'
+where: unknown
+by: agent
+before:
+  parameter/layers: 4ccb8eb33e3e338c05a01565b7b81d1fbb1fedb0b99410cdbbe43faeaddb54c8
+after:
+  parameter/layers:
+reason: software/storage/decision/lists-copied-from-shipped-files
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

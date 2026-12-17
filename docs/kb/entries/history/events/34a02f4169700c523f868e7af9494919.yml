@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-19T19:42:45+01:00'
+where: unknown
+by: agent
+before:
+  parameter/round-digest-length: 5e2150a7db8db655e8d0c8fe701d7504c14d27e044251b55278516ac035b8257
+after:
+  parameter/round-digest-length:
+reason: software/storage/decision/code-constants
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

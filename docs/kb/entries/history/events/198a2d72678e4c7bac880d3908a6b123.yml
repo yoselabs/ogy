@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/ai-sentence-yes: b881ffab678ce2381c69d63ee55b528369784df0cc72e9868cfc3af2fd40a7ee
+after:
+  decision/ai-sentence-yes: b881ffab678ce2381c69d63ee55b528369784df0cc72e9868cfc3af2fd40a7ee
+choice:
+  decision: decision/ai-sentence-yes
+  option: src-sentences
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/ai-sentence-yes
+  targets: {}
+  effects:
+    decision/ai-sentence-yes#said-only: 04a13340de0f770b3d72ab8277ca1deb484388497ab42cfb827f789ffaba5d4c
+    decision/ai-sentence-yes#everything: 8d9bba196cc8079a3ee3fffc467d0d7a695650a14fcf3f8c97569a4967308bbe
+    decision/ai-sentence-yes#src-sentences: 449e8d46f08ad1a562f995ae7541e066f026d4b7a1784d6be0da486aad6d794a
+    decision/ai-sentence-yes#code-only: 30d7f0f86639ad20bcb6be703d496fa2303e389c7b97bc7d6138b7704057b1d8
+  authority:
+    decision/ai-sentence-yes:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/ai-sentence-yes
+      lines:
+      - 'decision/ai-sentence-yes: "Does a bare yes in a review round agree to sentences the AI decided with nothing the owner said behind them?"'
+      - '  Common effects: none'
+      - '  Option said-only: "A bare yes agrees only to src sentences; AI-decided sentences, like readings already, need yes all or their numbers"'
+      - '    Reviewed option: {"id": "said-only", "label": "A bare yes agrees only to src sentences; AI-decided sentences, like readings already, need yes all or their numbers"}'
+      - '    Additional effects: none'
+      - '  Option everything: "As today: a bare yes agrees to every sentence of the round"'
+      - '    Reviewed option: {"id": "everything", "label": "As today: a bare yes agrees to every sentence of the round"}'
+      - '    Additional effects: none'
+      - '  Option src-sentences: "A bare yes agrees only to sentences with a `src`, from code or documents; AI-decided sentences need yes all or their numbers" [proposed]'
+      - '    Proposal: {"chose": "src-sentences", "why": "The chosen label says `src` sentences and `ogy reply` is built so (src/ogy/status.py leaves only a sentence decided by AI); its decided line and the recorded paraphrase say code. A document sentence is no guess (`product/review/pain/guesses-look-decided`). Codex cross-vendor reading 2026-12-02, finding 1.3. Before: said-only."}'
+      - '    Reviewed option: {"id": "src-sentences", "label": "A bare yes agrees only to sentences with a `src`, from code or documents; AI-decided sentences need yes all or their numbers"}'
+      - '    Additional effects: none'
+      - '  Option code-only: "A bare yes agrees only to sentences from code; a sentence from documents or decided by AI needs yes all or its number"'
+      - '    Reviewed option: {"id": "code-only", "label": "A bare yes agrees only to sentences from code; a sentence from documents or decided by AI needs yes all or its number"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review", "because": ["pain/guesses-look-decided", "pain/agent-guesses-next-step"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 66f27f705e56f655baff8caa4213090a85bebe26efe9b71951437b05681a0401
+at: '2026-12-03T01:47:01+01:00'
+binding: 7a1d379d2a8c09ac70a9b6b5e29c82a403061c1db0155a7a3424f2949cfdd76f

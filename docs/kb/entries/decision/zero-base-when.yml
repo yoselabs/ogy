@@ -1,0 +1,17 @@
+id: zero-base-when
+kind: decision
+area: kind-model
+says: When does the `software/ontology/decision/judged-as-new` test run, given what one run costs?
+options:
+- id: on-challenge
+  label: 'Only on a challenge: the owner or a reviewer names the concept and a competency question that fails on a reference case; one concept per run'
+- id: challenge-change-and-new-case
+  label: On a challenge for that concept; on a change of a kind file for that kind's neighbourhood; and the whole ontology once when a reference case is added or the competency questions change
+- id: every-audit
+  label: The whole ontology in every audit
+- id: trial-then-monthly
+  label: 'First one trial, when the backlog is ready: the owner and an agent design a few small new products with ogy, and the owner makes them harder step by step. After that, a test of the whole ontology at most once a month'
+proposal:
+  chose: challenge-change-and-new-case
+  why: A verdict moves only on a new record, and a new case or question is the one event that brings new records for every kind. A whole run on the same evidence can only repeat or flip without cause.
+  heard: Run a zero-base test; how many tokens would it cost.

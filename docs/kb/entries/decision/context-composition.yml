@@ -1,0 +1,8 @@
+id: context-composition
+kind: decision
+area: viewing
+says: Each supported kind and context resolves deterministically through a kind recipe, a shared composition family and a context adapter; omission consumes identified facts, detached details restore context, and unsupported kinds remain identifiable and openable.
+because:
+- decision/contextual-view-structure
+applies_to:
+- parameter/inspection-context

@@ -1,0 +1,8 @@
+id: inspection-preserves-declarations
+kind: decision
+area: inspection
+says: Inspection distinguishes recorded facts, missing purpose, selected walk paths and proposed changes; walking never evaluates conditions or performs the recorded effects, and previewing never changes entries.
+because:
+- decision/product-map
+- decision/map-modes
+- decision/why-chain-on-board

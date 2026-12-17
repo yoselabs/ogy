@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/later-answer-changes-an-earlier-set: e694680d52d7192992ee6f7ef564cf153a6d449995731c87f034c948dc1842a2
+after:
+  decision/later-answer-changes-an-earlier-set: e694680d52d7192992ee6f7ef564cf153a6d449995731c87f034c948dc1842a2
+choice:
+  decision: decision/later-answer-changes-an-earlier-set
+  option: re-ask-with-heard
+said: "Yes to Fable's picks on the friction triage: record removals a person had seen, replies may name a card by address, re-ask the earlier decision with what was heard, show likely duplicate decisions on put, and the pain that design errors pass checks"
+receipt:
+  cards:
+  - decision/later-answer-changes-an-earlier-set
+  targets: {}
+  effects:
+    decision/later-answer-changes-an-earlier-set#re-ask-with-heard: 6b02ca209cbc365023a6e368c4a1804a6038a42bfcbd6d17368f70a83366b855
+    decision/later-answer-changes-an-earlier-set#takeover: 6000ef4ec4f9e88fd5e141119febc6c6d9404b0d619a702a27d4fa90b8f2d0fe
+  authority:
+    decision/later-answer-changes-an-earlier-set:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/later-answer-changes-an-earlier-set
+      lines:
+      - 'decision/later-answer-changes-an-earlier-set: "When a new answer means an entry set by an earlier decision should change or go, how is that written?"'
+      - '  Common effects: none'
+      - '  Option re-ask-with-heard: "The earlier decision is asked again with a new option, and its proposal carries what the owner just said, so a plain yes confirms it" [proposed]'
+      - '    Proposal: {"chose": "re-ask-with-heard", "why": "One address keeps one owning decision (principle one-owner-per-fact); the cost is one card a plain yes clears, held down for goal fewest-questions. Two cases this week."}'
+      - '    Reviewed option: {"id": "re-ask-with-heard", "label": "The earlier decision is asked again with a new option, and its proposal carries what the owner just said, so a plain yes confirms it"}'
+      - '    Additional effects: none'
+      - '  Option takeover: "A later decision may name an address an earlier one set; the newer answer wins"'
+      - '    Reviewed option: {"id": "takeover", "label": "A later decision may name an address an earlier one set; the newer answer wins"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: fb26f6a0abdb65d0f26b3532d3379d1456f71479e0ca21607a9d6353fb5ee2e2
+at: '2026-11-27T22:48:23+01:00'
+binding: de6ae2bcf274fa5f89b0e3ad5af8079f98531496cb7fbed6e683e0c94984c05a

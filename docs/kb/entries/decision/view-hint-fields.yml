@@ -1,0 +1,18 @@
+id: view-hint-fields
+kind: decision
+area: kind-model
+says: Which exact optional presentation hints may kind and link definitions publish?
+because:
+- decision/view-contract
+- decision/style-book-home
+- decision/rigid-where-checked
+options:
+- id: symbolic
+  label: Add only validated optional symbolic hints in a separately evaluated ontology change
+- id: viewer-only-for-now
+  label: No ontology fields now; keep the descriptor adapter and revisit when a second consumer needs them
+- id: binding
+  label: Define a binding presentation language instead
+proposal:
+  chose: symbolic
+  why: Follows the answered shared-hints direction while leaving structural metadata authoritative and every hint optional; absent hints use the viewer adapter. Exact implementation remains untested until the separate ontology evaluation.

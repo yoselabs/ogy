@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-28T02:17:10+01:00'
+where: unknown
+by: agent
+before:
+  actor/architect: 8747daccc919b88c0bbc313fc48237c640fde8356567c231d43ecc1c00999f49
+after:
+  actor/architect:
+reason: product/language/decision/audiences
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

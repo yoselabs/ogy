@@ -1,0 +1,6 @@
+id: one-process-serves-all
+kind: flow
+area: mcp
+says: One service, started by an agent over stdio or by a person in a terminal, serves the tools, the board and the API from one process, and the agent can give the owner the board link.
+because:
+- pain/hand-edits-break-the-kb

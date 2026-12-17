@@ -1,0 +1,22 @@
+id: product-area-cut
+kind: decision
+area: kind-model
+says: 'What is one product area: everything one thing an actor comes to do needs, one capability, or one workflow like a use case?'
+because:
+- pain/code-speaks-another-language
+- pain/scatter-loses-context
+- decision/area-projection
+- decision/intuitive-for-ai
+options:
+- id: actors-job
+  label: 'What an actor comes to the product to do: its goals with every capability and workflow that answers them'
+- id: per-capability
+  label: One capability with its workflows
+- id: per-workflow
+  label: One workflow, like a use case
+- id: not-now
+  label: 'Not now: an area stays one topic with no cutting rule'
+proposal:
+  chose: actors-job
+  why: It is how the areas are already cut, it keeps the count of areas small as workflows grow, and it gives a writer one question to ask of a new entry.
+  heard: 'An area is not a use case: an app has a ton of those, so a higher grouping is needed.'

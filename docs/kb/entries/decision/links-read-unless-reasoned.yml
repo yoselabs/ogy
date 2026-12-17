@@ -1,0 +1,17 @@
+id: links-read-unless-reasoned
+kind: decision
+area: kind-model
+says: When an entry links to another, does a change to the target reach it unless the kind file says why not?
+because:
+- decision/error-first
+options:
+- id: read-unless-reasoned
+  label: Every link field of a tracked kind states its input; an input of none carries a written reason; a part may read its parent; a reason kind names the links that follow from it; a kind lint checks them
+- id: always-read
+  label: "No opt-out: every link reads its target's content"
+- id: as-today
+  label: 'As today: a link is read only where a kind that needs a proof declared its input, and none needs no reason'
+proposal:
+  chose: read-unless-reasoned
+  why: A link left unread then always carries a written reason, so forgetting can no longer pass as a choice (`software/ontology/decision/error-first`); reading every link with no opt-out would mark whole workflows for a reworded reason.
+  heard: Relationships should tell more about what a change impacts and what needs to change.

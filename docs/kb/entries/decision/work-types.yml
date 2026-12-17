@@ -1,0 +1,21 @@
+id: work-types
+kind: decision
+area: cli
+says: Does ogy work say what type of work each row is, and for whom?
+options:
+- id: three-types
+  label: meaning, model, build; computed, never stored; each requires rule says which
+- id: two-types
+  label: meaning and build only
+- id: no
+  label: 'As today: one list'
+- id: meaning-design-build
+  label: 'Three types named meaning (the why is missing), design (the description has a gap: a rule nothing checks, a state with no handler) and build (to implement or prove)'
+- id: discover-design-build
+  label: 'Three types named discover (the why is missing: a capability with no goal or no workflow, a goal no capability realizes, a workflow that realizes no capability), design (the description has a gap) and build (to implement or prove)'
+- id: type-from-rule
+  label: "Each row's type comes from its rule, not from a list of kinds: why missing when the unmet rule follows a why link upward (because, realizes), design for any other gap below, build for a missing proof; the list discover is dropped"
+proposal:
+  chose: type-from-rule
+  why: "Fable audit (2026-11-27): the heading 'the why is missing' is chosen by a hand list of kinds and 7 of its 13 rows in ogy are not about a missing why (no-workflow on a capability). The owner's split, upward and downward missing links, sorts them from the rule itself, as requirements traceability does (orphans upward, uncovered downward)."
+  heard: There are upward and downward missing dependencies; everything missing should be calculated from the ontology data and its field rules.

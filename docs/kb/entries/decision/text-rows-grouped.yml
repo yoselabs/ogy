@@ -1,0 +1,13 @@
+id: text-rows-grouped
+kind: decision
+area: inspection
+says: 'How do work rows from the text checks (a number in text, a bare name, a typed fact and the like) reach the tracker: one task per entry, or one task per check?'
+options:
+- id: per-entry
+  label: 'As today: one task per entry, text-check rows included'
+- id: per-check
+  label: One task per text check, listing the entries it flags; other rows stay one task per entry
+proposal:
+  chose: per-check
+  why: 'One check is one job: the same fix across its entries; a task per entry buries it.'
+  heard: 'Group the text-check rows: one task per check'

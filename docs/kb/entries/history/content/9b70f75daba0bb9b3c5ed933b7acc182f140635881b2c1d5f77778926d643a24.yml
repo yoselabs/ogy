@@ -1,0 +1,54 @@
+id: init-repository
+kind: flow
+area: setup
+says: A person makes a repository ready for ogy.
+src:
+- location: src/ogy/init.py#init
+  revision: unknown
+steps:
+- id: run
+  who: actor/owner
+  does: A person runs ogy init, or ogy init --check to only ask what is missing.
+  outcomes:
+  - id: init
+    label: Set up
+    to:
+      step: flow/init-repository#steps/write
+  - id: ask
+    label: Ask what is missing
+    to:
+      step: flow/init-repository#steps/report
+  mode: choice
+- id: write
+  who: unknown
+  does: ogy writes each missing piece and merges into the files that exist.
+  outcomes:
+  - id: unreadable
+    label: unreadable
+    to: unknown
+    when:
+      text: .mcp.json or .claude/settings.json cannot be read, or the flags contradict ogy.yml
+  - id: otherwise
+    label: otherwise
+    to:
+      complete: ogy.yml, the constitution file, the shared area of the first layer, the ontology's starting principle and actors, the ogy block in AGENTS.md (and in CLAUDE.md when it exists), the ogy server in .mcp.json, the deny rules and the pre-commit hook are in place.
+  mode: automatic
+- id: report
+  who: unknown
+  does: ogy lists what is not set up and writes nothing.
+  outcomes:
+  - id: otherwise
+    label: otherwise
+    to:
+      complete: The person reads what is missing, and the exit code is 1 when something is.
+  mode: automatic
+entries:
+- id: start
+  kind: start
+  source: actor/owner
+  to: flow/init-repository#steps/run
+- id: init
+  kind: interaction
+  source: actor/owner
+  to: flow/init-repository#steps/run
+  via: ogy init [--ontology <name>] [--land <branch>] [--check]

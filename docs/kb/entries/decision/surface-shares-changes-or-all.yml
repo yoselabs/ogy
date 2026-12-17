@@ -1,0 +1,21 @@
+id: surface-shares-changes-or-all
+kind: decision
+area: structure
+says: Is an area's public surface one surface for every form, or are the changes shared and each form builds its own reads?
+because:
+- decision/slice-border-held
+- pain/agents-decide-apart
+- decision/earned-on-a-real-case
+options:
+- id: one-surface-for-all-forms
+  label: One surface for every form, reads included
+- id: shared-changes-own-reads
+  label: Changes shared; each form builds its own reads
+- id: primary-form-plus-derived
+  label: One primary form; the others are derived from it
+- id: not-now
+  label: 'Not now: wait for the pilot area'
+proposal:
+  chose: not-now
+  why: The cheapest test is the import contract written on the read-heavy pilot area, counting what breaks; deciding before it repeats the mistake of testing on the most favourable case.
+  heard: Making it neutral feels like a universal API that fits no one; most people build an app, web or mobile.

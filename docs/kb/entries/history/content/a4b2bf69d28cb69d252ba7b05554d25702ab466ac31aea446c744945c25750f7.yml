@@ -1,0 +1,6 @@
+id: actors-split-by-layer
+kind: decision
+area: kind-model
+says: "Every actor lives in the product layer, whatever its nature: an actor is always outside the product. The product's own clock is a workflow schedule and its own reaction an event; neither is an actor."
+because:
+- decision/layers-split-business-from-technical

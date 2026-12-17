@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/plan-ranks-areas: 0b371cf34d0e603463307eae25aed613655cfb009b54b0ce9da112fb0e65b3c7
+after:
+  decision/plan-ranks-areas: 0b371cf34d0e603463307eae25aed613655cfb009b54b0ce9da112fb0e65b3c7
+choice:
+  decision: decision/plan-ranks-areas
+  option: sketch-and-warn
+said: 'Agrees with all nine: write plan, area ranking, verdict home, split, ranked neighbours, commands resolve, changes link, unknown words, one home'
+receipt:
+  cards:
+  - decision/plan-ranks-areas
+  targets: {}
+  effects:
+    decision/plan-ranks-areas#sketch-and-warn: 9bea9df9a329bffcb18d60fb446a39277566d91430c2b6ca14f1ee6cd10228c3
+    decision/plan-ranks-areas#agent-chooses: 1f7a35f1a08ea9b7873df879fc66f566e6e6376d474b015e62a32e59303ad734
+  authority:
+    decision/plan-ranks-areas:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/plan-ranks-areas
+      lines:
+      - 'decision/plan-ranks-areas: "Before writing, how does an agent learn which area a new entry belongs to?"'
+      - '  Common effects: none'
+      - '  Option sketch-and-warn: "A sketch (kind and sentence, no area) prints the top three areas with their says and unlike; a plan whose area is not in the top three warns, never refuses" [proposed]'
+      - '    Proposal: {"chose": "sketch-and-warn", "heard": "How would the agent realise which area it needs to work with?", "why": "The area decides the read set; a wrong area hides the neighbours, and the ranking is right often enough to warn."}'
+      - '    Reviewed option: {"id": "sketch-and-warn", "label": "A sketch (kind and sentence, no area) prints the top three areas with their says and unlike; a plan whose area is not in the top three warns, never refuses"}'
+      - '    Additional effects: none'
+      - '  Option agent-chooses: "As today: the agent reads the areas list and chooses; nothing ranks or warns"'
+      - '    Reviewed option: {"id": "agent-chooses", "label": "As today: the agent reads the areas list and chooses; nothing ranks or warns"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "capture", "because": ["decision/write-plan"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 4fff4200aebc4a6c613de76ca079e16c14876f1f3dd5cf00cb1727faf09dc85c
+at: '2026-12-02T06:22:08+01:00'
+binding: 8286b000340ca8f87843c8f279c432038ca4da52375d94b2718cc82f1b823cb3

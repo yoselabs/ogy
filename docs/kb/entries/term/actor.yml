@@ -1,0 +1,8 @@
+id: actor
+kind: term
+area: shared
+says: 'Who uses or operates the product: human, ai or program (`actor.nature`); never a dependency.'
+avoid:
+- persona
+- role
+- user

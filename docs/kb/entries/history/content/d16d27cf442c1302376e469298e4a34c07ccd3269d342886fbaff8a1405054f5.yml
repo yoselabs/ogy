@@ -1,0 +1,12 @@
+id: write-lock
+kind: term
+area: storage
+says: The file ogy.lock in the Git directory that one ogy write holds at a time.
+src:
+- location: src/ogy/writes.py#locked
+  revision: unknown
+states:
+  free:
+    says: No write holds the lock.
+  held:
+    says: One write holds it; another write is refused.

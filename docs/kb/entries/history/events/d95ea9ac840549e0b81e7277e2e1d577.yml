@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/avoid-is-a-phrase: ce9a19ec7e0fc2c3d3139e74f56ba0dcfc7452b9a2a9e11709285dd8cb7cbea5
+after:
+  decision/avoid-is-a-phrase: ce9a19ec7e0fc2c3d3139e74f56ba0dcfc7452b9a2a9e11709285dd8cb7cbea5
+choice:
+  decision: decision/avoid-is-a-phrase
+  option: phrase
+said: "A on all five of the audit's second batch: unagreed AI entries wait, yes all skips them, proposals are written as entries once the safeguards are built, a computed overlap read, avoided words refused as phrases"
+receipt:
+  cards:
+  - decision/avoid-is-a-phrase
+  targets: {}
+  effects:
+    decision/avoid-is-a-phrase#phrase: 46cff27fbd63ce73bb9735202c0241fec2b7f9209c6d742aa32c38cf38fc75e7
+    decision/avoid-is-a-phrase#word: 72b60e60ef3ded4fb3ee5b237355ae7443aeb429314685c54c36471510ffc679
+  authority:
+    decision/avoid-is-a-phrase:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/avoid-is-a-phrase
+      lines:
+      - 'decision/avoid-is-a-phrase: "Is an avoided word refused only in the phrase it is avoided in, not wherever the bare word appears?"'
+      - '  Common effects: none'
+      - "  Option phrase: \"A term's avoid list names phrases; a sentence is refused only when it holds the phrase\" [proposed]"
+      - '    Proposal: {"chose": "phrase", "why": "Words from known tools keep their natural senses (principle words-from-known-tools)."}'
+      - "    Reviewed option: {\"id\": \"phrase\", \"label\": \"A term's avoid list names phrases; a sentence is refused only when it holds the phrase\"}"
+      - '    Additional effects: none'
+      - '  Option word: "As today: the bare word is refused anywhere"'
+      - '    Reviewed option: {"id": "word", "label": "As today: the bare word is refused anywhere"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "language", "because": ["decision/words-from-known-tools"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: df11b9b18c2db62d83385054680836e6da710d00eafc43a1f49ef78d43cb74cb
+at: '2026-11-28T06:51:56+01:00'
+binding: 71fd63eeb5df41b9cd48dc34996015d0910d86c119549421ce3c4985be34405e

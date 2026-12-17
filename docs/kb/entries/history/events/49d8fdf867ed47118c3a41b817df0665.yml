@@ -1,0 +1,58 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/885975e2
+by: owner
+before:
+  decision/new-field-declared-and-linted: 397669c29d6405a7fa740e7009f2f34c3eb3cf7168a28ad1c5205b69fb0e5c73
+after:
+  decision/new-field-declared-and-linted: 397669c29d6405a7fa740e7009f2f34c3eb3cf7168a28ad1c5205b69fb0e5c73
+choice:
+  decision: decision/new-field-declared-and-linted
+  option: declared-on-option
+said: 'Yes: an option adding a kind field declares it in declares; the put lints it.'
+receipt:
+  cards:
+  - decision/new-field-declared-and-linted
+  targets:
+    term/decision: b0f89231a7be5194c9e9e10774bacfb34dfd47851229e0cc60b0efd54a7af583
+  effects:
+    decision/new-field-declared-and-linted#declared-and-linted: 6beaba8cc2b6e12fe6a8e058100ec4247f510b40322c88fa1bc0850c92dca7aa
+    decision/new-field-declared-and-linted#reserved-names-only: 7b93f4656301e9c917b6b0abd7bd1ab817bb6a73ca26b0aa9d0e5811c1e5998d
+    decision/new-field-declared-and-linted#nothing: 713d39dd0e4640f789e73c63bb7e27a5f9732d29b3bcd666d54882b3916d7a33
+    decision/new-field-declared-and-linted#declared-on-option: 555bb8d242120527dd2866388f40169e18f5e35f564e3b365c4fdba36cc83cdb
+  authority:
+    decision/new-field-declared-and-linted:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/new-field-declared-and-linted
+      lines:
+      - 'decision/new-field-declared-and-linted: "A rule can coin a field the kind lint first sees at build. Is a rule or option naming a new field refused unless it declares the field and the field passes the kind lint at put?"'
+      - '  Common effects: none'
+      - "  Option declared-and-linted: \"A rule or option adding a field declares it as data (kind, name, type); the put's trial runs the kind lint on it; a new field undeclared or failing the lint is refused\""
+      - "    Reviewed option: {\"id\": \"declared-and-linted\", \"label\": \"A rule or option adding a field declares it as data (kind, name, type); the put's trial runs the kind lint on it; a new field undeclared or failing the lint is refused\"}"
+      - '    Additional effects: none'
+      - "  Option reserved-names-only: \"Each backticked single word in a rule's or option's text is looked up in the reserved names; a hit is refused; nothing is declared\""
+      - "    Reviewed option: {\"id\": \"reserved-names-only\", \"label\": \"Each backticked single word in a rule's or option's text is looked up in the reserved names; a hit is refused; nothing is declared\"}"
+      - '    Additional effects: none'
+      - '  Option nothing: "As today: a field a rule names is first linted when the field is built; no rule checks it earlier"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: a field a rule names is first linted when the field is built; no rule checks it earlier"}'
+      - '    Additional effects: none'
+      - "  Option declared-on-option: \"An option that adds a field to a kind declares it in `declares`, by kind and field name, in the kind file's shape; the put's trial lints it; a field named only in prose is linted at build.\" [proposed]"
+      - '    Proposal: {"chose": "declared-on-option", "heard": "The owner asked Fable to design the two holding rules.", "why": "Free text cannot show a coined field, so only the declared half can be proved."}'
+      - "    Reviewed option: {\"id\": \"declared-on-option\", \"label\": \"An option that adds a field to a kind declares it in `declares`, by kind and field name, in the kind file's shape; the put's trial lints it; a field named only in prose is linted at build.\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "writes", "because": ["decision/fix-the-class", "decision/deterministic-first"], "src": [{"location": "src/ogy/kindtrial.py#refused", "revision": "unknown"}, {"location": "src/ogy/kindtrial.py#_with", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+  meaning: f4dda3e8274bb1975297a4a0b2cade9c03b0d13885694b8a48dcc1870a48bff7
+at: '2026-12-10T21:45:31+01:00'
+binding: 6507a606343ea63d70153a7e0ddcd8e4e51108adde92fe3f401e051c2464875d

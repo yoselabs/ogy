@@ -1,0 +1,5 @@
+id: kb-drifts-from-code
+kind: pain
+area: checks
+says: A change in the code could break the knowledge base, and nobody saw it until much later.
+wanted: The knowledge base lives in Git next to the code, and every commit that changes it passes ogy check.

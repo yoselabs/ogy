@@ -1,0 +1,4 @@
+id: null-in-sets-is-no
+kind: decision
+area: writes
+says: "`null` in an option's sets is the one way to say no, not now or removed: under that option the entry does not exist."

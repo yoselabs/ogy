@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-18T23:31:43+00:00'
+where: unknown
+by: agent
+before:
+  decision/review-triage: 3bd4b86536d4c40a0476beb44510ab339bdc520e990b5d84139def090365040a
+after:
+  decision/review-triage:
+reason: product/review/decision/review-delegation
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

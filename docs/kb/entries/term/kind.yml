@@ -1,0 +1,4 @@
+id: kind
+kind: term
+area: shared
+says: A sort of entry; its file lists fields, links, checks; not a field type.

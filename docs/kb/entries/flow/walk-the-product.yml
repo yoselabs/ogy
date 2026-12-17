@@ -1,0 +1,6 @@
+id: walk-the-product
+kind: flow
+area: inspection
+says: 'ogy lets the owner walk a workflow as a person would: the words of each step, the buttons of its choices, the hop into the workflow it calls and what it changes.'
+because:
+- pain/decisions-go-back-and-forth

@@ -1,0 +1,21 @@
+id: inspection-projection
+kind: term
+area: viewing
+says: 'What one inspection returns: the entries, parts, links and findings of one state of the knowledge base; reproducible from that state and never kept in the knowledge base.'
+src:
+- location: src/ogy/inspect.py#inspect
+  revision: unknown
+because:
+- decision/contextual-view-structure
+- decision/board-read-model-home
+facts:
+  snapshot: {}
+  relations: {}
+  ontology: {}
+  entries: {}
+  parts: {}
+  findings: {}
+  diagnostics:
+    says: diagnostics
+  models:
+    says: models

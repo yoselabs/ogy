@@ -1,0 +1,14 @@
+id: exit-codes
+kind: parameter
+area: mcp
+says: How a command ends; over MCP the codes 2 to 4 are tool errors.
+src:
+- location: src/ogy/verdict.py#Verdict
+  revision: unknown
+value:
+- 0 ok
+- 1 findings
+- 2 usage
+- 3 refused
+- 4 not found
+unit: one of

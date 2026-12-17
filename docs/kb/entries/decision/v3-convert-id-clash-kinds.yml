@@ -1,0 +1,17 @@
+id: v3-convert-id-clash-kinds
+kind: decision
+area: kind-model
+says: v1 holds an entity and a term of one id, and a principle and a decision of one id (5 groups); v3 ids are global. What does the conversion do with each pair?
+because:
+- decision/v3-convert-v1-answers
+options:
+- id: merge
+  label: Merge each pair into one v3 entry that keeps the id and carries both sentences
+- id: refuse
+  label: Refuse both sides of the pair, as today, and list them for you
+- id: rename
+  label: One side keeps the id; you name a new v3 id for the other, pair by pair
+proposal:
+  chose: merge
+  why: A pair of one id names one concept twice; merging keeps both sentences and invents no id, as the rule and decision pairs show.
+  heard: 'The coordinator relayed that this id rule is the gap behind class A (10 decisions); lean: merge both.'

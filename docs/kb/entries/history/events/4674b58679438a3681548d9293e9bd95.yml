@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-26T22:19:16+00:00'
+where: unknown
+by: agent
+before:
+  decision/why-changes-are-measured: bb2e88bb8ee7727cea8f4571c913a30b838bc9e90afb70fb771517ee93efb46e
+after:
+  decision/why-changes-are-measured:
+reason: product/capture/decision/pain-kind
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

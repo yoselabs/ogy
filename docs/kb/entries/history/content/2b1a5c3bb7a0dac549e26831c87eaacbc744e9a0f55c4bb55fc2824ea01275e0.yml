@@ -1,0 +1,4 @@
+id: layer-wording
+kind: decision
+area: language
+says: The term layer still says business, technical or implementation; the layers are now the folders product and software. Which meaning does the glossary keep?

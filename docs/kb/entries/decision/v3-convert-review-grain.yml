@@ -1,0 +1,16 @@
+id: v3-convert-review-grain
+kind: decision
+area: kind-model
+says: In that conversion review, how many answers go on one review card?
+because:
+- decision/v3-convert-v1-answers
+options:
+- id: per-row-area
+  label: One review card per design-v3 §9 disposition row and area
+- id: per-area
+  label: One review card per area
+- id: per-answer
+  label: One review card per answer
+proposal:
+  chose: per-row-area
+  why: Review cards stay about one kind of change, so a yes means something, yet there are tens of review cards, not hundreds.

@@ -1,0 +1,14 @@
+id: goal-realized-by-capability
+kind: decision
+area: kind-model
+says: Is a goal that no capability realizes work left, or does the goal guidance stay prose?
+options:
+- id: work
+  label: A goal no capability realizes is work left (unused) until a capability realizes it
+- id: prose
+  label: Drop the requirement; a goal may have no capability
+- id: work-no-capability
+  label: A goal no capability realizes is work left, read `no-capability`, until a capability realizes it
+proposal:
+  chose: work-no-capability
+  why: '`software/ontology/decision/goal-status-word` (answered no-capability on 2026-11-27) later named this row `no-capability`, and `ogy work` prints it so; the chosen line here still says `unused`. Codex cross-vendor reading 2026-12-02 (docs/research/2026-12-02-codex-cross-vendor-reading.md, section 2). Before: work.'

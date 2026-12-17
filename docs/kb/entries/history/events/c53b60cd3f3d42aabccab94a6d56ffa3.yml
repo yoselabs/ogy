@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/area-entry: ca2cdbfb56b78bd2a355a3f50922772dc585cec8e0fa680208f7fd15369bda24
+after:
+  decision/area-entry: ca2cdbfb56b78bd2a355a3f50922772dc585cec8e0fa680208f7fd15369bda24
+choice:
+  decision: decision/area-entry
+  option: area-yml-unlike
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/area-entry
+  targets: {}
+  effects:
+    decision/area-entry#area-yml: d3c1b93aced8b0b7543ec4a04c8684f77da7a073efe4fc1257f8fc502a0ecdeb
+    decision/area-entry#none: 77e5900ee2ef6e4f195b5ae93d5694db066fc38bce095ff54b706a81ada7ed33
+    decision/area-entry#area-yml-unlike: f8c0ef636f766c829807bdc5c06bf7a1f4488c8bbfc3538f090b384c5151e79f
+  authority:
+    decision/area-entry:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/area-entry
+      lines:
+      - 'decision/area-entry: "Does each area get an entry of its own, and what does it hold?"'
+      - '  Common effects: none'
+      - '  Option area-yml: "An area.yml per area: says (what the area covers) and distinct (what belongs in a neighbouring area)"'
+      - '    Reviewed option: {"id": "area-yml", "label": "An area.yml per area: says (what the area covers) and distinct (what belongs in a neighbouring area)"}'
+      - '    Additional effects: none'
+      - '  Option none: "No area entry: an area is only a folder"'
+      - '    Reviewed option: {"id": "none", "label": "No area entry: an area is only a folder"}'
+      - '    Additional effects: none'
+      - '  Option area-yml-unlike: "An area.yml per area: `says` (what the area covers, ending with what is not here) and `unlike` (links to the neighbouring areas)" [proposed]'
+      - '    Proposal: {"chose": "area-yml-unlike", "why": "`software/ontology/decision/area-unlike-links` renamed `distinct` to `unlike` and made it links to areas; the rule and the decided line here still say `distinct`."}'
+      - '    Reviewed option: {"id": "area-yml-unlike", "label": "An area.yml per area: `says` (what the area covers, ending with what is not here) and `unlike` (links to the neighbouring areas)"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 03e47d72bf906b0a6b09182b6a2232c503e4ee14e718e60ca245fdbbb8eebc04
+at: '2026-12-03T01:47:01+01:00'
+binding: 4c61b68ea120fe9b053b622a29fbc1b06a5f371ec43f7f2e23143e8607990a43

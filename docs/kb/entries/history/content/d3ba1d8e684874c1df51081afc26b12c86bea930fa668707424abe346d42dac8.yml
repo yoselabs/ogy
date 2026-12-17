@@ -1,0 +1,4 @@
+id: glossary
+kind: term
+area: shared
+says: The one global list kb/glossary/terms.yml of terms; it is YAML only, printed by ogy glossary and never generated as a Markdown document.

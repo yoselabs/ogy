@@ -1,0 +1,70 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  term/board-card: 672dc18b322fd6c7c4897f256fba96af2c836680431d19eeb6c38db211932656
+  term/review-round-card: 7006d9b5ea49b8d65770a2b1647479a874cb40318149379f168705c0efd263c6
+  decision/card-senses: f42ed309816e92318ff1c7b77763f11e4cc33b5ebf2bbd3d421f51ac084488e9
+after:
+  term/board-card: 672dc18b322fd6c7c4897f256fba96af2c836680431d19eeb6c38db211932656
+  term/review-round-card: 7006d9b5ea49b8d65770a2b1647479a874cb40318149379f168705c0efd263c6
+  decision/card-senses: f42ed309816e92318ff1c7b77763f11e4cc33b5ebf2bbd3d421f51ac084488e9
+choice:
+  decision: decision/card-senses
+  option: split
+said: 'Takes the three recommendations: neighbours at put, rewrite the sweep findings, split card'
+receipt:
+  cards:
+  - decision/card-senses
+  targets:
+    term/board-card: 672dc18b322fd6c7c4897f256fba96af2c836680431d19eeb6c38db211932656
+    term/review-round-card: 7006d9b5ea49b8d65770a2b1647479a874cb40318149379f168705c0efd263c6
+  effects:
+    decision/card-senses#split: 68ceb3c955062c0f89567cdcec8b68912d4f43c0d93affeba27a1b3ca4059e0c
+    decision/card-senses#nothing: edd73ed68922458c4ef82da5491d28900e1ce1e1de67d83ee0f09f8ae215ce73
+  authority:
+    decision/card-senses:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/card-senses
+      lines:
+      - 'decision/card-senses: "The term `product/shared/term/review-card` gives `card` the review round sense, yet most uses mean a box on the board. Do review card and board card become terms?"'
+      - '  Common effects: none'
+      - '  Option split: "Add review card and board card; the term with the bare word `card` is then removed" [proposed]'
+      - '    Proposal: {"chose": "split", "why": "The answered decision asks for one term per sense; the board sense has no term today, so text cannot tell the two apart."}'
+      - '    Reviewed option: {"id": "split", "label": "Add review card and board card; the term with the bare word `card` is then removed", "sets": {"term/board-card": {"says": "One box on the board that stands for an entry."}, "term/review-round-card": {"says": "One numbered item of a review round, a question or a sentence to agree."}}}'
+      - '    term/board-card.says: unchanged "One box on the board that stands for an entry."'
+      - '    term/review-round-card.says: unchanged "One numbered item of a review round, a question or a sentence to agree."'
+      - '  Option nothing: "Keep `card` with its review round sense only, and add no term"'
+      - '    Reviewed option: {"id": "nothing", "label": "Keep `card` with its review round sense only, and add no term", "sets": {"term/board-card": null, "term/review-round-card": null}}'
+      - '    term/board-card: {"area": "shared", "id": "board-card", "kind": "term", "says": "One box on the board that stands for an entry."} -> remove entry'
+      - '    term/review-round-card: {"area": "shared", "id": "review-round-card", "kind": "term", "says": "One numbered item of a review round, a question or a sentence to agree."} -> remove entry'
+      - '  Question details: {"area": "language", "because": ["decision/word-senses"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    term/board-card: {"area": "shared", "id": "board-card", "kind": "term", "says": "One box on the board that stands for an entry."}'
+      - '    term/review-round-card: {"area": "shared", "id": "review-round-card", "kind": "term", "says": "One numbered item of a review round, a question or a sentence to agree."}'
+      targets:
+      - term/board-card
+      - term/review-round-card
+  meaning: b5a26120b572c0fb7bb27d37716f8347bf8f2269317e7e35761d1ea9b9930852
+base:
+  term/board-card:
+    id: board-card
+    kind: term
+    area: shared
+    says: One box on the board that stands for an entry.
+  term/review-round-card:
+    id: review-round-card
+    kind: term
+    area: shared
+    says: One numbered item of a review round, a question or a sentence to agree.
+at: '2026-12-02T03:02:25+01:00'
+binding: 46628319f8b99e62e6f53a09ff63d86eaf2e256ce43d86f98096f14da07af217

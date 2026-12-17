@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/harm-names: 1ae1428150c3f3ce2e0379917956d3095f07a59dddda3aa6ddef4cee04af4d9e
+after:
+  decision/harm-names: 1ae1428150c3f3ce2e0379917956d3095f07a59dddda3aa6ddef4cee04af4d9e
+choice:
+  decision: decision/harm-names
+  option: no-copy
+said: 'A: drop the drifted harm-tags copy'
+receipt:
+  cards:
+  - decision/harm-names
+  targets: {}
+  effects:
+    decision/harm-names#rename: 435e178f8ba36b6b6f7f10a8c22259af3427917c50c67c0c7c5957aaa626c1cc
+    decision/harm-names#keep: 5769dabb6905c38ebe7e104a6b6e46de6afa127c5ca398eb623bbe0628a3a6ee
+    decision/harm-names#no-copy: e149c2ecf884853f21dafdcd5aa1ba4a1c54a7847671d6f36648bdd1163e77bd
+  authority:
+    decision/harm-names:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/harm-names
+      lines:
+      - 'decision/harm-names: "Which harm tags does the ontology keep?"'
+      - '  Common effects: none'
+      - '  Option rename: "authorization for who-is-allowed; moves-money goes"'
+      - '    Reviewed option: {"id": "rename", "label": "authorization for who-is-allowed; moves-money goes"}'
+      - '    Additional effects: none'
+      - '  Option keep: "Keep the five tags"'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the five tags"}'
+      - '    Additional effects: none'
+      - '  Option no-copy: "As rename in ontology.yml, which declares tells-outside, irreversible and authorization; the enum product/review/enum/harm-tags, a drifted copy that still holds structure, is removed" [proposed]'
+      - "    Proposal: {\"chose\": \"no-copy\", \"why\": \"Found while building harm-names (2026-11-28): structure left ogy with the decision kind's structure flag (commit 4530b5b, decision flexibility-needs-evidence), so the copy drifted; lists-copied-from-shipped-files removed four such copies, and one owner per fact.\"}"
+      - '    Reviewed option: {"id": "no-copy", "label": "As rename in ontology.yml, which declares tells-outside, irreversible and authorization; the enum product/review/enum/harm-tags, a drifted copy that still holds structure, is removed"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 6cd11ed17a75b3599283bc140c9b9973375d7d5eab06136598db5a1ce77abb0b
+at: '2026-11-28T15:02:00+01:00'
+binding: b4006af2dce83ee4d7de5fcc035564c17009be4e0974a3e290ee03a020375a38

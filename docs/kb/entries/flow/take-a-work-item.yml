@@ -1,0 +1,29 @@
+id: take-a-work-item
+kind: flow
+area: inspection
+says: An agent takes one work item and reads, in one print, everything it rests on before building it.
+src:
+- location: src/ogy/brief.py#brief
+  revision: unknown
+because:
+- pain/tasks-drift
+steps:
+- id: read
+  who: actor/agent
+  does: "The agent runs ogy work with the entry's address and reads its brief: the entry and its work, the why above it (its parents and every because and realizes link up), the decisions that set any of them, and what links to it or that it links to, one hop, by field."
+  outcomes:
+  - id: read
+    label: Read the brief
+    to:
+      complete: The agent knows what the item is for, what was decided and what it touches, without reading the files.
+  mode: choice
+entries:
+- id: start
+  kind: start
+  source: actor/agent
+  to: flow/take-a-work-item#steps/read
+- id: work
+  kind: interaction
+  source: actor/agent
+  to: flow/take-a-work-item#steps/read
+  via: ogy work [area | address]

@@ -1,0 +1,17 @@
+id: decision-stands-alone
+kind: decision
+area: kind-model
+says: May a decision stand alone, its chosen option being the record, with a rule written only where a test could catch it broken?
+options:
+- id: alone
+  label: Yes; a rule only where a test could catch it broken
+- id: alone-and-sort
+  label: Yes, and sort the 60 mirror rules now
+- id: always-sets
+  label: No; every decision keeps setting an entry
+- id: rule-needs-link
+  label: A decision may stand alone; a software rule is refused at put unless it constrains, is satisfied in the same write, or has a proof
+proposal:
+  chose: rule-needs-link
+  why: 66 of 75 rules link to nothing and have no proof; a rule nothing reaches checks nothing.
+  heard: Find every similar case and fix it all; preventive detection is our constitution.

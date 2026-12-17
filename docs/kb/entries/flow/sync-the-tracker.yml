@@ -1,0 +1,29 @@
+id: sync-the-tracker
+kind: flow
+area: inspection
+says: An agent or the owner brings the tracker's ogy tasks in line with the work left.
+src:
+- location: tools/ogy_beads.py#plan
+  revision: unknown
+because:
+- pain/tasks-drift
+steps:
+- id: sync
+  who: actor/agent
+  does: The agent runs just tasks to see the plan (create, rewrite and close by external ref; close a decision's task once a kind file cites its decision), and just tasks --apply to write it.
+  outcomes:
+  - id: sync
+    label: Sync the tracker
+    to:
+      complete: Each work item has one task in the tracker that matches it, and no task outlives its work.
+  mode: choice
+entries:
+- id: start
+  kind: start
+  source: actor/agent
+  to: flow/sync-the-tracker#steps/sync
+- id: tasks-runner
+  kind: interaction
+  source: actor/agent
+  to: flow/sync-the-tracker#steps/sync
+  via: just tasks [--rev HEAD] [--apply]

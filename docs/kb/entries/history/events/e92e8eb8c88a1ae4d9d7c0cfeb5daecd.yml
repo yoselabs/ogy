@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-26T02:55:09+01:00'
+where: unknown
+by: agent
+before:
+  flow/write-under-the-lock: b50dd5dcfd695eba5493d707db317e23f2c892fa4a51c420f97ce8a3607f40cf
+after:
+  flow/write-under-the-lock: 0100ec9b57c51841a7a58cd53cd79aea8de02e9b61762029f8e34120d5a80a49
+reason: software/ontology/decision/software-workflow-start
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

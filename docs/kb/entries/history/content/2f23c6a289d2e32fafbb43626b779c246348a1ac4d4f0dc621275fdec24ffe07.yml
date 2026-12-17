@@ -1,0 +1,16 @@
+id: question-asked-before
+kind: decision
+area: writes
+says: A new decision may ask what another already asks. Should its put print the closest existing questions?
+because:
+- decision/fix-the-class
+options:
+- id: print-matches
+  label: A put that adds a decision prints the closest live and removed questions from ogy find; it never refuses
+- id: nothing
+  label: "As today: search is the agent's habit"
+- id: ranked-with-rules
+  label: The put ranks the 3 nearest by rare words, with word stems, over id, title, question, labels and decided lines of decisions and rules; it never refuses
+proposal:
+  chose: ranked-with-rules
+  why: 'Fable measured it on 15 known pairs: the built printer found the older decision 3 times, this ranking 14 times, and it ranked the 5 outdated rules first or second.'

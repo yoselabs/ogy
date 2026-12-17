@@ -1,0 +1,16 @@
+id: inspection-context
+kind: parameter
+area: viewing
+says: The places where the board shows an entry; each has its own layout of the same facts.
+because:
+- decision/contextual-view-structure
+- decision/board-read-model-home
+value:
+- board
+- tooltip
+- pinned
+- search
+- relation
+- walk
+- legend
+unit: one of

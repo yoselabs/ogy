@@ -1,0 +1,15 @@
+id: lists-in-text-link
+kind: decision
+area: writes
+says: 'Sentences copy closed lists (interface forms, inspection contexts) and drift: one decided line lists `library`, which the kind no longer has. Should naming three members of one enum or kind-file list require a link to it?'
+because:
+- decision/fix-the-class
+options:
+- id: link-required
+  label: Text that names three or more members of one enum or kind-file list must link to it (a backticked address); otherwise work
+- id: nothing
+  label: As today
+proposal:
+  chose: link-required
+  why: A copied list drifts; a link cannot.
+  heard: Find every similar case and fix it all; preventive detection is our constitution.

@@ -1,0 +1,15 @@
+id: why-kb-checked-in-git
+kind: decision
+area: checks
+says: Why keep the knowledge base in Git and check every commit?
+options:
+- id: this-pain
+  label: 'Yes, that is the pain: keep the goal'
+  sets:
+    pain/kb-drifts-from-code:
+      wanted: The knowledge base lives in Git next to the code, and every commit that changes it passes ogy check.
+- id: drop
+  label: Not a goal of ogy
+proposal:
+  chose: this-pain
+  why: A guess from what the code does; the owner's words replace it.

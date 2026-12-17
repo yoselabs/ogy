@@ -1,0 +1,18 @@
+id: relayed-reason-wait
+kind: decision
+area: inspection
+says: Where does the reason of a relayed assignment wait, once the review card is answered "given to me, reason not known"?
+because:
+- pain/agent-guesses-next-step
+- decision/relayed-why
+- decision/because-as-evidence
+options:
+- id: side-wait
+  label: 'The goal carries because: unknown, listed as an owner wait that never stops work and stays until answered'
+- id: stops
+  label: The owed reason is a why wait and stops everything until it is answered
+- id: bead
+  label: A bead for the person who relayed it; the knowledge base records nothing owed
+proposal:
+  chose: side-wait
+  why: Keeps the reason never guessed, and a third party's silence does not freeze the work.

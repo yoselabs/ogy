@@ -1,0 +1,27 @@
+id: new-field-declared-and-linted
+kind: decision
+area: writes
+says: "A rule can coin a field the kind lint first sees at build. Is a rule or option naming a new field refused unless it declares the field and the field passes the kind lint at put? — Merged rule: An option that adds a field to a kind declares it in `declares`, by kind and field name, in the kind file's field shape; the put's trial adds it to that kind in memory and runs the kind lint, and a put whose declared field fails the lint is refused."
+because:
+- decision/fix-the-class
+- decision/deterministic-first
+options:
+- id: declared-and-linted
+  label: A rule or option adding a field declares it as data (kind, name, type); the put's trial runs the kind lint on it; a new field undeclared or failing the lint is refused
+- id: reserved-names-only
+  label: Each backticked single word in a rule's or option's text is looked up in the reserved names; a hit is refused; nothing is declared
+- id: nothing
+  label: 'As today: a field a rule names is first linted when the field is built; no rule checks it earlier'
+- id: declared-on-option
+  label: An option that adds a field to a kind declares it in `declares`, by kind and field name, in the kind file's shape; the put's trial lints it; a field named only in prose is linted at build.
+proposal:
+  chose: declared-on-option
+  why: Free text cannot show a coined field, so only the declared half can be proved.
+  heard: The owner asked Fable to design the two holding rules.
+src:
+- location: src/ogy/kindtrial.py#refused
+  revision: unknown
+- location: src/ogy/kindtrial.py#_with
+  revision: unknown
+applies_to:
+- term/decision

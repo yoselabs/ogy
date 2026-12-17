@@ -1,0 +1,63 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/work-types: 47db2c7bc77242a4bce3d76ef291f0b8a6014b758bd300d7ca5ea79ae9ac5529
+after:
+  decision/work-types: 47db2c7bc77242a4bce3d76ef291f0b8a6014b758bd300d7ca5ea79ae9ac5529
+choice:
+  decision: decision/work-types
+  option: type-from-rule
+said: "Yes to Fable's picks: the principle that what is missing is computed, row type from its rule, no-capability for goals, both to-do rules, card 13 as reworded, the because line as shortened"
+receipt:
+  cards:
+  - decision/work-types
+  targets: {}
+  effects:
+    decision/work-types#three-types: 236181f38fb1f62c1de9c953dca3391685e4013ea65712cc8e85d898e203641c
+    decision/work-types#two-types: 2e1a918852f4193743db8b41fc6799b1fa21f644df1a0dd8309803964430c87f
+    decision/work-types#no: e3131d35f80f4eceaddf03261f1d21b18f9a8445e5cc29c43703c130b7b761cf
+    decision/work-types#meaning-design-build: 925a038408c15aed3c82043e4debf83fa6ea2acf734087137f676d466f8faf08
+    decision/work-types#discover-design-build: 725c759a97fe6e14ae38a8a4b2538ff800a88a9ba6dc0ea516f9dc40b81db201
+    decision/work-types#type-from-rule: 5b90ec82e61edc2040d6b94409d74dc79a1d1acebe10faa6378cbc32e05cdf30
+  authority:
+    decision/work-types:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/work-types
+      lines:
+      - 'decision/work-types: "Does ogy work say what type of work each row is, and for whom?"'
+      - '  Common effects: none'
+      - '  Option three-types: "meaning, model, build; computed, never stored; each requires rule says which"'
+      - '    Reviewed option: {"id": "three-types", "label": "meaning, model, build; computed, never stored; each requires rule says which"}'
+      - '    Additional effects: none'
+      - '  Option two-types: "meaning and build only"'
+      - '    Reviewed option: {"id": "two-types", "label": "meaning and build only"}'
+      - '    Additional effects: none'
+      - '  Option no: "As today: one list"'
+      - '    Reviewed option: {"id": "no", "label": "As today: one list"}'
+      - '    Additional effects: none'
+      - '  Option meaning-design-build: "Three types named meaning (the why is missing), design (the description has a gap: a rule nothing checks, a state with no handler) and build (to implement or prove)"'
+      - '    Reviewed option: {"id": "meaning-design-build", "label": "Three types named meaning (the why is missing), design (the description has a gap: a rule nothing checks, a state with no handler) and build (to implement or prove)"}'
+      - '    Additional effects: none'
+      - '  Option discover-design-build: "Three types named discover (the why is missing: a capability with no goal or no workflow, a goal no capability realizes, a workflow that realizes no capability), design (the description has a gap) and build (to implement or prove)"'
+      - '    Reviewed option: {"id": "discover-design-build", "label": "Three types named discover (the why is missing: a capability with no goal or no workflow, a goal no capability realizes, a workflow that realizes no capability), design (the description has a gap) and build (to implement or prove)"}'
+      - '    Additional effects: none'
+      - "  Option type-from-rule: \"Each row's type comes from its rule, not from a list of kinds: why missing when the unmet rule follows a why link upward (because, realizes), design for any other gap below, build for a missing proof; the list discover is dropped\" [proposed]"
+      - "    Proposal: {\"chose\": \"type-from-rule\", \"heard\": \"There are upward and downward missing dependencies; everything missing should be calculated from the ontology data and its field rules.\", \"why\": \"Fable audit (2026-11-27): the heading 'the why is missing' is chosen by a hand list of kinds and 7 of its 13 rows in ogy are not about a missing why (no-workflow on a capability). The owner's split, upward and downward missing links, sorts them from the rule itself, as requirements traceability does (orphans upward, uncovered downward).\"}"
+      - "    Reviewed option: {\"id\": \"type-from-rule\", \"label\": \"Each row's type comes from its rule, not from a list of kinds: why missing when the unmet rule follows a why link upward (because, realizes), design for any other gap below, build for a missing proof; the list discover is dropped\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: e19aad2e320804e2aa487da550d526464b786edc60c774adb245ffc56beb33fa
+at: '2026-11-27T04:36:54+01:00'
+binding: 0a9cd9813582487958ab8e514514576ee69baef92befb7fd9e59dcfd5c51ab80

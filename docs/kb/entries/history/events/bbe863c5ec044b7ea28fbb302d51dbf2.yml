@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/design-reference: b386cec2077771fbf99c59b535dab6beb3ca805bc171d21ad645de8c6930392c
+after:
+  decision/design-reference: b386cec2077771fbf99c59b535dab6beb3ca805bc171d21ad645de8c6930392c
+choice:
+  decision: decision/design-reference
+  option: not-now
+said: A on the last fifteen, with the shared-entries rule dropped because the kind files already say where shared entries live
+receipt:
+  cards:
+  - decision/design-reference
+  targets: {}
+  effects:
+    decision/design-reference#evidence-scheme: 310648c9ac5c027059b574a74daae3cb5a5584e479f2f724d275a077893de328
+    decision/design-reference#field: 54852448be84011d50feb3617a75540600ea7dc83d8be646a9a99461af365451
+    decision/design-reference#not-now: 479a3071a0c7fa75101861e8fcbceb812755c8deb2c5977c0c5f186f80c8f10e
+  authority:
+    decision/design-reference:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/design-reference
+      lines:
+      - 'decision/design-reference: "Where does a workflow or an interface keep the reference to its drawn frame in a drawing tool?"'
+      - '  Common effects: none'
+      - '  Option evidence-scheme: "A third scheme of src for an outside frame, one mechanism for every kind; ogy stores the reference and reads nothing"'
+      - '    Reviewed option: {"id": "evidence-scheme", "label": "A third scheme of src for an outside frame, one mechanism for every kind; ogy stores the reference and reads nothing"}'
+      - '    Additional effects: none'
+      - '  Option field: "A field on interface holding the frame reference"'
+      - '    Reviewed option: {"id": "field", "label": "A field on interface holding the frame reference"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Nothing until the first entry has a real frame; then the scheme" [proposed]'
+      - '    Proposal: {"chose": "not-now", "why": "No real frame exists to reference; when one does, src already means where an entry comes from and covers workflow, step and interface alike."}'
+      - '    Reviewed option: {"id": "not-now", "label": "Nothing until the first entry has a real frame; then the scheme"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 5ee252da1975b3b35ebfe121ddf9fdee90cbfebfb9cd4b143c533693a4f9f660
+at: '2026-11-28T02:33:49+01:00'
+binding: b7af71db9556e131b3abdaabcb7cf1a42cd42bf022f70ffaa8a1c6965d3be3ec

@@ -1,0 +1,4 @@
+id: software-ontology-ships-with-ogy
+kind: decision
+area: kind-model
+says: The software ontology is shipped inside ogy under ontologies/software.

@@ -1,0 +1,7 @@
+id: task-label
+kind: parameter
+area: inspection
+says: 'The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work.'
+value:
+- kb
+unit: one of

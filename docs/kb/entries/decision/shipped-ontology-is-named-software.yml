@@ -1,0 +1,4 @@
+id: shipped-ontology-is-named-software
+kind: decision
+area: kind-model
+says: The shipped ontology is named software.

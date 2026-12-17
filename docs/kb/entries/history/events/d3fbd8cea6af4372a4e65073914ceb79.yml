@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/lifecycle-grouping: 30d1311f0d9e47a5dbf956f1e9ec73810594bd5516784307af5ddc750acc7e71
+after:
+  decision/lifecycle-grouping: 30d1311f0d9e47a5dbf956f1e9ec73810594bd5516784307af5ddc750acc7e71
+choice:
+  decision: decision/lifecycle-grouping
+  option: reached-check
+said: "Yes to Fable's picks on batch 2: no new audience actors, software areas named after product areas, steps shared by calls, infrastructure later, the three unused rules, create always, the reached-state check, and the return workflow in the fixture"
+receipt:
+  cards:
+  - decision/lifecycle-grouping
+  targets: {}
+  effects:
+    decision/lifecycle-grouping#reached-check: b23699a863d2337eaff7ee0ee98afc6615a8b14499d729426ee1a0cfb831e1a2
+    decision/lifecycle-grouping#grouping: 00ff51168b6401b1d382728d35e38960b03205887a665ff24b028cb1d569ed92
+    decision/lifecycle-grouping#none: 5069caff65f07ef4c3e00ad4f0220f3de8cdd4003402ba312e70e6da166a8d62
+  authority:
+    decision/lifecycle-grouping:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/lifecycle-grouping
+      lines:
+      - 'decision/lifecycle-grouping: "When an entity has more than one lifecycle (a loan is requested, then lent, then returned; its fee is due, then paid), does ogy only report a state nothing reaches, or also group states into named lifecycles?"'
+      - '  Common effects: none'
+      - '  Option reached-check: "Only the check that a state no transition leads to is work `unused`; a second lifecycle is an enum attribute or its own entity" [proposed]'
+      - "    Proposal: {\"chose\": \"reached-check\", \"why\": \"One requires line on state. It finds 2 states in ogy's KB, both initial (entry nobody-agreed, decision question-waiting), so it depends on create-on-a-lifecycle; 0 in the fixture.\"}"
+      - '    Reviewed option: {"id": "reached-check", "label": "Only the check that a state no transition leads to is work `unused`; a second lifecycle is an enum attribute or its own entity"}'
+      - '    Additional effects: none'
+      - '  Option grouping: "A lifecycle grouping field or kind on states, besides the check"'
+      - '    Reviewed option: {"id": "grouping", "label": "A lifecycle grouping field or kind on states, besides the check"}'
+      - '    Additional effects: none'
+      - '  Option none: "Neither"'
+      - '    Reviewed option: {"id": "none", "label": "Neither"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: a4133f08caeaab9a1e906c9965f5a7c4df352b70d445ece3a018fb38f3c7cfe4
+at: '2026-11-28T02:17:00+01:00'
+binding: 6138cfcf187e14e4e68b8c47ca862ff6a2137fb58fc712ce9ce87249ba3843d1

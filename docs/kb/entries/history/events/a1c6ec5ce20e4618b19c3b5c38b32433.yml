@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/unknown-words: 57a933522155163d1c226d5179df1d81e0caafb2fd22e4c9c5229254ce83776a
+after:
+  decision/unknown-words: 57a933522155163d1c226d5179df1d81e0caafb2fd22e4c9c5229254ce83776a
+choice:
+  decision: decision/unknown-words
+  option: capitalised-hint
+said: 'Agrees with all nine: write plan, area ranking, verdict home, split, ranked neighbours, commands resolve, changes link, unknown words, one home'
+receipt:
+  cards:
+  - decision/unknown-words
+  targets: {}
+  effects:
+    decision/unknown-words#capitalised-hint: ba66b86f95b10c6818d7cc88e0cfa1c3d9eb291883d50ef229b85279b5721440
+    decision/unknown-words#refuse-unknown: 83347fc63901612c3db62c1f9ed0d1b31fa11a0667450e8335cf463099949497
+    decision/unknown-words#nothing: b770db8cd2524db51a6fcba49a927f1d74baa7c7360c7319fc657815d5bd1704
+  authority:
+    decision/unknown-words:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/unknown-words
+      lines:
+      - 'decision/unknown-words: "Should a word in new text that is neither common English nor a glossary term nor an entry id be refused, or flagged as a term candidate?"'
+      - '  Common effects: none'
+      - '  Option capitalised-hint: "No refusal: a capitalised word mid-sentence that is no term, entry or known tool name is work, asking for a term or an enum" [proposed]'
+      - '    Proposal: {"chose": "capitalised-hint", "heard": "Words a new entry uses that the glossary lacks raise an error, or are marked as entities", "why": "The refusal would flag a third to half of all entries and still miss zoom; the capitalised hint caught the band names at 17 flags."}'
+      - '    Reviewed option: {"id": "capitalised-hint", "label": "No refusal: a capitalised word mid-sentence that is no term, entry or known tool name is work, asking for a term or an enum"}'
+      - '    Additional effects: none'
+      - '  Option refuse-unknown: "A word outside a common-English list, the glossary and entry ids is refused at write"'
+      - '    Reviewed option: {"id": "refuse-unknown", "label": "A word outside a common-English list, the glossary and entry ids is refused at write"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "As today: special words are caught by the bare-word and named-entry checks only"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: special words are caught by the bare-word and named-entry checks only"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "language", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 8ca4155d753e6ed413704b4bfd0b6cc21b3cdd8a88d57a4f4ca2a40e97d1d8c7
+at: '2026-12-02T06:22:08+01:00'
+binding: ddb285f9cef51df256657262c868dab52848ed6761043937bfcb8c0305f121ba

@@ -1,0 +1,13 @@
+id: command-inputs-are-accepted
+kind: decision
+area: kind-model
+says: A command line interface says how it is invoked in `invoked_as` (for example `library borrow <tool> <member>`) and may link the data it takes in with `accepts`. Must every placeholder in `invoked_as` be matched by an accepted entity or attribute, with ogy check reporting one that is not?
+options:
+- id: text-only
+  label: 'No: invoked_as is documentation; accepts says the data on its own'
+- id: checked
+  label: 'Yes: each placeholder must be matched by an accepted entity or attribute, and check reports one that is not'
+proposal:
+  chose: checked
+  why: A command whose placeholders are not linked to data cannot be drawn as inputs, impact-checked or compared with the entities it changes; the match is cheap to check.
+  heard: Asked whether tool and member in a command are only text, or data the ontology defines and the board could draw as inputs.

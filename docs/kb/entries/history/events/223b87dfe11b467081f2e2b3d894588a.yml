@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/interface-area: 765ad3be60c640bdfd132372638234aeef90485167c08397744c4dc05a54d5d8
+after:
+  decision/interface-area: 765ad3be60c640bdfd132372638234aeef90485167c08397744c4dc05a54d5d8
+choice:
+  decision: decision/interface-area
+  option: steps-area
+said: "Yes to Fable's picks on batch 2: no new audience actors, software areas named after product areas, steps shared by calls, infrastructure later, the three unused rules, create always, the reached-state check, and the return workflow in the fixture"
+receipt:
+  cards:
+  - decision/interface-area
+  targets: {}
+  effects:
+    decision/interface-area#steps-area: e76392129374b214e690e8c429e16d1d23dfe1c268ba60b1c0be3de484213e97
+    decision/interface-area#shared-area: 2242a58053566e04d90b09e709a2dc2920dfc7a78cd49c8f1f0c4c923215528e
+    decision/interface-area#form-area: aefb3dd4a9ee715fc0d12269472223334c39da714fac2d87d88f6c66bcd6616f
+    decision/interface-area#split-command: 4db6bebe4f3b97e6bd89801982625ce4955c1e638e8612996db076eaa4967b66
+  authority:
+    decision/interface-area:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/interface-area
+      lines:
+      - 'decision/interface-area: "In which area does an interface live, and what happens when it serves steps of two areas?"'
+      - '  Common effects: none'
+      - '  Option steps-area: "The step exists once: an interface lives in the area of the workflow that owns its step, and another workflow that needs the same step calls that workflow (from its start; when the shared step is not the start, it becomes a workflow of its own that both call). An interface that still serves steps of two areas is listed as work. A command that behaves differently per workflow is split by a flag or subcommand, each served by its own interface, so check --landing gets one" [proposed]'
+      - '    Proposal: {"chose": "steps-area", "why": "In all four cases the command does the same thing in both workflows, so the duplicate is the step, not the command: hand-over runs the same check as check-and-land. A call removes it. Splitting is kept for a command that behaves differently, as check --landing does."}'
+      - '    Reviewed option: {"id": "steps-area", "label": "The step exists once: an interface lives in the area of the workflow that owns its step, and another workflow that needs the same step calls that workflow (from its start; when the shared step is not the start, it becomes a workflow of its own that both call). An interface that still serves steps of two areas is listed as work. A command that behaves differently per workflow is split by a flag or subcommand, each served by its own interface, so check --landing gets one"}'
+      - '    Additional effects: none'
+      - '  Option shared-area: "An interface that serves two areas lives in the shared area of its layer"'
+      - '    Reviewed option: {"id": "shared-area", "label": "An interface that serves two areas lives in the shared area of its layer"}'
+      - '    Additional effects: none'
+      - '  Option form-area: "As today: an interface lives in the area it was written in and may serve steps of any area; nothing is listed"'
+      - '    Reviewed option: {"id": "form-area", "label": "As today: an interface lives in the area it was written in and may serve steps of any area; nothing is listed"}'
+      - '    Additional effects: none'
+      - '  Option split-command: "Every command that serves steps of two workflows is split into subcommands or flags, one per workflow, even when it does the same thing in both"'
+      - '    Reviewed option: {"id": "split-command", "label": "Every command that serves steps of two workflows is split into subcommands or flags, one per workflow, even when it does the same thing in both"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 446c9145cf76cd621dad1fc551a8ebe051bbd686f3eedb4fb3fc7ca6f1ec2567
+at: '2026-11-28T02:17:00+01:00'
+binding: a7f71f63f5727effd1481775db78fd42a1659d3db4ef5566c50d4054e108e7e4

@@ -1,0 +1,18 @@
+id: challenged-ground-asked-first
+kind: decision
+area: review
+says: 'When the owner, on a review card, rejects what its decision stands on, or that ground is written nowhere, which decision does the agent ask: the ground first, or the same one with a new option?'
+because:
+- pain/question-not-alone
+- decision/card-says-what-it-rests-on
+options:
+- id: ground-first
+  label: 'The ground first: the review card waits; the agent asks again the decision it cites with `because`, with what was heard, and writes an unwritten ground as its own decision with a named reason, which the lower one cites'
+- id: same-decision
+  label: 'The same decision: the challenge becomes a new option of the decision on the review card, and its put is refused when that option reaches an entry another answer set'
+- id: not-now
+  label: 'Not now: the skill text stays as it is and the agent chooses case by case'
+proposal:
+  chose: ground-first
+  why: 'One home for each question: the ground has its own decision, so its answer and what cites it stay in one place, and the lower decision is asked once on firm ground. The other way hides a change of the ground inside a lower decision, where what cites the ground is not asked again. Build: one paragraph in skills/ogy-capture/SKILL.md and in section six of skills/elicit/SKILL.md, with an eval ledger line or the word untested; the review card line for what a decision cites with `because` is the build `product/review/decision/card-says-what-it-rests-on` already owes. The words heard are in docs/thoughts/owner-inputs.md, heading 2026-12-05.'
+  heard: A lower decision must not override a higher one; a challenged or unwritten ground becomes the higher decision to adjust or create.

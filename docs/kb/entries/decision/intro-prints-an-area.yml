@@ -1,0 +1,4 @@
+id: intro-prints-an-area
+kind: decision
+area: cli
+says: There is no intro command; an agent runs `ogy glossary <layer>/<area>`, which prints the constitution, the shared terms of its layer and the area's terms, then `ogy show <layer>/<area>`, which prints the area map that `software/cli/decision/area-map` owes.

@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/init-over-mcp: 754b0c2a0daec9b625cbc52a2c77f90f84f799fc1441aa801757b34d01561481
+after:
+  decision/init-over-mcp: 754b0c2a0daec9b625cbc52a2c77f90f84f799fc1441aa801757b34d01561481
+choice:
+  decision: decision/init-over-mcp
+  option: command-only
+said: No init over MCP; agrees with the recommendation
+receipt:
+  cards:
+  - decision/init-over-mcp
+  targets: {}
+  effects:
+    decision/init-over-mcp#tool-too: ffafc06d32b6e1e55477c19171070b0218ee4679e0be47bbeb4955189ba941a4
+    decision/init-over-mcp#command-only: 0e7d8479a5bf1057d9d8e21695be9ec156ab13e3e909f87f73bf1908e968a20e
+  authority:
+    decision/init-over-mcp:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/init-over-mcp
+      lines:
+      - 'decision/init-over-mcp: "ogy init, which will also install the agent hooks, is a command only, not an MCP tool. Does it become an MCP tool too?"'
+      - '  Common effects: none'
+      - '  Option tool-too: "ogy init is also an MCP tool; the rule that keeps it out is changed"'
+      - '    Reviewed option: {"id": "tool-too", "label": "ogy init is also an MCP tool; the rule that keeps it out is changed"}'
+      - '    Additional effects: none'
+      - '  Option command-only: "As today: init stays a command an agent runs in a shell" [proposed]'
+      - '    Proposal: {"chose": "command-only", "heard": "Init will probably need to run over MCP, not sure", "why": "The MCP server is configured by init itself, so before init there is no server to call; agents that use ogy also have a shell."}'
+      - '    Reviewed option: {"id": "command-only", "label": "As today: init stays a command an agent runs in a shell"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "mcp", "because": ["decision/agent-hooks"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 2e63e458606e4bb5b5fdf4f791d386fc8689ff90fd88257bf14838f4061c4c44
+at: '2026-12-02T19:09:09+01:00'
+binding: f5124b61390e6ba1ecb58be4fd7f3f2d4838024fc70fc052507c6ce23cb74246

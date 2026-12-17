@@ -1,0 +1,14 @@
+id: reason-of-a-product-entry
+kind: decision
+area: inspection
+says: '`product/inspection/decision/derived-relations-declared` and `product/inspection/decision/contextual-view-structure` decide what product interfaces show and accept, but live in software, so the product entries resting on them cannot cite them. Where do they live?'
+because:
+- decision/layers-split-business-from-technical
+options:
+- id: move-the-decisions
+  label: Move both decisions to product/inspection (ogy move); the four entries then cite them with because
+- id: cite-a-pain
+  label: They stay in software; the entries cite a pain or a goal
+proposal:
+  chose: move-the-decisions
+  why: A decision about what users see belongs where users' promises live (principle layers-split-business-from-technical).

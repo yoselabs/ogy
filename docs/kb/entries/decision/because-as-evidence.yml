@@ -1,0 +1,14 @@
+id: because-as-evidence
+kind: decision
+area: inspection
+says: When does because to a decision count as evidence for an entry?
+because:
+- pain/agent-guesses-next-step
+options:
+- id: answered-or-sets
+  label: Only when that decision is answered, or one of its options sets this entry; the refusal names the one remedy for the kind and state
+- id: any
+  label: 'As today: because to any decision is evidence'
+proposal:
+  chose: answered-or-sets
+  why: Closes the cheapest door at the check, with no new mechanism.

@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-19T18:01:25+00:00'
+where: unknown
+by: agent
+before:
+  term/built-line: ba892fb8e3876e1c9e0db4058c899aef9a3c8942ff93d837d9fa501fb8ac4242
+after:
+  term/built-line:
+reason: 'Fable review 2026-11-19: nothing links to it; restates built.py#Line, the rule built-record-lives-under-built and the term built-record'
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

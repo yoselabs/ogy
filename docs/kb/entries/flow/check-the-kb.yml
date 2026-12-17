@@ -1,0 +1,9 @@
+id: check-the-kb
+kind: flow
+area: checks
+says: ogy reports every problem of the knowledge base, or of one area, and exits 1 when there is one.
+src:
+- location: src/ogy/check.py#check
+  revision: unknown
+because:
+- pain/kb-drifts-from-code

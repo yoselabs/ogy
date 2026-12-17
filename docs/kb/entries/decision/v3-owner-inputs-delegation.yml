@@ -1,0 +1,15 @@
+id: v3-owner-inputs-delegation
+kind: decision
+area: kind-model
+says: May the coordinator, with Fable's ruling, answer the v3 conversion and retirement decisions waiting on 2026-12-16 for the owner?
+because:
+- decision/v3-retire-sync-board
+options:
+- id: owner-decides
+  label: The owner answers each of the three decisions in review
+- id: fable-decides
+  label: The coordinator answers the three with Fable's ruling, as delegated answers
+proposal:
+  chose: fable-decides
+  why: The owner asked to move on; delegated answers stay listed in dropped and can be corrected or vetoed at session end.
+  heard: Decide on it with Fable and move on, for the three decisions waiting in review.

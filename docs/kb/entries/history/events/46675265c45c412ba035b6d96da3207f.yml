@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/proportion-home: 3b5403932f1818f1e3b1202e4548156fabe36d4a5768ce9b4954e141d93ceee6
+after:
+  decision/proportion-home: 3b5403932f1818f1e3b1202e4548156fabe36d4a5768ce9b4954e141d93ceee6
+choice:
+  decision: decision/proportion-home
+  option: not-now
+said: A on the last fifteen, with the shared-entries rule dropped because the kind files already say where shared entries live
+receipt:
+  cards:
+  - decision/proportion-home
+  targets: {}
+  effects:
+    decision/proportion-home#because-principle: 56ad329a4457d7a75f55fb0fd8770d528e438ec38be9cc72b752b072466b7d76
+    decision/proportion-home#field-on-system: 6e017f8608de966f55ba0ffcf23688983e09426a06a4db5141ab54b627ba5db4
+    decision/proportion-home#not-now: d4f925bb73f34959f86e6f00af25a7be77fdd9e393d9bfbc4820a5869dab876c
+  authority:
+    decision/proportion-home:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/proportion-home
+      lines:
+      - 'decision/proportion-home: "If the ontology gains a kind for what the owner ships, where does the proportion of that system (proof of concept, startup, product) live, given that the constitution is one fixed set of principles printed to every agent?"'
+      - '  Common effects: none'
+      - '  Option because-principle: "A system cites constitution principles with `because`, as the redesign proposes"'
+      - '    Reviewed option: {"id": "because-principle", "label": "A system cites constitution principles with `because`, as the redesign proposes"}'
+      - '    Additional effects: none'
+      - '  Option field-on-system: "A closed field on the system (an enum of proportions) that questions and checks may read"'
+      - '    Reviewed option: {"id": "field-on-system", "label": "A closed field on the system (an enum of proportions) that questions and checks may read"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Nothing now; add it when a second system with another proportion exists" [proposed]'
+      - '    Proposal: {"chose": "not-now", "why": "One real case does not justify a field or a per-system principle set (rule of three); the constitution cannot differ per system without changing what every agent reads first."}'
+      - '    Reviewed option: {"id": "not-now", "label": "Nothing now; add it when a second system with another proportion exists"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 1444b12e3626a06e45f167121e724043863b067528f9261a3d9f5a81b6955608
+at: '2026-11-28T02:33:49+01:00'
+binding: 6df6cbdd1154b4d3e35f97d41a34e4a60f9ef8f537c5f7955e57f1404a76a1f2

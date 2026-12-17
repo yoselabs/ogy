@@ -1,0 +1,4 @@
+id: row
+kind: term
+area: shared
+says: 'A choice, case or timeout of a step: one way the step goes on.'

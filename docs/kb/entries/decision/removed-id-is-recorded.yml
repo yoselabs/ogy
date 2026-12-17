@@ -1,0 +1,4 @@
+id: removed-id-is-recorded
+kind: decision
+area: storage
+says: A removed entry is deleted from its file and recorded in its area's removed.yml, which only ogy remove writes; its id is never used again.

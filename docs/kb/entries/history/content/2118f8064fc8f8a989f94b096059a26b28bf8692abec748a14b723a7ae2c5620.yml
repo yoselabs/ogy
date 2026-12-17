@@ -1,0 +1,5 @@
+id: engineer
+kind: actor
+area: shared
+says: The person who builds from the software layer and its proofs.
+nature: human

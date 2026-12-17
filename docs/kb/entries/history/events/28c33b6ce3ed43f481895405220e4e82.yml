@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/no-quote-marks: 7379daf3894a2d836ea31d18fdfbc04c1ca32133325ee7190210e5e6da656c91
+after:
+  decision/no-quote-marks: 7379daf3894a2d836ea31d18fdfbc04c1ca32133325ee7190210e5e6da656c91
+choice:
+  decision: decision/no-quote-marks
+  option: refuse
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/no-quote-marks
+  targets: {}
+  effects:
+    decision/no-quote-marks#refuse: dbae96e831786c5aea91082720d634086730378a1d32834d0376caed30975226
+    decision/no-quote-marks#as-today: b5f4df99a29d30f78d5557c0aaed97f3befd460619d38b90a8b2b1d8f415edbf
+    decision/no-quote-marks#double-only: 0760d6e13439b3f4fe4c32a4085c2d44fd3a2b34a071288a66a4fec134618890
+  authority:
+    decision/no-quote-marks:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/no-quote-marks
+      lines:
+      - "decision/no-quote-marks: \"Does a write refuse a quoted span, in double or single quotation marks, in an answer's said and note, an agreement's said and a proposal's heard, so no quote of the person is stored?\""
+      - '  Common effects: none'
+      - '  Option refuse: "Yes: a write refuses a quoted span, double or single, in `said`, `note`, `agreed.said` and `heard`; a single mark after a letter is an apostrophe" [proposed]'
+      - '    Proposal: {"chose": "refuse", "why": "Both quote styles got past the prose rule in about 27 decision files; a check at the write is the earliest point the gap is visible."}'
+      - '    Reviewed option: {"id": "refuse", "label": "Yes: a write refuses a quoted span, double or single, in `said`, `note`, `agreed.said` and `heard`; a single mark after a letter is an apostrophe"}'
+      - '    Additional effects: none'
+      - '  Option as-today: "No: the rule stays prose and the agent keeps to it"'
+      - '    Reviewed option: {"id": "as-today", "label": "No: the rule stays prose and the agent keeps to it"}'
+      - '    Additional effects: none'
+      - '  Option double-only: "Only double quotation marks are refused, in `said`, `note`, `agreed.said` and `heard`; a single-quoted span is left to the agent"'
+      - '    Reviewed option: {"id": "double-only", "label": "Only double quotation marks are refused, in `said`, `note`, `agreed.said` and `heard`; a single-quoted span is left to the agent"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "capture", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 0269336426f217fc0d79a1be593d45a6b65534091c08b33e38a4ed299923e74e
+at: '2026-12-03T01:47:01+01:00'
+binding: 66574776bf14ca370ca61e07c8fee3a2fca560312937c7d24ad86cb3029629af

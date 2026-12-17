@@ -1,0 +1,15 @@
+id: why-requirements-agreed
+kind: decision
+area: review
+says: Why must every requirement name its source and wait for the owner's yes?
+options:
+- id: this-pain
+  label: 'Yes, that is the pain: keep the goal'
+  sets:
+    pain/guesses-look-decided:
+      wanted: Every requirement of a product is an entry that names where it came from, and the owner has agreed to it or can still answer it.
+- id: drop
+  label: Not a goal of ogy
+proposal:
+  chose: this-pain
+  why: A guess from what the code does; the owner's words replace it.

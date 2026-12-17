@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-19T16:50:14+00:00'
+where: unknown
+by: agent
+before:
+  decision/topic-areas: b966d97a2ad3d6947d2e64a03407eaa4efd74f4e8cbf8dbd7a33b1c0ef7c15d4
+after:
+  decision/topic-areas:
+reason: 'Fable review 2026-11-19, owner took all recommended: repeats a kind file, a term or the tree'
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

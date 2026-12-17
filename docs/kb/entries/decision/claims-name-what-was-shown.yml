@@ -1,0 +1,24 @@
+id: claims-name-what-was-shown
+kind: decision
+area: kind-model
+says: An answer, a reply or an update claims something about what its writer saw. Does each carry the fingerprint of what was shown, and is it refused when that changed?
+because:
+- decision/answer-agrees-shown
+options:
+- id: fingerprint-everywhere
+  label: A question review card's fingerprint covers each option's label and sets; `ogy answer` and a put on an existing entry take the fingerprint seen and refuse a changed one
+  sets:
+    decision/claim-names-what-was-shown:
+      says: An answer, a reply or an update of an entry names the fingerprint of what its writer was shown, options and their sets included; ogy refuses it when that changed.
+- id: options-only
+  label: Only the question review card's fingerprint grows to cover options; `ogy answer` and put take no fingerprint
+  sets:
+    decision/claim-names-what-was-shown:
+      says: A question review card's fingerprint covers each option's label and the sentences it sets; a reply to a changed card is refused.
+- id: as-today
+  label: 'As today: the fingerprint covers the question only'
+  sets:
+    decision/claim-names-what-was-shown:
+proposal:
+  chose: fingerprint-everywhere
+  why: Today a reply can agree to a sentence you never saw, against `software/ontology/decision/answer-agrees-shown`; a version on every claim is the one fix for all three gaps.

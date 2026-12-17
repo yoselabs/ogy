@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/measured-outcome: e9a4d1fffc8497e55e3ca22a16378faaa23bde4a236c7e3b00a2e7029954fb64
+after:
+  decision/measured-outcome: e9a4d1fffc8497e55e3ca22a16378faaa23bde4a236c7e3b00a2e7029954fb64
+choice:
+  decision: decision/measured-outcome
+  option: not-yet
+said: "Yes to Fable's picks: start with what you have, pains under each goal on the board, a decision cites its pain with because; measured results not yet"
+receipt:
+  cards:
+  - decision/measured-outcome
+  targets: {}
+  effects:
+    decision/measured-outcome#not-yet: c921ee63421cf8195807a69011be17064fffbb21f7131e56edae7e1b37cb2674
+    decision/measured-outcome#now: c13422eb991670a1548b45317c01319df2674f8c27eb613198bb89c00661813b
+  authority:
+    decision/measured-outcome:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/measured-outcome
+      lines:
+      - 'decision/measured-outcome: "Does ogy hold the result measured after release (calls drop by half), a hypothesis to test or an experiment?"'
+      - '  Common effects: none'
+      - '  Option not-yet: "Not yet: added when the first real number to watch or test appears" [proposed]'
+      - '    Proposal: {"chose": "not-yet", "why": "No real case in structure or words; waiting costs no migration (0 records written in a shape to change)."}'
+      - '    Reviewed option: {"id": "not-yet", "label": "Not yet: added when the first real number to watch or test appears"}'
+      - '    Additional effects: none'
+      - '  Option now: "Now: a goal carries the result that says whether its pains were relieved"'
+      - '    Reviewed option: {"id": "now", "label": "Now: a goal carries the result that says whether its pains were relieved"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "capture"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: ac5fc6e83f5925a54229889abd8a9ccbebc3a05d9b58beddbeb53e892731482a
+at: '2026-11-27T03:26:57+01:00'
+binding: c009f4d756c374f3db31ba3d999acc6892b8b96867960ab480f85d08bd207ba0

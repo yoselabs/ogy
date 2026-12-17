@@ -1,0 +1,12 @@
+id: why-own-letter
+kind: decision
+area: review
+says: Is a question that asks why a goal exists answered only by its own letter, never by yes all?
+options:
+- id: own-letter
+  label: 'Yes: a why question needs its own letter, as a re-asked review card does'
+- id: yes-all-ok
+  label: 'No: yes all may answer it'
+proposal:
+  chose: own-letter
+  why: A reason is the one thing the AI cannot supply; a bulk yes would let it.

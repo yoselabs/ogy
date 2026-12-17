@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
+by: owner
+before:
+  decision/v3-html-export: 17b55215a6ab2660d345687e9bbf9b5e36410752e79df8b47ecbd9845e23b410
+after:
+  decision/v3-html-export: 17b55215a6ab2660d345687e9bbf9b5e36410752e79df8b47ecbd9845e23b410
+choice:
+  decision: decision/v3-html-export
+  option: retire
+said: Retire the static HTML export along with the v1 board
+receipt:
+  cards:
+  - decision/v3-html-export
+  targets: {}
+  effects:
+    decision/v3-html-export#retire: 7228f94376d981f513b8a7ae706629bc2f13d4272781b8bc5a2c7cced1629a1d
+    decision/v3-html-export#port: 1fa198e80a3e199f734803326a9da6127621d81e51e43b859b8d229bd5c4946d
+  authority:
+    decision/v3-html-export:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/v3-html-export
+      lines:
+      - 'decision/v3-html-export: "The v1 static HTML export (serve --out, view, viewpage) has no v3 verb. Retire it with v1 or port it to v3?"'
+      - '  Common effects: none'
+      - '  Option retire: "Retire the HTML export with v1; rebuild only for a named v3 reader" [proposed]'
+      - '    Proposal: {"chose": "retire", "why": "One version of everything: no gate, recipe or workflow reads the export, v3 show prints the same meaning, and the export can return when a reader names it."}'
+      - '    Reviewed option: {"id": "retire", "label": "Retire the HTML export with v1; rebuild only for a named v3 reader"}'
+      - '    Additional effects: none'
+      - '  Option port: "Port the HTML export to v3 before v1 goes"'
+      - '    Reviewed option: {"id": "port", "label": "Port the HTML export to v3 before v1 goes"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/v3-retire-sync-board", "decision/earned-on-a-real-case"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: deb90c8868c6492adc9294055bc81870bd5339b9eb1bc6f3debcdfdded82b9c5
+at: '2026-12-16T03:37:57+01:00'
+binding: d4ee75d0fab4fc5746113cc896f2a8135997a64884f5d16a00e76366c0bfe34d

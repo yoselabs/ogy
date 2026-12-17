@@ -1,0 +1,59 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/kind-reasons: 56354db5faf22773a7c1fe0d6a32b74739aececc2dba5201f862924007947599
+after:
+  decision/kind-reasons: 56354db5faf22773a7c1fe0d6a32b74739aececc2dba5201f862924007947599
+choice:
+  decision: decision/kind-reasons
+  option: because-key-computed
+said: "A on all eight of batch 1: readiness computed, stage filters, reverse links by field word, trace in a workflow's brief, the kind files the only owner of their lists, a ui scheme for the board, I don't know records nothing, kind files carry because"
+receipt:
+  cards:
+  - decision/kind-reasons
+  targets: {}
+  effects:
+    decision/kind-reasons#because-key: 82c9f128dd4aec3279aa51597984243ae592cdbf89afd72142255edc52f16d86
+    decision/kind-reasons#decision-names-kind: f146fd61ed60fd95eb9af6629463f5b460148a2dc84615d2bd017944f70e5aa6
+    decision/kind-reasons#kinds-as-entries: 180baa4befe8fb340320b6ff27de13edf88dd0687ca03c239e7a3c009fadb31e
+    decision/kind-reasons#comments: d2aa49209404909c34a62acf5fcd46fde4c3703e86a90d6f323be09668e4786a
+    decision/kind-reasons#because-key-computed: 517b38755133fad4e0bbc7fc55469eed89ab463ca6d3f7ed792a2c58f41e1162
+  authority:
+    decision/kind-reasons:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/kind-reasons
+      lines:
+      - 'decision/kind-reasons: "How does a kind file say which decision or principle is behind a kind, its layers and each of its fields?"'
+      - '  Common effects: none'
+      - "  Option because-key: \"A kind file gains `because`: addresses of decisions or principles in ogy's own knowledge base, for the kind, for `layers` and for a field. A test in ogy's repository reads them: each address exists, and a kind or field with none sits in a list UNJUSTIFIED with one line of why, as UNEXERCISED does today. A link only, no reason text; other repositories ignore the key\""
+      - "    Reviewed option: {\"id\": \"because-key\", \"label\": \"A kind file gains `because`: addresses of decisions or principles in ogy's own knowledge base, for the kind, for `layers` and for a field. A test in ogy's repository reads them: each address exists, and a kind or field with none sits in a list UNJUSTIFIED with one line of why, as UNEXERCISED does today. A link only, no reason text; other repositories ignore the key\"}"
+      - '    Additional effects: none'
+      - '  Option decision-names-kind: "The other way: a decision gains a link to the kind or field it decides; a kind gets an address"'
+      - '    Reviewed option: {"id": "decision-names-kind", "label": "The other way: a decision gains a link to the kind or field it decides; a kind gets an address"}'
+      - '    Additional effects: none'
+      - "  Option kinds-as-entries: \"ogy's knowledge base describes each kind and field as an entry of its own with `because`\""
+      - "    Reviewed option: {\"id\": \"kinds-as-entries\", \"label\": \"ogy's knowledge base describes each kind and field as an entry of its own with `because`\"}"
+      - '    Additional effects: none'
+      - '  Option comments: "As today: comments in the kind file, read by no check"'
+      - '    Reviewed option: {"id": "comments", "label": "As today: comments in the kind file, read by no check"}'
+      - '    Additional effects: none'
+      - '  Option because-key-computed: "As because-key, with no hand-kept list: a command prints the kinds and fields that name no decision or principle. Decisions are not listed: whether an answer changed a kind file cannot be computed" [proposed]'
+      - '    Proposal: {"chose": "because-key-computed", "why": "The kinds and fields with no reason are the worklist of earned-on-a-real-case, computed instead of kept by hand (deterministic-first). A kind-file answer still leaves no work item; such a task is a tracker item that names the decision. Before: because-key."}'
+      - '    Reviewed option: {"id": "because-key-computed", "label": "As because-key, with no hand-kept list: a command prints the kinds and fields that name no decision or principle. Decisions are not listed: whether an answer changed a kind file cannot be computed"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 6bc52174143e74ba57f86e631cccb246e75c997ae0031dfab93a3ab773dc3f8d
+at: '2026-11-28T02:00:06+01:00'
+binding: bdc6c2ba93cdc8451fccd9175e0207397b50f76a84cfe446f81a4d527597ab9b

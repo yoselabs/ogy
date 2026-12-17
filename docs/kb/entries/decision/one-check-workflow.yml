@@ -1,0 +1,17 @@
+id: one-check-workflow
+kind: decision
+area: checks
+says: check-and-land and pre-commit-check both run the check and refuse on findings. Is the shared part one called workflow?
+options:
+- id: split
+  label: One called workflow check; check-and-land and pre-commit-check call it
+  sets:
+    flow/check:
+      says: ogy checks a commit or the worktree and reports what is wrong.
+- id: keep
+  label: Keep both workflows whole
+  sets:
+    flow/check:
+proposal:
+  chose: split
+  why: The owner said to go as discussed.

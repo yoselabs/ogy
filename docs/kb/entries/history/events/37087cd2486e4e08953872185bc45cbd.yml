@@ -1,0 +1,54 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/re-ask-cites-a-later-answer: e64d5ac18bb4fffb32d939269b66ba42406c165f31e174787f7a9e90efd1ef9e
+after:
+  decision/re-ask-cites-a-later-answer: e64d5ac18bb4fffb32d939269b66ba42406c165f31e174787f7a9e90efd1ef9e
+choice:
+  decision: decision/re-ask-cites-a-later-answer
+  option: changes-link-later
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/re-ask-cites-a-later-answer
+  targets:
+    term/decision: b0f89231a7be5194c9e9e10774bacfb34dfd47851229e0cc60b0efd54a7af583
+  effects:
+    decision/re-ask-cites-a-later-answer#why-names-later: 55a89ada1b08d3ece8b7f6dcdaf8a24270c5914644cb0444f9cd5d9a0f9cce8c
+    decision/re-ask-cites-a-later-answer#changes-link-later: 01579658db3534740117eaf9fbd5592bc888596fb57917ddc85210490e4d3d7c
+    decision/re-ask-cites-a-later-answer#nothing: 56c62c138e4e9b95d43c8725f840d002392822830d60a3c7fd4a6546820a7666
+  authority:
+    decision/re-ask-cites-a-later-answer:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/re-ask-cites-a-later-answer
+      lines:
+      - 'decision/re-ask-cites-a-later-answer: "A proposal that asks an answered decision again often names a later answer as its cause. Must each answered decision it names be answered after the answer in force?"'
+      - '  Common effects: none'
+      - '  Option why-names-later: "The cause stays prose: each answered decision a re-ask proposal names in `why` has its newest answer after the answer in force; one answered earlier is refused at write"'
+      - '    Reviewed option: {"id": "why-names-later", "label": "The cause stays prose: each answered decision a re-ask proposal names in `why` has its newest answer after the answer in force; one answered earlier is refused at write"}'
+      - '    Additional effects: none'
+      - "  Option changes-link-later: \"The cause is the `changes` link: a put adding one is refused when the linking decision's newest answer is older than the linked decision's answer in force; an unanswered linking decision passes; it is not checked again later\" [proposed]"
+      - '    Proposal: {"chose": "changes-link-later", "heard": "Catch these with checks, so a second model is not needed to read every batch of decisions", "why": "The answers of 2026-12-02 on `software/ontology/decision/new-decision-meets-its-neighbours` and `software/ontology/decision/changed-by-is-shown` make the `changes` link the cause of a re-ask; a check on the prose in `why` would hold a form those answers replace."}'
+      - "    Reviewed option: {\"id\": \"changes-link-later\", \"label\": \"The cause is the `changes` link: a put adding one is refused when the linking decision's newest answer is older than the linked decision's answer in force; an unanswered linking decision passes; it is not checked again later\"}"
+      - '    Additional effects: none'
+      - "  Option nothing: \"As today: the dates of a re-ask's cause are not checked\""
+      - "    Reviewed option: {\"id\": \"nothing\", \"label\": \"As today: the dates of a re-ask's cause are not checked\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "writes", "because": ["decision/fix-the-class", "decision/re-ask-conditions", "decision/new-decision-meets-its-neighbours"], "src": [{"location": "src/ogy/changeslater.py#refused", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+  meaning: f5e992f68833186bd1c4a65314dc4a8375aee7f25164174d94db0bc37023e368
+at: '2026-12-03T01:47:01+01:00'
+binding: e2a508583373a12a6cb0ee27d958229c7144c523f5c659e87e434c5a6d2ecdea

@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-26T22:19:13+00:00'
+where: unknown
+by: agent
+before:
+  decision/why-kb-checked-in-git: 642bf0787f9691f146786b0ea2740dec1d861a2436f218db2744308731db43a8
+after:
+  decision/why-kb-checked-in-git:
+reason: product/capture/decision/pain-kind
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent

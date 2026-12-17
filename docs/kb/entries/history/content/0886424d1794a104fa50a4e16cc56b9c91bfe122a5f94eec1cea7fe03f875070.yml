@@ -1,0 +1,21 @@
+id: owner-words-cite-a-record
+kind: decision
+area: writes
+says: A context or `why` can say the owner said or ruled something with no record behind it. Must such a sentence name a recorded answer or a heading of the inputs file?
+because:
+- decision/fix-the-class
+options:
+- id: refused
+  label: A context or `why` that says the owner said, asked, ruled or chose something names the decision that records it or a heading of the inputs file; a put whose new text does not is refused
+- id: printed
+  label: A put prints each such sentence that names no record, as a hint, and refuses nothing
+- id: nothing
+  label: 'As today: such sentences are not checked'
+proposal:
+  chose: printed
+  why: The only match written so far is a first draft whose hits are mostly legitimate; a printed hint shows the writer each sentence at the write that adds it, as `constitution/principle/fix-the-class` asks, without refusing sound text until the exact match is known.
+src:
+- location: src/ogy/ownerwords.py#hints
+  revision: unknown
+applies_to:
+- term/decision

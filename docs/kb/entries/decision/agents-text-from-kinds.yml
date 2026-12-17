@@ -1,0 +1,15 @@
+id: agents-text-from-kinds
+kind: decision
+area: kind-model
+says: Do the facts about kinds that agents.md and the glossary repeat come from the kind files, or are the texts fixed by hand?
+because:
+- decision/one-owner-per-fact
+- decision/deterministic-first
+options:
+- id: printed
+  label: agents.md keeps its rules of work; every fact about a kind (its fields, links and the kinds a link may point at) is printed from the kind files, and the glossary entries that restate a kind are checked against it
+- id: by-hand
+  label: The nine sentences are fixed by hand
+proposal:
+  chose: printed
+  why: A copied fact drifts again; one owner per fact (principles one-owner-per-fact and deterministic-first).

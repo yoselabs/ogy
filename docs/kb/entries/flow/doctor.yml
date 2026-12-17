@@ -1,0 +1,9 @@
+id: doctor
+kind: flow
+area: setup
+says: ogy init --check says what is not set up, one line each with how to mend it, and writes nothing.
+src:
+- location: src/ogy/init.py#doctor
+  revision: unknown
+because:
+- pain/setup-before-use

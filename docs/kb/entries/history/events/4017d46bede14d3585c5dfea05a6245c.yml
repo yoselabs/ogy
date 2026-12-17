@@ -1,0 +1,58 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/moved-citation-found: 0dc7c4425d64f23d14ca1f080b2eb897a9e5af6b0a45b26e1d2c447af85ed4c0
+after:
+  decision/moved-citation-found: 0dc7c4425d64f23d14ca1f080b2eb897a9e5af6b0a45b26e1d2c447af85ed4c0
+choice:
+  decision: decision/moved-citation-found
+  option: repoint-exact
+said: 'Yes: hashes and the captured commit in the KB; exact moves re-pointed and printed, the rest proposed; agent told right after the edit'
+receipt:
+  cards:
+  - decision/moved-citation-found
+  targets:
+    term/entry: 7ce016cd5ca399e4f1a5ea0a0e9275094dba4d72bdc82d2c25245215c3aa3653
+  effects:
+    decision/moved-citation-found#repoint-exact: 0a7f9ea9da99946f1095cf8536d2654b435becf1eb193776d117ca56a4b2267f
+    decision/moved-citation-found#propose-only: cf9d507534687da835a9f7f9d50698bdf9c1f6d27aad1c02c13fbbbbf791bfc4
+    decision/moved-citation-found#markers-in-code: 58cdfcb37785d35e01bb339ef7ce566026e96e812d024c4ad2cce88f27dacfb8
+    decision/moved-citation-found#as-today: 67272daeafd797f084017c70d343745287f45a6802deea75d075226542128681
+  authority:
+    decision/moved-citation-found:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/moved-citation-found
+      lines:
+      - 'decision/moved-citation-found: "When the code a citation names moves, does ogy find the new place itself from hashes and the commit kept in the knowledge base, and does the agent learn of it right after the edit that moved it?"'
+      - '  Common effects: none'
+      - '  Option repoint-exact: "Each citation keeps body and context hashes and its captured commit; one diff since then names the files to search; ogy re-points an exact move and prints it, proposes the rest; an after-edit hook prints them" [proposed]'
+      - "    Proposal: {\"chose\": \"repoint-exact\", \"heard\": \"Propose new places deterministically; learning in parallel lets the agent fix it straight away.\", \"why\": \"A move found by an exact body hash needs no judgement, so the program does it and prints it; the rest arrives while the agent still holds the edit in context (owner, docs/thoughts/owner-inputs.md, heading 2026-12-05), and nothing is written into the product's code.\"}"
+      - '    Reviewed option: {"id": "repoint-exact", "label": "Each citation keeps body and context hashes and its captured commit; one diff since then names the files to search; ogy re-points an exact move and prints it, proposes the rest; an after-edit hook prints them"}'
+      - '    Additional effects: none'
+      - '  Option propose-only: "The same hashes, captured commit, one diff and after-edit hook, but ogy never re-points a citation; an exact move is a proposed place too, a work row to confirm"'
+      - '    Reviewed option: {"id": "propose-only", "label": "The same hashes, captured commit, one diff and after-edit hook, but ogy never re-points a citation; an exact move is a proposed place too, a work row to confirm"}'
+      - '    Additional effects: none'
+      - "  Option markers-in-code: \"ogy writes an id comment beside each cited place in the product's code and finds a moved place by searching for its id\""
+      - "    Reviewed option: {\"id\": \"markers-in-code\", \"label\": \"ogy writes an id comment beside each cited place in the product's code and finds a moved place by searching for its id\"}"
+      - '    Additional effects: none'
+      - '  Option as-today: "As today: a moved place shows as code changed since captured until someone finds it; `ogy check --base` refuses a citation that resolves to nothing at commit"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: a moved place shows as code changed since captured until someone finds it; `ogy check --base` refuses a citation that resolves to nothing at commit"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/entry"], "area": "checks", "because": ["decision/deterministic-first", "decision/fix-the-class"], "src": [{"location": "src/ogy/moved.py#Finder.search", "revision": "unknown"}, {"location": "src/ogy/movedwork.py#repoint", "revision": "unknown"}, {"location": "src/ogy/captured.py#context_hash", "revision": "unknown"}, {"location": "src/ogy/captured.py#holds_body", "revision": "unknown"}, {"location": "src/ogy/hookedit.py#lines", "revision": "unknown"}, {"location": "src/ogy/stampsrc.py#sources", "revision": "unknown"}, {"location": "src/ogy/stampsrc.py#inherit", "revision": "unknown"}, {"location": "src/ogy/confirm.py#confirm", "revision": "unknown"}, {"location": "src/ogy/confirmed.py#token", "revision": "unknown"}, {"location": "src/ogy/evidencecheck.py#_absent", "revision": "unknown"}, {"location": "src/ogy/built.py#entomb", "revision": "unknown"}, {"location": "src/ogy/receipts.py#_sourced", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    term/entry: {"area": "capture", "id": "entry", "kind": "term", "says": "What the product keeps of an entry: its sentence, its sources and whether the owner agreed to the sentence now on it, computed. — Merged term: One item of a kind with a permanent id; one file may hold many.", "src": [{"location": "src/ogy/status.py#Status", "revision": "unknown"}], "states": {"changed-since-agreed": {"says": "The sentence changed after the owner agreed to it."}, "decided-by-you": {"says": "The owner agreed to the sentence now on the entry."}, "nobody-agreed": {"says": "No person agreed to the sentence yet."}}}'
+      targets:
+      - term/entry
+  meaning: cfe840ca7fb6bf79f806cc3f14cbb63ab4d9dbed9f7cfa4489840db56604325b
+at: '2026-12-05T17:48:21+01:00'
+binding: a3a720ccb0c58de68e447c517e869a6eaacd2225ba58354c5581b6c364893835

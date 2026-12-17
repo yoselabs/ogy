@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/write-refuses-any-new-finding: 6e816271f3c02971958e019adf0f0be88160cd3521af47e74368807cbe4bb566
+after:
+  decision/write-refuses-any-new-finding: 6e816271f3c02971958e019adf0f0be88160cd3521af47e74368807cbe4bb566
+choice:
+  decision: decision/write-refuses-any-new-finding
+  option: anywhere
+said: Yes to all 18 sweep recommendations
+receipt:
+  cards:
+  - decision/write-refuses-any-new-finding
+  targets: {}
+  effects:
+    decision/write-refuses-any-new-finding#anywhere: f0d54ca2434335d6268504821a519f1d31dfc712e376c42931652d2f12c213fd
+    decision/write-refuses-any-new-finding#touched-only: 4cfea8ced58222ffc5333a4a3edd3bbc9f77258186bb9485144d2353debe9255
+  authority:
+    decision/write-refuses-any-new-finding:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/write-refuses-any-new-finding
+      lines:
+      - 'decision/write-refuses-any-new-finding: "A write refuses only new findings in its own files, areas or entries; one it causes elsewhere (an avoided word, a second home) passes. Should any new finding refuse the write?"'
+      - '  Common effects: none'
+      - '  Option anywhere: "A write is refused when it causes a new finding anywhere; old findings stay excluded" [proposed]'
+      - '    Proposal: {"chose": "anywhere", "heard": "Find every similar case and fix it all; preventive detection is our constitution.", "why": "The writer is the one who can fix it, and only at that moment."}'
+      - '    Reviewed option: {"id": "anywhere", "label": "A write is refused when it causes a new finding anywhere; old findings stay excluded"}'
+      - '    Additional effects: none'
+      - '  Option touched-only: "As today: only findings in what it touched"'
+      - '    Reviewed option: {"id": "touched-only", "label": "As today: only findings in what it touched"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: a0154535cff7fdad8cb72f556833ea70523a0e6ce40f2815393dffdffe50ef4c
+at: '2026-12-01T22:50:32+01:00'
+binding: bf52f29162ad72ab5d839b6f475ef41ee9fcdeca865a04b790e2669ccaa851e2

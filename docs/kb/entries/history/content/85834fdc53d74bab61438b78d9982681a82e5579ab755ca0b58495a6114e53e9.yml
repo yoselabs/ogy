@@ -1,0 +1,4 @@
+id: glossary-holds-types
+kind: decision
+area: language
+says: The glossary holds only types, never instances.

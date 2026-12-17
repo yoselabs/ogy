@@ -1,0 +1,54 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/decision-names-its-reasons: 4fda9a513e12188e5e51331626dfb8f84bf525129b8f876170e7ade72269ccc6
+after:
+  decision/decision-names-its-reasons: 4fda9a513e12188e5e51331626dfb8f84bf525129b8f876170e7ade72269ccc6
+choice:
+  decision: decision/decision-names-its-reasons
+  option: required-new
+said: 'Yes: a new decision must name one or more reasons in because; existing ones become work'
+receipt:
+  cards:
+  - decision/decision-names-its-reasons
+  targets:
+    term/decision: b0f89231a7be5194c9e9e10774bacfb34dfd47851229e0cc60b0efd54a7af583
+  effects:
+    decision/decision-names-its-reasons#required-new: 7d88bbd2e80a95db617e6b6f3bb4c02f0bbb04c6c55f5203acfc63d4095e071b
+    decision/decision-names-its-reasons#backfill-first: b25eee10f658af423b5e0aa3ff8330ead1ed8337223c344093bbdf7121f9df5a
+    decision/decision-names-its-reasons#as-today: 1c04cb2a3392d6b9eb8c0600e2a838f6571623d6e3c9c7a046d920433d5c31f1
+  authority:
+    decision/decision-names-its-reasons:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/decision-names-its-reasons
+      lines:
+      - 'decision/decision-names-its-reasons: "Must a new decision name one or more reasons in `because` (a principle, decision or pain), and what happens to the decisions that name none today?"'
+      - '  Common effects: none'
+      - '  Option required-new: "A new decision names one or more reasons in `because` (a principle, decision or pain), refused at put without one; a decision the base holds without one is an `ogy work` row" [proposed]'
+      - '    Proposal: {"chose": "required-new", "heard": "Because points to several reasons and should be the norm.", "why": "The owner wants several reasons to be the norm; refusing only new writes is how src/ogy/putneeds.py already works, and the decisions without a reason stay visible as work instead of stopping everything until they are all filled."}'
+      - '    Reviewed option: {"id": "required-new", "label": "A new decision names one or more reasons in `because` (a principle, decision or pain), refused at put without one; a decision the base holds without one is an `ogy work` row"}'
+      - '    Additional effects: none'
+      - '  Option backfill-first: "Every decision names one or more reasons in `because`; the decisions without one get their reasons first, before other work, and `ogy check` then fails on any decision without one"'
+      - '    Reviewed option: {"id": "backfill-first", "label": "Every decision names one or more reasons in `because`; the decisions without one get their reasons first, before other work, and `ogy check` then fails on any decision without one"}'
+      - '    Additional effects: none'
+      - '  Option as-today: "As today: `because` stays optional on a decision; the Why of its task prints no reason recorded"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: `because` stays optional on a decision; the Why of its task prints no reason recorded"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "kind-model", "because": ["decision/rigid-where-checked", "decision/error-first"], "src": [{"location": "src/ogy/putneeds.py#refused", "revision": "unknown"}, {"location": "src/ogy/reasons.py#decision_owes_reason", "revision": "unknown"}, {"location": "src/ogy/requires.py#_outside", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+  meaning: c43bdf86188d08ef88193db9e54fa250ff4e6866b63637a8c7ffe39ae69d17b8
+at: '2026-12-05T17:46:21+01:00'
+binding: 501055456e68697ab4fd66c24c57594eaa86c3daa8ce728e8e8a6af453a074a0

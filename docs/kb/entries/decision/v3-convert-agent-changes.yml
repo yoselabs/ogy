@@ -1,0 +1,14 @@
+id: v3-convert-agent-changes
+kind: decision
+area: kind-model
+says: v1 holds agent answers that changed one of your answers, such as software/ontology/decision/actor-layers. What does v3 make of them?
+because:
+- decision/v3-convert-v1-answers
+options:
+- id: owner-wins
+  label: Your answer converts as effective; the agent's change becomes a pending proposal
+- id: latest-wins
+  label: The latest answer converts as effective, whoever gave it
+proposal:
+  chose: owner-wins
+  why: v3 lets only you, or a grant you gave, settle an answer; this keeps your word and still shows the agent's change.

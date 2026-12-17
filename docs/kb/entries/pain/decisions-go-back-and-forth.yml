@@ -1,0 +1,5 @@
+id: decisions-go-back-and-forth
+kind: pain
+area: inspection
+says: Looking at a decision, the owner could not see what each choice would change.
+wanted: The owner and agent understand the recorded product, its reasons and the consequences of a proposed change before changing it.

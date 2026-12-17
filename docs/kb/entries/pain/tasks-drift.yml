@@ -1,0 +1,5 @@
+id: tasks-drift
+kind: pain
+area: inspection
+says: 'A task written by hand from a decision is tied to nothing: it stays on the list after the work is built or the answer changed.'
+wanted: Every task that builds the product comes from a work item and follows it.

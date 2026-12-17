@@ -98,12 +98,7 @@ shell-test:
 [group('gate')]
 [script]
 kb:
-    ogy=(uv run --frozen --no-sync python -I -m ogy)
-    if [ -n "${PRE_COMMIT_REMOTE_BRANCH:-}" ]; then
-        printf '%s %s %s %s\n' "$PRE_COMMIT_LOCAL_BRANCH" "$PRE_COMMIT_TO_REF" "$PRE_COMMIT_REMOTE_BRANCH" "${PRE_COMMIT_FROM_REF:-0}" | "${ogy[@]}" hook pre-push
-    else
-        "${ogy[@]}" hook gate
-    fi
+    uv run --frozen --no-sync python -I -m ogy.v3 check docs/kb
 
 # Write the text the lens skills share (the panel format, the authority sentence) from its one source; a test fails when a copy is stale.
 [group('gate')]

@@ -1,0 +1,12 @@
+id: work-by-cause
+kind: decision
+area: cli
+says: How does ogy work print the work for a person?
+options:
+- id: by-cause
+  label: Grouped by the deciding decision, then by the capability realized
+- id: flat
+  label: One flat list
+proposal:
+  chose: by-cause
+  why: The owner reads why each piece of work is there.

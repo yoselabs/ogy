@@ -1,0 +1,4 @@
+id: variation-test
+kind: decision
+area: kind-model
+says: When two kinds of the same thing differ, how does one tell whether the difference is an actor, a lifecycle state or an attribute?

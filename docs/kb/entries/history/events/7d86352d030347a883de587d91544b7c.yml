@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/confirm-hedged-answers: 754a06099b1c35937f587a6c734beab85b7bd844a817a9b0e10a1c6cbe3356fd
+after:
+  decision/confirm-hedged-answers: 754a06099b1c35937f587a6c734beab85b7bd844a817a9b0e10a1c6cbe3356fd
+choice:
+  decision: decision/confirm-hedged-answers
+  option: hedges-stand
+said: A on the last fifteen, with the shared-entries rule dropped because the kind files already say where shared entries live
+receipt:
+  cards:
+  - decision/confirm-hedged-answers
+  targets: {}
+  effects:
+    decision/confirm-hedged-answers#confirmed: 00e46423d65c5e0a544264980965a323d0e5f0294955c4b96e6545a9b4186c4c
+    decision/confirm-hedged-answers#revisit: fd144668150fca37132931002ea380ba31bcc1df4097ecdccf1465292b5b97a9
+    decision/confirm-hedged-answers#ask-each: e7db0dd25eae4b4608d93a1ab140580d84373b399a6c166831efddb651117bb3
+    decision/confirm-hedged-answers#hedges-stand: 35afa2a829c4fd140c6115841711f6d810901d6e7f42df81a9e0a0c6af4af12e
+  authority:
+    decision/confirm-hedged-answers:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/confirm-hedged-answers
+      lines:
+      - 'decision/confirm-hedged-answers: "Thirteen answers in force carry the hedge \"Yes, I guess\" or an equal one. Are they confirmed as recorded, or does the owner revisit some of them?"'
+      - '  Common effects: none'
+      - '  Option confirmed: "Confirmed as recorded"'
+      - '    Reviewed option: {"id": "confirmed", "label": "Confirmed as recorded"}'
+      - '    Additional effects: none'
+      - '  Option revisit: "Revisit these, one by one"'
+      - '    Reviewed option: {"id": "revisit", "label": "Revisit these, one by one"}'
+      - '    Additional effects: none'
+      - '  Option ask-each: "Neither here: each of the 13 is asked again on its own decision, by a dated proposal that names the answer in force; its own letter confirms or changes it; this decision records nothing more."'
+      - '    Reviewed option: {"id": "ask-each", "label": "Neither here: each of the 13 is asked again on its own decision, by a dated proposal that names the answer in force; its own letter confirms or changes it; this decision records nothing more."}'
+      - '    Additional effects: none'
+      - '  Option hedges-stand: "A hedged answer is in force like any other; ogy dropped keeps listing it; it is asked again only when something new bears on it" [proposed]'
+      - '    Proposal: {"chose": "hedges-stand", "why": "ask-each would put 13 cards in front of the owner, against goal fewest-questions (pain flooded-with-questions); reason-changed-is-work (computed-row) already brings an answer back when what it rests on changes. Before: ask-each."}'
+      - '    Reviewed option: {"id": "hedges-stand", "label": "A hedged answer is in force like any other; ogy dropped keeps listing it; it is asked again only when something new bears on it"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: e576328bd2f5255903044d7fd1f27ef65f31055a0c45c014a086f835db79e359
+at: '2026-11-28T02:33:49+01:00'
+binding: d3278bb619be139c06b15bcd99964df005819ce812112bee50ccc866e96a94d5

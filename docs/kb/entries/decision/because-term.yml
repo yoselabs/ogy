@@ -1,0 +1,14 @@
+id: because-term
+kind: decision
+area: language
+says: Does the glossary line for because change to say what the field means since `software/ontology/decision/because-narrowed`?
+options:
+- id: the-reason
+  label: 'Change it to: The reason an entry exists: a principle or a decision it cites; never a source.'
+- id: as-agreed
+  label: 'Go back to the line agreed on 2026-11-19: Links to the entries a sentence was concluded from; the chain must reach evidence.'
+- id: pain-and-unknown
+  label: 'Change it to: Why an entry exists: a principle, decision or pain it cites; never a source.'
+proposal:
+  chose: pain-and-unknown
+  why: 'The ontology lets `because` link a pain (src/ogy/ontologies/software/ontology.yml) and a goal cites its pain; the line in force names a principle or decision only. `unknown` stays stated where `product/inspection/decision/relayed-reason-wait` writes it. Codex cross-vendor reading 2026-12-02, section 4. Before: the-reason.'

@@ -1,0 +1,10 @@
+id: removed-item
+kind: term
+area: removal
+says: One removed entry in the removed.yml of its area, appended once and never edited.
+src:
+- location: src/ogy/removed.py#Item
+  revision: unknown
+facts:
+  why:
+    says: The address of the decision that said so, or plain words.

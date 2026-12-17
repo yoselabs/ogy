@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/supplied-requirements: 2ed2bc0d00df39073a8d4e03f4879412afadb4302eaa83f0df1d39505302fe0b
+after:
+  decision/supplied-requirements: 2ed2bc0d00df39073a8d4e03f4879412afadb4302eaa83f0df1d39505302fe0b
+choice:
+  decision: decision/supplied-requirements
+  option: swap-test
+said: A on the last fifteen, with the shared-entries rule dropped because the kind files already say where shared entries live
+receipt:
+  cards:
+  - decision/supplied-requirements
+  targets: {}
+  effects:
+    decision/supplied-requirements#swap-test: 6897690db78363264d007439298f75cfc226a2e6068778a6cf4cb14c06f10383
+    decision/supplied-requirements#one-line: 5f5b3a3206a516ba4e1d4925ece20241e532ae73372db5020f0a6b6b0e017488
+    decision/supplied-requirements#copy-each: 3b9c6f1ccb294e9f14ca8fb462be14a00a30ee8ed41887b3c2f8c1e79a5023e8
+  authority:
+    decision/supplied-requirements:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/supplied-requirements
+      lines:
+      - "decision/supplied-requirements: \"When another product provides requirements (blueprint: hooks, SAST, code style; a franchise's till and hygiene rules), what does this product's knowledge base hold?\""
+      - '  Common effects: none'
+      - '  Option swap-test: "The swap test: keep what we would demand anyway; the supplier is a dependency only when a handler uses it, otherwise nothing is written for it; its own rules stay in its own knowledge base" [proposed]'
+      - '    Proposal: {"chose": "swap-test", "why": "One owner per fact: copies fall behind every supplier release; one line alone hides what we would still demand without it."}'
+      - '    Reviewed option: {"id": "swap-test", "label": "The swap test: keep what we would demand anyway; the supplier is a dependency only when a handler uses it, otherwise nothing is written for it; its own rules stay in its own knowledge base"}'
+      - '    Additional effects: none'
+      - '  Option one-line: "One requirement: comply with the supplier, nothing else"'
+      - '    Reviewed option: {"id": "one-line", "label": "One requirement: comply with the supplier, nothing else"}'
+      - '    Additional effects: none'
+      - '  Option copy-each: "Copy each requirement and mark it as implemented by the supplier"'
+      - '    Reviewed option: {"id": "copy-each", "label": "Copy each requirement and mark it as implemented by the supplier"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "capture"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 015d35815d7694d97ceac2807d8c25a046b26f91b1d0704b32d6b5a53c485b84
+at: '2026-11-28T02:33:49+01:00'
+binding: 4e7de0b16a13f631a5054a5502ee487242016ca3683b57417c4726941165e561

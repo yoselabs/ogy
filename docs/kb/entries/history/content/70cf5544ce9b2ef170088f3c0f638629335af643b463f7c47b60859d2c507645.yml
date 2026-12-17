@@ -1,0 +1,16 @@
+id: own-part-contracts
+kind: decision
+area: kind-model
+says: How does ogy hold the point where one part we own calls another (a backend API for our own frontend, a library seam, a call between two of our services)?
+options:
+- id: none-yet
+  label: 'No entry of its own: the handler that answers the call holds it in its sentence, rules and proof. Asked again with three real cases'
+- id: handler-link
+  label: A handler may use another handler; the link is the contract
+- id: software-interface
+  label: Interface stays a kind of both layers; a software one names no actor and is used by handlers
+- id: one-kb-each
+  label: A part with its own contract keeps its own knowledge base; the caller reads it as a dependency
+proposal:
+  chose: none-yet
+  why: One real case, and it duplicates a handler; three cases before an abstraction.

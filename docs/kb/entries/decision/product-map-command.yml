@@ -1,0 +1,17 @@
+id: product-map-command
+kind: decision
+area: cli
+says: What is the command that renders the product map web page called?
+options:
+- id: view
+  label: ogy view
+- id: map
+  label: ogy map
+- id: view-board
+  label: Keep ogy view and describe its answered canvas purpose
+- id: serve
+  label: 'Rename to ogy serve: a command that runs the board server'
+proposal:
+  chose: serve
+  why: The owner said the command should be called ogy serve; it runs a server, it does not render a page.
+  heard: Wants the command renamed to ogy serve.

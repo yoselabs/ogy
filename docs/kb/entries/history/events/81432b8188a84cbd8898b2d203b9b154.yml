@@ -1,0 +1,71 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/signal-cards-asked-alone: 4bf6fd362fb303e896ea7942b7c4859749409bba05d96240073be79b4e23dacd
+  decision/signal-card-needs-its-own-yes: 287d96ac87bd6bda77d5dad57679585636fe2a359736b38dad1be94d7a67f419
+after:
+  decision/signal-cards-asked-alone: 4bf6fd362fb303e896ea7942b7c4859749409bba05d96240073be79b4e23dacd
+  decision/signal-card-needs-its-own-yes: 287d96ac87bd6bda77d5dad57679585636fe2a359736b38dad1be94d7a67f419
+choice:
+  decision: decision/signal-cards-asked-alone
+  option: asked-alone
+said: Yes all to the eight recommendations on write safety
+receipt:
+  cards:
+  - decision/signal-cards-asked-alone
+  targets:
+    decision/signal-card-needs-its-own-yes: d7d159e0616fe52e5adaa8dca1b1acefc9e92e2b2d8683b173dba9a670e67917
+  effects:
+    decision/signal-cards-asked-alone#asked-alone: 04d14c3594930967976bb8e49d969f35de46db41cbffa71a963cba0ad02af47d
+    decision/signal-cards-asked-alone#shown-only: 4aa2b48da34e0b353047441606f58114788aa01ce8c2217eb47fb5a7195d762b
+    decision/signal-cards-asked-alone#nothing: 114782bd4061ea8782092d0272318a5f98a0bdae2c866121951c0cf49163de05
+  authority:
+    decision/signal-cards-asked-alone:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/signal-cards-asked-alone
+      lines:
+      - "decision/signal-cards-asked-alone: \"Your answer equals the agent's proposal on most decisions, often in batches. Should a review card where a structural signal fired be left out of yes all?\""
+      - '  Common effects: none'
+      - '  Option asked-alone: "A review card where such a signal fired shows the signal first and is left out of yes all; it needs its own yes" [proposed]'
+      - '    Proposal: {"chose": "asked-alone", "why": "Your attention is the scarce part; it goes where a fact says the agent may be wrong."}'
+      - '    Reviewed option: {"id": "asked-alone", "label": "A review card where such a signal fired shows the signal first and is left out of yes all; it needs its own yes", "sets": {"decision/signal-card-needs-its-own-yes": {"says": "A review card where a structural signal fired shows the signal first and is taken only by its own yes, never by yes all."}}}'
+      - '    decision/signal-card-needs-its-own-yes.says: unchanged "A review card where a structural signal fired shows the signal first and is taken only by its own yes, never by yes all."'
+      - '  Option shown-only: "The signal shows on the review card; yes all still takes it"'
+      - '    Reviewed option: {"id": "shown-only", "label": "The signal shows on the review card; yes all still takes it", "sets": {"decision/signal-card-needs-its-own-yes": null}}'
+      - '    decision/signal-card-needs-its-own-yes: {"applies_to": ["term/decision"], "area": "review", "id": "signal-card-needs-its-own-yes", "kind": "decision", "says": "A review card where a structural signal fired shows the signal first and is taken only by its own yes, never by yes all.", "src": [{"location": "src/ogy/levels.py#first_line", "revision": "unknown"}, {"location": "src/ogy/levels.py#why_not", "revision": "unknown"}, {"location": "src/ogy/levels.py#decision_signals", "revision": "unknown"}]} -> remove entry'
+      - '  Option nothing: "As today"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today", "sets": {"decision/signal-card-needs-its-own-yes": null}}'
+      - '    decision/signal-card-needs-its-own-yes: {"applies_to": ["term/decision"], "area": "review", "id": "signal-card-needs-its-own-yes", "kind": "decision", "says": "A review card where a structural signal fired shows the signal first and is taken only by its own yes, never by yes all.", "src": [{"location": "src/ogy/levels.py#first_line", "revision": "unknown"}, {"location": "src/ogy/levels.py#why_not", "revision": "unknown"}, {"location": "src/ogy/levels.py#decision_signals", "revision": "unknown"}]} -> remove entry'
+      - '  Question details: {"area": "review", "because": ["decision/write-plan"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/signal-card-needs-its-own-yes: {"applies_to": ["term/decision"], "area": "review", "effective": [], "id": "signal-card-needs-its-own-yes", "kind": "decision", "says": "A review card where a structural signal fired shows the signal first and is taken only by its own yes, never by yes all.", "src": [{"location": "src/ogy/levels.py#first_line", "revision": "unknown"}, {"location": "src/ogy/levels.py#why_not", "revision": "unknown"}, {"location": "src/ogy/levels.py#decision_signals", "revision": "unknown"}]}'
+      targets:
+      - decision/signal-card-needs-its-own-yes
+  meaning: 65f54fb576ced818d75f34a03e0233a7ce0331e585e3cc16f81547a1d2841cd6
+base:
+  decision/signal-card-needs-its-own-yes:
+    id: signal-card-needs-its-own-yes
+    kind: decision
+    area: review
+    says: A review card where a structural signal fired shows the signal first and is taken only by its own yes, never by yes all.
+    src:
+    - location: src/ogy/levels.py#first_line
+      revision: unknown
+    - location: src/ogy/levels.py#why_not
+      revision: unknown
+    - location: src/ogy/levels.py#decision_signals
+      revision: unknown
+    applies_to:
+    - term/decision
+at: '2026-12-02T17:41:51+01:00'
+binding: 17337d1ce387fe8e6179ef054004622b2e13ba50c96c849a755b2182f0ec04fb

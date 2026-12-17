@@ -1,0 +1,17 @@
+id: no-n-keeps-the-sentence-built
+kind: decision
+area: review
+says: 'What does `no N` do in a review reply? — Merged rule: `no N` stores the words and opens a decision that asks whether the sentence is still right; a sentence nobody agreed to and no answer set stops being built until it is answered, an agreed one stays built; ogy blocks nothing.'
+options:
+- id: question-opens
+  label: 'The words are stored, a decision "Is this still right: ..." opens, and the sentence stays built until it is answered'
+- id: removes
+  label: The sentence is removed
+- id: unbuild-unagreed
+  label: An entry nobody agreed to and no answer set stops being built after no N until its question is answered; an agreed entry stays built, as today
+proposal:
+  chose: unbuild-unagreed
+  why: 'A refused AI guess should not stay in the work list and the tracker (pain guesses-look-decided, goal requirements-agreed); an agreed sentence stays built. Found by the audit of 2026-11-28. Before: question-opens.'
+src:
+- location: src/ogy/reply.py#_reconsider
+  revision: unknown

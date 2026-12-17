@@ -1,0 +1,26 @@
+id: inspect-map
+kind: flow
+area: inspection
+says: The owner inspects the recorded product and follows its parts, links and reasons.
+because:
+- decision/product-map
+- decision/why-chain-on-board
+steps:
+- id: inspect
+  who: actor/owner
+  does: The owner selects an entry and follows its recorded parts, links and reasons.
+  outcomes:
+  - id: inspect
+    label: Inspect the product
+    to:
+      complete: The owner has seen the entries he asked for and what they still lack.
+  mode: choice
+entries:
+- id: start
+  kind: start
+  source: actor/owner
+  to: flow/inspect-map#steps/inspect
+- id: board
+  kind: interaction
+  source: actor/owner
+  to: flow/inspect-map#steps/inspect

@@ -1,0 +1,18 @@
+id: v3-reader-consistency
+kind: decision
+area: kind-model
+says: While the v3 writer publishes a saved candidate file by file, what may a concurrent reader of the working copy see?
+because:
+- decision/v3-proposed-sections
+options:
+- id: reader-lock
+  label: Readers take the writer's lock
+- id: generations
+  label: Immutable generations behind one pointer
+- id: version-marker
+  label: Version marker checked around each read
+- id: later
+  label: 'Not now: accept mixed reads until slice 17'
+proposal:
+  chose: reader-lock
+  why: Smallest change, reuses the one lock writers already take, no new storage layout, and covers rollback too; only one mechanism to keep.

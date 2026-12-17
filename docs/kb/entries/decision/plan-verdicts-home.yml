@@ -1,0 +1,17 @@
+id: plan-verdicts-home
+kind: decision
+area: storage
+says: A put records same, changes or apart per neighbour. Where does an apart verdict stay, so the review card and the sweep can check it?
+because:
+- decision/write-plan
+- decision/receipts-in-built
+options:
+- id: tool-record
+  label: "In a tool-written record beside the built lines, keyed by the entry's address: neighbour, its fingerprint, the verdict; no kind file changes"
+- id: entry-field
+  label: An optional field on every entry listing the neighbours it was judged apart from
+- id: nowhere
+  label: 'Not kept: an apart verdict lasts only for its put'
+proposal:
+  chose: tool-record
+  why: An audit trail is no meaning of an entry; kept beside the built lines it stays out of every reader's way and is still checkable.

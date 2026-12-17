@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/pain-owes-a-follower: f0be497e4351f43af40cb2cd85f40e826b96cbd153bf7e4f53bb5310fb0ab820
+after:
+  decision/pain-owes-a-follower: f0be497e4351f43af40cb2cd85f40e826b96cbd153bf7e4f53bb5310fb0ab820
+choice:
+  decision: decision/pain-owes-a-follower
+  option: discover-work
+said: "Yes to Fable's picks: the principle that what is missing is computed, row type from its rule, no-capability for goals, both to-do rules, card 13 as reworded, the because line as shortened"
+receipt:
+  cards:
+  - decision/pain-owes-a-follower
+  targets: {}
+  effects:
+    decision/pain-owes-a-follower#discover-work: 528e84dea2dbdf9927a7b00e72266560029c83a9db9338c5e69c7ed0a7e9edeb
+    decision/pain-owes-a-follower#as-today: fceab91d1dc64a576ab8113e5e083d7bd3743770725b5ebe9317176134f181c2
+  authority:
+    decision/pain-owes-a-follower:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/pain-owes-a-follower
+      lines:
+      - 'decision/pain-owes-a-follower: "Is a pain that no goal and no decision cites work to do, listed with the why work?"'
+      - '  Common effects: none'
+      - '  Option discover-work: "Yes: a pain no goal or decision cites is discover work, status unused, never a finding" [proposed]'
+      - '    Proposal: {"chose": "discover-work", "why": "The pain-first path then shows its next step, and nothing confirmed is forgotten."}'
+      - '    Reviewed option: {"id": "discover-work", "label": "Yes: a pain no goal or decision cites is discover work, status unused, never a finding"}'
+      - '    Additional effects: none'
+      - '  Option as-today: "No: a pain may stand alone without a row"'
+      - '    Reviewed option: {"id": "as-today", "label": "No: a pain may stand alone without a row"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 3db15c7efa8e457f017e5ee18d35c150ba8eee26365d24b98cbbef8e4cd42bfe
+at: '2026-11-27T04:36:54+01:00'
+binding: 4ad01f01af7b3c80ee06c55ff2c043c6e0f5205bce9d8aad8c4079561dc13d4c

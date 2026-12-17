@@ -1,0 +1,21 @@
+id: glossary-per-layer
+kind: decision
+area: language
+says: Is the glossary one list for the whole project, or split by layer (business, technical, implementation)?
+options:
+- id: one-list
+  label: One list; a term may carry a layer field for filtering
+- id: per-layer
+  label: A glossary file per layer
+- id: per-area
+  label: A glossary.yml per area; a term a second area uses moves to the layer root
+- id: per-area-borrowed
+  label: A glossary.yml per area; a shared term stays in its owning area and is borrowed by reference
+- id: per-area-shared
+  label: A glossary.yml per area; a term a second area uses moves to the reserved area `shared` of its layer
+- id: no-rule
+  label: A glossary.yml per area; a term a second area uses moves to the reserved area `shared` of its layer; this answer keeps it, no rule
+proposal:
+  chose: per-area
+  why: An agent working on one area loads only that area's words and the shared ones; one home per term keeps 'is this word taken' a single lookup.
+  heard: Per area is simple to use

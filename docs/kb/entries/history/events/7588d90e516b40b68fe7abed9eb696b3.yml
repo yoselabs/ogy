@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/work-cause-reads-because: 526c22050bb3548bca37b6ddc94cf3140677a107e00687b3ecdd7ca14b68f9b8
+after:
+  decision/work-cause-reads-because: 526c22050bb3548bca37b6ddc94cf3140677a107e00687b3ecdd7ca14b68f9b8
+choice:
+  decision: decision/work-cause-reads-because
+  option: because-too
+said: Yes, group a row under the decision it cites with because
+receipt:
+  cards:
+  - decision/work-cause-reads-because
+  targets: {}
+  effects:
+    decision/work-cause-reads-because#because-too: 28b5bec470acf0ebc8c1e338ade4c2120f38d45cadc4664cbdad009f3a89edfb
+    decision/work-cause-reads-because#settling-only: b51722f9e8f3819dbbcbabd9e3cc32dc3b246df27b8f826c8220f91692d0fc8c
+  authority:
+    decision/work-cause-reads-because:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/work-cause-reads-because
+      lines:
+      - 'decision/work-cause-reads-because: "When no decision sets an entry, does ogy work group its rows under the decision the entry cites with because?"'
+      - '  Common effects: none'
+      - '  Option because-too: "Yes: with no decision setting it, a row goes under the first decision the entry (or a parent) cites with because" [proposed]'
+      - '    Proposal: {"chose": "because-too", "why": "Both say which decision a row comes from; a reader asking why this work exists finds it under that decision instead of under by no decision."}'
+      - '    Reviewed option: {"id": "because-too", "label": "Yes: with no decision setting it, a row goes under the first decision the entry (or a parent) cites with because"}'
+      - '    Additional effects: none'
+      - '  Option settling-only: "No: only a decision that sets the entry groups it; because stays a reason, not a cause"'
+      - '    Reviewed option: {"id": "settling-only", "label": "No: only a decision that sets the entry groups it; because stays a reason, not a cause"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 1db2ded5b51ff26d9165463d033ab49b9c6fbab930eed424732d332c4c517dba
+at: '2026-11-26T16:54:30+01:00'
+binding: 277fd3bf6c72144c4fa689c8912a3c55208bd218a72bf05918b13f14644be358

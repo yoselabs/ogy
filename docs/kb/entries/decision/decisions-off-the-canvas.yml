@@ -1,0 +1,14 @@
+id: decisions-off-the-canvas
+kind: decision
+area: inspection
+says: Do decisions leave the canvas and show only as a mark on what they would change, or stay as cards with arrows from each option?
+options:
+- id: mark-on-target
+  label: "Off the canvas: a mark on the entry it would change; the change shown on the decision's own page"
+- id: cards-with-option-arrows
+  label: Stay as board cards; arrows leave the option row
+- id: cards-as-built
+  label: Stay as board cards, arrows as built
+proposal:
+  chose: mark-on-target
+  why: A decision is a question about a part of the product, not a part of it; without the cards the board fits and the arrow question goes away.

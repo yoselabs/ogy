@@ -1,0 +1,67 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/shared-entries-home: e5c72a66a6f9eff29f127e1478f0925d27a63b18e37025fe2d6af8ea8ce95f39
+after:
+  decision/shared-entries-home: e5c72a66a6f9eff29f127e1478f0925d27a63b18e37025fe2d6af8ea8ce95f39
+choice:
+  decision: decision/shared-entries-home
+  option: kind-guidance-owns
+said: A on the last fifteen, with the shared-entries rule dropped because the kind files already say where shared entries live
+receipt:
+  cards:
+  - decision/shared-entries-home
+  targets: {}
+  effects:
+    decision/shared-entries-home#a: 84311e1ac9c4beab4be34821d78696e3d11471166caa40eafd40e8cf990e5982
+    decision/shared-entries-home#b: d4b9424ac63b298faa572738e529bb3fa69f589207b2bf227f1acfebf36c38e9
+    decision/shared-entries-home#c: f40930fe486e213adef90f257e22fc7d4a67c2c8f2169cf94c6baa571f7ae74d
+    decision/shared-entries-home#shared-area: de2ecd9852f33e98ef0f4f8a85652647676889984afdb83f24546ef72fc87d6a
+    decision/shared-entries-home#guidance: 2cc7a839739e1c6fe18a21bf23bd3f2a4a533ad3bf1b57962c550b2252f5d01d
+    decision/shared-entries-home#guidance-reworded: 57f47403235498412cce4ebff80de645f69ef6bcbce2fb459c769cfbdde225b1
+    decision/shared-entries-home#kind-guidance-owns: 561c39b30c8da4435b9d2e9cadf5acaaf1753e6f29426f558500b995942c8773
+  authority:
+    decision/shared-entries-home:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/shared-entries-home
+      lines:
+      - 'decision/shared-entries-home: "Terms already have a home rule (product/language/decision/glossary-per-layer). Does the same hold for every shared thing, a term or an actor: where does it live, and who enforces it?"'
+      - '  Common effects: none'
+      - '  Option a: "One area uses it: it lives in that area; two use it: it lives at the layer root; ogy check enforces it"'
+      - '    Reviewed option: {"id": "a", "label": "One area uses it: it lives in that area; two use it: it lives at the layer root; ogy check enforces it"}'
+      - '    Additional effects: none'
+      - '  Option b: "Only terms follow the home rule; an actor lives wherever it was first written"'
+      - '    Reviewed option: {"id": "b", "label": "Only terms follow the home rule; an actor lives wherever it was first written"}'
+      - '    Additional effects: none'
+      - '  Option c: "Only terms, actors and sets follow the home rule; an entry with behaviour or a decision stays in its owning area and is linked"'
+      - '    Reviewed option: {"id": "c", "label": "Only terms, actors and sets follow the home rule; an entry with behaviour or a decision stays in its owning area and is linked"}'
+      - '    Additional effects: none'
+      - '  Option shared-area: "A reserved area `shared` in each layer holds the terms, actors and sets two areas use; every address keeps its area"'
+      - '    Reviewed option: {"id": "shared-area", "label": "A reserved area `shared` in each layer holds the terms, actors and sets two areas use; every address keeps its area"}'
+      - '    Additional effects: none'
+      - '  Option guidance: "Placement is guidance, not enforced; ogy check reads only that the area `shared` holds the kinds marked shared"'
+      - '    Reviewed option: {"id": "guidance", "label": "Placement is guidance, not enforced; ogy check reads only that the area `shared` holds the kinds marked shared"}'
+      - '    Additional effects: none'
+      - "  Option guidance-reworded: \"As guidance, with the rule's sentence corrected: it says enum, not set, and names no files\" [proposed]"
+      - '    Proposal: {"chose": "guidance-reworded", "why": "The answer in force is guidance, given under a delegation, and it matches what is built. Its sentence says `a set`, which is no kind (the kind is enum), and names two files, which storage-is-a-projection rules out. A chosen option is never edited, so the corrected sentence is a new option. Before: guidance."}'
+      - "    Reviewed option: {\"id\": \"guidance-reworded\", \"label\": \"As guidance, with the rule's sentence corrected: it says enum, not set, and names no files\"}"
+      - '    Additional effects: none'
+      - "  Option kind-guidance-owns: \"No rule entry: the kind files' guidance already owns where a term, an actor or an enum lives (area, actor, term and enum say so); the rule is removed with this decision as its reason\""
+      - "    Reviewed option: {\"id\": \"kind-guidance-owns\", \"label\": \"No rule entry: the kind files' guidance already owns where a term, an actor or an enum lives (area, actor, term and enum say so); the rule is removed with this decision as its reason\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "language"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 2bd1b83ca1edb59576e260cebd70717c41f50c0025988707f9355a9b0cef141a
+at: '2026-11-28T02:33:49+01:00'
+binding: e1d763d9b5d5e8c475515bd15c0ee04d9751b4ee6320424e0a8250b97e33cc54

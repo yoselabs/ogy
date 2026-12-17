@@ -1,0 +1,15 @@
+id: v3-layers-principle
+kind: decision
+area: kind-model
+says: v3 has no product and software layers. What happens to the principle that business facts live apart from build facts?
+because:
+- decision/v3-proposed-sections
+- decision/layers-split-business-from-technical
+options:
+- id: remove
+  label: Remove the principle
+- id: reword
+  label: 'Keep the idea, reworded without layers: what is decided is recorded apart from how it is built'
+proposal:
+  chose: reword
+  why: The split of what from how still guides v3 entries; only the layer folders go.

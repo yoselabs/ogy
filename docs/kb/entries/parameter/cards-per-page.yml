@@ -1,0 +1,9 @@
+id: cards-per-page
+kind: parameter
+area: review
+says: The most review cards one page of review --from docs or --from code shows.
+src:
+- location: src/ogy/pages.py#PAGE
+  revision: unknown
+value: 12
+unit: cards

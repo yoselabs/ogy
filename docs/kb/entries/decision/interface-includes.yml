@@ -1,0 +1,12 @@
+id: interface-includes
+kind: decision
+area: kind-model
+says: How does a page hold the parts inside it?
+options:
+- id: includes
+  label: includes links to the interfaces inside it, a content input, never a cycle (link-cycle, from `acyclic:` in the kind file)
+- id: none
+  label: No link between pages and their parts
+proposal:
+  chose: includes
+  why: A changed card makes the pages that include it work, and a cycle is caught by a generic check.

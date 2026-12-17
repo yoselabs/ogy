@@ -1,0 +1,26 @@
+id: judged-as-new
+kind: decision
+area: kind-model
+says: Does the constitution gain a principle that what already exists earns no weight from existing, and that a challenged kind, field or link is judged as if it were proposed today?
+options:
+- id: principle
+  label: Add the principle; the costly test of a whole concept runs only when `software/ontology/decision/zero-base-when` says
+  sets:
+    decision/earned-on-a-real-case:
+- id: skill-only
+  label: No principle; only the ontology-designer skill gains the test
+  sets:
+    decision/earned-on-a-real-case:
+- id: no
+  label: No; a concept that exists stays unless it breaks a law
+  sets:
+    decision/earned-on-a-real-case:
+- id: merged
+  label: "No tenth principle: no-flexibility-until-needed becomes `constitution/principle/earned-on-a-real-case`: 'Everything in the ontology earns its place on a real case, whether proposed today or already there: nothing is added on the chance it is wanted, and what would not be added today is rebuilt or dropped, whatever the change costs.'"
+  sets:
+    decision/earned-on-a-real-case:
+      says: 'Everything in the ontology earns its place on a real case, whether proposed today or already there: nothing is added on the chance it is wanted, and what would not be added today is rebuilt or dropped, whatever the change costs.'
+proposal:
+  chose: merged
+  why: 'The owner said it is close to a principle they already have: no-flexibility-until-needed is the entry test, judged-as-new the same test for what exists; one sentence holds both, and the constitution stays small. Before (2026-11-24): principle.'
+  heard: You introduced another principle which is quite similar; review our principles and merge what we could.

@@ -1,0 +1,15 @@
+id: avoided-words-everywhere
+kind: decision
+area: writes
+says: The avoided-word check skips decided, said, heard and note, plurals and backticks. Should it read every sentence field and plural forms?
+because:
+- decision/fix-the-class
+options:
+- id: every-field
+  label: Avoided words are refused in every sentence field, plurals included
+- id: as-is
+  label: 'As today: six fields only'
+proposal:
+  chose: every-field
+  why: A word the glossary avoids is avoided everywhere.
+  heard: Find every similar case and fix it all; preventive detection is our constitution.

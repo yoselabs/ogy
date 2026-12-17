@@ -1,0 +1,12 @@
+condition: effective
+supersedes: []
+operation: remove
+at: '2026-11-18T18:27:08+00:00'
+where: unknown
+by: agent
+before:
+  decision/area-named-like-the-product-warns: 1ec244af97b2a472f3f3c097d0717f670640730c783bd280c08c524904c78943
+after:
+  decision/area-named-like-the-product-warns:
+reason: the owner asked that an area named like the product be an error, not a warning
+note: converted from a v1 removed.yml item; v1 recorded no attribution, so the converter is named as the agent; v1 replaced_by software/checks/rule/area-named-like-the-product-is-an-error

@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/because-as-evidence: e171523f3c5d6beb18e9a792ddaabc91eeebfb9dbdf8710c7d2069424ac2acbc
+after:
+  decision/because-as-evidence: e171523f3c5d6beb18e9a792ddaabc91eeebfb9dbdf8710c7d2069424ac2acbc
+choice:
+  decision: decision/because-as-evidence
+  option: answered-or-sets
+said: 'Yes: only an answered decision or one that sets it'
+receipt:
+  cards:
+  - decision/because-as-evidence
+  targets: {}
+  effects:
+    decision/because-as-evidence#answered-or-sets: 313225da468cdd5e7cf4939d0365bebd07a3c669d788a4189056f104fdc6fcb5
+    decision/because-as-evidence#any: 0c6a081b1fea87d4f2956c954d7fc9f811496749029616290843cfd6009a2c71
+  authority:
+    decision/because-as-evidence:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/because-as-evidence
+      lines:
+      - 'decision/because-as-evidence: "When does because to a decision count as evidence for an entry?"'
+      - '  Common effects: none'
+      - '  Option answered-or-sets: "Only when that decision is answered, or one of its options sets this entry; the refusal names the one remedy for the kind and state" [proposed]'
+      - '    Proposal: {"chose": "answered-or-sets", "why": "Closes the cheapest door at the check, with no new mechanism."}'
+      - '    Reviewed option: {"id": "answered-or-sets", "label": "Only when that decision is answered, or one of its options sets this entry; the refusal names the one remedy for the kind and state"}'
+      - '    Additional effects: none'
+      - '  Option any: "As today: because to any decision is evidence"'
+      - '    Reviewed option: {"id": "any", "label": "As today: because to any decision is evidence"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/agent-guesses-next-step"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: f393ce85df9534d434f4b6202960423feaff0a2838545ea5a356bc3de9da8a1f
+at: '2026-12-01T03:46:09+01:00'
+binding: 7f6f20160c0a4a2abb8a4602841b918e077099c3585661346350a6be62a71f24

@@ -1,0 +1,12 @@
+id: dependency-actor-word
+kind: decision
+area: kind-model
+says: 'A workflow realizes a capability and a capability realizes a goal, but a dependency "realizes" a program actor in another sense: it stands in for that actor, and a vendor swap replaces it. Does that link keep the word `realizes`?'
+options:
+- id: realizes
+  label: Keep `realizes`.
+- id: plays
+  label: 'Rename to `plays`: the dependency plays the program actor; `renamed: {realizes: plays}` in dependency.yml for ogy migrate.'
+proposal:
+  chose: realizes
+  why: "One meaning holds across the three uses: the concrete thing makes the abstract one real, as realization does in UML. No real case asks for another word: 0 dependencies in ogy's knowledge base realize an actor, 1 in the tool-library fixture."

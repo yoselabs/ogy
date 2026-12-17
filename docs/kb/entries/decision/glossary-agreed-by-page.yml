@@ -1,0 +1,17 @@
+id: glossary-agreed-by-page
+kind: decision
+area: checks
+says: 'How does the owner agree to the terms of a glossary captured from documents? — Merged rule: The terms of a captured glossary wait as a count, not as errors; the owner agrees them page by page in a review round.'
+options:
+- id: by-page
+  label: Terms wait as a count; the owner agrees one page of terms at a time with `yes`
+- id: all-at-once
+  label: Every term is an error until the owner agrees to all of them
+proposal:
+  chose: by-page
+  why: The agent cannot agree for the owner, and a page of terms is a reply the owner can give in one word.
+src:
+- location: src/ogy/pages.py#pages
+  revision: unknown
+- location: src/ogy/ops.py#run_waiting
+  revision: unknown

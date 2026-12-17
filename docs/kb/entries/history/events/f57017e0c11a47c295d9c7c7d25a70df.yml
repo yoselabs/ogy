@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/infrastructure-view: 7052eaa10835b56ffabd894133b74fc9b5cabbc079876f276f8ab3c38b91d051
+after:
+  decision/infrastructure-view: 7052eaa10835b56ffabd894133b74fc9b5cabbc079876f276f8ab3c38b91d051
+choice:
+  decision: decision/infrastructure-view
+  option: units-later
+said: "Yes to Fable's picks on batch 2: no new audience actors, software areas named after product areas, steps shared by calls, infrastructure later, the three unused rules, create always, the reached-state check, and the return workflow in the fixture"
+receipt:
+  cards:
+  - decision/infrastructure-view
+  targets: {}
+  effects:
+    decision/infrastructure-view#computed: 83f899a8ff68d4164f07d4d99e316671b0dede10cb5038745fb345421dd29a27
+    decision/infrastructure-view#layer: 20a59196a80a70f6c8ff4f7e34ac22692086e8fc9f93c49a12c749108455ec1c
+    decision/infrastructure-view#unit-kind: 527286ca28b919a24630f499c87127ad396bb21e0d0f4755b54fe4ebb946f5e1
+    decision/infrastructure-view#units-later: 6c4110303741f054dddf487d69d6382fa9f5ba014690723fc80f0d71252f9b54
+  authority:
+    decision/infrastructure-view:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/infrastructure-view
+      lines:
+      - 'decision/infrastructure-view: "How does ogy hold which deployed units build a workflow, and does it hold cloud resources at all?"'
+      - '  Common effects: none'
+      - '  Option computed: "Computed from performs, serves and uses; nothing stored"'
+      - '    Reviewed option: {"id": "computed", "label": "Computed from performs, serves and uses; nothing stored"}'
+      - '    Additional effects: none'
+      - '  Option layer: "A third layer, infrastructure"'
+      - '    Reviewed option: {"id": "layer", "label": "A third layer, infrastructure"}'
+      - '    Additional effects: none'
+      - '  Option unit-kind: "A kind for one deployed unit that handlers and interfaces name"'
+      - '    Reviewed option: {"id": "unit-kind", "label": "A kind for one deployed unit that handlers and interfaces name"}'
+      - '    Additional effects: none'
+      - '  Option units-later: "Computed now from performs, serves and uses, drawn per software area with counted crossings (an area is a grouping, not a deployed unit); a kind for a deployed unit when a second unit exists; cloud resources later, with the first product that needs them described" [proposed]'
+      - '    Proposal: {"chose": "units-later", "why": "No second deployed unit exists to place yet; the first will come with the detached service (service-owner). Cloud resources are described when the first product that needs them is: later, not never (principle earned-on-a-real-case)."}'
+      - '    Reviewed option: {"id": "units-later", "label": "Computed now from performs, serves and uses, drawn per software area with counted crossings (an area is a grouping, not a deployed unit); a kind for a deployed unit when a second unit exists; cloud resources later, with the first product that needs them described"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 549b13c85368a33ed4746352b0091d5880279a4459bf7ce95129e50f0083b0a0
+at: '2026-11-28T02:17:00+01:00'
+binding: e9447681f8149928356d17d4a459e7834f25d4cbdd437f0af8079cbaf9bccc46

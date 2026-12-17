@@ -1,0 +1,27 @@
+id: prove-built
+kind: flow
+area: checks
+says: An agent or CI runs the tests, and ogy stamps the entries whose proofs passed from the JUnit report.
+src:
+- location: src/ogy/stamping.py#stamp_passed
+  revision: unknown
+steps:
+- id: run
+  who: actor/agent
+  does: The agent runs the tests and stamps from their JUnit report (just stamp here); ogy writes the built line of every entry that needs a proof and whose every proof passed, deletes the line of an entry one of whose proofs failed, and leaves an entry whose proof was skipped or did not run as it was.
+  outcomes:
+  - id: run
+    label: Run the tests
+    to:
+      complete: The entries whose proofs passed have their built lines; ogy work no longer lists them.
+  mode: choice
+entries:
+- id: start
+  kind: start
+  source: actor/agent
+  to: flow/prove-built#steps/run
+- id: stamp
+  kind: interaction
+  source: actor/agent
+  to: flow/prove-built#steps/run
+  via: ogy stamp --report FILE (just stamp)

@@ -1,0 +1,15 @@
+id: board-at-zero
+kind: decision
+area: inspection
+says: What does the board show the owner when the knowledge base has only the first sentence?
+because:
+- pain/agent-guesses-next-step
+options:
+- id: heard-and-asked
+  label: 'Heard: one sentence. One question for you; the first view is the starter review card'
+- id: zeros
+  label: 'As today: counts of zero'
+proposal:
+  chose: heard-and-asked
+  why: The owner's first view is the question that unblocks everything.
+  heard: The ogy interface is how the person learns what is going on, is asked and decides

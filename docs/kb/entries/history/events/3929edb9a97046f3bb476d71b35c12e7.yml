@@ -1,0 +1,124 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/removal-end-line: 17c5101de389d845c2c8cb9cd73444d9ce0a06f9f5fea5915eb5e647b29d5d54
+  flow/remove-entry: 26cd42df032e19b67429d9073260ebcbb3001acc2fdfdaa6ae2df1ceabecbfe6
+after:
+  decision/removal-end-line: 17c5101de389d845c2c8cb9cd73444d9ce0a06f9f5fea5915eb5e647b29d5d54
+  flow/remove-entry: 26cd42df032e19b67429d9073260ebcbb3001acc2fdfdaa6ae2df1ceabecbfe6
+choice:
+  decision: decision/removal-end-line
+  option: as-answered
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/removal-end-line
+  targets:
+    flow/remove-entry: 26cd42df032e19b67429d9073260ebcbb3001acc2fdfdaa6ae2df1ceabecbfe6
+  effects:
+    decision/removal-end-line#as-answered: acf7a45691d95b23343bd80e6f76dd41c22f267117d6ca274dc9624f40df9c5a
+    decision/removal-end-line#as-built: 5e21c6dd8021e96eada25b2c251c3970030658ea66578bde3b87cbd2eb2d82e8
+  authority:
+    decision/removal-end-line:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/removal-end-line
+      lines:
+      - 'decision/removal-end-line: "Does the end removed of the remove workflow say what `product/removal/decision/what-a-removal-records` answered, a removed item also for what a person agreed to and for answered decisions and their options?"'
+      - '  Common effects: none'
+      - '  Option as-answered: "Yes: the end names every entry the answer records" [proposed]'
+      - '    Proposal: {"chose": "as-answered", "why": "The end follows the answer in force of `product/removal/decision/what-a-removal-records`; the build then follows the end."}'
+      - '    Reviewed option: {"id": "as-answered", "label": "Yes: the end names every entry the answer records", "sets": {"flow/remove-entry": {"says": "An agent removes an entry with a reason; ogy records it in the removed ledger when the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one, then deletes it."}}}'
+      - '    flow/remove-entry.says: unchanged "An agent removes an entry with a reason; ogy records it in the removed ledger when the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one, then deletes it."'
+      - '  Option as-built: "As built: only what the base had or ogy init starts with"'
+      - '    Reviewed option: {"id": "as-built", "label": "As built: only what the base had or ogy init starts with", "sets": {"flow/remove-entry": {"says": "An agent removes an entry with a reason; ogy records it in the removed ledger when the base commit had it or ogy init starts with it, then deletes it."}}}'
+      - '    flow/remove-entry.says: "An agent removes an entry with a reason; ogy records it in the removed ledger when the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one, then deletes it." -> "An agent removes an entry with a reason; ogy records it in the removed ledger when the base commit had it or ogy init starts with it, then deletes it."'
+      - '  Question details: {"area": "removal", "because": ["decision/what-a-removal-records"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    flow/remove-entry: {"area": "removal", "entries": [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/remove-entry#steps/ask"}, {"id": "remove", "kind": "interaction", "source": "actor/agent", "to": "flow/remove-entry#steps/ask", "via": "ogy remove <address> --why <why> [--to <replacement>]"}], "id": "remove-entry", "kind": "flow", "says": "An agent removes an entry with a reason; ogy records it in the removed ledger when the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one, then deletes it.", "src": [{"location": "src/ogy/removal.py#remove", "revision": "unknown"}], "steps": [{"does": "The agent runs ogy remove <address> --why <reason>.", "id": "ask", "mode": "choice", "outcomes": [{"id": "remove", "label": "Remove", "to": {"step": "flow/remove-entry#steps/check"}}], "who": "actor/agent"}, {"does": "ogy checks that the entry may go.", "id": "check", "mode": "automatic", "outcomes": [{"id":
+        "blank-why", "label": "blank-why", "to": {"complete": "Nothing is written; the refusal says why."}, "when": {"text": "the reason is blank"}}, {"id": "linked", "label": "linked", "to": {"complete": "Nothing is written; the refusal says why."}, "when": {"text": "a live link or a decision in force names the entry or a part of it"}}, {"id": "agreed-without-address", "label": "agreed-without-address", "to": {"complete": "Nothing is written; the refusal says why."}, "when": {"reads": ["term/entry#states/decided-by-you"], "text": "a person agreed to the entry and the reason is not the address of a decision"}}, {"id": "single-part", "label": "single-part", "to": {"complete": "Nothing is written; the refusal says why."}, "when": {"text": "the entry is of a kind its parent holds only one of"}}, {"id": "bad-why", "label": "bad-why", "to": {"complete": "Nothing is written; the refusal says why."}, "when": {"text": "the reason looks like an address but names no live decision, or the replacement
+        chain ends at no live entry"}}, {"id": "otherwise", "label": "otherwise", "to": {"complete": "The entry is gone from its file. removed.yml holds its item if the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one; otherwise none."}}], "who": "unknown"}]}'
+      targets:
+      - flow/remove-entry
+  meaning: edaab7f3114881963e5dc79103569a169e33774fc2fd5409cb3a775babb0b3d8
+base:
+  flow/remove-entry:
+    id: remove-entry
+    kind: flow
+    area: removal
+    says: An agent removes an entry with a reason; ogy records it in the removed ledger when the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one, then deletes it.
+    src:
+    - location: src/ogy/removal.py#remove
+      revision: unknown
+    steps:
+    - id: ask
+      who: actor/agent
+      does: The agent runs ogy remove <address> --why <reason>.
+      outcomes:
+      - id: remove
+        label: Remove
+        to:
+          step: flow/remove-entry#steps/check
+      mode: choice
+    - id: check
+      who: unknown
+      does: ogy checks that the entry may go.
+      outcomes:
+      - id: blank-why
+        label: blank-why
+        to:
+          complete: Nothing is written; the refusal says why.
+        when:
+          text: the reason is blank
+      - id: linked
+        label: linked
+        to:
+          complete: Nothing is written; the refusal says why.
+        when:
+          text: a live link or a decision in force names the entry or a part of it
+      - id: agreed-without-address
+        label: agreed-without-address
+        to:
+          complete: Nothing is written; the refusal says why.
+        when:
+          text: a person agreed to the entry and the reason is not the address of a decision
+          reads:
+          - term/entry#states/decided-by-you
+      - id: single-part
+        label: single-part
+        to:
+          complete: Nothing is written; the refusal says why.
+        when:
+          text: the entry is of a kind its parent holds only one of
+      - id: bad-why
+        label: bad-why
+        to:
+          complete: Nothing is written; the refusal says why.
+        when:
+          text: the reason looks like an address but names no live decision, or the replacement chain ends at no live entry
+      - id: otherwise
+        label: otherwise
+        to:
+          complete: The entry is gone from its file. removed.yml holds its item if the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one; otherwise none.
+      mode: automatic
+    entries:
+    - id: start
+      kind: start
+      source: actor/agent
+      to: flow/remove-entry#steps/ask
+    - id: remove
+      kind: interaction
+      source: actor/agent
+      to: flow/remove-entry#steps/ask
+      via: ogy remove <address> --why <why> [--to <replacement>]
+at: '2026-12-03T01:47:01+01:00'
+binding: 20ffc4d7d9b8a3a8f3db0ebdd350e23df1386f50db084337c49fb8bc50f62997

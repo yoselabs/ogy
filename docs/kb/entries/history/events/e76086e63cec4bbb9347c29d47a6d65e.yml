@@ -1,0 +1,62 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/task-body: 2e6541ecbfc316bf32e53d2ebdafda1e08b9f15ef6c350376dedd67d9b97cfee
+  decision/task-text-carries-the-work: 4050a0fe726b8ab11a71e39bf53fb28912e86a98e6e928efafb07f18665d92de
+after:
+  decision/task-body: 2e6541ecbfc316bf32e53d2ebdafda1e08b9f15ef6c350376dedd67d9b97cfee
+  decision/task-text-carries-the-work: 4050a0fe726b8ab11a71e39bf53fb28912e86a98e6e928efafb07f18665d92de
+choice:
+  decision: decision/task-body
+  option: what-why-how-when
+said: "Yes: a task's text opens with what, why, how and when, then the full brief"
+receipt:
+  cards:
+  - decision/task-body
+  targets:
+    decision/task-text-carries-the-work: 2c8d5bbac2815024a5d29113a7d9e227d96996bb56f097e47b348c0b7c831cf1
+  effects:
+    decision/task-body#as-today: ff57272f6a1705d52d65116ad769d4336f6f121ff41e582422ade813291fc46d
+    decision/task-body#what-why-how-when: e0459fe96409e9f05cace7bda3a076fad75f9962856ba22a7eb2ce397e9b0a57
+    decision/task-body#address-only: ce1f7d9edf243aed2cc6f8ee60744a644059525194496070e6d7ea3ab4e6b1d6
+  authority:
+    decision/task-body:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/task-body
+      lines:
+      - "decision/task-body: \"What does a task's text, printed by rule from the knowledge base, carry, and who is it written for?\""
+      - '  Common effects: none'
+      - "  Option as-today: \"As today: the task's text is the brief `ogy work <address>` prints for the agent that takes it\""
+      - "    Reviewed option: {\"id\": \"as-today\", \"label\": \"As today: the task's text is the brief `ogy work <address>` prints for the agent that takes it\", \"sets\": {\"decision/task-text-carries-the-work\": null}}"
+      - "    decision/task-text-carries-the-work: {\"area\": \"inspection\", \"id\": \"task-text-carries-the-work\", \"kind\": \"decision\", \"says\": \"A task's text, printed by rule from the knowledge base, opens with what the task achieves; then why (the pain, goal or decision it serves), how (the rules and interfaces it touches) and when (the decision and the answer that made it, with its date); then the full brief of `ogy work <address>`. It is written for a person reading the task now, later or in a UI; whether an agent reads it is not decided here.\"} -> remove entry"
+      - "  Option what-why-how-when: \"The task's text opens with what it achieves, then why, how and when, for a person reading it now or later; the full brief follows\" [proposed]"
+      - "    Proposal: {\"chose\": \"what-why-how-when\", \"heard\": \"A task's text must carry what is needed to start the work: what, how, when and why, for people, history and a UI first.\", \"why\": \"The owner reads tasks for history and in a UI, where no command runs: the text must stand alone, opening with what the task achieves so a reader can stop there (`constitution/principle/made-for-minds`). Printed by rule, it stays the same for the same knowledge base (`constitution/principle/deterministic-first`).\"}"
+      - "    Reviewed option: {\"id\": \"what-why-how-when\", \"label\": \"The task's text opens with what it achieves, then why, how and when, for a person reading it now or later; the full brief follows\", \"sets\": {\"decision/task-text-carries-the-work\": {\"says\": \"A task's text, printed by rule from the knowledge base, opens with what the task achieves; then why (the pain, goal or decision it serves), how (the rules and interfaces it touches) and when (the decision and the answer that made it, with its date); then the full brief of `ogy work <address>`. It is written for a person reading the task now, later or in a UI; whether an agent reads it is not decided here.\"}}}"
+      - "    decision/task-text-carries-the-work.says: unchanged \"A task's text, printed by rule from the knowledge base, opens with what the task achieves; then why (the pain, goal or decision it serves), how (the rules and interfaces it touches) and when (the decision and the answer that made it, with its date); then the full brief of `ogy work <address>`. It is written for a person reading the task now, later or in a UI; whether an agent reads it is not decided here.\""
+      - "  Option address-only: \"The task's text names the address only; a reader runs `ogy work <address>` for the rest\""
+      - "    Reviewed option: {\"id\": \"address-only\", \"label\": \"The task's text names the address only; a reader runs `ogy work <address>` for the rest\", \"sets\": {\"decision/task-text-carries-the-work\": {\"says\": \"A task's text names only its work item's key and the command that prints its brief, `ogy work <address>`.\"}}}"
+      - "    decision/task-text-carries-the-work.says: \"A task's text, printed by rule from the knowledge base, opens with what the task achieves; then why (the pain, goal or decision it serves), how (the rules and interfaces it touches) and when (the decision and the answer that made it, with its date); then the full brief of `ogy work <address>`. It is written for a person reading the task now, later or in a UI; whether an agent reads it is not decided here.\" -> \"A task's text names only its work item's key and the command that prints its brief, `ogy work <address>`.\""
+      - '  Question details: {"area": "inspection", "because": ["decision/deterministic-first", "pain/tasks-drift"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    decision/task-text-carries-the-work: {\"area\": \"inspection\", \"effective\": [], \"id\": \"task-text-carries-the-work\", \"kind\": \"decision\", \"says\": \"A task's text, printed by rule from the knowledge base, opens with what the task achieves; then why (the pain, goal or decision it serves), how (the rules and interfaces it touches) and when (the decision and the answer that made it, with its date); then the full brief of `ogy work <address>`. It is written for a person reading the task now, later or in a UI; whether an agent reads it is not decided here.\"}"
+      targets:
+      - decision/task-text-carries-the-work
+  meaning: c400751d153c959c01ae9e18978ec21e5db68ce04a38811b5ffd56959579638c
+base:
+  decision/task-text-carries-the-work:
+    id: task-text-carries-the-work
+    kind: decision
+    area: inspection
+    says: A task's text, printed by rule from the knowledge base, opens with what the task achieves; then why (the pain, goal or decision it serves), how (the rules and interfaces it touches) and when (the decision and the answer that made it, with its date); then the full brief of `ogy work <address>`. It is written for a person reading the task now, later or in a UI; whether an agent reads it is not decided here.
+at: '2026-12-04T01:05:10+01:00'
+binding: e07b24d06a8aa1ae00dc8ad99291df9c635156e31729163ffb6fdbfc8426ac17

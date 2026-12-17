@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+by: owner
+before:
+  decision/empty-input-adds-nothing: 6220f3101511ea6e837f575c0734c53a35c40fd7a92607fbaf3276cdcdc5bba3
+after:
+  decision/empty-input-adds-nothing: 6220f3101511ea6e837f575c0734c53a35c40fd7a92607fbaf3276cdcdc5bba3
+choice:
+  decision: decision/empty-input-adds-nothing
+  option: nothing
+said: "Owner: follow Fable's guidance; Fable chose that an input reading nothing adds nothing"
+receipt:
+  cards:
+  - decision/empty-input-adds-nothing
+  targets: {}
+  effects:
+    decision/empty-input-adds-nothing#nothing: c80fc7644b6557369eff0d1c79f9e0809b773baa64fc56185359b980e1b4cd06
+    decision/empty-input-adds-nothing#positional: d3a2a288e529a7a8e9b5a11125df6345b959d9c3517ccd3906fc184ac236b477
+  authority:
+    decision/empty-input-adds-nothing:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/empty-input-adds-nothing
+      lines:
+      - 'decision/empty-input-adds-nothing: "Does an input that reads nothing enter the build hash?"'
+      - '  Common effects: none'
+      - '  Option nothing: "An input that reads nothing adds nothing; a kind that gains a link field makes no work" [proposed]'
+      - '    Proposal: {"chose": "nothing", "why": "Adding a field should make no work, as the README says, and a merge keeps what was built current."}'
+      - '    Reviewed option: {"id": "nothing", "label": "An input that reads nothing adds nothing; a kind that gains a link field makes no work"}'
+      - '    Additional effects: none'
+      - '  Option positional: "Every declared input enters the build hash, set or not"'
+      - '    Reviewed option: {"id": "positional", "label": "Every declared input enters the build hash, set or not"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 6c3e248e3cea3e3147d489e109449766e1af7dc85fd1e76c81867faceacbf2b2
+at: '2026-11-20T02:01:10+01:00'
+binding: 4e3cc7c15c90aa69a9ee899213c907788d1113c38113aec555803c4861174815

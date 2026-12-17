@@ -1,0 +1,9 @@
+id: message-digest-length
+kind: parameter
+area: storage
+says: The length of the digest in a message's id, after its date.
+src:
+- location: src/ogy/writes.py#message
+  revision: unknown
+value: 4
+unit: hex digits

@@ -1,0 +1,24 @@
+id: dependency-declared-name
+kind: decision
+area: kind-model
+says: 'What makes two dependency entries the same dependency, and where does its version live: the name the manifest declares with the version read there, the name with a written version, one entry per package, or as today? — Merged rule: A dependency says in `declared_as` each name a manifest of the repository declares it under, and a name belongs to one dependency. A runtime manifest name that no dependency declares is work. The version of a declared dependency is read from the manifest and its entry holds no `pin`; a dependency that no manifest names keeps a written `pin`. A change of the lock file alone changes no dependency. The repository names its manifests.'
+because:
+- decision/planning-choice-shows
+- decision/one-owner-per-fact
+- decision/deterministic-first
+- pain/agents-decide-apart
+options:
+- id: declared-name-manifest-version
+  label: The declared name is the key; the manifest owns the version; the lock file never has entries
+- id: declared-name-written-pin
+  label: The declared name is the key; the version stays written in `pin` and a check compares it with the manifest
+- id: one-entry-per-package
+  label: Every runtime manifest name is its own entry, named like the package; a bundle is split
+- id: not-now
+  label: 'Not now: a dependency stays as it is and the code check waits'
+proposal:
+  chose: declared-name-manifest-version
+  why: One field makes the answered check computable and catches the same library added twice; reading the version where it is written ends the copies that fall behind, and an entry may still stand for one choice of many packages.
+  heard: Fixes must be systematic and come from the ontology, not small patches.
+applies_to:
+- term/entry

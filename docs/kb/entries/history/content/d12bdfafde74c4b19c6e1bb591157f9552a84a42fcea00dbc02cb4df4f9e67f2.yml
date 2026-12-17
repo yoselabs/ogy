@@ -1,0 +1,9 @@
+id: store-words
+kind: flow
+area: capture
+says: When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.
+src:
+- location: src/ogy/writes.py#said
+  revision: unknown
+because:
+- pain/guesses-look-decided

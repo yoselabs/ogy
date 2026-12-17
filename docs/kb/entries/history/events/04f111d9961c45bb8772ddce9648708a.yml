@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/delegated-reason: 91f8574509fc8026c556bb9c39fcd3c949e99118d31a0e00f6af87422213c7b7
+after:
+  decision/delegated-reason: 91f8574509fc8026c556bb9c39fcd3c949e99118d31a0e00f6af87422213c7b7
+choice:
+  decision: decision/delegated-reason
+  option: delegated-counts
+said: "Ok to Fable's pick: a delegated answer counts; it waits as a card for my yes"
+receipt:
+  cards:
+  - decision/delegated-reason
+  targets: {}
+  effects:
+    decision/delegated-reason#person-only: 4321742e9c84cf92605dfd7d8795d7c730e484f5e34e17f581936e6082e5c002
+    decision/delegated-reason#delegated-counts: 3a35b010310c9e458aa8d4dc11844c39bbcce9bd410e8d21f79205a597c1339d
+  authority:
+    decision/delegated-reason:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/delegated-reason
+      lines:
+      - "decision/delegated-reason: \"Does an answer an agent gave under the owner's delegation count as a goal's reason?\""
+      - '  Common effects: none'
+      - "  Option person-only: \"No: only the owner's own answer or a principle the owner agreed is a goal's reason\""
+      - "    Reviewed option: {\"id\": \"person-only\", \"label\": \"No: only the owner's own answer or a principle the owner agreed is a goal's reason\"}"
+      - '    Additional effects: none'
+      - '  Option delegated-counts: "Yes, as built: a delegated answer counts, and ogy dropped lists it for veto" [proposed]'
+      - "    Proposal: {\"chose\": \"delegated-counts\", \"heard\": \"There are states: proposed by AI or by me, approved by AI or by me; an AI approval can later get my yes, and none of it should block work.\", \"why\": \"Fable, second read: a delegated answer already shows as 'AI, for you', waits as a card in ogy review and is listed by ogy dropped; a no-reason row too would list the same gap twice, and no agent could clear it. The reason stays empty unless the owner delegated it.\"}"
+      - '    Reviewed option: {"id": "delegated-counts", "label": "Yes, as built: a delegated answer counts, and ogy dropped lists it for veto"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 57d188c48f36dc55e19347dd6f5030a58f75fe1966fca38d44101efc7684e6bb
+at: '2026-11-26T21:37:22+01:00'
+binding: 6a890685b7f938afb1e5347d7b48f86e5eb619645d4bbe2b072a8cd514f31f29

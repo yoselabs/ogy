@@ -1,0 +1,59 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/rigid-where-checked: 80ad8a698e4219d26e7c725ec221d8256b94385187946b14455466232ceb6bd5
+after:
+  decision/rigid-where-checked: 80ad8a698e4219d26e7c725ec221d8256b94385187946b14455466232ceb6bd5
+choice:
+  decision: decision/rigid-where-checked
+  option: how-only-not-seeded
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/rigid-where-checked
+  targets: {}
+  effects:
+    decision/rigid-where-checked#hybrid: 647d22cc11005fd3afbbcc4010f8279c99376db029269ad8750c3cfa28b3a3ba
+    decision/rigid-where-checked#all-rigid: 354b36d6f86a480d28191200c599a0dc42e6e1adbaa4ba1a5125749f1aa38e78
+    decision/rigid-where-checked#hybrid-how-only: 7290c8640479307043fd2e981b67c020bd4dbe87a166ed1b7673184b4c912a2a
+    decision/rigid-where-checked#how-only-not-seeded: 95b019a06bf0a7cd18ef02a88ab3a40f81b63d8b3c48f0301b284062eb9af473
+    decision/rigid-where-checked#guide-not-principle: ca56257d6782626d65dc5e11657fc7ad0a0e4ce47e81e64e1ad533ccd16f7d47
+  authority:
+    decision/rigid-where-checked:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/rigid-where-checked
+      lines:
+      - 'decision/rigid-where-checked: "Which facts of an entry are rigid (a field or a link) and which are text on the entry?"'
+      - '  Common effects: none'
+      - '  Option hybrid: "Hybrid: a field or link where a check, the work (fingerprint) or impact reads the fact; text on the entry where only a person or agent reads it"'
+      - '    Reviewed option: {"id": "hybrid", "label": "Hybrid: a field or link where a check, the work (fingerprint) or impact reads the fact; text on the entry where only a person or agent reads it"}'
+      - '    Additional effects: none'
+      - '  Option all-rigid: "All rigid: every fact is a field or a link"'
+      - '    Reviewed option: {"id": "all-rigid", "label": "All rigid: every fact is a field or a link"}'
+      - '    Additional effects: none'
+      - '  Option hybrid-how-only: "Hybrid, with the rule holding only the how-tos; the principle says why"'
+      - '    Reviewed option: {"id": "hybrid-how-only", "label": "Hybrid, with the rule holding only the how-tos; the principle says why"}'
+      - '    Additional effects: none'
+      - '  Option how-only-not-seeded: "Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships neither the principle nor its guide (docs/guidance.md, Rigid where checked) to a new repository" [proposed]'
+      - '    Proposal: {"chose": "how-only-not-seeded", "why": "`software/ontology/decision/what-a-new-kb-starts-with` chose that `ogy init` seeds no principle, and the kind value is now quantity; the rule still says init ships the principle and its guidance."}'
+      - '    Reviewed option: {"id": "how-only-not-seeded", "label": "Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships neither the principle nor its guide (docs/guidance.md, Rigid where checked) to a new repository"}'
+      - '    Additional effects: none'
+      - '  Option guide-not-principle: "Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships the guide (docs/guidance.md, Rigid where checked) to a new repository, not the principle; work to build"'
+      - '    Reviewed option: {"id": "guide-not-principle", "label": "Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships the guide (docs/guidance.md, Rigid where checked) to a new repository, not the principle; work to build"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "principles"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 5f07d5235a7347e0d9e1b8b8c5f82ee52b017fc732de44cc793e435ca292ec09
+at: '2026-12-03T01:47:01+01:00'
+binding: fc8cdbcd7e468e95d4730f857aef7af469bde9ec9e9850e7abe85579ed4c7db5

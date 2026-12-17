@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/put-dry-run: 7fd88900cb3d91cbecd4910aeb35753d1d9899d1e6ccd24c88bb1680aaaf34f1
+after:
+  decision/put-dry-run: 7fd88900cb3d91cbecd4910aeb35753d1d9899d1e6ccd24c88bb1680aaaf34f1
+choice:
+  decision: decision/put-dry-run
+  option: dry-run
+said: "A on all eight of the audit's first batch: readings need their own letter, put dry run, the two decisions move to product, cards say what they rest on, a refused AI entry stops being built, contexts link entries, kind lines name their option, removals wait for the answer"
+receipt:
+  cards:
+  - decision/put-dry-run
+  targets: {}
+  effects:
+    decision/put-dry-run#dry-run: f789504f3872015320c05fa3965640a22b17f4fc46f9ffbec36dae5cb4a81b23
+    decision/put-dry-run#no: 0b3b09a16cecf19c3a6c6e6f0dd60de31f620d8a3569d9c23eaf6ae1bb71ad36
+  authority:
+    decision/put-dry-run:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/put-dry-run
+      lines:
+      - 'decision/put-dry-run: "Can a batch be checked by ogy put without being written?"'
+      - '  Common effects: none'
+      - '  Option dry-run: "Yes: ogy put --dry-run checks the whole batch and writes nothing" [proposed]'
+      - '    Proposal: {"chose": "dry-run", "why": "A design is checked before it reaches the owner (goal fewest-questions, pain design-errors-pass-checks)."}'
+      - '    Reviewed option: {"id": "dry-run", "label": "Yes: ogy put --dry-run checks the whole batch and writes nothing"}'
+      - '    Additional effects: none'
+      - '  Option no: "No: a batch is checked by writing it"'
+      - '    Reviewed option: {"id": "no", "label": "No: a batch is checked by writing it"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "capture", "because": ["pain/design-errors-pass-checks"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 39d8944255ef3c196cf4651d41edd73d76136c7e7cefc89e5469bf61bbdbe6c9
+at: '2026-11-28T06:13:33+01:00'
+binding: 41397a4d32b4b4d061ff7dc01c644d0584c72acc9e7cd255c166d18c41d136c9

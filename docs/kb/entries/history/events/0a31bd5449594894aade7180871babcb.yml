@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/kind-line-names-its-option: 6dfd2ce5514919c425941dc6485e74d1ccd2d53dd58968e9d141bea720d29525
+after:
+  decision/kind-line-names-its-option: 6dfd2ce5514919c425941dc6485e74d1ccd2d53dd58968e9d141bea720d29525
+choice:
+  decision: decision/kind-line-names-its-option
+  option: option-and-landing-check
+said: "A on all eight of the audit's first batch: readings need their own letter, put dry run, the two decisions move to product, cards say what they rest on, a refused AI entry stops being built, contexts link entries, kind lines name their option, removals wait for the answer"
+receipt:
+  cards:
+  - decision/kind-line-names-its-option
+  targets: {}
+  effects:
+    decision/kind-line-names-its-option#option-and-landing-check: 5dad7dff984a116e2b44d556144e828f5a9260e924d5c692173531f9506beda0
+    decision/kind-line-names-its-option#decision-only: db3bd71b32a4beee0903aeb244d8796f975b20a7a5a8270de1bc0f9ced06d156
+  authority:
+    decision/kind-line-names-its-option:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/kind-line-names-its-option
+      lines:
+      - "decision/kind-line-names-its-option: \"May a kind file's because name the option it comes from, and is a line naming an unanswered decision, or an option not in force, a landing finding?\""
+      - '  Common effects: none'
+      - '  Option option-and-landing-check: "Yes: because may name <decision>/option/<key>; a line naming an unanswered decision or an option not in force blocks a land" [proposed]'
+      - '    Proposal: {"chose": "option-and-landing-check", "why": "A kind-file change can be written with its proposal and cannot land against the answer (principle deterministic-first); the hand-made task is no longer needed for new ones."}'
+      - '    Reviewed option: {"id": "option-and-landing-check", "label": "Yes: because may name <decision>/option/<key>; a line naming an unanswered decision or an option not in force blocks a land"}'
+      - '    Additional effects: none'
+      - '  Option decision-only: "As today: because names the decision only, and nothing checks the answer"'
+      - '    Reviewed option: {"id": "decision-only", "label": "As today: because names the decision only, and nothing checks the answer"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: a2efd088d51bc0e507c45bafe8edd42571cccaca73e599db4a35970037fe00df
+at: '2026-11-28T06:13:33+01:00'
+binding: 9ed21364a9869dbcd025656dd3c3db014dd7e6b264e367f30677b482ff91c318

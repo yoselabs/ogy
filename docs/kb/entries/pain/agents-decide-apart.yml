@@ -1,0 +1,4 @@
+id: agents-decide-apart
+kind: pain
+area: work-flow
+says: Agents working in parallel make clashing choices even in different files, and the clash shows late.

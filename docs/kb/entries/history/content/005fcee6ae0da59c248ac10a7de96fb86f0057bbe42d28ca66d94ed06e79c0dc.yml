@@ -1,0 +1,4 @@
+id: glossary-is-an-ontology-kind
+kind: decision
+area: language
+says: The glossary is the term kind of the ontology; the owner must agree to each term.

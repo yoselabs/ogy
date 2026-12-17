@@ -1,0 +1,16 @@
+id: interface-area
+kind: decision
+area: kind-model
+says: In which area does an interface live, and what happens when it serves steps of two areas?
+options:
+- id: steps-area
+  label: 'The step exists once: an interface lives in the area of the workflow that owns its step, and another workflow that needs the same step calls that workflow (from its start; when the shared step is not the start, it becomes a workflow of its own that both call). An interface that still serves steps of two areas is listed as work. A command that behaves differently per workflow is split by a flag or subcommand, each served by its own interface, so check --landing gets one'
+- id: shared-area
+  label: An interface that serves two areas lives in the shared area of its layer
+- id: form-area
+  label: 'As today: an interface lives in the area it was written in and may serve steps of any area; nothing is listed'
+- id: split-command
+  label: Every command that serves steps of two workflows is split into subcommands or flags, one per workflow, even when it does the same thing in both
+proposal:
+  chose: steps-area
+  why: 'In all four cases the command does the same thing in both workflows, so the duplicate is the step, not the command: hand-over runs the same check as check-and-land. A call removes it. Splitting is kept for a command that behaves differently, as check --landing does.'

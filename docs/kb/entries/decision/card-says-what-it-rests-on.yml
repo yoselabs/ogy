@@ -1,0 +1,14 @@
+id: card-says-what-it-rests-on
+kind: decision
+area: review
+says: Does a review card print where its sentence came from, what it rests on and who agreed?
+because:
+- pain/guesses-look-decided
+options:
+- id: three-lines
+  label: 'Three computed lines: came from, rests on (what it cites with because), agreed by'
+- id: as-today
+  label: 'As today: one line from whether a decision set it or a person agreed'
+proposal:
+  chose: three-lines
+  why: A card that names what it rests on can be agreed in seconds; one that rests on nothing stands out. Goal fewest-questions, pains question-not-alone and guesses-look-decided.

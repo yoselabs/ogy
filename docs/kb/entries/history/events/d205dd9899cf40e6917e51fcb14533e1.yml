@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/readers-are-rechecked: e115b9d5ed7f9b4ac5c4a48fedee5f23cee9c58478c8966d1d60b2e2f3a69a7b
+after:
+  decision/readers-are-rechecked: e115b9d5ed7f9b4ac5c4a48fedee5f23cee9c58478c8966d1d60b2e2f3a69a7b
+choice:
+  decision: decision/readers-are-rechecked
+  option: recheck-nearest-readers
+said: 'Yes: the changed entry has the one task; its nearest readers get a recheck'
+receipt:
+  cards:
+  - decision/readers-are-rechecked
+  targets: {}
+  effects:
+    decision/readers-are-rechecked#recheck-nearest-readers: 04d565a516cdf9739c4d28e2bb6b3e3d35b2f0dcdf1f8861731e505f37e3388d
+    decision/readers-are-rechecked#hand-item-each: 43894b3ad5c80efd382ae16f0965cbf749ea2d9c73eb21d90b9063052873d144
+    decision/readers-are-rechecked#transitive: 94105b9d5a39aaf2d2d0e362084645060ed3de15bcd9a916545c73705db119cf
+    decision/readers-are-rechecked#not-marked: 1b2fb34625a7fcb5cc85eebb4fb6cf39216e966efbee34bab9d5159520149efa
+  authority:
+    decision/readers-are-rechecked:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/readers-are-rechecked
+      lines:
+      - 'decision/readers-are-rechecked: "When an entry changes, what do the entries that read it owe, and how far does the change travel?"'
+      - '  Common effects: none'
+      - '  Option recheck-nearest-readers: "The changed entry has the one hand item; its nearest tracked readers get a recheck, cleared by a green run once the changed entry is cleared; the change travels no further" [proposed]'
+      - "    Proposal: {\"chose\": \"recheck-nearest-readers\", \"heard\": \"A changed lower value should not mark every dependent for rework; changing the one value should be enough.\", \"why\": \"Only the changed value needs a person, and its readers clear in the next run, which answers the worry that one value marks a whole tree; the residue, a reader holding its own copy of a value, is printed on the value's item, and a hand item for each reader is the way to close it.\"}"
+      - '    Reviewed option: {"id": "recheck-nearest-readers", "label": "The changed entry has the one hand item; its nearest tracked readers get a recheck, cleared by a green run once the changed entry is cleared; the change travels no further"}'
+      - '    Additional effects: none'
+      - '  Option hand-item-each: "Every tracked reader of a changed entry is a hand item: its own test or place moved, or a statement"'
+      - '    Reviewed option: {"id": "hand-item-each", "label": "Every tracked reader of a changed entry is a hand item: its own test or place moved, or a statement"}'
+      - '    Additional effects: none'
+      - '  Option transitive: "As today: a change travels through every input that reads content, as far as it reaches, and each entry reached is changed"'
+      - '    Reviewed option: {"id": "transitive", "label": "As today: a change travels through every input that reads content, as far as it reaches, and each entry reached is changed"}'
+      - '    Additional effects: none'
+      - '  Option not-marked: "Only the changed entry is work; the entries that read it are not marked"'
+      - '    Reviewed option: {"id": "not-marked", "label": "Only the changed entry is work; the entries that read it are not marked"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/error-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 992e062eda4e6fb90dcb335ef551d73f1a2497f60992e06222eb73b4bb2900b7
+at: '2026-12-04T01:32:42+01:00'
+binding: 564bd308bf95424506f7d6b954cc01c119bbc892d4f84b019007dca749ae22fb

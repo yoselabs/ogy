@@ -1,0 +1,4 @@
+id: message
+kind: term
+area: capture
+says: One reply of a person or an agent, stored whole and once and never edited; its id is its date and a digest of who, when, where and the words.

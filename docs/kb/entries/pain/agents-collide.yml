@@ -1,0 +1,5 @@
+id: agents-collide
+kind: pain
+area: work-flow
+says: Agents working in parallel edit the same files, so merges conflict and work is redone.
+wanted: Agents working in parallel on different features do not touch the same files.

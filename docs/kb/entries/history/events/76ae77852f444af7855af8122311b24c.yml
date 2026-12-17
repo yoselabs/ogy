@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/numbers-in-any-text: a68205383cf5003fa6d637480cb30472b779635620e22c69929a62a70ccb1ed1
+after:
+  decision/numbers-in-any-text: a68205383cf5003fa6d637480cb30472b779635620e22c69929a62a70ccb1ed1
+choice:
+  decision: decision/numbers-in-any-text
+  option: every-text
+said: Takes the recommended option A on all 12 prevention cards Fable cleared
+receipt:
+  cards:
+  - decision/numbers-in-any-text
+  targets: {}
+  effects:
+    decision/numbers-in-any-text#sentences: f11387569c07b9bcea564f5447aacca1f3edf94098aea3963a4274675c4f0804
+    decision/numbers-in-any-text#decisions-only: 77aa281f7c929c66ac6898cc24422bf3cd66ce2a528e2eeae23dd5518addcc1b
+    decision/numbers-in-any-text#every-text: 538f3f4e22af98b7141a715e5d29eaac395dd14d729f83ff9d10a31835e14062
+  authority:
+    decision/numbers-in-any-text:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/numbers-in-any-text
+      lines:
+      - 'decision/numbers-in-any-text: "`software/cli/decision/proposal-sets-nothing` reads numbers only in decisions. Should a number with a unit in the says, label, decided or question of any kind be work until it is a quantity or links one?"'
+      - '  Common effects: none'
+      - '  Option sentences: "Work in says, label, decided and question of every kind; context and why skipped; a limit a kind file owns is exempt"'
+      - '    Reviewed option: {"id": "sentences", "label": "Work in says, label, decided and question of every kind; context and why skipped; a limit a kind file owns is exempt"}'
+      - '    Additional effects: none'
+      - '  Option decisions-only: "Only decisions, as `software/cli/decision/proposal-sets-nothing` answers"'
+      - '    Reviewed option: {"id": "decisions-only", "label": "Only decisions, as `software/cli/decision/proposal-sets-nothing` answers"}'
+      - '    Additional effects: none'
+      - '  Option every-text: "Work in every text field, context and `why` included: a number with a unit is work until a quantity owns it; a count of entries is never written; a limit a kind file owns is exempt" [proposed]'
+      - "    Proposal: {\"chose\": \"every-text\", \"why\": \"`software/ontology/decision/context-names-entries`, asked again with this one, makes counts typed into a context or `why` findings; the skip of context and `why` in the answer in force is the gap Fable's prevention review names in src/ogy/textwork.py (`_numbers`). This changes your answer: it drops that skip. A count of entries is never written; a measurement with a unit becomes a quantity. Every estimate typed in a context or `why` becomes work, such as 'about 20k tokens a pass' in `product/review/decision/second-model-reads` and the numbers in this decision's own context; a put checks only the text it writes.\"}"
+      - '    Reviewed option: {"id": "every-text", "label": "Work in every text field, context and `why` included: a number with a unit is work until a quantity owns it; a count of entries is never written; a limit a kind file owns is exempt"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "checks", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 5656cf938fb685621116fdb03860cab27d07c1de164b09c51bfdeeee46466f78
+at: '2026-12-03T03:57:12+01:00'
+binding: d3add86369594e42567650164d014468c36cb1eacddf5186428ee5a9af16d08a

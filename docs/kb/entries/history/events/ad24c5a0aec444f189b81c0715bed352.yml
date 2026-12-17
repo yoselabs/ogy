@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/reason-changed-is-work: 6aa384f426fcec5226e4a5726a464b1d3570e269cd717f8cbca5a40af7936baf
+after:
+  decision/reason-changed-is-work: 6aa384f426fcec5226e4a5726a464b1d3570e269cd717f8cbca5a40af7936baf
+choice:
+  decision: decision/reason-changed-is-work
+  option: computed-row
+said: OK to the MCP chain down to the library
+receipt:
+  cards:
+  - decision/reason-changed-is-work
+  targets: {}
+  effects:
+    decision/reason-changed-is-work#computed-row: 678541398b0841d21541a5855637ae83dacf6a7ad029c2550f751626f818343b
+    decision/reason-changed-is-work#impact-only: 777e0aa67e342adccdbc5f3679d84e80dc7557ac6d45c20093ee049e22506a37
+  authority:
+    decision/reason-changed-is-work:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/reason-changed-is-work
+      lines:
+      - 'decision/reason-changed-is-work: "When a decision is answered differently, are the entries and decisions that cite it with because asked again?"'
+      - '  Common effects: none'
+      - '  Option computed-row: "Yes: a decision answered before a decision it cites was answered with another option is a work item to ask again, computed from the two answer times" [proposed]'
+      - '    Proposal: {"chose": "computed-row", "heard": "If the CLI is dropped, we should see which dependency choices to revisit.", "why": "It is what the owner asked for and stores nothing (principle missing-is-computed); it lists 0 rows today."}'
+      - '    Reviewed option: {"id": "computed-row", "label": "Yes: a decision answered before a decision it cites was answered with another option is a work item to ask again, computed from the two answer times"}'
+      - '    Additional effects: none'
+      - '  Option impact-only: "No: ogy impact lists them when someone asks"'
+      - '    Reviewed option: {"id": "impact-only", "label": "No: ogy impact lists them when someone asks"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: bb13e6199d5e55a8f9428faa10c8635b4ff5c9558bcab8154f1ad7e985328753
+at: '2026-11-27T20:46:08+01:00'
+binding: c48fb4ebb27f194e830c4f3a8c5b36bc72dea4a6af3c08c59c8440b77a38a62d

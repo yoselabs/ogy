@@ -1,0 +1,14 @@
+id: avoid-is-a-phrase
+kind: decision
+area: language
+says: Is an avoided word refused only in the phrase it is avoided in, not wherever the bare word appears?
+because:
+- decision/words-from-known-tools
+options:
+- id: phrase
+  label: A term's avoid list names phrases; a sentence is refused only when it holds the phrase
+- id: word
+  label: 'As today: the bare word is refused anywhere'
+proposal:
+  chose: phrase
+  why: Words from known tools keep their natural senses (principle words-from-known-tools).

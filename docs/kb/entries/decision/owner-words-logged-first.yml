@@ -1,0 +1,19 @@
+id: owner-words-logged-first
+kind: decision
+area: capture
+says: "The owner's words reach the inputs file late, after the agent has acted on them. Are they logged as the first act of the turn they are said in, and by a hook or by the agent? — Merged rule: A hook that ogy init installs for each supported agent appends each prompt the owner submits under a dated heading of the inputs file before the agent acts on it."
+because:
+- decision/fix-the-class
+- decision/intake-of-inputs
+options:
+- id: hook
+  label: ogy init installs a hook that runs when the owner submits a prompt and appends it under a dated heading of the inputs file before the agent acts
+- id: agent-first
+  label: The capture skill says the agent's first act in a turn appends the owner's words under a dated heading of the inputs file; no hook
+- id: nothing
+  label: "As today: the agent logs the owner's words when it sees fit"
+proposal:
+  chose: hook
+  why: A hook logs every prompt the same way, before any agent can act or forget; `constitution/principle/deterministic-first` gives such a step to the program, and `product/capture/decision/agent-hooks` already installs hooks.
+applies_to:
+- term/entry

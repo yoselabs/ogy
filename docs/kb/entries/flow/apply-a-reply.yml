@@ -1,0 +1,9 @@
+id: apply-a-reply
+kind: flow
+area: review
+says: "ogy applies the owner's reply to the round it answers: agree to sentences, choose an option, replace a sentence, reopen a sentence as a question, or leave a review card for later."
+src:
+- location: src/ogy/reply.py#reply
+  revision: unknown
+because:
+- pain/guesses-look-decided

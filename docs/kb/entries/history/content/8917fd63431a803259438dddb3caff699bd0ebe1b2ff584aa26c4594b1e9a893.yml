@@ -1,0 +1,4 @@
+id: variation-fields
+kind: decision
+area: kind-model
+says: Which fields does the ontology add to model conditional choices, derived facts and actor variations?

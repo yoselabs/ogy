@@ -1,0 +1,4 @@
+id: no-repository-kinds
+kind: decision
+area: kind-model
+says: A repository cannot define its own kinds; it uses the kinds of the ontology it names.

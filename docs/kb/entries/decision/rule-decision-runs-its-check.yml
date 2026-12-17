@@ -1,0 +1,31 @@
+id: rule-decision-runs-its-check
+kind: decision
+area: writes
+says: "A decision that sets a rule that refuses or makes work reaches the owner without anyone running the rule on today's base or on its own examples. Must it link a script that prints both? — Merged rule: A decision with no answer whose proposal sets a rule that constrains a decision, a review round or an entry is held out of review rounds until that rule has a built line that matches it now; a starter review card and a decision asked again are excepted; the review card prints the rule's proofs and that line."
+because:
+- decision/fix-the-class
+- decision/deterministic-first
+options:
+- id: refused-at-put
+  label: The decision links a script under `evals/` storing what the rule refuses or makes work on its base commit and whether its examples match; a put without the link is refused; the review card prints the stored output
+- id: printed-only
+  label: When such a decision links a script, the review card prints its stored output and commit; no put is refused without one
+- id: nothing
+  label: 'As today: a rule is run first when it is built'
+- id: base-and-corpus
+  label: As in force, and the script also reads the test fixtures ogy ships and each example the agent instructions prescribe, kept as a data file; the put checks the stored commit and a hash of what it read
+- id: built-before-asked
+  label: A new decision whose proposal sets a rule that checks decisions stays out of review until that rule's built line matches; starter cards and asked-again decisions are excepted
+proposal:
+  chose: built-before-asked
+  why: The built line already is the stored output with its hashes and commit; a script would be a second copy of the check.
+  heard: The owner asked Fable to design the two holding rules.
+src:
+- location: src/ogy/held.py#held
+  revision: unknown
+- location: src/ogy/held.py#checks
+  revision: unknown
+- location: src/ogy/held.py#card_checks
+  revision: unknown
+applies_to:
+- term/decision

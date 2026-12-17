@@ -1,0 +1,15 @@
+id: structural-delegation
+kind: decision
+area: review
+says: Items 4, 5, 6 and 9 of the ontology review (actor nature, shared homes, rule `by`, guess `sets`) change the structure; does the owner decide each on its own review card, or does Fable decide them?
+options:
+- id: fable-decides
+  label: Fable decides the four structural questions; the owner may veto each at session end
+- id: owner-decides
+  label: The owner decides each on its own review card
+- id: fable-decided-named
+  label: 'Fable decided the four structural questions; this closes the delegation: it names the five decisions it covered (shared homes took two) and no other, and its prose rule goes; the owner may veto each'
+proposal:
+  chose: fable-decided-named
+  why: "`product/review/decision/delegation-is-checked` (answered checked) refuses an answer under a delegation whose chosen option names no `delegates`; five answers rest on this one. The option names exactly those five decisions, so nothing new is delegated; a wider delegation is the owner's to name. The `delegates` link then owns what `product/review/rule/structural-delegation` says in prose, a rule nothing links to. Before: fable-decides."
+  heard: Let Fable decide the four structural questions

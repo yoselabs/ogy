@@ -1,0 +1,12 @@
+id: dependency-choice-is-a-decision
+kind: decision
+area: kind-model
+says: Must every dependency link a decision that chose it, or is "choosing a dependency is a decision" guidance only?
+options:
+- id: work
+  label: A dependency with no because to a decision is work left
+- id: prose
+  label: Keep it as guidance; a dependency need not link a decision
+proposal:
+  chose: prose
+  why: Most dependencies (Git, uv, the shelf packages) were never a choice worth a card; requiring one would fill review with decisions nobody made.

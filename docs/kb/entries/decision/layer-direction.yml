@@ -1,0 +1,14 @@
+id: layer-direction
+kind: decision
+area: kind-model
+says: May a product entry link to a software entry?
+options:
+- id: never
+  label: 'Never: a link stays in its layer or names an earlier one; software names product (an error)'
+- id: listed
+  label: Never for new links; existing ones are listed as work
+- id: allowed
+  label: Allowed; the layers are folders only
+proposal:
+  chose: never
+  why: It is what the layer principle says.

@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/outdated-decided: ac5978dabf7ca227d2ab2bca0ae24b98a65b949d75e7d83b33e432a1b01872c0
+after:
+  decision/outdated-decided: ac5978dabf7ca227d2ab2bca0ae24b98a65b949d75e7d83b33e432a1b01872c0
+choice:
+  decision: decision/outdated-decided
+  option: stamped
+said: 'Agrees: a stamped hash catches an outdated decided line'
+receipt:
+  cards:
+  - decision/outdated-decided
+  targets: {}
+  effects:
+    decision/outdated-decided#stamped: e04637b993bb83b40d3c5ee6869eb69aac332b3212e4f6c2f41142bd18ed93e1
+    decision/outdated-decided#git-base: 91e61d75b326b45a66bead407b347e534b20c004c8550dbf97f476789fb691d2
+    decision/outdated-decided#none: 801132fedb8510b8c886adbd5979c239ad851f0ea3ac9c80a75fdf1b78747969
+  authority:
+    decision/outdated-decided:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/outdated-decided
+      lines:
+      - 'decision/outdated-decided: "How does ogy catch a `decided` line left unchanged after its question, chosen label or sets change?"'
+      - '  Common effects: none'
+      - '  Option stamped: "ogy stamps a hash of question, chosen label and sets next to `decided` when it is written; a mismatch is error `outdated-decided`, telling the agent to rewrite the line. Agents never write the hash." [proposed]'
+      - '    Proposal: {"chose": "stamped", "heard": "If a decision changes but its decided line does not, that is an error with an instruction to the agent", "why": "Needs no Git base and works on any read; the same pattern as an agreement hash."}'
+      - '    Reviewed option: {"id": "stamped", "label": "ogy stamps a hash of question, chosen label and sets next to `decided` when it is written; a mismatch is error `outdated-decided`, telling the agent to rewrite the line. Agents never write the hash."}'
+      - '    Additional effects: none'
+      - '  Option git-base: "No stored hash: at commit, ogy compares with the base revision and errs when question, label or sets changed but `decided` did not."'
+      - '    Reviewed option: {"id": "git-base", "label": "No stored hash: at commit, ogy compares with the base revision and errs when question, label or sets changed but `decided` did not."}'
+      - '    Additional effects: none'
+      - '  Option none: "Not now: an outdated line stays until someone notices."'
+      - '    Reviewed option: {"id": "none", "label": "Not now: an outdated line stays until someone notices."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "checks", "because": ["decision/deterministic-first", "decision/decision-statement"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 233e944eeb4a9dc71a06f579b68e47cd61ac6c4d02e82bd3f06855049d3fcc04
+at: '2026-11-28T20:47:23+01:00'
+binding: 10ec120a94d18f0c1202cf46fbd37aef235190e9543d652855452a8a63490dd7

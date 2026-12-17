@@ -1,0 +1,12 @@
+id: capability-realizes-goal
+kind: decision
+area: kind-model
+says: Must a capability realize a goal?
+options:
+- id: work
+  label: Required, listed as work left (unrealized) until the goal is written
+- id: error
+  label: Required, an error at once
+proposal:
+  chose: work
+  why: The goals are not written yet; the coordinator chose work over a red check.

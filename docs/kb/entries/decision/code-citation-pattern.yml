@@ -1,0 +1,25 @@
+id: code-citation-pattern
+kind: decision
+area: kind-model
+says: 'Does a `code:` citation keep its scheme and take, after `#`, either a symbol or an ast-grep pattern, looked up by ast-grep for every language? — Merged rule: A `code:<path>#<fragment>` citation names one place: the fragment is a symbol, meaning what it means today, or an ast-grep pattern; ogy looks both up with ast-grep in every language, and a fragment that matches no place or more than one is an error.'
+because:
+- decision/technology-agnostic
+- decision/fix-the-class
+options:
+- id: ast-grep-pattern
+  label: The `code:` scheme stays; the fragment is a symbol (meaning unchanged) or an ast-grep pattern; ast-grep looks up every language; a pattern matching no place or several is an error
+- id: tree-sitter-query
+  label: The `code:` scheme stays; the fragment is a symbol or a tree-sitter query; tree-sitter looks up every language; a query matching no place or several is an error
+- id: as-today
+  label: 'As today: the fragment is a symbol only, read by the Python AST through py_symbols'
+proposal:
+  chose: ast-grep-pattern
+  why: A pattern names less than a whole function, so a split stops moving what a citation names; one engine reads Rust, TypeScript and Python and is fast on large codebases, and every symbol citation keeps its meaning.
+  heard: Keep the prefix, put the query in it; ast-grep, yes; performance is key.
+src:
+- location: src/ogy/astgrep.py#find
+  revision: unknown
+- location: src/ogy/evidence.py#lookup
+  revision: unknown
+applies_to:
+- term/entry

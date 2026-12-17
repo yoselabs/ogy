@@ -1,3 +1,0 @@
-says: '`ogy find` on an avoided word prints its term and the decision whose option sets that avoid.'
-constrains:
-- product/capture/entity/entry

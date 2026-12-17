@@ -1,0 +1,18 @@
+id: constitution-home
+kind: decision
+area: kind-model
+says: The owner wants the knowledge base to hold the values that every design decision is judged against (the constitution). Where do they live, and under what name?
+options:
+- id: one-folder
+  label: One fixed folder constitution/ beside glossary/, kind principle, no tags; agent operating rules stay in AGENTS.md
+- id: layer-tag
+  label: The same folder, plus an optional tag naming what it binds (product, software, code)
+- id: third-layer
+  label: A third layer beside product and software, with areas
+- id: one-folder-alone
+  label: One fixed folder constitution/, kind principle, no tags; agent operating rules stay in AGENTS.md
+- id: no-rule
+  label: One fixed folder constitution/, kind principle, no tags; agent operating rules stay in AGENTS.md; this answer keeps it, no rule
+proposal:
+  chose: one-folder
+  why: In the simulation about half the principles bind both layers; a split per layer duplicates them and agents in one layer miss the other's. One short list keeps one address per principle.

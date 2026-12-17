@@ -1,0 +1,55 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/trace-print: 16df4e8e56a177632d68f96983618fa3657bdc2e90cc12a5519438bed26ac515
+after:
+  decision/trace-print: 16df4e8e56a177632d68f96983618fa3657bdc2e90cc12a5519438bed26ac515
+choice:
+  decision: decision/trace-print
+  option: covered-by-work-address
+said: "A on all eight of batch 1: readiness computed, stage filters, reverse links by field word, trace in a workflow's brief, the kind files the only owner of their lists, a ui scheme for the board, I don't know records nothing, kind files carry because"
+receipt:
+  cards:
+  - decision/trace-print
+  targets: {}
+  effects:
+    decision/trace-print#show-prints: 12887b6fadef73e94788738479524d18f5096a16b48f643fb21febd0a8f93a28
+    decision/trace-print#command: 6afe5717731648c3260cbaef8aa09ed4e3bf6aa1b2dbbe509fdfe023b0e6cf0e
+    decision/trace-print#board-only: fbdeca276a60058d028d9b9f548404ba97d1541312360fae5a4705d5885ef502
+    decision/trace-print#covered-by-work-address: 13eb94caff4d1565501213316505d134000668c75431a85f0a8b98ac9941e022
+  authority:
+    decision/trace-print:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/trace-print
+      lines:
+      - 'decision/trace-print: "Does ogy print, for one workflow or area, each step with who acts, where it is reached, what each row changes, which handler performs it and its proof?"'
+      - '  Common effects: none'
+      - '  Option show-prints: "ogy show <workflow> and ogy show <layer>/<area> print the trace; no new command"'
+      - '    Reviewed option: {"id": "show-prints", "label": "ogy show <workflow> and ogy show <layer>/<area> print the trace; no new command"}'
+      - '    Additional effects: none'
+      - '  Option command: "A new command, ogy trace"'
+      - '    Reviewed option: {"id": "command", "label": "A new command, ogy trace"}'
+      - '    Additional effects: none'
+      - '  Option board-only: "Only the board composes it"'
+      - '    Reviewed option: {"id": "board-only", "label": "Only the board composes it"}'
+      - '    Additional effects: none'
+      - "  Option covered-by-work-address: \"ogy work <workflow address> prints this trace as part of the workflow's brief; ogy work <area> keeps meaning the work left in that area; ogy show stays the plain read of one entry\" [proposed]"
+      - '    Proposal: {"chose": "covered-by-work-address", "why": "The trace is the context needed to build the workflow, which ogy work <address> prints (work-brief, answered work-address): one print for one fact. A richer brief changes no fingerprint, so it can be built before the first tracker sync. Before: show-prints."}'
+      - "    Reviewed option: {\"id\": \"covered-by-work-address\", \"label\": \"ogy work <workflow address> prints this trace as part of the workflow's brief; ogy work <area> keeps meaning the work left in that area; ogy show stays the plain read of one entry\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: ae0b016b7abc072882d297cc4c2c10761d2b2e74c2bb85444fef67598fbc014f
+at: '2026-11-28T02:00:06+01:00'
+binding: 9af85338c2fe9080cf05794527e26682a47f0e5099aaa59c796a9ab7d55f8c9f

@@ -1,0 +1,15 @@
+id: goal-reason-in-option
+kind: decision
+area: writes
+says: The starter decision sets a goal, and its `because` is written after the answer. Should an option that sets a goal give its reason in the same option?
+because:
+- decision/fix-the-class
+options:
+- id: in-option
+  label: An option that sets a goal gives its `because` (the pain, or [unknown]) in the same option; missing is refused
+- id: after
+  label: 'As today: the reason is put after the answer'
+proposal:
+  chose: in-option
+  why: The goal never exists without its reason, even for a moment.
+  heard: Find every similar case and fix it all; preventive detection is our constitution.

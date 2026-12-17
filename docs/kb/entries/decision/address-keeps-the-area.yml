@@ -1,0 +1,4 @@
+id: address-keeps-the-area
+kind: decision
+area: storage
+says: 'Every address names its area: <layer>/<area>/<kind>/<id>; a part adds its kind and key.'

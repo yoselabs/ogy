@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/entry-name: fc6e3fbb895ae4134cbe32e37a90093907ec6d64f882a57ecf283e37db82a47d
+after:
+  decision/entry-name: fc6e3fbb895ae4134cbe32e37a90093907ec6d64f882a57ecf283e37db82a47d
+choice:
+  decision: decision/entry-name
+  option: title-else-id
+said: A on all thirteen of the second ontology audit
+receipt:
+  cards:
+  - decision/entry-name
+  targets: {}
+  effects:
+    decision/entry-name#title-else-id: 878b7dda2c3e538bd41d15ec242c4ede878d545e4f48af6c907fe40c38cf6e97
+    decision/entry-name#term-names: e21135d4981d4221085b2445560fec327a7704f2da2c537efa42053d2452080e
+    decision/entry-name#id-only: 2d28e00b78507a6d954748d5ee5ab2b2835d7a8f272fe7bde48fec47df2b8254
+  authority:
+    decision/entry-name:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/entry-name
+      lines:
+      - 'decision/entry-name: "What name of an entry does a person read on a review card or the board?"'
+      - '  Common effects: none'
+      - '  Option title-else-id: "`title` when written, else the id with dashes as spaces; a term never names an entry, and term.names is dropped" [proposed]'
+      - '    Proposal: {"chose": "title-else-id", "why": "It is what 162 entries already do and needs no new field; term.names has no use in ogy."}'
+      - '    Reviewed option: {"id": "title-else-id", "label": "`title` when written, else the id with dashes as spaces; a term never names an entry, and term.names is dropped"}'
+      - '    Additional effects: none'
+      - '  Option term-names: "The glossary word that names the entry, else the id"'
+      - '    Reviewed option: {"id": "term-names", "label": "The glossary word that names the entry, else the id"}'
+      - '    Additional effects: none'
+      - '  Option id-only: "The id only; `title` is dropped"'
+      - '    Reviewed option: {"id": "id-only", "label": "The id only; `title` is dropped"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 3bc2b0966bb8073424e5c32d13d1b9bcd0f965bd207a3a5c7a8d46a3f02ee5d0
+at: '2026-11-28T12:48:43+01:00'
+binding: bc261c1e5099059b87926cc08e90f9f90fb360dde73a6f08ddd5e6d15155b0c8

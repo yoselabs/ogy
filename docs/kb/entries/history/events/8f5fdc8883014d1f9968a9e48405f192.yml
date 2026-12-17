@@ -1,0 +1,70 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  term/lens: 5dfac35c41774e7bcc73d31cfe8cbc8974fd00e84ae2750a0d185696629e7e3d
+  term/hat: 4140d1d62e1c5f6ecbb747ba9818fc175210ddfd0743444f00303c449084ab91
+  decision/hat-and-lens: 92c1e3bf5e07162c0e8a1a1875c2226121700c0ec6f55837d38b9b2af7088b88
+after:
+  term/lens: 5dfac35c41774e7bcc73d31cfe8cbc8974fd00e84ae2750a0d185696629e7e3d
+  term/hat: 4140d1d62e1c5f6ecbb747ba9818fc175210ddfd0743444f00303c449084ab91
+  decision/hat-and-lens: 92c1e3bf5e07162c0e8a1a1875c2226121700c0ec6f55837d38b9b2af7088b88
+choice:
+  decision: decision/hat-and-lens
+  option: terms
+said: Takes the recommended option A on all 39 cards Fable cleared
+receipt:
+  cards:
+  - decision/hat-and-lens
+  targets:
+    term/hat: 4140d1d62e1c5f6ecbb747ba9818fc175210ddfd0743444f00303c449084ab91
+    term/lens: 5dfac35c41774e7bcc73d31cfe8cbc8974fd00e84ae2750a0d185696629e7e3d
+  effects:
+    decision/hat-and-lens#terms: 20b2a0317b5b23a47a008603d56e0c0b76b686ea18b7271833f19191ad344232
+    decision/hat-and-lens#none: 4e80a16356661fa287fd6f4e82ed9afa4a2fdcc1ee51d87fb1ce3ceabb61e206
+  authority:
+    decision/hat-and-lens:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/hat-and-lens
+      lines:
+      - 'decision/hat-and-lens: "Do hat and lens get glossary terms beside band?"'
+      - '  Common effects: none'
+      - '  Option terms: "Yes: hat selects data, lens recolours" [proposed]'
+      - '    Proposal: {"chose": "terms", "why": "Two words a reader meets on the board and cannot tell apart from their names alone."}'
+      - '    Reviewed option: {"id": "terms", "label": "Yes: hat selects data, lens recolours", "sets": {"term/hat": {"says": "A board filter by job (business, design, build, operate): selects which data shows."}, "term/lens": {"says": "A board colouring (coverage, waiting, work left, one workflow, impact): recolours, moves nothing."}}}'
+      - '    term/hat.says: unchanged "A board filter by job (business, design, build, operate): selects which data shows."'
+      - '    term/lens.says: unchanged "A board colouring (coverage, waiting, work left, one workflow, impact): recolours, moves nothing."'
+      - "  Option none: \"No: the decision's text is enough\""
+      - "    Reviewed option: {\"id\": \"none\", \"label\": \"No: the decision's text is enough\", \"sets\": {\"term/hat\": null, \"term/lens\": null}}"
+      - '    term/hat: {"area": "inspection", "id": "hat", "kind": "term", "says": "A board filter by job (business, design, build, operate): selects which data shows."} -> remove entry'
+      - '    term/lens: {"area": "inspection", "id": "lens", "kind": "term", "says": "A board colouring (coverage, waiting, work left, one workflow, impact): recolours, moves nothing."} -> remove entry'
+      - '  Question details: {"area": "language"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    term/hat: {"area": "inspection", "id": "hat", "kind": "term", "says": "A board filter by job (business, design, build, operate): selects which data shows."}'
+      - '    term/lens: {"area": "inspection", "id": "lens", "kind": "term", "says": "A board colouring (coverage, waiting, work left, one workflow, impact): recolours, moves nothing."}'
+      targets:
+      - term/hat
+      - term/lens
+  meaning: 9322513f4880ea0500ea45343abfb1a6cd8c9e4d42e2cbb2368672d869b4e754
+base:
+  term/lens:
+    id: lens
+    kind: term
+    area: inspection
+    says: 'A board colouring (coverage, waiting, work left, one workflow, impact): recolours, moves nothing.'
+  term/hat:
+    id: hat
+    kind: term
+    area: inspection
+    says: 'A board filter by job (business, design, build, operate): selects which data shows.'
+at: '2026-12-03T01:47:01+01:00'
+binding: 922c5c5b9ab4951ae152de1c971b283a5811af03a3256b874287cf77e6fa3201

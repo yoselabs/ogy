@@ -1,0 +1,54 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/option-effects-declared: d80e5fe2f490237d909a11e02767f62e3928f92dc6deabc59a448ace28cff318
+after:
+  decision/option-effects-declared: d80e5fe2f490237d909a11e02767f62e3928f92dc6deabc59a448ace28cff318
+choice:
+  decision: decision/option-effects-declared
+  option: every-kind
+said: Takes the recommended option A on all 12 prevention cards Fable cleared
+receipt:
+  cards:
+  - decision/option-effects-declared
+  targets:
+    term/decision: b0f89231a7be5194c9e9e10774bacfb34dfd47851229e0cc60b0efd54a7af583
+  effects:
+    decision/option-effects-declared#option-fields: 8b1c745d149b76a72417702d701f2984c3826ff1eb70579da1a0bf8cde1603a9
+    decision/option-effects-declared#every-kind: 989220d71ba012e104e6668985cc955ffa4f11e1bdf6225c5b218ac3bfeb50f9
+    decision/option-effects-declared#nothing: 03cff8a370e77ddd4d097568c5cb08147a9797c19be65742292fe6bd8965cc5b
+  authority:
+    decision/option-effects-declared:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/option-effects-declared
+      lines:
+      - 'decision/option-effects-declared: "Each reader of an option picks by hand which of its fields to read, so a field with an effect, such as `delegates`, hides from some of them. Are those fields declared once and read from that list?"'
+      - '  Common effects: none'
+      - '  Option option-fields: "The decision kind file lists the option fields that have an effect, today `sets` and `delegates`; the review card, the fingerprint, the comparison of options and the trial of each option read that list, with a test per field"'
+      - '    Reviewed option: {"id": "option-fields", "label": "The decision kind file lists the option fields that have an effect, today `sets` and `delegates`; the review card, the fingerprint, the comparison of options and the trial of each option read that list, with a test per field"}'
+      - '    Additional effects: none'
+      - '  Option every-kind: "For every kind: the fingerprint, the review card, the comparison and the trial of each option read the fields and links each kind file declares as carrying meaning, never a list in code; a test per field" [proposed]'
+      - '    Proposal: {"chose": "every-kind", "why": "Fable traces `delegates`, a link change the fingerprint misses and a hidden `heard` to one cause, a list of fields kept by hand; `constitution/principle/fix-the-class` asks for the whole class, and bead ogy-xdtq is a field of an entry, not of an option."}'
+      - '    Reviewed option: {"id": "every-kind", "label": "For every kind: the fingerprint, the review card, the comparison and the trial of each option read the fields and links each kind file declares as carrying meaning, never a list in code; a test per field"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "As today: each reader keeps its own list of fields"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: each reader keeps its own list of fields"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "writes", "because": ["decision/fix-the-class", "decision/one-owner-per-fact"], "src": [{"location": "src/ogy/meaning.py#effects", "revision": "unknown"}, {"location": "src/ogy/meaning.py#meaning", "revision": "unknown"}, {"location": "src/ogy/seen.py#shown_print", "revision": "unknown"}, {"location": "src/ogy/optioncard.py#then_lines", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+  meaning: 79255091111be31660e91ba69d6e6da0dff806b90b96423d84ccd0b3b1e3c048
+at: '2026-12-03T03:57:12+01:00'
+binding: 6eff1603f7e2605d72408911e62fd0c1dffa641929b8eda204c60ab1ed5d9f34

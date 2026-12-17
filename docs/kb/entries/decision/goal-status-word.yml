@@ -1,0 +1,12 @@
+id: goal-status-word
+kind: decision
+area: kind-model
+says: Does the to-do line for a goal that no capability delivers read no-capability instead of unused?
+options:
+- id: no-capability
+  label: 'Yes: a goal nothing delivers reads no-capability'
+- id: unused
+  label: 'No: keep unused'
+proposal:
+  chose: no-capability
+  why: One word, one meaning; the line says what is missing.

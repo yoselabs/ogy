@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/095b122d-a1b0-4f70-b4f0-5b1291469157
+by: owner
+before:
+  decision/handler-performs-rows-without-effect: 9202089b56404843587856511bcac816d41e1d3e8ebb8fe0dd14a556b6d1a671
+after:
+  decision/handler-performs-rows-without-effect: 9202089b56404843587856511bcac816d41e1d3e8ebb8fe0dd14a556b6d1a671
+choice:
+  decision: decision/handler-performs-rows-without-effect
+  option: may
+said: 'Owner delegated to Fable: agreed to what Fable judged true against the code'
+receipt:
+  cards:
+  - decision/handler-performs-rows-without-effect
+  targets: {}
+  effects:
+    decision/handler-performs-rows-without-effect#may: 56b186740c8262cabdff1e96479917d65913bb1cef9fce544dd4f3f534aba1d2
+    decision/handler-performs-rows-without-effect#effect-only: ea5e31e40dfb4c23845ef284e63299e03fab826917e9db8b63cce22f1ce22d85
+  authority:
+    decision/handler-performs-rows-without-effect:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/handler-performs-rows-without-effect
+      lines:
+      - 'decision/handler-performs-rows-without-effect: "May a handler perform a row that has no effect, or only rows with an effect?"'
+      - '  Common effects: none'
+      - '  Option may: "A handler may perform a row with no effect; a row with an effect needs one (unhandled), a row without does not" [proposed]'
+      - '    Proposal: {"chose": "may", "why": "Code that refuses or checks without changing anything is still the unit behind the row; only the guidance implied otherwise."}'
+      - '    Reviewed option: {"id": "may", "label": "A handler may perform a row with no effect; a row with an effect needs one (unhandled), a row without does not"}'
+      - '    Additional effects: none'
+      - "  Option effect-only: \"A handler performs only rows with an effect; the check handler's rows lose their handler\""
+      - "    Reviewed option: {\"id\": \"effect-only\", \"label\": \"A handler performs only rows with an effect; the check handler's rows lose their handler\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: bfd0463041ac862084ec3380774766ec83ff17a301a760eecb1dae01f126f57a
+at: '2026-11-21T01:43:12+01:00'
+binding: 6c944b7f664d919e3c6a2d48b2caad262baa0c79ce93f784fde06f61a9f71d11

@@ -1,0 +1,16 @@
+id: by-on-every-kind
+kind: decision
+area: kind-model
+says: Which kinds may name the rules they are held to with `by`?
+options:
+- id: common
+  label: Every kind; `by` is a common field like `because`
+- id: more
+  label: The kinds that have it today plus command, view, operation and capability
+- id: keep
+  label: Keep the 8
+- id: behaviour-kinds
+  label: Only the behaviour kinds the kind files declare; the field is `satisfies`, no common field
+proposal:
+  chose: behaviour-kinds
+  why: '`software/ontology/decision/mainstream-field-names` (answered 2026-11-20) renamed the common `by` to `satisfies`, and `software/ontology/decision/rule-constrains` (answered 2026-11-27) declared `satisfies` on the behaviour kinds only; the decided line here still says every kind and `by`.'

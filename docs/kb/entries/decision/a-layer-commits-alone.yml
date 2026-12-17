@@ -1,0 +1,12 @@
+id: a-layer-commits-alone
+kind: decision
+area: kind-model
+says: May the product layer be committed before the software that builds it?
+options:
+- id: work
+  label: 'Each layer commits alone: the three requirements are work (unhandled for the two handler rules, unwritten for `software/ontology/decision/never-written`), and ogy work takes a layer'
+- id: fault
+  label: The three requirements stay faults, so a product row with an effect waits for its software
+proposal:
+  chose: work
+  why: Business facts and build facts are kept apart (layers-split-business-from-technical); a gap in a later stage is work left, as unserved already is.

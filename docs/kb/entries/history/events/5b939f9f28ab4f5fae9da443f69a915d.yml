@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/avoided-words-everywhere: e05587c63531421cbd0dd8b604e9df92aa9f2820195da0e0e187065d029aa9db
+after:
+  decision/avoided-words-everywhere: e05587c63531421cbd0dd8b604e9df92aa9f2820195da0e0e187065d029aa9db
+choice:
+  decision: decision/avoided-words-everywhere
+  option: every-field
+said: Yes to all 18 sweep recommendations
+receipt:
+  cards:
+  - decision/avoided-words-everywhere
+  targets: {}
+  effects:
+    decision/avoided-words-everywhere#every-field: 7184262631485142de908f22a5c77382512efc67279ebed2127d306201589550
+    decision/avoided-words-everywhere#as-is: 3d7e0675ca784d0083c11a6a05b8b5c17fe517936edfd3415d3de84cd384e6e9
+  authority:
+    decision/avoided-words-everywhere:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/avoided-words-everywhere
+      lines:
+      - 'decision/avoided-words-everywhere: "The avoided-word check skips decided, said, heard and note, plurals and backticks. Should it read every sentence field and plural forms?"'
+      - '  Common effects: none'
+      - '  Option every-field: "Avoided words are refused in every sentence field, plurals included" [proposed]'
+      - '    Proposal: {"chose": "every-field", "heard": "Find every similar case and fix it all; preventive detection is our constitution.", "why": "A word the glossary avoids is avoided everywhere."}'
+      - '    Reviewed option: {"id": "every-field", "label": "Avoided words are refused in every sentence field, plurals included"}'
+      - '    Additional effects: none'
+      - '  Option as-is: "As today: six fields only"'
+      - '    Reviewed option: {"id": "as-is", "label": "As today: six fields only"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 5c5be62dfa0aeda8877ab9a4a79b0a3c67bca70faa06f48d765095c644eccedb
+at: '2026-12-01T22:50:18+01:00'
+binding: 7434c40216da3886c77130fecae12830ede2d98cd6bfd4f0c29adee71b695d07

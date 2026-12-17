@@ -1,0 +1,9 @@
+id: source-hash-length
+kind: parameter
+area: storage
+says: The length of the hash of a code symbol or a document section that a built line keeps.
+src:
+- location: src/ogy/evidence.py#HASH_LENGTH
+  revision: unknown
+value: 12
+unit: hex digits

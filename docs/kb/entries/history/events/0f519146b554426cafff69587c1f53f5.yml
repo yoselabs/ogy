@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
+by: owner
+before:
+  decision/v3-direct-fill-markers: 408358f5cfeb3d056f233e3332ad0b2cdb3ad3a9aa88c183d20d60da836f23f7
+after:
+  decision/v3-direct-fill-markers: 408358f5cfeb3d056f233e3332ad0b2cdb3ad3a9aa88c183d20d60da836f23f7
+choice:
+  decision: decision/v3-direct-fill-markers
+  option: option-only
+said: Fill markers only inside option effects; a direct patch with one is R1
+receipt:
+  cards:
+  - decision/v3-direct-fill-markers
+  targets: {}
+  effects:
+    decision/v3-direct-fill-markers#option-only: 0346a672352127980ef8dfe1209ffec690f7a6a37ed9e6cc6131b625c52ed2be
+    decision/v3-direct-fill-markers#stored: 4651a97715d96db7e571d76c1feb74597ea44466d943b757853e8a27f8aa5307
+  authority:
+    decision/v3-direct-fill-markers:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/v3-direct-fill-markers
+      lines:
+      - 'decision/v3-direct-fill-markers: "May a direct patch (not inside an option) save an unbound fill marker such as {fill: x} into an entry?"'
+      - '  Common effects: none'
+      - '  Option option-only: "No: a fill marker is admitted only inside an option effect; a direct patch carrying one is R1, so preview and load agree" [proposed]'
+      - '    Proposal: {"chose": "option-only", "why": "One rule for preview and load, no new stored state; unknown already covers a value not known yet in a direct entry, and a fill is a question an option asks."}'
+      - '    Reviewed option: {"id": "option-only", "label": "No: a fill marker is admitted only inside an option effect; a direct patch carrying one is R1, so preview and load agree"}'
+      - '    Additional effects: none'
+      - '  Option stored: "Yes: an entry may keep an unbound fill marker, and load reads it as unresolved like unknown"'
+      - '    Reviewed option: {"id": "stored", "label": "Yes: an entry may keep an unbound fill marker, and load reads it as unresolved like unknown"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/v3-proposed-sections"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 629ec426f40730defdcf5842a8c85f9359a825adde4ddcbc136ebaebaa73162b
+at: '2026-12-14T10:01:28+01:00'
+binding: 79618e3b20b060d5ebfa4f26a7d0784354204dcfd0dde55fbe6c98c249217541

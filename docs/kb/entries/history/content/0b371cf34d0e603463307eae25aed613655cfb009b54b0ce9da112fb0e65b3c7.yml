@@ -1,0 +1,15 @@
+id: plan-ranks-areas
+kind: decision
+area: capture
+says: Before writing, how does an agent learn which area a new entry belongs to?
+because:
+- decision/write-plan
+options:
+- id: sketch-and-warn
+  label: A sketch (kind and sentence, no area) prints the top three areas with their says and unlike; a plan whose area is not in the top three warns, never refuses
+- id: agent-chooses
+  label: 'As today: the agent reads the areas list and chooses; nothing ranks or warns'
+proposal:
+  chose: sketch-and-warn
+  why: The area decides the read set; a wrong area hides the neighbours, and the ranking is right often enough to warn.
+  heard: How would the agent realise which area it needs to work with?

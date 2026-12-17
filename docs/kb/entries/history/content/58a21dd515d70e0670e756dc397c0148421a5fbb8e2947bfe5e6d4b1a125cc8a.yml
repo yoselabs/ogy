@@ -1,0 +1,4 @@
+id: skill
+kind: term
+area: shared
+says: An explicit helper for an agent, elicit or ogy-capture; it holds a procedure, never state or policy.

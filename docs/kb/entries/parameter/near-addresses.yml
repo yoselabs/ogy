@@ -1,0 +1,9 @@
+id: near-addresses
+kind: parameter
+area: storage
+says: How many near addresses a miss suggests.
+src:
+- location: src/ogy/near.py#MOST
+  revision: unknown
+value: 3
+unit: addresses

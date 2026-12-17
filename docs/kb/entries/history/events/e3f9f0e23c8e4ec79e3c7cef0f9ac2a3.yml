@@ -1,0 +1,47 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/kind-groups: c9cb2e7005613b089fc2babb06cfb8ca586beff017c170738ee9e9bacbecf511
+after:
+  decision/kind-groups: c9cb2e7005613b089fc2babb06cfb8ca586beff017c170738ee9e9bacbecf511
+choice:
+  decision: decision/kind-groups
+  option: declared
+said: A on all thirteen of the second ontology audit
+receipt:
+  cards:
+  - decision/kind-groups
+  targets: {}
+  effects:
+    decision/kind-groups#declared: 0ed848bd3623453573ce5bc47a58e7b09317aba927c9e2af5f25e2d3ece3cf36
+    decision/kind-groups#each-reader: a481f0c2d3400b72d6c344f0772e07e3f32a9d939b1950c089cbf22b289a126a
+  authority:
+    decision/kind-groups:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/kind-groups
+      lines:
+      - 'decision/kind-groups: "Are the groups of kinds (the why chain, the flows, the data, the build, the record of decisions) declared once in the ontology?"'
+      - '  Common effects: none'
+      - '  Option declared: "ontology.yml names each group and its kinds; the map, agents.md and the board print by it" [proposed]'
+      - '    Proposal: {"chose": "declared", "why": "As with the row set and the derived relations, one declared list instead of several copies."}'
+      - '    Reviewed option: {"id": "declared", "label": "ontology.yml names each group and its kinds; the map, agents.md and the board print by it"}'
+      - '    Additional effects: none'
+      - '  Option each-reader: "Every reader groups the kinds as it likes"'
+      - '    Reviewed option: {"id": "each-reader", "label": "Every reader groups the kinds as it likes"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/intuitive-for-ai", "decision/deterministic-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 6729d1983787e74387aa0592e62c9a6cb1a8d57d3db5e295fa6bf534405f3856
+at: '2026-11-28T12:48:51+01:00'
+binding: f129408d1f0b3731601c04de99e5ae4eb9f6681927c215404be0e4fb95db09cd

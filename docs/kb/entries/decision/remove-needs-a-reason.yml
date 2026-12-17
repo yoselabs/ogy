@@ -1,0 +1,15 @@
+id: remove-needs-a-reason
+kind: decision
+area: removal
+says: 'Does `ogy remove` always need a reason? — Merged rule: `ogy remove` always needs `--why`: a decision address, or plain text; an address stays required when a person had agreed; text-only reasons are listed by `dropped`.'
+options:
+- id: required
+  label: '`--why` is required: a decision address, or plain text; text-only reasons are listed by `dropped`'
+- id: optional
+  label: '`--why` stays optional'
+proposal:
+  chose: required
+  why: Nothing may be dropped without a stated reason a person can read.
+src:
+- location: src/ogy/removal.py#remove
+  revision: unknown

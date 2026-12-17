@@ -1,0 +1,17 @@
+id: clean-architecture
+kind: decision
+area: structure
+says: Does ogy evaluate Clean Architecture's dependency rule, so the code of each area keeps its core free of delivery and storage details?
+because:
+- decision/change-scatter
+options:
+- id: evaluate
+  label: Evaluate it against the layers contract and the areas' code folders first, then decide
+- id: adopt
+  label: Adopt the dependency rule now
+- id: not-now
+  label: 'Not now: keep the layers contract as it is'
+proposal:
+  chose: evaluate
+  why: Adopting without evidence repeats the mistake made with the code folders; an evaluation against the measured coupling is cheap.
+  heard: Clean architecture is worth evaluating, because code then reads clearly to people who know no technical details.

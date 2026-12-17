@@ -1,0 +1,59 @@
+condition: effective
+supersedes: []
+operation: answer
+where: ai:claude/ontology-review-session-749f16
+by: owner
+before:
+  decision/work-brief: 8216ebf2cf1d66869f2f88f8414e856e960f241a22c8975f2b591fbb610d57d5
+after:
+  decision/work-brief: 8216ebf2cf1d66869f2f88f8414e856e960f241a22c8975f2b591fbb610d57d5
+choice:
+  decision: decision/work-brief
+  option: brief-leads-with-the-change
+said: "Yes: a changed item's brief starts with what changed"
+receipt:
+  cards:
+  - decision/work-brief
+  targets: {}
+  effects:
+    decision/work-brief#brief-command: 663d0477bfe2dbc8c2cf6ba01d57b46fc3fb328267cd8d17874266434e748a2b
+    decision/work-brief#show-prints-brief: 19f9c045e07fb874f7b125f8ddfff7b7cd4f75def69dfefd0843e705cd8ce751
+    decision/work-brief#no-brief: ccbd4f77dc32d2f551826f2f31cbd2e48947a55f92b8478014a378730722f9e1
+    decision/work-brief#work-address: 0d4a322e9a452314a4f8c3c1913bc1c50da298a5249f3ea6681e3de3e39df5cb
+    decision/work-brief#brief-leads-with-the-change: 4ab66ca7812d6ef5e462b031afa8f0d20558e9401e896fdd9343658c2dd73a01
+  authority:
+    decision/work-brief:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/work-brief
+      lines:
+      - 'decision/work-brief: "When an agent takes one work item from ogy work, does ogy print its whole context: its step and workflow, the capability, goal and pains above, the decisions that set or are cited by them, the rules it is held to, the rules of its area and of shared that name nothing, the data it reads and their rules, its interface and handler, and its proof and built state?"'
+      - '  Common effects: none'
+      - '  Option brief-command: "Yes: one command prints the brief for an address, computed, never stored; a ticket in a tracker is a print of it"'
+      - '    Reviewed option: {"id": "brief-command", "label": "Yes: one command prints the brief for an address, computed, never stored; a ticket in a tracker is a print of it"}'
+      - '    Additional effects: none'
+      - '  Option show-prints-brief: "Yes, as a mode of ogy show"'
+      - '    Reviewed option: {"id": "show-prints-brief", "label": "Yes, as a mode of ogy show"}'
+      - '    Additional effects: none'
+      - '  Option no-brief: "No: the agent reads the entries itself"'
+      - '    Reviewed option: {"id": "no-brief", "label": "No: the agent reads the entries itself"}'
+      - '    Additional effects: none'
+      - "  Option work-address: \"The brief is ogy work <address>: with a layer or area ogy work lists the work items, with one entry's address it prints that item's context; no second command\""
+      - "    Reviewed option: {\"id\": \"work-address\", \"label\": \"The brief is ogy work <address>: with a layer or area ogy work lists the work items, with one entry's address it prints that item's context; no second command\"}"
+      - '    Additional effects: none'
+      - "  Option brief-leads-with-the-change: \"A changed, code changed, removed or recheck item's brief starts with what changed, old and new, where it is built, what to do, what clears it and what is rechecked after\" [proposed]"
+      - '    Proposal: {"chose": "brief-leads-with-the-change", "heard": "Work created should be explicit about what it should do, with no hidden side effects.", "why": "An item that names the field, the old and new value and what clears it can be done without rediscovering the change; the context printed today still follows, so the answer in force stays whole."}'
+      - "    Reviewed option: {\"id\": \"brief-leads-with-the-change\", \"label\": \"A changed, code changed, removed or recheck item's brief starts with what changed, old and new, where it is built, what to do, what clears it and what is rechecked after\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 247d64519f2803ea41739a3f81eb3967288fa4ba411b576a5bd9b0fd440e4d98
+at: '2026-12-04T01:48:58+01:00'
+binding: e78bb43b03237168c3a63a9efbe9b67e9cf116515f39e8ea464f09f9b7f165b4

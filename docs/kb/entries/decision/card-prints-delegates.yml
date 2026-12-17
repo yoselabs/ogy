@@ -1,0 +1,20 @@
+id: card-prints-delegates
+kind: decision
+area: review
+says: "The review card prints what each option sets but not what it delegates, so two options differing only in `delegates` read the same. Does the review card print each option's `delegates`? — Merged rule: A review card prints, under each option that names `delegates`, the decisions and areas the option lets the agent answer for the owner."
+because:
+- decision/made-for-minds
+- decision/fix-the-class
+options:
+- id: print
+  label: Under each option that names `delegates`, the review card prints the decisions and areas it lets the agent answer for the owner
+- id: nothing
+  label: 'As today: the review card prints what an option sets and not what it delegates'
+proposal:
+  chose: print
+  why: A review card must print every option field that has an effect; `delegates` decides which answers the agent may give, and today two options that differ only there print identical lines.
+src:
+- location: src/ogy/optioncard.py#field_line
+  revision: unknown
+applies_to:
+- term/decision
