@@ -1,6 +1,6 @@
 # Capture a fresh v3 knowledge base
 
-Use `just ogy`; `just ogy` still reads the existing knowledge base.
+Use `just ogy`.
 Choose `base=entries` to name the document root beside `base.yml`.
 `put facts` creates `facts/entries/` and `facts/base.yml`; `facts` and `facts/entries` select the same base.
 Keep batch input files outside it; read `just ogy show --view schema all` first.

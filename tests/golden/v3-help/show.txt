@@ -1,6 +1,6 @@
 usage: ogy show [-h] [--view {entry,context,schema,impact,diff,readback}] [--where session]
-                 [--against revision] [--repo REPO] [--rev REV]
-                 [address|kind|directory] [directory]
+                [--against revision] [--repo REPO] [--rev REV]
+                [address|kind|directory] [directory]
 
 positional arguments:
   address|kind|directory
