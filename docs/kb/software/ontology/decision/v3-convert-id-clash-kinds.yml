@@ -19,3 +19,8 @@ proposal:
   chose: merge
   why: A pair of one id names one concept twice; merging keeps both sentences and invents no id, as the rule and decision pairs show.
   heard: 'The coordinator relayed that this id rule is the gap behind class A (10 decisions); lean: merge both.'
+answers:
+- chose: merge
+  said: Merge each pair of one id into one v3 entry that keeps both sentences.
+  at: '2026-12-17T05:57:54+01:00'
+  where: ai:claude/742f2ac6-b9c8-4d07-a4ea-c8a8c645f2d1
