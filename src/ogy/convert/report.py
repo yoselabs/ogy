@@ -23,7 +23,7 @@ def render_summary(conversion: Conversion, findings: dict[str, int] | None = Non
         f"v3 entries built: {len(conversion.entries)} (invalid: {len(conversion.invalid)})",
         f"history events built: {len(conversion.events)}; retained content: {len(conversion.content)}",
         f"owner answers: {emitted} emitted as answer events, {len(conversion.answers) - emitted} listed (history cannot establish them)",
-        f"rule and decision pairs merged: {conversion.merged_pairs}",
+        f"groups of one id merged into one entry: {conversion.merged_pairs}",
         f"id clashes refused: {len(conversion.refusals)}",
         "identity rows by status: " + ", ".join(f"{key} {counts[key]}" for key in sorted(counts)),
         "top-level fields (partial: read, part of it has no home) by status: "

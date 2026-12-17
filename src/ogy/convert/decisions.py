@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from ogy.convert.coerce import mapping, value, words
 from ogy.convert.common import common, reasons, sources
+from ogy.convert.lend import constrained
 from ogy.convert.model import CONVERTED, IdentityRow, Loss, Note
 from ogy.convert.rows import cut_row
 from ogy.convert.tracker import Tracker, show
@@ -70,8 +71,9 @@ def sets_of(tr: Tracker, ctx: Context, option: str, raw: Value) -> dict[str, Val
         why = ""
         if target is None or "#" in target:
             why = "The target has no v3 entry: it is cut, merged, refused or a part with no qualified key."
-        elif kind == "rule" and address in ctx.plan.merged:
-            why = "The rule merged into a decision, whose says is the question: an effect on the rule sentence has no v3 form."
+        elif address in ctx.plan.merged:
+            into = "a decision, whose says is the question" if kind == "rule" else "the entry of its id, whose says is the host's"
+            why = f"The {kind} merged into {into}: an effect on the {kind} sentence has no v3 form."
         elif kind == "goal" and patch is None:
             why = "A goal became the `wanted` of its pain; removing it alone is not a v3 patch."
         if why or target is None:
@@ -119,21 +121,8 @@ def proposal_of(tr: Tracker) -> dict[str, Value] | None:
     return found
 
 
-def constrained(tr: Tracker, ctx: Context) -> tuple[list[str], list[str]]:
-    """The references a rule's `constrains` resolves to, and the links with no v3 entry."""
-    kept: list[str] = []
-    dropped: list[str] = []
-    for link in words(tr.take("constrains")):
-        ref = ctx.ref(link)
-        if ref is None:
-            dropped.append(link)
-        else:
-            kept.append(ref)
-    return kept, dropped
-
-
-def convert_decision(tr: Tracker, ctx: Context, host: str, rule: V1Entry | None = None, rule_tr: Tracker | None = None) -> dict[str, Value]:
-    """The decision of a v1 decision entry; a rule of the same id lends its applies_to, sources and reasons."""
+def convert_decision(tr: Tracker, ctx: Context, host: str) -> dict[str, Value]:
+    """The decision of a v1 decision entry; what an entry of its id merged into it lends is added by `lend`."""
     tr.wait("agreed", "answers")
     data: dict[str, Value] = {}
     says = tr.take("question")
@@ -141,13 +130,6 @@ def convert_decision(tr: Tracker, ctx: Context, host: str, rule: V1Entry | None 
         data["says"] = says
     because = reasons(tr, ctx, "because")
     src = sources(tr.take("src"))
-    applies: list[str] = []
-    if rule is not None and rule_tr is not None:
-        rule_tr.wait("agreed")
-        because += reasons(rule_tr, ctx, "because")
-        src += sources(rule_tr.take("src"))
-        applies, dropped = constrained(rule_tr, ctx)
-        rule_tr.partial("constrains", value(dropped), "A rule constrains entries; these have no converted v3 entry to apply to.")
     if because:
         data["because"] = value(list(dict.fromkeys(because)))
     if src:
@@ -158,8 +140,6 @@ def convert_decision(tr: Tracker, ctx: Context, host: str, rule: V1Entry | None 
     proposal = proposal_of(tr)
     if proposal:
         data["proposal"] = proposal
-    if applies:
-        data["applies_to"] = value(applies)
     return data
 
 

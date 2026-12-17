@@ -249,7 +249,7 @@ class Accounts:
         elif field == "schedule":
             found = [("whole", ("entries",), {"kind": "schedule", "source": self.ref(leaf)})]
         elif field == "start":
-            wanted = {"kind": ("start", "schedule"), "to": self.ref(f"{self.whole(address)}/step/{leaf}")}
+            wanted = {"kind": ("start", "schedule", "event"), "to": self.ref(f"{self.whole(address)}/step/{leaf}")}
             found = [("whole", ("entries",), wanted)]
         elif field in {"calls", "serves"}:
             found = [("part", ("to",), self.ref(leaf))]

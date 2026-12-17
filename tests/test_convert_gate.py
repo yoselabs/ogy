@@ -272,7 +272,7 @@ def pet_state(key: str) -> dict[str, object]:
         (f"{P}/rule/tax/option/gone", "option", {"address": f"{P}/rule/tax", "key": "options", "position": 0}),
         (f"{P}/entity/loan/state/gone", "state", pet_state("attributes")),
         (f"{P}/entity/loan/state/gone", "state", None),
-        ("product/lending/entity/loan", "entity", pet_state("states")),
+        (f"{P}/entity/gone", "entity", pet_state("states")),
     ],
 )
 def test_a_removed_address_the_v3_layout_cannot_own_is_listed_never_an_event(

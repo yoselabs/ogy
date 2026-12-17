@@ -72,15 +72,18 @@ def kb_file(address: str) -> tuple[str, str | None] | None:
     return (f"{base}/{AREA}", None) if kind == "area" else (f"{base}/{kind}/{ident}.yml", None)
 
 
-PARTS = {"step": "steps", "end": "ends"}  # the nested v1 kinds of a workflow file that an option can set, and the list that holds them
+PARTS = {
+    "workflow": {"step": "steps", "end": "ends"},
+    "entity": {"state": "states", "attribute": "attributes", "transition": "transitions"},
+}  # the nested v1 kinds of a workflow or entity file that an option can set, and the list that holds them
 
 
 def kb_part(address: str) -> tuple[str, tuple[str, str]] | None:
-    """A workflow's step or end as (the workflow's address, (its list, its key)); None for any other address."""
+    """A part of a workflow or an entity as (its owner's address, (its list, its key)); None for any other address."""
     parts = address.split("/")
-    if "#" in address or len(parts) != 6 or parts[2] != "workflow" or parts[4] not in PARTS:
+    if "#" in address or len(parts) != 6 or parts[4] not in PARTS.get(parts[2], {}):
         return None
-    return "/".join(parts[:4]), (PARTS[parts[4]], parts[5])
+    return "/".join(parts[:4]), (PARTS[parts[2]][parts[4]], parts[5])
 
 
 def kb_path(address: str) -> str | None:
