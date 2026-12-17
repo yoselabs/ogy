@@ -4,10 +4,13 @@ from __future__ import annotations
 
 from ogy.convert.coerce import value, words
 from ogy.convert.common import reasons, sources
+from ogy.convert.model import Note
 from ogy.convert.tracker import Tracker
 lazy from ogy.convert.links import Context
 lazy from ogy.convert.reader import V1Entry
 lazy from ogy.v3.values import Value
+
+MERGED_MARK = "Merged"  # `says — Merged <kind>: <sentence>`: a v3 entry has one `says`, so a merged-in sentence follows the host's
 
 
 def constrained(tr: Tracker, ctx: Context) -> tuple[list[str], list[str]]:
@@ -38,6 +41,12 @@ def lend(data: dict[str, Value], other: V1Entry, host: str, ctx: Context) -> Non
     tr = Tracker(other.data, other.address, other.kind, ctx.sink)
     tr.take("id")
     tr.wait("agreed")
+    sentence = tr.take("says")
+    if isinstance(sentence, str) and sentence.strip():  # v3 has one `says` per entry: the other sentence is carried whole, marked
+        data["says"] = f"{data.get('says', '')} — {MERGED_MARK} {other.kind}: {' '.join(sentence.split())}".removeprefix(" — ")
+        ctx.sink.notes.append(
+            Note(other.address, f"its sentence is carried whole in the `says` of {host}, after `{MERGED_MARK} {other.kind}:`")
+        )
     because = reasons(tr, ctx, "because")
     if other.kind == "principle":
         why = tr.take("why")

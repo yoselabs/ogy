@@ -10,8 +10,8 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 - groups of one id merged into one entry: 2
 - id clashes refused: 2
 - identity rows by status: converted 60, folded 1, lost 9, merged 16, refused 4, removed 1
-- top-level fields (partial: read, part of it has no home) by status: awaiting-4b 9, converted 84, lost 55, partial 16, refused 18
-- loss rows: 111; reviewed readings: 37
+- top-level fields (partial: read, part of it has no home) by status: awaiting-4b 9, converted 86, lost 53, partial 16, refused 18
+- loss rows: 109; reviewed readings: 39
 - built files not carried: 19 (50 lines)
 - unaccounted values: 0
 - unread inputs: 0
@@ -100,7 +100,6 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 | says | §9 kinds, handler: Cut. Code owns implementation. Optional `verify` declares a contract; its check is deferred. Field says: no §9 row names this field; the kind row is cited | 2 | software/lending/handler/lend |
 | says | §9 kinds, interface: Merged. Flow entries for starts and interactions. Detailed screen composition → design/code. Field says: no §9 row names this field; the kind row is cited | 4 | product/lending/interface/borrow-cli |
 | says | §9 kinds, setting: Cut / merged. Runtime binding → code. Agreed default → parameter. Override permission → decision. Field says: no §9 row names this field; the kind row is cited | 2 | software/lending/setting/remind-every |
-| says | §9 kinds, term: Kept. Canonical word is its id. Field says: no §9 row names this field; the kind row is cited | 2 | product/shared/term/loan |
 | shows | §9 kinds, interface: Merged. Flow entries for starts and interactions. Detailed screen composition → design/code. Field shows: no §9 row names this field; the kind row is cited | 2 | product/lending/interface/borrow-page |
 | src | §9 kinds, goal: Merged. pain.wanted. Distinct remedy results may be policy decisions. Field src: no §9 row names this field; the kind row is cited | 1 | product/lending/goal/tools-reach-members |
 | src | §9 kinds, handler: Cut. Code owns implementation. Optional `verify` declares a contract; its check is deferred. Field src: no §9 row names this field; the kind row is cited | 2 | software/lending/handler/lend |
@@ -120,6 +119,8 @@ Nothing was written to the knowledge base. Every v1 field, kind and entry has on
 
 - 4 x a case's `order` is its position among the outcomes
 - 1 x area of the same name in the other layer folded into one v3 area (the layers principle is open)
+- 1 x its sentence is carried whole in the `says` of actor/member, after `Merged term:`
+- 1 x its sentence is carried whole in the `says` of term/loan, after `Merged term:`
 - 7 x rule became a decision whose says is the rule sentence; it has no options yet
 - 1 x the agent answered up under product/lending/decision/fee-details on 2026-11-24 (paraphrase: Rounded up, under the owner's delegation); v1 proposed up, and the proposal's why, kept as written, explains that option, not up
 

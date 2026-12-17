@@ -29,7 +29,7 @@ def losses(conversion: Conversion, v1: str) -> set[str]:
     return {row.name for row in conversion.losses if row.v1 == v1}
 
 
-def test_an_entity_and_a_term_of_one_id_are_one_term_that_keeps_both_sentences_listed(tmp_path: Path) -> None:
+def test_an_entity_and_a_term_of_one_id_are_one_term_that_carries_both_sentences(tmp_path: Path) -> None:
     root = small(
         tmp_path,
         {
@@ -42,10 +42,9 @@ def test_an_entity_and_a_term_of_one_id_are_one_term_that_keeps_both_sentences_l
     assert statuses(conversion, "product/shop/entity/pet") == ["converted"]
     assert statuses(conversion, "product/shared/term/pet") == ["merged"]
     entry = conversion.entries["term/pet"]
-    assert entry["says"] == "A pet in the shop."
+    assert entry["says"] == "A pet in the shop. — Merged term: An animal."
     assert entry["avoid"] == ["critter"]
     assert "live" in mapping(entry["states"])
-    assert "says" in losses(conversion, "product/shared/term/pet")
     assert conversion.merged_pairs == 1
     assert not conversion.refusals
 
@@ -63,7 +62,8 @@ def test_an_actor_and_a_term_of_one_id_are_one_actor(tmp_path: Path) -> None:
     assert statuses(conversion, "product/shop/actor/clerk") == ["converted"]
     assert statuses(conversion, "product/shared/term/clerk") == ["merged"]
     assert conversion.entries["actor/clerk"]["nature"] == "human"
-    assert {"says", "avoid"} <= losses(conversion, "product/shared/term/clerk")
+    assert conversion.entries["actor/clerk"]["says"] == "Sells. — Merged term: A seller."
+    assert "avoid" in losses(conversion, "product/shared/term/clerk")
 
 
 def test_a_principle_and_a_decision_of_one_id_are_one_decision(tmp_path: Path) -> None:
@@ -72,10 +72,10 @@ def test_a_principle_and_a_decision_of_one_id_are_one_decision(tmp_path: Path) -
     assert statuses(conversion, "product/shop/decision/hold-law") == ["converted"]
     assert statuses(conversion, "constitution/principle/hold-law") == ["merged"]
     entry = conversion.entries["decision/hold-law"]
-    assert entry["says"] == "Does the constitution keep holds?"
+    assert entry["says"] == "Does the constitution keep holds? — Merged principle: A hold is always kept."
     assert entry["because"] == ["pain/lost-holds"]
     assert [item["location"] for item in sequence(entry["src"]) if isinstance(item, dict)] == ["src/hold.py#keep"]
-    assert "says" in losses(conversion, "constitution/principle/hold-law")
+    assert "says" not in losses(conversion, "constitution/principle/hold-law")
     assert "decision/hold-law" in conversion.entries and "principle/hold-law" not in conversion.entries
 
 
@@ -153,3 +153,14 @@ def test_a_rule_reason_naming_the_merged_decision_is_no_self_reference(tmp_path:
     root = small(tmp_path, {LAW: ASKED, PRINCIPLES: [PRINCIPLE], "product/shop/rule/hold-law.yml": rule, **PAIN})
     because = sequence(convert_kb(root).entries["decision/hold-law"].get("because"))
     assert "decision/hold-law" not in because
+
+
+def test_the_receipt_shows_the_question_the_owner_saw_not_the_merged_sentence(tmp_path: Path) -> None:
+    asked = {**ASKED, "answers": [ANSWER]}
+    after = {LAW: asked, PRINCIPLES: [PRINCIPLE], **PAIN}
+    fake = Fake({"c1": cast("dict[str, Mapping[str, object]]", after), "c1^": {LAW: ASKED, **PAIN}}, {})
+    conversion = convert_kb(small(tmp_path, cast("dict[str, object]", after)), history=fake)
+    assert "Merged principle" in str(conversion.entries["decision/hold-law"]["says"])
+    (event,) = conversion.events.values()
+    assert "Merged principle" not in str(event["receipt"])
+    assert "Does the constitution keep holds?" in str(event["receipt"])

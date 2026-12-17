@@ -62,10 +62,12 @@ def advance(snapshot: Snapshot, events: dict[str, Value], data: dict[str, Value]
 
 def as_seen(snapshot: Snapshot, item: Candidate, step: Step) -> Snapshot:
     """The snapshot with the decision as the owner saw it: options added after the answer are not on its card or in its receipt."""
-    if not step.shown:
-        return snapshot
     data = dict(record_data(snapshot.entries[item.v3]))
-    data["options"] = [option for option in sequence(data["options"]) if mapping(option).get("id") in step.shown]
+    question = mapping(plain(item.entry.data)).get("question")
+    if isinstance(question, str):
+        data["says"] = question  # a sentence merged into the entry was not on the card
+    if step.shown:
+        data["options"] = [option for option in sequence(data["options"]) if mapping(option).get("id") in step.shown]
     return replace(snapshot, entries={**snapshot.entries, item.v3: Record(data)})
 
 
