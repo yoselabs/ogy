@@ -1,13 +1,3 @@
-[[edge]]
-from = "python-uv"
-to = "node"
-via = "ui/tests/fixtures/tool-library.inspection.json"
-reason = "ogy serve ships the built ui/ (src/ogy/web/static/) and the ui tests read the documents the server sends; tests/test_ui_fixtures.py keeps them equal"
-[[module]]
-path = "ui"
-stack = "node"
-build = "src/ogy/web/static"
-
 [agents]
 toolchain_tool = "uv"
 toolchain_run = "`uv sync`"

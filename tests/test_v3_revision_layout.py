@@ -16,17 +16,17 @@ from ogy.v3.snapshot import load
 
 @pytest.mark.parametrize("shape", ["envelope", "markerless", "history"])
 @pytest.mark.parametrize("spelling", ["facts", "facts/entries"])
-def test_direct_revision_refused_before_blob_reads(repo, monkeypatch, capsys, shape, spelling):
-    base = repo / "facts"
+def test_direct_revision_refused_before_blob_reads(git_repo, monkeypatch, capsys, shape, spelling):
+    base = git_repo / "facts"
     folder = base / ("history/events" if shape == "history" else "area")
     folder.mkdir(parents=True)
     (folder / "work.yml").write_text("kind: area\nid: work\narea: work\nsays: Work.\n")
     if shape == "envelope":
         (base / "base.yml").write_text("format: ogy-v3\nconstitution: area/work\n")
-    commit(repo, "legacy direct snapshot")
-    monkeypatch.chdir(repo)
+    commit(git_repo, "legacy direct snapshot")
+    monkeypatch.chdir(git_repo)
     batches = blob_batches(monkeypatch)
-    assert run(["check", spelling, "--repo", str(repo), "--rev", "HEAD"]) == 3
+    assert run(["check", spelling, "--repo", str(git_repo), "--rev", "HEAD"]) == 3
     output = capsys.readouterr().out
     assert str(base / "entries") in output
     assert "move" in output or "create" in output
@@ -34,22 +34,22 @@ def test_direct_revision_refused_before_blob_reads(repo, monkeypatch, capsys, sh
 
 
 @pytest.mark.parametrize("spelling", ["facts", "facts/entries"])
-def test_revision_base_alias_and_diff_ignore_checkout_links(repo, monkeypatch, capsys, spelling):
-    root = repo / "facts/entries"
+def test_revision_base_alias_and_diff_ignore_checkout_links(git_repo, monkeypatch, capsys, spelling):
+    root = git_repo / "facts/entries"
     copytree(Path(__file__).parent / "fixtures/v3/pet-shop/entries", root)
-    earlier = commit(repo, "first entries snapshot")
+    earlier = commit(git_repo, "first entries snapshot")
     entry = root / "parameter/hold.yml"
     before = entry.read_text()
     entry.write_text(before.replace("value: 3", "value: 4"))
-    commit(repo, "second entries snapshot")
-    root.rename(repo / "saved-entries")
-    root.symlink_to(repo / "missing-checkout", target_is_directory=True)
-    monkeypatch.chdir(repo)
-    snapshot = load(Path(spelling), revision="HEAD", repository=repo)
+    commit(git_repo, "second entries snapshot")
+    root.rename(git_repo / "saved-entries")
+    root.symlink_to(git_repo / "missing-checkout", target_is_directory=True)
+    monkeypatch.chdir(git_repo)
+    snapshot = load(Path(spelling), revision="HEAD", repository=git_repo)
     assert not snapshot.errors
     assert snapshot.storage_root == root
     assert "parameter/hold" in snapshot.entries
-    assert run(["show", spelling, "--repo", str(repo), "--rev", "HEAD", "--view", "diff", "--against", earlier]) == 0
+    assert run(["show", spelling, "--repo", str(git_repo), "--rev", "HEAD", "--view", "diff", "--against", earlier]) == 0
     output = capsys.readouterr().out
     assert "# since:" in output and "parameter/hold" in output
 

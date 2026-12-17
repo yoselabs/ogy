@@ -22,6 +22,18 @@ VERBS = {"check", "show", "put", "review", "find", "answer"}
 pytest_plugins = ("tests.test_v3_show_views",)
 
 
+PROTOCOL_VERSION = "2025-11-25"  # the revision this server negotiates; an SDK bump that moves it shows here as a diff
+
+
+def test_the_negotiated_protocol_version_is_pinned() -> None:
+    async def negotiated() -> str:
+        async with Client(build_v3()) as client:
+            assert client.initialize_result is not None
+            return str(client.initialize_result.protocolVersion)
+
+    assert asyncio.run(negotiated()) == PROTOCOL_VERSION
+
+
 def tool_schemas() -> dict[str, dict]:
     return {tool.name: tool.parameters for tool in asyncio.run(build_v3().list_tools())}
 

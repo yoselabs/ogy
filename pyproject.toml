@@ -9,22 +9,13 @@ description = "Requirements ontology: a checked YAML knowledge base, its CLI, a 
 readme = "README.md"
 requires-python = ">=3.15"
 dependencies = [
-    "any-file==0.4.0",
-    "any-markdown==0.7.0",
     "any-yaml==0.2.0",
     "argparse-mcp==0.1.0",
-    "async-scope",
     "content-digest",
     "fastmcp>=3.4,<4",
     "atomic-io",
     "git-porcelain==0.36.0",
-    "lean-wire==0.4.0",
-    "managed-region==0.1.0",
-    "pydantic==2.14.3",
     "process-lock==0.7.0",
-    "settings-base==0.4.0",
-    "verb-cli==0.7.0",
-    "ast-grep-py==0.51.3",
 ]
 
 [project.scripts]
@@ -50,32 +41,21 @@ dev = [
     "pip-audit==2.10.1",  # blueprint's dep-audit step
     "pytest-timeout==2.4.0",
     "httpx2==2.18.0",  # starlette.testclient (tests); with httpx alone starlette warns of deprecation
-    "any-tracker",  # tools/ogy_beads.py uses it
-    "beads-client",  # tools/ogy_beads.py: the runner that syncs bd from ogy work --tracker
 ]
 
 [tool.uv.sources]
 child-env = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/child-env", tag = "blueprint-v0.43.12" }
 static-page-check = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/static-page-check", tag = "blueprint-v0.43.12" }
 any-knowledge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-knowledge", tag = "blueprint-v0.43.12" }
-any-tracker = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-tracker", tag = "blueprint-v0.43.12" }
-beads-client = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/beads-client", tag = "blueprint-v0.43.12" }
-async-scope = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/async-scope", tag = "blueprint-v0.43.12" }
 blueprint = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/blueprint", tag = "blueprint-v0.43.12" }
 gate-runner-python = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner-python", tag = "blueprint-v0.43.12" }
 stream-proc = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/stream-proc", tag = "blueprint-v0.43.12" }
 any-lease = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-lease", tag = "blueprint-v0.43.12" }
 gate-runner = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner", tag = "blueprint-v0.43.12" }
 test-reach = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/test-reach", tag = "blueprint-v0.43.12" }
-verb-cli = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/verb-cli", tag = "blueprint-v0.43.12" }
 atomic-io = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/atomic-io", tag = "blueprint-v0.43.12" }
-lean-wire = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/lean-wire", tag = "blueprint-v0.43.12" }
-managed-region = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/managed-region", tag = "blueprint-v0.43.12" }
-settings-base = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/settings-base", tag = "blueprint-v0.43.12" }
 process-lock = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/process-lock", tag = "blueprint-v0.43.12" }
 git-porcelain = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/git-porcelain", tag = "blueprint-v0.43.12" }
-any-file = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-file", tag = "blueprint-v0.43.12" }
-any-markdown = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-markdown", tag = "blueprint-v0.43.12" }
 any-yaml = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-yaml", tag = "blueprint-v0.43.12" }
 argparse-mcp = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/argparse-mcp", tag = "argparse-mcp-v0.1.0" }
 content-digest = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/content-digest", tag = "blueprint-v0.43.12" }
@@ -232,8 +212,6 @@ ignore = [
 "subprocess".msg = "Git and processes go through shelf packages (git-porcelain)."
 "ruamel".msg = "YAML goes through shelf's any-yaml."
 "ruamel.yaml".msg = "YAML goes through shelf's any-yaml."
-"ast_grep_py".msg = "ast-grep is read only through ogy.astgrep: another reader (a Rust crate in a rewrite) replaces that one module."
-"ast".msg = "Code places are read through ast-grep (ogy.astgrep), in every language."
 "hashlib".msg = "Hashes go through shelf's content-digest (git-porcelain.blob_sha for Git blobs)."
 "coverage".msg = "Which code a test reaches is shelf's test-reach."
 "pytest".msg = "pytest is for tests only; running tests for reach is shelf's test-reach."
@@ -258,8 +236,6 @@ builtins-allowed-modules = ["types"]
 runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 
 [tool.ruff.lint.per-file-ignores]
-# The globally registered v1 fixture plugin loads v1 only when a legacy helper runs.
-"tests/v1_fixtures.py" = ["PLC0415"]
 # Rollback aggregates all restoration failures before raising; no independent path is skipped.
 "src/ogy/v3/publication*.py" = ["BLE001"]
 # The record codec shares its module with the representation it serializes; readers get typed accessors only.
@@ -277,11 +253,6 @@ runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 # evals/: pre-registered protocol scripts, run as `python3 -I <script>`, never imported. Their hyphenated names are cited by the
 # protocol's own documents, so the files stay as named (INP001: not a package). The two blind.py shuffle with a seeded
 # random.Random so a blinding is reproducible (S311: not cryptography).
-# viewpage.py is the page `ogy view` fills: CSS and script read best one rule to a line (E501).
-"src/ogy/viewpage.py" = ["E501"]
-"src/ogy/astgrep.py" = ["TID251"]  # the one module that reads ast-grep
-# The v1 retirement scanner explicitly inspects Python import syntax, including 3.15 lazy imports, using stdlib ast.
-"tools/v1_importers.py" = ["TID251"]
 "evals/blind.py" = ["INP001", "S311"]
 "evals/naming/v2/blind.py" = ["INP001", "S311"]
 "evals/naming/v2/check-neutral.py" = ["INP001"]
@@ -298,8 +269,6 @@ extend_exclude = ["docs/design/board/labs", "skills/_fixtures"]
 [tool.deptry.per_rule_ignores]
 # HTTP adapters use FastMCP's supplied server stack; no additional distributions are needed.
 DEP003 = ["starlette", "uvicorn"]
-# tools/ogy_beads.py (the bd runner beside ogy, not the package) uses beads-client from the dev group.
-DEP004 = ["beads_client", "any_tracker"]
 
 [tool.codespell]
 # bench/corpus (source PDFs, binary) + bench/outputs (raw engine output, incl.
@@ -399,16 +368,6 @@ ignore_imports = ["ogy.v3.* -> ogy.v3.*"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
-# Owner-approved exception: the entry module imports v1 for the C18 input check (v1's own check must be clean before a run).
-# The converter and v1 are deleted together (ogy-1hpq), so nothing outlives v1 on this import.
-name = "The v1 to v3 converter reads raw YAML and imports only ogy.v3; only its entry module imports v1, for the input check"
-type = "forbidden"
-source_modules = ["ogy.convert"]
-forbidden_modules = ["ogy.*"]
-ignore_imports = ["ogy.convert.* -> ogy.convert.*", "ogy.convert.* -> ogy.v3.*", "ogy.convert.__main__ -> ogy.*"]
-allow_indirect_imports = true
-
-[[tool.importlinter.contracts]]
 name = "Only the immutable v3 Git adapter imports git-porcelain"
 type = "forbidden"
 source_modules = ["ogy.v3"]
@@ -421,21 +380,13 @@ name = "Only the MCP adapters import the MCP libraries"
 type = "forbidden"
 source_modules = ["ogy"]
 forbidden_modules = ["fastmcp", "mcp", "argparse_mcp"]
-ignore_imports = ["ogy.mcp_server -> fastmcp", "ogy.mcp_server -> argparse_mcp", "ogy.v3.mcp_server -> fastmcp", "ogy.v3.mcp_server -> argparse_mcp"]
+ignore_imports = ["ogy.v3.mcp_server -> fastmcp", "ogy.v3.mcp_server -> argparse_mcp"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
-name = "Only web adapters import the HTTP libraries"
-type = "forbidden"
-source_modules = ["ogy"]
-forbidden_modules = ["starlette", "uvicorn"]
-ignore_imports = ["ogy.web.* -> starlette", "ogy.web.serve -> uvicorn"]
-allow_indirect_imports = true
-
-[[tool.importlinter.contracts]]
-name = "Entry points sit above the command layer, which sits above the operations"
+name = "The console entry sits above the v3 package"
 type = "layers"
-layers = ["ogy.__main__", "ogy.entry", "ogy.web", "ogy.mcp_server", "ogy.v3.mcp_server", "ogy.cli", "ogy.commands", "ogy.ops"]
+layers = ["ogy.__main__", "ogy.entry", "ogy.v3"]
 
 [[tool.importlinter.contracts]]
 name = "The v3 MCP adapter sits above the dispatcher and its independent verb modules"
