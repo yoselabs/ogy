@@ -15,9 +15,10 @@ from fastmcp.tools import FunctionTool
 from tests.v1_fixtures import GOOD
 lazy from fastmcp import FastMCP
 
-from ogy import cli
+from ogy import cli, entry
 from ogy.mcp_server import build
 from ogy.v3 import cli as v3_cli
+from ogy.v3 import mcp_server as v3_server
 from ogy.v3.mcp_server import build_v3
 
 
@@ -211,9 +212,21 @@ def test_overlapping_v3_calls_do_not_overlap_their_stream_capture(monkeypatch: p
     assert sys.stdout is out and sys.stderr is err
 
 
+def test_the_console_mcp_command_starts_the_v3_main(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given the console entry, when mcp is requested, then it starts the v3 adapter."""
+    started: list[bool] = []
+
+    def legacy() -> None:
+        pytest.fail("the console started the v1 MCP server")
+
+    monkeypatch.setattr("ogy.mcp_server.main", legacy)
+    monkeypatch.setattr(v3_server, "main", lambda: started.append(True))
+    assert entry.main(["mcp"]) == 0
+    assert started == [True]
+
+
 def test_the_old_module_path_still_serves_v3_over_stdio() -> None:
-    """`python -m ogy.mcp_server` is the v3 server (not `ogy mcp`, the v1 one) until `ogy` points at v3: both module paths serve
-    exactly the tools `build_v3` registers."""
+    """Both module paths serve exactly the tools `build_v3` registers."""
 
     async def names(module: str) -> set[str]:
         async with Client(StdioTransport(sys.executable, ["-m", module])) as client:
