@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from ogy.assignments import effective_answers, prescriptions, reconstruct_options
@@ -68,7 +67,7 @@ def projected_entries(snapshot: Snapshot, predecessor: str, targets: set[str], i
             entries[target] = Record(identity)
         else:
             entries.pop(target, None)
-    projected = replace(snapshot, entries=entries)
+    projected = snapshot.derive(entries, targets)
     remaining = tuple(answer for answer in effective_answers(snapshot) if answer.id != predecessor)
     for owner, option in reconstruct_options(remaining, fields):
         projected = option_snapshot(projected, option, owner)

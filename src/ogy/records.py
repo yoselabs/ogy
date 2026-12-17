@@ -42,6 +42,11 @@ class Record:
         object.__setattr__(self, "_Record__readonly", readonly)
 
     @property
+    def frozen(self) -> bool:
+        """A read-only record never changes, so holders may share it instead of copying it."""
+        return self.__readonly
+
+    @property
     def data(self) -> dict[str, Value]:
         """Generic metadata only; decision content has typed readers and an explicit codec."""
         data = {key: value for key, value in self.__stored.items() if key not in {"options", "sets"}}

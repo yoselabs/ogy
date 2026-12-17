@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from ogy.approvals import current_content, matches
@@ -20,19 +20,38 @@ from ogy.work import decision_work
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from ogy.model import EffectiveAnswer
+    from ogy.model import EffectiveAnswer, Prescription
     from ogy.snapshot import Snapshot
 
 
-def review_changes(snapshot: Snapshot, address: str) -> tuple[str, ...]:
-    """Explain reopened meaning using current work, reviewed choices and receipt baselines."""
+@dataclass(frozen=True)
+class ReviewBase:
+    """Whole-base facts every card needs; computed once per snapshot, never per decision."""
+
+    answers: tuple[EffectiveAnswer, ...]
+    active: Snapshot
+    reasons: dict[str, set[str]]
+    prescribed: tuple[Prescription, ...]
+
+
+def review_base(snapshot: Snapshot) -> ReviewBase:
     answers = effective_answers(snapshot)
-    reasons = {item.subject.partition("#")[2] for item in decision_work(snapshot, answers) if item.subject.partition("#")[0] == address}
-    active = effective_snapshot(snapshot)
+    reasons: dict[str, set[str]] = {}
+    for item in decision_work(snapshot, answers):
+        owner, _, reason = item.subject.partition("#")
+        reasons.setdefault(owner, set()).add(reason)
+    return ReviewBase(answers, effective_snapshot(snapshot), reasons, tuple(prescriptions(snapshot)))
+
+
+def review_changes(snapshot: Snapshot, address: str, base: ReviewBase | None = None) -> tuple[str, ...]:
+    """Explain reopened meaning using current work, reviewed choices and receipt baselines."""
+    base = base or review_base(snapshot)
+    answers, active = base.answers, base.active
+    reasons = set(base.reasons.get(address, ()))
     for answer in answers:
         if answer.decision == address:
             reasons.update(answer_changes(snapshot, active, answer))
-    for item in prescriptions(snapshot):
+    for item in base.prescribed:
         if item.decision == address and not matches(current_content(snapshot, item.target, item.path), item.value):
             present, candidate_value = current_content(snapshot, item.target, item.path)
             location = item.target + ("." + ".".join(item.path) if item.path else "")
@@ -110,10 +129,11 @@ def dependency_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAn
 
 
 def review_selection(snapshot: Snapshot) -> tuple[str, ...]:
+    base = review_base(snapshot)
     return tuple(
         address
         for address, entry in sorted(snapshot.entries.items())
-        if entry.text("kind") == "decision" and review_changes(snapshot, address)
+        if entry.text("kind") == "decision" and review_changes(snapshot, address, base)
     )
 
 

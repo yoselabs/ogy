@@ -35,6 +35,11 @@ def configure(parser: argparse.ArgumentParser) -> None:
 
 def invoke(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseline | None = None) -> int:
     del baseline
+    with snapshot.trusted_index() as indexed:  # review only reads: every projection indexes just what it changes
+        return review(indexed, snapshot, args)
+
+
+def review(snapshot: Snapshot, shown: Snapshot, args: argparse.Namespace) -> int:
     addresses = args.cards
     if addresses is None:
         addresses = (
@@ -56,5 +61,5 @@ def invoke(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseli
     except (ValueError, any_yaml.YAMLError) as error:
         sys.stdout.write(f"invalid review: {error}\n")
         return 2
-    sys.stdout.write(rendered.removeprefix(snapshot.context.header()))
+    sys.stdout.write(rendered.removeprefix(shown.context.header()))
     return 0
