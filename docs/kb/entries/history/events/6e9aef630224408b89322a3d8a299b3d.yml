@@ -1,0 +1,194 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 2B2
+by: owner
+before:
+  decision/context-composition: 1cb67f14ef9edc904532e76240d824647fb687a04497b3857ff8463978dc9c50
+after:
+  decision/context-composition: 1cb67f14ef9edc904532e76240d824647fb687a04497b3857ff8463978dc9c50
+choice:
+  decision: decision/context-composition
+  option: drop
+said: 'Owner drops this rule: it describes something ogy no longer has in code (guided round 2 group B2, one by one, 2026-12-18).'
+receipt:
+  cards:
+  - decision/inspection-preserves-declarations
+  - decision/projection-contract
+  - decision/context-composition
+  - decision/ontology-derived-detail
+  - decision/software-ontology-ships-with-ogy
+  - decision/shipped-ontology-is-named-software
+  - decision/repository-names-its-ontology
+  targets:
+    term/inspection-projection: 0924b3bbaa55358f74414d386eee6fa687de57814ef4257da28ee0501a1d1fa6
+    parameter/inspection-context: f5f39310fa10af07eea5bc423aad20638bd278ac107cbad8c8a5c0719e3a3b35
+    parameter/inspection-detail: ed761b57335952e5340740548edeb2fc0bbb2659da7c77c43a1934fea40e1897
+  effects:
+    decision/inspection-preserves-declarations#keep: f62faa2bd65ae69e07dc1a12c46d9704428e5c38dcfeec37a5249c33e18157f2
+    decision/inspection-preserves-declarations#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/projection-contract#keep: bb133b0f119530758c4ebe48520376a5ac43eda01562ef4c78a97ebb38da2f2f
+    decision/projection-contract#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/context-composition#keep: 4a3207d489d97aad9656f8ca15039b6df501032bf762e06726c5c185cb551897
+    decision/context-composition#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/ontology-derived-detail#keep: 6e91c8a6af32fdcd731033dca7acfbf25552658610771aec1e2c096e949eeb6a
+    decision/ontology-derived-detail#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/software-ontology-ships-with-ogy#keep: 1a7a8f5c80d1fe889ef006b28f8873889ed459abdd53163db721a54198e7f07a
+    decision/software-ontology-ships-with-ogy#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/shipped-ontology-is-named-software#keep: 939575ad5257c6a291d618f38e9a2d638c0f4d05f96b0a8eb69cda4d98d33b74
+    decision/shipped-ontology-is-named-software#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/repository-names-its-ontology#keep: 82807c4a78b880afdd5283346ee0e4f7d151b8913cf3745661bcd13d54172c0c
+    decision/repository-names-its-ontology#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+  authority:
+    decision/inspection-preserves-declarations:
+      owner: owner
+      grants: {}
+    decision/projection-contract:
+      owner: owner
+      grants: {}
+    decision/context-composition:
+      owner: owner
+      grants: {}
+    decision/ontology-derived-detail:
+      owner: owner
+      grants: {}
+    decision/software-ontology-ships-with-ogy:
+      owner: owner
+      grants: {}
+    decision/shipped-ontology-is-named-software:
+      owner: owner
+      grants: {}
+    decision/repository-names-its-ontology:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/inspection-preserves-declarations
+      lines:
+      - 'decision/inspection-preserves-declarations: "Inspection distinguishes recorded facts, missing purpose, selected walk paths and proposed changes; walking never evaluates conditions or performs the recorded effects, and previewing never changes entries."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: Inspection distinguishes recorded facts, missing purpose, selected walk paths and proposed changes; walking never evaluates conditions or performs the recorded effects, and previewing never changes entries." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He agreed to the twenty cards the review found true or resting on answers already given, this rule among them", "why": "Inspection that evaluated conditions or changed entries would stop being a read."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: Inspection distinguishes recorded facts, missing purpose, selected walk paths and proposed changes; walking never evaluates conditions or performs the recorded effects, and previewing never changes entries."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["decision/product-map", "decision/map-modes", "decision/why-chain-on-board"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/projection-contract
+      lines:
+      - 'decision/projection-contract: "Every inspection model is derived deterministically from the resolved snapshot, ontology and request, preserves exact field names and authored text, and identifies each selected or summarized fact by its source and ordered witnesses."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: Every inspection model is derived deterministically from the resolved snapshot, ontology and request, preserves exact field names and authored text, and identifies each selected or summarized fact by its source and ordered witnesses." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He agreed to the twenty cards the review found true or resting on answers already given, this rule among them", "why": "An inspection that is not derived the same way from the same snapshot cannot be trusted."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: Every inspection model is derived deterministically from the resolved snapshot, ontology and request, preserves exact field names and authored text, and identifies each selected or summarized fact by its source and ordered witnesses."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/inspection-projection"], "area": "viewing", "because": ["decision/contextual-view-structure", "decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    term/inspection-projection: {"area": "viewing", "because": ["decision/contextual-view-structure", "decision/board-read-model-home"], "facts": {"entries": {}, "findings": {}, "ontology": {}, "parts": {}, "relations": {}, "snapshot": {}}, "id": "inspection-projection", "kind": "term", "says": "What one inspection returns: the entries, parts, links and findings of one state of the knowledge base; reproducible from that state and never kept in the knowledge base.", "src": [{"location": "src/ogy/inspect.py#inspect", "revision": "unknown"}]}'
+      targets:
+      - term/inspection-projection
+    - id: decision/context-composition
+      lines:
+      - 'decision/context-composition: "Each supported kind and context resolves deterministically through a kind recipe, a shared composition family and a context adapter; omission consumes identified facts, detached details restore context, and unsupported kinds remain identifiable and openable."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: Each supported kind and context resolves deterministically through a kind recipe, a shared composition family and a context adapter; omission consumes identified facts, detached details restore context, and unsupported kinds remain identifiable and openable." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He agreed to the twenty cards the review found true or resting on answers already given, this rule among them", "why": "The same kind and context must always render the same way, so readers can rely on it."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: Each supported kind and context resolves deterministically through a kind recipe, a shared composition family and a context adapter; omission consumes identified facts, detached details restore context, and unsupported kinds remain identifiable and openable."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["parameter/inspection-context"], "area": "viewing", "because": ["decision/contextual-view-structure"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    parameter/inspection-context: {"area": "viewing", "because": ["decision/contextual-view-structure", "decision/board-read-model-home"], "id": "inspection-context", "kind": "parameter", "says": "The places where the board shows an entry; each has its own layout of the same facts.", "unit": "one of", "value": ["board", "tooltip", "pinned", "search", "relation", "walk", "legend"]}'
+      targets:
+      - parameter/inspection-context
+    - id: decision/ontology-derived-detail
+      lines:
+      - 'decision/ontology-derived-detail: "Local detail follows declared parts and typed motivation or flow projections; layer, call depth, context and layout rank remain independent, hidden parts retain inspectable summaries, and hidden geometry has no interaction targets."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: Local detail follows declared parts and typed motivation or flow projections; layer, call depth, context and layout rank remain independent, hidden parts retain inspectable summaries, and hidden geometry has no interaction targets." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He agreed to the twenty cards the review found true or resting on answers already given, this rule among them", "why": "Detail that follows declared parts keeps the board predictable at every zoom."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: Local detail follows declared parts and typed motivation or flow projections; layer, call depth, context and layout rank remain independent, hidden parts retain inspectable summaries, and hidden geometry has no interaction targets."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["parameter/inspection-detail"], "area": "viewing", "because": ["decision/contextual-view-structure"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    parameter/inspection-detail: {"area": "viewing", "because": ["decision/contextual-view-structure", "decision/board-read-model-home"], "id": "inspection-detail", "kind": "parameter", "says": "How much of an entry one view shows: a named set of facts, chosen apart from layer and place.", "unit": "one of", "value": ["area", "purpose", "work", "parts", "contract"]}'
+      targets:
+      - parameter/inspection-detail
+    - id: decision/software-ontology-ships-with-ogy
+      lines:
+      - 'decision/software-ontology-ships-with-ogy: "The software ontology is shipped inside ogy under ontologies/software."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: The software ontology is shipped inside ogy under ontologies/software." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He said one package, no plugins, and the ontology ships with ogy", "why": "Shipping the ontology in the package keeps ogy and its kinds in step."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: The software ontology is shipped inside ogy under ontologies/software."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/shipped-ontology-is-named-software
+      lines:
+      - 'decision/shipped-ontology-is-named-software: "The shipped ontology is named software."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: The shipped ontology is named software." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He said the ontology is named software", "why": "One fixed name for the shipped ontology avoids two names for one thing."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: The shipped ontology is named software."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/repository-names-its-ontology
+      lines:
+      - 'decision/repository-names-its-ontology: "A repository names its ontology in ogy.yml: a shipped name gives the kinds of the installed ogy, a name holding a `/` gives the kinds of that folder in the repository."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: A repository names its ontology in ogy.yml: a shipped name gives the kinds of the installed ogy, a name holding a `/` gives the kinds of that folder in the repository." [proposed]'
+      - "    Proposal: {\"chose\": \"keep\", \"heard\": \"He agreed with Fable's card that a repository may bring its own kinds, as the code does\", \"why\": \"A repository may need kinds of its own, as ogy's code has.\"}"
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: A repository names its ontology in ogy.yml: a shipped name gives the kinds of the installed ogy, a name holding a `/` gives the kinds of that folder in the repository."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "src": [{"location": "src/ogy/config.py#KEYS", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 0260ceee6f3c39a786d588662f9aeeb625f4587c02a34d0a6249fca119e9ac93
+at: '2026-12-18T05:07:56.398048+00:00'
+binding: 765c4c32d6776b4e9bce90fd78f3705a4d527fb929db97cc4a0f1a2a590a4cb9
