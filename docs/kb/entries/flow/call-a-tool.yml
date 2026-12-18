@@ -16,7 +16,6 @@ steps:
       step: flow/call-a-tool#steps/run
   mode: choice
 - id: run
-  who: unknown
   does: ogy runs the CLI command inside the MCP server's process and returns tables and records for an agent.
   outcomes:
   - id: unnamed-round

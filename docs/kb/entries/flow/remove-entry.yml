@@ -16,7 +16,6 @@ steps:
       step: flow/remove-entry#steps/check
   mode: choice
 - id: check
-  who: unknown
   does: ogy checks that the entry may go.
   outcomes:
   - id: blank-why

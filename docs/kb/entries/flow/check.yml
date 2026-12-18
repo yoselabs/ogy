@@ -7,7 +7,6 @@ src:
   revision: unknown
 steps:
 - id: judge
-  who: unknown
   does: ogy checks the commit or the worktree it was pointed at.
   outcomes:
   - id: findings

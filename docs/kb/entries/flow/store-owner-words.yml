@@ -16,7 +16,6 @@ steps:
       step: flow/store-owner-words#steps/keep
   mode: choice
 - id: keep
-  who: unknown
   does: ogy appends the answer to its decision and applies what the chosen option sets.
   outcomes:
   - id: not-relayed

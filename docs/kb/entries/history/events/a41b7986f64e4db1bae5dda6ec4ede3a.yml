@@ -1,0 +1,57 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 7
+by: agent
+before:
+  decision/performer-of-ogy-steps: 73255b2114358a64bd72aab1a1671b3835dd5702162c5907b48ed2d71f3ec127
+after:
+  decision/performer-of-ogy-steps: 73255b2114358a64bd72aab1a1671b3835dd5702162c5907b48ed2d71f3ec127
+choice:
+  decision: decision/performer-of-ogy-steps
+  option: own-step
+  fills: {}
+said: "Fable, under the owner's grant, ruled that a step with no performer is ogy's own step: no actor and no new field."
+receipt:
+  cards:
+  - decision/performer-of-ogy-steps
+  targets: {}
+  effects:
+    decision/performer-of-ogy-steps#ogy-actor: c224cba374728527abd878751c4f13ae67858afad2c39b0ce8ff063fca7f78f7
+    decision/performer-of-ogy-steps#own-step: eb1d349a5235ef6b545709ba398bbcb7c86e5d11e04d403e45a800c114a69313
+    decision/performer-of-ogy-steps#caller-performs: ef9af6e06604ce8091dd89c4ec3a6a2070ce53d30f8b39978429179b4a8940c3
+  authority:
+    decision/performer-of-ogy-steps:
+      owner: owner
+      grants:
+        f64ca2a8cf924439818b0d231b63774d:
+          fingerprint: 3b297da6072f3df41135b98dadf3f31945a70267d4e39f569aa847466709e16e
+          targets:
+          - decision/performer-of-ogy-steps
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/performer-of-ogy-steps
+      lines:
+      - "decision/performer-of-ogy-steps: \"Who performs a step that ogy itself carries out (the shared check, the write under the lock, applying a reply, keeping the owner's words, a tool call): does ogy appear as an actor, does a step with no performer count as ogy's own, or does the caller's actor perform it?\""
+      - '  Common effects: none'
+      - '  Option ogy-actor: "ogy appears as a program actor that performs its own steps"'
+      - '    Reviewed option: {"id": "ogy-actor", "label": "ogy appears as a program actor that performs its own steps"}'
+      - '    Additional effects: none'
+      - "  Option own-step: \"A step with no performer is ogy's own: the product performs it, no actor is named, and the check stops asking for a performer on it\" [proposed]"
+      - "    Proposal: {\"chose\": \"own-step\", \"heard\": \"Who does ogy's own steps: is it ogy as an actor, nobody named, or the caller?\", \"why\": \"decision/actor-layers (product-only) says an actor is always outside the product, so ogy cannot be one of its own actors; decision/actor-program already reads a step with no actor as a system step; naming the caller would say the caller does work ogy does. Needs a checker change (C5c must accept a system step) before the holes clear; not made here.\"}"
+      - "    Reviewed option: {\"id\": \"own-step\", \"label\": \"A step with no performer is ogy's own: the product performs it, no actor is named, and the check stops asking for a performer on it\"}"
+      - '    Additional effects: none'
+      - "  Option caller-performs: \"The caller's actor performs the step: the agent, the committer or the MCP client is named as its performer\""
+      - "    Reviewed option: {\"id\": \"caller-performs\", \"label\": \"The caller's actor performs the step: the agent, the committer or the MCP client is named as its performer\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["pain/design-errors-pass-checks"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {"f64ca2a8cf924439818b0d231b63774d": {"fingerprint": "3b297da6072f3df41135b98dadf3f31945a70267d4e39f569aa847466709e16e", "targets": ["decision/performer-of-ogy-steps"]}}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: efcf826a9b11966c31825dfb2574f93a56b357e801b3806a0f46ba131411a670
+delegated: f64ca2a8cf924439818b0d231b63774d
+at: '2026-12-18T11:33:10.982338+00:00'
+binding: 02ad80b85df496fff1750723c5f98e0729e9df2f7a84dae232317322d00a2895

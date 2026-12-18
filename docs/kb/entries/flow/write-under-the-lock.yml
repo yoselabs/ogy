@@ -7,7 +7,6 @@ src:
   revision: unknown
 steps:
 - id: lock
-  who: unknown
   does: ogy takes the write lock.
   outcomes:
   - id: locked

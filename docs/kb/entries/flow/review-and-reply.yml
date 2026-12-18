@@ -29,7 +29,6 @@ steps:
       step: flow/review-and-reply#steps/show
   mode: choice
 - id: apply
-  who: unknown
   does: ogy applies each item of the reply to the round, each on its own.
   outcomes:
   - id: bare-yes-on-all
