@@ -1,0 +1,440 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 2A
+by: owner
+before:
+  decision/intro-prints-an-area: 349f8e3fd02a27995138385c231fad51bdb9fc762fa0c518db4b1f786ec8daf5
+after:
+  decision/intro-prints-an-area: 349f8e3fd02a27995138385c231fad51bdb9fc762fa0c518db4b1f786ec8daf5
+choice:
+  decision: decision/intro-prints-an-area
+  option: drop
+said: 'Owner drops this rule: it describes a v1 mechanism that no longer exists in the code (guided round 2 group A, 2026-12-18).'
+receipt:
+  cards:
+  - decision/recheck-in-the-tracker
+  - decision/sync-logs-its-changes
+  - decision/task-follows-its-work
+  - decision/task-is-labelled
+  - decision/task-label-is-a-value
+  - decision/task-text-carries-the-work
+  - decision/tracker-task-identity
+  - decision/tracker-written-from-main
+  - decision/agent-inspection-parity
+  - decision/board-follows-bands
+  - decision/reverse-links-by-field-word
+  - decision/removed-id-is-recorded
+  - decision/removed-item-keeps-snapshot
+  - decision/built-record-lives-under-built
+  - decision/intro-prints-an-area
+  - decision/agent-hooks-print-what-is-owed
+  - decision/answered-sets-change-by-answer
+  targets:
+    parameter/task-label: 7df2c6be059e44f692cde423235882c7be344627a989479e509d9355936beb60
+    parameter/detail-band-from: e6114ad50e22160a06e7f6e49cf062505fcd8be8339bfc2b175c33554bf795c2
+    parameter/flow-band-from: a419d6829a4a203f5efd1cefa9acd5cc6d65b4d4cbf34cdd9cbcdf2e7392d013
+    parameter/map-band-from: be36dc13b0c7c8472d582c9bfa09381489c2e689851f4125d06edd9a12368305
+    parameter/names-band-from: 5e5798c361302fbcf218d70aa3d44258d78f9aa07a52515115fb6aaf80a78598
+    parameter/zoom-band: 787674c6567c0acd7e1817dc5fecd41c1370226f6ccaaa3bd0756cdf02f8c693
+    term/entry: 7ce016cd5ca399e4f1a5ea0a0e9275094dba4d72bdc82d2c25245215c3aa3653
+    term/decision: b0f89231a7be5194c9e9e10774bacfb34dfd47851229e0cc60b0efd54a7af583
+  effects:
+    decision/recheck-in-the-tracker#keep: 7154a73049446b257accaaa486f3b8077c024bb32e5d63f196c26f5c17b32508
+    decision/recheck-in-the-tracker#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/sync-logs-its-changes#keep: 9e052cc9c50fa2ad741a27fe524daabe05545b09ff7b2f3cb7ed35fef98a2675
+    decision/sync-logs-its-changes#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/task-follows-its-work#keep: be6d03d5d5dba2495f47166ae94bbec75a1320145814ca38a3e472c16649c143
+    decision/task-follows-its-work#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/task-is-labelled#keep: 4ec8c56362aa7a664bc7acb4d2fd67164b63b194d613a9ddb688e1abc7e55b05
+    decision/task-is-labelled#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/task-label-is-a-value#keep: 5c63ee4501b0decaddc8fc678acbdbd2038e3e541921157619fa82331fa7ddb2
+    decision/task-label-is-a-value#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/task-text-carries-the-work#keep: 8c023887d36c28db577743f9542ae5e1431f5b1eabd1ef008dc13de27d5a211d
+    decision/task-text-carries-the-work#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/tracker-task-identity#keep: 03f25f09a7a4e46f226c2ccb9a844533dc3a7de6b1395e7715f65a483c2b6f1b
+    decision/tracker-task-identity#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/tracker-written-from-main#keep: bd2ca3e15e00f40d55770bb74975d417077cffdaceadb2df917f985066f180ef
+    decision/tracker-written-from-main#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/agent-inspection-parity#keep: a89f55680f917656bc5a384aabd6977461defe35395c290a299eedb09c2fac6f
+    decision/agent-inspection-parity#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/board-follows-bands#keep: 5faf48ed06dd33b43f714e09fb45f8fe57d03d318039127f729b8bdfb1010d57
+    decision/board-follows-bands#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/reverse-links-by-field-word#keep: 039734dfe0aea6b353c1da8fb1746b78ed10cd21fc7aaf956094650366a19658
+    decision/reverse-links-by-field-word#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/removed-id-is-recorded#keep: 09aa74ae9785fe958574725f09249cf81098f794c49eb4d99de614cf499ba93f
+    decision/removed-id-is-recorded#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/removed-item-keeps-snapshot#keep: 32a30af9ec48ca42b6a81a4d53f5057d433265124668646d12788b10910bcc99
+    decision/removed-item-keeps-snapshot#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/built-record-lives-under-built#keep: 387cb2aefcfbdf82824c5017130a682d1badcb14b4600de4f3d13f9f944cee62
+    decision/built-record-lives-under-built#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/intro-prints-an-area#keep: 6c9e768072000c87c8fd3f86cb4fce646bebc87f5f7033cdff0020c55d784464
+    decision/intro-prints-an-area#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/agent-hooks-print-what-is-owed#keep: 91d9f96efac6e88d180331864627eb3c6efc758e0d82dcc643d714b54e383c7d
+    decision/agent-hooks-print-what-is-owed#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/answered-sets-change-by-answer#keep: 5adb2f5a88b354b69534eddb8f90648b42149b2e18fbad9b207722e9d579ef42
+    decision/answered-sets-change-by-answer#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+  authority:
+    decision/recheck-in-the-tracker:
+      owner: owner
+      grants: {}
+    decision/sync-logs-its-changes:
+      owner: owner
+      grants: {}
+    decision/task-follows-its-work:
+      owner: owner
+      grants: {}
+    decision/task-is-labelled:
+      owner: owner
+      grants: {}
+    decision/task-label-is-a-value:
+      owner: owner
+      grants: {}
+    decision/task-text-carries-the-work:
+      owner: owner
+      grants: {}
+    decision/tracker-task-identity:
+      owner: owner
+      grants: {}
+    decision/tracker-written-from-main:
+      owner: owner
+      grants: {}
+    decision/agent-inspection-parity:
+      owner: owner
+      grants: {}
+    decision/board-follows-bands:
+      owner: owner
+      grants: {}
+    decision/reverse-links-by-field-word:
+      owner: owner
+      grants: {}
+    decision/removed-id-is-recorded:
+      owner: owner
+      grants: {}
+    decision/removed-item-keeps-snapshot:
+      owner: owner
+      grants: {}
+    decision/built-record-lives-under-built:
+      owner: owner
+      grants: {}
+    decision/intro-prints-an-area:
+      owner: owner
+      grants: {}
+    decision/agent-hooks-print-what-is-owed:
+      owner: owner
+      grants: {}
+    decision/answered-sets-change-by-answer:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/recheck-in-the-tracker
+      lines:
+      - 'decision/recheck-in-the-tracker: "A recheck is never a tracker task of its own. The sync makes a task only for a work item that needs hands and lists each recheck that change caused in that task and under the change in `ogy work`. A recheck that goes red is deleted from both, and its entry, now unbuilt, is a task of its own."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: A recheck is never a tracker task of its own. The sync makes a task only for a work item that needs hands and lists each recheck that change caused in that task and under the change in `ogy work`. A recheck that goes red is deleted from both, and its entry, now unbuilt, is a task of its own." [proposed]'
+      - "    Proposal: {\"chose\": \"keep\", \"heard\": \"He said yes: rechecks are listed inside the change's task\", \"why\": \"A recheck is not work needing hands, so it belongs inside the change's task, not in a task of its own.\"}"
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: A recheck is never a tracker task of its own. The sync makes a task only for a work item that needs hands and lists each recheck that change caused in that task and under the change in `ogy work`. A recheck that goes red is deleted from both, and its entry, now unbuilt, is a task of its own."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/sync-logs-its-changes
+      lines:
+      - "decision/sync-logs-its-changes: \"`just tasks --apply` prints on stdout one line per task it created, rewrote or closed, and per error it found, with the task's id and the work item's key; a move shows as one close and one create. It writes no comment to log a change; a task's history is the tracker's own record of its rewritten text (`bd history <id>` today).\""
+      - '  Common effects: none'
+      - "  Option keep: \"Keep the rule: `just tasks --apply` prints on stdout one line per task it created, rewrote or closed, and per error it found, with the task's id and the work item's key; a move shows as one close and one create. It writes no comment to log a change; a task's history is the tracker's own record of its rewritten text (`bd history <id>` today).\" [proposed]"
+      - "    Proposal: {\"chose\": \"keep\", \"heard\": \"He said yes: the log is printed and the tracker's own history keeps each task's past text\", \"why\": \"A printed line per change gives a record without writing comments into the tracker.\"}"
+      - "    Reviewed option: {\"id\": \"keep\", \"label\": \"Keep the rule: `just tasks --apply` prints on stdout one line per task it created, rewrote or closed, and per error it found, with the task's id and the work item's key; a move shows as one close and one create. It writes no comment to log a change; a task's history is the tracker's own record of its rewritten text (`bd history <id>` today).\"}"
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/task-follows-its-work
+      lines:
+      - "decision/task-follows-its-work: \"When a task's work item is gone, `just tasks --apply` closes the task. Before closing, it prints the task's text for the entry as it now stands: the text `product/inspection/rule/task-text-carries-the-work` names, without the statuses, the proof and the built rows; when that text's fingerprint differs from the one the task holds, the task is rewritten with it, so a closed task reads as the work the knowledge base states, never as a report of delivery. An unchanged task is not rewritten, and the task of a removed entry is closed unrewritten. A task closed while claimed, in progress or touched gets a comment saying why the sync closed it. When a work item is still owed and no unclosed task holds its key while a closed one does, `just tasks` prints an error naming the task and what is owed and exits non-zero; `just tasks --apply` still writes the rest of the plan first. Nothing is set back to work, and a person decides.\""
+      - '  Common effects: none'
+      - "  Option keep: \"Keep the rule: When a task's work item is gone, `just tasks --apply` closes the task. Before closing, it prints the task's text for the entry as it now stands: the text `product/inspection/rule/task-text-carries-the-work` names, without the statuses, the proof and the built rows; when that text's fingerprint differs from the one the task holds, the task is rewritten with it, so a closed task reads as the work the knowledge base states, never as a report of delivery. An unchanged task is not rewritten, and the task of a removed entry is closed unrewritten. A task closed while claimed, in progress or touched gets a comment saying why the sync closed it. When a work item is still owed and no unclosed task holds its key while a closed one does, `just tasks` prints an error naming the task and what is owed and exits non-zero; `just tasks --apply` still writes the rest of the plan first. Nothing is set back to work, and a person decides.\" [proposed]"
+      - '    Proposal: {"chose": "keep", "heard": "He said yes: gone work closes the task, refreshed and commented if touched, and a closed task with owed work is an error", "why": "A task for work that is gone would mislead, and a closed task with work still owed hides it."}'
+      - "    Reviewed option: {\"id\": \"keep\", \"label\": \"Keep the rule: When a task's work item is gone, `just tasks --apply` closes the task. Before closing, it prints the task's text for the entry as it now stands: the text `product/inspection/rule/task-text-carries-the-work` names, without the statuses, the proof and the built rows; when that text's fingerprint differs from the one the task holds, the task is rewritten with it, so a closed task reads as the work the knowledge base states, never as a report of delivery. An unchanged task is not rewritten, and the task of a removed entry is closed unrewritten. A task closed while claimed, in progress or touched gets a comment saying why the sync closed it. When a work item is still owed and no unclosed task holds its key while a closed one does, `just tasks` prints an error naming the task and what is owed and exits non-zero; `just tasks --apply` still writes the rest of the plan first. Nothing is set back to work, and a person decides.\"\
+        }"
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/task-is-labelled
+      lines:
+      - "decision/task-is-labelled: \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\""
+      - '  Common effects: none'
+      - "  Option keep: \"Keep the rule: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\" [proposed]"
+      - '    Proposal: {"chose": "keep", "heard": "He said yes: tasks the sync creates or holds by key carry the label kb", "why": "A label lets the sync touch only its own tasks."}'
+      - "    Reviewed option: {\"id\": \"keep\", \"label\": \"Keep the rule: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\"}"
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/task-label-is-a-value
+      lines:
+      - 'decision/task-label-is-a-value: "The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He said yes: tasks the sync creates or holds by key carry the label kb", "why": "A label written in code would drift from the one declared."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["parameter/task-label"], "area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    parameter/task-label: {"area": "inspection", "because": ["decision/task-labelled"], "id": "task-label", "kind": "parameter", "says": "The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work.", "unit": "one of", "value": ["kb"]}'
+      targets:
+      - parameter/task-label
+    - id: decision/task-text-carries-the-work
+      lines:
+      - "decision/task-text-carries-the-work: \"A task's text, printed by rule from the knowledge base, opens with what the task achieves; then why (the pain, goal or decision it serves), how (the rules and interfaces it touches) and when (the decision and the answer that made it, with its date); then the full brief of `ogy work <address>`. It is written for a person reading the task now, later or in a UI; whether an agent reads it is not decided here.\""
+      - '  Common effects: none'
+      - "  Option keep: \"Keep the rule: A task's text, printed by rule from the knowledge base, opens with what the task achieves; then why (the pain, goal or decision it serves), how (the rules and interfaces it touches) and when (the decision and the answer that made it, with its date); then the full brief of `ogy work <address>`. It is written for a person reading the task now, later or in a UI; whether an agent reads it is not decided here.\" [proposed]"
+      - "    Proposal: {\"chose\": \"keep\", \"heard\": \"He said yes: a task's text opens with what, why, how and when, then the full brief\", \"why\": \"A task read later must say what, why, how and when without opening anything else.\"}"
+      - "    Reviewed option: {\"id\": \"keep\", \"label\": \"Keep the rule: A task's text, printed by rule from the knowledge base, opens with what the task achieves; then why (the pain, goal or decision it serves), how (the rules and interfaces it touches) and when (the decision and the answer that made it, with its date); then the full brief of `ogy work <address>`. It is written for a person reading the task now, later or in a UI; whether an agent reads it is not decided here.\"}"
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/tracker-task-identity
+      lines:
+      - "decision/tracker-task-identity: \"A tracker task is keyed by its work item's key (an entry's address, `code:<path>#<symbol>` for a change in code, or `check:<status>` for a text check) in the tracker's external ref. Its title and brief are printed by rule from the knowledge base (the address, what is owed, the decided line, the commands that read it), never written by an AI at sync time; the agent that takes the task writes its plan. The task is rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.\""
+      - '  Common effects: none'
+      - "  Option keep: \"Keep the rule: A tracker task is keyed by its work item's key (an entry's address, `code:<path>#<symbol>` for a change in code, or `check:<status>` for a text check) in the tracker's external ref. Its title and brief are printed by rule from the knowledge base (the address, what is owed, the decided line, the commands that read it), never written by an AI at sync time; the agent that takes the task writes its plan. The task is rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.\" [proposed]"
+      - '    Proposal: {"chose": "keep", "heard": "He said yes: a code symbol is a key too, so one edit is one task", "why": "A key per work item makes one edit one task and not two."}'
+      - "    Reviewed option: {\"id\": \"keep\", \"label\": \"Keep the rule: A tracker task is keyed by its work item's key (an entry's address, `code:<path>#<symbol>` for a change in code, or `check:<status>` for a text check) in the tracker's external ref. Its title and brief are printed by rule from the knowledge base (the address, what is owed, the decided line, the commands that read it), never written by an AI at sync time; the agent that takes the task writes its plan. The task is rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.\"}"
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/tracker-written-from-main
+      lines:
+      - "decision/tracker-written-from-main: \"`just tasks --apply` writes the tracker only when the commit it reads is main's tip; on any other commit it prints the plan, writes nothing and fails.\""
+      - '  Common effects: none'
+      - "  Option keep: \"Keep the rule: `just tasks --apply` writes the tracker only when the commit it reads is main's tip; on any other commit it prints the plan, writes nothing and fails.\" [proposed]"
+      - "    Proposal: {\"chose\": \"keep\", \"heard\": \"He said yes: the tracker is written only from main's tip\", \"why\": \"Writing the tracker from a side branch would record work that may never land.\"}"
+      - "    Reviewed option: {\"id\": \"keep\", \"label\": \"Keep the rule: `just tasks --apply` writes the tracker only when the commit it reads is main's tip; on any other commit it prints the plan, writes nothing and fails.\"}"
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "src": [{"location": "tools/ogy_beads.py#refusal", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/agent-inspection-parity
+      lines:
+      - 'decision/agent-inspection-parity: "The board and agent inspection return the same semantic models for the same snapshot and request; layout and camera state are local, previews use the same pure change planner, and no board delivery command is exposed as a read-only MCP tool."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: The board and agent inspection return the same semantic models for the same snapshot and request; layout and camera state are local, previews use the same pure change planner, and no board delivery command is exposed as a read-only MCP tool." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He agreed to the twenty cards the review found true or resting on answers already given, this rule among them", "why": "The board and the agent must show the same facts for the same snapshot, or they disagree about the product."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: The board and agent inspection return the same semantic models for the same snapshot and request; layout and camera state are local, previews use the same pure change planner, and no board delivery command is exposed as a read-only MCP tool."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["decision/viewer-is-an-interface", "decision/view-command-contract"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/board-follows-bands
+      lines:
+      - 'decision/board-follows-bands: "The board draws exactly the `product/inspection/enum/zoom-band` members, switching at the band quantities."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: The board draws exactly the `product/inspection/enum/zoom-band` members, switching at the band quantities." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He said yes to thresholds as quantities with a rule", "why": "The board and the declared zoom bands must not disagree on where views switch."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: The board draws exactly the `product/inspection/enum/zoom-band` members, switching at the band quantities."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["parameter/zoom-band", "parameter/names-band-from", "parameter/map-band-from", "parameter/flow-band-from", "parameter/detail-band-from"], "area": "viewing"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    parameter/detail-band-from: {"area": "viewing", "because": ["decision/band-thresholds"], "id": "detail-band-from", "kind": "parameter", "says": "The zoom where the Detail band starts.", "unit": "percent", "value": 135}'
+      - '    parameter/flow-band-from: {"area": "viewing", "because": ["decision/band-thresholds"], "id": "flow-band-from", "kind": "parameter", "says": "The zoom where the Flow band starts.", "unit": "percent", "value": 75}'
+      - '    parameter/map-band-from: {"area": "viewing", "because": ["decision/band-thresholds"], "id": "map-band-from", "kind": "parameter", "says": "The zoom where the Map band starts.", "unit": "percent", "value": 45}'
+      - '    parameter/names-band-from: {"area": "viewing", "because": ["decision/band-thresholds"], "id": "names-band-from", "kind": "parameter", "says": "The zoom where the Names band starts.", "unit": "percent", "value": 20}'
+      - '    parameter/zoom-band: {"area": "inspection", "because": ["decision/zoom-bands"], "id": "zoom-band", "kind": "parameter", "says": "The zoom levels of the board, farthest first.", "src": [{"location": "docs/research/2026-11-28-board-rendering-strategy.md#31-levels-same-for-every-hat", "revision": "834c1d1d8e019afc97d4605bc4548b7e2050096f"}], "unit": "one of", "value": ["areas", "names", "map", "flow", "detail"]}'
+      targets:
+      - parameter/detail-band-from
+      - parameter/flow-band-from
+      - parameter/map-band-from
+      - parameter/names-band-from
+      - parameter/zoom-band
+    - id: decision/reverse-links-by-field-word
+      lines:
+      - 'decision/reverse-links-by-field-word: "ogy show, the MCP tools and the board name each reverse link only by the word of the field it came from."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: ogy show, the MCP tools and the board name each reverse link only by the word of the field it came from." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He agreed to the twenty cards the review found true or resting on answers already given, this rule among them", "why": "Naming a reverse link by its field word keeps it readable without a second vocabulary."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: ogy show, the MCP tools and the board name each reverse link only by the word of the field it came from."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["decision/derived-relations-declared", "decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/removed-id-is-recorded
+      lines:
+      - "decision/removed-id-is-recorded: \"A removed entry is deleted from its file and recorded in its area's removed.yml, which only ogy remove writes; its id is never used again.\""
+      - '  Common effects: none'
+      - "  Option keep: \"Keep the rule: A removed entry is deleted from its file and recorded in its area's removed.yml, which only ogy remove writes; its id is never used again.\" [proposed]"
+      - '    Proposal: {"chose": "keep", "heard": "In the 17 November round he settled the ontology and ledger shape, this rule among them", "why": "An id never reused keeps old citations from pointing at a stranger."}'
+      - "    Reviewed option: {\"id\": \"keep\", \"label\": \"Keep the rule: A removed entry is deleted from its file and recorded in its area's removed.yml, which only ogy remove writes; its id is never used again.\"}"
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "storage"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/removed-item-keeps-snapshot
+      lines:
+      - 'decision/removed-item-keeps-snapshot: "A removed.yml item holds a fixed envelope (id, kind, parent, title, said, why, replaced_by, at, last_seen, hash, ontology) and a verbatim snapshot of the entry as it was; the snapshot is checked only when appended."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: A removed.yml item holds a fixed envelope (id, kind, parent, title, said, why, replaced_by, at, last_seen, hash, ontology) and a verbatim snapshot of the entry as it was; the snapshot is checked only when appended." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He agreed on a ledger snapshot and on restoring by proposal", "why": "A verbatim snapshot lets a removed entry be proposed back later."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: A removed.yml item holds a fixed envelope (id, kind, parent, title, said, why, replaced_by, at, last_seen, hash, ontology) and a verbatim snapshot of the entry as it was; the snapshot is checked only when appended."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "storage"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/built-record-lives-under-built
+      lines:
+      - 'decision/built-record-lives-under-built: "The built record lives under built/, one file per source file, written only by the tool; ogy show and the library join it to the entry."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: The built record lives under built/, one file per source file, written only by the tool; ogy show and the library join it to the entry." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He chose to keep the built record under built", "why": "Keeping the built record in one place, written only by the tool, stops it drifting from hand edits."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: The built record lives under built/, one file per source file, written only by the tool; ogy show and the library join it to the entry."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "storage"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/intro-prints-an-area
+      lines:
+      - "decision/intro-prints-an-area: \"There is no intro command; an agent runs `ogy glossary <layer>/<area>`, which prints the constitution, the shared terms of its layer and the area's terms, then `ogy show <layer>/<area>`, which prints the area map that `software/cli/decision/area-map` owes.\""
+      - '  Common effects: none'
+      - "  Option keep: \"Keep the rule: There is no intro command; an agent runs `ogy glossary <layer>/<area>`, which prints the constitution, the shared terms of its layer and the area's terms, then `ogy show <layer>/<area>`, which prints the area map that `software/cli/decision/area-map` owes.\" [proposed]"
+      - '    Proposal: {"chose": "keep", "heard": "He took the recommended option on all 39 cards Fable cleared, this rule among them", "why": "Two existing commands give an agent its intro, so a separate intro command is a second path to one fact."}'
+      - "    Reviewed option: {\"id\": \"keep\", \"label\": \"Keep the rule: There is no intro command; an agent runs `ogy glossary <layer>/<area>`, which prints the constitution, the shared terms of its layer and the area's terms, then `ogy show <layer>/<area>`, which prints the area map that `software/cli/decision/area-map` owes.\"}"
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/agent-hooks-print-what-is-owed
+      lines:
+      - 'decision/agent-hooks-print-what-is-owed: "Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He agreed to the agent hooks and wanted their output kept short for AI readers", "why": "The agent is told at the start what is owed and cannot stop while a fixable finding is left."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/entry"], "area": "capture"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    term/entry: {"area": "capture", "id": "entry", "kind": "term", "says": "What the product keeps of an entry: its sentence, its sources and whether the owner agreed to the sentence now on it, computed. — Merged term: One item of a kind with a permanent id; one file may hold many.", "src": [{"location": "src/ogy/status.py#Status", "revision": "unknown"}], "states": {"changed-since-agreed": {"says": "The sentence changed after the owner agreed to it."}, "decided-by-you": {"says": "The owner agreed to the sentence now on the entry."}, "nobody-agreed": {"says": "No person agreed to the sentence yet."}}}'
+      targets:
+      - term/entry
+    - id: decision/answered-sets-change-by-answer
+      lines:
+      - 'decision/answered-sets-change-by-answer: "`ogy check --base` refuses a chosen option whose `sets` differ in effect from the base when no answer newer than the base was given; a `null` added for an entry neither side holds, that another option of the decision sets, is no difference; a dropped `null` is a difference."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: `ogy check --base` refuses a chosen option whose `sets` differ in effect from the base when no answer newer than the base was given; a `null` added for an entry neither side holds, that another option of the decision sets, is no difference; a dropped `null` is a difference." [proposed]'
+      - "    Proposal: {\"chose\": \"keep\", \"heard\": \"He said yes: adding a null for an entry nobody holds is no edit, and a dropped null stays refused\", \"why\": \"An answered decision's effects should change only by a new answer, not by a quiet edit.\"}"
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: `ogy check --base` refuses a chosen option whose `sets` differ in effect from the base when no answer newer than the base was given; a `null` added for an entry neither side holds, that another option of the decision sets, is no difference; a dropped `null` is a difference."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "writes", "src": [{"location": "src/ogy/setsedit.py#check_sets_edited", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+  meaning: 8f5ee4321d3bc20c22d8cea4a15f1498cc9a431b899f2a2ccb384ffcab786bb8
+at: '2026-12-18T04:56:39.837875+00:00'
+binding: 08611ccb9dc459dedc33ac6a626ef438faf7f7762105a93c43f80166081e63f8
