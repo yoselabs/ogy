@@ -1,0 +1,226 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/find-reads-avoid: d6c149b5f7558b3b0d2371f81fd011c582d25336afe8138f1d30df70a80b73a5
+after:
+  decision/find-reads-avoid: d6c149b5f7558b3b0d2371f81fd011c582d25336afe8138f1d30df70a80b73a5
+choice:
+  decision: decision/find-reads-avoid
+  option: prints
+said: 'Accepts the proposal: Yes, it prints both'
+receipt:
+  cards:
+  - decision/area-first-wording
+  - decision/avoided-word-named-in-decisions
+  - decision/clean-architecture
+  - decision/command-words-home
+  - decision/dependency-declared-name
+  - decision/exposure-on-a-generic-interface
+  - decision/find-reads-avoid
+  targets:
+    term/entry: 91e872ca8b0b2564dd03b648f7422e968917cf3bb6aa170a85f223d9f8dd93e4
+  effects:
+    decision/area-first-wording#area-first: 496b44f0a90c8d0ed22639bcfb1d9a91cf3945d7e8ae62beedfad24b39c52d8f
+    decision/area-first-wording#layer-first: 872555d0115ce577608d09fea54f449a161565b6c4850d3766b1423b18b07068
+    decision/avoided-word-named-in-decisions#decision-quotes: 1cfe9a8fbbd91eba2bd86bf5ffe69982d76ee3cad7000a75af01411cd6d6eefd
+    decision/avoided-word-named-in-decisions#any-backtick: d01307362b14369e22dbe33d2f834ab0ecdf6555336aaa2b813c9e5cf741beee
+    decision/avoided-word-named-in-decisions#nowhere: 5cc1eb8582bf8afc96a46282dc43209f418c2695e269aaeb1b0e0bab62ea8e91
+    decision/clean-architecture#evaluate: 2bb9a165f7ea1c5f50f1db0ad8a99c7ba268dd71168d977cfdd5ec462d680061
+    decision/clean-architecture#adopt: 3e1fa66efceadaecb298551564bf10c0eda012fbb6d30a3d2c2c9d2e119cbeb3
+    decision/clean-architecture#not-now: ae0c39f22a5a37326d2ebb7612dddfb8a1d13b9f8a534adced5e1666e5b6fb2b
+    decision/command-words-home#move-to-product-areas: 9ccd4cb0292ed320a050bd7f2358d9f0914ff2b5ac44a41d22060e422144f004
+    decision/command-words-home#leave-in-software-cli: a713e37c10a7044f7729addd573622bf30f531e0824ba45a0c34be2684ce8409
+    decision/command-words-home#not-now: 8d25840920d128507365b39f279dd414182477f8f710cd4211644dba4175fcdf
+    decision/command-words-home#split-shape-and-words: f01015ce8ac3dc444a7a7dae5ba3c6a94cf725c7e5a798071cdeebff7eb7c060
+    decision/dependency-declared-name#declared-name-manifest-version: b482f490ea4c4444103fa2a60cfeb9d70ced0bd035eb15f8ba13c4b67edb99e4
+    decision/dependency-declared-name#declared-name-written-pin: d89e32e9c450c9c4ba011eca3700bf5bc23e1c8cd4e0c8e1cb05d0f160e18ae6
+    decision/dependency-declared-name#one-entry-per-package: 16b0c73c9d8fbc296f9b306bebb4d4240424bd10c9278dd4c92d830df3e01123
+    decision/dependency-declared-name#not-now: 45ac9ab33e20c667f6b4553ee4e29e27ce1f4e2a9f8eb397435a5dcda0a0f4ac
+    decision/exposure-on-a-generic-interface#interface-lists-steps: fffce3c5895d7ea52f2ba219624a5f2a19ee345e830fe45c1038946dfa687dd7
+    decision/exposure-on-a-generic-interface#decision-per-withheld: 6493dd12b17a421473582ef187cbf9b381cf4f368abf486bd7b591187e86842e
+    decision/exposure-on-a-generic-interface#rule-names-exclusions: 02f809588a001cbbfbb8dc62e2ad1f5d3d58e7193b4822d60b792888f560e51c
+    decision/exposure-on-a-generic-interface#interface-names-withheld-steps: 7461f84822fb31622579a2917693ca4f99f0ee0afcb33b0e6b16981caa0072a3
+    decision/find-reads-avoid#prints: f04eba56f81cc3f5180e4d1b708b8fa3a48ff7990558c1e5f43467a136f8dca9
+    decision/find-reads-avoid#as-today: b519500cae401d0f4c7eac3f84ccd86096ddb30ee2e4296231edf1f1bcf6491e
+  authority:
+    decision/area-first-wording:
+      owner: owner
+      grants: {}
+    decision/avoided-word-named-in-decisions:
+      owner: owner
+      grants: {}
+    decision/clean-architecture:
+      owner: owner
+      grants: {}
+    decision/command-words-home:
+      owner: owner
+      grants: {}
+    decision/dependency-declared-name:
+      owner: owner
+      grants: {}
+    decision/exposure-on-a-generic-interface:
+      owner: owner
+      grants: {}
+    decision/find-reads-avoid:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/area-first-wording
+      lines:
+      - 'decision/area-first-wording: "Does the UI name an area first and call its two halves the business side and the software side, never showing the bare word product as a container?"'
+      - '  Common effects: none'
+      - "  Option area-first: \"Area first, then 'business side' or 'software side'\" [proposed]"
+      - "    Proposal: {\"chose\": \"area-first\", \"why\": \"The owner's topic is the area; the layer word read first looks like a name.\"}"
+      - "    Reviewed option: {\"id\": \"area-first\", \"label\": \"Area first, then 'business side' or 'software side'\"}"
+      - '    Additional effects: none'
+      - '  Option layer-first: "Layer first as built: product / area"'
+      - '    Reviewed option: {"id": "layer-first", "label": "Layer first as built: product / area"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "language"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/avoided-word-named-in-decisions
+      lines:
+      - 'decision/avoided-word-named-in-decisions: "Where may a text name a word some term avoids: nowhere, in any backticked span, or backticked in a decision alone, with recorded answers left as they stand? — Merged rule: A text names an avoided word only as a backticked span of a decision or its parts; a recorded answer stands; an id holds it only on the decision whose option sets that avoid."'
+      - '  Common effects: none'
+      - '  Option decision-quotes: "Backticked, in a decision and its parts alone" [proposed]'
+      - '    Proposal: {"chose": "decision-quotes", "heard": "Use one word, area, for the code folder too; drop the word `slice`.", "why": "A decision weighs words, so it must name them; a rule or an interface delivers, and a backticked use slipped into one before."}'
+      - '    Reviewed option: {"id": "decision-quotes", "label": "Backticked, in a decision and its parts alone"}'
+      - '    Additional effects: none'
+      - '  Option any-backtick: "Backticked in any entry, as the check does today"'
+      - '    Reviewed option: {"id": "any-backtick", "label": "Backticked in any entry, as the check does today"}'
+      - '    Additional effects: none'
+      - '  Option nowhere: "Nowhere; backticked spans are read too"'
+      - '    Reviewed option: {"id": "nowhere", "label": "Nowhere; backticked spans are read too"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/entry"], "area": "writes", "because": ["decision/avoided-words-everywhere", "decision/deterministic-first", "decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    term/entry: {"area": "capture", "id": "entry", "kind": "term", "says": "What the product keeps of an entry: its sentence, its sources and whether the owner agreed to the sentence now on it, computed. — Merged term: One item of a kind with a permanent id; one file may hold many.", "src": [{"location": "src/ogy/status.py#Status", "revision": "unknown"}]}'
+      targets:
+      - term/entry
+    - id: decision/clean-architecture
+      lines:
+      - "decision/clean-architecture: \"Does ogy evaluate Clean Architecture's dependency rule, so the code of each area keeps its core free of delivery and storage details?\""
+      - '  Common effects: none'
+      - "  Option evaluate: \"Evaluate it against the layers contract and the areas' code folders first, then decide\" [proposed]"
+      - '    Proposal: {"chose": "evaluate", "heard": "Clean architecture is worth evaluating, because code then reads clearly to people who know no technical details.", "why": "Adopting without evidence repeats the mistake made with the code folders; an evaluation against the measured coupling is cheap."}'
+      - "    Reviewed option: {\"id\": \"evaluate\", \"label\": \"Evaluate it against the layers contract and the areas' code folders first, then decide\"}"
+      - '    Additional effects: none'
+      - '  Option adopt: "Adopt the dependency rule now"'
+      - '    Reviewed option: {"id": "adopt", "label": "Adopt the dependency rule now"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: keep the layers contract as it is"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: keep the layers contract as it is"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "structure", "because": ["decision/change-scatter"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/command-words-home
+      lines:
+      - "decision/command-words-home: \"Do command names, flags and exit codes belong in the product layer with their interfaces, or do they stay in the software command line area? — Merged rule: A command's shape, which steps it serves and how commands group under a parent, is written in the product layer on its interface; its names, flags, exit codes and help words are written in the software command line area, and each such rule is satisfied by the interface it spells.\""
+      - '  Common effects: none'
+      - '  Option move-to-product-areas: "Move names, flags and exit codes to the product area of each command"'
+      - '    Reviewed option: {"id": "move-to-product-areas", "label": "Move names, flags and exit codes to the product area of each command"}'
+      - '    Additional effects: none'
+      - '  Option leave-in-software-cli: "Leave names, flags and exit codes in the software command line area"'
+      - '    Reviewed option: {"id": "leave-in-software-cli", "label": "Leave names, flags and exit codes in the software command line area"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now"}'
+      - '    Additional effects: none'
+      - '  Option split-shape-and-words: "The product layer owns the shape of the commands; the software command line area owns their spelling" [proposed]'
+      - '    Proposal: {"chose": "split-shape-and-words", "heard": "Product people own the shape of what is exposed, but not names of endpoints; commands may nest as in a large command line.", "why": "A product person owns the shape of what is exposed, which steps and how they group, and not the spelling of the words, so each fact has one home that fits who decides it."}'
+      - '    Reviewed option: {"id": "split-shape-and-words", "label": "The product layer owns the shape of the commands; the software command line area owns their spelling"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/entry"], "area": "kind-model", "because": ["decision/area-projection", "pain/code-speaks-another-language"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    term/entry: {"area": "capture", "id": "entry", "kind": "term", "says": "What the product keeps of an entry: its sentence, its sources and whether the owner agreed to the sentence now on it, computed. — Merged term: One item of a kind with a permanent id; one file may hold many.", "src": [{"location": "src/ogy/status.py#Status", "revision": "unknown"}]}'
+      targets:
+      - term/entry
+    - id: decision/dependency-declared-name
+      lines:
+      - 'decision/dependency-declared-name: "What makes two dependency entries the same dependency, and where does its version live: the name the manifest declares with the version read there, the name with a written version, one entry per package, or as today? — Merged rule: A dependency says in `declared_as` each name a manifest of the repository declares it under, and a name belongs to one dependency. A runtime manifest name that no dependency declares is work. The version of a declared dependency is read from the manifest and its entry holds no `pin`; a dependency that no manifest names keeps a written `pin`. A change of the lock file alone changes no dependency. The repository names its manifests."'
+      - '  Common effects: none'
+      - '  Option declared-name-manifest-version: "The declared name is the key; the manifest owns the version; the lock file never has entries" [proposed]'
+      - '    Proposal: {"chose": "declared-name-manifest-version", "heard": "Fixes must be systematic and come from the ontology, not small patches.", "why": "One field makes the answered check computable and catches the same library added twice; reading the version where it is written ends the copies that fall behind, and an entry may still stand for one choice of many packages."}'
+      - '    Reviewed option: {"id": "declared-name-manifest-version", "label": "The declared name is the key; the manifest owns the version; the lock file never has entries"}'
+      - '    Additional effects: none'
+      - '  Option declared-name-written-pin: "The declared name is the key; the version stays written in `pin` and a check compares it with the manifest"'
+      - '    Reviewed option: {"id": "declared-name-written-pin", "label": "The declared name is the key; the version stays written in `pin` and a check compares it with the manifest"}'
+      - '    Additional effects: none'
+      - '  Option one-entry-per-package: "Every runtime manifest name is its own entry, named like the package; a bundle is split"'
+      - '    Reviewed option: {"id": "one-entry-per-package", "label": "Every runtime manifest name is its own entry, named like the package; a bundle is split"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: a dependency stays as it is and the code check waits"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: a dependency stays as it is and the code check waits"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/entry"], "area": "kind-model", "because": ["decision/planning-choice-shows", "decision/one-owner-per-fact", "decision/deterministic-first", "pain/agents-decide-apart"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    term/entry: {"area": "capture", "id": "entry", "kind": "term", "says": "What the product keeps of an entry: its sentence, its sources and whether the owner agreed to the sentence now on it, computed. — Merged term: One item of a kind with a permanent id; one file may hold many.", "src": [{"location": "src/ogy/status.py#Status", "revision": "unknown"}]}'
+      targets:
+      - term/entry
+    - id: decision/exposure-on-a-generic-interface
+      lines:
+      - 'decision/exposure-on-a-generic-interface: "When one interface reaches many flows, such as the tool server, how is it recorded that one flow is exposed and another is deliberately not?"'
+      - '  Common effects: none'
+      - '  Option interface-lists-steps: "The generic interface lists the steps it serves" [proposed]'
+      - '    Proposal: {"chose": "interface-lists-steps", "heard": "Exposure to partners or agents is a business decision; not every flow goes over the tool server.", "why": "The link is computed and checked, so a flow left off is visible as a missing link, where a sentence in a rule is read by nobody."}'
+      - '    Reviewed option: {"id": "interface-lists-steps", "label": "The generic interface lists the steps it serves"}'
+      - '    Additional effects: none'
+      - '  Option decision-per-withheld: "A decision per withheld flow whose no-option sets that interface to null"'
+      - '    Reviewed option: {"id": "decision-per-withheld", "label": "A decision per withheld flow whose no-option sets that interface to null"}'
+      - '    Additional effects: none'
+      - '  Option rule-names-exclusions: "A rule names the exclusions, as today"'
+      - '    Reviewed option: {"id": "rule-names-exclusions", "label": "A rule names the exclusions, as today"}'
+      - '    Additional effects: none'
+      - '  Option interface-names-withheld-steps: "The interface of a form links each step it deliberately keeps off, with the decision as its reason; built when a check reads reach per form"'
+      - '    Reviewed option: {"id": "interface-names-withheld-steps", "label": "The interface of a form links each step it deliberately keeps off, with the decision as its reason; built when a check reads reach per form"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/init-over-mcp", "decision/deterministic-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/find-reads-avoid
+      lines:
+      - 'decision/find-reads-avoid: "Does `ogy find` on a word some term avoids print that term and the decision whose option set the avoid? — Merged rule: `ogy find` on an avoided word prints its term and the decision whose option sets that avoid."'
+      - '  Common effects: none'
+      - '  Option prints: "Prints the term and the decision" [proposed]'
+      - '    Proposal: {"chose": "prints", "heard": "Use one word, area, for the code folder too; drop the word `slice`.", "why": "Other entries then never need the word; the search leads to the one decision that names it."}'
+      - '    Reviewed option: {"id": "prints", "label": "Prints the term and the decision"}'
+      - '    Additional effects: none'
+      - '  Option as-today: "Finds nothing"'
+      - '    Reviewed option: {"id": "as-today", "label": "Finds nothing"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/entry"], "area": "cli", "because": ["decision/deterministic-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    term/entry: {"area": "capture", "id": "entry", "kind": "term", "says": "What the product keeps of an entry: its sentence, its sources and whether the owner agreed to the sentence now on it, computed. — Merged term: One item of a kind with a permanent id; one file may hold many.", "src": [{"location": "src/ogy/status.py#Status", "revision": "unknown"}]}'
+      targets:
+      - term/entry
+  meaning: d5dc54d6edd71893eb26085732edcdd9cd13efca774868a7c4bc7c5bd4858f78
+at: '2026-12-18T15:39:13.185949+00:00'
+binding: 6e9edeeea68164f7fd5c52b67236c648a745f7d1f271cfcce7754b42eff00ccb

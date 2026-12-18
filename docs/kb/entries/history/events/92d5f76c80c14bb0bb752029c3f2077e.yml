@@ -1,0 +1,233 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/list-attr-of: f15d1ea9e54022c2ac62ec17af92ad5aad87b8d660a679206ad4bc07e2099b63
+after:
+  decision/list-attr-of: f15d1ea9e54022c2ac62ec17af92ad5aad87b8d660a679206ad4bc07e2099b63
+choice:
+  decision: decision/list-attr-of
+  option: no-rule
+said: Same answer as on Dec 9, kept without its rule.
+receipt:
+  cards:
+  - decision/list-attr-of
+  - decision/one-package-now
+  - decision/questions-live-in-decisions
+  - decision/rule-linked-by-follower
+  - decision/smaller-next-step
+  - decision/term-shape
+  - decision/terms-are-types
+  targets: {}
+  effects:
+    decision/list-attr-of#one-only: 2e3997de6fe756861d2d0fdfb9061aafbe280aaf9f267d1550687f36ed1f8626
+    decision/list-attr-of#every-list: 608625f13d267a3b11da5dd92ea56f3be353dfd1a173257d63d6f4dd4ef69bd0
+    decision/list-attr-of#of-and-many: e7826e7349a1bf9901f0df3cda9cad17381f66de9c5bba0bde82391e0b0b954e
+    decision/list-attr-of#no-rule: 36297d044dc52706b4214096e5e5ef293d18b77a4d53a373d355444fbebd1d70
+    decision/one-package-now#one-package: fa7f466a09063312e195fdcdc5e6724cd714adf585c1112fc32a6d2b6c31898d
+    decision/one-package-now#split: b21a4157c52fb8267eee415ad73607a8f158648150817d2724260661012bb83e
+    decision/one-package-now#no-rule: 8ffcd9f7b6b45d26312872ef3b976a9cfe30962af6296ac1e332ea5192b52406
+    decision/questions-live-in-decisions#in-decision: f2ab9c4d1d33f2f875b7fb96754cd70e0a0ed5a0dbffdb1063b805cb29d4f358
+    decision/questions-live-in-decisions#in-tracker: ab3296ceca0e62a25f64a144303b8e22895a70a24a5f8befa7180ccb8981d203
+    decision/questions-live-in-decisions#no-rule: ae9ccbf6194d829fc7c09283ab8d38ad8df4b94742aa0b6e15c29e9851f1d388
+    decision/rule-linked-by-follower#follower: f8791414bc8630637498004d68aef40d2150fc61a7920eed68a894b9a73256a4
+    decision/rule-linked-by-follower#both: cd0e425a047b6a2b3051a92ac69148d6558aea4648a2cd02ff4925ad22b20502
+    decision/rule-linked-by-follower#held-to: b9ecd0dc1f75964f90ff3039e8c8a4bb56c2b87e1e52bae5f8df496d43c2df24
+    decision/rule-linked-by-follower#by-everywhere: ebf82bec6519dd1d26ae862d18853decde567cfd51d79c7cfa33d8c4023f7873
+    decision/rule-linked-by-follower#declared: 578ff31edd0d5f73b3a67937103ed2fa36358f1e0911466e90c3018ca77f6926
+    decision/rule-linked-by-follower#declared-and-used: 4a6bec0c6a2df12564c4a842f9a7bfa270b372c5452e0d9daba40cb1ee1c583f
+    decision/rule-linked-by-follower#no-rule: 59211133fa2cf8d8b0f79f5e21a1eae914113d6181f02f98789d049af35f154e
+    decision/smaller-next-step#examples-first: 407d5ab15a81f039b05190ee9450b44c1ceabf2abf64c1fa44ad19ddd348e5bb
+    decision/smaller-next-step#new-kinds: 3a0ac8986d4979ff8733caedb116113a8fc028989e6fe6520e8cecf63838f018
+    decision/smaller-next-step#no-rule: bf2cb923ae74f1e0fc97a23e833692a23c839e8b2feface6ce1ec0ee0d41245b
+    decision/term-shape#compressed: a9cf181d5bd3dc3ac773548f6baeb2cceaf77fbd617603b0a5889e4eb914e8a8
+    decision/term-shape#full: 0e240a46c072d247102f9433d9911ff1a6e88abaee6646e30b550a14b66b0049
+    decision/term-shape#no-rule: 9571eadf32dd88bc2fb0ca329016b7d68b8ff23e7d423b714c32b72f39b8e97c
+    decision/terms-are-types#types: 34dcb633a7e2b863d7b52d8cf017ab4c7afb6de3339e8ebf91cfd979d86bac35
+    decision/terms-are-types#instances: 908e2ea1304a66a18d0c560797ef84e998141f831a27e260a4fafe64d9a209a1
+    decision/terms-are-types#no-rule: 49a4460195a49dece25d8b213530807b6eae15d9a55d8f18849527800d24988d
+  authority:
+    decision/list-attr-of:
+      owner: owner
+      grants: {}
+    decision/one-package-now:
+      owner: owner
+      grants: {}
+    decision/questions-live-in-decisions:
+      owner: owner
+      grants: {}
+    decision/rule-linked-by-follower:
+      owner: owner
+      grants: {}
+    decision/smaller-next-step:
+      owner: owner
+      grants: {}
+    decision/term-shape:
+      owner: owner
+      grants: {}
+    decision/terms-are-types:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/list-attr-of
+      lines:
+      - 'decision/list-attr-of: "Must an attribute of type list name what it holds in `of`, when its items are plain texts (sources, hashes, answers, review cards) that no entity or set describes?"'
+      - '  Common effects: none'
+      - '  Option one-only: "Only `type: one` names `of`; a list of plain texts names nothing" [proposed]'
+      - '    Proposal: {"chose": "one-only", "why": "A list of hashes or sources has no entity to name, and inventing one adds kinds of entries nobody asked for."}'
+      - '    Reviewed option: {"id": "one-only", "label": "Only `type: one` names `of`; a list of plain texts names nothing"}'
+      - '    Additional effects: none'
+      - '  Option every-list: "Every `type: one` or `type: list` names `of`; plain texts get an entity or a set to name"'
+      - '    Reviewed option: {"id": "every-list", "label": "Every `type: one` or `type: list` names `of`; plain texts get an entity or a set to name"}'
+      - '    Additional effects: none'
+      - '  Option of-and-many: "An attribute names entries in `of` or has a plain `type`, never both; the flag `many` makes either a list (decision `software/ontology/decision/attribute-types`)"'
+      - '    Reviewed option: {"id": "of-and-many", "label": "An attribute names entries in `of` or has a plain `type`, never both; the flag `many` makes either a list (decision `software/ontology/decision/attribute-types`)"}'
+      - '    Additional effects: none'
+      - '  Option no-rule: "An attribute names entries in `of` or has a plain `type`, never both; the flag `many` makes either a list; this answer keeps it, no rule"'
+      - '    Reviewed option: {"id": "no-rule", "label": "An attribute names entries in `of` or has a plain `type`, never both; the flag `many` makes either a list; this answer keeps it, no rule"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/one-package-now
+      lines:
+      - 'decision/one-package-now: "Is ogy split into a generic ontology engine and the software ontology now?"'
+      - '  Common effects: none'
+      - '  Option one-package: "One package for now; revisit the split later" [proposed]'
+      - '    Proposal: {"chose": "one-package", "why": "No part of the engine has needed to stay free of the ontology so far."}'
+      - '    Reviewed option: {"id": "one-package", "label": "One package for now; revisit the split later"}'
+      - '    Additional effects: none'
+      - '  Option split: "Split now"'
+      - '    Reviewed option: {"id": "split", "label": "Split now"}'
+      - '    Additional effects: none'
+      - '  Option no-rule: "One package for now; revisit the split later; this answer keeps it, no rule"'
+      - '    Reviewed option: {"id": "no-rule", "label": "One package for now; revisit the split later; this answer keeps it, no rule"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "packaging"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/questions-live-in-decisions
+      lines:
+      - 'decision/questions-live-in-decisions: "Where do a question and its answers live?"'
+      - '  Common effects: none'
+      - '  Option in-decision: "In the decision entry; a bead only mirrors" [proposed]'
+      - '    Proposal: {"chose": "in-decision", "why": "One home for each fact."}'
+      - '    Reviewed option: {"id": "in-decision", "label": "In the decision entry; a bead only mirrors"}'
+      - '    Additional effects: none'
+      - '  Option in-tracker: "In the tracker item"'
+      - '    Reviewed option: {"id": "in-tracker", "label": "In the tracker item"}'
+      - '    Additional effects: none'
+      - '  Option no-rule: "In the decision entry; a bead only mirrors; this answer keeps it, no rule"'
+      - '    Reviewed option: {"id": "no-rule", "label": "In the decision entry; a bead only mirrors; this answer keeps it, no rule"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "storage"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/rule-linked-by-follower
+      lines:
+      - 'decision/rule-linked-by-follower: "Which file holds the link between a rule and the entry that follows it?"'
+      - '  Common effects: none'
+      - '  Option follower: "Once, by the follower (`by`); `on` is dropped" [proposed]'
+      - '    Proposal: {"chose": "follower", "heard": "Probably A", "why": "One owner per link; show computes the other direction."}'
+      - '    Reviewed option: {"id": "follower", "label": "Once, by the follower (`by`); `on` is dropped"}'
+      - '    Additional effects: none'
+      - '  Option both: "Both files hold the link"'
+      - '    Reviewed option: {"id": "both", "label": "Both files hold the link"}'
+      - '    Additional effects: none'
+      - '  Option held-to: "`by` means \"is held to this rule\", on cases, choices, externals, workflows, entities and attributes; `on` stays dropped"'
+      - '    Reviewed option: {"id": "held-to", "label": "`by` means \"is held to this rule\", on cases, choices, externals, workflows, entities and attributes; `on` stays dropped"}'
+      - '    Additional effects: none'
+      - '  Option by-everywhere: "`by` on cases, choices, externals, workflows, entities, attributes and guards; rule `on` dropped; each kind sets whether `by` counts in its fingerprint"'
+      - '    Reviewed option: {"id": "by-everywhere", "label": "`by` on cases, choices, externals, workflows, entities, attributes and guards; rule `on` dropped; each kind sets whether `by` counts in its fingerprint"}'
+      - '    Additional effects: none'
+      - '  Option declared: "Behaviour entries name their rules with `satisfies`, a rule names the data it constrains; the kind files say which kinds take each"'
+      - '    Reviewed option: {"id": "declared", "label": "Behaviour entries name their rules with `satisfies`, a rule names the data it constrains; the kind files say which kinds take each"}'
+      - '    Additional effects: none'
+      - '  Option declared-and-used: "As the one before, and a rule that nothing names with `by` is an error"'
+      - '    Reviewed option: {"id": "declared-and-used", "label": "As the one before, and a rule that nothing names with `by` is an error"}'
+      - '    Additional effects: none'
+      - '  Option no-rule: "Behaviour entries name their rules with `satisfies`, a rule names the data it constrains; the kind files say which kinds take each; this answer keeps it, no rule"'
+      - '    Reviewed option: {"id": "no-rule", "label": "Behaviour entries name their rules with `satisfies`, a rule names the data it constrains; the kind files say which kinds take each; this answer keeps it, no rule"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/smaller-next-step
+      lines:
+      - 'decision/smaller-next-step: "Does the ontology get new kinds for environments, permissions or SLOs, or data fields, now, or first prove the existing kinds on real examples?"'
+      - '  Common effects: none'
+      - '  Option examples-first: "No new kinds or data fields yet: one real SLO and one real permission with value, rule and guard; a Postgres to DynamoDB store change as a diff test on a small example kb; two text guards" [proposed]'
+      - '    Proposal: {"chose": "examples-first", "heard": "Roll with the proposed smaller next step.", "why": "Under rigid-where-checked a new kind must name the check that reads it; real examples show which checks fail to read what they need."}'
+      - '    Reviewed option: {"id": "examples-first", "label": "No new kinds or data fields yet: one real SLO and one real permission with value, rule and guard; a Postgres to DynamoDB store change as a diff test on a small example kb; two text guards"}'
+      - '    Additional effects: none'
+      - '  Option new-kinds: "Add kinds for environments, permissions and SLOs, and data fields, now"'
+      - '    Reviewed option: {"id": "new-kinds", "label": "Add kinds for environments, permissions and SLOs, and data fields, now"}'
+      - '    Additional effects: none'
+      - '  Option no-rule: "No new kinds or data fields yet; the existing kinds are proved on real examples first; this answer keeps it, no rule"'
+      - '    Reviewed option: {"id": "no-rule", "label": "No new kinds or data fields yet; the existing kinds are proved on real examples first; this answer keeps it, no rule"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/rigid-where-checked"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/term-shape
+      lines:
+      - 'decision/term-shape: "What does a term hold?"'
+      - '  Common effects: none'
+      - '  Option compressed: "Word, one line under 15 words, words to avoid" [proposed]'
+      - '    Proposal: {"chose": "compressed", "heard": "One line under 15 words is acceptable", "why": "Most words need little or no description; a short line keeps the glossary cheap to load."}'
+      - '    Reviewed option: {"id": "compressed", "label": "Word, one line under 15 words, words to avoid"}'
+      - '    Additional effects: none'
+      - '  Option full: "Keep the fields: word, says or of, distinct, avoid, example, borrowed, group"'
+      - '    Reviewed option: {"id": "full", "label": "Keep the fields: word, says or of, distinct, avoid, example, borrowed, group"}'
+      - '    Additional effects: none'
+      - '  Option no-rule: "Word, one line under 15 words, words to avoid; this answer keeps it, no rule"'
+      - '    Reviewed option: {"id": "no-rule", "label": "Word, one line under 15 words, words to avoid; this answer keeps it, no rule"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "language"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/terms-are-types
+      lines:
+      - 'decision/terms-are-types: "Does the glossary hold instances (named things) as well as types?"'
+      - '  Common effects: none'
+      - '  Option types: "Only types, never instances" [proposed]'
+      - '    Proposal: {"chose": "types", "heard": "Types only, no instances", "why": "An instance is an entry of the knowledge base, not a word of its language."}'
+      - '    Reviewed option: {"id": "types", "label": "Only types, never instances"}'
+      - '    Additional effects: none'
+      - '  Option instances: "Types and instances"'
+      - '    Reviewed option: {"id": "instances", "label": "Types and instances"}'
+      - '    Additional effects: none'
+      - '  Option no-rule: "Only types, never instances; this answer keeps it, no rule"'
+      - '    Reviewed option: {"id": "no-rule", "label": "Only types, never instances; this answer keeps it, no rule"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "language"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: c57daa996fa78327aa0273880e910ce4aea1d8b14f2bb3eef6d891b597bcf7fd
+at: '2026-12-18T15:31:00.657820+00:00'
+binding: 6999aef6c146257ba7518cfc3c896fb9017c1145fc48c887b1f004f2da70f0ba
