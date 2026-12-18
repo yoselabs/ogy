@@ -92,6 +92,11 @@ code-file = 400
 function = 80
 test-file = 800
 
+# `worksteal`: an idle xdist worker takes tests from the busiest one's queue. The default `load` hands out fixed chunks, so one worker kept the
+# 10-14 s oracle tests while seven sat idle (8 workers, one run: 144 s with `load`, 72 s with `worksteal`; ogy-jeo1m).
+[tool.blueprint.test]
+pytest-args = ["--dist", "worksteal"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]  # tools/ (the bd runner) is imported by its tests
