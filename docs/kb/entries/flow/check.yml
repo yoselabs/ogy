@@ -3,7 +3,7 @@ kind: flow
 area: checks
 says: ogy checks a commit or the worktree and reports what is wrong.
 src:
-- location: src/ogy/ops.py#run_check
+- location: src/ogy/cli_check.py#invoke
   revision: unknown
 steps:
 - id: judge

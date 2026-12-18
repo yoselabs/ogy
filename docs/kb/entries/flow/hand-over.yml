@@ -17,12 +17,12 @@ steps:
   mode: choice
 - id: list
   who: actor/agent
-  does: The agent runs ogy dropped and ogy status and reads back the answers recorded today, those given under a delegation among them.
+  does: The agent runs ogy show --view readback and reads back the answers recorded today, those given under a delegation among them, beside the waiting count ogy check printed.
   outcomes:
   - id: read-back
     label: Read back
     to:
-      complete: The owner has the waiting count, the dropped list and the answers they may veto.
+      complete: The owner has the waiting count and the answers they may veto.
   mode: choice
 entries:
 - id: start
@@ -33,14 +33,9 @@ entries:
   kind: interaction
   source: actor/agent
   to: flow/hand-over#steps/check
-  via: ogy check [area] [--base <commit>] [--landing]
-- id: dropped
+  via: ogy check
+- id: readback
   kind: interaction
   source: actor/agent
   to: flow/hand-over#steps/list
-  via: ogy dropped
-- id: status
-  kind: interaction
-  source: actor/agent
-  to: flow/hand-over#steps/list
-  via: ogy status [area] [--coverage]
+  via: ogy show --view readback
