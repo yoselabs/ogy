@@ -1,5 +1,6 @@
 """Private gate temp entries are attributed only when their whole shape is known."""
 
+import errno
 import os
 from pathlib import Path
 
@@ -162,7 +163,12 @@ def test_explicit_worktree_selects_exact_log(tmp_path, capsys):
 
 @pytest.mark.parametrize("name", ["stray\nforged: left by root:test", os.fsdecode(b"stray-\xff")])
 def test_unknown_name_is_one_ascii_line(tmp_path, monkeypatch, capsys, name):
-    (tmp_path / name).touch()
+    try:
+        (tmp_path / name).touch()
+    except OSError as error:
+        if error.errno != errno.EILSEQ:
+            raise
+        pytest.skip("this filesystem refuses names that are not UTF-8 (APFS): the leftover cannot exist here")
     output_path = tmp_path.parent / f"{tmp_path.name}-output"
     with output_path.open("w", encoding="ascii", errors="strict") as output, monkeypatch.context() as patch:
         patch.setattr("sys.stdout", output)
