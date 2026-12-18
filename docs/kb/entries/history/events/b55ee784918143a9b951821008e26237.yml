@@ -1,0 +1,170 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/challenged-ground-asked-first: 3d3f6a38e507c26fbec72f89a12c067533b0ae76c5307dcdc2cc06ed07950b09
+after:
+  decision/challenged-ground-asked-first: 3d3f6a38e507c26fbec72f89a12c067533b0ae76c5307dcdc2cc06ed07950b09
+choice:
+  decision: decision/challenged-ground-asked-first
+  option: ground-first
+said: 're-confirmed: The ground first; the original card waits'
+receipt:
+  cards:
+  - decision/card-area
+  - decision/card-says-what-it-rests-on
+  - decision/challenged-ground-asked-first
+  - decision/check-every-commit
+  - decision/checks-fault-landing-work
+  - decision/code-is-an-entry
+  targets: {}
+  effects:
+    decision/card-area#inbox: 70c40cdfd0063b443d39292f0e14f3dea757603d0cc2b26571ec887aae8b6fa6
+    decision/card-area#agent-picks: 503d1a615b6d45afb6229f84233601e9ff40c246778005dcaad5e269d7041e86
+    decision/card-says-what-it-rests-on#three-lines: 12847876a7b9596fb9114057c4a2c21a93b6626c89576b2503549719a4a08424
+    decision/card-says-what-it-rests-on#as-today: 4b4335b26c89b50693cf4e8f26bc2a5cf90cb961784841ab27eb5ab54d394145
+    decision/challenged-ground-asked-first#ground-first: b900ab969797ba78c0ddff20d0158bc747d4ba2073a746912f2d6adb173bde2e
+    decision/challenged-ground-asked-first#same-decision: ddd72db4b7b971311b155c807067f0b1a3ef4092b6221670bf21c09e679c31fc
+    decision/challenged-ground-asked-first#not-now: 4e40ccc4abc272e5ef238e1c2559428cd8731ab2c3158a52ea35502d3ad065f3
+    decision/check-every-commit#every-commit: 3f53c70f1da5165026a5bb85aa2182af5e57a9ef76cc04ac2f4b8e0f8bc203ba
+    decision/check-every-commit#kb-only: a0b74da41023953304e3e4b14fd71539ad14b4adaa79942ad255b780fe39c822
+    decision/check-every-commit#affected-only: aa05cfc7c8d71bcd6336f82b31d01a162d5506d3e92bd0b34590d652f285c8dc
+    decision/checks-fault-landing-work#three-classes: 4fe71e792c0b768ed23a94aa1a7aa54a4ef9aa6a3cf1d2793b475b963d9c14c5
+    decision/checks-fault-landing-work#two-classes: 36e5d8e4fe2c06265fe832073a782d1b2341106d63f6ffacbc1be839b0ba217c
+    decision/code-is-an-entry#entry-with-src: 11af419400e54088c2fa48b6edb3e50d52fbf08ca218c734a9d6b97fc57ff04e
+    decision/code-is-an-entry#decision: f9842fa3c25bf493cc0946f9b8a40d4c37d6f7828bceded738e97c021a369d3a
+  authority:
+    decision/card-area:
+      owner: owner
+      grants: {}
+    decision/card-says-what-it-rests-on:
+      owner: owner
+      grants: {}
+    decision/challenged-ground-asked-first:
+      owner: owner
+      grants: {}
+    decision/check-every-commit:
+      owner: owner
+      grants: {}
+    decision/checks-fault-landing-work:
+      owner: owner
+      grants: {}
+    decision/code-is-an-entry:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/card-area
+      lines:
+      - 'decision/card-area: "Where is a starter review card written before the owner says what the sentence is?"'
+      - '  Common effects: none'
+      - '  Option inbox: "In an inbox area of its layer; ogy move takes it to its area after the answer" [proposed]'
+      - "    Proposal: {\"chose\": \"inbox\", \"why\": \"The guess moves after the owner's answer, and move keeps every agreement.\"}"
+      - '    Reviewed option: {"id": "inbox", "label": "In an inbox area of its layer; ogy move takes it to its area after the answer"}'
+      - '    Additional effects: none'
+      - '  Option agent-picks: "The agent picks the area, as today"'
+      - '    Reviewed option: {"id": "agent-picks", "label": "The agent picks the area, as today"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/agent-guesses-next-step", "decision/starter-card"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/card-says-what-it-rests-on
+      lines:
+      - 'decision/card-says-what-it-rests-on: "Does a review card print where its sentence came from, what it rests on and who agreed?"'
+      - '  Common effects: none'
+      - '  Option three-lines: "Three computed lines: came from, rests on (what it cites with because), agreed by" [proposed]'
+      - '    Proposal: {"chose": "three-lines", "why": "A card that names what it rests on can be agreed in seconds; one that rests on nothing stands out. Goal fewest-questions, pains question-not-alone and guesses-look-decided."}'
+      - '    Reviewed option: {"id": "three-lines", "label": "Three computed lines: came from, rests on (what it cites with because), agreed by"}'
+      - '    Additional effects: none'
+      - '  Option as-today: "As today: one line from whether a decision set it or a person agreed"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: one line from whether a decision set it or a person agreed"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review", "because": ["pain/guesses-look-decided"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/challenged-ground-asked-first
+      lines:
+      - 'decision/challenged-ground-asked-first: "When the owner, on a review card, rejects what its decision stands on, or that ground is written nowhere, which decision does the agent ask: the ground first, or the same one with a new option?"'
+      - '  Common effects: none'
+      - '  Option ground-first: "The ground first: the review card waits; the agent asks again the decision it cites with `because`, with what was heard, and writes an unwritten ground as its own decision with a named reason, which the lower one cites" [proposed]'
+      - '    Proposal: {"chose": "ground-first", "heard": "A lower decision must not override a higher one; a challenged or unwritten ground becomes the higher decision to adjust or create.", "why": "One home for each question: the ground has its own decision, so its answer and what cites it stay in one place, and the lower decision is asked once on firm ground. The other way hides a change of the ground inside a lower decision, where what cites the ground is not asked again. Build: one paragraph in skills/ogy-capture/SKILL.md and in section six of skills/elicit/SKILL.md, with an eval ledger line or the word untested; the review card line for what a decision cites with `because` is the build `product/review/decision/card-says-what-it-rests-on` already owes. The words heard are in docs/thoughts/owner-inputs.md, heading 2026-12-05."}'
+      - '    Reviewed option: {"id": "ground-first", "label": "The ground first: the review card waits; the agent asks again the decision it cites with `because`, with what was heard, and writes an unwritten ground as its own decision with a named reason, which the lower one cites"}'
+      - '    Additional effects: none'
+      - '  Option same-decision: "The same decision: the challenge becomes a new option of the decision on the review card, and its put is refused when that option reaches an entry another answer set"'
+      - '    Reviewed option: {"id": "same-decision", "label": "The same decision: the challenge becomes a new option of the decision on the review card, and its put is refused when that option reaches an entry another answer set"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the skill text stays as it is and the agent chooses case by case"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the skill text stays as it is and the agent chooses case by case"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review", "because": ["pain/question-not-alone", "decision/card-says-what-it-rests-on"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/check-every-commit
+      lines:
+      - 'decision/check-every-commit: "Does the pre-commit hook check every commit, or only a commit that changes docs/kb?"'
+      - '  Common effects: none'
+      - '  Option every-commit: "Every commit is checked, so a code change that breaks a code source is refused at once"'
+      - '    Reviewed option: {"id": "every-commit", "label": "Every commit is checked, so a code change that breaks a code source is refused at once"}'
+      - '    Additional effects: none'
+      - '  Option kb-only: "Only a commit that changes docs/kb is checked; a broken code source waits for the next one"'
+      - '    Reviewed option: {"id": "kb-only", "label": "Only a commit that changes docs/kb is checked; a broken code source waits for the next one"}'
+      - '    Additional effects: none'
+      - '  Option affected-only: "A commit is checked only when it changes the knowledge base or a file its `src` items cite; any other commit makes the hook do no work (two Git commands, no entry read), proved by a test that bounds the commands it runs" [proposed]'
+      - '    Proposal: {"chose": "affected-only", "heard": "If no underlying file changed, the hook and just check need not run; the inputs are the knowledge base plus the files it cites; replace the earlier decision with that.", "why": "The check reads the knowledge base and the files it cites, so a commit that changes none of them has nothing new to find; a renamed code file that a `code:` source cites still changes a cited file and is checked."}'
+      - '    Reviewed option: {"id": "affected-only", "label": "A commit is checked only when it changes the knowledge base or a file its `src` items cite; any other commit makes the hook do no work (two Git commands, no entry read), proved by a test that bounds the commands it runs"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "checks"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/checks-fault-landing-work
+      lines:
+      - 'decision/checks-fault-landing-work: "Which problems does ogy check refuse on every commit, which only when a change lands, and which never?"'
+      - '  Common effects: none'
+      - '  Option three-classes: "Three classes: a fault refuses any commit, a landing problem refuses only ogy check --landing, work never refuses and is listed for the layer that owes it" [proposed]'
+      - '    Proposal: {"chose": "three-classes", "why": "A layer commits alone only if what a later layer or the landing finishes never refuses its commit."}'
+      - '    Reviewed option: {"id": "three-classes", "label": "Three classes: a fault refuses any commit, a landing problem refuses only ogy check --landing, work never refuses and is listed for the layer that owes it"}'
+      - '    Additional effects: none'
+      - '  Option two-classes: "Two classes, as before: every finding refuses any commit, and only requirements marked work by hand are work"'
+      - '    Reviewed option: {"id": "two-classes", "label": "Two classes, as before: every finding refuses any commit, and only requirements marked work by hand are work"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/a-layer-commits-alone"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/code-is-an-entry
+      lines:
+      - 'decision/code-is-an-entry: "How is what the code does today captured, and when is a question a decision?"'
+      - '  Common effects: none'
+      - '  Option entry-with-src: "Code behaviour is an entry with src agreed in review; a decision needs an alternative the owner could pick" [proposed]'
+      - '    Proposal: {"chose": "entry-with-src", "why": "A decision with one real option repeats the entry and asks the owner nothing."}'
+      - '    Reviewed option: {"id": "entry-with-src", "label": "Code behaviour is an entry with src agreed in review; a decision needs an alternative the owner could pick"}'
+      - '    Additional effects: none'
+      - '  Option decision: "Code behaviour is recorded as a decision with the code as its option"'
+      - '    Reviewed option: {"id": "decision", "label": "Code behaviour is recorded as a decision with the code as its option"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "capture"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 794552a06ab239ee0af4ca74227ab9cb6baac180b406c4548e54902358ad8fc5
+at: '2026-12-18T15:25:47.341682+00:00'
+binding: ebb8bd76b2d1961a86f8766fc13c5d1325a53c915fb7bc64158fe661c8fca672

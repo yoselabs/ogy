@@ -1,0 +1,151 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/capture-before-why: c4e2a1c40d51d67e2cf80523fc4837a466d82dc0c5ca05849c9611d6ed18439f
+after:
+  decision/capture-before-why: c4e2a1c40d51d67e2cf80523fc4837a466d82dc0c5ca05849c9611d6ed18439f
+choice:
+  decision: decision/capture-before-why
+  option: capture-first
+said: 're-confirmed: Yes; capture first, the why waits afterward'
+receipt:
+  cards:
+  - decision/ask-an-answered-decision-again
+  - decision/attribute-of-actor
+  - decision/attribute-types
+  - decision/because-narrowed
+  - decision/capture-before-why
+  targets: {}
+  effects:
+    decision/ask-an-answered-decision-again#proposal-at: d5f6aefc7e6ed4af3ab9fb28fb69be5632ebc2837fdc49c58f010a7173b9da3c
+    decision/ask-an-answered-decision-again#listing-decision: 1ca056c96e36abeee006e17881787b456f499da59757c572ace90efa1792cbcd
+    decision/ask-an-answered-decision-again#not-now: 631f0d68bc2179fbdf2b305cab3552ab0cb5cd03dce8325df60c4f58bbfb2862
+    decision/attribute-of-actor#of-actor: f9c67db8f58bd56148ff4c8f3b45e04628c73e259508193bf3cf93bd53e14328
+    decision/attribute-of-actor#twin-entity: a8dea12c81c5662ebbee6950351da89f723349dac83d7869ff6b3cc160646493
+    decision/attribute-of-actor#text: bf2b6bde83b597213ad62664b0ba7a4dafcf6af18555484fa08c62de6d8e9ce1
+    decision/attribute-types#of-and-many: 1ad9570471fc4ff991987f69fa738672db4e7f01cd1a8ad5825b3e6d15142b62
+    decision/attribute-types#keep: 9888884da1663715d4cba31ab18034059bad22ab8b0cd5c7b630f012531108a9
+    decision/because-narrowed#principle-or-decision: 505088f2ea04d6223563fd3ec42ff70b1de03a042acd57e2c5c0f314c227f2dd
+    decision/because-narrowed#any: 1414b51b50928a34055ef1a21fada76a6825f6a91ceb40bc55f9808f90a3bf00
+    decision/because-narrowed#goal-or-capability-too: 0771305fdcc88f0c9ad000a852db58cb972e332d3370201799a80baed071d993
+    decision/capture-before-why#capture-first: 770a49a5766c9e81fd893c720604840683d18edf68526beb7c72b5e303239317
+    decision/capture-before-why#as-ordered: 739e48ba4b79c046dba17e4976478806cfd44d7724b852cced250a918a880faf
+  authority:
+    decision/ask-an-answered-decision-again:
+      owner: owner
+      grants: {}
+    decision/attribute-of-actor:
+      owner: owner
+      grants: {}
+    decision/attribute-types:
+      owner: owner
+      grants: {}
+    decision/because-narrowed:
+      owner: owner
+      grants: {}
+    decision/capture-before-why:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/ask-an-answered-decision-again
+      lines:
+      - "decision/ask-an-answered-decision-again: \"How is a decision the owner already answered asked again, when an agent proposes another option or the owner's answer was hedged?\""
+      - '  Common effects: none'
+      - '  Option proposal-at: "The proposal gains `at`. A proposal newer than the newest answer makes the decision a question again, shown with the answer in force beside it: the same option asks for a confirmation, another asks to change. A proposal without `at` stays inert." [proposed]'
+      - '    Proposal: {"chose": "proposal-at", "heard": "The owner wants every proposed adjustment thought through again and asked, and cost is no reason to skip it.", "why": "One field reused from answer, one computed rule; it lets the owner see re-proposals while older proposals stay silent. A listing decision hides the question behind an address list."}'
+      - '    Reviewed option: {"id": "proposal-at", "label": "The proposal gains `at`. A proposal newer than the newest answer makes the decision a question again, shown with the answer in force beside it: the same option asks for a confirmation, another asks to change. A proposal without `at` stays inert."}'
+      - '    Additional effects: none'
+      - '  Option listing-decision: "Re-asking goes through a decision that lists the addresses to revisit, as `product/review/decision/confirm-hedged-answers` does; nothing re-asks by itself."'
+      - '    Reviewed option: {"id": "listing-decision", "label": "Re-asking goes through a decision that lists the addresses to revisit, as `product/review/decision/confirm-hedged-answers` does; nothing re-asks by itself."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now; an answered decision changes only when the owner raises it."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now; an answered decision changes only when the owner raises it."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/attribute-of-actor
+      lines:
+      - 'decision/attribute-of-actor: "How does an entity say which actor it belongs to?"'
+      - '  Common effects: none'
+      - '  Option of-actor: "of may also name an actor" [proposed]'
+      - '    Proposal: {"chose": "of-actor", "why": "when and derived already read actors; a twin gives one word two entries."}'
+      - '    Reviewed option: {"id": "of-actor", "label": "of may also name an actor"}'
+      - '    Additional effects: none'
+      - '  Option twin-entity: "An entity of the same name is written beside the actor"'
+      - '    Reviewed option: {"id": "twin-entity", "label": "An entity of the same name is written beside the actor"}'
+      - '    Additional effects: none'
+      - '  Option text: "As today: a text attribute or the sentence"'
+      - '    Reviewed option: {"id": "text", "label": "As today: a text attribute or the sentence"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/attribute-types
+      lines:
+      - 'decision/attribute-types: "Which types does an attribute take?"'
+      - '  Common effects: none'
+      - '  Option of-and-many: "`attribute.type`: text, number, flag, money, date, datetime, duration; a link is `of`; `many` makes a list" [proposed]'
+      - '    Proposal: {"chose": "of-and-many", "why": "One and list mixed what an attribute holds with how many it holds."}'
+      - '    Reviewed option: {"id": "of-and-many", "label": "`attribute.type`: text, number, flag, money, date, datetime, duration; a link is `of`; `many` makes a list"}'
+      - '    Additional effects: none'
+      - '  Option keep: "Keep time, one and list"'
+      - '    Reviewed option: {"id": "keep", "label": "Keep time, one and list"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/because-narrowed
+      lines:
+      - 'decision/because-narrowed: "What may because cite?"'
+      - '  Common effects: none'
+      - '  Option principle-or-decision: "A principle or a decision: the reason, never a source" [proposed]'
+      - '    Proposal: {"chose": "principle-or-decision", "why": "One meaning; evidence is src, a settling decision or the owner yes."}'
+      - '    Reviewed option: {"id": "principle-or-decision", "label": "A principle or a decision: the reason, never a source"}'
+      - '    Additional effects: none'
+      - '  Option any: "Any entry, as before"'
+      - '    Reviewed option: {"id": "any", "label": "Any entry, as before"}'
+      - '    Additional effects: none'
+      - '  Option goal-or-capability-too: "because may also cite a goal or a capability"'
+      - '    Reviewed option: {"id": "goal-or-capability-too", "label": "because may also cite a goal or a capability"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/capture-before-why
+      lines:
+      - "decision/capture-before-why: \"Does capturing existing code come before waiting on the owner's why in the do-now order?\""
+      - '  Common effects: none'
+      - '  Option capture-first: "Order finding, nothing heard, uncaptured, then the why wait; captured goals carry because: unknown with no review card until the change is agreed" [proposed]'
+      - '    Proposal: {"chose": "capture-first", "why": "Reading code costs the owner nothing; a card per pain applies only to pains the change rests on."}'
+      - '    Reviewed option: {"id": "capture-first", "label": "Order finding, nothing heard, uncaptured, then the why wait; captured goals carry because: unknown with no review card until the change is agreed"}'
+      - '    Additional effects: none'
+      - '  Option as-ordered: "Keep the order as answered in do-now"'
+      - '    Reviewed option: {"id": "as-ordered", "label": "Keep the order as answered in do-now"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/agent-guesses-next-step", "decision/do-now", "decision/baseline-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: aa1e37a1335e5aaf724f7d06490ff36f440a8e3c7263acfa8ea338757148daa9
+at: '2026-12-18T15:22:13.218868+00:00'
+binding: 949b852daeb7dfc49db3b319b9cfd2e12d0dea4fa679e7b6ca4b4d6507c2b34b

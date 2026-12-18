@@ -1,0 +1,172 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/technology-agnostic: 5915bcf39757e091fadb97d5d5736826b0039813438cfdd76d5068bcd9d13e58
+  decision/language-agnostic: b81ddc68cca7281af6005c513aa9f53cb30299e960240a5360fd74080b0951a6
+after:
+  decision/technology-agnostic: 5915bcf39757e091fadb97d5d5736826b0039813438cfdd76d5068bcd9d13e58
+  decision/language-agnostic: b81ddc68cca7281af6005c513aa9f53cb30299e960240a5360fd74080b0951a6
+choice:
+  decision: decision/language-agnostic
+  option: stack
+said: 'chose the stack-agnostic wording: no kind names a language or a tool of one stack; a tool most languages share may stay'
+receipt:
+  cards:
+  - decision/judged-as-new
+  - decision/wording-standard
+  - decision/v3-layers-principle
+  - decision/language-agnostic
+  targets:
+    decision/earned-on-a-real-case: daba60b48a99f349f4c87f734b1201888d458e8dc2a7f1ba64a18a763bfd48e7
+    decision/intuitive-for-ai: 2c13a08154a8b19d930477b7ded01cb86f5bae4b94d0798fe42e9ab235ff0d28
+    decision/technology-agnostic: e129e49a8476c4fa01177664e83dad49e1e223ee3e4ccdadc8cc26427649ea16
+  effects:
+    decision/judged-as-new#principle: 8d3685224c8dabe1e3ef09bb4af1ba1aa5b7e77a8a9a4116d9653838b4368b38
+    decision/judged-as-new#skill-only: 034fe4b214750a7517f90a05f1f020aa4e68668b403e2636a6b4c51f6d98fd34
+    decision/judged-as-new#no: 5c93f28f8ebf20d20cff434579279538cc2600c798f8158abd97f929bae23971
+    decision/judged-as-new#merged: efb10f3ffaeb60d57280330573924079f6476b097e9adde1986974e09ab2fd3b
+    decision/wording-standard#sharpen: 1fb7d052b8a51e664e17fc9072846945b07e0a1f400b4e17cebda02e0591241d
+    decision/wording-standard#new: cc09e5b62ced32bac402d9848c8c85301f4e4d9a4c14da141eba1d7b886adc48
+    decision/wording-standard#none: 4b32ae8d939715e42ef5029fe7bb672e693a622e2c9c9b8300b23daef64618e4
+    decision/wording-standard#every-reader: 9022b3b7b63a29f24551055b2d5b2848170ef97638bbd0f68f8dfcbf1d30a1db
+    decision/v3-layers-principle#remove: b70fc4796168a3f35c66467f370647ee2de2035660a267b10371549e5814ff35
+    decision/v3-layers-principle#reword: 0af7f3326972ed1bda170d0bb231e07c4876d50efa9598aee4841cfe45101d67
+    decision/language-agnostic#technology: 8e744f5e0c67d3d11f2a14caa4d66e6c694721ebc9c8dd6ef16383f86157e714
+    decision/language-agnostic#language: 1f3ae6245db5e30de0937a29a7cba091b74b516992f8458693a9c27749c60519
+    decision/language-agnostic#none: 02a96922955a72a43c48f1302ada67e893e7b4a1682c7456df54e0716cf65405
+    decision/language-agnostic#stack: 97b1245952620071e350f9221e285d6b5ff40ed5a5f987846116efed6f395079
+  authority:
+    decision/judged-as-new:
+      owner: owner
+      grants: {}
+    decision/wording-standard:
+      owner: owner
+      grants: {}
+    decision/v3-layers-principle:
+      owner: owner
+      grants: {}
+    decision/language-agnostic:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/judged-as-new
+      lines:
+      - 'decision/judged-as-new: "Does the constitution gain a principle that what already exists earns no weight from existing, and that a challenged kind, field or link is judged as if it were proposed today?"'
+      - '  Common effects: none'
+      - '  Option principle: "Add the principle; the costly test of a whole concept runs only when `software/ontology/decision/zero-base-when` says"'
+      - '    Reviewed option: {"id": "principle", "label": "Add the principle; the costly test of a whole concept runs only when `software/ontology/decision/zero-base-when` says", "sets": {"decision/earned-on-a-real-case": null}}'
+      - '    decision/earned-on-a-real-case: {"area": "principles", "id": "earned-on-a-real-case", "kind": "decision", "options": [{"id": "keep", "label": "Keep the principle: Everything in the ontology earns its place on a real case, whether proposed today or already there: nothing is added on the chance it is wanted, and what would not be added today is rebuilt or dropped, whatever the change costs."}, {"id": "drop", "label": "No such principle."}], "proposal": {"chose": "keep", "heard": "He agreed that everything in the ontology must earn its place on a real case", "why": "Unproven flexibility costs every writer a choice and every reader a branch; work already done and the size of a change are no reason to keep what would not be added today."}, "says": "Everything in the ontology earns its place on a real case, whether proposed today or already there: nothing is added on the chance it is wanted, and what would not be added today is rebuilt or dropped, whatever the change costs."} -> remove
+        entry'
+      - '  Option skill-only: "No principle; only the ontology-designer skill gains the test"'
+      - '    Reviewed option: {"id": "skill-only", "label": "No principle; only the ontology-designer skill gains the test", "sets": {"decision/earned-on-a-real-case": null}}'
+      - '    decision/earned-on-a-real-case: {"area": "principles", "id": "earned-on-a-real-case", "kind": "decision", "options": [{"id": "keep", "label": "Keep the principle: Everything in the ontology earns its place on a real case, whether proposed today or already there: nothing is added on the chance it is wanted, and what would not be added today is rebuilt or dropped, whatever the change costs."}, {"id": "drop", "label": "No such principle."}], "proposal": {"chose": "keep", "heard": "He agreed that everything in the ontology must earn its place on a real case", "why": "Unproven flexibility costs every writer a choice and every reader a branch; work already done and the size of a change are no reason to keep what would not be added today."}, "says": "Everything in the ontology earns its place on a real case, whether proposed today or already there: nothing is added on the chance it is wanted, and what would not be added today is rebuilt or dropped, whatever the change costs."} -> remove
+        entry'
+      - '  Option no: "No; a concept that exists stays unless it breaks a law"'
+      - '    Reviewed option: {"id": "no", "label": "No; a concept that exists stays unless it breaks a law", "sets": {"decision/earned-on-a-real-case": null}}'
+      - '    decision/earned-on-a-real-case: {"area": "principles", "id": "earned-on-a-real-case", "kind": "decision", "options": [{"id": "keep", "label": "Keep the principle: Everything in the ontology earns its place on a real case, whether proposed today or already there: nothing is added on the chance it is wanted, and what would not be added today is rebuilt or dropped, whatever the change costs."}, {"id": "drop", "label": "No such principle."}], "proposal": {"chose": "keep", "heard": "He agreed that everything in the ontology must earn its place on a real case", "why": "Unproven flexibility costs every writer a choice and every reader a branch; work already done and the size of a change are no reason to keep what would not be added today."}, "says": "Everything in the ontology earns its place on a real case, whether proposed today or already there: nothing is added on the chance it is wanted, and what would not be added today is rebuilt or dropped, whatever the change costs."} -> remove
+        entry'
+      - "  Option merged: \"No tenth principle: no-flexibility-until-needed becomes `constitution/principle/earned-on-a-real-case`: 'Everything in the ontology earns its place on a real case, whether proposed today or already there: nothing is added on the chance it is wanted, and what would not be added today is rebuilt or dropped, whatever the change costs.'\" [proposed]"
+      - '    Proposal: {"chose": "merged", "heard": "You introduced another principle which is quite similar; review our principles and merge what we could.", "why": "The owner said it is close to a principle they already have: no-flexibility-until-needed is the entry test, judged-as-new the same test for what exists; one sentence holds both, and the constitution stays small. Before (2026-11-24): principle."}'
+      - "    Reviewed option: {\"id\": \"merged\", \"label\": \"No tenth principle: no-flexibility-until-needed becomes `constitution/principle/earned-on-a-real-case`: 'Everything in the ontology earns its place on a real case, whether proposed today or already there: nothing is added on the chance it is wanted, and what would not be added today is rebuilt or dropped, whatever the change costs.'\", \"sets\": {\"decision/earned-on-a-real-case\": {\"says\": \"Everything in the ontology earns its place on a real case, whether proposed today or already there: nothing is added on the chance it is wanted, and what would not be added today is rebuilt or dropped, whatever the change costs.\"}}}"
+      - '    decision/earned-on-a-real-case.says: unchanged "Everything in the ontology earns its place on a real case, whether proposed today or already there: nothing is added on the chance it is wanted, and what would not be added today is rebuilt or dropped, whatever the change costs."'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/earned-on-a-real-case: {"area": "principles", "effective": [], "id": "earned-on-a-real-case", "kind": "decision", "says": "Everything in the ontology earns its place on a real case, whether proposed today or already there: nothing is added on the chance it is wanted, and what would not be added today is rebuilt or dropped, whatever the change costs."}'
+      targets:
+      - decision/earned-on-a-real-case
+    - id: decision/wording-standard
+      lines:
+      - 'decision/wording-standard: "Does the constitution require every entry to be worded concretely, in professional terms and the fewest words?"'
+      - '  Common effects: none'
+      - '  Option sharpen: "Sharpen `constitution/principle/intuitive-for-ai`: entries are worded concretely, in professional terms and the fewest words. Entries are rewritten when next touched."'
+      - '    Reviewed option: {"id": "sharpen", "label": "Sharpen `constitution/principle/intuitive-for-ai`: entries are worded concretely, in professional terms and the fewest words. Entries are rewritten when next touched.", "sets": {"decision/intuitive-for-ai": {"says": "The ontology is designed to be intuitive for AI agents: an agent reading the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words."}}}'
+      - '    decision/intuitive-for-ai.says: "The ontology reads the same to people and to models of any vendor: a reader of the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words that keep one reading." -> "The ontology is designed to be intuitive for AI agents: an agent reading the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words."'
+      - '  Option new: "New principle precise-wording, beside `constitution/principle/intuitive-for-ai`."'
+      - '    Reviewed option: {"id": "new", "label": "New principle precise-wording, beside `constitution/principle/intuitive-for-ai`.", "sets": {"decision/intuitive-for-ai": {"says": "The ontology is designed to be intuitive for AI agents: an agent reading the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions."}}}'
+      - '    decision/intuitive-for-ai.says: "The ontology reads the same to people and to models of any vendor: a reader of the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words that keep one reading." -> "The ontology is designed to be intuitive for AI agents: an agent reading the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions."'
+      - '  Option none: "No principle: wording stays a habit."'
+      - '    Reviewed option: {"id": "none", "label": "No principle: wording stays a habit.", "sets": {"decision/intuitive-for-ai": {"says": "The ontology is designed to be intuitive for AI agents: an agent reading the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions."}}}'
+      - '    decision/intuitive-for-ai.says: "The ontology reads the same to people and to models of any vendor: a reader of the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words that keep one reading." -> "The ontology is designed to be intuitive for AI agents: an agent reading the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions."'
+      - '  Option every-reader: "Sharpen `constitution/principle/intuitive-for-ai` further: people and models of any vendor read each entry the same, in the fewest words that keep one reading. Entries are rewritten when next touched." [proposed]'
+      - "    Proposal: {\"chose\": \"every-reader\", \"heard\": \"The base should be understood equally well by both vendors' models and by people, without many words\", \"why\": \"The owner asked on 2026-12-02 that people and models of any vendor read the base alike (`software/ontology/decision/read-alike`); a model of another vendor misread ten entries. Sharpening keeps the constitution from only growing. Before: sharpen.\"}"
+      - '    Reviewed option: {"id": "every-reader", "label": "Sharpen `constitution/principle/intuitive-for-ai` further: people and models of any vendor read each entry the same, in the fewest words that keep one reading. Entries are rewritten when next touched.", "sets": {"decision/intuitive-for-ai": {"says": "The ontology reads the same to people and to models of any vendor: a reader of the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words that keep one reading."}}}'
+      - '    decision/intuitive-for-ai.says: unchanged "The ontology reads the same to people and to models of any vendor: a reader of the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words that keep one reading."'
+      - '  Question details: {"area": "kind-model", "because": ["pain/decided-costs-tokens"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/intuitive-for-ai: {"area": "principles", "effective": [], "id": "intuitive-for-ai", "kind": "decision", "says": "The ontology reads the same to people and to models of any vendor: a reader of the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words that keep one reading."}'
+      targets:
+      - decision/intuitive-for-ai
+    - id: decision/v3-layers-principle
+      lines:
+      - 'decision/v3-layers-principle: "v3 has no product and software layers. What happens to the principle that business facts live apart from build facts?"'
+      - '  Common effects: none'
+      - '  Option remove: "Remove the principle"'
+      - '    Reviewed option: {"id": "remove", "label": "Remove the principle"}'
+      - '    Additional effects: none'
+      - '  Option reword: "Keep the idea, reworded without layers: what is decided is recorded apart from how it is built" [proposed]'
+      - '    Proposal: {"chose": "reword", "why": "The split of what from how still guides v3 entries; only the layer folders go."}'
+      - '    Reviewed option: {"id": "reword", "label": "Keep the idea, reworded without layers: what is decided is recorded apart from how it is built"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/v3-proposed-sections", "decision/layers-split-business-from-technical"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/language-agnostic
+      lines:
+      - 'decision/language-agnostic: "Does the constitution gain the principle that no part of the ontology is tied to one programming language or technology, and how wide is it?"'
+      - '  Common effects: none'
+      - '  Option technology: "Principle `constitution/principle/technology-agnostic`: no kind, field or check names a programming language, a file type or a tool; what differs per repository is declared by that repository" [proposed]'
+      - '    Proposal: {"chose": "technology", "heard": "No part of the ontology should be specific to Python or any other technology; at least it is language-agnostic", "why": "Your words name technology first and language as the least; the wider one also covers pytest and the .py file types."}'
+      - '    Reviewed option: {"id": "technology", "label": "Principle `constitution/principle/technology-agnostic`: no kind, field or check names a programming language, a file type or a tool; what differs per repository is declared by that repository", "sets": {"decision/technology-agnostic": {"says": "No part of the ontology names a programming language, file type or tool; a repository declares its own."}}}'
+      - '    decision/technology-agnostic.says: "No part of the ontology names a programming language or a tool of one stack; a repository declares its own." -> "No part of the ontology names a programming language, file type or tool; a repository declares its own."'
+      - '  Option language: "Principle language-agnostic, narrower: no kind, field or check names a programming language; a named tool such as Git may stay"'
+      - '    Reviewed option: {"id": "language", "label": "Principle language-agnostic, narrower: no kind, field or check names a programming language; a named tool such as Git may stay", "sets": {"decision/technology-agnostic": {"says": "No part of the ontology names a programming language; a repository declares the files of its code and proofs."}}}'
+      - '    decision/technology-agnostic.says: "No part of the ontology names a programming language or a tool of one stack; a repository declares its own." -> "No part of the ontology names a programming language; a repository declares the files of its code and proofs."'
+      - '  Option none: "No principle"'
+      - '    Reviewed option: {"id": "none", "label": "No principle", "sets": {"decision/technology-agnostic": null}}'
+      - '    decision/technology-agnostic: {"area": "principles", "id": "technology-agnostic", "kind": "decision", "options": [{"id": "keep", "label": "Keep the principle: No part of the ontology names a programming language or a tool of one stack; a repository declares its own."}, {"id": "drop", "label": "No such principle."}], "proposal": {"chose": "keep", "heard": "Programming languages and tools of a single stack stay out of the ontology; a tool most popular languages share is acceptable", "why": "ogy proves Rust, TypeScript and Python products alike; a kind that knows one stack fails the others."}, "says": "No part of the ontology names a programming language or a tool of one stack; a repository declares its own."} -> remove entry'
+      - '  Option stack: "Principle stack-agnostic: no kind, field or check names a programming language or a tool of one stack; a tool most popular languages share, such as Git, may stay"'
+      - '    Reviewed option: {"id": "stack", "label": "Principle stack-agnostic: no kind, field or check names a programming language or a tool of one stack; a tool most popular languages share, such as Git, may stay", "sets": {"decision/technology-agnostic": {"says": "No part of the ontology names a programming language or a tool of one stack; a repository declares its own."}}}'
+      - '    decision/technology-agnostic.says: unchanged "No part of the ontology names a programming language or a tool of one stack; a repository declares its own."'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/technology-agnostic: {"area": "principles", "effective": [], "id": "technology-agnostic", "kind": "decision", "says": "No part of the ontology names a programming language or a tool of one stack; a repository declares its own."}'
+      targets:
+      - decision/technology-agnostic
+  meaning: 2495123865dbb375bb8ff02ed9103e261780e2e610a8344d3336423a704292c2
+base:
+  decision/technology-agnostic:
+    id: technology-agnostic
+    kind: decision
+    area: principles
+    says: No part of the ontology names a programming language or a tool of one stack; a repository declares its own.
+    options:
+    - id: keep
+      label: 'Keep the principle: No part of the ontology names a programming language or a tool of one stack; a repository declares its own.'
+    - id: drop
+      label: No such principle.
+    proposal:
+      chose: keep
+      why: ogy proves Rust, TypeScript and Python products alike; a kind that knows one stack fails the others.
+      heard: Programming languages and tools of a single stack stay out of the ontology; a tool most popular languages share is acceptable
+follows:
+- event: 6f6b13ceca2f415787900cdac71c5ce8
+  target: decision/technology-agnostic
+at: '2026-12-18T15:14:26.513623+00:00'
+binding: dc0e5e12285a4e40bb2636ae4c6039eef1416f5299dc913c5fbfc1fb32201233

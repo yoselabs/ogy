@@ -1,0 +1,170 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/five-effects: ee92de70088ed7bb3490eb29d0c58637cf38a8466d27bf56ca59c0e247bdd2d0
+after:
+  decision/five-effects: ee92de70088ed7bb3490eb29d0c58637cf38a8466d27bf56ca59c0e247bdd2d0
+choice:
+  decision: decision/five-effects
+  option: five
+said: 're-confirmed: Create, delete, write, transition, tell; counters go'
+receipt:
+  cards:
+  - decision/exits-on-rows
+  - decision/file-shape
+  - decision/finding-names
+  - decision/five-effects
+  - decision/glossary-agreed-by-page
+  - decision/glossary-keeps-only-distinctions
+  targets: {}
+  effects:
+    decision/exits-on-rows#rows: febbe9fee387305f9a6a816e5f82ccdcf5126c716535aee3751565b1ed9a7c5c
+    decision/exits-on-rows#step-effects: e3a4f2bf68eb62ef44cd17e0282f93e209906fa4df7f2e79a67cddbb312378c0
+    decision/exits-on-rows#both: 211fb3a6da3aeecf1b06b57dbf29a986c412a3ab599f2be7ec2db76b0d24fea5
+    decision/file-shape#file: 0e934f9529a4e63bb67eabb3340f79f3319b6ad2b01ce7abf3dda13bdd4a6586
+    decision/file-shape#keep: 2cace1e48fb1f4f8bb5ac1c4eaf40ae1695da6705c7d3c116aa6a5d074071145
+    decision/finding-names#rename: 5c9b3180ccdda5d6d50724bd01e02079df2a84fc05ac085151b546e438a7f447
+    decision/finding-names#keep: d0d2759e6aad5078e937d9e5b5d912e8531b9996fab1d07df6794ff5d47f9456
+    decision/five-effects#five: a4eb9432a37fc629b31f26fd1cb144b7c960935a31b21d10f4bc4f5d23248ad1
+    decision/five-effects#write-external: 0422228da072633968eef13e5f7ca624022ae6886665bd792bc7fe66fa2a54f8
+    decision/five-effects#six: f9e7dfd7fa4ff32bb751ab69230935ee1f0d5249814c38bb7b236ad8d3d85753
+    decision/glossary-agreed-by-page#by-page: 98c02f0b13d479e9733c35517f308cbb58df4fce646d64f358ea06606f2fd15f
+    decision/glossary-agreed-by-page#all-at-once: 21db59d0268954a731353cd09fe9d65722b5a3d6a5fb22d891e89739f52fdabe
+    decision/glossary-keeps-only-distinctions#distinctions: ffafdd4082af87aa964a5ede2428d2f191d079a7da10059c804225c1e2f5438d
+    decision/glossary-keeps-only-distinctions#all: 582672dd62eff88fe7e1062bd8a39a11269df00610b4421ebeed8f893538d2ad
+  authority:
+    decision/exits-on-rows:
+      owner: owner
+      grants: {}
+    decision/file-shape:
+      owner: owner
+      grants: {}
+    decision/finding-names:
+      owner: owner
+      grants: {}
+    decision/five-effects:
+      owner: owner
+      grants: {}
+    decision/glossary-agreed-by-page:
+      owner: owner
+      grants: {}
+    decision/glossary-keeps-only-distinctions:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/exits-on-rows
+      lines:
+      - "decision/exits-on-rows: \"Do a step's exits live only on its rows?\""
+      - '  Common effects: none'
+      - '  Option rows: "Yes; drop step.then; a step that only acts has one otherwise case" [proposed]'
+      - '    Proposal: {"chose": "rows", "why": "Effects always have a home."}'
+      - '    Reviewed option: {"id": "rows", "label": "Yes; drop step.then; a step that only acts has one otherwise case"}'
+      - '    Additional effects: none'
+      - '  Option step-effects: "No; let a step with a plain then hold effects"'
+      - '    Reviewed option: {"id": "step-effects", "label": "No; let a step with a plain then hold effects"}'
+      - '    Additional effects: none'
+      - '  Option both: "Keep both shapes"'
+      - '    Reviewed option: {"id": "both", "label": "Keep both shapes"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/file-shape
+      lines:
+      - 'decision/file-shape: "Is the shape of a kind whose entries live one per file called `file`, not `entity`?"'
+      - '  Common effects: none'
+      - '  Option file: "`shape: file`" [proposed]'
+      - '    Proposal: {"chose": "file", "why": "A shape name says where an entry lives, never what it is."}'
+      - '    Reviewed option: {"id": "file", "label": "`shape: file`"}'
+      - '    Additional effects: none'
+      - '  Option keep: "Keep `shape: entity`"'
+      - '    Reviewed option: {"id": "keep", "label": "Keep `shape: entity`"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/finding-names
+      lines:
+      - 'decision/finding-names: "Do findings and work statuses say what happened in plain words?"'
+      - '  Common effects: none'
+      - '  Option rename: "never-started, link-to-removed; a changed dependency reads changed" [proposed]'
+      - '    Proposal: {"chose": "rename", "why": "dependency is now a kind; orphan and broken-link named the symptom, not what happened."}'
+      - '    Reviewed option: {"id": "rename", "label": "never-started, link-to-removed; a changed dependency reads changed"}'
+      - '    Additional effects: none'
+      - '  Option keep: "Keep orphan, broken-link and dependency changed"'
+      - '    Reviewed option: {"id": "keep", "label": "Keep orphan, broken-link and dependency changed"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/five-effects
+      lines:
+      - 'decision/five-effects: "Which effects may a row have?"'
+      - '  Common effects: none'
+      - '  Option five: "`effect.do`: create, delete, write, transition, tell; count and counter go; a dependency is only told; an effect may carry harm" [proposed]'
+      - '    Proposal: {"chose": "five", "why": "One way to say each change."}'
+      - '    Reviewed option: {"id": "five", "label": "`effect.do`: create, delete, write, transition, tell; count and counter go; a dependency is only told; an effect may carry harm"}'
+      - '    Additional effects: none'
+      - '  Option write-external: "The same, and write on an external stays"'
+      - '    Reviewed option: {"id": "write-external", "label": "The same, and write on an external stays"}'
+      - '    Additional effects: none'
+      - '  Option six: "Keep the six"'
+      - '    Reviewed option: {"id": "six", "label": "Keep the six"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/glossary-agreed-by-page
+      lines:
+      - 'decision/glossary-agreed-by-page: "How does the owner agree to the terms of a glossary captured from documents? — Merged rule: The terms of a captured glossary wait as a count, not as errors; the owner agrees them page by page in a review round."'
+      - '  Common effects: none'
+      - '  Option by-page: "Terms wait as a count; the owner agrees one page of terms at a time with `yes`" [proposed]'
+      - '    Proposal: {"chose": "by-page", "why": "The agent cannot agree for the owner, and a page of terms is a reply the owner can give in one word."}'
+      - '    Reviewed option: {"id": "by-page", "label": "Terms wait as a count; the owner agrees one page of terms at a time with `yes`"}'
+      - '    Additional effects: none'
+      - '  Option all-at-once: "Every term is an error until the owner agrees to all of them"'
+      - '    Reviewed option: {"id": "all-at-once", "label": "Every term is an error until the owner agrees to all of them"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "checks", "src": [{"location": "src/ogy/pages.py#pages", "revision": "unknown"}, {"location": "src/ogy/ops.py#run_waiting", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/glossary-keeps-only-distinctions
+      lines:
+      - "decision/glossary-keeps-only-distinctions: \"Which words belong in ogy's glossary?\""
+      - '  Common effects: none'
+      - '  Option distinctions: "Only distinct words; plain ones leave" [proposed]'
+      - '    Proposal: {"chose": "distinctions", "why": "Plain words (option, agent, skill, capture, card) and names of things (ogy, knowledge base, glossary) carry no meaning beyond English; 30 distinct terms are easier to agree to and to follow."}'
+      - '    Reviewed option: {"id": "distinctions", "label": "Only distinct words; plain ones leave"}'
+      - '    Additional effects: none'
+      - '  Option all: "Keep all 38"'
+      - '    Reviewed option: {"id": "all", "label": "Keep all 38"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "checks"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: f48d75d62d64ceb61726778826a995f52b020ab1aae06e85ab73411961c44395
+at: '2026-12-18T15:37:07.324761+00:00'
+binding: be27e502fa58284279ce4e3144c91f857f40a14312e24421f8f71058fcaa731a

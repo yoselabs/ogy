@@ -1,0 +1,163 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/v3-entry-envelope: aa1ecf0c64a2a4ff08120814d485de7b5b0ddcc9b35f2558f4cc852d5bab138f
+after:
+  decision/v3-entry-envelope: aa1ecf0c64a2a4ff08120814d485de7b5b0ddcc9b35f2558f4cc852d5bab138f
+choice:
+  decision: decision/v3-entry-envelope
+  option: fields
+said: 're-confirmed: In id, kind and area fields beside content'
+receipt:
+  cards:
+  - decision/unserved-step-is-work
+  - decision/unused-actor-entity-handler
+  - decision/v3-convert-review-grain
+  - decision/v3-entry-envelope
+  - decision/v3-history-layout
+  targets: {}
+  effects:
+    decision/unserved-step-is-work#work: 5efed0c65d20d7dc901bb63b8db85a0ea49ce7645e7f174f78a11c4ae421788e
+    decision/unserved-step-is-work#error: a9348da9eb1cfc593656367d1235fdc366d9599ddbc6b49cb057cfb386884740
+    decision/unused-actor-entity-handler#yes: 6ef98146c153d916af451c26b93ff5a96fc9b832e50e2bd01c3773394b51f456
+    decision/unused-actor-entity-handler#no: 8b19893334f892811eb2ba155f17dc376db134c6a317567e7d4b6bde8c94c89c
+    decision/unused-actor-entity-handler#yes-handler-performs: babc8949628822c85f85d844d49de75233722e310c3500202d61d5baad8b0e38
+    decision/v3-convert-review-grain#per-row-area: a6648e84ab7fdf84f601a10b5c92b1176a77e84e79a82cf12d39ff978faef2e2
+    decision/v3-convert-review-grain#per-area: 61fc50d5f6c57e6ef700948109b654054bd5bc1f389ed3877ca8c6ae53cf2230
+    decision/v3-convert-review-grain#per-answer: b63d3155ded9aa0e6e568e3d2dd91e4ae60990d16f5a836294ab4c1be1ca81f7
+    decision/v3-entry-envelope#fields: 7467af1c59b1dca40fabcf2644bab9b32ad4aa7ce8b7b2792c7762a925b14078
+    decision/v3-entry-envelope#outer-key: eea9a3331149a2fc335a47e6f824218cc189ac515623b2a91423f603e092643a
+    decision/v3-entry-envelope#path-only: 5a5f6303fde2774c74e8abdbab2de4da431b983a6111c36b378fff4e4d2a32bf
+    decision/v3-entry-envelope#both: f0b1efc304254cf24e3b914b3d5374b193983de5064abe0bdcd8899bf191a1a0
+    decision/v3-history-layout#event-files: e03805dd69e96ab09a9b47e45b5b30f1cc97aabae9145a2ef4fbbe697b25d20b
+    decision/v3-history-layout#history-plus-content: e46a18afe4b3df2c82e7a83f36eb8db6a329022a5feb74d2f5ea7e26e41067cc
+    decision/v3-history-layout#single-file: e3ad4ce5a449261ac649af609c20e98315d8006205fa7a820036b627cd36b89c
+    decision/v3-history-layout#decision-embedded: b2a170605fb689623f803ae7a20e1cacc40e065a5779ac8999e07e83a62e2f71
+  authority:
+    decision/unserved-step-is-work:
+      owner: owner
+      grants: {}
+    decision/unused-actor-entity-handler:
+      owner: owner
+      grants: {}
+    decision/v3-convert-review-grain:
+      owner: owner
+      grants: {}
+    decision/v3-entry-envelope:
+      owner: owner
+      grants: {}
+    decision/v3-history-layout:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/unserved-step-is-work
+      lines:
+      - 'decision/unserved-step-is-work: "Is an actor step that no interface serves a finding or work left?"'
+      - '  Common effects: none'
+      - '  Option work: "Work left, declared in the kind file with work true" [proposed]'
+      - '    Proposal: {"chose": "work", "why": "A step captured before its screen is built is not wrong; it is still to build."}'
+      - '    Reviewed option: {"id": "work", "label": "Work left, declared in the kind file with work true"}'
+      - '    Additional effects: none'
+      - '  Option error: "A check error, as before"'
+      - '    Reviewed option: {"id": "error", "label": "A check error, as before"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/unused-actor-entity-handler
+      lines:
+      - 'decision/unused-actor-entity-handler: "Do actors, entities and handlers that nothing uses (an actor no step or goal names, an entity no attribute or row reads, a handler that performs no row) become work `unused`, as rules, quantities and enums already are?"'
+      - '  Common effects: none'
+      - '  Option yes: "Each of the three kinds declares an unused work requirement"'
+      - '    Reviewed option: {"id": "yes", "label": "Each of the three kinds declares an unused work requirement"}'
+      - '    Additional effects: none'
+      - '  Option no: "Leave them as they are"'
+      - '    Reviewed option: {"id": "no", "label": "Leave them as they are"}'
+      - '    Additional effects: none'
+      - '  Option yes-handler-performs: "Each of the three declares unused work: an actor nothing links to; an entity nothing outside its own parts links to; a handler that performs no row (not a handler nothing links to: no handler has an inbound link)." [proposed]'
+      - '    Proposal: {"chose": "yes-handler-performs", "why": "An orphan stays invisible otherwise (fix-the-class); a check written on inbound links would flag all 11 handlers."}'
+      - '    Reviewed option: {"id": "yes-handler-performs", "label": "Each of the three declares unused work: an actor nothing links to; an entity nothing outside its own parts links to; a handler that performs no row (not a handler nothing links to: no handler has an inbound link)."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/v3-convert-review-grain
+      lines:
+      - 'decision/v3-convert-review-grain: "In that conversion review, how many answers go on one review card?"'
+      - '  Common effects: none'
+      - '  Option per-row-area: "One review card per design-v3 §9 disposition row and area" [proposed]'
+      - '    Proposal: {"chose": "per-row-area", "why": "Review cards stay about one kind of change, so a yes means something, yet there are tens of review cards, not hundreds."}'
+      - '    Reviewed option: {"id": "per-row-area", "label": "One review card per design-v3 §9 disposition row and area"}'
+      - '    Additional effects: none'
+      - '  Option per-area: "One review card per area"'
+      - '    Reviewed option: {"id": "per-area", "label": "One review card per area"}'
+      - '    Additional effects: none'
+      - '  Option per-answer: "One review card per answer"'
+      - '    Reviewed option: {"id": "per-answer", "label": "One review card per answer"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/v3-convert-v1-answers"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/v3-entry-envelope
+      lines:
+      - 'decision/v3-entry-envelope: "Where does a v3 entry file say what it is?"'
+      - '  Common effects: none'
+      - '  Option fields: "Fields id, kind and area beside the content" [proposed]'
+      - "    Proposal: {\"chose\": \"fields\", \"why\": \"The loader already checks these fields against the path; one layout for every reader; Astra's 52 files are rewritten, Sol's 54 stay.\"}"
+      - '    Reviewed option: {"id": "fields", "label": "Fields id, kind and area beside the content"}'
+      - '    Additional effects: none'
+      - '  Option outer-key: "One outer kind/id key holding the content"'
+      - '    Reviewed option: {"id": "outer-key", "label": "One outer kind/id key holding the content"}'
+      - '    Additional effects: none'
+      - '  Option path-only: "The file path alone, as v1 files do"'
+      - '    Reviewed option: {"id": "path-only", "label": "The file path alone, as v1 files do"}'
+      - '    Additional effects: none'
+      - '  Option both: "The loader accepts fields and the outer key"'
+      - '    Reviewed option: {"id": "both", "label": "The loader accepts fields and the outer key"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "storage", "because": ["decision/storage-is-a-projection", "decision/rigid-where-checked"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/v3-history-layout
+      lines:
+      - 'decision/v3-history-layout: "How does a v3 base store its durable event history on disk?"'
+      - '  Common effects: none'
+      - '  Option event-files: "One file per event plus content files named by fingerprint" [proposed]'
+      - '    Proposal: {"chose": "event-files", "heard": "Ask Fable and Astra; I would not mind continuing with the initial design", "why": "Fable and Astra both pick the designed history over an answer trail inside decisions: receipts span several decisions and states never committed must be recoverable (slices 18, 25, 29), which Git cannot do. Trimmed: decision files hold no answer field (slice 19 removes the inline path), event identity is separate from content identity, and forked answers after a merge are reported, not ordered by time."}'
+      - '    Reviewed option: {"id": "event-files", "label": "One file per event plus content files named by fingerprint"}'
+      - '    Additional effects: none'
+      - '  Option history-plus-content: "One history file plus immutable content files"'
+      - '    Reviewed option: {"id": "history-plus-content", "label": "One history file plus immutable content files"}'
+      - '    Additional effects: none'
+      - '  Option single-file: "One YAML file holding events and content"'
+      - '    Reviewed option: {"id": "single-file", "label": "One YAML file holding events and content"}'
+      - '    Additional effects: none'
+      - '  Option decision-embedded: "No history store: each decision keeps its own answer trail, each area a reserved-id list"'
+      - '    Reviewed option: {"id": "decision-embedded", "label": "No history store: each decision keeps its own answer trail, each area a reserved-id list"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/v3-reservation-evidence"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: dabbdfdffd53a47bde38d3f8b6c30e98c8fd4069a04bae1fe0f4869431d2653f
+at: '2026-12-18T16:33:14.842119+00:00'
+binding: 31867536abb07b852ccde0d28d11d1df649e7d549fff69ff8f823c0ca0a69a45

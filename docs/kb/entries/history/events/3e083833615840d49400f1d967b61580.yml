@@ -1,0 +1,167 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/rule-constrains: 17ad3f4499ae6ed5b9622a433e34bc3dea0a2f10f7e059c302baf8133115c6b4
+after:
+  decision/rule-constrains: 17ad3f4499ae6ed5b9622a433e34bc3dea0a2f10f7e059c302baf8133115c6b4
+choice:
+  decision: decision/rule-constrains
+  option: split-and-home
+said: 're-confirmed: Constrains for data, satisfies for behaviour kinds'
+receipt:
+  cards:
+  - decision/reply-names-a-card
+  - decision/repository-kinds
+  - decision/review-all-fills-the-round
+  - decision/rows-are-a-family
+  - decision/rule-constrains
+  targets: {}
+  effects:
+    decision/reply-names-a-card#address-or-number: 7086ebf2eccddf55916ca20a37bd8b7734326a86bbf65ef3543ff4cfdbb08c83
+    decision/reply-names-a-card#number-only: c0f0a59cf25f4c6043a19cdb8153572cb8c060d0b2ee917ffdd042c31fabec52
+    decision/repository-kinds#not-now: ff01f0bd76229ff99cac12d4cd22f2cdfa1f4e5b621fc6423af510d09c166e87
+    decision/repository-kinds#repo-kinds: 3b7a04ac8f0a39a3aefa5d99fdd1653a1f77dab09d34eb515e6813bd206e6886
+    decision/repository-kinds#own-folder: 0c0776a3fc43d4b37868abbe058ccf023859ee2bae9e996e0d7d861d76461c56
+    decision/review-all-fills-the-round#accepted: d932a718f0db1b4c615a8bee320331d1140d4210041586395f9d7668f88339f5
+    decision/review-all-fills-the-round#text-only: 2504cd32cf18310f6b53df451ce7e6e19e09dba53534f8b2f0fb35e4906ac3f0
+    decision/rows-are-a-family#family: 304ab62937add3905add685422b82e2347ed15d70a384a2d0f904a7105a041c0
+    decision/rows-are-a-family#term-only: 13753aed14c65d4cbb7a0867088e56194acb5543b517d1ddf749c07af4134b8b
+    decision/rows-are-a-family#one-kind: c9404bde03995134a62151d048faee91a8a8563d051bd387950dc24188f57c90
+    decision/rows-are-a-family#set-in-flow: bd21fbfe986e33cd55361c81f1fddfbc35b345b969020b59564b9789207e9396
+    decision/rule-constrains#split: 0510e2a393210dd2c7ca9a0d08723fb2e085594e359cab05a3a9bd85d08bfbd5
+    decision/rule-constrains#common: 1d2632500cc354695e1203731f59d7fc4c25551d7a09dbda180902f0bb6136e0
+    decision/rule-constrains#area-and-system-satisfy: e6920cdacd1c675b7a498d6765f405e3eca100bbe19f701222c956023253c86a
+    decision/rule-constrains#requirement-kind: dd9c47879592f9ed2c352ca6ca0291e748f891075370b3ffecc0607b06f70cdc
+    decision/rule-constrains#split-whole-product-by-proof: 84c4a3e71ef3a26df4ff8ed60b3799bfbdf90e8c12d6bbededdf8359bd05c27f
+    decision/rule-constrains#split-and-home: 568c8cfad36eee168789f49d8ba9f04419588e44366cff95e72313de73d60ee1
+  authority:
+    decision/reply-names-a-card:
+      owner: owner
+      grants: {}
+    decision/repository-kinds:
+      owner: owner
+      grants: {}
+    decision/review-all-fills-the-round:
+      owner: owner
+      grants: {}
+    decision/rows-are-a-family:
+      owner: owner
+      grants: {}
+    decision/rule-constrains:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/reply-names-a-card
+      lines:
+      - 'decision/reply-names-a-card: "Does a reply name a review card only by its number in the round, or also by its address?"'
+      - '  Common effects: none'
+      - '  Option address-or-number: "A reply names a review card by its number or by its address (yes 3, or yes `product/review/pain/guesses-look-decided`; a question by its decision address)" [proposed]'
+      - '    Proposal: {"chose": "address-or-number", "why": "A number is a position that moves when the queue changes; an address does not. Capability apply-a-reply realizes goal requirements-agreed, which answers pain guesses-look-decided."}'
+      - '    Reviewed option: {"id": "address-or-number", "label": "A reply names a review card by its number or by its address (yes 3, or yes `product/review/pain/guesses-look-decided`; a question by its decision address)"}'
+      - '    Additional effects: none'
+      - '  Option number-only: "As today: numbers in the round only"'
+      - '    Reviewed option: {"id": "number-only", "label": "As today: numbers in the round only"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli", "because": ["pain/guesses-look-decided"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/repository-kinds
+      lines:
+      - 'decision/repository-kinds: "May a repository define its own kinds in its ontology?"'
+      - '  Common effects: none'
+      - '  Option not-now: "No custom kinds for now; perhaps later"'
+      - '    Reviewed option: {"id": "not-now", "label": "No custom kinds for now; perhaps later"}'
+      - '    Additional effects: none'
+      - '  Option repo-kinds: "A repository extends the ontology with its own kinds"'
+      - '    Reviewed option: {"id": "repo-kinds", "label": "A repository extends the ontology with its own kinds"}'
+      - '    Additional effects: none'
+      - '  Option own-folder: "A repository may bring its own kinds: it names an ontology folder of its own, as the code does today; a shipped name gives the shipped kinds" [proposed]'
+      - "    Proposal: {\"chose\": \"own-folder\", \"heard\": \"Agrees with Fable's card: a repository may bring its own kinds, as the code does today.\", \"why\": \"The code reads an ontology name holding a `/` as a folder in the repository (src/ogy/ontology.py, `named`), so the rule set by not-now is false; the answer carried the note later, perhaps yes.\"}"
+      - '    Reviewed option: {"id": "own-folder", "label": "A repository may bring its own kinds: it names an ontology folder of its own, as the code does today; a shipped name gives the shipped kinds"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/review-all-fills-the-round
+      lines:
+      - 'decision/review-all-fills-the-round: "Is the --all option of ogy review an accepted input of that command that fills the field everything of the review round it saves (the field a bare yes is refused on), or does the field stay unlinked in the ontology while --all is only text in the command line?"'
+      - '  Common effects: none'
+      - '  Option accepted: "--all is an accepted input of ogy review: the interface accepts the field everything, which --all fills" [proposed]'
+      - '    Proposal: {"chose": "accepted", "heard": "Looking at the field everything, wants to see where --all appears and what happens with the field.", "why": "A bare yes is refused because of this field; the board and the checks can only show what fills it if the interface says so."}'
+      - '    Reviewed option: {"id": "accepted", "label": "--all is an accepted input of ogy review: the interface accepts the field everything, which --all fills"}'
+      - '    Additional effects: none'
+      - '  Option text-only: "--all stays text in the command line; the field everything is not linked to it"'
+      - '    Reviewed option: {"id": "text-only", "label": "--all stays text in the command line; the field everything is not linked to it"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/rows-are-a-family
+      lines:
+      - 'decision/rows-are-a-family: "Choice, case and timeout share satisfies, then, effects and a performing handler, and the list \"case, choice, timeout\" is written in 8 kind files and in ontology.py. Does the ontology get one name for the three (a family that a link may target), does the word only enter the glossary, or do the three merge into one kind?"'
+      - '  Common effects: none'
+      - '  Option family: "`row` names the three kinds the flow already declares (choice, case, timeout); a link or a rule may name `row` once; the word enters the glossary. No merge into one kind"'
+      - '    Reviewed option: {"id": "family", "label": "`row` names the three kinds the flow already declares (choice, case, timeout); a link or a rule may name `row` once; the word enters the glossary. No merge into one kind"}'
+      - '    Additional effects: none'
+      - '  Option term-only: "`row` is a glossary word only; the triple stays written out where it is used"'
+      - '    Reviewed option: {"id": "term-only", "label": "`row` is a glossary word only; the triple stays written out where it is used"}'
+      - '    Additional effects: none'
+      - '  Option one-kind: "One kind `row` with a `trigger` value (choice, case, timeout) and the fields optional by trigger"'
+      - '    Reviewed option: {"id": "one-kind", "label": "One kind `row` with a `trigger` value (choice, case, timeout) and the fields optional by trigger"}'
+      - '    Additional effects: none'
+      - "  Option set-in-flow: \"The workflow kind's flow block names the set of its three row kinds once (choice, case, timeout); that name is accepted wherever kinds are listed; the 4 rules that are the same on all three are written once for it, the 2 that differ stay; fields stay on each kind; no parent kind; `row` is the glossary word, and a line of ogy work is a work item\" [proposed]"
+      - '    Proposal: {"chose": "set-in-flow", "heard": "Semantics is king: if choice, case and timeout are separate they are processed differently; keep the engine generic.", "why": "The three are processed differently (which may sit on which step; each has its own required field), so they stay three kinds. The flow block already owns them; naming the set there once removes the triple from 9 kind files with one owner. A parent kind would give the set two owners. Before (2026-11-27, earlier today): family."}'
+      - "    Reviewed option: {\"id\": \"set-in-flow\", \"label\": \"The workflow kind's flow block names the set of its three row kinds once (choice, case, timeout); that name is accepted wherever kinds are listed; the 4 rules that are the same on all three are written once for it, the 2 that differ stay; fields stay on each kind; no parent kind; `row` is the glossary word, and a line of ogy work is a work item\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/rule-constrains
+      lines:
+      - 'decision/rule-constrains: "How does a rule name what it is about?"'
+      - '  Common effects: none'
+      - '  Option split: "constrains for data kinds, satisfies only for behaviour kinds"'
+      - '    Reviewed option: {"id": "split", "label": "constrains for data kinds, satisfies only for behaviour kinds"}'
+      - '    Additional effects: none'
+      - '  Option common: "satisfies on every kind, no constrains"'
+      - '    Reviewed option: {"id": "common", "label": "satisfies on every kind, no constrains"}'
+      - '    Additional effects: none'
+      - '  Option area-and-system-satisfy: "`satisfies` may also come from an area and from a system; every behaviour entry inside is then held to the rule (computed); the choice of one part or one interface stays as it is; data kinds keep `constrains`"'
+      - '    Reviewed option: {"id": "area-and-system-satisfy", "label": "`satisfies` may also come from an area and from a system; every behaviour entry inside is then held to the rule (computed); the choice of one part or one interface stays as it is; data kinds keep `constrains`"}'
+      - '    Additional effects: none'
+      - '  Option requirement-kind: "A new kind for requirements that hold for a whole area or system; rule stays for one part"'
+      - '    Reviewed option: {"id": "requirement-kind", "label": "A new kind for requirements that hold for a whole area or system; rule stays for one part"}'
+      - '    Additional effects: none'
+      - '  Option split-whole-product-by-proof: "`split` stays: `constrains` for data kinds, `satisfies` from behaviour kinds only. A rule that holds for the whole product names nothing and carries a `proof`; the unused check reads a proof like a satisfier. An area or a system is no satisfier; ask again when three rules are each linked from every behaviour entry of one area."'
+      - '    Reviewed option: {"id": "split-whole-product-by-proof", "label": "`split` stays: `constrains` for data kinds, `satisfies` from behaviour kinds only. A rule that holds for the whole product names nothing and carries a `proof`; the unused check reads a proof like a satisfier. An area or a system is no satisfier; ask again when three rules are each linked from every behaviour entry of one area."}'
+      - '    Additional effects: none'
+      - '  Option split-and-home: "constrains for data kinds, satisfies from behaviour kinds; a rule that names nothing holds for its area, or for the whole layer when it lives in shared, and stands by its proof; rule joins the kinds that may live in shared" [proposed]'
+      - '    Proposal: {"chose": "split-and-home", "heard": "Some rules are global and apply to everything; how would we find a rule linked to nothing?", "why": "The two links run opposite ways for a reason: a changed rule makes the behaviour held to it work, changed data makes the rule work. A global rule needs a home that a work brief can reach: its area, or shared for the layer. Before (2026-11-25): split-whole-product-by-proof, which gave a global rule no home."}'
+      - '    Reviewed option: {"id": "split-and-home", "label": "constrains for data kinds, satisfies from behaviour kinds; a rule that names nothing holds for its area, or for the whole layer when it lives in shared, and stands by its proof; rule joins the kinds that may live in shared"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 751510c887bf2dd4d00ab12b6f4a9dfed0547687f7dbcf6a734cc984161668a8
+at: '2026-12-18T16:19:28.628239+00:00'
+binding: f1767a27d69f0b77d1dd0d5693883c8e7cb35d78d10c736bad9f2d63787e67ed

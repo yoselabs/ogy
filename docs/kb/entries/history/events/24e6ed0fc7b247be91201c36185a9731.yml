@@ -1,0 +1,97 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/one-word-each: 1dba45e4ed4a715d5092eaf998828220b9a7e7d68ec0418ba380cbe612861398
+after:
+  decision/one-word-each: 1dba45e4ed4a715d5092eaf998828220b9a7e7d68ec0418ba380cbe612861398
+choice:
+  decision: decision/one-word-each
+  option: terms
+said: 're-confirmed: Glossary term each, renaming the clashing use'
+receipt:
+  cards:
+  - decision/one-card-per-parent
+  - decision/one-word-each
+  - decision/one-write-path
+  targets: {}
+  effects:
+    decision/one-card-per-parent#parent: 5d52339a19c2d9c1e8fd597a23663f40f335221c5ddb2feb8b74bb9c67bf7486
+    decision/one-card-per-parent#part: 614737a9ddcdec1f697c9490caaabc678fb736a259a1be261994eb222e099316
+    decision/one-word-each#terms: a127bd39be50671c9953ff1a564a0deac5c577da092637aa330bf0957b9fc6c4
+    decision/one-word-each#qualified: 660e2891e414ae1258406472ad7f080e31f9965712a808481ac01bbdd6a7d0b3
+    decision/one-word-each#leave: 8f5d64d20d4f7dea8c7dc17a4d115031b4de62e2cd51981fba7ab4b602b4f899
+    decision/one-write-path#put: 29394793884e217ff0307329b21e8b73732e0261eacb4f6ce24af8a8549ff54f
+    decision/one-write-path#new-from-file: fb437bb83d4a6184b8e5c8e26e76f169ee661e67ab0b7825dc387a6bd31be91d
+  authority:
+    decision/one-card-per-parent:
+      owner: owner
+      grants: {}
+    decision/one-word-each:
+      owner: owner
+      grants: {}
+    decision/one-write-path:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/one-card-per-parent
+      lines:
+      - 'decision/one-card-per-parent: "Does the owner agree to a workflow or an entity once, on one review card that lists its steps, ends, states and attributes? — Merged rule: A workflow or an entity is one review card that lists its parts; one yes agrees to the parent and every part."'
+      - '  Common effects: none'
+      - '  Option parent: "One review card per parent, its parts listed on it; one yes covers them" [proposed]'
+      - "    Proposal: {\"chose\": \"parent\", \"why\": \"The owner's time is the scarce thing.\"}"
+      - '    Reviewed option: {"id": "parent", "label": "One review card per parent, its parts listed on it; one yes covers them"}'
+      - '    Additional effects: none'
+      - '  Option part: "One review card per part"'
+      - '    Reviewed option: {"id": "part", "label": "One review card per part"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/one-word-each
+      lines:
+      - 'decision/one-word-each: "Five words carry two meanings in the kinds, the glossary and agents.md: `card`, context, row, proposal and unused. How is each resolved?"'
+      - '  Common effects: none'
+      - '  Option terms: "A glossary term per word, and the clashing use renamed: interface `includes` described as parts not `cards`; a waiting AI entry is \"decided by AI\"; a pain no goal answers is `unanswered`; row gets its term; context keeps the decision meaning" [proposed]'
+      - '    Proposal: {"chose": "terms", "why": "An agent reads one meaning per word (principle intuitive-for-ai)."}'
+      - '    Reviewed option: {"id": "terms", "label": "A glossary term per word, and the clashing use renamed: interface `includes` described as parts not `cards`; a waiting AI entry is \"decided by AI\"; a pain no goal answers is `unanswered`; row gets its term; context keeps the decision meaning"}'
+      - '    Additional effects: none'
+      - '  Option qualified: "Qualified terms only (review card, board card), the uses unchanged"'
+      - '    Reviewed option: {"id": "qualified", "label": "Qualified terms only (review card, board card), the uses unchanged"}'
+      - '    Additional effects: none'
+      - '  Option leave: "As today"'
+      - '    Reviewed option: {"id": "leave", "label": "As today"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/intuitive-for-ai", "decision/words-from-known-tools"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/one-write-path
+      lines:
+      - 'decision/one-write-path: "Is there one command to create and update entries, taking an array of records? — Merged rule: `ogy put` is the one write path for creating and updating entries; it takes an array of records."'
+      - '  Common effects: none'
+      - '  Option put: "One command, `ogy put`, creates or updates entries from an array of records" [proposed]'
+      - '    Proposal: {"chose": "put", "why": "One path is easier to learn and to check than two."}'
+      - '    Reviewed option: {"id": "put", "label": "One command, `ogy put`, creates or updates entries from an array of records"}'
+      - '    Additional effects: none'
+      - '  Option new-from-file: "`new --from <file>` for many entries, `set` for updates"'
+      - '    Reviewed option: {"id": "new-from-file", "label": "`new --from <file>` for many entries, `set` for updates"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "src": [{"location": "src/ogy/put.py#put", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: ec277184174797b21f373f50a24eee66d96ffe64744dcd4126137821dfcb1ecf
+at: '2026-12-18T16:02:28.842991+00:00'
+binding: 332a5e1f625e6afd6ebacc9a100ed4166f22af111bed0e525738174acdf0bd68

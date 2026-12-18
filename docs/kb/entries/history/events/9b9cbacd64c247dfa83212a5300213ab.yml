@@ -1,0 +1,213 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/dependency-realizes-actor: 5a4e2dba0f4da319a8ab1cc236f30f4173737cb793e472d25880e59d1183e192
+after:
+  decision/dependency-realizes-actor: 5a4e2dba0f4da319a8ab1cc236f30f4173737cb793e472d25880e59d1183e192
+choice:
+  decision: decision/dependency-realizes-actor
+  option: realizes
+said: 're-confirmed: A program actor, realized by a dependency'
+receipt:
+  cards:
+  - decision/command-inputs-are-accepted
+  - decision/context-form
+  - decision/create-on-a-lifecycle
+  - decision/create-writes-attributes
+  - decision/dependency-realizes-actor
+  - decision/derive-justification
+  - decision/design-waits-in-do-now
+  targets: {}
+  effects:
+    decision/command-inputs-are-accepted#text-only: 6e5215cefb66200f6be1f808c50efd7eef4df3a4ee8ea93148558f163dffacf8
+    decision/command-inputs-are-accepted#checked: 7af5f4db8dc68dae7e0fdc441fc32d5dc226bab2a87ae91d79f587e53f0d3abf
+    decision/context-form#area-field: 29f7676671ef4ec0096a01ddf468bffe45c5247be604a2e24b45d6bd29b59362
+    decision/context-form#own-kind: ae5e8ee9f76871e31435412dd5ca679c3d5f26e5169da49aca438e7fe0712862
+    decision/context-form#viewer-only: cdb7c02aede5740fa7d9d63fb324018b62c0c45eac73cbce0469f957e94a03cf
+    decision/context-form#defer: 49fb4c6f7e2b4dee33d7d02293d21a697f3519a486c13a4b046dfe9d008e76f9
+    decision/context-form#system-kind: add98f205e5e91e609bafe06203adec1fa4ffb47911106286fd9dd1c392f0047
+    decision/context-form#computed-until-second-system: 7b538215cd3ec31ad1c3841ab01e04fc9bc80215767076e8255adab10c4cde27
+    decision/context-form#one-kb-each: 22a31a74649cb7508bf158205c7fa89c5635fc25c1c977939f6d8fc29639b17c
+    decision/create-on-a-lifecycle#create-always: 4bf43068f6d7c0aec2105a7f7bb5be12fffe577cf242d3395056f1be8e182784
+    decision/create-on-a-lifecycle#transition-creates: 8691d4684717693edf120b1e66d16ac7ced5fbce12d38dc4e954892ac99d4492
+    decision/create-writes-attributes#counted: ad5b7508571668ccbdfa0dfa28ba3199173001caf34a5c22499c06a036e2b528
+    decision/create-writes-attributes#not-counted: c79c623088255bb97ba558525a64e44d867455dfd1f6c7ac3efdf54ac6f0678f
+    decision/dependency-realizes-actor#realizes: 9e412d9ee57d7b48516e4a3b2ccd03e280df47133d1dcb3fbed7d44728bbccdb
+    decision/dependency-realizes-actor#dependency: d30501c362d57ae27fdd4c36a2f9df609fe8709a4c045c1a82e973fd44af75fd
+    decision/derive-justification#derived-chain: 2bf1a9270214ae8971531664e162a636958e73e78ba0cb2104f889b448ad2d42
+    decision/derive-justification#explicit-reason: d4729ee0d3d29123bb14bf3c49c460c2301894af4ae9ceaea3a582baff8c88b2
+    decision/derive-justification#not-at-all: dd3fc337a9c929269a5f0e68a0c4ca173c0b7120da3f89263311176d5abd452a
+    decision/design-waits-in-do-now#exceptions-only: 3ff768ffc31aee4301a0483422d2c96149211099a2c951458fdbef24be854d9f
+    decision/design-waits-in-do-now#after-build: ad2cef8ae4dee9cbfc3ef03ccb65908d892a91496a72f4757fe1425a786257c0
+    decision/design-waits-in-do-now#as-ordered: 739e48ba4b79c046dba17e4976478806cfd44d7724b852cced250a918a880faf
+  authority:
+    decision/command-inputs-are-accepted:
+      owner: owner
+      grants: {}
+    decision/context-form:
+      owner: owner
+      grants: {}
+    decision/create-on-a-lifecycle:
+      owner: owner
+      grants: {}
+    decision/create-writes-attributes:
+      owner: owner
+      grants: {}
+    decision/dependency-realizes-actor:
+      owner: owner
+      grants: {}
+    decision/derive-justification:
+      owner: owner
+      grants: {}
+    decision/design-waits-in-do-now:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/command-inputs-are-accepted
+      lines:
+      - 'decision/command-inputs-are-accepted: "A command line interface says how it is invoked in `invoked_as` (for example `library borrow <tool> <member>`) and may link the data it takes in with `accepts`. Must every placeholder in `invoked_as` be matched by an accepted entity or attribute, with ogy check reporting one that is not?"'
+      - '  Common effects: none'
+      - '  Option text-only: "No: invoked_as is documentation; accepts says the data on its own"'
+      - '    Reviewed option: {"id": "text-only", "label": "No: invoked_as is documentation; accepts says the data on its own"}'
+      - '    Additional effects: none'
+      - '  Option checked: "Yes: each placeholder must be matched by an accepted entity or attribute, and check reports one that is not" [proposed]'
+      - '    Proposal: {"chose": "checked", "heard": "Asked whether tool and member in a command are only text, or data the ontology defines and the board could draw as inputs.", "why": "A command whose placeholders are not linked to data cannot be drawn as inputs, impact-checked or compared with the entities it changes; the match is cheap to check."}'
+      - '    Reviewed option: {"id": "checked", "label": "Yes: each placeholder must be matched by an accepted entity or attribute, and check reports one that is not"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/context-form
+      lines:
+      - 'decision/context-form: "The owner answered that areas group into contexts. Is a context a field of an area, its own kind, or only something the viewer computes?"'
+      - '  Common effects: none'
+      - '  Option area-field: "A field of area naming its context, with a new word that is not context"'
+      - '    Reviewed option: {"id": "area-field", "label": "A field of area naming its context, with a new word that is not context"}'
+      - '    Additional effects: none'
+      - '  Option own-kind: "A kind of its own that areas link to"'
+      - '    Reviewed option: {"id": "own-kind", "label": "A kind of its own that areas link to"}'
+      - '    Additional effects: none'
+      - '  Option viewer-only: "Nothing in the ontology; the board lets the owner group areas and keeps that outside the knowledge base"'
+      - '    Reviewed option: {"id": "viewer-only", "label": "Nothing in the ontology; the board lets the owner group areas and keeps that outside the knowledge base"}'
+      - '    Additional effects: none'
+      - '  Option defer: "Nothing for now; decide when the board filters by it"'
+      - '    Reviewed option: {"id": "defer", "label": "Nothing for now; decide when the board filters by it"}'
+      - '    Additional effects: none'
+      - '  Option system-kind: "A kind `system`: one thing the owner ships and names, with a sentence (`says`); areas of both layers link to it with a new field `area.system`; a system holds rules and cites principles"'
+      - '    Reviewed option: {"id": "system-kind", "label": "A kind `system`: one thing the owner ships and names, with a sentence (`says`); areas of both layers link to it with a new field `area.system`; a system holds rules and cites principles"}'
+      - '    Additional effects: none'
+      - '  Option computed-until-second-system: "Nothing stored now: which product areas a software area builds is computed from `performs`, `serves` and `offers` and printed with the area; a kind for what the owner ships is asked again when one knowledge base holds two shipped things that share no handler." [proposed]'
+      - '    Proposal: {"chose": "computed-until-second-system", "why": "One shipped thing today; system-word and proportion-home propose no kind; the product-to-software link is computed from performs, serves and offers."}'
+      - '    Reviewed option: {"id": "computed-until-second-system", "label": "Nothing stored now: which product areas a software area builds is computed from `performs`, `serves` and `offers` and printed with the area; a kind for what the owner ships is asked again when one knowledge base holds two shipped things that share no handler."}'
+      - '    Additional effects: none'
+      - '  Option one-kb-each: "Each shipped thing keeps its own knowledge base with both layers; another one reads its product interfaces as its dependencies. No kind for a shipped thing inside one knowledge base. Asked when a second knowledge base exists"'
+      - '    Reviewed option: {"id": "one-kb-each", "label": "Each shipped thing keeps its own knowledge base with both layers; another one reads its product interfaces as its dependencies. No kind for a shipped thing inside one knowledge base. Asked when a second knowledge base exists"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/create-on-a-lifecycle
+      lines:
+      - 'decision/create-on-a-lifecycle: "The effect guidance says a transition without `from` creates an entity with a lifecycle and a create is only for an entity without one, yet `software/ontology/decision/never-written` counts only a create as writing the attributes. Which one brings an entity into being?"'
+      - '  Common effects: none'
+      - '  Option create-always: "A create brings any entity into being and writes its attributes; a delete ends any entity; a transition without `from` only names the state the entity is created in, and it is work `unused` until some row creates its entity. The guidance changes; no entry moves." [proposed]'
+      - '    Proposal: {"chose": "create-always", "why": "It agrees with the answer create-writes-attributes and the never-written path, so no data and no check changes meaning."}'
+      - '    Reviewed option: {"id": "create-always", "label": "A create brings any entity into being and writes its attributes; a delete ends any entity; a transition without `from` only names the state the entity is created in, and it is work `unused` until some row creates its entity. The guidance changes; no entry moves."}'
+      - '    Additional effects: none'
+      - "  Option transition-creates: \"A transition without `from` creates an entity with a lifecycle and counts as writing its attributes; a create names only an entity without one. The fixture's borrow row drops its create.\""
+      - "    Reviewed option: {\"id\": \"transition-creates\", \"label\": \"A transition without `from` creates an entity with a lifecycle and counts as writing its attributes; a create names only an entity without one. The fixture's borrow row drops its create.\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/create-writes-attributes
+      lines:
+      - 'decision/create-writes-attributes: "Does creating an entity write its attributes, for `software/ontology/decision/never-written`?"'
+      - '  Common effects: none'
+      - '  Option counted: "A create effect on the entity writes its attributes" [proposed]'
+      - '    Proposal: {"chose": "counted", "why": "Creating a record sets its facts; otherwise every created entity needs a second write effect."}'
+      - '    Reviewed option: {"id": "counted", "label": "A create effect on the entity writes its attributes"}'
+      - '    Additional effects: none'
+      - '  Option not-counted: "Only a write effect or an accepting interface writes an attribute"'
+      - '    Reviewed option: {"id": "not-counted", "label": "Only a write effect or an accepting interface writes an attribute"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/dependency-realizes-actor
+      lines:
+      - 'decision/dependency-realizes-actor: "How does the product layer name an outside system the product tells?"'
+      - '  Common effects: none'
+      - '  Option realizes: "A program actor that rows tell; the dependency realizes it and the handler uses the dependency" [proposed]'
+      - '    Proposal: {"chose": "realizes", "why": "Swapping a vendor then touches software only."}'
+      - '    Reviewed option: {"id": "realizes", "label": "A program actor that rows tell; the dependency realizes it and the handler uses the dependency"}'
+      - '    Additional effects: none'
+      - '  Option dependency: "Rows tell the dependency directly"'
+      - '    Reviewed option: {"id": "dependency", "label": "Rows tell the dependency directly"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/derive-justification
+      lines:
+      - 'decision/derive-justification: "When someone asks why a status, a transition or a field exists, does ogy answer by deriving a chain from links it already has (transition, case, workflow, capability, goal, principle or decision) and report an item with no chain as unjustified work, or by an explicit reason stored on each item, or not at all?"'
+      - '  Common effects: none'
+      - '  Option derived-chain: "Derive the chain from existing links; an item with no chain is unjustified work, never an error" [proposed]'
+      - '    Proposal: {"chose": "derived-chain", "heard": "Someone could ask why we have this status or transition; the ontology should answer without a stored answer everywhere.", "why": "No duplicated reasons; gaps show as work, like unused and unrealized do today; the board can draw the chain on hover."}'
+      - '    Reviewed option: {"id": "derived-chain", "label": "Derive the chain from existing links; an item with no chain is unjustified work, never an error"}'
+      - '    Additional effects: none'
+      - '  Option explicit-reason: "Every item stores its own reason"'
+      - '    Reviewed option: {"id": "explicit-reason", "label": "Every item stores its own reason"}'
+      - '    Additional effects: none'
+      - '  Option not-at-all: "Justification is not modelled"'
+      - '    Reviewed option: {"id": "not-at-all", "label": "Justification is not modelled"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/design-waits-in-do-now
+      lines:
+      - 'decision/design-waits-in-do-now: "Which owner waits on design decisions head the do-now line?"'
+      - '  Common effects: none'
+      - '  Option exceptions-only: "Only the decisions `product/inspection/decision/why-stops` excepts (money, an outside party, an irreversible end, a permission); others go on a side line" [proposed]'
+      - '    Proposal: {"chose": "exceptions-only", "why": "Matches why-stops word for word."}'
+      - '    Reviewed option: {"id": "exceptions-only", "label": "Only the decisions `product/inspection/decision/why-stops` excepts (money, an outside party, an irreversible end, a permission); others go on a side line"}'
+      - '    Additional effects: none'
+      - '  Option after-build: "All design waits move after build in the order"'
+      - '    Reviewed option: {"id": "after-build", "label": "All design waits move after build in the order"}'
+      - '    Additional effects: none'
+      - '  Option as-ordered: "Keep the order as answered in do-now"'
+      - '    Reviewed option: {"id": "as-ordered", "label": "Keep the order as answered in do-now"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/agent-guesses-next-step", "decision/do-now", "decision/why-stops"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: b6d80000e0a010644f3a0b560a23f000978ed16752712b8e25bd2686739a137f
+at: '2026-12-18T15:29:38.729433+00:00'
+binding: ac83e646a7ece365c09836324a87eb1b466a7a31337dea4321369da1aff958be

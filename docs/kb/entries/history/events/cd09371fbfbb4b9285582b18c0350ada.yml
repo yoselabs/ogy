@@ -1,0 +1,128 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/no-views: 156fa76bc173e1f5e424af96a4cc3e8620d98095135a3cb2353dda5a70fd6716
+after:
+  decision/no-views: 156fa76bc173e1f5e424af96a4cc3e8620d98095135a3cb2353dda5a70fd6716
+choice:
+  decision: decision/no-views
+  option: one-board
+said: 're-confirmed: One screen: the board; printed cards are not screens'
+receipt:
+  cards:
+  - decision/no-views
+  - decision/no-why-command
+  - decision/ogy-only-exceptions
+  - decision/old-names-hang-on-a-term
+  targets: {}
+  effects:
+    decision/no-views#none: a6e3f89f8e8f59dc78a373c89cb00b3c360e642586abfeee33fccdfb1c4f526a
+    decision/no-views#review-cards: 1647d1f340892a34ad224b003e0a6bbd5100863c56db3d1285766a72d7fb9fd7
+    decision/no-views#one-board: c7af58141af29b0b591dd0b703a8091e9227ef08bf4f3aea5167757785d02330
+    decision/no-why-command#no: 5b9a9c695ce65546a8b8a1a013ba68c423cb073255664cfcf4873092ffdd8140
+    decision/no-why-command#yes: 36e357aec0efb41c700b0f144ca5e23157ae34aadaa5930b368c00b44c318e4f
+    decision/ogy-only-exceptions#principle: 2dbec584f989c000989eeec5a4a9b7bfb2c9590edd656644ed6155d7e8fb021e
+    decision/ogy-only-exceptions#no: 293f0dc853b77e357daa7c16c11440b3578ef9a793f6e22f87eb7295239c2156
+    decision/ogy-only-exceptions#clause: 104f347bc3510740108dd37e9978226c6a649a6aa349e0f580c3de371ad9d88d
+    decision/ogy-only-exceptions#covered-by-earned: df3b1ef361527494ed28332d9ee0bccd3a8a9b27c70ccf353eee92a05f988fc8
+    decision/old-names-hang-on-a-term#drop: d0d96a23c11f4fb30d6997e5729c0ef680379c0beeb3eb92b168bd1a3fe428e0
+    decision/old-names-hang-on-a-term#list: 9ae8c65fd9064a41cd4528fc6cd4c1bc4066eb51304fe67e76bfa5a6a5798242
+  authority:
+    decision/no-views:
+      owner: owner
+      grants: {}
+    decision/no-why-command:
+      owner: owner
+      grants: {}
+    decision/ogy-only-exceptions:
+      owner: owner
+      grants: {}
+    decision/old-names-hang-on-a-term:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/no-views
+      lines:
+      - 'decision/no-views: "The software ontology has an interface kind; a screen is an interface of form web. ogy prints text on a terminal and returns tables and records over MCP. Does its knowledge base hold a screen beside its command lines?"'
+      - '  Common effects: none'
+      - '  Option none: "No: ogy has no screens; its command line interfaces serve every actor step"'
+      - '    Reviewed option: {"id": "none", "label": "No: ogy has no screens; its command line interfaces serve every actor step"}'
+      - '    Additional effects: none'
+      - '  Option review-cards: "The printed review round is a screen, an interface of its own"'
+      - '    Reviewed option: {"id": "review-cards", "label": "The printed review round is a screen, an interface of its own"}'
+      - '    Additional effects: none'
+      - '  Option one-board: "One screen: the board served by ogy view; the printed review round and other printed cards are still not screens" [proposed]'
+      - '    Proposal: {"chose": "one-board", "why": "The owner answered a served board as the canvas; the earlier none was about printed commands and says nothing against one web interface."}'
+      - '    Reviewed option: {"id": "one-board", "label": "One screen: the board served by ogy view; the printed review round and other printed cards are still not screens"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/no-why-command
+      lines:
+      - 'decision/no-why-command: "Does ogy have a `why` command that answers who decided something? — Merged rule: ogy has no `why` command; `find` and `show` answer who decided something."'
+      - '  Common effects: none'
+      - '  Option no: "No, not now; revisit when the owner asks it in real use" [proposed]'
+      - '    Proposal: {"chose": "no", "why": "No real use has asked for it yet."}'
+      - '    Reviewed option: {"id": "no", "label": "No, not now; revisit when the owner asks it in real use"}'
+      - '    Additional effects: none'
+      - '  Option yes: "Add a `why <address>` command"'
+      - '    Reviewed option: {"id": "yes", "label": "Add a `why <address>` command"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli", "src": [{"location": "src/ogy/commands.py#HANDLERS", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/ogy-only-exceptions
+      lines:
+      - "decision/ogy-only-exceptions: \"What must be shown before the shipped ontology gains something only ogy's own knowledge base would use?\""
+      - '  Common effects: none'
+      - '  Option principle: "Add the principle"'
+      - '    Reviewed option: {"id": "principle", "label": "Add the principle"}'
+      - '    Additional effects: none'
+      - '  Option no: "No principle; judged case by case"'
+      - '    Reviewed option: {"id": "no", "label": "No principle; judged case by case"}'
+      - '    Additional effects: none'
+      - "  Option clause: \"No second principle. no-flexibility-until-needed gains one sentence: a case found only in ogy's own knowledge base counts when a decision shows that doing without is impossible or would take at least a year\""
+      - "    Reviewed option: {\"id\": \"clause\", \"label\": \"No second principle. no-flexibility-until-needed gains one sentence: a case found only in ogy's own knowledge base counts when a decision shows that doing without is impossible or would take at least a year\"}"
+      - '    Additional effects: none'
+      - "  Option covered-by-earned: \"No clause and no second principle: ogy's own knowledge base is one case among the reference cases, judged by `constitution/principle/earned-on-a-real-case`\" [proposed]"
+      - '    Proposal: {"chose": "covered-by-earned", "why": "judged-as-new was answered merged; no-flexibility-until-needed is gone and earned-on-a-real-case holds the test inside the 300-word budget. Before: clause."}'
+      - "    Reviewed option: {\"id\": \"covered-by-earned\", \"label\": \"No clause and no second principle: ogy's own knowledge base is one case among the reference cases, judged by `constitution/principle/earned-on-a-real-case`\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/old-names-hang-on-a-term
+      lines:
+      - 'decision/old-names-hang-on-a-term: "Does the glossary keep a list of old plain words that no sentence may use? — Merged rule: A plain old word is dropped; a distinctive one is an avoid of the nearest term; there is no glossary-level avoid list."'
+      - '  Common effects: none'
+      - '  Option drop: "Drop them; a distinctive old word hangs on the nearest term as an avoid" [proposed]'
+      - '    Proposal: {"chose": "drop", "why": "Plain words clash with ordinary sentences; a distinctive word like lane can hang on one term."}'
+      - '    Reviewed option: {"id": "drop", "label": "Drop them; a distinctive old word hangs on the nearest term as an avoid"}'
+      - '    Additional effects: none'
+      - '  Option list: "A glossary-level list of old words"'
+      - '    Reviewed option: {"id": "list", "label": "A glossary-level list of old words"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "checks", "src": [{"location": "src/ogy/terms.py#_avoided", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 12b40aed8c291c13238982fb0cd5695c76d84b3d35e7c28d499d6c866a081476
+at: '2026-12-18T15:59:08.374890+00:00'
+binding: c23c3ef3b43d7489899f94322069931fd9dcabcc8ce75ac142f0e71c5273546e

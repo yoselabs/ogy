@@ -1,0 +1,182 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/shows-unreserved: 8508471dabfcfa2766a039cf70f0848e4b31e6810c13a1ffe66e7eb5cf047336
+after:
+  decision/shows-unreserved: 8508471dabfcfa2766a039cf70f0848e4b31e6810c13a1ffe66e7eb5cf047336
+choice:
+  decision: decision/shows-unreserved
+  option: unreserve
+said: 're-confirmed: Yes, remove it from the reserved names'
+receipt:
+  cards:
+  - decision/rule-decision-runs-its-check
+  - decision/rules-need-a-check
+  - decision/shows-unreserved
+  - decision/skill-is-an-interface
+  - decision/software-workflow-start
+  targets:
+    term/decision: 25e030f2750acb563299a96746ed168ffba959cd86b4fd72118b40430304ad09
+  effects:
+    decision/rule-decision-runs-its-check#refused-at-put: a5d83540f301aa951f505a8190f06103394bf3444046e9643c066607a3426c95
+    decision/rule-decision-runs-its-check#printed-only: fe588a440b6e29c957b0e2bb02297b3e1de76fecdd94a971075cdafe33eb33dd
+    decision/rule-decision-runs-its-check#nothing: 12ad72dd07e50d7ae57e021cf3ecf0cda9f0b3cdbd57d31e67a281837af5c355
+    decision/rule-decision-runs-its-check#base-and-corpus: bc5392d76ec62c73e873f1d24e4fcd4d547053b966eb4480356a4620a7771f36
+    decision/rule-decision-runs-its-check#built-before-asked: 3768b4275d833a0fe93e95967f586e9d61d9e94ef24a85e1a080dcd969bcde46
+    decision/rules-need-a-check#keep-checkable: 156a78fa82b666a68cc9ab89ee74a45be2c657c29720ae95f71886639a93c294
+    decision/rules-need-a-check#keep-all: d5ad8dea36557add7cee2f5e3d4948c382364cbc97c476915e6ccf5d26643014
+    decision/rules-need-a-check#triage-by-catchability: 52eb1c024d61abf7fcc5835e48359154b91660c2f13bed6059b4d9d1cdbbc253
+    decision/rules-need-a-check#link-or-reask: 74faa1c48b1f4ede0f1f6ad8bdf1d7d0a44cc40f9920a6ad5453054e8c3707be
+    decision/rules-need-a-check#proof-or-decision: 78a1a85eff721d841e58bdc9789670efa8720563d0acca58ae47b41340c43031
+    decision/shows-unreserved#unreserve: fdaab1e5fb94eb6709625ae57b7d666fa96f51fd33d69184c2fe2ce340c2009f
+    decision/shows-unreserved#keep: 92029ee93492a7a95114196d68bcf4f082cd73e8a57d53a5ff4773b459d118bc
+    decision/skill-is-an-interface#interface-proved-by-eval: 5b6b1590537decc57df091bcdebc4c31361dcdec144c9593909adb53b93875e0
+    decision/skill-is-an-interface#handler: 96ef6d90a53d6b893ee512491b878f77632c025d1974949ce2674e261309737f
+    decision/skill-is-an-interface#outside: c995a99c9de5c80a29ff24e81e6bb75a348a03ea8b62614d6bd31db8b148dcd8
+    decision/skill-is-an-interface#rendered-then-eval: 9b32e3d0c01b8983c5ffa9bf649c48f2d7e1aae9e256cede71a66e5f2175b815
+    decision/software-workflow-start#fold-into-product: d060caeaa4b2f12c681e5f7619aaf76461bc6802c0aa587c2dd650eed5ab682a
+    decision/software-workflow-start#details-link: a3b3dc488868eee7a74ace0e13dbfd6d84270d449486c68932ee81c1f064e09f
+    decision/software-workflow-start#as-today: 2c2bfc4f77632aa4fed70586e5d574ca58e1018cf0a99c6b98b7a1147bc4564e
+    decision/software-workflow-start#fold-two-detail-two: 292312bbef9c19727173b2ccfa20c27d8ccdc6b8b16b1d7b9cbcbfb3f4722a5c
+  authority:
+    decision/rule-decision-runs-its-check:
+      owner: owner
+      grants: {}
+    decision/rules-need-a-check:
+      owner: owner
+      grants: {}
+    decision/shows-unreserved:
+      owner: owner
+      grants: {}
+    decision/skill-is-an-interface:
+      owner: owner
+      grants: {}
+    decision/software-workflow-start:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/rule-decision-runs-its-check
+      lines:
+      - "decision/rule-decision-runs-its-check: \"A decision that sets a rule that refuses or makes work reaches the owner without anyone running the rule on today's base or on its own examples. Must it link a script that prints both? — Merged rule: A decision with no answer whose proposal sets a rule that constrains a decision, a review round or an entry is held out of review rounds until that rule has a built line that matches it now; a starter review card and a decision asked again are excepted; the review card prints the rule's proofs and that line.\""
+      - '  Common effects: none'
+      - '  Option refused-at-put: "The decision links a script under `evals/` storing what the rule refuses or makes work on its base commit and whether its examples match; a put without the link is refused; the review card prints the stored output"'
+      - '    Reviewed option: {"id": "refused-at-put", "label": "The decision links a script under `evals/` storing what the rule refuses or makes work on its base commit and whether its examples match; a put without the link is refused; the review card prints the stored output"}'
+      - '    Additional effects: none'
+      - '  Option printed-only: "When such a decision links a script, the review card prints its stored output and commit; no put is refused without one"'
+      - '    Reviewed option: {"id": "printed-only", "label": "When such a decision links a script, the review card prints its stored output and commit; no put is refused without one"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "As today: a rule is run first when it is built"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: a rule is run first when it is built"}'
+      - '    Additional effects: none'
+      - '  Option base-and-corpus: "As in force, and the script also reads the test fixtures ogy ships and each example the agent instructions prescribe, kept as a data file; the put checks the stored commit and a hash of what it read"'
+      - '    Reviewed option: {"id": "base-and-corpus", "label": "As in force, and the script also reads the test fixtures ogy ships and each example the agent instructions prescribe, kept as a data file; the put checks the stored commit and a hash of what it read"}'
+      - '    Additional effects: none'
+      - "  Option built-before-asked: \"A new decision whose proposal sets a rule that checks decisions stays out of review until that rule's built line matches; starter cards and asked-again decisions are excepted\" [proposed]"
+      - '    Proposal: {"chose": "built-before-asked", "heard": "The owner asked Fable to design the two holding rules.", "why": "The built line already is the stored output with its hashes and commit; a script would be a second copy of the check."}'
+      - "    Reviewed option: {\"id\": \"built-before-asked\", \"label\": \"A new decision whose proposal sets a rule that checks decisions stays out of review until that rule's built line matches; starter cards and asked-again decisions are excepted\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "writes", "because": ["decision/fix-the-class", "decision/deterministic-first"], "src": [{"location": "src/ogy/held.py#held", "revision": "unknown"}, {"location": "src/ogy/held.py#checks", "revision": "unknown"}, {"location": "src/ogy/held.py#card_checks", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/rules-need-a-check
+      lines:
+      - 'decision/rules-need-a-check: "Most rules are linked to nothing and none carries a proof. Does the knowledge base keep only rules a check or a test could catch, and turn the rest into plain decisions, or keep every rule?"'
+      - '  Common effects: none'
+      - '  Option keep-checkable: "A rule stays only when a handler, interface, test or check can satisfy it; the others become plain decisions or are removed with a reason"'
+      - '    Reviewed option: {"id": "keep-checkable", "label": "A rule stays only when a handler, interface, test or check can satisfy it; the others become plain decisions or are removed with a reason"}'
+      - '    Additional effects: none'
+      - '  Option keep-all: "Every rule stays as it is, and the work list explains the unlinked ones"'
+      - '    Reviewed option: {"id": "keep-all", "label": "Every rule stays as it is, and the work list explains the unlinked ones"}'
+      - '    Additional effects: none'
+      - '  Option triage-by-catchability: "A rule stays when an existing check, test or engine behaviour could catch it: it is linked to the handler or interface that models that check, and keeps its agreement; only a rule nothing could catch becomes a plain decision, removed with its own reason, one by one"'
+      - '    Reviewed option: {"id": "triage-by-catchability", "label": "A rule stays when an existing check, test or engine behaviour could catch it: it is linked to the handler or interface that models that check, and keeps its agreement; only a rule nothing could catch becomes a plain decision, removed with its own reason, one by one"}'
+      - '    Additional effects: none'
+      - '  Option link-or-reask: "A rule an engine check already enforces stays and is linked with `satisfies` from a handler in software/checks that models that check, keeping its agreement; every other rule set by an answer in force is asked again on its own decision with an option that sets it null, because `ogy remove` alone cannot remove it"'
+      - '    Reviewed option: {"id": "link-or-reask", "label": "A rule an engine check already enforces stays and is linked with `satisfies` from a handler in software/checks that models that check, keeping its agreement; every other rule set by an answer in force is asked again on its own decision with an option that sets it null, because `ogy remove` alone cannot remove it"}'
+      - '    Additional effects: none'
+      - "  Option proof-or-decision: \"A rule stays when a test can prove it and no kind file already declares it: it is linked with `satisfies` from the handler or interface whose behaviour it states, or stands for the whole product with its proof, keeps its agreement and is work until it has a proof. A rule that repeats a kind-file check, an absence, a plan or an agent habit goes: its decision is asked again with an option that keeps the answer and sets the rule null; those re-asks are answered under one named delegation and listed for the owner's veto. No handler is written only to carry a rule.\" [proposed]"
+      - "    Proposal: {\"chose\": \"proof-or-decision\", \"why\": \"61 of 74 rules are set by an answer in force; the re-asks run under one named delegation (decision named-delegation) and are listed for the owner's veto, so they do not flood the owner with cards. Before (2026-11-25): the same option, each re-ask a card of its own.\"}"
+      - "    Reviewed option: {\"id\": \"proof-or-decision\", \"label\": \"A rule stays when a test can prove it and no kind file already declares it: it is linked with `satisfies` from the handler or interface whose behaviour it states, or stands for the whole product with its proof, keeps its agreement and is work until it has a proof. A rule that repeats a kind-file check, an absence, a plan or an agent habit goes: its decision is asked again with an option that keeps the answer and sets the rule null; those re-asks are answered under one named delegation and listed for the owner's veto. No handler is written only to carry a rule.\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/shows-unreserved
+      lines:
+      - 'decision/shows-unreserved: "May a kind have a field named shows?"'
+      - '  Common effects: none'
+      - '  Option unreserve: "Remove shows from the reserved sentence names" [proposed]'
+      - '    Proposal: {"chose": "unreserve", "why": "The owner approved interface.shows; a link field is no sentence."}'
+      - '    Reviewed option: {"id": "unreserve", "label": "Remove shows from the reserved sentence names"}'
+      - '    Additional effects: none'
+      - '  Option keep: "Keep it reserved and name the field otherwise"'
+      - '    Reviewed option: {"id": "keep", "label": "Keep it reserved and name the field otherwise"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/skill-is-an-interface
+      lines:
+      - "decision/skill-is-an-interface: \"A workflow such as `product/review/workflow/hand-over` is done by an agent following a skill, not by ogy's code. What is that skill in the knowledge base, and what proves it?\""
+      - '  Common effects: none'
+      - '  Option interface-proved-by-eval: "A skill is an interface of form skill, sourced from its skill section; a proof may name an eval record as well as a test, so an unproven skill is unbuilt work"'
+      - '    Reviewed option: {"id": "interface-proved-by-eval", "label": "A skill is an interface of form skill, sourced from its skill section; a proof may name an eval record as well as a test, so an unproven skill is unbuilt work"}'
+      - '    Additional effects: none'
+      - '  Option handler: "A skill is a handler in the software layer"'
+      - '    Reviewed option: {"id": "handler", "label": "A skill is a handler in the software layer"}'
+      - '    Additional effects: none'
+      - '  Option outside: "Skills stay outside the knowledge base; workflows an agent performs are never proven"'
+      - '    Reviewed option: {"id": "outside", "label": "Skills stay outside the knowledge base; workflows an agent performs are never proven"}'
+      - '    Additional effects: none'
+      - '  Option rendered-then-eval: "An interface of form skill that serves workflow steps is rendered from those steps and proved by the render check; an eval proves only its hand-written parts; a guide is an interface of form skill, one concept" [proposed]'
+      - '    Proposal: {"chose": "rendered-then-eval", "heard": "Prefer deterministic logic over skills and prompts.", "why": "Decision guide-kind was answered rendered: a guide for steps an actor performs is rendered from the workflow. A rendered skill is built when the file equals the render, a plain test; an eval checks only whether an agent follows it. Before (2026-11-27): interface-proved-by-eval, which missed guide-kind."}'
+      - '    Reviewed option: {"id": "rendered-then-eval", "label": "An interface of form skill that serves workflow steps is rendered from those steps and proved by the render check; an eval proves only its hand-written parts; a guide is an interface of form skill, one concept"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/software-workflow-start
+      lines:
+      - 'decision/software-workflow-start: "Product may not name software, so no product step can lead to a software workflow. How is a software workflow started without repeating an actor step?"'
+      - '  Common effects: none'
+      - '  Option fold-into-product: "The four become cases of the product rows they detail, or product workflows (`product/checks/workflow/pre-commit-check`, `product/mcp/workflow/call-a-tool`); a software workflow has no actor step and starts by schedule or event only"'
+      - '    Reviewed option: {"id": "fold-into-product", "label": "The four become cases of the product rows they detail, or product workflows (`product/checks/workflow/pre-commit-check`, `product/mcp/workflow/call-a-tool`); a software workflow has no actor step and starts by schedule or event only"}'
+      - '    Additional effects: none'
+      - '  Option details-link: "A software workflow gains a link to the product row it details and counts as started through it; no actor step"'
+      - '    Reviewed option: {"id": "details-link", "label": "A software workflow gains a link to the product row it details and counts as started through it; no actor step"}'
+      - '    Additional effects: none'
+      - '  Option as-today: "As today: a software workflow repeats the actor step"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: a software workflow repeats the actor step"}'
+      - '    Additional effects: none'
+      - '  Option fold-two-detail-two: "Mixed: `product/checks/workflow/pre-commit-check` and `product/mcp/workflow/call-a-tool` move to product with their interfaces (their actors are product now); `software/setup/workflow/init-reads-its-files` and `software/writes/workflow/write-under-the-lock` stay in software, lose their repeated actor step and gain a link to the product row they detail" [proposed]'
+      - '    Proposal: {"chose": "fold-two-detail-two", "why": "Two of the four reach an outside actor directly, so they are product; the other two read the Git and Claude Code dependencies, which product may not name, and technical-refusal keeps them in software. Two real cases of a detailing flow meet no-flexibility-until-needed. Fable, 2026-11-26."}'
+      - '    Reviewed option: {"id": "fold-two-detail-two", "label": "Mixed: `product/checks/workflow/pre-commit-check` and `product/mcp/workflow/call-a-tool` move to product with their interfaces (their actors are product now); `software/setup/workflow/init-reads-its-files` and `software/writes/workflow/write-under-the-lock` stay in software, lose their repeated actor step and gain a link to the product row they detail"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: a516e96ad09daf6f6a11d9a67bbd0e209ad5b3bb3c873eb7c26326e3a4cd1ab6
+at: '2026-12-18T16:24:11.913230+00:00'
+binding: fd6f707b7843b324abae7401155f7ee88703a9a1e3511bb71fdd5b05e8d3927f
