@@ -21,5 +21,5 @@ options:
     flow/store-words: {}
     flow/answer-under-delegation: {}
 proposal:
-  chose: named-goals
-  why: A recorded answer and a delegated answer keep every requirement agreed or still answerable; showing the product's limits is understanding the recorded product.
+  chose: two-only
+  why: Owner keeps the first two realizations and drops the third (seeing what limits the product), as that flow is retired.

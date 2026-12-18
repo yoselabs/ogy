@@ -10,6 +10,6 @@ options:
 - id: drop
   label: No such rule.
 proposal:
-  chose: keep
-  why: The agent is told at the start what is owed and cannot stop while a fixable finding is left.
+  chose: drop
+  why: It describes a v1 mechanism that no longer exists in the code.
   heard: He agreed to the agent hooks and wanted their output kept short for AI readers

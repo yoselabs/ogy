@@ -1,0 +1,13 @@
+id: shipped-ontology-is-named-software
+kind: decision
+area: kind-model
+says: The shipped ontology is named software.
+options:
+- id: keep
+  label: 'Keep the rule: The shipped ontology is named software.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: One fixed name for the shipped ontology avoids two names for one thing.
+  heard: He said the ontology is named software

@@ -8,6 +8,6 @@ options:
 - id: drop
   label: No such rule.
 proposal:
-  chose: keep
-  why: Shipping the ontology in the package keeps ogy and its kinds in step.
+  chose: drop
+  why: It describes something ogy no longer has in code.
   heard: He said one package, no plugins, and the ontology ships with ogy

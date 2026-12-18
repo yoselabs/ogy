@@ -8,6 +8,6 @@ options:
 - id: drop
   label: No such rule.
 proposal:
-  chose: keep
-  why: Two existing commands give an agent its intro, so a separate intro command is a second path to one fact.
+  chose: drop
+  why: It describes a v1 mechanism that no longer exists in the code.
   heard: He took the recommended option on all 39 cards Fable cleared, this rule among them

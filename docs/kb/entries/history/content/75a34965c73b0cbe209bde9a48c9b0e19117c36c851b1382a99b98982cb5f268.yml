@@ -1,0 +1,13 @@
+id: software-ontology-ships-with-ogy
+kind: decision
+area: kind-model
+says: The software ontology is shipped inside ogy under ontologies/software.
+options:
+- id: keep
+  label: 'Keep the rule: The software ontology is shipped inside ogy under ontologies/software.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: Shipping the ontology in the package keeps ogy and its kinds in step.
+  heard: He said one package, no plugins, and the ontology ships with ogy

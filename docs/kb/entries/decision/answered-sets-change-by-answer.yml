@@ -13,6 +13,6 @@ options:
 - id: drop
   label: No such rule.
 proposal:
-  chose: keep
-  why: An answered decision's effects should change only by a new answer, not by a quiet edit.
+  chose: drop
+  why: It describes a v1 mechanism that no longer exists in the code.
   heard: 'He said yes: adding a null for an entry nobody holds is no edit, and a dropped null stays refused'
