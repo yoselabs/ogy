@@ -1,0 +1,77 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 5
+by: owner
+before:
+  term/decision: 25e030f2750acb563299a96746ed168ffba959cd86b4fd72118b40430304ad09
+  decision/decision-entity: 6b19cebf7446d85e5544964fcaa7a1271f92b99158a0fa9027d9f260583eb2ec
+after:
+  term/decision:
+  decision/decision-entity: 6b19cebf7446d85e5544964fcaa7a1271f92b99158a0fa9027d9f260583eb2ec
+choice:
+  decision: decision/decision-entity
+  option: remove
+said: 'Owner removes the entity decision: the kind file and the term already say it (guided round 5, 2026-12-18).'
+receipt:
+  cards:
+  - decision/decision-entity
+  targets:
+    term/decision: 25e030f2750acb563299a96746ed168ffba959cd86b4fd72118b40430304ad09
+  effects:
+    decision/decision-entity#remove: 9ba9cc1d246b0321baac25566ff07e7d158ad814f4db98baa42764692eb1a2da
+    decision/decision-entity#keep: b6cbdad8340f1cab7d04cca1ce7f636bf769934ceb9ea74ce20d700cebb95da0
+    decision/decision-entity#trim: 27d56b8ab151107f8ce3edcc31b306e4a64cbf5870217d0caed91759a2f81da5
+  authority:
+    decision/decision-entity:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/decision-entity
+      lines:
+      - 'decision/decision-entity: "Does the review area keep an entity `decision`, whose attributes repeat the decision kind file and the term?"'
+      - '  Common effects: none'
+      - '  Option remove: "Remove it; the kind file and the term say it"'
+      - '    Reviewed option: {"id": "remove", "label": "Remove it; the kind file and the term say it", "sets": {"term/decision": null}}'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}} -> remove entry"
+      - '  Option keep: "Keep it" [proposed]'
+      - '    Proposal: {"chose": "keep", "why": "Kept until the owner answers."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep it", "sets": {"term/decision": {}}}'
+      - "    term/decision: unchanged {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      - '  Option trim: "Keep the entity and its lifecycle; remove only its three attributes, which repeat the kind file"'
+      - '    Reviewed option: {"id": "trim", "label": "Keep the entity and its lifecycle; remove only its three attributes, which repeat the kind file", "sets": {"term/decision": {}}}'
+      - "    term/decision: unchanged {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      - '  Question details: {"area": "review"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+  meaning: 65756ab7443edf3157e5e04b94d7a7cee3eacbeb3655e9acdf51e349b3ce885a
+base:
+  term/decision:
+    id: decision
+    kind: term
+    area: review
+    says: 'A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.'
+    src:
+    - location: src/ogy/settle.py#Decision
+      revision: unknown
+    states:
+      question-waiting:
+        says: No answer yet; the proposal's additions are built, its removals wait.
+        initial: true
+      answered:
+        says: The owner, or an agent under the owner's delegation, chose an option.
+    avoid:
+    - settles
+    - ?open
+follows:
+- event: 8d7a05d7975b448aacf20ade23fda1a5
+  target: term/decision
+at: '2026-12-18T07:56:49.006188+00:00'
+binding: beb825ac4da3a23b4078692eff098692a9a627ed6e2075bf1592cfd41125b64b

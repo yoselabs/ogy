@@ -1,0 +1,102 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 5
+by: owner
+before:
+  parameter/zoom-band: 787674c6567c0acd7e1817dc5fecd41c1370226f6ccaaa3bd0756cdf02f8c693
+  decision/zoom-bands: cf9fefb759318b695161b00e15ad480e0ee62677042bee49ae228e0c9417608d
+  term/band: 251b8a38dd4ebb4a4f65fe94f023a1fa3a607d25fcb7ea335f184b8ceac88b96
+after:
+  parameter/zoom-band:
+  decision/zoom-bands: cf9fefb759318b695161b00e15ad480e0ee62677042bee49ae228e0c9417608d
+  term/band:
+choice:
+  decision: decision/zoom-bands
+  option: retired
+said: 'Owner retires this answer: the board/service no longer exists in v3 (guided round 5, 2026-12-18).'
+receipt:
+  cards:
+  - decision/zoom-bands
+  targets:
+    parameter/zoom-band: 787674c6567c0acd7e1817dc5fecd41c1370226f6ccaaa3bd0756cdf02f8c693
+    term/band: 251b8a38dd4ebb4a4f65fe94f023a1fa3a607d25fcb7ea335f184b8ceac88b96
+  effects:
+    decision/zoom-bands#discrete-bands: f6d447f5ea938e7f810770d37d81cdd28616e1afdb7aa79cb7314002b0463061
+    decision/zoom-bands#continuous: 1d3def9820c53b220b2dae1eb3a515f2dec4a639087a16b63c716c6f6cd5ade2
+    decision/zoom-bands#fewer-bands: 85e5b82b568a523d1ee09cc54712c5b7bfbed9434af0b5f3b53b14b5b187e1c4
+    decision/zoom-bands#named-bands: d08f6068cd3f2f5d04acd5cf4716e28ac9360e79d1a69a33847fc15a0724e14e
+    decision/zoom-bands#retired: 6a9559b2ed05db8b7d550a22c800363eca2b84796ddd71c06dcd395e2a6ecdb8
+  authority:
+    decision/zoom-bands:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/zoom-bands
+      lines:
+      - "decision/zoom-bands: \"Is the board's zoom a handful of discrete bands (Areas, Names, Map, Flow, Detail), each with its own geometry table that decides what a board card and a workflow show, or one continuous zoom where content appears and disappears gradually?\""
+      - '  Common effects: none'
+      - '  Option discrete-bands: "Five discrete bands with hysteresis, one geometry table per band; the band names live only in the board code"'
+      - '    Reviewed option: {"id": "discrete-bands", "label": "Five discrete bands with hysteresis, one geometry table per band; the band names live only in the board code", "sets": {"parameter/zoom-band": null, "term/band": null}}'
+      - '    parameter/zoom-band: {"area": "inspection", "because": ["decision/zoom-bands"], "id": "zoom-band", "kind": "parameter", "says": "The zoom levels of the board, farthest first.", "src": [{"location": "docs/research/2026-11-28-board-rendering-strategy.md#31-levels-same-for-every-hat", "revision": "834c1d1d8e019afc97d4605bc4548b7e2050096f"}], "unit": "one of", "value": ["areas", "names", "map", "flow", "detail"]} -> remove entry'
+      - '    term/band: {"area": "inspection", "id": "band", "kind": "term", "says": "One zoom level of the board; each shows a fixed set of facts."} -> remove entry'
+      - '  Option continuous: "One continuous zoom; content fades in and out by its own size thresholds, no shared table"'
+      - '    Reviewed option: {"id": "continuous", "label": "One continuous zoom; content fades in and out by its own size thresholds, no shared table", "sets": {"parameter/zoom-band": null, "term/band": null}}'
+      - '    parameter/zoom-band: {"area": "inspection", "because": ["decision/zoom-bands"], "id": "zoom-band", "kind": "parameter", "says": "The zoom levels of the board, farthest first.", "src": [{"location": "docs/research/2026-11-28-board-rendering-strategy.md#31-levels-same-for-every-hat", "revision": "834c1d1d8e019afc97d4605bc4548b7e2050096f"}], "unit": "one of", "value": ["areas", "names", "map", "flow", "detail"]} -> remove entry'
+      - '    term/band: {"area": "inspection", "id": "band", "kind": "term", "says": "One zoom level of the board; each shows a fixed set of facts."} -> remove entry'
+      - '  Option fewer-bands: "Three discrete bands only (far, middle, near), each a geometry table; their words come after the answer"'
+      - '    Reviewed option: {"id": "fewer-bands", "label": "Three discrete bands only (far, middle, near), each a geometry table; their words come after the answer", "sets": {"parameter/zoom-band": null, "term/band": null}}'
+      - '    parameter/zoom-band: {"area": "inspection", "because": ["decision/zoom-bands"], "id": "zoom-band", "kind": "parameter", "says": "The zoom levels of the board, farthest first.", "src": [{"location": "docs/research/2026-11-28-board-rendering-strategy.md#31-levels-same-for-every-hat", "revision": "834c1d1d8e019afc97d4605bc4548b7e2050096f"}], "unit": "one of", "value": ["areas", "names", "map", "flow", "detail"]} -> remove entry'
+      - '    term/band: {"area": "inspection", "id": "band", "kind": "term", "says": "One zoom level of the board; each shows a fixed set of facts."} -> remove entry'
+      - '  Option named-bands: "Five discrete bands with hysteresis, named once: the enum `product/inspection/enum/zoom-band` lists them and each band decision names it" [proposed]'
+      - '    Proposal: {"chose": "named-bands", "heard": "Asks whether zoom steps are hard-coded and glossary words, and wants them linked to the other decisions.", "why": "A closed list of named members is an enum: one owner, and the decisions that say a band name it with because."}'
+      - '    Reviewed option: {"id": "named-bands", "label": "Five discrete bands with hysteresis, named once: the enum `product/inspection/enum/zoom-band` lists them and each band decision names it", "sets": {"parameter/zoom-band": {"says": "The zoom levels of the board, farthest first.", "src": [{"location": "docs/research/2026-11-28-board-rendering-strategy.md#31-levels-same-for-every-hat", "revision": "834c1d1d8e019afc97d4605bc4548b7e2050096f"}], "value": ["areas", "names", "map", "flow", "detail"]}, "term/band": {"says": "One zoom level of the board; each shows a fixed set of facts."}}}'
+      - '    parameter/zoom-band.says: unchanged "The zoom levels of the board, farthest first."'
+      - '    parameter/zoom-band.src: unchanged [{"location": "docs/research/2026-11-28-board-rendering-strategy.md#31-levels-same-for-every-hat", "revision": "834c1d1d8e019afc97d4605bc4548b7e2050096f"}]'
+      - '    parameter/zoom-band.value: unchanged ["areas", "names", "map", "flow", "detail"]'
+      - '    term/band.says: unchanged "One zoom level of the board; each shows a fixed set of facts."'
+      - '  Option retired: "Retired: the answer to this question no longer holds; the board and the detached service no longer exist in v3, so what it set is removed"'
+      - '    Reviewed option: {"id": "retired", "label": "Retired: the answer to this question no longer holds; the board and the detached service no longer exist in v3, so what it set is removed", "sets": {"parameter/zoom-band": null, "term/band": null}}'
+      - '    parameter/zoom-band: {"area": "inspection", "because": ["decision/zoom-bands"], "id": "zoom-band", "kind": "parameter", "says": "The zoom levels of the board, farthest first.", "src": [{"location": "docs/research/2026-11-28-board-rendering-strategy.md#31-levels-same-for-every-hat", "revision": "834c1d1d8e019afc97d4605bc4548b7e2050096f"}], "unit": "one of", "value": ["areas", "names", "map", "flow", "detail"]} -> remove entry'
+      - '    term/band: {"area": "inspection", "id": "band", "kind": "term", "says": "One zoom level of the board; each shows a fixed set of facts."} -> remove entry'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    parameter/zoom-band: {"area": "inspection", "because": ["decision/zoom-bands"], "id": "zoom-band", "kind": "parameter", "says": "The zoom levels of the board, farthest first.", "src": [{"location": "docs/research/2026-11-28-board-rendering-strategy.md#31-levels-same-for-every-hat", "revision": "834c1d1d8e019afc97d4605bc4548b7e2050096f"}], "unit": "one of", "value": ["areas", "names", "map", "flow", "detail"]}'
+      - '    term/band: {"area": "inspection", "id": "band", "kind": "term", "says": "One zoom level of the board; each shows a fixed set of facts."}'
+      targets:
+      - parameter/zoom-band
+      - term/band
+  meaning: a2f05ed8d57184dbe8a40a53f6eb8221db7ef05ddeb8cb5e64030787dcba317b
+base:
+  parameter/zoom-band:
+    id: zoom-band
+    kind: parameter
+    area: inspection
+    says: The zoom levels of the board, farthest first.
+    src:
+    - location: docs/research/2026-11-28-board-rendering-strategy.md#31-levels-same-for-every-hat
+      revision: 834c1d1d8e019afc97d4605bc4548b7e2050096f
+    value:
+    - areas
+    - names
+    - map
+    - flow
+    - detail
+    unit: one of
+    because:
+    - decision/zoom-bands
+  term/band:
+    id: band
+    kind: term
+    area: inspection
+    says: One zoom level of the board; each shows a fixed set of facts.
+follows:
+- event: 62980a86bca3420da13ef7374a25f837
+  target: parameter/zoom-band
+at: '2026-12-18T07:54:03.864627+00:00'
+binding: 04a7dbcb9da9a2baf412ac493ef11db5cc4bef4b87d77b49ee41730b6f566c02

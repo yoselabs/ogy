@@ -1,0 +1,164 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 5
+by: owner
+before:
+  parameter/detail-band-from: e6114ad50e22160a06e7f6e49cf062505fcd8be8339bfc2b175c33554bf795c2
+  decision/band-thresholds: 580bf11bd2ca4761a5ebecc4a984cac643397884e85006f7385db6592604b634
+  parameter/flow-band-from: a419d6829a4a203f5efd1cefa9acd5cc6d65b4d4cbf34cdd9cbcdf2e7392d013
+  parameter/map-band-from: be36dc13b0c7c8472d582c9bfa09381489c2e689851f4125d06edd9a12368305
+  decision/board-follows-bands: 04264ece2beeb0f562ec67271b01039917174c5d4816c57f1d7244d2b5b91468
+  parameter/names-band-from: 5e5798c361302fbcf218d70aa3d44258d78f9aa07a52515115fb6aaf80a78598
+after:
+  parameter/detail-band-from:
+  decision/band-thresholds: 580bf11bd2ca4761a5ebecc4a984cac643397884e85006f7385db6592604b634
+  parameter/flow-band-from:
+  parameter/map-band-from:
+  decision/board-follows-bands:
+  parameter/names-band-from:
+choice:
+  decision: decision/band-thresholds
+  option: retired
+said: 'Owner retires this answer: the board/service no longer exists in v3 (guided round 5, 2026-12-18).'
+receipt:
+  cards:
+  - decision/band-thresholds
+  targets:
+    decision/board-follows-bands: c50117e20ace4ca01d0c66845cd2d9c58e11305f31fb157d3395bebf65bd1601
+    parameter/detail-band-from: e6114ad50e22160a06e7f6e49cf062505fcd8be8339bfc2b175c33554bf795c2
+    parameter/flow-band-from: a419d6829a4a203f5efd1cefa9acd5cc6d65b4d4cbf34cdd9cbcdf2e7392d013
+    parameter/map-band-from: be36dc13b0c7c8472d582c9bfa09381489c2e689851f4125d06edd9a12368305
+    parameter/names-band-from: 5e5798c361302fbcf218d70aa3d44258d78f9aa07a52515115fb6aaf80a78598
+  effects:
+    decision/band-thresholds#quantities-and-rule: b2fb6eac555ec0d7b03a2e8fe32e91ae49d625b49a225f1556ccb9113e26fc8a
+    decision/band-thresholds#code-only: ae95e1a2c6099b9e0f2ae71f8149ce019d844739cf80dc8544db19d8e3ae5e83
+    decision/band-thresholds#retired: 96b9a844292afb921ec773d67e3364db22a5188263ae348a6c3a68b67f18a1bd
+  authority:
+    decision/band-thresholds:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/band-thresholds
+      lines:
+      - 'decision/band-thresholds: "Where do the zoom percentages that switch the board between bands live, and what holds the board code to them?"'
+      - '  Common effects: none'
+      - "  Option quantities-and-rule: \"Each threshold is a quantity, and a rule with a proof holds the board's band table to the enum and the quantities\" [proposed]"
+      - '    Proposal: {"chose": "quantities-and-rule", "why": "A number has one owner, a quantity; the proof keeps code and knowledge base equal (deterministic-first)."}'
+      - "    Reviewed option: {\"id\": \"quantities-and-rule\", \"label\": \"Each threshold is a quantity, and a rule with a proof holds the board's band table to the enum and the quantities\", \"sets\": {\"decision/board-follows-bands\": {\"says\": \"The board draws exactly the `product/inspection/enum/zoom-band` members, switching at the band quantities.\"}, \"parameter/detail-band-from\": {\"says\": \"The zoom where the Detail band starts.\", \"unit\": \"percent\", \"value\": 135}, \"parameter/flow-band-from\": {\"says\": \"The zoom where the Flow band starts.\", \"unit\": \"percent\", \"value\": 75}, \"parameter/map-band-from\": {\"says\": \"The zoom where the Map band starts.\", \"unit\": \"percent\", \"value\": 45}, \"parameter/names-band-from\": {\"says\": \"The zoom where the Names band starts.\", \"unit\": \"percent\", \"value\": 20}}}"
+      - '    decision/board-follows-bands.says: unchanged "The board draws exactly the `product/inspection/enum/zoom-band` members, switching at the band quantities."'
+      - '    parameter/detail-band-from.says: unchanged "The zoom where the Detail band starts."'
+      - '    parameter/detail-band-from.unit: unchanged "percent"'
+      - '    parameter/detail-band-from.value: unchanged 135'
+      - '    parameter/flow-band-from.says: unchanged "The zoom where the Flow band starts."'
+      - '    parameter/flow-band-from.unit: unchanged "percent"'
+      - '    parameter/flow-band-from.value: unchanged 75'
+      - '    parameter/map-band-from.says: unchanged "The zoom where the Map band starts."'
+      - '    parameter/map-band-from.unit: unchanged "percent"'
+      - '    parameter/map-band-from.value: unchanged 45'
+      - '    parameter/names-band-from.says: unchanged "The zoom where the Names band starts."'
+      - '    parameter/names-band-from.unit: unchanged "percent"'
+      - '    parameter/names-band-from.value: unchanged 20'
+      - '  Option code-only: "The thresholds live only in the board code; nothing checks them against the knowledge base"'
+      - '    Reviewed option: {"id": "code-only", "label": "The thresholds live only in the board code; nothing checks them against the knowledge base", "sets": {"decision/board-follows-bands": null, "parameter/detail-band-from": null, "parameter/flow-band-from": null, "parameter/map-band-from": null, "parameter/names-band-from": null}}'
+      - '    decision/board-follows-bands: {"applies_to": ["parameter/zoom-band", "parameter/names-band-from", "parameter/map-band-from", "parameter/flow-band-from", "parameter/detail-band-from"], "area": "viewing", "id": "board-follows-bands", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: The board draws exactly the `product/inspection/enum/zoom-band` members, switching at the band quantities."}, {"id": "drop", "label": "No such rule."}], "proposal": {"chose": "keep", "heard": "He said yes to thresholds as quantities with a rule", "why": "The board and the declared zoom bands must not disagree on where views switch."}, "says": "The board draws exactly the `product/inspection/enum/zoom-band` members, switching at the band quantities."} -> remove entry'
+      - '    parameter/detail-band-from: {"area": "viewing", "because": ["decision/band-thresholds"], "id": "detail-band-from", "kind": "parameter", "says": "The zoom where the Detail band starts.", "unit": "percent", "value": 135} -> remove entry'
+      - '    parameter/flow-band-from: {"area": "viewing", "because": ["decision/band-thresholds"], "id": "flow-band-from", "kind": "parameter", "says": "The zoom where the Flow band starts.", "unit": "percent", "value": 75} -> remove entry'
+      - '    parameter/map-band-from: {"area": "viewing", "because": ["decision/band-thresholds"], "id": "map-band-from", "kind": "parameter", "says": "The zoom where the Map band starts.", "unit": "percent", "value": 45} -> remove entry'
+      - '    parameter/names-band-from: {"area": "viewing", "because": ["decision/band-thresholds"], "id": "names-band-from", "kind": "parameter", "says": "The zoom where the Names band starts.", "unit": "percent", "value": 20} -> remove entry'
+      - '  Option retired: "Retired: the answer to this question no longer holds; the board and the detached service no longer exist in v3, so what it set is removed"'
+      - '    Reviewed option: {"id": "retired", "label": "Retired: the answer to this question no longer holds; the board and the detached service no longer exist in v3, so what it set is removed", "sets": {"decision/board-follows-bands": null, "parameter/detail-band-from": null, "parameter/flow-band-from": null, "parameter/map-band-from": null, "parameter/names-band-from": null}}'
+      - '    decision/board-follows-bands: {"applies_to": ["parameter/zoom-band", "parameter/names-band-from", "parameter/map-band-from", "parameter/flow-band-from", "parameter/detail-band-from"], "area": "viewing", "id": "board-follows-bands", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: The board draws exactly the `product/inspection/enum/zoom-band` members, switching at the band quantities."}, {"id": "drop", "label": "No such rule."}], "proposal": {"chose": "keep", "heard": "He said yes to thresholds as quantities with a rule", "why": "The board and the declared zoom bands must not disagree on where views switch."}, "says": "The board draws exactly the `product/inspection/enum/zoom-band` members, switching at the band quantities."} -> remove entry'
+      - '    parameter/detail-band-from: {"area": "viewing", "because": ["decision/band-thresholds"], "id": "detail-band-from", "kind": "parameter", "says": "The zoom where the Detail band starts.", "unit": "percent", "value": 135} -> remove entry'
+      - '    parameter/flow-band-from: {"area": "viewing", "because": ["decision/band-thresholds"], "id": "flow-band-from", "kind": "parameter", "says": "The zoom where the Flow band starts.", "unit": "percent", "value": 75} -> remove entry'
+      - '    parameter/map-band-from: {"area": "viewing", "because": ["decision/band-thresholds"], "id": "map-band-from", "kind": "parameter", "says": "The zoom where the Map band starts.", "unit": "percent", "value": 45} -> remove entry'
+      - '    parameter/names-band-from: {"area": "viewing", "because": ["decision/band-thresholds"], "id": "names-band-from", "kind": "parameter", "says": "The zoom where the Names band starts.", "unit": "percent", "value": 20} -> remove entry'
+      - '  Question details: {"area": "viewing", "because": ["decision/zoom-bands"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/board-follows-bands: {"applies_to": ["parameter/zoom-band", "parameter/names-band-from", "parameter/map-band-from", "parameter/flow-band-from", "parameter/detail-band-from"], "area": "viewing", "effective": [], "id": "board-follows-bands", "kind": "decision", "says": "The board draws exactly the `product/inspection/enum/zoom-band` members, switching at the band quantities."}'
+      - '    parameter/detail-band-from: {"area": "viewing", "because": ["decision/band-thresholds"], "id": "detail-band-from", "kind": "parameter", "says": "The zoom where the Detail band starts.", "unit": "percent", "value": 135}'
+      - '    parameter/flow-band-from: {"area": "viewing", "because": ["decision/band-thresholds"], "id": "flow-band-from", "kind": "parameter", "says": "The zoom where the Flow band starts.", "unit": "percent", "value": 75}'
+      - '    parameter/map-band-from: {"area": "viewing", "because": ["decision/band-thresholds"], "id": "map-band-from", "kind": "parameter", "says": "The zoom where the Map band starts.", "unit": "percent", "value": 45}'
+      - '    parameter/names-band-from: {"area": "viewing", "because": ["decision/band-thresholds"], "id": "names-band-from", "kind": "parameter", "says": "The zoom where the Names band starts.", "unit": "percent", "value": 20}'
+      targets:
+      - decision/board-follows-bands
+      - parameter/detail-band-from
+      - parameter/flow-band-from
+      - parameter/map-band-from
+      - parameter/names-band-from
+  meaning: 7601a801f32ed2375b5bc2e7ea912bc80fd535104d1ce1d0050114ae7eccb0ab
+base:
+  parameter/detail-band-from:
+    id: detail-band-from
+    kind: parameter
+    area: viewing
+    says: The zoom where the Detail band starts.
+    value: 135
+    unit: percent
+    because:
+    - decision/band-thresholds
+  parameter/flow-band-from:
+    id: flow-band-from
+    kind: parameter
+    area: viewing
+    says: The zoom where the Flow band starts.
+    value: 75
+    unit: percent
+    because:
+    - decision/band-thresholds
+  parameter/map-band-from:
+    id: map-band-from
+    kind: parameter
+    area: viewing
+    says: The zoom where the Map band starts.
+    value: 45
+    unit: percent
+    because:
+    - decision/band-thresholds
+  decision/board-follows-bands:
+    id: board-follows-bands
+    kind: decision
+    area: viewing
+    says: The board draws exactly the `product/inspection/enum/zoom-band` members, switching at the band quantities.
+    applies_to:
+    - parameter/zoom-band
+    - parameter/names-band-from
+    - parameter/map-band-from
+    - parameter/flow-band-from
+    - parameter/detail-band-from
+    options:
+    - id: keep
+      label: 'Keep the rule: The board draws exactly the `product/inspection/enum/zoom-band` members, switching at the band quantities.'
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: keep
+      why: The board and the declared zoom bands must not disagree on where views switch.
+      heard: He said yes to thresholds as quantities with a rule
+  parameter/names-band-from:
+    id: names-band-from
+    kind: parameter
+    area: viewing
+    says: The zoom where the Names band starts.
+    value: 20
+    unit: percent
+    because:
+    - decision/band-thresholds
+follows:
+- event: 860511b2ead649f284d38d264a0c66bd
+  target: parameter/detail-band-from
+- event: ef7625f53b62492e986996a36e68e547
+  target: parameter/flow-band-from
+- event: 33e4e651ac25497aaacb948415091596
+  target: parameter/map-band-from
+- event: 87319d57b0b54cef9caf311be846bd6c
+  target: decision/board-follows-bands
+- event: 6d706aa189c349aca38641109ed6aee1
+  target: parameter/names-band-from
+at: '2026-12-18T07:55:22.120338+00:00'
+binding: 2da74941a8e00a3a71a7213f0288a441b72dfb9a7ff69b1d3a0d1e76c2307102
