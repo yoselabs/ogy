@@ -1,0 +1,249 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/graph-rules-declared: db41ed89f8f5d46f35ed439ecb17ad09b065f212f3680a8135b97613a874ee82
+after:
+  decision/graph-rules-declared: db41ed89f8f5d46f35ed439ecb17ad09b065f212f3680a8135b97613a874ee82
+choice:
+  decision: decision/graph-rules-declared
+  option: no-rule
+said: Same answer as on Dec 9, kept without its rule.
+receipt:
+  cards:
+  - decision/area-word
+  - decision/constitution-home
+  - decision/glossary-is-in-the-ontology
+  - decision/glossary-per-layer
+  - decision/glossary-yaml-only
+  - decision/graph-rules-declared
+  - decision/guide-kind
+  targets: {}
+  effects:
+    decision/area-word#area: 1fe34ab255b92f3537b83565ee2c549139f997f0829e8b15496f92d9ecf5fa3c
+    decision/area-word#other: 7041ce43b88780250c8723c037786b49c886576a12dab713fb3ff9b158331e35
+    decision/area-word#no-rule: 512461986bede25fb6956766cc45de6bcbc05610e75ceaa9dda9a4bce51088ab
+    decision/constitution-home#one-folder: 838f9358f863204622d7248ba48720a41822a21876ea90c8863e7fbd5598da8e
+    decision/constitution-home#layer-tag: 44eb2957119a493ff50419810cb99e404f87fedc583c89db5d59a4f66550f417
+    decision/constitution-home#third-layer: 8bcf4f71ea6993f121a4e610bdc0687057baf77a44b7d5913f4fc45376b4943f
+    decision/constitution-home#one-folder-alone: 5afd8f198031c93ed0dfc5b6610448f95fe33458f0a7320bc2415e261944f3db
+    decision/constitution-home#no-rule: a0858185664b38a7318c2be4d522959b6056d0907a813357fe086c871171d1c9
+    decision/glossary-is-in-the-ontology#kind: 3c9498e092905e0b491f56d97f8890f9a9ec29ec7b3031e1306b6771ce298919
+    decision/glossary-is-in-the-ontology#document: 4834badef6762be1a286986708388451a87dc1649340f57c5f23d3cd3d63cee3
+    decision/glossary-is-in-the-ontology#kind-per-area: 15d0601070a5930bedc28b0ac1c55d71b97c14c48ac91afc6431bddf65b7c0e6
+    decision/glossary-is-in-the-ontology#term-kind: bf4d9e5dba8408e9e6fea650f1f8318054d3a7b96bb670bc5a6d0b61fa79aaa0
+    decision/glossary-is-in-the-ontology#no-rule: e726a866f657d7fbfc03c6f069a12fa2feef4da50cff17ab1da5dc23adb6b43e
+    decision/glossary-per-layer#one-list: 116a6adf4804a9408d86c5e3c369e8a8149ec86c526cbc154d143928f7280553
+    decision/glossary-per-layer#per-layer: 804a9dacc7d9381bed95623576ecc576be2a50128bffcc788df6acce94c3bbd3
+    decision/glossary-per-layer#per-area: 17ffdbb66cb03dea02e4a2735634829849213b04cb4556e49d7829e0a2fbe2bb
+    decision/glossary-per-layer#per-area-borrowed: 788f535517655ee0bd66a067354872a633b966bd7da7e1fcbd55a3d47b01f830
+    decision/glossary-per-layer#per-area-shared: d20d72ebaee896349c50154874c59e902514219640158f413720944934fdee83
+    decision/glossary-per-layer#no-rule: ec7c1fe8ac84c728a4c621651175436cfb41d34e9456eb132d8e92e32579a09a
+    decision/glossary-yaml-only#yaml-only: ac4dd8983a17f794b733bd56c8c6a52f592e15c5709824d591aa2df1508a1d04
+    decision/glossary-yaml-only#generated: d5609190f11a9a7da372ea18b9b4940b12a579f8804a754e78b72f471193e825
+    decision/glossary-yaml-only#yaml-per-area: 81adc436461feecca45044569995fd8a9305d581be1b481479c49d70eb77cd9f
+    decision/glossary-yaml-only#yaml: 6c871b7aa205537d4212c7d1ec4ea623f224e8576172cfaf2ad2c4d5b242cc97
+    decision/glossary-yaml-only#no-rule: da1c9dc35ea0506f96a9991feaa4c619d949a9f53d86012c6b4ae6fdd2bfb8bd
+    decision/graph-rules-declared#declared: 22f7f668be6cf3cd192e2c8e147df3820e98563a3116fbcc6b34f02d32aac591
+    decision/graph-rules-declared#python: de91755b1bc4215daa2d5b354675187a33e25655d6338806f1025f762a026c02
+    decision/graph-rules-declared#no-rule: 4feb6abef7600c000d72537a61b67f45fe98be80029f5026e8e5bbae8ef1a79c
+    decision/guide-kind#rendered: 6459a222a780c1d58b70175dddbad7fd60e2198723db8c1db37927e060e097a9
+    decision/guide-kind#hand-written: 082ba23f669c37710aa2b0c48970664fa08d824316c5f2c0c3f46c91b05d90fe
+    decision/guide-kind#no-rule: 0841cf85f820c8dc89f7008c183fdb544a265081019cfce231026bce5137fbf0
+  authority:
+    decision/area-word:
+      owner: owner
+      grants: {}
+    decision/constitution-home:
+      owner: owner
+      grants: {}
+    decision/glossary-is-in-the-ontology:
+      owner: owner
+      grants: {}
+    decision/glossary-per-layer:
+      owner: owner
+      grants: {}
+    decision/glossary-yaml-only:
+      owner: owner
+      grants: {}
+    decision/graph-rules-declared:
+      owner: owner
+      grants: {}
+    decision/guide-kind:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/area-word
+      lines:
+      - 'decision/area-word: "Is the folder under a layer still called an area, or domain, slice, module or context?"'
+      - '  Common effects: none'
+      - '  Option area: "Keep area; avoid domain, slice, module and context" [proposed]'
+      - '    Proposal: {"chose": "area", "heard": "Fine with it", "why": "Area is plain, already in every address and command, and carries none of the meanings domain, module or context have in software."}'
+      - '    Reviewed option: {"id": "area", "label": "Keep area; avoid domain, slice, module and context"}'
+      - '    Additional effects: none'
+      - '  Option other: "Rename it (domain, slice, module or context)"'
+      - '    Reviewed option: {"id": "other", "label": "Rename it (domain, slice, module or context)"}'
+      - '    Additional effects: none'
+      - '  Option no-rule: "Keep area; avoid domain, slice, module and context; this answer keeps it, no rule"'
+      - '    Reviewed option: {"id": "no-rule", "label": "Keep area; avoid domain, slice, module and context; this answer keeps it, no rule"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "language"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/constitution-home
+      lines:
+      - 'decision/constitution-home: "The owner wants the knowledge base to hold the values that every design decision is judged against (the constitution). Where do they live, and under what name?"'
+      - '  Common effects: none'
+      - '  Option one-folder: "One fixed folder constitution/ beside glossary/, kind principle, no tags; agent operating rules stay in AGENTS.md" [proposed]'
+      - "    Proposal: {\"chose\": \"one-folder\", \"why\": \"In the simulation about half the principles bind both layers; a split per layer duplicates them and agents in one layer miss the other's. One short list keeps one address per principle.\"}"
+      - '    Reviewed option: {"id": "one-folder", "label": "One fixed folder constitution/ beside glossary/, kind principle, no tags; agent operating rules stay in AGENTS.md"}'
+      - '    Additional effects: none'
+      - '  Option layer-tag: "The same folder, plus an optional tag naming what it binds (product, software, code)"'
+      - '    Reviewed option: {"id": "layer-tag", "label": "The same folder, plus an optional tag naming what it binds (product, software, code)"}'
+      - '    Additional effects: none'
+      - '  Option third-layer: "A third layer beside product and software, with areas"'
+      - '    Reviewed option: {"id": "third-layer", "label": "A third layer beside product and software, with areas"}'
+      - '    Additional effects: none'
+      - '  Option one-folder-alone: "One fixed folder constitution/, kind principle, no tags; agent operating rules stay in AGENTS.md"'
+      - '    Reviewed option: {"id": "one-folder-alone", "label": "One fixed folder constitution/, kind principle, no tags; agent operating rules stay in AGENTS.md"}'
+      - '    Additional effects: none'
+      - '  Option no-rule: "One fixed folder constitution/, kind principle, no tags; agent operating rules stay in AGENTS.md; this answer keeps it, no rule"'
+      - '    Reviewed option: {"id": "no-rule", "label": "One fixed folder constitution/, kind principle, no tags; agent operating rules stay in AGENTS.md; this answer keeps it, no rule"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/glossary-is-in-the-ontology
+      lines:
+      - 'decision/glossary-is-in-the-ontology: "Is the glossary part of the ontology?"'
+      - '  Common effects: none'
+      - '  Option kind: "Yes, the `term` kind in one global list"'
+      - '    Reviewed option: {"id": "kind", "label": "Yes, the `term` kind in one global list"}'
+      - '    Additional effects: none'
+      - '  Option document: "No, a document beside it"'
+      - '    Reviewed option: {"id": "document", "label": "No, a document beside it"}'
+      - '    Additional effects: none'
+      - '  Option kind-per-area: "The term kind of the ontology, a glossary per area" [proposed]'
+      - '    Proposal: {"chose": "kind-per-area", "heard": "Glossaries one to one with an area", "why": "The glossary stays a kind of the ontology; only its home changes to one per area."}'
+      - '    Reviewed option: {"id": "kind-per-area", "label": "The term kind of the ontology, a glossary per area"}'
+      - '    Additional effects: none'
+      - "  Option term-kind: \"The term kind of the ontology, agreed term by term; where the terms live is the layout's\""
+      - "    Reviewed option: {\"id\": \"term-kind\", \"label\": \"The term kind of the ontology, agreed term by term; where the terms live is the layout's\"}"
+      - '    Additional effects: none'
+      - "  Option no-rule: \"The term kind of the ontology, agreed term by term; where the terms live is the layout's; this answer keeps it, no rule\""
+      - "    Reviewed option: {\"id\": \"no-rule\", \"label\": \"The term kind of the ontology, agreed term by term; where the terms live is the layout's; this answer keeps it, no rule\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "language"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/glossary-per-layer
+      lines:
+      - 'decision/glossary-per-layer: "Is the glossary one list for the whole project, or split by layer (business, technical, implementation)?"'
+      - '  Common effects: none'
+      - '  Option one-list: "One list; a term may carry a layer field for filtering"'
+      - '    Reviewed option: {"id": "one-list", "label": "One list; a term may carry a layer field for filtering"}'
+      - '    Additional effects: none'
+      - '  Option per-layer: "A glossary file per layer"'
+      - '    Reviewed option: {"id": "per-layer", "label": "A glossary file per layer"}'
+      - '    Additional effects: none'
+      - '  Option per-area: "A glossary.yml per area; a term a second area uses moves to the layer root" [proposed]'
+      - "    Proposal: {\"chose\": \"per-area\", \"heard\": \"Per area is simple to use\", \"why\": \"An agent working on one area loads only that area's words and the shared ones; one home per term keeps 'is this word taken' a single lookup.\"}"
+      - '    Reviewed option: {"id": "per-area", "label": "A glossary.yml per area; a term a second area uses moves to the layer root"}'
+      - '    Additional effects: none'
+      - '  Option per-area-borrowed: "A glossary.yml per area; a shared term stays in its owning area and is borrowed by reference"'
+      - '    Reviewed option: {"id": "per-area-borrowed", "label": "A glossary.yml per area; a shared term stays in its owning area and is borrowed by reference"}'
+      - '    Additional effects: none'
+      - '  Option per-area-shared: "A glossary.yml per area; a term a second area uses moves to the reserved area `shared` of its layer"'
+      - '    Reviewed option: {"id": "per-area-shared", "label": "A glossary.yml per area; a term a second area uses moves to the reserved area `shared` of its layer"}'
+      - '    Additional effects: none'
+      - '  Option no-rule: "A glossary.yml per area; a term a second area uses moves to the reserved area `shared` of its layer; this answer keeps it, no rule"'
+      - '    Reviewed option: {"id": "no-rule", "label": "A glossary.yml per area; a term a second area uses moves to the reserved area `shared` of its layer; this answer keeps it, no rule"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "language"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/glossary-yaml-only
+      lines:
+      - 'decision/glossary-yaml-only: "Is there a glossary document besides the YAML list?"'
+      - '  Common effects: none'
+      - '  Option yaml-only: "The YAML list only; `ogy glossary` prints it"'
+      - '    Reviewed option: {"id": "yaml-only", "label": "The YAML list only; `ogy glossary` prints it"}'
+      - '    Additional effects: none'
+      - '  Option generated: "A generated Markdown page pinned by a test"'
+      - '    Reviewed option: {"id": "generated", "label": "A generated Markdown page pinned by a test"}'
+      - '    Additional effects: none'
+      - '  Option yaml-per-area: "YAML only, a glossary.yml in each area and at each layer root" [proposed]'
+      - '    Proposal: {"chose": "yaml-per-area", "heard": "A glossary file per area", "why": "The files mirror the areas, so reading the folder reads the same model."}'
+      - '    Reviewed option: {"id": "yaml-per-area", "label": "YAML only, a glossary.yml in each area and at each layer root"}'
+      - '    Additional effects: none'
+      - "  Option yaml: \"YAML only; where the files live is the layout's\""
+      - "    Reviewed option: {\"id\": \"yaml\", \"label\": \"YAML only; where the files live is the layout's\"}"
+      - '    Additional effects: none'
+      - "  Option no-rule: \"YAML only; where the files live is the layout's; this answer keeps it, no rule\""
+      - "    Reviewed option: {\"id\": \"no-rule\", \"label\": \"YAML only; where the files live is the layout's; this answer keeps it, no rule\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "storage"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/graph-rules-declared
+      lines:
+      - 'decision/graph-rules-declared: "Where are the rules about the graph (which links, parts and fields an entry needs) written: in Python checks, or declared in the kind files?"'
+      - '  Common effects: none'
+      - '  Option declared: "Declared in the kind files, derived from field types where possible; custom validators only as named parameters in the ontology YAML" [proposed]'
+      - '    Proposal: {"chose": "declared", "heard": "Graph rules all declared in the kinds", "why": "A rule that is data can be read, changed per ontology and checked without editing ogy; hand-written checks hide rules from the ontology."}'
+      - '    Reviewed option: {"id": "declared", "label": "Declared in the kind files, derived from field types where possible; custom validators only as named parameters in the ontology YAML"}'
+      - '    Additional effects: none'
+      - "  Option python: \"Hand-written checks in ogy's Python stay\""
+      - "    Reviewed option: {\"id\": \"python\", \"label\": \"Hand-written checks in ogy's Python stay\"}"
+      - '    Additional effects: none'
+      - '  Option no-rule: "Declared in the kind files, derived from field types where possible; custom validators only as named parameters in the ontology YAML; this answer keeps it, no rule"'
+      - '    Reviewed option: {"id": "no-rule", "label": "Declared in the kind files, derived from field types where possible; custom validators only as named parameters in the ontology YAML; this answer keeps it, no rule"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/guide-kind
+      lines:
+      - 'decision/guide-kind: "An SOP or runbook is a workflow whose steps an operator actor performs. What serves such a step, and how is it proved built?"'
+      - '  Common effects: none'
+      - '  Option rendered: "A guide, rendered deterministically from the workflows it serves by a separate tool or extension" [proposed]'
+      - '    Proposal: {"chose": "rendered", "heard": "A guide is rendered from the workflow YAML, deterministically; the renderer is separate software or an extension.", "why": "A render keeps the guide equal to the workflow and makes its work left computable; a recorded run proves one moment only."}'
+      - '    Reviewed option: {"id": "rendered", "label": "A guide, rendered deterministically from the workflows it serves by a separate tool or extension"}'
+      - '    Additional effects: none'
+      - '  Option hand-written: "A hand-written guide, proved by a recorded run"'
+      - '    Reviewed option: {"id": "hand-written", "label": "A hand-written guide, proved by a recorded run"}'
+      - '    Additional effects: none'
+      - '  Option no-rule: "A guide, rendered deterministically from the workflows it serves by a separate tool or extension; this answer keeps it, no rule"'
+      - '    Reviewed option: {"id": "no-rule", "label": "A guide, rendered deterministically from the workflows it serves by a separate tool or extension; this answer keeps it, no rule"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: c984ce6b2903381616e4a3daf10b69ec4f721830c695ff9f5d082f1fecb11b9d
+at: '2026-12-18T15:26:58.629473+00:00'
+binding: 42a21b02e730a47321dcd362d467abaa1c35242c33b1d7cd4f63fed718db4164

@@ -1,0 +1,193 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/moved-proof-found: e9a1b38481b2127a929389fdf61773c686661874e0de0ca64ac020736cdc47c8
+after:
+  decision/moved-proof-found: e9a1b38481b2127a929389fdf61773c686661874e0de0ca64ac020736cdc47c8
+choice:
+  decision: decision/moved-proof-found
+  option: repoint-exact
+said: 'Accepts the proposal: Re-point by stored hash, as for code citations'
+receipt:
+  cards:
+  - decision/form-variation-how-written
+  - decision/library-is-a-target-product
+  - decision/moved-proof-found
+  - decision/new-form-owes-written-interfaces
+  - decision/options-say-what-they-change
+  - decision/software-area-name-held
+  targets:
+    term/entry: 91e872ca8b0b2564dd03b648f7422e968917cf3bb6aa170a85f223d9f8dd93e4
+  effects:
+    decision/form-variation-how-written#written-with-what-exists: ee7a7156027c0a6a5e11f1867f2f877685846c9488008fa05f728645de63007c
+    decision/form-variation-how-written#condition-reads-interface: b19c6773c33eecdfe5ee05ec47590f08a955eb865ba31485241c8a4e1d91f72c
+    decision/form-variation-how-written#workflow-names-forms: e25953404e69e35aea47f090ac838fececb5ee7b03e26ad6216bb279f0f30370
+    decision/form-variation-how-written#not-now: 46bb323f878d1debb515018b2064cf80577512b68e9dcaf6a104e9067350dbdc
+    decision/library-is-a-target-product#add-library: ab836372153a9b017fe15d9d19db88db94e9dfd3086236d7a707d1c38d535b4a
+    decision/library-is-a-target-product#no-library: 28cf7fff40bf794b1e37e4ff380178725ccb2a1309c33c2e227c99049a7cef23
+    decision/library-is-a-target-product#not-now: 1e45dea04d8e5fd27dd9e09bf22130770d62fd565730b4a3280013da5d0d0427
+    decision/moved-proof-found#repoint-exact: 081e1117bb9644f6beb88972d700930f3873620a6c8070007684ec7c7c03562a
+    decision/moved-proof-found#propose-only: 92b6632a9823eeba19df15d8441c1fdf45afe845759dd5a2f513b6ce6d6a72b2
+    decision/moved-proof-found#as-today: 7c5d04e9f5618f566b404ba745a2a937c94cffb40ef6a3a2513cf5c68985173d
+    decision/new-form-owes-written-interfaces#written-only: 8816016581e469eb0ca23db9daf7ce2aa5138af2cba8f8bc5d7bb695b02cb650
+    decision/new-form-owes-written-interfaces#every-step: e0e1ad3d71e00f4d3ee90d547565a50554105f73866680cbc894e29e2de11181
+    decision/new-form-owes-written-interfaces#not-now: eb495d049a9d306fb37a3aa8f56ecb4c8713451dd5adbe79b562d331300bc70d
+    decision/options-say-what-they-change#required: b9032d0681f6f4e0e74168fd36981ee389a7c7d2a4c0eb75acee02b3800be9ef
+    decision/options-say-what-they-change#advised: 4f9197ee88f1953f2cefbce0d88968380fee561a687a29d490756a7ea831925e
+    decision/software-area-name-held#measure-then-work: 75327b42b3dc131473b36f3dd367887e0093cb5a682ee04a9cd43b692a2ac5df
+    decision/software-area-name-held#work-now: 50b504b285527ea3a84ead402167db0627d4a0dbcd2c2e643606f7460a975035
+    decision/software-area-name-held#guidance-alone: 509835374086bbda45661e447e23e0a4a8a1a9e95c9270c957191c1f0e26e850
+    decision/software-area-name-held#not-now: 0bb099b70ee9cb2eaff5a2043dd4e639b1cee468177681098d24d7ff44d92cc3
+  authority:
+    decision/form-variation-how-written:
+      owner: owner
+      grants: {}
+    decision/library-is-a-target-product:
+      owner: owner
+      grants: {}
+    decision/moved-proof-found:
+      owner: owner
+      grants: {}
+    decision/new-form-owes-written-interfaces:
+      owner: owner
+      grants: {}
+    decision/options-say-what-they-change:
+      owner: owner
+      grants: {}
+    decision/software-area-name-held:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/form-variation-how-written
+      lines:
+      - 'decision/form-variation-how-written: "When one capability is reached through several forms and one form behaves differently, how is that written: with the kinds as they are, a condition that reads the interface, or a workflow that names its forms?"'
+      - '  Common effects: none'
+      - '  Option written-with-what-exists: "Nothing is added: an interface entry per form, and where the path differs a workflow of its own that calls the shared one, or a case on a kept fact; the kind guidance says which to use" [proposed]'
+      - '    Proposal: {"chose": "written-with-what-exists", "heard": "Should one workflow be published under several surfaces, be copied per surface, or carry conditional logic per surface, like a CAPTCHA shown on one?", "why": "Every real case is already written with the kinds as they are; what a writer lacks is one line of guidance, and a new field with no case behind it would be paid for by every workflow."}'
+      - '    Reviewed option: {"id": "written-with-what-exists", "label": "Nothing is added: an interface entry per form, and where the path differs a workflow of its own that calls the shared one, or a case on a kept fact; the kind guidance says which to use"}'
+      - '    Additional effects: none'
+      - '  Option condition-reads-interface: "A condition of a case or a choice may read an interface, so one workflow branches by the form it was reached through"'
+      - '    Reviewed option: {"id": "condition-reads-interface", "label": "A condition of a case or a choice may read an interface, so one workflow branches by the form it was reached through"}'
+      - '    Additional effects: none'
+      - '  Option workflow-names-forms: "A workflow names the forms it applies to, so a copy per form is told apart by a field"'
+      - '    Reviewed option: {"id": "workflow-names-forms", "label": "A workflow names the forms it applies to, so a copy per form is told apart by a field"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: nothing is written about differences between forms"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: nothing is written about differences between forms"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/interface-area", "decision/guard-is-a-case", "decision/target-products", "decision/earned-on-a-real-case", "decision/intuitive-for-ai"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/library-is-a-target-product
+      lines:
+      - 'decision/library-is-a-target-product: "Is a library or software kit a target product that ogy describes with no kind added for it?"'
+      - '  Common effects: none'
+      - '  Option add-library: "Yes: a library is a target product"'
+      - '    Reviewed option: {"id": "add-library", "label": "Yes: a library is a target product"}'
+      - '    Additional effects: none'
+      - '  Option no-library: "No: a library is outside what ogy describes"'
+      - '    Reviewed option: {"id": "no-library", "label": "No: a library is outside what ogy describes"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: wait for a real library" [proposed]'
+      - '    Proposal: {"chose": "not-now", "heard": "Most people will say I need to build an app, not support every protocol.", "why": "No real case exists, and the form value for a library was already dropped for that reason."}'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: wait for a real library"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/interface-area", "decision/earned-on-a-real-case"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/moved-proof-found
+      lines:
+      - 'decision/moved-proof-found: "When a test that a proof names is moved or renamed, how is it found again: re-pointed by its stored hash as a code citation is, proposed only, or repaired by hand as today? — Merged rule: A proof item that names a test which is gone is looked for as a code citation is (`software/checks/rule/moved-citation-found`): the one test with the stored hash, new where it is found, is re-pointed by ogy and printed; a test of the same name with another body is a proposed place, a work row; several places or none are a work row. A proof that names no test is a check error only when the search finds no place."'
+      - '  Common effects: none'
+      - '  Option repoint-exact: "As for code: the same stored hash is re-pointed by ogy and printed; the same name with another body is a proposed place; the rest is a row for hands" [proposed]'
+      - "    Proposal: {\"chose\": \"repoint-exact\", \"heard\": \"Fixes must be systematic and come from the ontology, not small patches.\", \"why\": \"It is the answer already given for code, on the same stored hashes; built before the first area's code folder moves, it turns every moved test into a printed re-point and not a check error.\"}"
+      - '    Reviewed option: {"id": "repoint-exact", "label": "As for code: the same stored hash is re-pointed by ogy and printed; the same name with another body is a proposed place; the rest is a row for hands"}'
+      - '    Additional effects: none'
+      - '  Option propose-only: "The same search, but ogy never re-points a proof; every moved test is a work row to confirm"'
+      - '    Reviewed option: {"id": "propose-only", "label": "The same search, but ogy never re-points a proof; every moved test is a work row to confirm"}'
+      - '    Additional effects: none'
+      - '  Option as-today: "As today: a proof that names a moved test is a check error repaired by hand"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: a proof that names a moved test is a check error repaired by hand"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/entry"], "area": "checks", "because": ["decision/moved-citation-found", "decision/slice-folder-holds", "decision/fix-the-class", "decision/error-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    term/entry: {"area": "capture", "id": "entry", "kind": "term", "says": "What the product keeps of an entry: its sentence, its sources and whether the owner agreed to the sentence now on it, computed. — Merged term: One item of a kind with a permanent id; one file may hold many.", "src": [{"location": "src/ogy/status.py#Status", "revision": "unknown"}]}'
+      targets:
+      - term/entry
+    - id: decision/new-form-owes-written-interfaces
+      lines:
+      - 'decision/new-form-owes-written-interfaces: "When the owner asks for a new delivery form such as a web page, what is owed: an interface of that form for every actor step, or only the interface entries written for the flows that need it?"'
+      - '  Common effects: none'
+      - '  Option written-only: "Only what is written: a form is owed for a step once an interface entry of that form names it; one interface may reach many flows" [proposed]'
+      - '    Proposal: {"chose": "written-only", "heard": "When a product owner asks for a web UI, where does it go, and must every flow in every area get a gap?", "why": "It is what ogy does today, it keeps a new form from opening a gap in every flow, and a wanted page still shows as work the moment its entry is written."}'
+      - '    Reviewed option: {"id": "written-only", "label": "Only what is written: a form is owed for a step once an interface entry of that form names it; one interface may reach many flows"}'
+      - '    Additional effects: none'
+      - '  Option every-step: "As answered before: every actor step owes an interface of each form the product has"'
+      - '    Reviewed option: {"id": "every-step", "label": "As answered before: every actor step owes an interface of each form the product has"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the earlier answer stays and stays unbuilt"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the earlier answer stays and stays unbuilt"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/viewer-is-an-interface", "decision/interface-area", "decision/unserved-step-is-work", "decision/earned-on-a-real-case"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/options-say-what-they-change
+      lines:
+      - 'decision/options-say-what-they-change: "Must every question that reaches the owner say, for each option, what it sets, or that it changes nothing?"'
+      - '  Common effects: none'
+      - '  Option required: "Required: a question without a stated change per option is not asked" [proposed]'
+      - '    Proposal: {"chose": "required", "why": "An owner cannot weigh options by their labels alone; without the change, every option reads the same and the answer is a guess."}'
+      - '    Reviewed option: {"id": "required", "label": "Required: a question without a stated change per option is not asked"}'
+      - '    Additional effects: none'
+      - '  Option advised: "Advised: the review card shows the change when it exists and says nothing otherwise"'
+      - '    Reviewed option: {"id": "advised", "label": "Advised: the review card shows the change when it exists and says nothing otherwise"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/software-area-name-held
+      lines:
+      - 'decision/software-area-name-held: "How does ogy hold that a software area carries the name of the product area it builds: a printed measure first and a work row after, a work row now, or guidance alone?"'
+      - '  Common effects: none'
+      - '  Option measure-then-work: "Print the measure first, read its rows with the owner, then make a work row of a handler in an area named otherwise and of an area named for a delivery form" [proposed]'
+      - '    Proposal: {"chose": "measure-then-work", "heard": "How the rule is held is interesting and may need unravelling.", "why": "The earlier objection to a check no longer holds on the counted handlers, and printing first lets the owner see every row before any becomes work."}'
+      - '    Reviewed option: {"id": "measure-then-work", "label": "Print the measure first, read its rows with the owner, then make a work row of a handler in an area named otherwise and of an area named for a delivery form"}'
+      - '    Additional effects: none'
+      - '  Option work-now: "A handler in an area named otherwise is a work row at once, with no measure first"'
+      - '    Reviewed option: {"id": "work-now", "label": "A handler in an area named otherwise is a work row at once, with no measure first"}'
+      - '    Additional effects: none'
+      - '  Option guidance-alone: "As answered before: a guidance line and a printed measure, no row"'
+      - '    Reviewed option: {"id": "guidance-alone", "label": "As answered before: a guidance line and a printed measure, no row"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: nothing is printed or checked"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: nothing is printed or checked"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/area-projection", "pain/code-speaks-another-language", "decision/deterministic-first", "decision/error-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 9973afcb6cae7fe99c143172ddf787615f4cff8258ff4517ad069a2b233eb9e8
+at: '2026-12-18T15:42:53.626702+00:00'
+binding: 27810f0013d6e98076581347c2760a01c9e56d84e26ea2422ead55dc01052492

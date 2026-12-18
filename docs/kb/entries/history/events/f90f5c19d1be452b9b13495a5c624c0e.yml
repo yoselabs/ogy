@@ -1,0 +1,148 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/code-facts-are-read-by-area: aa94cf6e38402480386057b1bf0e5ddd26d803dd03346cb68059bb6e157167b9
+after:
+  decision/code-facts-are-read-by-area: aa94cf6e38402480386057b1bf0e5ddd26d803dd03346cb68059bb6e157167b9
+choice:
+  decision: decision/code-facts-are-read-by-area
+  option: review-by-area
+said: 'Keeps his earlier answer: Confirmed review by area'
+receipt:
+  cards:
+  - decision/answered-uncited-is-work
+  - decision/citations-outside-python
+  - decision/code-facts-are-read-by-area
+  - decision/reference-cases
+  targets: {}
+  effects:
+    decision/answered-uncited-is-work#computed: 0585a5d5c8e7b54eadce969c2cca6bdf45ee4bcaad4b29529473207e41d112be
+    decision/answered-uncited-is-work#by-hand: 51655180b9316e17dd6d2a59fb73de728ffa8e8d7361d6f7ff6d00a2cdff735d
+    decision/answered-uncited-is-work#decision-citation-does-not-clear: 986b959c74dac7580d58219ab66f67324c71b790e9bb2488c1b5905b65cb2070
+    decision/citations-outside-python#any-tracked-file: 4cd960940b0f9e6231729c6868000b9650d9599277ad5f5fa20f22fc67a5929d
+    decision/citations-outside-python#python-points: 94478e45a910d6bed813e375f7b710dc16940547ba9fd5b3a748552e5424cbf4
+    decision/citations-outside-python#entry-states-it: be7c8a8a0889d950021aff8e045e545a406870869a42516d1375c72abb507b3f
+    decision/citations-outside-python#entry-or-declared-file: 5cc6c50a7de309f1874da7a53a17e45e103453e32dd7a001b30a3f1f30973989
+    decision/code-facts-are-read-by-area#rest: 9f27cc2db4c94d1c21114bab586309ebcef2656d5000fe259875292e2f056b95
+    decision/code-facts-are-read-by-area#harm-cards: 92ddc5d8c6fb1fa10937f2226afb4dcc01f5d80eba7777dd2d5b11324a1422eb
+    decision/code-facts-are-read-by-area#all-cards: f7f21f92664de3c320f07e96eca26bdce8e2047c432ccb08e612b837470422e2
+    decision/code-facts-are-read-by-area#review-by-area: 8afc2adf6e7cfab9135f7aaaf487e50157a31c09ed14cc7f07836206df5d276f
+    decision/reference-cases#examples-dir: 85b9bc885f185abcb6a20809a7a2d7ff33e11d7997a35269c00b80123defc7f3
+    decision/reference-cases#fixtures: c62cf27b11f13f604974616d487f6a3933c848a0f479a6f0f75f3bbcf18d496a
+    decision/reference-cases#in-target-repos: ceed90a239c40931f11f6775f30e58434ca799e0824c41e72812a5dd7a2b31df
+    decision/reference-cases#no: 38e2e9152c67ff97434a4bd143ba2f861a69428490cedcd2dda773af1ac5b23c
+    decision/reference-cases#start-small: 0bde0cc5d652a0cbfa1a877d77c437bc66dfc79fb042e5093692a91785849b56
+  authority:
+    decision/answered-uncited-is-work:
+      owner: owner
+      grants: {}
+    decision/citations-outside-python:
+      owner: owner
+      grants: {}
+    decision/code-facts-are-read-by-area:
+      owner: owner
+      grants: {}
+    decision/reference-cases:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/answered-uncited-is-work
+      lines:
+      - 'decision/answered-uncited-is-work: "Is an answered decision of software/ontology whose options set no entry, and that no kind file or field cites with `because`, listed as work left?"'
+      - '  Common effects: none'
+      - '  Option computed: "Yes: `ogy work` lists such a decision as `uncited`, and the tracker runner takes it from there; decision beads opened by hand stop"'
+      - '    Reviewed option: {"id": "computed", "label": "Yes: `ogy work` lists such a decision as `uncited`, and the tracker runner takes it from there; decision beads opened by hand stop"}'
+      - '    Additional effects: none'
+      - '  Option by-hand: "As today: the session that records the answer opens a decision bead"'
+      - '    Reviewed option: {"id": "by-hand", "label": "As today: the session that records the answer opens a decision bead"}'
+      - '    Additional effects: none'
+      - '  Option decision-citation-does-not-clear: "Computed as today; a `because` from another decision does not clear it: only an entry it sets, a kind file, an entry that is no decision, or code" [proposed]'
+      - '    Proposal: {"chose": "decision-citation-does-not-clear", "heard": "Decisions are first-class; context holds only what a use case or stage needs.", "why": "Five answered decisions in software/structure hold facts no build read prints; a citation from another decision hides them."}'
+      - '    Reviewed option: {"id": "decision-citation-does-not-clear", "label": "Computed as today; a `because` from another decision does not clear it: only an entry it sets, a kind file, an entry that is no decision, or code"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli", "because": ["decision/deterministic-first", "decision/fix-the-class", "decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/citations-outside-python
+      lines:
+      - "decision/citations-outside-python: \"`software/cli/decision/where-a-code-answer-lands` (answered code-cites) reads the text \\\"decision <address>\\\" only in Python docstrings, the files of the code evidence scheme. Seven answers are built in other files: the board's JavaScript, the justfile, skills SKILL.md files, examples and vendored files. How are they cited?\""
+      - '  Common effects: none'
+      - '  Option any-tracked-file: "ogy reads \"decision <address>\" in a comment or Markdown line of any tracked text file, not only Python docstrings" [proposed]'
+      - '    Proposal: {"chose": "any-tracked-file", "why": "The citation sits beside what was built, whatever the language; the Rust and TypeScript products ogy will prove need it too."}'
+      - '    Reviewed option: {"id": "any-tracked-file", "label": "ogy reads \"decision <address>\" in a comment or Markdown line of any tracked text file, not only Python docstrings"}'
+      - '    Additional effects: none'
+      - '  Option python-points: "Only Python docstrings: the Python module that serves or loads the file cites the decision (web/serve.py for the board, test_examples.py for the examples)"'
+      - '    Reviewed option: {"id": "python-points", "label": "Only Python docstrings: the Python module that serves or loads the file cites the decision (web/serve.py for the board, test_examples.py for the examples)"}'
+      - '    Additional effects: none'
+      - '  Option entry-states-it: "Each such build gets a knowledge-base entry that states the behaviour and cites the decision with `because`"'
+      - '    Reviewed option: {"id": "entry-states-it", "label": "Each such build gets a knowledge-base entry that states the behaviour and cites the decision with `because`"}'
+      - '    Additional effects: none'
+      - '  Option entry-or-declared-file: "An answer that changes what an actor sees or what ogy depends on is stated by an entry that cites it with `because`; any other is cited by the text \"decision <address>\" in a file the repository lists in ogy.yml, read as plain text whatever its language"'
+      - '    Reviewed option: {"id": "entry-or-declared-file", "label": "An answer that changes what an actor sees or what ogy depends on is stated by an entry that cites it with `because`; any other is cited by the text \"decision <address>\" in a file the repository lists in ogy.yml, read as plain text whatever its language"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli", "because": ["decision/rigid-where-checked"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/code-facts-are-read-by-area
+      lines:
+      - 'decision/code-facts-are-read-by-area: "What happens to facts read from code that nobody decided? — Merged rule: Facts read from code rest until an agent changes one; the owner reads them on request as review cards, one area at a time (`review --from code <area>`)."'
+      - '  Common effects: none'
+      - '  Option rest: "They rest until an agent changes one; the owner reads them only on request" [proposed]'
+      - "    Proposal: {\"chose\": \"rest\", \"why\": \"Facts nobody chose are not decisions of anyone; reading them is the owner's choice.\"}"
+      - '    Reviewed option: {"id": "rest", "label": "They rest until an agent changes one; the owner reads them only on request"}'
+      - '    Additional effects: none'
+      - '  Option harm-cards: "Those with a harm tag become review cards"'
+      - '    Reviewed option: {"id": "harm-cards", "label": "Those with a harm tag become review cards"}'
+      - '    Additional effects: none'
+      - '  Option all-cards: "All become review cards"'
+      - '    Reviewed option: {"id": "all-cards", "label": "All become review cards"}'
+      - '    Additional effects: none'
+      - '  Option review-by-area: "They rest until touched, and the owner can read them page by page, one area at a time"'
+      - '    Reviewed option: {"id": "review-by-area", "label": "They rest until touched, and the owner can read them page by page, one area at a time"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review", "src": [{"location": "src/ogy/pages.py#pages", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/reference-cases
+      lines:
+      - 'decision/reference-cases: "Does the repository keep one knowledge base per product ogy must describe, written before ogy is adopted there, and where?"'
+      - '  Common effects: none'
+      - "  Option examples-dir: \"A top-level folder examples/ with one knowledge base per case (task-loop, a2kay, healthcare as a sketch), written through ogy, and ogy's own docs/kb counted as the fourth. Each case lists what the ontology could not hold. One fixed list of competency questions sits beside them; every design pass answers each question per case. A sketch raises a question but proves no need alone\" [proposed]"
+      - '    Proposal: {"chose": "examples-dir", "heard": "Try an examples directory that describes those projects before ogy is adopted in them.", "why": "A fixture pins what the checker does and must not move; a reference case is design input and must show misfits. Adopting first lets an unproved ontology shape three products."}'
+      - "    Reviewed option: {\"id\": \"examples-dir\", \"label\": \"A top-level folder examples/ with one knowledge base per case (task-loop, a2kay, healthcare as a sketch), written through ogy, and ogy's own docs/kb counted as the fourth. Each case lists what the ontology could not hold. One fixed list of competency questions sits beside them; every design pass answers each question per case. A sketch raises a question but proves no need alone\"}"
+      - '    Additional effects: none'
+      - '  Option fixtures: "Grow tests/fixtures/taskloop-fit and add fixtures for the other products"'
+      - '    Reviewed option: {"id": "fixtures", "label": "Grow tests/fixtures/taskloop-fit and add fixtures for the other products"}'
+      - '    Additional effects: none'
+      - '  Option in-target-repos: "No copies: adopt ogy in each product first and read its docs/kb"'
+      - '    Reviewed option: {"id": "in-target-repos", "label": "No copies: adopt ogy in each product first and read its docs/kb"}'
+      - '    Additional effects: none'
+      - "  Option no: \"No reference cases; ogy's own knowledge base stays the only case\""
+      - "    Reviewed option: {\"id\": \"no\", \"label\": \"No reference cases; ogy's own knowledge base stays the only case\"}"
+      - '    Additional effects: none'
+      - '  Option start-small: "examples/ as chosen, started small: the task loop first, and a simple pet shop storefront to find structural issues early; a2kay and the healthcare sketch later"'
+      - '    Reviewed option: {"id": "start-small", "label": "examples/ as chosen, started small: the task loop first, and a simple pet shop storefront to find structural issues early; a2kay and the healthcare sketch later"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: cb91fbf20a97210348f8c1e663adcfafde85358c2dc6d6311a17a0018fd13fd6
+at: '2026-12-18T15:48:09.146026+00:00'
+binding: f0f67dfad22bc4f921c5721e3619ac4dff8e9d9911691216f97b2a3b631c030a

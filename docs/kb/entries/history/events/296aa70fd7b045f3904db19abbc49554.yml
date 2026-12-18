@@ -1,0 +1,167 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/zero-base-when: cffdf97a7fd040c42324be5b7f2e8829e991abc0200c05da6aebb37413df2fbf
+after:
+  decision/zero-base-when: cffdf97a7fd040c42324be5b7f2e8829e991abc0200c05da6aebb37413df2fbf
+choice:
+  decision: decision/zero-base-when
+  option: trial-then-monthly
+said: 'Keeps his earlier answer: Not millions of tokens; first a trial on small products he brainstorms and makes harder, then perhaps monthly'
+receipt:
+  cards:
+  - decision/technical-refusal
+  - decision/v3-answer-speaker
+  - decision/v3-convert-v1-answers
+  - decision/v3-switch-slices
+  - decision/zero-base-when
+  targets: {}
+  effects:
+    decision/technical-refusal#build-facts: 02dae0cecd0a9bd9584af08c157f54361c0ab4bc184c066fdd48cce78991bf61
+    decision/technical-refusal#business-parties: 7bad2591756c05f9a536941f395d1964332d59bdc7559bf70076871eb894a676
+    decision/technical-refusal#software-home: 57e4ff3ae1123149d24b15c303a3e28957e5e6990f26b81f75553349de2c672c
+    decision/v3-answer-speaker#owner-unless-delegated: 386671fde091a558464c439c240f29e8261cc27390fd1834b9d1646a230fad3a
+    decision/v3-answer-speaker#keyed: 4b450e5dd3bd8cf41ca1bab9be2cf86865b94ec80c0cadebeee87500e8f186e6
+    decision/v3-answer-speaker#explicit-owner: d9531e236a0d5936c5a940367cdf3b92fb86bf81a9c05cf98c5781ee432cc621
+    decision/v3-convert-v1-answers#review-again: d2b6636467cf0a21e3a44a9e6130d4a78cc0f4f3b65daa2bfc481ae62ca87f01
+    decision/v3-convert-v1-answers#import-as-history: 3dcacc25b94329bd4bf96ab240728b809509196bb896d3346c2879f72d031494
+    decision/v3-convert-v1-answers#start-fresh: b86ce2eaea1d35b77f78a4eda2a4cf4d14cc9e474fa2bbbb0fa9982dd93752d2
+    decision/v3-convert-v1-answers#fable-reviews: b2b5da6018c438a725ba4102183d7398222a1dbe91e552911af904b7eaab80a2
+    decision/v3-switch-slices#narrow: 6152b0c8ce921ba448ec42d4fa5968a151387c1a239cef9d3427cbe2989e8e43
+    decision/v3-switch-slices#all: 684b771fa2ce718f5909eb9017076010c8109a42fb85239169c90083ab6bb32e
+    decision/v3-switch-slices#start-after-answer: 9ac76583ede1000c07fa98a3d5bd810f77b43dd1bad17058294547bed513f520
+    decision/zero-base-when#on-challenge: 8b80a24396547e0c724dbd3ff3415f1bc024d6ef3fa6b19146c0a7d9ef5d68a1
+    decision/zero-base-when#challenge-change-and-new-case: d8cf677b8506144e4477c538cba74d197e2c2c6da90204aba50d4f0150923d5d
+    decision/zero-base-when#every-audit: 4feff090e88893c210f93c8ce33604dfa1f60570ef9dbc2f319436b263a46cf5
+    decision/zero-base-when#trial-then-monthly: d850437e4494f3ec5cacd3ceebd0eca2122a29cc4162870198be5cfa35b3da3f
+  authority:
+    decision/technical-refusal:
+      owner: owner
+      grants: {}
+    decision/v3-answer-speaker:
+      owner: owner
+      grants: {}
+    decision/v3-convert-v1-answers:
+      owner: owner
+      grants: {}
+    decision/v3-switch-slices:
+      owner: owner
+      grants: {}
+    decision/zero-base-when:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/technical-refusal
+      lines:
+      - 'decision/technical-refusal: "Where does a technical refusal of a product step live: init refusing unreadable settings files, a write refused while another holds the lock?"'
+      - '  Common effects: none'
+      - '  Option build-facts: "They are build facts: the refusal cases leave the product layer; the code keeps them" [proposed]'
+      - '    Proposal: {"chose": "build-facts", "why": "Nothing in the product layer reads them, and inventing a read to pass the check is worse."}'
+      - '    Reviewed option: {"id": "build-facts", "label": "They are build facts: the refusal cases leave the product layer; the code keeps them"}'
+      - '    Additional effects: none'
+      - '  Option business-parties: "Git and Claude Code are parties the business deals with: product program actors the conditions read; the dependencies realize them"'
+      - '    Reviewed option: {"id": "business-parties", "label": "Git and Claude Code are parties the business deals with: product program actors the conditions read; the dependencies realize them"}'
+      - '    Additional effects: none'
+      - '  Option software-home: "A software step of the handler refuses: revisit a software refusal of a product step (harmony 3b)"'
+      - '    Reviewed option: {"id": "software-home", "label": "A software step of the handler refuses: revisit a software refusal of a product step (harmony 3b)"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/v3-answer-speaker
+      lines:
+      - "decision/v3-answer-speaker: \"How does the v3 CLI mark an answer as yours or the agent's?\""
+      - '  Common effects: none'
+      - "  Option owner-unless-delegated: \"Yours unless it carries --delegated; show prints 'local trust: weak'\" [proposed]"
+      - '    Proposal: {"chose": "owner-unless-delegated", "why": "Matches how you work today on one machine; signing can come later without changing the record."}'
+      - "    Reviewed option: {\"id\": \"owner-unless-delegated\", \"label\": \"Yours unless it carries --delegated; show prints 'local trust: weak'\"}"
+      - '    Additional effects: none'
+      - '  Option keyed: "Only an answer carrying your cryptographic key counts as yours"'
+      - '    Reviewed option: {"id": "keyed", "label": "Only an answer carrying your cryptographic key counts as yours"}'
+      - '    Additional effects: none'
+      - "  Option explicit-owner: \"The agent's unless it explicitly names you (a flag such as --by owner); every answer without it prints a hint naming that flag\""
+      - "    Reviewed option: {\"id\": \"explicit-owner\", \"label\": \"The agent's unless it explicitly names you (a flag such as --by owner); every answer without it prints a hint naming that flag\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/v3-proposed-sections"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/v3-convert-v1-answers
+      lines:
+      - 'decision/v3-convert-v1-answers: "How do your v1 answers enter v3, when v3 refuses answers that no review showed you?"'
+      - '  Common effects: none'
+      - '  Option review-again: "The converter opens a real v3 review of the agreements it carried unchanged; your yes records real answer events" [proposed]'
+      - "    Proposal: {\"chose\": \"review-again\", \"why\": \"Keeps v3's rule that every answer saw what it answered, and costs one or two sittings, not a re-capture.\"}"
+      - '    Reviewed option: {"id": "review-again", "label": "The converter opens a real v3 review of the agreements it carried unchanged; your yes records real answer events"}'
+      - '    Additional effects: none'
+      - "  Option import-as-history: \"Import v1 answers as history marked 'converted, not re-reviewed', with no new review\""
+      - "    Reviewed option: {\"id\": \"import-as-history\", \"label\": \"Import v1 answers as history marked 'converted, not re-reviewed', with no new review\"}"
+      - '    Additional effects: none'
+      - '  Option start-fresh: "Leave v1 answers behind; every decision comes back unanswered"'
+      - '    Reviewed option: {"id": "start-fresh", "label": "Leave v1 answers behind; every decision comes back unanswered"}'
+      - '    Additional effects: none'
+      - '  Option fable-reviews: "Fable re-reviews the converted answers on your behalf and carries them over; only an answer the new knowledge base shows needs revising comes back to you"'
+      - '    Reviewed option: {"id": "fable-reviews", "label": "Fable re-reviews the converted answers on your behalf and carries them over; only an answer the new knowledge base shows needs revising comes back to you"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/v3-proposed-sections"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/v3-switch-slices
+      lines:
+      - 'decision/v3-switch-slices: "Which phase 3 slices must be built before v3 replaces v1, and which wait until after the switch?"'
+      - '  Common effects: none'
+      - '  Option narrow: "Before the switch: 22, 23 full, 24 to 26 narrowed, 28b read-back only, 30 as the switch gate; 27 and 29b after" [proposed]'
+      - '    Proposal: {"chose": "narrow", "why": "Nothing is lost: without slice 27 an agent answer without a grant waits for you; history keeps what 29b would search. Narrowed 24 to 26 keep pending notes, switches that name what they replace, and one authority rule."}'
+      - '    Reviewed option: {"id": "narrow", "label": "Before the switch: 22, 23 full, 24 to 26 narrowed, 28b read-back only, 30 as the switch gate; 27 and 29b after"}'
+      - '    Additional effects: none'
+      - '  Option all: "Keep the approved list: every slice 22 to 30 in full before the switch"'
+      - '    Reviewed option: {"id": "all", "label": "Keep the approved list: every slice 22 to 30 in full before the switch"}'
+      - '    Additional effects: none'
+      - '  Option start-after-answer: "Start the AI factory on a fresh v3 base after 22, 23, 28b read-back and a short 30; ogy itself switches after also a bounded 26 and the conversion; 24, 25, 27, 29b follow"'
+      - '    Reviewed option: {"id": "start-after-answer", "label": "Start the AI factory on a fresh v3 base after 22, 23, 28b read-back and a short 30; ogy itself switches after also a bounded 26 and the conversion; 24, 25, 27, 29b follow"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/v3-proposed-sections", "decision/v3-answer-speaker"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/zero-base-when
+      lines:
+      - 'decision/zero-base-when: "When does the `software/ontology/decision/judged-as-new` test run, given what one run costs?"'
+      - '  Common effects: none'
+      - '  Option on-challenge: "Only on a challenge: the owner or a reviewer names the concept and a competency question that fails on a reference case; one concept per run"'
+      - '    Reviewed option: {"id": "on-challenge", "label": "Only on a challenge: the owner or a reviewer names the concept and a competency question that fails on a reference case; one concept per run"}'
+      - '    Additional effects: none'
+      - "  Option challenge-change-and-new-case: \"On a challenge for that concept; on a change of a kind file for that kind's neighbourhood; and the whole ontology once when a reference case is added or the competency questions change\" [proposed]"
+      - '    Proposal: {"chose": "challenge-change-and-new-case", "heard": "Run a zero-base test; how many tokens would it cost.", "why": "A verdict moves only on a new record, and a new case or question is the one event that brings new records for every kind. A whole run on the same evidence can only repeat or flip without cause."}'
+      - "    Reviewed option: {\"id\": \"challenge-change-and-new-case\", \"label\": \"On a challenge for that concept; on a change of a kind file for that kind's neighbourhood; and the whole ontology once when a reference case is added or the competency questions change\"}"
+      - '    Additional effects: none'
+      - '  Option every-audit: "The whole ontology in every audit"'
+      - '    Reviewed option: {"id": "every-audit", "label": "The whole ontology in every audit"}'
+      - '    Additional effects: none'
+      - '  Option trial-then-monthly: "First one trial, when the backlog is ready: the owner and an agent design a few small new products with ogy, and the owner makes them harder step by step. After that, a test of the whole ontology at most once a month"'
+      - '    Reviewed option: {"id": "trial-then-monthly", "label": "First one trial, when the backlog is ready: the owner and an agent design a few small new products with ogy, and the owner makes them harder step by step. After that, a test of the whole ontology at most once a month"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: d2a814e7c39c6822473a3196314fa4a735afbdd1f636152551a5724dcd9be24f
+at: '2026-12-18T15:35:22.204342+00:00'
+binding: 324822295286584f9d803dc7709b2718774838b113dc46b8e28a85f1993538ae
