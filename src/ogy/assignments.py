@@ -16,6 +16,7 @@ from ogy.check_scope import per_record, per_snapshot
 from ogy.directed_graph import cyclic_components
 from ogy.fingerprints import fingerprint
 from ogy.forks import implicated
+from ogy.identities import collision_key
 from ogy.links import Finding, walked
 from ogy.model import (
     EffectiveAnswer,
@@ -249,13 +250,31 @@ def build_projection_sources(snapshot: Snapshot) -> Iterator[OptionProjection]:
         if entry.text("kind") == "decision":
             parents = reviewed.get(owner, [])
             signature = tuple((parent.choice, fingerprint(thaw_value(parent.option.sets()))) for parent in parents)
-            yield from per_record(
+            chosen = {parent.choice for parent in parents}
+            for source in per_record(
                 snapshot,
                 entry,
                 ("projection-sources", owner, signature),
                 lambda owner=owner, entry=entry, parents=parents: entry_sources(owner, entry, parents),
-            )
+            ):
+                if not chosen or source.choice in chosen or not patches_removed(snapshot, source.option):
+                    yield source
     yield from reviewed_sources(snapshot)
+
+
+def patches_removed(snapshot: Snapshot, option: Record) -> bool:
+    """Whether an option patches, without creating, an entry the world has removed.
+
+    For an unchosen option of an answered decision that makes it inert: only the chosen option's sets apply."""
+    reserved = {collision_key(name) for name in snapshot.reserved_ids}
+    sets = thaw_value(option.sets())
+    return isinstance(sets, dict) and any(
+        isinstance(patch, dict)
+        and "area" not in patch
+        and target not in snapshot.entries
+        and collision_key(target.partition("/")[2]) in reserved
+        for target, patch in sets.items()
+    )
 
 
 def displaced_candidate(snapshot: Snapshot, answer: EffectiveAnswer) -> bool:
