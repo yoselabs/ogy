@@ -2,3 +2,12 @@ id: technology-agnostic
 kind: decision
 area: principles
 says: No part of the ontology names a programming language or a tool of one stack; a repository declares its own.
+options:
+- id: keep
+  label: 'Keep the principle: No part of the ontology names a programming language or a tool of one stack; a repository declares its own.'
+- id: drop
+  label: No such principle.
+proposal:
+  chose: keep
+  why: ogy proves Rust, TypeScript and Python products alike; a kind that knows one stack fails the others.
+  heard: Programming languages and tools of a single stack stay out of the ontology; a tool most popular languages share is acceptable

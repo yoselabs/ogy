@@ -2,3 +2,12 @@ id: intuitive-for-ai
 kind: decision
 area: principles
 says: 'The ontology reads the same to people and to models of any vendor: a reader of the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words that keep one reading.'
+options:
+- id: keep
+  label: 'Keep the principle: The ontology reads the same to people and to models of any vendor: a reader of the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words that keep one reading.'
+- id: drop
+  label: No such principle.
+proposal:
+  chose: keep
+  why: A reader of the kinds, the glossary and one entry, human or model of any vendor, should need no hidden convention to know what an entry means, where it goes and what it links to.
+  heard: He took the recommended option on all 39 cards cleared for him, which included this principle

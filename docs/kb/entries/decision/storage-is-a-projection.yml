@@ -2,3 +2,12 @@ id: storage-is-a-projection
 kind: decision
 area: principles
 says: 'The ontology is a graph of linked entries. How an entry is stored (its own file, an item in a list, inline in its parent) is a projection: no meaning and no address depends on it.'
+options:
+- id: keep
+  label: 'Keep the principle: The ontology is a graph of linked entries. How an entry is stored (its own file, an item in a list, inline in its parent) is a projection: no meaning and no address depends on it.'
+- id: drop
+  label: No such principle.
+proposal:
+  chose: keep
+  why: An entry means the same wherever it is stored, so no meaning and no address may depend on its file, list or parent.
+  heard: He said yes to all four proposed items, which included this principle
