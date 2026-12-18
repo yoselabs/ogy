@@ -3,7 +3,7 @@ kind: flow
 area: capture
 says: An agent answers a decision for the owner only under a decision whose answer, the owner's, let it decide; such answers are in force at once and listed for the owner's veto.
 src:
-- location: src/ogy/settle.py#_delegation
+- location: src/ogy/cli_answer.py#invoke
   revision: unknown
 because:
 - pain/guesses-look-decided

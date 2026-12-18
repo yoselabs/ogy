@@ -1,0 +1,46 @@
+id: hand-over
+kind: flow
+area: review
+says: At the end of a session the agent leaves no error it may fix and shows the owner what waits and what no person has seen.
+src:
+- location: skills/ogy-capture/SKILL.md#8-check-hand-over-end-the-session
+  revision: 61048d84cd375c433ec891246697eb413736ea29
+steps:
+- id: check
+  who: actor/agent
+  does: The agent runs ogy check and fixes every error that is its own to fix.
+  outcomes:
+  - id: clean
+    label: Check
+    to:
+      step: flow/hand-over#steps/list
+  mode: choice
+- id: list
+  who: actor/agent
+  does: The agent runs ogy dropped and ogy status and reads back the answers recorded today, those given under a delegation among them.
+  outcomes:
+  - id: read-back
+    label: Read back
+    to:
+      complete: The owner has the waiting count, the dropped list and the answers they may veto.
+  mode: choice
+entries:
+- id: start
+  kind: start
+  source: actor/agent
+  to: flow/hand-over#steps/check
+- id: check
+  kind: interaction
+  source: actor/agent
+  to: flow/hand-over#steps/check
+  via: ogy check [area] [--base <commit>] [--landing]
+- id: dropped
+  kind: interaction
+  source: actor/agent
+  to: flow/hand-over#steps/list
+  via: ogy dropped
+- id: status
+  kind: interaction
+  source: actor/agent
+  to: flow/hand-over#steps/list
+  via: ogy status [area] [--coverage]

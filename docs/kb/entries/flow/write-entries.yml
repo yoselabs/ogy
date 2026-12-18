@@ -3,7 +3,7 @@ kind: flow
 area: capture
 says: An agent adds and changes entries in one checked write that is made whole or not at all.
 src:
-- location: src/ogy/put.py#put
+- location: src/ogy/cli_put.py#invoke
   revision: unknown
 because:
 - pain/hand-edits-break-the-kb

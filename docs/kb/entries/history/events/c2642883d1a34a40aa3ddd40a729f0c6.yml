@@ -1,0 +1,40 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  flow/check: ed3b9e1abc443c533d02f8d744caa0bca4bd0b3cc394b4bc3bc5849a6c88c37a
+after:
+  flow/check: 2476992d262445e09cb35bdfcb63e9a85c7ee42ca4ff72512667dabe0c6995fa
+base:
+  flow/check:
+    id: check
+    kind: flow
+    area: checks
+    says: ogy checks a commit or the worktree and reports what is wrong.
+    src:
+    - location: src/ogy/cli_check.py#invoke
+      revision: unknown
+    steps:
+    - id: judge
+      who: unknown
+      does: ogy checks the commit or the worktree it was pointed at.
+      outcomes:
+      - id: findings
+        label: findings
+        to:
+          complete: The findings are printed and the exit code is 1.
+        when:
+          text: the check reports a finding
+      - id: otherwise
+        label: otherwise
+        to:
+          complete: No finding.
+      mode: automatic
+    entries:
+    - id: start
+      kind: start
+      source: unknown
+      to: flow/check#steps/judge
+at: '2026-12-18T08:38:16.030227+00:00'
