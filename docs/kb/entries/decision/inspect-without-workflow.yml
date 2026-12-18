@@ -5,13 +5,8 @@ says: May a capability stand with no workflow, so the one-step workflow inspect-
 options:
 - id: remove
   label: Yes; remove `product/inspection/workflow/inspect-kb`, a capability needs no workflow
-  sets:
-    flow/inspect-kb:
 - id: keep
   label: No; keep the workflow
-  sets:
-    flow/inspect-kb:
-      says: An agent reads the knowledge base without changing it.
 proposal:
   chose: keep
   why: Kept until the owner answers.

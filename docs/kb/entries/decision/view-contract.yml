@@ -9,6 +9,8 @@ options:
   label: 'Optional shared hints: a view block on a kind with icon and colour tokens, display modes and a click action; renderers stay in the viewer'
 - id: rendering-language
   label: A binding rendering language in the ontology that every viewer must follow
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
   chose: shared-hints
   why: Consistent icons and modes across viewers without coupling them to one board; it costs one optional block and a lint.

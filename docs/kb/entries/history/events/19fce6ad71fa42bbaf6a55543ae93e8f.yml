@@ -1,0 +1,19 @@
+condition: effective
+supersedes:
+- event: ba5ef90ea0b7405ba7ea70aa31fa0b74
+  target: flow/remove-with-reason
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  flow/remove-with-reason: 3aa51770b099df4164eb5f8f5d07dd5dcb1109e073d31916b0e3dd9004aaa222
+after:
+  flow/remove-with-reason:
+reason: Owner merged duplicate flows on 2026-12-18; kept remove-entry
+base:
+  flow/remove-with-reason:
+follows:
+- event: ba5ef90ea0b7405ba7ea70aa31fa0b74
+  target: flow/remove-with-reason
+at: '2026-12-18T09:07:49.477541+00:00'

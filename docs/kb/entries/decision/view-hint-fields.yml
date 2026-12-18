@@ -13,6 +13,8 @@ options:
   label: No ontology fields now; keep the descriptor adapter and revisit when a second consumer needs them
 - id: binding
   label: Define a binding presentation language instead
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
   chose: symbolic
   why: Follows the answered shared-hints direction while leaving structural metadata authoritative and every hint optional; absent hints use the viewer adapter. Exact implementation remains untested until the separate ontology evaluation.

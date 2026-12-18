@@ -9,6 +9,8 @@ options:
   label: The click alone is recorded, with the option's label as the paraphrase
 - id: typed-paraphrase
   label: He must type his own paraphrase before the answer is recorded
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
   chose: click-and-paraphrase
   why: One Enter records the plain case, his own words replace the label when he has any, and the read-back keeps every answer visible to him.

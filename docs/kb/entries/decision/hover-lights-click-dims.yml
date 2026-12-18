@@ -9,6 +9,8 @@ options:
   label: Hover and click both dim everything unrelated
 - id: click-only
   label: Nothing on hover; click lights and dims
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
   chose: hover-lights-click-dims
   why: Hover is a cheap peek that never changes the picture; focus is a deliberate click, so the dimming never flickers.

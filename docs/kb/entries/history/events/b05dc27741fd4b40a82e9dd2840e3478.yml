@@ -1,0 +1,11 @@
+condition: effective
+supersedes: []
+operation: remove
+where: unknown
+by: agent
+before:
+  flow/inspect-kb: e6d176ebc00b29e5d1a0c2334e1a10634a637e4a9aecec3ae9fab494f11cc8fe
+after:
+  flow/inspect-kb:
+reason: Owner merged duplicate flows on 2026-12-18; kept inspect
+at: '2026-12-18T09:07:49.474357+00:00'

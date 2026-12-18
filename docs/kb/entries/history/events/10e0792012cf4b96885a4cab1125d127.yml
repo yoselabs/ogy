@@ -1,0 +1,887 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 6
+by: owner
+before:
+  decision/arrows-attach-to-parts: de1c9619dd7ce7877b224e9a573e1aedda5a4dd202737fa1424f2bf8ba7ad975
+after:
+  decision/arrows-attach-to-parts: de1c9619dd7ce7877b224e9a573e1aedda5a4dd202737fa1424f2bf8ba7ad975
+choice:
+  decision: decision/arrows-attach-to-parts
+  option: dropped
+said: Owner drops this card with the retired board (guided round 6, 2026-12-18).
+receipt:
+  cards:
+  - decision/answer-drawer
+  - decision/arrows-attach-to-parts
+  - decision/board-answers-in-v1
+  - decision/board-at-zero
+  - decision/board-for-laptop
+  - decision/board-is-product
+  - decision/board-read-model-home
+  - decision/board-replaces-list
+  - decision/card-keeps-one-rectangle
+  - decision/click-is-an-answer
+  - decision/decisions-off-the-canvas
+  - decision/every-band-shows-names
+  - decision/frontend-vendored-libraries
+  - decision/hover-lights-click-dims
+  - decision/human-decision-mode
+  - decision/inspection-steps-are-modelled
+  - decision/product-map-command
+  - decision/style-book-home
+  - decision/task-identity
+  - decision/text-rows-grouped
+  - decision/text-scales-inside-a-band
+  - decision/view-command-contract
+  - decision/view-contract
+  - decision/view-delivery
+  - decision/view-hint-fields
+  - decision/view-state-store
+  - decision/view-topology
+  - decision/viewer-is-an-interface
+  - decision/agent-view-projection
+  targets:
+    decision/tracker-task-identity: 5739ca985d58b1ea9246418e20fbcacd798aab9f0e77b92acd431c93b137fa8b
+  effects:
+    decision/answer-drawer#drawer-by-area: efbfd77df17158525c837f104ea516aa250a8097f8bbb61f15326b34cd223c6d
+    decision/answer-drawer#one-at-a-time: c054e7256ed431521f74dc929c9cf9381d8e75da640f4d9e6ba9dbf4df633608
+    decision/answer-drawer#review-only: cddf6a1e5b5f547e252051c710c338a555e9f446560711410e33da8a9f90a735
+    decision/answer-drawer#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/arrows-attach-to-parts#parts-fallback-fixed: e9db4866edf74a63a3da33152b007cea750189195b0d07644a26e34a42632f18
+    decision/arrows-attach-to-parts#card-only: e3cf6f8fb0f8a35a8501e546c4e07380bffc8954bf4336ba473adcd08486e91a
+    decision/arrows-attach-to-parts#recompute-on-zoom: 82b73f11ae9514c2c01029d7554cbfd1734c1baf0889d6b47ec63d8411b71e89
+    decision/arrows-attach-to-parts#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/board-answers-in-v1#read-only: df659bfc401e2e142d1f105ae5b131cff4f2037f715bbc79b96e19b93bcacf68
+    decision/board-answers-in-v1#with-answers: a2350fdfc36d03856b585e03e1168eb441843b5c17659129c1d6a2e3ea32c8d7
+    decision/board-answers-in-v1#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/board-at-zero#heard-and-asked: dc4361c1685ea3eacfac75e6d397e86d271e8d0531193827860f27c09cc8cdce
+    decision/board-at-zero#zeros: 6479a9b705542f38182d67ce1ab97e54fa0f07222e8f2a665d86dfc4c7a2fcd6
+    decision/board-at-zero#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/board-for-laptop#laptop-board-phone-answers: 45a9a03b7816fd16a79171065d7281183ed03eafd514d633eef47ac72dce5c3c
+    decision/board-for-laptop#touch-everywhere: bfa28b449345e5c7a6ba4bf82909c2e0fac332e94446b63b44185592543cf37e
+    decision/board-for-laptop#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/board-is-product#product: f1dbeed95c2e5f09b825b984d99b3b84de496dd15eeb08b5333ef987620761e5
+    decision/board-is-product#build-tool: 54e6f05318d78d686446c29487d248a78d2a2f67ed4604b9524a1c9445f25d22
+    decision/board-is-product#own-kb: 5667bf91262a56772aa82a8b29dd42f32f8f948d0685edfd50d4d1902f24057a
+    decision/board-is-product#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/board-read-model-home#software-viewing: 66b32ddc9195dd4db1dcc6c578f681f945d5f5e609e9c6d137964d8e2041cdd5
+    decision/board-read-model-home#stay: 2086a1267b0dae33f77b5dd3b30bc6a4b4f30306700ff5d061a78ffb90970861
+    decision/board-read-model-home#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/board-replaces-list#replace: c420c1933ccdaef1e77c5258a059c248ec46d053c5ec3c1ffa099bd06f879d05
+    decision/board-replaces-list#keep-both: 7317761399f424f08584671e1461a11030929069b40c020d58f94d912fd2e7c4
+    decision/board-replaces-list#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/card-keeps-one-rectangle#fixed-rectangle: 50957e45c0b4a75e03604680a57cf8e92529c33aae6232ff7ccbac6e3a279360
+    decision/card-keeps-one-rectangle#hug-content: 7e81219aa9198250dc107751c8ad82aabb6a79276ece0de4a074c3f823ed28f1
+    decision/card-keeps-one-rectangle#two-sizes: a442b1875152985f8c0ccaf8218e96eaa5283d0bd904d916f8353750e3f3848d
+    decision/card-keeps-one-rectangle#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/click-is-an-answer#click-and-paraphrase: 0ea550b3f44f11b8b95eb87fc723fd11f52720c4d4c3a3645089a1562e4ae8df
+    decision/click-is-an-answer#click-only: eeea9942028669e4041e4bea473c01c84a7f8b7af1ae88ecc7460dc454f4f37a
+    decision/click-is-an-answer#typed-paraphrase: 46ea8e62907edb7af5cf748ce17d2ab75727553baedb2c2cffef727b8b2fb881
+    decision/click-is-an-answer#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/decisions-off-the-canvas#mark-on-target: 8c834f11484b81bdcd9d7d5bcc9d450ed826e4c371d5639ca9967ca383a1cec3
+    decision/decisions-off-the-canvas#cards-with-option-arrows: a6342464c0769393081ee8a1a97807a57f600c3129d8e44fcc57f63ee850dfed
+    decision/decisions-off-the-canvas#cards-as-built: 7e5be5a816b21b1b62067c67ccaeaf6689d516eaf2f5a1c5470bd6c2d583286d
+    decision/decisions-off-the-canvas#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/every-band-shows-names#names-always: 0853f4fc40194eb31029833d5f4e3e846532fa45e9c7c2e4e02af46efe0f8a83
+    decision/every-band-shows-names#names-may-drop: 314c4fa492500b846f97dd768718d50a90f2a77a179ccbc85992a8e543ed192e
+    decision/every-band-shows-names#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/frontend-vendored-libraries#none: 474c0268a16a95a831e0e83c16699908a60b1be989cf104df1efb3a67fdba99f
+    decision/frontend-vendored-libraries#layout-only: 8343603e3ac7d8231636b229feaba1b1390e52391c5316442d69954d14da2f95
+    decision/frontend-vendored-libraries#layout-and-render: cf9c9729142582aa45187367edacb4d37b67d102db709134b410be92650d926a
+    decision/frontend-vendored-libraries#packaged: 844e988be6a2496d2bf751247e3dbe6c977cc47e130967fb223e56d283998432
+    decision/frontend-vendored-libraries#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/hover-lights-click-dims#hover-lights-click-dims: 6ac12b0df25478a83a1583e0933a46d848f646dcd61436c462d9385eaab91763
+    decision/hover-lights-click-dims#both-dim: 42fdd480d3fa6254ee0085f4d48b370f5c06d3490a4f7458fce5369cad4c83f7
+    decision/hover-lights-click-dims#click-only: d96625fbb0dec87c2071cdbae76220de13eab30b5e1f6aabb4128e69d29a3053
+    decision/hover-lights-click-dims#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/human-decision-mode#board-mode: 9932242e9727d4f4ea5853601ba46f8957913a793d7a8c986d2cc21c254b6b3c
+    decision/human-decision-mode#review-only: eda177307cd881533f865d18b91bd2d182382a4c1b4225ffec2161c4b4333bfe
+    decision/human-decision-mode#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/inspection-steps-are-modelled#model-steps: c2cc10e744b0f49f5acaca15110a27fff8558ca202517b17ac492b9a02b66bbc
+    decision/inspection-steps-are-modelled#outside-workflows: ec06fd2aa4824d43a30194c0ec178cbcbd2e1b9ac4b20b064ac57c792799e879
+    decision/inspection-steps-are-modelled#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/product-map-command#view: 47885eb95c9b218e8f3749deb62c50c007b9794a6415241c9630ffd162c3bf3d
+    decision/product-map-command#map: 2a9204affd345eabeb067724bb292667789ccbe4e023da8b6e4d2ed34f5fd303
+    decision/product-map-command#view-board: 0f6bf6221028fe7c8cce0628a596b667de6c8a41043e6681b5a7d06014b28471
+    decision/product-map-command#serve: aec1f7afb9c8754f316e588118846e1a25bf15ffb459abee5090c2a786e36ac6
+    decision/product-map-command#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/style-book-home#entries-and-viewer-tokens: a5039229ed4e4d9c3b647f67a9766e8ef65b0c198e73a09f49148bb104908667
+    decision/style-book-home#viewer-only: 4ffa8df1184d711a06765fa1c384c99b33e112798977ee1baa8abb990cfec815
+    decision/style-book-home#new-kind: c6ca2933f1fe74628a13e35c7e2e545d59481e7ccda447196ce2f21ee842f06c
+    decision/style-book-home#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/task-identity#address-meaning: 963036911d52b30b6349e2c37f3afd9e13e342ace59a8cdb7549f3a30f91d34e
+    decision/task-identity#external-ref: 712f8eb4ac9bd2c5a88261180babe9f020cbf6ea1b7a1480d84519884ad05620
+    decision/task-identity#external-ref-code-key: 2d978c6f91ca1d4767d3aad1e64e1252dab59e72f95e570c44589b351027a12d
+    decision/task-identity#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/text-rows-grouped#per-entry: 78edc851a9309fc790d09749b9db110a55a51c4af6c617706caa7b0da6944ea4
+    decision/text-rows-grouped#per-check: c13d9848f0dcd74cb63614a486c2d5ab793dc539a25a44ca34f432c477ac070c
+    decision/text-rows-grouped#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/text-scales-inside-a-band#scales-inside-band: 0ba918e457197ba315ee78b7958ba1d4b9b7f034c29361ad6f37eb765d8a7bac
+    decision/text-scales-inside-a-band#constant-pixel-size: a8574bf053c9e27f85fafa548d9ffe3de1cad7c67107e0522ecd4b14ad1ea8b5
+    decision/text-scales-inside-a-band#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/view-command-contract#serve-default: 2b60cb8c04339953f1d830e8cea1998ef126b06998db89d733da0bdc3fddd53f
+    decision/view-command-contract#file-default: 416d5ef6f95986b2dc38b93568f96b0e09d62879fce35430fe4b7a5ee4de889b
+    decision/view-command-contract#serve-named: d26f9307cc66d9040d0463726f35e178f40743df954d7d5523745b88d2533976
+    decision/view-command-contract#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/view-contract#viewer-owned: da093fec93ae13befefc8cfadd30b48d7e7166bbefa68525e4e6373854e28b45
+    decision/view-contract#shared-hints: ae9959aed33e9072439cbc0a34133bb914ccfde078319247c5a6b7e0bad6e679
+    decision/view-contract#rendering-language: 1887a56587a68685714d8505a8f4d68df5cb3c25f95a81f36f7220b94697bee5
+    decision/view-contract#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/view-delivery#file: 3fee298154302c2d8bd2989c509b0dabce8416e2880fa0202e6c986206eb6a88
+    decision/view-delivery#server: 4e0366783e540c12ea354e0821672469c8142f65746b48839c56bbaad146e4e5
+    decision/view-delivery#serve-command: c7972705cb982079aec8e413bd8972d3204883dcdb60f8f3cc803979681ee86d
+    decision/view-delivery#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/view-hint-fields#symbolic: 562b710a33e0b383ba95e9994bc7a7a7e3c46dd3e3cf9d68180fc4a5c680607c
+    decision/view-hint-fields#viewer-only-for-now: 4f3bc4f4281375b94da9fdfa8ca712e0daca1a057ab1ce4d41a7b48834764dff
+    decision/view-hint-fields#binding: 119debe3a244eccc5faf567ace9f8dca75ebcc938637e06c3012c7797a9d7506
+    decision/view-hint-fields#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/view-state-store#files-only: 7effa7d7cf618d1518e75446902f60e483cf9e31d3ac1e2837916f622d56a568
+    decision/view-state-store#derived-index: f7c836218fd8c73b2d521023ef135b1f88d2f3b371e5089be192ed8323845d65
+    decision/view-state-store#database-truth: 0483f48661a35cdce3ce9bea7307e32ddba0adcafcc83628cc13cc24dad865c3
+    decision/view-state-store#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/view-topology#api-and-frontend: 506c04e542cb039732e1f3214095bdd65c83601b29a1f908222badfa035f8dce
+    decision/view-topology#server-rendered: f03f2cb9045226602a4d7f0f77a8c32caf6d3e6f27218053eec6fca71affd23b
+    decision/view-topology#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/viewer-is-an-interface#declared: f11f0e6a7e418d7f52dabbb6d879cc5061f9955900d7c15b097e73ca577e89b4
+    decision/viewer-is-an-interface#outside: 0c7b84651158a791e189d7c3e5c09f01cf470a21f330ae4bd6d0d6694db23323
+    decision/viewer-is-an-interface#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+    decision/agent-view-projection#show-mode: 75dd4ea8875340aacdb9766b75d20d35b1d1ca28a3bb0dd9a474d8fbd54d7044
+    decision/agent-view-projection#new-read-command: feece4379882f46e96b4b3deaba6db8ca680d707e8cd743247cf31709a19b12c
+    decision/agent-view-projection#no: 5a7b2c8ae9dd2734d1dbaab3c541f8be55bda6275f02a01a98b18c6d2921fa8c
+    decision/agent-view-projection#dropped: bf587d61bde5bb8fa0cda14fb3b33483dadb1657daba8805491ded42bc83850c
+  authority:
+    decision/answer-drawer:
+      owner: owner
+      grants: {}
+    decision/arrows-attach-to-parts:
+      owner: owner
+      grants: {}
+    decision/board-answers-in-v1:
+      owner: owner
+      grants: {}
+    decision/board-at-zero:
+      owner: owner
+      grants: {}
+    decision/board-for-laptop:
+      owner: owner
+      grants: {}
+    decision/board-is-product:
+      owner: owner
+      grants: {}
+    decision/board-read-model-home:
+      owner: owner
+      grants: {}
+    decision/board-replaces-list:
+      owner: owner
+      grants: {}
+    decision/card-keeps-one-rectangle:
+      owner: owner
+      grants: {}
+    decision/click-is-an-answer:
+      owner: owner
+      grants: {}
+    decision/decisions-off-the-canvas:
+      owner: owner
+      grants: {}
+    decision/every-band-shows-names:
+      owner: owner
+      grants: {}
+    decision/frontend-vendored-libraries:
+      owner: owner
+      grants: {}
+    decision/hover-lights-click-dims:
+      owner: owner
+      grants: {}
+    decision/human-decision-mode:
+      owner: owner
+      grants: {}
+    decision/inspection-steps-are-modelled:
+      owner: owner
+      grants: {}
+    decision/product-map-command:
+      owner: owner
+      grants: {}
+    decision/style-book-home:
+      owner: owner
+      grants: {}
+    decision/task-identity:
+      owner: owner
+      grants: {}
+    decision/text-rows-grouped:
+      owner: owner
+      grants: {}
+    decision/text-scales-inside-a-band:
+      owner: owner
+      grants: {}
+    decision/view-command-contract:
+      owner: owner
+      grants: {}
+    decision/view-contract:
+      owner: owner
+      grants: {}
+    decision/view-delivery:
+      owner: owner
+      grants: {}
+    decision/view-hint-fields:
+      owner: owner
+      grants: {}
+    decision/view-state-store:
+      owner: owner
+      grants: {}
+    decision/view-topology:
+      owner: owner
+      grants: {}
+    decision/viewer-is-an-interface:
+      owner: owner
+      grants: {}
+    decision/agent-view-projection:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/answer-drawer
+      lines:
+      - 'decision/answer-drawer: "On the board, how does the owner see and answer what waits for him?"'
+      - '  Common effects: none'
+      - '  Option drawer-by-area: "A drawer, opened from anywhere on the board, lists what waits for the owner grouped by area; an item shows its question, context and options on the board, with the entries around it highlighted; the answer is recorded with a paraphrase he can read back" [proposed]'
+      - '    Proposal: {"chose": "drawer-by-area", "heard": "A drawer or menu always at hand, aggregated by area; click an item to see its question and context around it; the same as the yes and option replies of the command line.", "why": "It is what the owner described, and grouping by area shows how much waits where."}'
+      - '    Reviewed option: {"id": "drawer-by-area", "label": "A drawer, opened from anywhere on the board, lists what waits for the owner grouped by area; an item shows its question, context and options on the board, with the entries around it highlighted; the answer is recorded with a paraphrase he can read back"}'
+      - '    Additional effects: none'
+      - '  Option one-at-a-time: "The board shows one waiting item at a time, in the order of the review round"'
+      - '    Reviewed option: {"id": "one-at-a-time", "label": "The board shows one waiting item at a time, in the order of the review round"}'
+      - '    Additional effects: none'
+      - '  Option review-only: "The board only links to the command line review"'
+      - '    Reviewed option: {"id": "review-only", "label": "The board only links to the command line review"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/arrows-attach-to-parts
+      lines:
+      - 'decision/arrows-attach-to-parts: "Does an arrow end at the named part it is about (a row, else a step, else the board card), with every route computed once per layout and band, or at the board card, recomputed whenever the zoom changes?"'
+      - '  Common effects: none'
+      - '  Option parts-fallback-fixed: "Attach to the part with the fallback row, step, board card; routes computed per layout and band, never on zoom" [proposed]'
+      - '    Proposal: {"chose": "parts-fallback-fixed", "why": "The arrow says what it is about, the fallback keeps it attached in every band, and fixed routes keep the map stable and let every state be checked."}'
+      - '    Reviewed option: {"id": "parts-fallback-fixed", "label": "Attach to the part with the fallback row, step, board card; routes computed per layout and band, never on zoom"}'
+      - '    Additional effects: none'
+      - '  Option card-only: "Attach to the board card only; routes computed per layout and band"'
+      - '    Reviewed option: {"id": "card-only", "label": "Attach to the board card only; routes computed per layout and band"}'
+      - '    Additional effects: none'
+      - '  Option recompute-on-zoom: "Attach to the part and recompute routes whenever the zoom changes"'
+      - '    Reviewed option: {"id": "recompute-on-zoom", "label": "Attach to the part and recompute routes whenever the zoom changes"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "viewing", "because": ["decision/zoom-bands"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/board-answers-in-v1
+      lines:
+      - 'decision/board-answers-in-v1: "Does the first version of the board only inspect and walk the product, or can a person also answer a decision on it?"'
+      - '  Common effects: none'
+      - '  Option read-only: "The board only inspects and walks; answers stay in ogy review and ogy answer" [proposed]'
+      - "    Proposal: {\"chose\": \"read-only\", \"why\": \"Halves the server work and keeps one place where an owner's agreement is recorded; answering on the board is the next stage.\"}"
+      - '    Reviewed option: {"id": "read-only", "label": "The board only inspects and walks; answers stay in ogy review and ogy answer"}'
+      - '    Additional effects: none'
+      - '  Option with-answers: "The board also takes an answer: the server gets write endpoints and checks the preview is still current"'
+      - '    Reviewed option: {"id": "with-answers", "label": "The board also takes an answer: the server gets write endpoints and checks the preview is still current"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/board-at-zero
+      lines:
+      - 'decision/board-at-zero: "What does the board show the owner when the knowledge base has only the first sentence?"'
+      - '  Common effects: none'
+      - '  Option heard-and-asked: "Heard: one sentence. One question for you; the first view is the starter review card" [proposed]'
+      - "    Proposal: {\"chose\": \"heard-and-asked\", \"heard\": \"The ogy interface is how the person learns what is going on, is asked and decides\", \"why\": \"The owner's first view is the question that unblocks everything.\"}"
+      - '    Reviewed option: {"id": "heard-and-asked", "label": "Heard: one sentence. One question for you; the first view is the starter review card"}'
+      - '    Additional effects: none'
+      - '  Option zeros: "As today: counts of zero"'
+      - '    Reviewed option: {"id": "zeros", "label": "As today: counts of zero"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/agent-guesses-next-step"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/board-for-laptop
+      lines:
+      - 'decision/board-for-laptop: "Is the board a laptop screen for now and answering decisions the phone screen, or must the board work by touch as well?"'
+      - '  Common effects: none'
+      - '  Option laptop-board-phone-answers: "Board on a laptop only for now; the decision screens work on a phone" [proposed]'
+      - '    Proposal: {"chose": "laptop-board-phone-answers", "why": "Untested touch on a dense canvas is a promise nobody can check; answering is where a phone is useful."}'
+      - '    Reviewed option: {"id": "laptop-board-phone-answers", "label": "Board on a laptop only for now; the decision screens work on a phone"}'
+      - '    Additional effects: none'
+      - '  Option touch-everywhere: "The board must also work by touch"'
+      - '    Reviewed option: {"id": "touch-everywhere", "label": "The board must also work by touch"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/board-is-product
+      lines:
+      - 'decision/board-is-product: "Is the board part of what ogy promises its owner and agents, or a tool used only to build ogy?"'
+      - '  Common effects: none'
+      - '  Option product: "Product: board, `product/inspection/interface/entry-details`, view and `product/inspection/interface/view-server` live in product/inspection; both entities and each of the rules are judged one by one (what is promised moves, how it renders stays); handlers stay in software/viewing" [proposed]'
+      - '    Proposal: {"chose": "product", "why": "The product layer already describes it: 3 workflows and 13 decisions. It shares handlers with the commands, so it is not a second shipped thing."}'
+      - '    Reviewed option: {"id": "product", "label": "Product: board, `product/inspection/interface/entry-details`, view and `product/inspection/interface/view-server` live in product/inspection; both entities and each of the rules are judged one by one (what is promised moves, how it renders stays); handlers stay in software/viewing"}'
+      - '    Additional effects: none'
+      - '  Option build-tool: "A build tool: the board leaves the product layer, with the workflows whose actor is the owner"'
+      - '    Reviewed option: {"id": "build-tool", "label": "A build tool: the board leaves the product layer, with the workflows whose actor is the owner"}'
+      - '    Additional effects: none'
+      - '  Option own-kb: "A second shipped thing with its own knowledge base"'
+      - '    Reviewed option: {"id": "own-kb", "label": "A second shipped thing with its own knowledge base"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/board-read-model-home
+      lines:
+      - 'decision/board-read-model-home: "Where do the entries that describe how the board reads and renders (`software/viewing/entity/inspection-request`, `software/viewing/entity/inspection-projection`, the enums `software/viewing/enum/inspection-context` and `software/viewing/enum/inspection-detail`, and rule `software/viewing/rule/one-mention-path`) live?"'
+      - '  Common effects: none'
+      - '  Option software-viewing: "The five move to software/viewing with `ogy move`; product/inspection keeps what the board promises" [proposed]'
+      - '    Proposal: {"chose": "software-viewing", "why": "How a screen renders is technical (principle layers-split-business-from-technical), and board-is-product already says so."}'
+      - '    Reviewed option: {"id": "software-viewing", "label": "The five move to software/viewing with `ogy move`; product/inspection keeps what the board promises"}'
+      - '    Additional effects: none'
+      - '  Option stay: "They stay in product/inspection"'
+      - '    Reviewed option: {"id": "stay", "label": "They stay in product/inspection"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["decision/layers-split-business-from-technical"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/board-replaces-list
+      lines:
+      - 'decision/board-replaces-list: "When the board is ready, does it replace the list page that ogy view prints now, or do both stay?"'
+      - '  Common effects: none'
+      - '  Option replace: "The board is the one page of ogy view; the list code is removed" [proposed]'
+      - '    Proposal: {"chose": "replace", "why": "Two pages are two things to keep consistent, and consistency is the problem the board is built to end."}'
+      - '    Reviewed option: {"id": "replace", "label": "The board is the one page of ogy view; the list code is removed"}'
+      - '    Additional effects: none'
+      - "  Option keep-both: \"Both pages stay; each is kept in the ontology's words\""
+      - "    Reviewed option: {\"id\": \"keep-both\", \"label\": \"Both pages stay; each is kept in the ontology's words\"}"
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/card-keeps-one-rectangle
+      lines:
+      - 'decision/card-keeps-one-rectangle: "Does each board card keep one fixed rectangle in board coordinates at every zoom (content fits the box, never the box the content), or does it grow and shrink to hug what it shows in each band?"'
+      - '  Common effects: none'
+      - '  Option fixed-rectangle: "One fixed rectangle per board card in all bands; content fits the box" [proposed]'
+      - "    Proposal: {\"chose\": \"fixed-rectangle\", \"why\": \"It is the owner's retain-position-and-ratio, it makes card-to-card arrows end at the same border in every band, and it needs one layout. The empty space is the smaller cost; two sizes stay the fallback.\"}"
+      - '    Reviewed option: {"id": "fixed-rectangle", "label": "One fixed rectangle per board card in all bands; content fits the box"}'
+      - '    Additional effects: none'
+      - '  Option hug-content: "The board card hugs its content, so its size differs per band"'
+      - '    Reviewed option: {"id": "hug-content", "label": "The board card hugs its content, so its size differs per band"}'
+      - '    Additional effects: none'
+      - '  Option two-sizes: "Two board card sizes (Names and Map; Flow and Detail), with a second layout and a slide at one threshold"'
+      - '    Reviewed option: {"id": "two-sizes", "label": "Two board card sizes (Names and Map; Flow and Detail), with a second layout and a slide at one threshold"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "viewing", "because": ["decision/zoom-bands"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/click-is-an-answer
+      lines:
+      - 'decision/click-is-an-answer: "When the owner clicks an option on the board, what is recorded as his answer?"'
+      - '  Common effects: none'
+      - "  Option click-and-paraphrase: \"The click chooses the option and a one-line paraphrase is filled in with the option's label, editable by him, and shown back to him after it is recorded\" [proposed]"
+      - '    Proposal: {"chose": "click-and-paraphrase", "why": "One Enter records the plain case, his own words replace the label when he has any, and the read-back keeps every answer visible to him."}'
+      - "    Reviewed option: {\"id\": \"click-and-paraphrase\", \"label\": \"The click chooses the option and a one-line paraphrase is filled in with the option's label, editable by him, and shown back to him after it is recorded\"}"
+      - '    Additional effects: none'
+      - "  Option click-only: \"The click alone is recorded, with the option's label as the paraphrase\""
+      - "    Reviewed option: {\"id\": \"click-only\", \"label\": \"The click alone is recorded, with the option's label as the paraphrase\"}"
+      - '    Additional effects: none'
+      - '  Option typed-paraphrase: "He must type his own paraphrase before the answer is recorded"'
+      - '    Reviewed option: {"id": "typed-paraphrase", "label": "He must type his own paraphrase before the answer is recorded"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/decisions-off-the-canvas
+      lines:
+      - 'decision/decisions-off-the-canvas: "Do decisions leave the canvas and show only as a mark on what they would change, or stay as cards with arrows from each option?"'
+      - '  Common effects: none'
+      - "  Option mark-on-target: \"Off the canvas: a mark on the entry it would change; the change shown on the decision's own page\" [proposed]"
+      - '    Proposal: {"chose": "mark-on-target", "why": "A decision is a question about a part of the product, not a part of it; without the cards the board fits and the arrow question goes away."}'
+      - "    Reviewed option: {\"id\": \"mark-on-target\", \"label\": \"Off the canvas: a mark on the entry it would change; the change shown on the decision's own page\"}"
+      - '    Additional effects: none'
+      - '  Option cards-with-option-arrows: "Stay as board cards; arrows leave the option row"'
+      - '    Reviewed option: {"id": "cards-with-option-arrows", "label": "Stay as board cards; arrows leave the option row"}'
+      - '    Additional effects: none'
+      - '  Option cards-as-built: "Stay as board cards, arrows as built"'
+      - '    Reviewed option: {"id": "cards-as-built", "label": "Stay as board cards, arrows as built"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/every-band-shows-names
+      lines:
+      - 'decision/every-band-shows-names: "At every zoom level, does every board card and frame show its title, with the Names band showing the title only (kind by colour, status by a dot), or may a far level drop names to stay readable?"'
+      - '  Common effects: none'
+      - '  Option names-always: "Every band shows every title; the Names band shows the title only" [proposed]'
+      - '    Proposal: {"chose": "names-always", "why": "A card without its name cannot be recognised; the Areas band keeps a big board readable without dropping any name."}'
+      - '    Reviewed option: {"id": "names-always", "label": "Every band shows every title; the Names band shows the title only"}'
+      - '    Additional effects: none'
+      - '  Option names-may-drop: "A far band may drop titles when a board card is too small"'
+      - '    Reviewed option: {"id": "names-may-drop", "label": "A far band may drop titles when a board card is too small"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["decision/zoom-bands"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/frontend-vendored-libraries
+      lines:
+      - "decision/frontend-vendored-libraries: \"May the board's static front end include a graph layout library and a small rendering helper as vendored files, or must it be hand-written?\""
+      - '  Common effects: none'
+      - '  Option none: "No third-party code in the front end; everything hand-written"'
+      - '    Reviewed option: {"id": "none", "label": "No third-party code in the front end; everything hand-written"}'
+      - '    Additional effects: none'
+      - '  Option layout-only: "Vendor a graph layout library (elkjs) only"'
+      - '    Reviewed option: {"id": "layout-only", "label": "Vendor a graph layout library (elkjs) only"}'
+      - '    Additional effects: none'
+      - '  Option layout-and-render: "Vendor elkjs and a small template-rendering helper (lit-html), each pinned and checked in with its licence"'
+      - '    Reviewed option: {"id": "layout-and-render", "label": "Vendor elkjs and a small template-rendering helper (lit-html), each pinned and checked in with its licence"}'
+      - '    Additional effects: none'
+      - "  Option packaged: \"No vendored files: the board's libraries, elkjs among them, are pnpm packages pinned in the lock file and bundled at build; lit-html is gone\" [proposed]"
+      - '    Proposal: {"chose": "packaged", "heard": "Use pnpm and proper libraries; do not care about the old front end.", "why": "Main bundles every library through pnpm and removed lit-html; after a yes the lit-html dependency is removed citing this decision."}'
+      - "    Reviewed option: {\"id\": \"packaged\", \"label\": \"No vendored files: the board's libraries, elkjs among them, are pnpm packages pinned in the lock file and bundled at build; lit-html is gone\"}"
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "viewing"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/hover-lights-click-dims
+      lines:
+      - 'decision/hover-lights-click-dims: "Does hovering a board card or arrow only light its arrows and labels without dimming anything, while a click also dims everything unrelated and opens the quick look, or do both dim?"'
+      - '  Common effects: none'
+      - '  Option hover-lights-click-dims: "Hover lights its arrows and labels, nothing dims; click lights the same, dims the unrelated and opens the quick look" [proposed]'
+      - '    Proposal: {"chose": "hover-lights-click-dims", "why": "Hover is a cheap peek that never changes the picture; focus is a deliberate click, so the dimming never flickers."}'
+      - '    Reviewed option: {"id": "hover-lights-click-dims", "label": "Hover lights its arrows and labels, nothing dims; click lights the same, dims the unrelated and opens the quick look"}'
+      - '    Additional effects: none'
+      - '  Option both-dim: "Hover and click both dim everything unrelated"'
+      - '    Reviewed option: {"id": "both-dim", "label": "Hover and click both dim everything unrelated"}'
+      - '    Additional effects: none'
+      - '  Option click-only: "Nothing on hover; click lights and dims"'
+      - '    Reviewed option: {"id": "click-only", "label": "Nothing on hover; click lights and dims"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/human-decision-mode
+      lines:
+      - "decision/human-decision-mode: \"Does the board let the owner decide in a decision mode: it zooms to the object a pending decision is about, highlights what it touches and what is already handled, shows each option's difference and potential impact, and records the owner's deliberate choice through the existing answer path with a displayed paraphrase?\""
+      - '  Common effects: none'
+      - '  Option board-mode: "Yes: a decision mode in the board over a JSON read model, answering through the existing write path" [proposed]'
+      - "    Proposal: {\"chose\": \"board-mode\", \"heard\": \"Wants a decisions mode in the UI for humans, zooming to the object, highlighting what is handled and what impacts.\", \"why\": \"Humans decide faster seeing the object and the difference; the engine's rules stay in Python.\"}"
+      - '    Reviewed option: {"id": "board-mode", "label": "Yes: a decision mode in the board over a JSON read model, answering through the existing write path"}'
+      - '    Additional effects: none'
+      - '  Option review-only: "No: decisions stay in ogy review for humans and agents alike"'
+      - '    Reviewed option: {"id": "review-only", "label": "No: decisions stay in ogy review for humans and agents alike"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/inspection-steps-are-modelled
+      lines:
+      - "decision/inspection-steps-are-modelled: \"Are the board's inspection workflows modelled as real steps with refusal cases, or left as one step each?\""
+      - '  Common effects: none'
+      - '  Option model-steps: "Model the real steps (look, pin, search, walk, preview), each with its refusal cases such as an unknown address or invalid proposed records" [proposed]'
+      - '    Proposal: {"chose": "model-steps", "why": "Detail levels, parity coverage and the work list all read steps; prose gives them nothing to read."}'
+      - '    Reviewed option: {"id": "model-steps", "label": "Model the real steps (look, pin, search, walk, preview), each with its refusal cases such as an unknown address or invalid proposed records"}'
+      - '    Additional effects: none'
+      - '  Option outside-workflows: "Inspection stays outside workflows; the board is described by its interfaces and rules only"'
+      - '    Reviewed option: {"id": "outside-workflows", "label": "Inspection stays outside workflows; the board is described by its interfaces and rules only"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/product-map-command
+      lines:
+      - 'decision/product-map-command: "What is the command that renders the product map web page called?"'
+      - '  Common effects: none'
+      - '  Option view: "ogy view"'
+      - '    Reviewed option: {"id": "view", "label": "ogy view"}'
+      - '    Additional effects: none'
+      - '  Option map: "ogy map"'
+      - '    Reviewed option: {"id": "map", "label": "ogy map"}'
+      - '    Additional effects: none'
+      - '  Option view-board: "Keep ogy view and describe its answered canvas purpose"'
+      - '    Reviewed option: {"id": "view-board", "label": "Keep ogy view and describe its answered canvas purpose"}'
+      - '    Additional effects: none'
+      - '  Option serve: "Rename to ogy serve: a command that runs the board server" [proposed]'
+      - '    Proposal: {"chose": "serve", "heard": "Wants the command renamed to ogy serve.", "why": "The owner said the command should be called ogy serve; it runs a server, it does not render a page."}'
+      - '    Reviewed option: {"id": "serve", "label": "Rename to ogy serve: a command that runs the board server"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/style-book-home
+      lines:
+      - 'decision/style-book-home: "Where do the many small UI decisions made while building the board (arrows hop over arrows, colour carries meaning, anything named is a link, icons per kind, hover then pin) live: as principles, rules and decisions in the knowledge base, as viewer configuration only, or in a new kind?"'
+      - '  Common effects: none'
+      - '  Option entries-and-viewer-tokens: "Principles for the big rules, rule entries for the small ones, decisions for the reasons; colours, icon names and spacing stay viewer data" [proposed]'
+      - '    Proposal: {"chose": "entries-and-viewer-tokens", "heard": "Many micro decisions together make a style book; it should live somewhere in ogy if ogy allows it.", "why": "Rules and reasons are requirements the knowledge base already knows how to hold and check; values are viewer data."}'
+      - '    Reviewed option: {"id": "entries-and-viewer-tokens", "label": "Principles for the big rules, rule entries for the small ones, decisions for the reasons; colours, icon names and spacing stay viewer data"}'
+      - '    Additional effects: none'
+      - "  Option viewer-only: \"Everything stays in the viewer's own configuration and documentation\""
+      - "    Reviewed option: {\"id\": \"viewer-only\", \"label\": \"Everything stays in the viewer's own configuration and documentation\"}"
+      - '    Additional effects: none'
+      - '  Option new-kind: "A new kind (style or token) holds the style rules and values"'
+      - '    Reviewed option: {"id": "new-kind", "label": "A new kind (style or token) holds the style rules and values"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/task-identity
+      lines:
+      - 'decision/task-identity: "What keys a tracker task to its work item, and what marks that the task must be rewritten?"'
+      - '  Common effects: none'
+      - "  Option address-meaning: \"What the runner still does until the answer in force is built (tools/ogy_beads.py `plan`): the address in the tracker's metadata keys a task; the entry's meaning fingerprint marks a change\""
+      - "    Reviewed option: {\"id\": \"address-meaning\", \"label\": \"What the runner still does until the answer in force is built (tools/ogy_beads.py `plan`): the address in the tracker's metadata keys a task; the entry's meaning fingerprint marks a change\", \"sets\": {\"decision/tracker-task-identity\": {\"says\": \"A tracker task is keyed by its entry's address in the tracker's metadata, and rewritten when the entry's meaning fingerprint differs from the one the task holds.\"}}}"
+      - "    decision/tracker-task-identity.says: \"A tracker task is keyed by its work item's key (an entry's address, `code:<path>#<symbol>` for a change in code, or `check:<status>` for a text check) in the tracker's external ref. Its title and brief are printed by rule from the knowledge base (the address, what is owed, the decided line, the commands that read it), never written by an AI at sync time; the agent that takes the task writes its plan. The task is rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.\" -> \"A tracker task is keyed by its entry's address in the tracker's metadata, and rewritten when the entry's meaning fingerprint differs from the one the task holds.\""
+      - "  Option external-ref: \"The tracker's external ref keys a task; a fingerprint over its title and brief, both printed by rule from the knowledge base, marks a change\""
+      - "    Reviewed option: {\"id\": \"external-ref\", \"label\": \"The tracker's external ref keys a task; a fingerprint over its title and brief, both printed by rule from the knowledge base, marks a change\", \"sets\": {\"decision/tracker-task-identity\": {\"says\": \"A tracker task is keyed by its work item's key (an entry's address, or `check:<status>` for a text check) in the tracker's external ref. Its title and brief are printed by rule from the knowledge base (the address, what is owed, the decided line, the commands that read it), never written by an AI at sync time; the agent that takes the task writes its plan. The task is rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.\"}}}"
+      - "    decision/tracker-task-identity.says: \"A tracker task is keyed by its work item's key (an entry's address, `code:<path>#<symbol>` for a change in code, or `check:<status>` for a text check) in the tracker's external ref. Its title and brief are printed by rule from the knowledge base (the address, what is owed, the decided line, the commands that read it), never written by an AI at sync time; the agent that takes the task writes its plan. The task is rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.\" -> \"A tracker task is keyed by its work item's key (an entry's address, or `check:<status>` for a text check) in the tracker's external ref. Its title and brief are printed by rule from the knowledge base (the address, what is owed, the decided line, the commands that read it), never written by an AI at sync time; the agent that takes the task writes its plan. The task is rewritten, title included, when the fingerprint
+        over its title and brief differs from the one the task holds.\""
+      - '  Option external-ref-code-key: "As the external ref keys a task, and a code symbol, `code:<path>#<symbol>`, is a key too, so one edit of a code symbol is one task" [proposed]'
+      - '    Proposal: {"chose": "external-ref-code-key", "why": "Asked again for `product/inspection/decision/recheck-is-a-task`, which keys a task by what changed: one edit of a symbol that several entries name is one change, so it is one task, not one per entry. The rest of the answer in force stays."}'
+      - "    Reviewed option: {\"id\": \"external-ref-code-key\", \"label\": \"As the external ref keys a task, and a code symbol, `code:<path>#<symbol>`, is a key too, so one edit of a code symbol is one task\", \"sets\": {\"decision/tracker-task-identity\": {\"says\": \"A tracker task is keyed by its work item's key (an entry's address, `code:<path>#<symbol>` for a change in code, or `check:<status>` for a text check) in the tracker's external ref. Its title and brief are printed by rule from the knowledge base (the address, what is owed, the decided line, the commands that read it), never written by an AI at sync time; the agent that takes the task writes its plan. The task is rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.\"}}}"
+      - "    decision/tracker-task-identity.says: unchanged \"A tracker task is keyed by its work item's key (an entry's address, `code:<path>#<symbol>` for a change in code, or `check:<status>` for a text check) in the tracker's external ref. Its title and brief are printed by rule from the knowledge base (the address, what is owed, the decided line, the commands that read it), never written by an AI at sync time; the agent that takes the task writes its plan. The task is rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.\""
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["decision/deterministic-first", "pain/tasks-drift"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    decision/tracker-task-identity: {\"area\": \"inspection\", \"effective\": [], \"id\": \"tracker-task-identity\", \"kind\": \"decision\", \"says\": \"A tracker task is keyed by its work item's key (an entry's address, `code:<path>#<symbol>` for a change in code, or `check:<status>` for a text check) in the tracker's external ref. Its title and brief are printed by rule from the knowledge base (the address, what is owed, the decided line, the commands that read it), never written by an AI at sync time; the agent that takes the task writes its plan. The task is rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.\"}"
+      targets:
+      - decision/tracker-task-identity
+    - id: decision/text-rows-grouped
+      lines:
+      - 'decision/text-rows-grouped: "How do work rows from the text checks (a number in text, a bare name, a typed fact and the like) reach the tracker: one task per entry, or one task per check?"'
+      - '  Common effects: none'
+      - '  Option per-entry: "As today: one task per entry, text-check rows included"'
+      - '    Reviewed option: {"id": "per-entry", "label": "As today: one task per entry, text-check rows included"}'
+      - '    Additional effects: none'
+      - '  Option per-check: "One task per text check, listing the entries it flags; other rows stay one task per entry" [proposed]'
+      - '    Proposal: {"chose": "per-check", "heard": "Group the text-check rows: one task per check", "why": "One check is one job: the same fix across its entries; a task per entry buries it."}'
+      - '    Reviewed option: {"id": "per-check", "label": "One task per text check, listing the entries it flags; other rows stay one task per entry"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/text-scales-inside-a-band
+      lines:
+      - "decision/text-scales-inside-a-band: \"Inside one band, does a board card's text grow and shrink with the zoom like a picture, snapping to the next band's content at the threshold, or keep one pixel size on screen, re-wrapping on every zoom step?\""
+      - '  Common effects: none'
+      - '  Option scales-inside-band: "Text scales with zoom inside a band, content cross-fades at a band threshold" [proposed]'
+      - '    Proposal: {"chose": "scales-inside-band", "why": "Nothing moves inside a card until the next band snaps in, so zoom is one transform and arrows to rows stay attached without recomputing."}'
+      - '    Reviewed option: {"id": "scales-inside-band", "label": "Text scales with zoom inside a band, content cross-fades at a band threshold"}'
+      - '    Additional effects: none'
+      - '  Option constant-pixel-size: "Text keeps one pixel size on screen and re-wraps as the zoom changes"'
+      - '    Reviewed option: {"id": "constant-pixel-size", "label": "Text keeps one pixel size on screen and re-wraps as the zoom changes"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "viewing", "because": ["decision/zoom-bands"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/view-command-contract
+      lines:
+      - 'decision/view-command-contract: "Does ogy view serve the board on a loopback address by default, or write a file by default?"'
+      - '  Common effects: none'
+      - '  Option serve-default: "ogy view serves on loopback and prints the address; --out writes the file; it is not an MCP tool"'
+      - '    Reviewed option: {"id": "serve-default", "label": "ogy view serves on loopback and prints the address; --out writes the file; it is not an MCP tool"}'
+      - '    Additional effects: none'
+      - '  Option file-default: "ogy view writes a file; --serve is opt-in; it is not an MCP tool"'
+      - '    Reviewed option: {"id": "file-default", "label": "ogy view writes a file; --serve is opt-in; it is not an MCP tool"}'
+      - '    Additional effects: none'
+      - '  Option serve-named: "ogy serve serves the board on loopback and prints the address; it writes no page file once the list page is removed; the command is no MCP tool, and the server it starts also speaks MCP" [proposed]'
+      - '    Proposal: {"chose": "serve-named", "why": "Three later answers changed the answered line, which still says ogy view and --out: the command is ogy serve, its server speaks MCP, and the list page that --out writes is removed."}'
+      - '    Reviewed option: {"id": "serve-named", "label": "ogy serve serves the board on loopback and prints the address; it writes no page file once the list page is removed; the command is no MCP tool, and the server it starts also speaks MCP"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/view-contract
+      lines:
+      - 'decision/view-contract: "Does the ontology publish presentation defaults (icon, colour token, display modes, click action) on a kind, or does the viewer own all presentation?"'
+      - '  Common effects: none'
+      - '  Option viewer-owned: "The viewer owns all presentation; the ontology says nothing about it"'
+      - '    Reviewed option: {"id": "viewer-owned", "label": "The viewer owns all presentation; the ontology says nothing about it"}'
+      - '    Additional effects: none'
+      - '  Option shared-hints: "Optional shared hints: a view block on a kind with icon and colour tokens, display modes and a click action; renderers stay in the viewer" [proposed]'
+      - '    Proposal: {"chose": "shared-hints", "heard": "Wants a systematic approach to how entities and arrows render, ideally described in the ontology.", "why": "Consistent icons and modes across viewers without coupling them to one board; it costs one optional block and a lint."}'
+      - '    Reviewed option: {"id": "shared-hints", "label": "Optional shared hints: a view block on a kind with icon and colour tokens, display modes and a click action; renderers stay in the viewer"}'
+      - '    Additional effects: none'
+      - '  Option rendering-language: "A binding rendering language in the ontology that every viewer must follow"'
+      - '    Reviewed option: {"id": "rendering-language", "label": "A binding rendering language in the ontology that every viewer must follow"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/view-delivery
+      lines:
+      - 'decision/view-delivery: "Does ogy view only write a page file, or also serve the view from a local server that reads the knowledge base again on each reload?"'
+      - '  Common effects: none'
+      - '  Option file: "A page file only; nothing runs after ogy view"'
+      - '    Reviewed option: {"id": "file", "label": "A page file only; nothing runs after ogy view"}'
+      - '    Additional effects: none'
+      - '  Option server: "A local server as well: ogy view --serve prints its address; the page and its data are read from the knowledge base on each reload; --out still writes a file"'
+      - '    Reviewed option: {"id": "server", "label": "A local server as well: ogy view --serve prints its address; the page and its data are read from the knowledge base on each reload; --out still writes a file"}'
+      - '    Additional effects: none'
+      - '  Option serve-command: "A local server only: ogy serve prints its address; the page and its data are read from the knowledge base on each reload; no page file is written once the list page is removed" [proposed]'
+      - '    Proposal: {"chose": "serve-command", "why": "Two later answers changed the answered line, which still says ogy view --serve and --out: the command is ogy serve, and the list page that --out writes is removed."}'
+      - '    Reviewed option: {"id": "serve-command", "label": "A local server only: ogy serve prints its address; the page and its data are read from the knowledge base on each reload; no page file is written once the list page is removed"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/view-hint-fields
+      lines:
+      - 'decision/view-hint-fields: "Which exact optional presentation hints may kind and link definitions publish?"'
+      - '  Common effects: none'
+      - '  Option symbolic: "Add only validated optional symbolic hints in a separately evaluated ontology change" [proposed]'
+      - '    Proposal: {"chose": "symbolic", "why": "Follows the answered shared-hints direction while leaving structural metadata authoritative and every hint optional; absent hints use the viewer adapter. Exact implementation remains untested until the separate ontology evaluation."}'
+      - '    Reviewed option: {"id": "symbolic", "label": "Add only validated optional symbolic hints in a separately evaluated ontology change"}'
+      - '    Additional effects: none'
+      - '  Option viewer-only-for-now: "No ontology fields now; keep the descriptor adapter and revisit when a second consumer needs them"'
+      - '    Reviewed option: {"id": "viewer-only-for-now", "label": "No ontology fields now; keep the descriptor adapter and revisit when a second consumer needs them"}'
+      - '    Additional effects: none'
+      - '  Option binding: "Define a binding presentation language instead"'
+      - '    Reviewed option: {"id": "binding", "label": "Define a binding presentation language instead"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/view-contract", "decision/style-book-home", "decision/rigid-where-checked"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/view-state-store
+      lines:
+      - 'decision/view-state-store: "Does the server keep any state of its own, and if it does, are the YAML files still the truth?"'
+      - '  Common effects: none'
+      - '  Option files-only: "No state; every request reads the files, as today"'
+      - '    Reviewed option: {"id": "files-only", "label": "No state; every request reads the files, as today"}'
+      - '    Additional effects: none'
+      - '  Option derived-index: "The YAML files stay the truth; the server keeps a SQLite index rebuilt from them for speed and for what the board needs between requests" [proposed]'
+      - '    Proposal: {"chose": "derived-index", "why": "It gives the speed and the live state the board needs and keeps Git as the truth, as a2kay does; a database as the truth would break reading and reviewing the knowledge base in Git."}'
+      - '    Reviewed option: {"id": "derived-index", "label": "The YAML files stay the truth; the server keeps a SQLite index rebuilt from them for speed and for what the board needs between requests"}'
+      - '    Additional effects: none'
+      - '  Option database-truth: "SQLite is the truth and the YAML files are written out from it as projections"'
+      - '    Reviewed option: {"id": "database-truth", "label": "SQLite is the truth and the YAML files are written out from it as projections"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "viewing"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/view-topology
+      lines:
+      - 'decision/view-topology: "Is ogy view a running server with a data API and a separate browser frontend, or a server that renders each page as HTML itself?"'
+      - '  Common effects: none'
+      - "  Option api-and-frontend: \"A server with a JSON API over the inspection data and a static frontend that calls it; the CLI and the agent read the same API's data through show\" [proposed]"
+      - "    Proposal: {\"chose\": \"api-and-frontend\", \"heard\": \"The owner wants a server he opens in a browser, not a renderer of HTML pages; the split between API and frontend is the assistant's choice.\", \"why\": \"One data contract serves the board, the answer page and the agent, so the board is never a second source of truth; the frontend can change without touching the data.\"}"
+      - "    Reviewed option: {\"id\": \"api-and-frontend\", \"label\": \"A server with a JSON API over the inspection data and a static frontend that calls it; the CLI and the agent read the same API's data through show\"}"
+      - '    Additional effects: none'
+      - '  Option server-rendered: "A server that builds each page as HTML on the request; the browser holds no logic of its own"'
+      - '    Reviewed option: {"id": "server-rendered", "label": "A server that builds each page as HTML on the request; the browser holds no logic of its own"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/viewer-is-an-interface
+      lines:
+      - 'decision/viewer-is-an-interface: "Is the board declared in the knowledge base as web interfaces (`interface.form`) serving the same steps as the CLI and MCP ones, so a step with no web interface is work (parity), or is it outside the knowledge base?"'
+      - '  Common effects: none'
+      - '  Option declared: "Declare the board as web interface entries serving the same steps; a step with no web interface is work" [proposed]'
+      - '    Proposal: {"chose": "declared", "heard": "The UI should reflect the experience the agent has; alternative interfaces with parity.", "why": "Parity becomes visible and checkable with the vocabulary the ontology already has."}'
+      - '    Reviewed option: {"id": "declared", "label": "Declare the board as web interface entries serving the same steps; a step with no web interface is work"}'
+      - '    Additional effects: none'
+      - '  Option outside: "The board stays outside the knowledge base"'
+      - '    Reviewed option: {"id": "outside", "label": "The board stays outside the knowledge base"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/agent-view-projection
+      lines:
+      - 'decision/agent-view-projection: "How does an agent request the same semantic inspection data as the board?"'
+      - '  Common effects: none'
+      - '  Option show-mode: "Add a machine-readable inspection mode to show and its existing MCP tool" [proposed]'
+      - '    Proposal: {"chose": "show-mode", "why": "Reuses entry selection and an existing agent tool while keeping process and file delivery out of read-only MCP."}'
+      - '    Reviewed option: {"id": "show-mode", "label": "Add a machine-readable inspection mode to show and its existing MCP tool"}'
+      - '    Additional effects: none'
+      - '  Option new-read-command: "Add a dedicated read-only inspection command and MCP tool"'
+      - '    Reviewed option: {"id": "new-read-command", "label": "Add a dedicated read-only inspection command and MCP tool"}'
+      - '    Additional effects: none'
+      - '  Option no: "Keep existing reads without a contextual inspection envelope"'
+      - '    Reviewed option: {"id": "no", "label": "Keep existing reads without a contextual inspection envelope"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli", "because": ["decision/view-command-contract", "decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 7052c55a913878c17430fc18df289a6f7a664bd02d3830212e33717bef02ef83
+at: '2026-12-18T09:05:03.258223+00:00'
+binding: bef1a938ef003eef0b1f72386d6d306c1828aed802e01e2f8a31615eaa818456

@@ -48,3 +48,5 @@ entries:
   source: actor/mcp-client
   to: flow/call-a-tool#steps/call
   via: ogy mcp
+because:
+- pain/hand-edits-break-the-kb

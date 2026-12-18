@@ -1,0 +1,45 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  flow/check: 2476992d262445e09cb35bdfcb63e9a85c7ee42ca4ff72512667dabe0c6995fa
+after:
+  flow/check: ec91790cc4f8413e6c1533c05258c81f763b8d0ec3d85be8542aa9470e5cbcdc
+base:
+  flow/check:
+    id: check
+    kind: flow
+    area: checks
+    says: ogy reports every problem of the knowledge base, of one area, a commit or the worktree, and exits 1 when there is one.
+    src:
+    - location: src/ogy/cli_check.py#invoke
+      revision: unknown
+    steps:
+    - id: judge
+      who: unknown
+      does: ogy checks the commit or the worktree it was pointed at.
+      outcomes:
+      - id: findings
+        label: findings
+        to:
+          complete: The findings are printed and the exit code is 1.
+        when:
+          text: the check reports a finding
+      - id: otherwise
+        label: otherwise
+        to:
+          complete: No finding.
+      mode: automatic
+    entries:
+    - id: start
+      kind: start
+      source: actor/agent
+      to: flow/check#steps/judge
+    because:
+    - pain/kb-drifts-from-code
+follows:
+- event: c2642883d1a34a40aa3ddd40a729f0c6
+  target: flow/check
+at: '2026-12-18T09:07:49.483765+00:00'

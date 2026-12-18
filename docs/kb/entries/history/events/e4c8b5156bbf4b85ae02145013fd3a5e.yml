@@ -1,0 +1,11 @@
+condition: effective
+supersedes: []
+operation: remove
+where: unknown
+by: agent
+before:
+  flow/take-a-work-item: 17b544308b39443efb1ec61a16070a4ff662a9be1c1317caaf4b57abcd0e7c01
+after:
+  flow/take-a-work-item:
+reason: 'Owner retired it on 2026-12-18: no matching v3 command'
+at: '2026-12-18T08:59:11.459437+00:00'

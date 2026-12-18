@@ -9,6 +9,8 @@ options:
   label: Every band shows every title; the Names band shows the title only
 - id: names-may-drop
   label: A far band may drop titles when a board card is too small
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
   chose: names-always
   why: A card without its name cannot be recognised; the Areas band keeps a big board readable without dropping any name.

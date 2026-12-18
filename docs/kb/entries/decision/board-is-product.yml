@@ -9,6 +9,8 @@ options:
   label: 'A build tool: the board leaves the product layer, with the workflows whose actor is the owner'
 - id: own-kb
   label: A second shipped thing with its own knowledge base
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
   chose: product
   why: 'The product layer already describes it: 3 workflows and 13 decisions. It shares handlers with the commands, so it is not a second shipped thing.'

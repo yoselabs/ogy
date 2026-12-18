@@ -7,6 +7,8 @@ options:
   label: 'As today: one task per entry, text-check rows included'
 - id: per-check
   label: One task per text check, listing the entries it flags; other rows stay one task per entry
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
   chose: per-check
   why: 'One check is one job: the same fix across its entries; a task per entry buries it.'

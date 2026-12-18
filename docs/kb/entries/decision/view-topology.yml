@@ -7,6 +7,8 @@ options:
   label: A server with a JSON API over the inspection data and a static frontend that calls it; the CLI and the agent read the same API's data through show
 - id: server-rendered
   label: A server that builds each page as HTML on the request; the browser holds no logic of its own
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
   chose: api-and-frontend
   why: One data contract serves the board, the answer page and the agent, so the board is never a second source of truth; the frontend can change without touching the data.
