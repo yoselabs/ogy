@@ -18,6 +18,10 @@ options:
   sets:
     flow/see-what-limits-the-product:
       says: ogy shows each product step the software cannot yet carry, and for each software limit the product steps it holds back.
+- id: retired
+  label: 'Retired: the answer to this question no longer holds; the board is deleted in v3, so there is no product and software view'
+  sets:
+    flow/see-what-limits-the-product:
 proposal:
   chose: two-views-with-limits
   why: Product people stay free of technology yet are told when a step has no way to run; technical people see what each limit costs the product. Both read links ogy already keeps.

@@ -17,6 +17,10 @@ options:
   label: 'Two commands, as today: ogy mcp serves the tools, ogy serve the board'
   sets:
     flow/one-process-serves-all:
+- id: retired
+  label: 'Retired: the answer to this question no longer holds; the board is deleted in v3, so there is no board for the service to start'
+  sets:
+    flow/one-process-serves-all:
 proposal:
   chose: one-service
   why: "A flag keeps two behaviours for an agent to choose between, the owner's worry; one service answers the pain copies-disagree through goal one-service. Before (2026-11-27, earlier today): yes-free-port, the same idea before the owner asked about ogy serve."

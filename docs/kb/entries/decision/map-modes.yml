@@ -17,6 +17,10 @@ options:
   sets:
     flow/walk-the-product:
       says: ogy lets the owner walk a workflow as a person would, and replay how the product grew commit by commit.
+- id: retired
+  label: 'Retired: the answer to this question no longer holds; the board is deleted in v3, so there is no walk-through or history replay'
+  sets:
+    flow/walk-the-product:
 proposal:
   chose: walk-and-history
   why: Feeling a product comes from walking it and seeing it grow; both read only entries and Git history that ogy already keeps.

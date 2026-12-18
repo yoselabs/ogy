@@ -1,0 +1,199 @@
+condition: effective
+supersedes:
+- event: d41f2db61b03412da87bae02c1c5cbfb
+  target: decision/capabilities-realize-goals
+  fields:
+  - - options
+    - named-goals
+- event: d41f2db61b03412da87bae02c1c5cbfb
+  target: flow/answer-under-delegation
+  fields: []
+- event: d41f2db61b03412da87bae02c1c5cbfb
+  target: flow/see-what-limits-the-product
+  fields: []
+- event: d41f2db61b03412da87bae02c1c5cbfb
+  target: flow/store-words
+  fields: []
+operation: answer
+where: coordinator-742f2ac6 guided round 4
+by: owner
+before:
+  flow/store-words: f837c8364787375d87dde84e5d18c235b0814710ed40cd5f843b5086e3e15375
+  flow/answer-under-delegation: dc2fe03e92a7df1066a5a322da2a459ce798970c6129ca9c7e605556d566dc21
+  flow/see-what-limits-the-product: 0cd6f1abd84b8dab61a1b56701d921d4a55a13fb8858abd54c12fbd928e05d86
+  decision/capabilities-realize-goals: fe34af8e1b3e9e19c2262d60a6c3cb9b9375b29eaafc37244f3044295ce1fa73
+after:
+  flow/store-words: f837c8364787375d87dde84e5d18c235b0814710ed40cd5f843b5086e3e15375
+  flow/answer-under-delegation: dc2fe03e92a7df1066a5a322da2a459ce798970c6129ca9c7e605556d566dc21
+  flow/see-what-limits-the-product: 0cd6f1abd84b8dab61a1b56701d921d4a55a13fb8858abd54c12fbd928e05d86
+  decision/capabilities-realize-goals: fe34af8e1b3e9e19c2262d60a6c3cb9b9375b29eaafc37244f3044295ce1fa73
+choice:
+  decision: decision/capabilities-realize-goals
+  option: two-only
+said: Owner keeps the first two realizations and drops the third (seeing what limits the product), as that flow is retired (guided round 4, 2026-12-18).
+receipt:
+  cards:
+  - decision/capabilities-realize-goals
+  targets:
+    flow/answer-under-delegation: dc2fe03e92a7df1066a5a322da2a459ce798970c6129ca9c7e605556d566dc21
+    flow/see-what-limits-the-product: 0cd6f1abd84b8dab61a1b56701d921d4a55a13fb8858abd54c12fbd928e05d86
+    flow/store-words: f837c8364787375d87dde84e5d18c235b0814710ed40cd5f843b5086e3e15375
+  effects:
+    decision/capabilities-realize-goals#named-goals: cda5442fbd4e1ef3a724c3c67c563fb443e2f47629a5bfcb34e667db84552ad8
+    decision/capabilities-realize-goals#capture-and-guidance: deba6458ca80ad3809da3d544a00b6b77404783c5ab21a5c867507a24ff5ddf3
+    decision/capabilities-realize-goals#two-only: 5ce1770071ba73522dc936d45ed63135315dc3d128262cebcdb29954a3e154db
+  authority:
+    decision/capabilities-realize-goals:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/capabilities-realize-goals
+      lines:
+      - 'decision/capabilities-realize-goals: "Which goal does each of the three capabilities that realize none realize?"'
+      - '  Reopened:'
+      - '    "flow/answer-under-delegation changed since d41f2db61b03412da87bae02c1c5cbfb"'
+      - '    "flow/store-words changed since d41f2db61b03412da87bae02c1c5cbfb"'
+      - '    "question meaning differs from d41f2db61b03412da87bae02c1c5cbfb"'
+      - '  Common effects:'
+      - "    flow/answer-under-delegation: unchanged {\"area\": \"capture\", \"because\": [\"pain/guesses-look-decided\"], \"entries\": [{\"id\": \"start\", \"kind\": \"start\", \"source\": \"actor/agent\", \"to\": \"flow/answer-under-delegation#steps/answer\"}], \"id\": \"answer-under-delegation\", \"kind\": \"flow\", \"says\": \"An agent answers a decision for the owner only under a decision whose answer, the owner's, let it decide; such answers are in force at once and listed for the owner's veto.\", \"src\": [{\"location\": \"src/ogy/settle.py#_delegation\", \"revision\": \"unknown\"}], \"steps\": [{\"does\": \"The agent answers a decision for the owner, under a decision whose answer let it decide.\", \"id\": \"answer\", \"mode\": \"choice\", \"outcomes\": [{\"id\": \"answer\", \"label\": \"Answer\", \"to\": {\"complete\": \"The answer is in force at once and is listed in the read-back for the owner's veto.\"}}], \"who\": \"actor/agent\"}]}"
+      - '    flow/store-words: unchanged {"area": "capture", "because": ["pain/guesses-look-decided"], "entries": [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/store-words#steps/record"}], "id": "store-words", "kind": "flow", "says": "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.", "src": [{"location": "src/ogy/writes.py#said", "revision": "unknown"}], "steps": [{"does": "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said.", "id": "record", "mode": "choice", "outcomes": [{"id": "record", "label": "Record", "to": {"complete": "The paraphrase is shown to the owner in the read-back."}}], "who": "actor/agent"}]}'
+      - '  Option named-goals: "Storing words and answering under a delegation realize `product/review/goal/requirements-agreed`; seeing what limits the product realizes `product/inspection/goal/understand-recorded-product`" [proposed]'
+      - "    Proposal: {\"chose\": \"named-goals\", \"why\": \"A recorded answer and a delegated answer keep every requirement agreed or still answerable; showing the product's limits is understanding the recorded product.\"}"
+      - '    Reviewed option: {"id": "named-goals", "label": "Storing words and answering under a delegation realize `product/review/goal/requirements-agreed`; seeing what limits the product realizes `product/inspection/goal/understand-recorded-product`", "sets": {"flow/answer-under-delegation": {}, "flow/see-what-limits-the-product": {}, "flow/store-words": {}}}'
+      - '    flow/see-what-limits-the-product: unchanged {"area": "inspection", "because": ["pain/decisions-go-back-and-forth"], "id": "see-what-limits-the-product", "kind": "flow", "says": "ogy shows each product step the software cannot yet carry, and for each software limit the product steps it holds back."}'
+      - '  Option capture-and-guidance: "Storing words and answering under a delegation realize `product/capture/goal/one-checked-door`; seeing what limits the product realizes `product/inspection/goal/guided-at-every-step`"'
+      - '    Reviewed option: {"id": "capture-and-guidance", "label": "Storing words and answering under a delegation realize `product/capture/goal/one-checked-door`; seeing what limits the product realizes `product/inspection/goal/guided-at-every-step`", "sets": {"flow/answer-under-delegation": {}, "flow/see-what-limits-the-product": {}, "flow/store-words": {}}}'
+      - '    flow/see-what-limits-the-product: unchanged {"area": "inspection", "because": ["pain/decisions-go-back-and-forth"], "id": "see-what-limits-the-product", "kind": "flow", "says": "ogy shows each product step the software cannot yet carry, and for each software limit the product steps it holds back."}'
+      - '    Displaces d41f2db61b03412da87bae02c1c5cbfb option named-goals:'
+      - '      Displaced paths: {"flow/answer-under-delegation": [[]], "flow/see-what-limits-the-product": [[]], "flow/store-words": [[]]}'
+      - '      retained: flow/answer-under-delegation.area: "capture" -> "capture"'
+      - '      retained: flow/answer-under-delegation.because: ["pain/guesses-look-decided"] -> ["pain/guesses-look-decided"]'
+      - '      retained: flow/answer-under-delegation.entries: [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/answer-under-delegation#steps/answer"}] -> [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/answer-under-delegation#steps/answer"}]'
+      - "      retained: flow/answer-under-delegation.says: \"An agent answers a decision for the owner only under a decision whose answer, the owner's, let it decide; such answers are in force at once and listed for the owner's veto.\" -> \"An agent answers a decision for the owner only under a decision whose answer, the owner's, let it decide; such answers are in force at once and listed for the owner's veto.\""
+      - '      retained: flow/answer-under-delegation.src: [{"location": "src/ogy/settle.py#_delegation", "revision": "unknown"}] -> [{"location": "src/ogy/settle.py#_delegation", "revision": "unknown"}]'
+      - "      retained: flow/answer-under-delegation.steps: [{\"does\": \"The agent answers a decision for the owner, under a decision whose answer let it decide.\", \"id\": \"answer\", \"mode\": \"choice\", \"outcomes\": [{\"id\": \"answer\", \"label\": \"Answer\", \"to\": {\"complete\": \"The answer is in force at once and is listed in the read-back for the owner's veto.\"}}], \"who\": \"actor/agent\"}] -> [{\"does\": \"The agent answers a decision for the owner, under a decision whose answer let it decide.\", \"id\": \"answer\", \"mode\": \"choice\", \"outcomes\": [{\"id\": \"answer\", \"label\": \"Answer\", \"to\": {\"complete\": \"The answer is in force at once and is listed in the read-back for the owner's veto.\"}}], \"who\": \"actor/agent\"}]"
+      - '      retained: flow/see-what-limits-the-product.area: "inspection" -> "inspection"'
+      - '      retained: flow/see-what-limits-the-product.because: ["pain/decisions-go-back-and-forth"] -> ["pain/decisions-go-back-and-forth"]'
+      - '      retained: flow/see-what-limits-the-product.says: "ogy shows each product step the software cannot yet carry, and for each software limit the product steps it holds back." -> "ogy shows each product step the software cannot yet carry, and for each software limit the product steps it holds back."'
+      - '      retained: flow/store-words.area: "capture" -> "capture"'
+      - '      retained: flow/store-words.because: ["pain/guesses-look-decided"] -> ["pain/guesses-look-decided"]'
+      - '      retained: flow/store-words.entries: [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/store-words#steps/record"}] -> [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/store-words#steps/record"}]'
+      - '      retained: flow/store-words.says: "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back." -> "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back."'
+      - '      retained: flow/store-words.src: [{"location": "src/ogy/writes.py#said", "revision": "unknown"}] -> [{"location": "src/ogy/writes.py#said", "revision": "unknown"}]'
+      - '      retained: flow/store-words.steps: [{"does": "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said.", "id": "record", "mode": "choice", "outcomes": [{"id": "record", "label": "Record", "to": {"complete": "The paraphrase is shown to the owner in the read-back."}}], "who": "actor/agent"}] -> [{"does": "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said.", "id": "record", "mode": "choice", "outcomes": [{"id": "record", "label": "Record", "to": {"complete": "The paraphrase is shown to the owner in the read-back."}}], "who": "actor/agent"}]'
+      - '  Option two-only: "Storing words and answering under a delegation realize `product/review/goal/requirements-agreed`; seeing what limits the product realizes nothing, its flow is dropped"'
+      - '    Reviewed option: {"id": "two-only", "label": "Storing words and answering under a delegation realize `product/review/goal/requirements-agreed`; seeing what limits the product realizes nothing, its flow is dropped", "sets": {"flow/answer-under-delegation": {}, "flow/store-words": {}}}'
+      - '    Additional effects: none'
+      - '    Displaces d41f2db61b03412da87bae02c1c5cbfb option named-goals:'
+      - '      Displaced paths: {"flow/answer-under-delegation": [[]], "flow/see-what-limits-the-product": [[]], "flow/store-words": [[]]}'
+      - '      retained: flow/answer-under-delegation.area: "capture" -> "capture"'
+      - '      retained: flow/answer-under-delegation.because: ["pain/guesses-look-decided"] -> ["pain/guesses-look-decided"]'
+      - '      retained: flow/answer-under-delegation.entries: [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/answer-under-delegation#steps/answer"}] -> [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/answer-under-delegation#steps/answer"}]'
+      - "      retained: flow/answer-under-delegation.says: \"An agent answers a decision for the owner only under a decision whose answer, the owner's, let it decide; such answers are in force at once and listed for the owner's veto.\" -> \"An agent answers a decision for the owner only under a decision whose answer, the owner's, let it decide; such answers are in force at once and listed for the owner's veto.\""
+      - '      retained: flow/answer-under-delegation.src: [{"location": "src/ogy/settle.py#_delegation", "revision": "unknown"}] -> [{"location": "src/ogy/settle.py#_delegation", "revision": "unknown"}]'
+      - "      retained: flow/answer-under-delegation.steps: [{\"does\": \"The agent answers a decision for the owner, under a decision whose answer let it decide.\", \"id\": \"answer\", \"mode\": \"choice\", \"outcomes\": [{\"id\": \"answer\", \"label\": \"Answer\", \"to\": {\"complete\": \"The answer is in force at once and is listed in the read-back for the owner's veto.\"}}], \"who\": \"actor/agent\"}] -> [{\"does\": \"The agent answers a decision for the owner, under a decision whose answer let it decide.\", \"id\": \"answer\", \"mode\": \"choice\", \"outcomes\": [{\"id\": \"answer\", \"label\": \"Answer\", \"to\": {\"complete\": \"The answer is in force at once and is listed in the read-back for the owner's veto.\"}}], \"who\": \"actor/agent\"}]"
+      - '      retained: flow/see-what-limits-the-product.area: "inspection" -> "inspection"'
+      - '      retained: flow/see-what-limits-the-product.because: ["pain/decisions-go-back-and-forth"] -> ["pain/decisions-go-back-and-forth"]'
+      - '      retained: flow/see-what-limits-the-product.says: "ogy shows each product step the software cannot yet carry, and for each software limit the product steps it holds back." -> "ogy shows each product step the software cannot yet carry, and for each software limit the product steps it holds back."'
+      - '      retained: flow/store-words.area: "capture" -> "capture"'
+      - '      retained: flow/store-words.because: ["pain/guesses-look-decided"] -> ["pain/guesses-look-decided"]'
+      - '      retained: flow/store-words.entries: [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/store-words#steps/record"}] -> [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/store-words#steps/record"}]'
+      - '      retained: flow/store-words.says: "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back." -> "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back."'
+      - '      retained: flow/store-words.src: [{"location": "src/ogy/writes.py#said", "revision": "unknown"}] -> [{"location": "src/ogy/writes.py#said", "revision": "unknown"}]'
+      - '      retained: flow/store-words.steps: [{"does": "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said.", "id": "record", "mode": "choice", "outcomes": [{"id": "record", "label": "Record", "to": {"complete": "The paraphrase is shown to the owner in the read-back."}}], "who": "actor/agent"}] -> [{"does": "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said.", "id": "record", "mode": "choice", "outcomes": [{"id": "record", "label": "Record", "to": {"complete": "The paraphrase is shown to the owner in the read-back."}}], "who": "actor/agent"}]'
+      - '  Question details: {"area": "capture"}'
+      - '  Current effective answers:'
+      - '    d41f2db61b03412da87bae02c1c5cbfb: {"id": "named-goals", "label": "Storing words and answering under a delegation realize `product/review/goal/requirements-agreed`; seeing what limits the product realizes `product/inspection/goal/understand-recorded-product`", "sets": {"flow/answer-under-delegation": {}, "flow/see-what-limits-the-product": {}, "flow/store-words": {}}}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-03T01:47:01+01:00"'
+      - "        base: {\"flow/answer-under-delegation\": {\"area\": \"capture\", \"because\": [\"pain/guesses-look-decided\"], \"id\": \"answer-under-delegation\", \"kind\": \"flow\", \"says\": \"An agent answers a decision for the owner only under a decision whose answer, the owner's, let it decide; such answers are in force at once and listed for the owner's veto.\", \"src\": [{\"location\": \"src/ogy/settle.py#_delegation\", \"revision\": \"unknown\"}]}, \"flow/see-what-limits-the-product\": {\"area\": \"inspection\", \"because\": [\"pain/decisions-go-back-and-forth\"], \"id\": \"see-what-limits-the-product\", \"kind\": \"flow\", \"says\": \"ogy shows each product step the software cannot yet carry, and for each software limit the product steps it holds back.\"}, \"flow/store-words\": {\"area\": \"capture\", \"because\": [\"pain/guesses-look-decided\"], \"id\": \"store-words\", \"kind\": \"flow\", \"says\": \"When the owner speaks, the agent records the answer at once with a short paraphrase
+        of what they said, and shows that paraphrase to the owner in the read-back.\", \"src\": [{\"location\": \"src/ogy/writes.py#said\", \"revision\": \"unknown\"}]}}"
+      - '        binding: "7848347f01ab130d25fa3e5388565e6fbdd306c8a7295d0c4280266ea0493233"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/capabilities-realize-goals", "option": "named-goals"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Takes the recommended option A on all 39 cards Fable cleared"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: 1af7433b35eb2f3bc9bc7cbb31375bacf4fa5065d4b3103dfeaada17d355df93'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - "    flow/answer-under-delegation: {\"area\": \"capture\", \"because\": [\"pain/guesses-look-decided\"], \"entries\": [{\"id\": \"start\", \"kind\": \"start\", \"source\": \"actor/agent\", \"to\": \"flow/answer-under-delegation#steps/answer\"}], \"id\": \"answer-under-delegation\", \"kind\": \"flow\", \"says\": \"An agent answers a decision for the owner only under a decision whose answer, the owner's, let it decide; such answers are in force at once and listed for the owner's veto.\", \"src\": [{\"location\": \"src/ogy/settle.py#_delegation\", \"revision\": \"unknown\"}], \"steps\": [{\"does\": \"The agent answers a decision for the owner, under a decision whose answer let it decide.\", \"id\": \"answer\", \"mode\": \"choice\", \"outcomes\": [{\"id\": \"answer\", \"label\": \"Answer\", \"to\": {\"complete\": \"The answer is in force at once and is listed in the read-back for the owner's veto.\"}}], \"who\": \"actor/agent\"}]}"
+      - '    flow/see-what-limits-the-product: {"area": "inspection", "because": ["pain/decisions-go-back-and-forth"], "id": "see-what-limits-the-product", "kind": "flow", "says": "ogy shows each product step the software cannot yet carry, and for each software limit the product steps it holds back."}'
+      - '    flow/store-words: {"area": "capture", "because": ["pain/guesses-look-decided"], "entries": [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/store-words#steps/record"}], "id": "store-words", "kind": "flow", "says": "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.", "src": [{"location": "src/ogy/writes.py#said", "revision": "unknown"}], "steps": [{"does": "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said.", "id": "record", "mode": "choice", "outcomes": [{"id": "record", "label": "Record", "to": {"complete": "The paraphrase is shown to the owner in the read-back."}}], "who": "actor/agent"}]}'
+      targets:
+      - flow/answer-under-delegation
+      - flow/see-what-limits-the-product
+      - flow/store-words
+  meaning: 7ce7be0d7f8e50810f0481ad8ae6dd6b28bb968c5ecd278fd281226744cadd98
+base:
+  flow/store-words:
+    id: store-words
+    kind: flow
+    area: capture
+    says: When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.
+    src:
+    - location: src/ogy/writes.py#said
+      revision: unknown
+    because:
+    - pain/guesses-look-decided
+    steps:
+    - id: record
+      who: actor/agent
+      does: When the owner speaks, the agent records the answer at once with a short paraphrase of what they said.
+      mode: choice
+      outcomes:
+      - id: record
+        label: Record
+        to:
+          complete: The paraphrase is shown to the owner in the read-back.
+    entries:
+    - id: start
+      kind: start
+      source: actor/agent
+      to: flow/store-words#steps/record
+  flow/answer-under-delegation:
+    id: answer-under-delegation
+    kind: flow
+    area: capture
+    says: An agent answers a decision for the owner only under a decision whose answer, the owner's, let it decide; such answers are in force at once and listed for the owner's veto.
+    src:
+    - location: src/ogy/settle.py#_delegation
+      revision: unknown
+    because:
+    - pain/guesses-look-decided
+    steps:
+    - id: answer
+      who: actor/agent
+      does: The agent answers a decision for the owner, under a decision whose answer let it decide.
+      mode: choice
+      outcomes:
+      - id: answer
+        label: Answer
+        to:
+          complete: The answer is in force at once and is listed in the read-back for the owner's veto.
+    entries:
+    - id: start
+      kind: start
+      source: actor/agent
+      to: flow/answer-under-delegation#steps/answer
+  flow/see-what-limits-the-product:
+    id: see-what-limits-the-product
+    kind: flow
+    area: inspection
+    says: ogy shows each product step the software cannot yet carry, and for each software limit the product steps it holds back.
+    because:
+    - pain/decisions-go-back-and-forth
+follows:
+- event: af2bb0ad68984e358998be7d7fd03bad
+  target: flow/store-words
+- event: 6f2e5b261b4c4206bf689f27f2640c6a
+  target: flow/answer-under-delegation
+- event: d41f2db61b03412da87bae02c1c5cbfb
+  target: flow/see-what-limits-the-product
+at: '2026-12-18T06:26:32.886448+00:00'
+binding: 7bfda485b5f260e0913df2ed6d08d49b98a529fb89bef7c38f9b4f5dfeaad4c3

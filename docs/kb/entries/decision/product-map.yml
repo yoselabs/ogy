@@ -32,6 +32,10 @@ options:
   sets:
     flow/see-the-product-map:
       says: 'ogy shows the product as one canvas of the whole product, with pages as its zoom levels: areas far out, an area page in the middle, one drawn flow or lifecycle up close, every link a click away and the entries that wait for the owner in sight.'
+- id: retired
+  label: 'Retired: the answer to this question no longer holds; the board is deleted in v3, so no product map is shown'
+  sets:
+    flow/see-the-product-map:
 proposal:
   chose: canvas-again
   why: 'Recommended: ask the owner after he has tasted lab 29C. This recommends asking, not choosing; `pages` stays in force until he answers, and nothing here is his answer.'

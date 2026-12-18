@@ -27,6 +27,10 @@ options:
   sets:
     flow/work-as-tracker-items:
       says: ogy brings any tracker in line with the work left through shelf's any-tracker package (a protocol, the pure plan and an adapter per tracker); ogy depends on that package, never on a tracker's client. `just tasks` prints the plan (create, rewrite, close, set back to work, warn, list unlinked); `just tasks --apply` writes it and prints on stdout what it did to each task.
+- id: retired
+  label: 'Retired: the answer to this question no longer holds; the tracker sync (`just tasks`) is gone'
+  sets:
+    flow/work-as-tracker-items:
 proposal:
   chose: ogy-writes-staged
   why: The owner accepts ogy writing the tracker when the write is staged. One program then reads the work left and writes it, with no second runner to keep in step; the plan and its write guards live once in shelf, and ogy names no tracker client (`constitution/principle/deterministic-first`). A separate runner stays the choice if ogy must never write.

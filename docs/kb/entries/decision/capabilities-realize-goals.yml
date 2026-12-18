@@ -15,6 +15,11 @@ options:
     flow/store-words: {}
     flow/answer-under-delegation: {}
     flow/see-what-limits-the-product: {}
+- id: two-only
+  label: Storing words and answering under a delegation realize `product/review/goal/requirements-agreed`; seeing what limits the product realizes nothing, its flow is dropped
+  sets:
+    flow/store-words: {}
+    flow/answer-under-delegation: {}
 proposal:
   chose: named-goals
   why: A recorded answer and a delegated answer keep every requirement agreed or still answerable; showing the product's limits is understanding the recorded product.
