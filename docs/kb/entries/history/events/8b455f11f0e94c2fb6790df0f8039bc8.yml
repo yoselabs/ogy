@@ -1,0 +1,434 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 2B1
+by: owner
+before:
+  decision/new-decision-cites-what-it-changes: b4d33efa43677190d5c54e19ae7ac0e1a2910c8921c7a104bfeec602dec09886
+after:
+  decision/new-decision-cites-what-it-changes: b4d33efa43677190d5c54e19ae7ac0e1a2910c8921c7a104bfeec602dec09886
+choice:
+  decision: decision/new-decision-cites-what-it-changes
+  option: keep
+said: Owner keeps this rule as worded, still how ogy behaves or what he wants (guided round 2 group B1, 2026-12-18).
+receipt:
+  cards:
+  - decision/ogy-has-no-plugin-system
+  - decision/output-is-condensed-for-agents
+  - decision/mcp-is-the-ogy-mcp-command
+  - decision/as-today-names-what-holds
+  - decision/changed-decision-says-so
+  - decision/claim-names-what-was-shown
+  - decision/constitution-fits-its-budget
+  - decision/dates-and-round-ids-in-text
+  - decision/new-decision-cites-what-it-changes
+  - decision/notes-hold-measurements
+  - decision/ogy-holds-business-logic-only
+  - decision/bulk-reply-levels
+  - decision/signal-card-needs-its-own-yes
+  - decision/id-is-permanent
+  - decision/typed-reasons
+  - decision/capture-judges-critically
+  - decision/null-in-sets-is-no
+  targets:
+    term/entry: 7ce016cd5ca399e4f1a5ea0a0e9275094dba4d72bdc82d2c25245215c3aa3653
+    term/decision: b0f89231a7be5194c9e9e10774bacfb34dfd47851229e0cc60b0efd54a7af583
+    term/review-round: 2c510a2b813029d30bc1b16bd041b6d2a999d05403b21583d97fef86f61e0e11
+  effects:
+    decision/ogy-has-no-plugin-system#keep: 1558d865cb80bbc7cde268bc76da109e5a8fe7b296156054a0dd287d645d00f1
+    decision/ogy-has-no-plugin-system#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/output-is-condensed-for-agents#keep: 63c67d0971dddcf5d6bdfaa79f1e5b0f69f407e798f17d937cd2140d240ecbfc
+    decision/output-is-condensed-for-agents#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/mcp-is-the-ogy-mcp-command#keep: d9f712ff837ba872f802376c2c7e4583ef430904e227020357f6e01766aa894d
+    decision/mcp-is-the-ogy-mcp-command#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/as-today-names-what-holds#keep: 834ac0f8c67b3bd7283f0cc8d4fd62447a3bea7d06b200414c4ed1dbb1e8b9a6
+    decision/as-today-names-what-holds#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/changed-decision-says-so#keep: 4fb9d1ae2a0c312b6e89b81f840c5f1cbe110444e52292f0623a68c16d14f4b7
+    decision/changed-decision-says-so#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/claim-names-what-was-shown#keep: 3caed0131204629c0e04480892bad17f57dc1607ebb8ca1ef0f2c17318c6520a
+    decision/claim-names-what-was-shown#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/constitution-fits-its-budget#keep: f056a00e2370089b253497313db8648db6f36a6a40e6485d63f11190c3b5886a
+    decision/constitution-fits-its-budget#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/dates-and-round-ids-in-text#keep: b26942b50dac001a6437d7ab04ee9b3a10ce67d5008ccef0e085d975818f6cb9
+    decision/dates-and-round-ids-in-text#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/new-decision-cites-what-it-changes#keep: 2bb62df14735b901a05356aa7c5b2c1813ce3caa40460e01701b5cd34e37bb88
+    decision/new-decision-cites-what-it-changes#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/notes-hold-measurements#keep: 45f14f670c8a49e8685dccf712867d9336197ef82099af036b41bbd89da946cc
+    decision/notes-hold-measurements#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/ogy-holds-business-logic-only#keep: f6aa481ad8ae915708885b7cecf64fc4b06ea190581c68a26e44f41d3e019fb7
+    decision/ogy-holds-business-logic-only#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/bulk-reply-levels#keep: fd320237b30e27a1baa41bd86d3c87106884214a2f3310ccd5aa8c1490ee5216
+    decision/bulk-reply-levels#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/signal-card-needs-its-own-yes#keep: 373799608fa6b81f509afd2255fa3d29ac8cc9ea29294ed285215c8bcfa36729
+    decision/signal-card-needs-its-own-yes#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/id-is-permanent#keep: 7c57447111e31c48ff44f2ac95e7c5d0673d6baa32d1f420a601b56c8b86db80
+    decision/id-is-permanent#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/typed-reasons#keep: ae79f39f629401371223a478b5b4c503df714da35ecbac13730af6f7244f6d24
+    decision/typed-reasons#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/capture-judges-critically#keep: f97f94ce107fe737d757eac5bd081b95701f63d9a175da84385fc43a0ed46c86
+    decision/capture-judges-critically#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/null-in-sets-is-no#keep: a5824ef796979fa0967309e1482e74f6a8052378c3bd702cd9d7ba41005e8113
+    decision/null-in-sets-is-no#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+  authority:
+    decision/ogy-has-no-plugin-system:
+      owner: owner
+      grants: {}
+    decision/output-is-condensed-for-agents:
+      owner: owner
+      grants: {}
+    decision/mcp-is-the-ogy-mcp-command:
+      owner: owner
+      grants: {}
+    decision/as-today-names-what-holds:
+      owner: owner
+      grants: {}
+    decision/changed-decision-says-so:
+      owner: owner
+      grants: {}
+    decision/claim-names-what-was-shown:
+      owner: owner
+      grants: {}
+    decision/constitution-fits-its-budget:
+      owner: owner
+      grants: {}
+    decision/dates-and-round-ids-in-text:
+      owner: owner
+      grants: {}
+    decision/new-decision-cites-what-it-changes:
+      owner: owner
+      grants: {}
+    decision/notes-hold-measurements:
+      owner: owner
+      grants: {}
+    decision/ogy-holds-business-logic-only:
+      owner: owner
+      grants: {}
+    decision/bulk-reply-levels:
+      owner: owner
+      grants: {}
+    decision/signal-card-needs-its-own-yes:
+      owner: owner
+      grants: {}
+    decision/id-is-permanent:
+      owner: owner
+      grants: {}
+    decision/typed-reasons:
+      owner: owner
+      grants: {}
+    decision/capture-judges-critically:
+      owner: owner
+      grants: {}
+    decision/null-in-sets-is-no:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/ogy-has-no-plugin-system
+      lines:
+      - 'decision/ogy-has-no-plugin-system: "ogy has no plugin system; checks are built in and switched on by kind data."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: ogy has no plugin system; checks are built in and switched on by kind data." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He said one package, no plugins, and the ontology ships with ogy", "why": "Built-in checks switched on by kind data need no plugin machinery."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: ogy has no plugin system; checks are built in and switched on by kind data."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "checks"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/output-is-condensed-for-agents
+      lines:
+      - 'decision/output-is-condensed-for-agents: "Every command and MCP tool prints for an agent reader: one line per item, short labels, a legend once, no prose repeated per item."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: Every command and MCP tool prints for an agent reader: one line per item, short labels, a legend once, no prose repeated per item." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He liked condensed output for agent readers and said yes", "why": "An agent reads every line, so repeated prose per item costs tokens for nothing."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: Every command and MCP tool prints for an agent reader: one line per item, short labels, a legend once, no prose repeated per item."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/entry"], "area": "cli"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    term/entry: {"area": "capture", "id": "entry", "kind": "term", "says": "What the product keeps of an entry: its sentence, its sources and whether the owner agreed to the sentence now on it, computed. — Merged term: One item of a kind with a permanent id; one file may hold many.", "src": [{"location": "src/ogy/status.py#Status", "revision": "unknown"}], "states": {"changed-since-agreed": {"says": "The sentence changed after the owner agreed to it."}, "decided-by-you": {"says": "The owner agreed to the sentence now on the entry."}, "nobody-agreed": {"says": "No person agreed to the sentence yet."}}}'
+      targets:
+      - term/entry
+    - id: decision/mcp-is-the-ogy-mcp-command
+      lines:
+      - 'decision/mcp-is-the-ogy-mcp-command: "The MCP server is the subcommand `ogy mcp` of the CLI."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: The MCP server is the subcommand `ogy mcp` of the CLI." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He took the recommended option on all 39 cards Fable cleared, this rule among them", "why": "One subcommand starts the MCP server, so there is one place to find it."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: The MCP server is the subcommand `ogy mcp` of the CLI."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "mcp"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/as-today-names-what-holds
+      lines:
+      - 'decision/as-today-names-what-holds: "An option that keeps things as they are links with `keeps` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: An option that keeps things as they are links with `keeps` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He took the recommended option on all four catch-at-write cards Fable read, this rule among them", "why": "An option that keeps things as they are must say what makes today so, or it hides the reason."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: An option that keeps things as they are links with `keeps` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "kind-model", "src": [{"location": "src/ogy/astoday.py#refused", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/changed-decision-says-so
+      lines:
+      - 'decision/changed-decision-says-so: "A decision a later one links with `changes` prints as changed by it wherever it prints, and an entry citing it in `because` is work."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: A decision a later one links with `changes` prints as changed by it wherever it prints, and an entry citing it in `because` is work." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He said yes to all eight recommendations on write safety, this rule among them", "why": "A reader of a decision must see that a later one changed it."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: A decision a later one links with `changes` prints as changed by it wherever it prints, and an entry citing it in `because` is work."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "kind-model", "src": [{"location": "src/ogy/changed.py#changed_by", "revision": "unknown"}, {"location": "src/ogy/changed.py#work", "revision": "unknown"}, {"location": "src/ogy/show.py#show", "revision": "unknown"}, {"location": "src/ogy/render.py#render_show", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/claim-names-what-was-shown
+      lines:
+      - 'decision/claim-names-what-was-shown: "An answer, a reply or an update of an entry names the fingerprint of what its writer was shown, options and their sets included; ogy refuses it when that changed."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: An answer, a reply or an update of an entry names the fingerprint of what its writer was shown, options and their sets included; ogy refuses it when that changed." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He said yes to all eight recommendations on write safety, this rule among them", "why": "A write made against what the writer was not shown could overwrite a change unseen."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: An answer, a reply or an update of an entry names the fingerprint of what its writer was shown, options and their sets included; ogy refuses it when that changed."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "kind-model", "src": [{"location": "src/ogy/seen.py#shown_print", "revision": "unknown"}, {"location": "src/ogy/seen.py#stale", "revision": "unknown"}, {"location": "src/ogy/put.py#unseen", "revision": "unknown"}, {"location": "src/ogy/writes.py#answer", "revision": "unknown"}, {"location": "src/ogy/reply.py#_stale", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/constitution-fits-its-budget
+      lines:
+      - 'decision/constitution-fits-its-budget: "The sentences of the constitution, as printed to every agent, stay within the word budget."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: The sentences of the constitution, as printed to every agent, stay within the word budget." [proposed]'
+      - "    Proposal: {\"chose\": \"keep\", \"heard\": \"He said yes to Fable's picks, among them one 300-word budget for the constitution's sentences\", \"why\": \"Every agent reads the constitution, so its length is paid on every session.\"}"
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: The sentences of the constitution, as printed to every agent, stay within the word budget."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["pain/too-much-to-read-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/dates-and-round-ids-in-text
+      lines:
+      - 'decision/dates-and-round-ids-in-text: "A date typed after answered, agreed, chose or said is refused only in a sentence that names an entry holding an answer or an agreement, and the refusal prints the recorded date; a round id is refused in every sentence; any other date is text."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: A date typed after answered, agreed, chose or said is refused only in a sentence that names an entry holding an answer or an agreement, and the refusal prints the recorded date; a round id is refused in every sentence; any other date is text." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He wanted dates refused only beside a named entry whose record holds them, round ids always refused, other numbers as text", "why": "A date typed beside an answer would duplicate the recorded one and go stale."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: A date typed after answered, agreed, chose or said is refused only in a sentence that names an entry holding an answer or an agreement, and the refusal prints the recorded date; a round id is refused in every sentence; any other date is text."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "kind-model", "src": [{"location": "src/ogy/typedfacts.py#typed", "revision": "unknown"}, {"location": "src/ogy/typedfacts.py#_record", "revision": "unknown"}, {"location": "src/ogy/typedfacts.py#_days", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/new-decision-cites-what-it-changes
+      lines:
+      - 'decision/new-decision-cites-what-it-changes: "A decision that changes what an answered decision decided links it with `changes`, and the changed decision is asked again on its own review card."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: A decision that changes what an answered decision decided links it with `changes`, and the changed decision is asked again on its own review card." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He said yes to all eight recommendations on write safety, this rule among them", "why": "A decision that changes an answered one must say so, or the earlier answer stays in force unquestioned."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: A decision that changes what an answered decision decided links it with `changes`, and the changed decision is asked again on its own review card."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "src": [{"location": "src/ogy/changed.py#standing", "revision": "unknown"}, {"location": "src/ogy/changed.py#work", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/notes-hold-measurements
+      lines:
+      - 'decision/notes-hold-measurements: "The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He wanted dates refused only beside a named entry whose record holds them, round ids always refused, other numbers as text", "why": "A number in a context or a why is a measurement of its day, so it is not owed work."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "kind-model", "src": [{"location": "src/ogy/prose.py#noted_fields", "revision": "unknown"}, {"location": "src/ogy/textwork.py#_numbers", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/ogy-holds-business-logic-only
+      lines:
+      - 'decision/ogy-holds-business-logic-only: "ogy holds business logic only; technical details (Git, YAML, hashes, locks, MCP, atomic writes) live in shelf packages."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: ogy holds business logic only; technical details (Git, YAML, hashes, locks, MCP, atomic writes) live in shelf packages." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He said ogy keeps only business logic", "why": "Technical details belong in shelf packages so ogy stays about its business."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: ogy holds business logic only; technical details (Git, YAML, hashes, locks, MCP, atomic writes) live in shelf packages."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "packaging"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/bulk-reply-levels
+      lines:
+      - 'decision/bulk-reply-levels: "Which review cards a bare yes, yes all or only their own yes takes is one table of signal to level; a new signal is a row in it."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: Which review cards a bare yes, yes all or only their own yes takes is one table of signal to level; a new signal is a row in it." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He said yes to all eight recommendations on write safety, this rule among them", "why": "One table of signal to level keeps a bulk yes from taking a card it should not."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: Which review cards a bare yes, yes all or only their own yes takes is one table of signal to level; a new signal is a row in it."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/review-round"], "area": "review", "src": [{"location": "src/ogy/levels.py#level", "revision": "unknown"}, {"location": "src/ogy/levels.py#why_not", "revision": "unknown"}, {"location": "src/ogy/levels.py#entry_signals", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    term/review-round: {"area": "review", "facts": {"cards": {"says": "Each review card as shown: its label, the address, the sentence and its fingerprint."}, "everything": {"says": "The round was shown with --all, so a bare yes is refused."}, "id": {"says": "The short id that ogy review prints and a reply names."}}, "id": "review-round", "kind": "term", "says": "Saved by id in the Git directory, where a reply finds it. — Merged term: The review cards one ogy review showed, kept so ogy reply answers exactly them.", "src": [{"location": "src/ogy/rounds.py#Round", "revision": "unknown"}]}'
+      targets:
+      - term/review-round
+    - id: decision/signal-card-needs-its-own-yes
+      lines:
+      - 'decision/signal-card-needs-its-own-yes: "A review card where a structural signal fired shows the signal first and is taken only by its own yes, never by yes all."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: A review card where a structural signal fired shows the signal first and is taken only by its own yes, never by yes all." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He said yes to all eight recommendations on write safety, this rule among them", "why": "A card that raised a structural signal must not be taken by a bulk yes unseen."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: A review card where a structural signal fired shows the signal first and is taken only by its own yes, never by yes all."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "review", "src": [{"location": "src/ogy/levels.py#first_line", "revision": "unknown"}, {"location": "src/ogy/levels.py#why_not", "revision": "unknown"}, {"location": "src/ogy/levels.py#decision_signals", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/id-is-permanent
+      lines:
+      - 'decision/id-is-permanent: "An id changes only through `ogy move`, which names the new address wherever the old one was in the same write; the title is renamed freely."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: An id changes only through `ogy move`, which names the new address wherever the old one was in the same write; the title is renamed freely." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He took the recommended option on all 39 cards Fable cleared, this rule among them", "why": "A stable id is what every address and agreement hangs on."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: An id changes only through `ogy move`, which names the new address wherever the old one was in the same write; the title is renamed freely."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "storage"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/typed-reasons
+      lines:
+      - 'decision/typed-reasons: "Purpose follows workflow realizes capability realizes goal and goal for actor; structural and effect witnesses lead to that chain without arbitrary reachability, while because, src, proof, answers and proposals retain distinct meanings and missing purpose remains work."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: Purpose follows workflow realizes capability realizes goal and goal for actor; structural and effect witnesses lead to that chain without arbitrary reachability, while because, src, proof, answers and proposals retain distinct meanings and missing purpose remains work." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He agreed to the twenty cards the review found true or resting on answers already given, this rule among them", "why": "Keeping purpose, evidence and proposals distinct stops a missing purpose from passing as a reason."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: Purpose follows workflow realizes capability realizes goal and goal for actor; structural and effect witnesses lead to that chain without arbitrary reachability, while because, src, proof, answers and proposals retain distinct meanings and missing purpose remains work."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "viewing", "because": ["decision/derive-justification", "decision/why-chain-on-board"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/capture-judges-critically
+      lines:
+      - "decision/capture-judges-critically: \"When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own where the owner's delegation covers the question, every such decision listed at session end for the owner's veto; elsewhere the owner answers each one.\""
+      - '  Common effects: none'
+      - "  Option keep: \"Keep the rule: When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own where the owner's delegation covers the question, every such decision listed at session end for the owner's veto; elsewhere the owner answers each one.\" [proposed]"
+      - "    Proposal: {\"chose\": \"keep\", \"heard\": \"He took the recommended option on all 39 cards Fable cleared, this rule among them\", \"why\": \"Sources are not always right, so capture must judge them and list its own decisions for the owner's veto.\"}"
+      - "    Reviewed option: {\"id\": \"keep\", \"label\": \"Keep the rule: When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own where the owner's delegation covers the question, every such decision listed at session end for the owner's veto; elsewhere the owner answers each one.\"}"
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/null-in-sets-is-no
+      lines:
+      - "decision/null-in-sets-is-no: \"`null` in an option's sets is the one way to say no, not now or removed: under that option the entry does not exist.\""
+      - '  Common effects: none'
+      - "  Option keep: \"Keep the rule: `null` in an option's sets is the one way to say no, not now or removed: under that option the entry does not exist.\" [proposed]"
+      - '    Proposal: {"chose": "keep", "heard": "He said null means no, the ledger is a file, and questions live in decisions", "why": "One way to say no keeps removal, not-now and no in a single readable form."}'
+      - "    Reviewed option: {\"id\": \"keep\", \"label\": \"Keep the rule: `null` in an option's sets is the one way to say no, not now or removed: under that option the entry does not exist.\"}"
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: a9fa1be4f6b4f931853cd609128eb8dceefb5e11f16fba78e9092e8bd1734393
+at: '2026-12-18T05:03:10.436976+00:00'
+binding: c7923b29136780cdfe600417857fddd2b976cfc3de009613e8696f6bfb96ffd3
