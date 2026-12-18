@@ -1,0 +1,16 @@
+id: tracker-written-from-main
+kind: decision
+area: inspection
+says: "`just tasks --apply` writes the tracker only when the commit it reads is main's tip; on any other commit it prints the plan, writes nothing and fails."
+src:
+- location: tools/ogy_beads.py#refusal
+  revision: unknown
+options:
+- id: keep
+  label: "Keep the rule: `just tasks --apply` writes the tracker only when the commit it reads is main's tip; on any other commit it prints the plan, writes nothing and fails."
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: Writing the tracker from a side branch would record work that may never land.
+  heard: "He said yes: the tracker is written only from main's tip"

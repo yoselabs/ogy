@@ -1,0 +1,28 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/task-text-carries-the-work: eef5f27338a2ecb43a87d272de54b9f08cbfbeb61af516afd83e27583eddfe5d
+after:
+  decision/task-text-carries-the-work: 5b2148a8b360d32488b1d840d441f757dd72dbccb12c6cc1b4447fd8078ba0d0
+base:
+  decision/task-text-carries-the-work:
+    id: task-text-carries-the-work
+    kind: decision
+    area: inspection
+    says: A task's text, printed by rule from the knowledge base, opens with what the task achieves; then why (the pain, goal or decision it serves), how (the rules and interfaces it touches) and when (the decision and the answer that made it, with its date); then the full brief of `ogy work <address>`. It is written for a person reading the task now, later or in a UI; whether an agent reads it is not decided here.
+    options:
+    - id: keep
+      label: "Keep the rule: A task's text, printed by rule from the knowledge base, opens with what the task achieves; then why (the pain, goal or decision it serves), how (the rules and interfaces it touches) and when (the decision and the answer that made it, with its date); then the full brief of `ogy work <address>`. It is written for a person reading the task now, later or in a UI; whether an agent reads it is not decided here."
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: drop
+      heard: "He said yes: a task's text opens with what, why, how and when, then the full brief"
+      why: The owner answered drop (2026-12-18), so the earlier pick keep no longer stands.
+follows:
+- event: 91dae494b1ee41009a29c8f1be5c81b0
+  target: decision/task-text-carries-the-work
+at: '2026-12-18T13:57:50.313205+00:00'

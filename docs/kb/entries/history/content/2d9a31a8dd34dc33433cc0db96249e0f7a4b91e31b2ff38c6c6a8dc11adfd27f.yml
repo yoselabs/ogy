@@ -1,0 +1,27 @@
+id: map-modes
+kind: decision
+area: inspection
+says: Besides the picture of areas, flows and links, does the map let the owner walk a workflow as a person would (a window with the step's words and the buttons of its choices, hopping into the workflows it calls), and watch the product grow along its Git history?
+options:
+- id: picture
+  label: 'The picture only: areas, flows and links to zoom and follow'
+  sets:
+    flow/walk-the-product:
+- id: walk
+  label: 'The picture and a walk-through: pick a workflow, press its choices, hop into the workflows it calls, see what changes'
+  sets:
+    flow/walk-the-product:
+      says: 'ogy lets the owner walk a workflow as a person would: the words of each step, the buttons of its choices, the hop into the workflow it calls and what it changes.'
+- id: walk-and-history
+  label: The picture, the walk-through, and a time slider that replays how the product grew commit by commit
+  sets:
+    flow/walk-the-product:
+      says: ogy lets the owner walk a workflow as a person would, and replay how the product grew commit by commit.
+- id: retired
+  label: 'Retired: the answer to this question no longer holds; the board is deleted in v3, so there is no walk-through or history replay'
+  sets:
+    flow/walk-the-product:
+proposal:
+  chose: walk-and-history
+  why: Feeling a product comes from walking it and seeing it grow; both read only entries and Git history that ogy already keeps.
+  heard: Wants to feel the product, see how it develops over time, and see how flows lead into other flows; asked for creative ways to show it.

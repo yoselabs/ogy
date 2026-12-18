@@ -12,5 +12,5 @@ options:
 - id: dropped
   label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: mark-on-target
-  why: A decision is a question about a part of the product, not a part of it; without the cards the board fits and the arrow question goes away.
+  chose: dropped
+  why: The owner answered dropped (2026-12-18), so the earlier pick mark-on-target no longer stands.

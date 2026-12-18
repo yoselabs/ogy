@@ -1,0 +1,318 @@
+condition: effective
+supersedes:
+- event: b10d026830a04ec2980eb613c1de6233
+  target: decision/removal-waits-for-the-answer
+  fields:
+  - - options
+    - additions-only
+operation: answer
+where: coordinator-742f2ac6 guided round 7
+by: owner
+before:
+  decision/removal-waits-for-the-answer: 74745d7338cd72f7bada61a9e6e66c3492fbb60c015b15298454a4d812f2a96c
+after:
+  decision/removal-waits-for-the-answer: 74745d7338cd72f7bada61a9e6e66c3492fbb60c015b15298454a4d812f2a96c
+choice:
+  decision: decision/removal-waits-for-the-answer
+  option: additions-only
+said: 'Owner re-confirmed: the answer stands on the reworded card (guided round 7, 2026-12-18).'
+receipt:
+  cards:
+  - decision/related-cards-side-by-side
+  - decision/removal-waits-for-the-answer
+  - decision/rigid-where-checked
+  - decision/second-model-reads
+  - decision/set-frozen-while-fixed
+  - decision/signal-card-needs-its-own-yes
+  targets:
+    term/review-round: 2c510a2b813029d30bc1b16bd041b6d2a999d05403b21583d97fef86f61e0e11
+    term/decision: 25e030f2750acb563299a96746ed168ffba959cd86b4fd72118b40430304ad09
+  effects:
+    decision/related-cards-side-by-side#side-by-side: dd6f893a826650336d26eef3b42fec1be2aa27c5fd72d5f6145cecad8d91f093
+    decision/related-cards-side-by-side#together-and-alone: ca5d2b49e0df99c5ea78da5bb022eb25543d1687838d12bd95acfccf396e0e6b
+    decision/related-cards-side-by-side#nothing: 8d0dd19ef00669406c631e7a70d78b0584516098e47f8092b0fc175e39ecec18
+    decision/removal-waits-for-the-answer#additions-only: 0c00fb02992eb313f10b465d31a71e5b83c78273acc72aa435228e5baf4250ea
+    decision/removal-waits-for-the-answer#as-today: d373baa724110d5c13a526e3c6bd5c4183090c50f78330c495103d90cd1068ac
+    decision/rigid-where-checked#hybrid: 647d22cc11005fd3afbbcc4010f8279c99376db029269ad8750c3cfa28b3a3ba
+    decision/rigid-where-checked#all-rigid: 354b36d6f86a480d28191200c599a0dc42e6e1adbaa4ba1a5125749f1aa38e78
+    decision/rigid-where-checked#hybrid-how-only: 7290c8640479307043fd2e981b67c020bd4dbe87a166ed1b7673184b4c912a2a
+    decision/rigid-where-checked#how-only-not-seeded: 95b019a06bf0a7cd18ef02a88ab3a40f81b63d8b3c48f0301b284062eb9af473
+    decision/rigid-where-checked#guide-not-principle: ca56257d6782626d65dc5e11657fc7ad0a0e4ce47e81e64e1ad533ccd16f7d47
+    decision/second-model-reads#three-classes: 39f65b13ccc70fd82a779a6027302aaa2e8698e6eb75cf10f897810ce23702c1
+    decision/second-model-reads#every-decision: 8ae5892b04e2bc175be26f12c6a02d7a00d730b5daefb3a2b134ff766e436b15
+    decision/second-model-reads#nothing: 2ca9ab5c3de0d0810d32e2accd8e5925457576e9dc74f95b94d4ba4fed9abeb9
+    decision/second-model-reads#lists-false-files: 035b5b557fc892025001a6b450f8af970b5f0f5a3c8c76d851df25fd2ecb8747
+    decision/set-frozen-while-fixed#held-apart: 5ed79a416c9f9f1f23ac6cf7c589809c71590f9ef0a25f01d75bd460397e02b9
+    decision/set-frozen-while-fixed#noted-later: 89e1c09be92c3b2c5cbc0b2413c421e515082189b85d55364c56435351617153
+    decision/set-frozen-while-fixed#nothing: 37c2b65b08b17cc273d4bd816035f498335de6cba444f03e8a9b8173544f272a
+    decision/signal-card-needs-its-own-yes#keep: 373799608fa6b81f509afd2255fa3d29ac8cc9ea29294ed285215c8bcfa36729
+    decision/signal-card-needs-its-own-yes#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+  authority:
+    decision/related-cards-side-by-side:
+      owner: owner
+      grants: {}
+    decision/removal-waits-for-the-answer:
+      owner: owner
+      grants: {}
+    decision/rigid-where-checked:
+      owner: owner
+      grants: {}
+    decision/second-model-reads:
+      owner: owner
+      grants: {}
+    decision/set-frozen-while-fixed:
+      owner: owner
+      grants: {}
+    decision/signal-card-needs-its-own-yes:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/related-cards-side-by-side
+      lines:
+      - "decision/related-cards-side-by-side: \"Two related waiting decisions may sit far apart in a round. Does each review card name the other, and does the round place them together? — Merged rule: Two waiting decisions whose options set the same entry, one of which links the other with `changes` or `because`, or which both cite one entry other than a principle in `because`, print decide with the other's number on their review cards and sit next to each other in one round; an address in text does not relate them.\""
+      - '  Reopened:'
+      - '    "question meaning differs from 9ae56ed34f4940b09b7d813e26782a53"'
+      - '  Common effects: none'
+      - '  Option side-by-side: "Waiting decisions that set the same entry, link each other with `changes` or `because`, or share a reason other than a principle print decide with Qn and sit together; a yes takes what it takes today" [proposed]'
+      - '    Proposal: {"chose": "side-by-side", "heard": "Catch these with checks, so a second model is not needed to read every batch of decisions", "why": "You see both halves of one choice at once; a pair does not mean a mistake, so yes all may still take it."}'
+      - '    Reviewed option: {"id": "side-by-side", "label": "Waiting decisions that set the same entry, link each other with `changes` or `because`, or share a reason other than a principle print decide with Qn and sit together; a yes takes what it takes today"}'
+      - '    Additional effects: none'
+      - '  Option together-and-alone: "Waiting decisions that set the same entry, link each other with `changes` or `because`, or share a reason other than a principle sit together; as a structural signal each needs its own yes"'
+      - '    Reviewed option: {"id": "together-and-alone", "label": "Waiting decisions that set the same entry, link each other with `changes` or `because`, or share a reason other than a principle sit together; as a structural signal each needs its own yes"}'
+      - '    Additional effects: none'
+      - '    Displaces 9ae56ed34f4940b09b7d813e26782a53 option side-by-side:'
+      - '      Displaced paths: {}'
+      - '  Option nothing: "As today: rounds order review cards without regard to pairs"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: rounds order review cards without regard to pairs"}'
+      - '    Additional effects: none'
+      - '    Displaces 9ae56ed34f4940b09b7d813e26782a53 option side-by-side:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"applies_to": ["term/review-round"], "area": "review", "because": ["decision/made-for-minds", "decision/signal-cards-asked-alone"], "src": [{"location": "src/ogy/related.py#groups", "revision": "unknown"}, {"location": "src/ogy/related.py#related_pair", "revision": "unknown"}, {"location": "src/ogy/related.py#arrange", "revision": "unknown"}, {"location": "src/ogy/related.py#take", "revision": "unknown"}]}'
+      - '  Current effective answers:'
+      - '    9ae56ed34f4940b09b7d813e26782a53: {"id": "side-by-side", "label": "Waiting decisions that set the same entry, link each other with `changes` or `because`, or share a reason other than a principle print decide with Qn and sit together; a yes takes what it takes today"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-03T01:47:01+01:00"'
+      - '        binding: "35ce606885695fadaadeee0bbe75072c74ecfa4c075fa9fdcacf2899334a3020"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/related-cards-side-by-side", "option": "side-by-side"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Takes the recommended option A on all 39 cards Fable cleared"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: ef10203c9af666ba1ccb9cfa460ca0fd25590c2be70d5c68ac291c3a08063124'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - '    term/review-round: {"area": "review", "facts": {"cards": {"says": "Each review card as shown: its label, the address, the sentence and its fingerprint."}, "everything": {"says": "The round was shown with --all, so a bare yes is refused."}, "id": {"says": "The short id that ogy review prints and a reply names."}}, "id": "review-round", "kind": "term", "says": "Saved by id in the Git directory, where a reply finds it. — Merged term: The review cards one ogy review showed, kept so ogy reply answers exactly them.", "src": [{"location": "src/ogy/rounds.py#Round", "revision": "unknown"}]}'
+      targets:
+      - term/review-round
+    - id: decision/removal-waits-for-the-answer
+      lines:
+      - 'decision/removal-waits-for-the-answer: "Is a proposed removal, or an unset link, built before the owner answers?"'
+      - '  Reopened:'
+      - '    "question meaning differs from b10d026830a04ec2980eb613c1de6233"'
+      - '  Common effects: none'
+      - '  Option additions-only: "What a proposal adds is built until answered; what it removes or unsets waits for the answer; null is allowed per field, a single link included" [proposed]'
+      - "    Proposal: {\"chose\": \"additions-only\", \"why\": \"A thing a person may have seen should not vanish on an AI's pick (goal nothing-silently-dropped, pain silent-drops); writing the removal as a proposal shows it on the card.\"}"
+      - '    Reviewed option: {"id": "additions-only", "label": "What a proposal adds is built until answered; what it removes or unsets waits for the answer; null is allowed per field, a single link included"}'
+      - '    Additional effects: none'
+      - '  Option as-today: "As today: a proposal is built whole, so a removing proposal cannot be written"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: a proposal is built whole, so a removing proposal cannot be written"}'
+      - '    Additional effects: none'
+      - '    Displaces b10d026830a04ec2980eb613c1de6233 option additions-only:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"area": "kind-model", "because": ["pain/silent-drops"]}'
+      - '  Current effective answers:'
+      - '    b10d026830a04ec2980eb613c1de6233: {"id": "additions-only", "label": "What a proposal adds is built until answered; what it removes or unsets waits for the answer; null is allowed per field, a single link included"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-11-28T06:13:33+01:00"'
+      - '        binding: "9e81be8b3a2badd49580292c8c39c06ff82fc58a42f36b1944b977582de3fe8f"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/removal-waits-for-the-answer", "option": "additions-only"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - "        said: \"A on all eight of the audit's first batch: readings need their own letter, put dry run, the two decisions move to product, cards say what they rest on, a refused AI entry stops being built, contexts link entries, kind lines name their option, removals wait for the answer\""
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: f51fd35d25560a926d88b25464783275be83c55d2fe6025591a2e94f42576381'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+    - id: decision/rigid-where-checked
+      lines:
+      - 'decision/rigid-where-checked: "Which facts of an entry are rigid (a field or a link) and which are text on the entry? — Merged principle: A fact that a check, work left or impact reads is a field or a link; a fact only a reader needs is text on its entry. — Merged rule: Text naming another entry makes that part a link; a decided number is a quantity; when no kind fits, a rule with links and a proof, never a new kind; a new kind or field names the check that reads it."'
+      - '  Reopened:'
+      - '    "question meaning differs from 2ab3055f592a4dc1bc52b35ba7f1749d"'
+      - '  Common effects: none'
+      - '  Option hybrid: "Hybrid: a field or link where a check, the work (fingerprint) or impact reads the fact; text on the entry where only a person or agent reads it"'
+      - '    Reviewed option: {"id": "hybrid", "label": "Hybrid: a field or link where a check, the work (fingerprint) or impact reads the fact; text on the entry where only a person or agent reads it"}'
+      - '    Additional effects: none'
+      - '    Displaces 2ab3055f592a4dc1bc52b35ba7f1749d option how-only-not-seeded:'
+      - '      Displaced paths: {}'
+      - '  Option all-rigid: "All rigid: every fact is a field or a link"'
+      - '    Reviewed option: {"id": "all-rigid", "label": "All rigid: every fact is a field or a link"}'
+      - '    Additional effects: none'
+      - '    Displaces 2ab3055f592a4dc1bc52b35ba7f1749d option how-only-not-seeded:'
+      - '      Displaced paths: {}'
+      - '  Option hybrid-how-only: "Hybrid, with the rule holding only the how-tos; the principle says why"'
+      - '    Reviewed option: {"id": "hybrid-how-only", "label": "Hybrid, with the rule holding only the how-tos; the principle says why"}'
+      - '    Additional effects: none'
+      - '    Displaces 2ab3055f592a4dc1bc52b35ba7f1749d option how-only-not-seeded:'
+      - '      Displaced paths: {}'
+      - '  Option how-only-not-seeded: "Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships neither the principle nor its guide (docs/guidance.md, Rigid where checked) to a new repository" [proposed]'
+      - '    Proposal: {"chose": "how-only-not-seeded", "why": "`software/ontology/decision/what-a-new-kb-starts-with` chose that `ogy init` seeds no principle, and the kind value is now quantity; the rule still says init ships the principle and its guidance."}'
+      - '    Reviewed option: {"id": "how-only-not-seeded", "label": "Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships neither the principle nor its guide (docs/guidance.md, Rigid where checked) to a new repository"}'
+      - '    Additional effects: none'
+      - '  Option guide-not-principle: "Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships the guide (docs/guidance.md, Rigid where checked) to a new repository, not the principle; work to build"'
+      - '    Reviewed option: {"id": "guide-not-principle", "label": "Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships the guide (docs/guidance.md, Rigid where checked) to a new repository, not the principle; work to build"}'
+      - '    Additional effects: none'
+      - '    Displaces 2ab3055f592a4dc1bc52b35ba7f1749d option how-only-not-seeded:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"area": "principles"}'
+      - '  Current effective answers:'
+      - '    2ab3055f592a4dc1bc52b35ba7f1749d: {"id": "how-only-not-seeded", "label": "Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships neither the principle nor its guide (docs/guidance.md, Rigid where checked) to a new repository"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-03T01:47:01+01:00"'
+      - '        binding: "fc8cdbcd7e468e95d4730f857aef7af469bde9ec9e9850e7abe85579ed4c7db5"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/rigid-where-checked", "option": "how-only-not-seeded"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Takes the recommended option A on all 39 cards Fable cleared"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: 5f07d5235a7347e0d9e1b8b8c5f82ee52b017fc732de44cc793e435ca292ec09'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+    - id: decision/second-model-reads
+      lines:
+      - 'decision/second-model-reads: "Checks cannot tell whether a reason holds or an answer was reversed. Is a waiting decision that asks again, delegates or sets a rule read once by another model before it enters a review round? — Merged rule: A waiting decision that asks an answered decision again, names `delegates` or sets a rule is read once, on its change, by a model other than the one that wrote it, before it enters a review round, whichever agent wrote it; the reader lists every file outside the knowledge base that the decision makes false, and its findings are fixed or written as options first."'
+      - '  Reopened:'
+      - '    "question meaning differs from 56e2c303488841c2bf2ef512b2b1acca"'
+      - '    "term/decision changed since 56e2c303488841c2bf2ef512b2b1acca"'
+      - '  Common effects: none'
+      - "  Option three-classes: \"A waiting decision that asks again, names `delegates` or sets a rule is read once, on its change, by a model other than its writer's, before it enters a review round; whoever wrote it\""
+      - "    Reviewed option: {\"id\": \"three-classes\", \"label\": \"A waiting decision that asks again, names `delegates` or sets a rule is read once, on its change, by a model other than its writer's, before it enters a review round; whoever wrote it\"}"
+      - '    Additional effects: none'
+      - '    Displaces 56e2c303488841c2bf2ef512b2b1acca option lists-false-files:'
+      - '      Displaced paths: {}'
+      - "  Option every-decision: \"Every waiting decision is read once, on its change, by a model other than its writer's, before it enters a review round\""
+      - "    Reviewed option: {\"id\": \"every-decision\", \"label\": \"Every waiting decision is read once, on its change, by a model other than its writer's, before it enters a review round\"}"
+      - '    Additional effects: none'
+      - '    Displaces 56e2c303488841c2bf2ef512b2b1acca option lists-false-files:'
+      - '      Displaced paths: {}'
+      - '  Option nothing: "As today: checks alone; a second model reads only when asked"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: checks alone; a second model reads only when asked"}'
+      - '    Additional effects: none'
+      - '    Displaces 56e2c303488841c2bf2ef512b2b1acca option lists-false-files:'
+      - '      Displaced paths: {}'
+      - '  Option lists-false-files: "As in force, and the reader also lists every file outside the knowledge base that the decision makes false" [proposed]'
+      - "    Proposal: {\"chose\": \"lists-false-files\", \"why\": \"Fable's catch-at-write study, 2026-12-03: whether a decision makes prose instructions with no payload false is a reader's work, and the second read is its cheapest place, given one added line: list every file outside docs/kb this rule makes false. The two builds that stopped (beads ogy-grfx and ogy-t5zw) each met a file outside the knowledge base. This changes your answer in force by that one line. Not run on today's base.\"}"
+      - '    Reviewed option: {"id": "lists-false-files", "label": "As in force, and the reader also lists every file outside the knowledge base that the decision makes false"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "review", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers:'
+      - '    56e2c303488841c2bf2ef512b2b1acca: {"id": "lists-false-files", "label": "As in force, and the reader also lists every file outside the knowledge base that the decision makes false"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-03T07:10:39+01:00"'
+      - '        binding: "6d6ba9381641960ce16fcd7fb673edfec8a2e74bea595351a3db37591e0d380d"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/second-model-reads", "option": "lists-false-files"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Takes the recommended option A on all 4 catch-at-write cards Fable read"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: bedf82b6778b2efe9c0666833316c9ed8316ce8663e2effa2ec97157a9e1b48c'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/set-frozen-while-fixed
+      lines:
+      - "decision/set-frozen-while-fixed: \"While a reviewer's findings on a set of waiting decisions are fixed, new decisions join the set and the whole set is read again. Is the set frozen until the reviewer clears it? — Merged rule: From a reviewer's findings on a set of waiting decisions until the reviewer clears them, a new decision is held out of that set's review round, and each fix is re-read against its own finding rather than the whole set again.\""
+      - '  Reopened:'
+      - '    "question meaning differs from 7765ad1c7d8d4d39a4d8980da7eb4295"'
+      - '  Common effects: none'
+      - "  Option held-apart: \"From a reviewer's findings until the reviewer clears them, a new decision is written but held out of that set's review round, and each fix is re-read against its own finding, not the whole set\" [proposed]"
+      - '    Proposal: {"chose": "held-apart", "why": "The set under review stops growing while each proposal still becomes a decision before it is acted on, as AGENTS.md asks; re-reading a fix against its finding alone stops the regressions Fable traced."}'
+      - "    Reviewed option: {\"id\": \"held-apart\", \"label\": \"From a reviewer's findings until the reviewer clears them, a new decision is written but held out of that set's review round, and each fix is re-read against its own finding, not the whole set\"}"
+      - '    Additional effects: none'
+      - "  Option noted-later: \"From a reviewer's findings until the reviewer clears them, a new proposal is noted in the issue tracker and written as a decision after the clear, and each fix is re-read against its own finding\""
+      - "    Reviewed option: {\"id\": \"noted-later\", \"label\": \"From a reviewer's findings until the reviewer clears them, a new proposal is noted in the issue tracker and written as a decision after the clear, and each fix is re-read against its own finding\"}"
+      - '    Additional effects: none'
+      - '    Displaces 7765ad1c7d8d4d39a4d8980da7eb4295 option held-apart:'
+      - '      Displaced paths: {}'
+      - '  Option nothing: "As today: new decisions may join a set while it is fixed"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: new decisions may join a set while it is fixed"}'
+      - '    Additional effects: none'
+      - '    Displaces 7765ad1c7d8d4d39a4d8980da7eb4295 option held-apart:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"applies_to": ["term/review-round"], "area": "review", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers:'
+      - "    7765ad1c7d8d4d39a4d8980da7eb4295: {\"id\": \"held-apart\", \"label\": \"From a reviewer's findings until the reviewer clears them, a new decision is written but held out of that set's review round, and each fix is re-read against its own finding, not the whole set\"}"
+      - '      Recorded interaction:'
+      - '        at: "2026-12-03T03:57:12+01:00"'
+      - '        binding: "903296294e60485d99cc2206633ae5b4e1f507f201380b14076846e253727a2b"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/set-frozen-while-fixed", "option": "held-apart"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Takes the recommended option A on all 12 prevention cards Fable cleared"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: af53b282f35d4630ddee985f512d8054a782bdc4e2155a805d344dbc086cea8c'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - '    term/review-round: {"area": "review", "facts": {"cards": {"says": "Each review card as shown: its label, the address, the sentence and its fingerprint."}, "everything": {"says": "The round was shown with --all, so a bare yes is refused."}, "id": {"says": "The short id that ogy review prints and a reply names."}}, "id": "review-round", "kind": "term", "says": "Saved by id in the Git directory, where a reply finds it. — Merged term: The review cards one ogy review showed, kept so ogy reply answers exactly them.", "src": [{"location": "src/ogy/rounds.py#Round", "revision": "unknown"}]}'
+      targets:
+      - term/review-round
+    - id: decision/signal-card-needs-its-own-yes
+      lines:
+      - 'decision/signal-card-needs-its-own-yes: "A review card where a structural signal fired shows the signal first and is taken only by its own yes, never by yes all."'
+      - '  Reopened:'
+      - '    "term/decision changed since 1adf68f7b086430ca6c1a80a96bc8c0d"'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: A review card where a structural signal fired shows the signal first and is taken only by its own yes, never by yes all." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He said yes to all eight recommendations on write safety, this rule among them", "why": "A card that raised a structural signal must not be taken by a bulk yes unseen."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: A review card where a structural signal fired shows the signal first and is taken only by its own yes, never by yes all."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '    Displaces 1adf68f7b086430ca6c1a80a96bc8c0d option keep:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "review", "src": [{"location": "src/ogy/levels.py#first_line", "revision": "unknown"}, {"location": "src/ogy/levels.py#why_not", "revision": "unknown"}, {"location": "src/ogy/levels.py#decision_signals", "revision": "unknown"}]}'
+      - '  Current effective answers:'
+      - '    1adf68f7b086430ca6c1a80a96bc8c0d: {"id": "keep", "label": "Keep the rule: A review card where a structural signal fired shows the signal first and is taken only by its own yes, never by yes all."}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T05:03:10.513172+00:00"'
+      - '        base: {"decision/signal-card-needs-its-own-yes": {"applies_to": ["term/decision"], "area": "review", "id": "signal-card-needs-its-own-yes", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: A review card where a structural signal fired shows the signal first and is taken only by its own yes, never by yes all."}, {"id": "drop", "label": "No such rule."}], "proposal": {"chose": "keep", "heard": "He said yes to all eight recommendations on write safety, this rule among them", "why": "A card that raised a structural signal must not be taken by a bulk yes unseen."}, "says": "A review card where a structural signal fired shows the signal first and is taken only by its own yes, never by yes all.", "src": [{"location": "src/ogy/levels.py#first_line", "revision": "unknown"}, {"location": "src/ogy/levels.py#why_not", "revision": "unknown"}, {"location": "src/ogy/levels.py#decision_signals", "revision": "unknown"}]}}'
+      - '        binding: "5c74837ced03877bb5458351097833a75487ee25a9c54b1759d5f9bcce06fc59"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/signal-card-needs-its-own-yes", "option": "keep"}'
+      - '        condition: "effective"'
+      - '        follows: [{"event": "723a3a51576e473b84de618ca54a4692", "target": "decision/signal-card-needs-its-own-yes"}]'
+      - '        operation: "answer"'
+      - '        said: "Owner keeps this rule as worded, still how ogy behaves or what he wants (guided round 2 group B1, 2026-12-18)."'
+      - '        supersedes: []'
+      - '        where: "coordinator-742f2ac6 guided round 2B1"'
+      - '      Receipt fingerprint: a9fa1be4f6b4f931853cd609128eb8dceefb5e11f16fba78e9092e8bd1734393'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+  meaning: dcd926053608d4486877cb86615edd65a48497af0f3ed1377ad7bcd5b1e00624
+at: '2026-12-18T13:55:15.683499+00:00'
+binding: 11deb145237db0d2dd36b3a6850ef766d4b56edea11afd7b55fe399649241c3e

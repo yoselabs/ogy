@@ -12,5 +12,5 @@ options:
 - id: dropped
   label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: serve-named
-  why: 'Three later answers changed the answered line, which still says ogy view and --out: the command is ogy serve, its server speaks MCP, and the list page that --out writes is removed.'
+  chose: dropped
+  why: The owner answered dropped (2026-12-18), so the earlier pick serve-named no longer stands.

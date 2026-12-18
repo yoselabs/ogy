@@ -1,0 +1,16 @@
+id: every-band-shows-names
+kind: decision
+area: inspection
+says: At every zoom level, does every board card and frame show its title, with the Names band showing the title only (kind by colour, status by a dot), or may a far level drop names to stay readable?
+because:
+- decision/zoom-bands
+options:
+- id: names-always
+  label: Every band shows every title; the Names band shows the title only
+- id: names-may-drop
+  label: A far band may drop titles when a board card is too small
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
+proposal:
+  chose: names-always
+  why: A card without its name cannot be recognised; the Areas band keeps a big board readable without dropping any name.

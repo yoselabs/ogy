@@ -30,6 +30,6 @@ options:
   sets:
     flow/show-rival-answers:
 proposal:
-  chose: print-and-owe
-  why: 'The owner asked how it could be enforced; a printed list alone is ignored, a refusal stops ideas that rightly stay a goal; a work row in between keeps the question alive. Close second: print by graph.'
+  chose: retired
+  why: The owner answered retired (2026-12-18), so the earlier pick print-and-owe no longer stands.
   heard: Use any ask to find pains, then check what else fixes them better

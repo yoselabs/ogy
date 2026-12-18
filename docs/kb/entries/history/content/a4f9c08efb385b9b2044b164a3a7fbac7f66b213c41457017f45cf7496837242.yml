@@ -1,0 +1,16 @@
+id: agent-inspection-parity
+kind: decision
+area: inspection
+says: The board and agent inspection return the same semantic models for the same snapshot and request; layout and camera state are local, previews use the same pure change planner, and no board delivery command is exposed as a read-only MCP tool.
+because:
+- decision/viewer-is-an-interface
+- decision/view-command-contract
+options:
+- id: keep
+  label: 'Keep the rule: The board and agent inspection return the same semantic models for the same snapshot and request; layout and camera state are local, previews use the same pure change planner, and no board delivery command is exposed as a read-only MCP tool.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: The board and the agent must show the same facts for the same snapshot, or they disagree about the product.
+  heard: He agreed to the twenty cards the review found true or resting on answers already given, this rule among them

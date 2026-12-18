@@ -32,8 +32,8 @@ options:
   sets:
     flow/work-as-tracker-items:
 proposal:
-  chose: ogy-writes-staged
-  why: The owner accepts ogy writing the tracker when the write is staged. One program then reads the work left and writes it, with no second runner to keep in step; the plan and its write guards live once in shelf, and ogy names no tracker client (`constitution/principle/deterministic-first`). A separate runner stays the choice if ogy must never write.
+  chose: retired
+  why: The owner answered retired (2026-12-18), so the earlier pick ogy-writes-staged no longer stands.
   heard: ogy may write the tracker itself, directly or through a bridge, if the write is staged; he was not sure.
 because:
 - decision/deterministic-first

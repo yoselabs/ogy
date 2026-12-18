@@ -1,0 +1,327 @@
+condition: effective
+supersedes:
+- event: 47d06edd3e5a44c397604382a5842201
+  target: decision/hand-off-carries-sources
+  fields:
+  - - options
+    - in-skill
+operation: answer
+where: coordinator-742f2ac6 guided round 7
+by: owner
+before:
+  decision/hand-off-carries-sources: 650b6d25fb8d11bfd425ba7a8e2bd00aed630fb56dff31e3057663d42b03776f
+after:
+  decision/hand-off-carries-sources: 650b6d25fb8d11bfd425ba7a8e2bd00aed630fb56dff31e3057663d42b03776f
+choice:
+  decision: decision/hand-off-carries-sources
+  option: in-skill
+said: 'Owner re-confirmed: the answer stands on the reworded card (guided round 7, 2026-12-18).'
+receipt:
+  cards:
+  - decision/delivery-record
+  - decision/done-is-rolled-up
+  - decision/error-first
+  - decision/hand-off-carries-sources
+  - decision/infrastructure-view
+  - decision/kind-line-names-its-option
+  targets:
+    term/entry: 91e872ca8b0b2564dd03b648f7422e968917cf3bb6aa170a85f223d9f8dd93e4
+  effects:
+    decision/delivery-record#computed: 755522f570b01be7dbd3ec44f3475fc3c7a531400c1f34649a735d61d6705f03
+    decision/delivery-record#stored-block: 86070d1d806141dc0de86a0ab12174899794bea28c2097d0971d49e31638ffbc
+    decision/delivery-record#task-field: d82ac7957fc87ad1f5893390f2dd23b870d9a7391d025db3166405236501b398
+    decision/delivery-record#tracker-names-the-entry: 9da08f3a550ea61343efb05a12dc47ace65004473491450a6cd51a8d0cec6e4a
+    decision/done-is-rolled-up#computed: c0a4f713ce827eb242115465bb50b5cf98315a09d1bebb911ba056aad88f0e0c
+    decision/done-is-rolled-up#own-proof: 485e1eb9423f4b425b1ca2dd949920ee0e09d7947af25d9cc1bb8a1ccb9c1073
+    decision/done-is-rolled-up#not-shown: 4e6587787b673c343f32ab864301830a1faae740b6f101d56cd9ad6cd86d95b2
+    decision/done-is-rolled-up#computed-over-lines: 36d93d9f70fabc7046eac5b563de4657b4e55113351d289d6bb3ec4189711795
+    decision/error-first#add: e520d56dd8d4e7099120ee4b1b1438ed42ed2d09dbdc899ec4f7a1f367b94d53
+    decision/error-first#sharpen-instead: 07133d2db942f98aac9b7bc4b894be6f38a2d252ccf3399a890296ee900fc239
+    decision/error-first#not-now: ca08a17a063f426df8d1fc23e4693c9daf52a65ae33e690a96169a11439635a0
+    decision/error-first#add-wide: 712564d82b749ec7992de358cf1b9c14c1766c7bcf518b114b98e5867bf8b48f
+    decision/error-first#two-principles: f11deb2f0c0210ee9ef9f04b971e54518fa03100a8e8477dc92ae68d74757ad4
+    decision/hand-off-carries-sources#in-skill: 44669a6279d5b167280b1a27f06755711a915c3f38d35a7edcb238b34d337dac
+    decision/hand-off-carries-sources#checked-file: 948fe0f333efae26f5c3a070a31ee6023477cf261bd6b41c5bc04fed04ecbee7
+    decision/hand-off-carries-sources#nothing: 6845fe657db1886f0c335549c3fa5ee5394264c1efd08cc32a34ec53ec1e257d
+    decision/infrastructure-view#computed: 83f899a8ff68d4164f07d4d99e316671b0dede10cb5038745fb345421dd29a27
+    decision/infrastructure-view#layer: 20a59196a80a70f6c8ff4f7e34ac22692086e8fc9f93c49a12c749108455ec1c
+    decision/infrastructure-view#unit-kind: 527286ca28b919a24630f499c87127ad396bb21e0d0f4755b54fe4ebb946f5e1
+    decision/infrastructure-view#units-later: 6c4110303741f054dddf487d69d6382fa9f5ba014690723fc80f0d71252f9b54
+    decision/kind-line-names-its-option#option-and-landing-check: 5dad7dff984a116e2b44d556144e828f5a9260e924d5c692173531f9506beda0
+    decision/kind-line-names-its-option#decision-only: db3bd71b32a4beee0903aeb244d8796f975b20a7a5a8270de1bc0f9ced06d156
+  authority:
+    decision/delivery-record:
+      owner: owner
+      grants: {}
+    decision/done-is-rolled-up:
+      owner: owner
+      grants: {}
+    decision/error-first:
+      owner: owner
+      grants: {}
+    decision/hand-off-carries-sources:
+      owner: owner
+      grants: {}
+    decision/infrastructure-view:
+      owner: owner
+      grants: {}
+    decision/kind-line-names-its-option:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/delivery-record
+      lines:
+      - 'decision/delivery-record: "Where do the code, tests, commits, date, author and task of a built entry live?"'
+      - '  Reopened:'
+      - '    "question meaning differs from dc88e88af207400daf9eadcfbcbf2920"'
+      - '  Common effects: none'
+      - '  Option computed: "Nothing new stored: show prints handler and code, interfaces, proof, built or not, and the last commit, date and author from Git; the task is read from the commit message"'
+      - '    Reviewed option: {"id": "computed", "label": "Nothing new stored: show prints handler and code, interfaces, proof, built or not, and the last commit, date and author from Git; the task is read from the commit message"}'
+      - '    Additional effects: none'
+      - '    Displaces dc88e88af207400daf9eadcfbcbf2920 option tracker-names-the-entry:'
+      - '      Displaced paths: {}'
+      - '  Option stored-block: "A delivered block stored on each entry"'
+      - '    Reviewed option: {"id": "stored-block", "label": "A delivered block stored on each entry"}'
+      - '    Additional effects: none'
+      - '    Displaces dc88e88af207400daf9eadcfbcbf2920 option tracker-names-the-entry:'
+      - '      Displaced paths: {}'
+      - '  Option task-field: "As computed, plus a stored task field"'
+      - '    Reviewed option: {"id": "task-field", "label": "As computed, plus a stored task field"}'
+      - '    Additional effects: none'
+      - '    Displaces dc88e88af207400daf9eadcfbcbf2920 option tracker-names-the-entry:'
+      - '      Displaced paths: {}'
+      - "  Option tracker-names-the-entry: \"Nothing new stored in the entry: a tracker item names the entry's address and fingerprint; show prints proof, built and the Git facts\" [proposed]"
+      - "    Proposal: {\"chose\": \"tracker-names-the-entry\", \"heard\": \"Mark in the ontology which bead is a task for which work.\", \"why\": \"What a task is for is a fact about the task, so the tracker holds it, keyed by the entry's permanent address; a bead id on the entry would be one fact in two homes and name one tracker (principle one-owner-per-fact). Decision work-to-tracker builds on it. Before: computed.\"}"
+      - "    Reviewed option: {\"id\": \"tracker-names-the-entry\", \"label\": \"Nothing new stored in the entry: a tracker item names the entry's address and fingerprint; show prints proof, built and the Git facts\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/one-owner-per-fact"]}'
+      - '  Current effective answers:'
+      - "    dc88e88af207400daf9eadcfbcbf2920: {\"id\": \"tracker-names-the-entry\", \"label\": \"Nothing new stored in the entry: a tracker item names the entry's address and fingerprint; show prints proof, built and the Git facts\"}"
+      - '      Recorded interaction:'
+      - '        at: "2026-11-27T23:17:03+01:00"'
+      - '        binding: "23b6ab04144f41f02e08022820c35111526cdeedbe20c152e8393fb3c9da91c2"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/delivery-record", "option": "tracker-names-the-entry"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - "        said: \"Yes to Fable's picks: ogy work prints the tracker items and a runner applies them, the tracker names the entry, and the pain and goal of tasks that drift\""
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: 537625a711ce6c76f4466b5b74b5eefce1f4edb8a439d6d2014fe7761f55cbfe'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+    - id: decision/done-is-rolled-up
+      lines:
+      - 'decision/done-is-rolled-up: "Is a workflow, a capability or a goal done when every entry under it that needs a proof is built, computed, or does it carry a proof of its own?"'
+      - '  Reopened:'
+      - '    "question meaning differs from 43f8efdf761e45efb49f1f68a790414f"'
+      - '  Common effects: none'
+      - '  Option computed: "Done is computed: a workflow, capability or goal is done when every provable entry under it is built, and ogy work shows it"'
+      - '    Reviewed option: {"id": "computed", "label": "Done is computed: a workflow, capability or goal is done when every provable entry under it is built, and ogy work shows it"}'
+      - '    Additional effects: none'
+      - '    Displaces 43f8efdf761e45efb49f1f68a790414f option computed-over-lines:'
+      - '      Displaced paths: {}'
+      - '  Option own-proof: "Each carries its own proof, such as an end-to-end test"'
+      - '    Reviewed option: {"id": "own-proof", "label": "Each carries its own proof, such as an end-to-end test"}'
+      - '    Additional effects: none'
+      - '    Displaces 43f8efdf761e45efb49f1f68a790414f option computed-over-lines:'
+      - '      Displaced paths: {}'
+      - '  Option not-shown: "Done is not shown above the provable entries"'
+      - '    Reviewed option: {"id": "not-shown", "label": "Done is not shown above the provable entries"}'
+      - '    Additional effects: none'
+      - '    Displaces 43f8efdf761e45efb49f1f68a790414f option computed-over-lines:'
+      - '      Displaced paths: {}'
+      - '  Option computed-over-lines: "Done is computed over built lines: a workflow, capability or goal is done when every tracked entry under it has a current line; lines written at adoption without a run are counted apart" [proposed]'
+      - '    Proposal: {"chose": "computed-over-lines", "heard": "Any change to an entry should make work; a work item that needs nothing is better than a change nobody saw.", "why": "It keeps done computed, as answered, and lets a changed step or actor under a workflow reopen it; counting baseline lines apart keeps done from hiding what was never checked (`software/ontology/decision/error-first`)."}'
+      - '    Reviewed option: {"id": "computed-over-lines", "label": "Done is computed over built lines: a workflow, capability or goal is done when every tracked entry under it has a current line; lines written at adoption without a run are counted apart"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/error-first"]}'
+      - '  Current effective answers:'
+      - '    43f8efdf761e45efb49f1f68a790414f: {"id": "computed-over-lines", "label": "Done is computed over built lines: a workflow, capability or goal is done when every tracked entry under it has a current line; lines written at adoption without a run are counted apart"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-04T01:37:43+01:00"'
+      - '        binding: "b425de09cca00037291574637b637bc5eaf908358f5c95fa3417794eede99d88"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/done-is-rolled-up", "option": "computed-over-lines"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Yes: done is computed over built lines, baselines counted apart"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: e37dd4733525392865b4da1156f6fd521365a7cd10bd3ed9716318eaacf5fbc5'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+    - id: decision/error-first
+      lines:
+      - 'decision/error-first: "Does the constitution gain the principle that a problem found fails fast as an error, so imperfections are found? — Merged principle: A problem a program finds fails the run with an error that names it, at the first step that can see it; a change ogy cannot show to be in order is a work item naming what changed and what to do; leaving something unchecked takes a written reason: nothing is repaired silently, smoothed over or left as a warning."'
+      - '  Reopened:'
+      - '    "question meaning differs from da67c755b7084976bd73c7edf14d12c2"'
+      - '  Common effects: none'
+      - '  Option add: "New principle error-first: a problem a program finds fails the run with an error naming it; nothing is smoothed over or left as a warning"'
+      - '    Reviewed option: {"id": "add", "label": "New principle error-first: a problem a program finds fails the run with an error naming it; nothing is smoothed over or left as a warning"}'
+      - '    Additional effects: none'
+      - '    Displaces da67c755b7084976bd73c7edf14d12c2 option add-wide:'
+      - '      Displaced paths: {}'
+      - '  Option sharpen-instead: "No new principle: the principle that fixes a problem for its class is sharpened instead, by a re-ask of the decision that set it"'
+      - '    Reviewed option: {"id": "sharpen-instead", "label": "No new principle: the principle that fixes a problem for its class is sharpened instead, by a re-ask of the decision that set it"}'
+      - '    Additional effects: none'
+      - '    Displaces da67c755b7084976bd73c7edf14d12c2 option add-wide:'
+      - '      Displaced paths: {}'
+      - '  Option not-now: "Not now: no principle on how a problem is reported"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: no principle on how a problem is reported"}'
+      - '    Additional effects: none'
+      - '    Displaces da67c755b7084976bd73c7edf14d12c2 option add-wide:'
+      - '      Displaced paths: {}'
+      - '  Option add-wide: "New principle error-first, worded wide: a problem found fails fast as an error, a change ogy cannot show to be in order is work, and leaving something unchecked takes a written reason" [proposed]'
+      - "    Proposal: {\"chose\": \"add-wide\", \"heard\": \"Be error first and fail fast; any change to an entry should make work, even work that turns out to need nothing.\", \"why\": \"The owner's two sentences of 2026-12-03, fail fast and any change makes work, are one value: nothing passes silently. One principle, not two, says it; the narrow sentence leaves a change nobody looked at uncovered.\"}"
+      - '    Reviewed option: {"id": "add-wide", "label": "New principle error-first, worded wide: a problem found fails fast as an error, a change ogy cannot show to be in order is work, and leaving something unchecked takes a written reason"}'
+      - '    Additional effects: none'
+      - '  Option two-principles: "Two new principles: error-first as worded narrow, and nothing-passes-silently: a change ogy cannot show to be in order is a work item, and leaving something unchecked takes a written reason"'
+      - '    Reviewed option: {"id": "two-principles", "label": "Two new principles: error-first as worded narrow, and nothing-passes-silently: a change ogy cannot show to be in order is a work item, and leaving something unchecked takes a written reason"}'
+      - '    Additional effects: none'
+      - '    Displaces da67c755b7084976bd73c7edf14d12c2 option add-wide:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"area": "principles"}'
+      - '  Current effective answers:'
+      - '    da67c755b7084976bd73c7edf14d12c2: {"id": "add-wide", "label": "New principle error-first, worded wide: a problem found fails fast as an error, a change ogy cannot show to be in order is work, and leaving something unchecked takes a written reason"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-03T22:42:11+01:00"'
+      - '        binding: "dcac531f53de5bfbf804c4eddb08c00f085f0ccedd8e28276d6b98bb899cc218"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/error-first", "option": "add-wide"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Wide, as Fable advised: one principle, found problems fail fast and an unseen change is work"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: ba6dedc76724895754ed4246d4aa2f0d140c5af5658b1c64d91797346d15c5f2'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+    - id: decision/hand-off-carries-sources
+      lines:
+      - "decision/hand-off-carries-sources: \"When one agent hands work to another, it states facts from memory and passes a reviewer's findings in its own words. Must a hand-off give each fact's source and each finding's exact text? — Merged rule: An agent handing work to another agent gives each fact with the address or command output it rests on, and a reviewer's finding as the reviewer's exact text or a condition the receiver can check, never its own paraphrase.\""
+      - '  Reopened:'
+      - '    "question meaning differs from 47d06edd3e5a44c397604382a5842201"'
+      - '    "term/entry changed since 47d06edd3e5a44c397604382a5842201"'
+      - '  Common effects: none'
+      - "  Option in-skill: \"The capture skill says: every fact in a hand-off names the address or command output it rests on, and a reviewer's finding goes on as the reviewer's exact text or a condition the receiver can check\" [proposed]"
+      - "    Proposal: {\"chose\": \"in-skill\", \"why\": \"A check could prove only that a line names a source, not that the fact follows from it; the faults Fable traced were facts with no source at all, which the skill's sentence stops at the moment of writing.\"}"
+      - "    Reviewed option: {\"id\": \"in-skill\", \"label\": \"The capture skill says: every fact in a hand-off names the address or command output it rests on, and a reviewer's finding goes on as the reviewer's exact text or a condition the receiver can check\"}"
+      - '    Additional effects: none'
+      - '  Option checked-file: "A hand-off is written to a file, and ogy refuses it unless each fact line names an address that resolves or a command; findings go on as exact text"'
+      - '    Reviewed option: {"id": "checked-file", "label": "A hand-off is written to a file, and ogy refuses it unless each fact line names an address that resolves or a command; findings go on as exact text"}'
+      - '    Additional effects: none'
+      - '    Displaces 47d06edd3e5a44c397604382a5842201 option in-skill:'
+      - '      Displaced paths: {}'
+      - '  Option nothing: "As today: each agent words its hand-off as it sees fit"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: each agent words its hand-off as it sees fit"}'
+      - '    Additional effects: none'
+      - '    Displaces 47d06edd3e5a44c397604382a5842201 option in-skill:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"applies_to": ["term/entry"], "area": "capture", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers:'
+      - "    47d06edd3e5a44c397604382a5842201: {\"id\": \"in-skill\", \"label\": \"The capture skill says: every fact in a hand-off names the address or command output it rests on, and a reviewer's finding goes on as the reviewer's exact text or a condition the receiver can check\"}"
+      - '      Recorded interaction:'
+      - '        at: "2026-12-03T03:57:12+01:00"'
+      - '        binding: "9f81a8de4bf9b1ce0994b9caf5eb0e752d1c43f648b7efa5673dc578c1f8ebd4"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/hand-off-carries-sources", "option": "in-skill"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Takes the recommended option A on all 12 prevention cards Fable cleared"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: 6ba792969cc4e70365eb7e1eaff313b3d22f009f4397345e57b0e4dd3a058577'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - '    term/entry: {"area": "capture", "id": "entry", "kind": "term", "says": "What the product keeps of an entry: its sentence, its sources and whether the owner agreed to the sentence now on it, computed. — Merged term: One item of a kind with a permanent id; one file may hold many.", "src": [{"location": "src/ogy/status.py#Status", "revision": "unknown"}]}'
+      targets:
+      - term/entry
+    - id: decision/infrastructure-view
+      lines:
+      - 'decision/infrastructure-view: "How does ogy hold which deployed units build a workflow, and does it hold cloud resources at all?"'
+      - '  Reopened:'
+      - '    "question meaning differs from f57017e0c11a47c295d9c7c7d25a70df"'
+      - '  Common effects: none'
+      - '  Option computed: "Computed from performs, serves and uses; nothing stored"'
+      - '    Reviewed option: {"id": "computed", "label": "Computed from performs, serves and uses; nothing stored"}'
+      - '    Additional effects: none'
+      - '    Displaces f57017e0c11a47c295d9c7c7d25a70df option units-later:'
+      - '      Displaced paths: {}'
+      - '  Option layer: "A third layer, infrastructure"'
+      - '    Reviewed option: {"id": "layer", "label": "A third layer, infrastructure"}'
+      - '    Additional effects: none'
+      - '    Displaces f57017e0c11a47c295d9c7c7d25a70df option units-later:'
+      - '      Displaced paths: {}'
+      - '  Option unit-kind: "A kind for one deployed unit that handlers and interfaces name"'
+      - '    Reviewed option: {"id": "unit-kind", "label": "A kind for one deployed unit that handlers and interfaces name"}'
+      - '    Additional effects: none'
+      - '    Displaces f57017e0c11a47c295d9c7c7d25a70df option units-later:'
+      - '      Displaced paths: {}'
+      - '  Option units-later: "Computed now from performs, serves and uses, drawn per software area with counted crossings (an area is a grouping, not a deployed unit); a kind for a deployed unit when a second unit exists; cloud resources later, with the first product that needs them described" [proposed]'
+      - '    Proposal: {"chose": "units-later", "why": "No second deployed unit exists to place yet; the first will come with the detached service (service-owner). Cloud resources are described when the first product that needs them is: later, not never (principle earned-on-a-real-case)."}'
+      - '    Reviewed option: {"id": "units-later", "label": "Computed now from performs, serves and uses, drawn per software area with counted crossings (an area is a grouping, not a deployed unit); a kind for a deployed unit when a second unit exists; cloud resources later, with the first product that needs them described"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/earned-on-a-real-case"]}'
+      - '  Current effective answers:'
+      - '    f57017e0c11a47c295d9c7c7d25a70df: {"id": "units-later", "label": "Computed now from performs, serves and uses, drawn per software area with counted crossings (an area is a grouping, not a deployed unit); a kind for a deployed unit when a second unit exists; cloud resources later, with the first product that needs them described"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-11-28T02:17:00+01:00"'
+      - '        binding: "e9447681f8149928356d17d4a459e7834f25d4cbdd437f0af8079cbaf9bccc46"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/infrastructure-view", "option": "units-later"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - "        said: \"Yes to Fable's picks on batch 2: no new audience actors, software areas named after product areas, steps shared by calls, infrastructure later, the three unused rules, create always, the reached-state check, and the return workflow in the fixture\""
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: 549b13c85368a33ed4746352b0091d5880279a4459bf7ce95129e50f0083b0a0'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+    - id: decision/kind-line-names-its-option
+      lines:
+      - "decision/kind-line-names-its-option: \"May a kind file's because name the option it comes from, and is a line naming an unanswered decision, or an option not in force, a landing finding?\""
+      - '  Reopened:'
+      - '    "question meaning differs from 0a31bd5449594894aade7180871babcb"'
+      - '  Common effects: none'
+      - '  Option option-and-landing-check: "Yes: because may name <decision>/option/<key>; a line naming an unanswered decision or an option not in force blocks a land" [proposed]'
+      - '    Proposal: {"chose": "option-and-landing-check", "why": "A kind-file change can be written with its proposal and cannot land against the answer (principle deterministic-first); the hand-made task is no longer needed for new ones."}'
+      - '    Reviewed option: {"id": "option-and-landing-check", "label": "Yes: because may name <decision>/option/<key>; a line naming an unanswered decision or an option not in force blocks a land"}'
+      - '    Additional effects: none'
+      - '  Option decision-only: "As today: because names the decision only, and nothing checks the answer"'
+      - '    Reviewed option: {"id": "decision-only", "label": "As today: because names the decision only, and nothing checks the answer"}'
+      - '    Additional effects: none'
+      - '    Displaces 0a31bd5449594894aade7180871babcb option option-and-landing-check:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"area": "kind-model", "because": ["decision/deterministic-first"]}'
+      - '  Current effective answers:'
+      - '    0a31bd5449594894aade7180871babcb: {"id": "option-and-landing-check", "label": "Yes: because may name <decision>/option/<key>; a line naming an unanswered decision or an option not in force blocks a land"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-11-28T06:13:33+01:00"'
+      - '        binding: "9ed21364a9869dbcd025656dd3c3db014dd7e6b264e367f30677b482ff91c318"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/kind-line-names-its-option", "option": "option-and-landing-check"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - "        said: \"A on all eight of the audit's first batch: readings need their own letter, put dry run, the two decisions move to product, cards say what they rest on, a refused AI entry stops being built, contexts link entries, kind lines name their option, removals wait for the answer\""
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: a2efd088d51bc0e507c45bafe8edd42571cccaca73e599db4a35970037fe00df'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+  meaning: f6fb22a5643fcba8cf349a8594b753b4e868ca0675a53a0fdc302972351e66f9
+at: '2026-12-18T13:34:01.530618+00:00'
+binding: c00a2dfcc10374461f63cce7ed8c58c5e1a01d952b1894b6b5458ecf02faf7f5

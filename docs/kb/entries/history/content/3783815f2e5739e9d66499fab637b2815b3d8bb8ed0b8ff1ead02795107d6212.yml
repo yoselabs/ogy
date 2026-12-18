@@ -1,0 +1,16 @@
+id: text-scales-inside-a-band
+kind: decision
+area: viewing
+says: Inside one band, does a board card's text grow and shrink with the zoom like a picture, snapping to the next band's content at the threshold, or keep one pixel size on screen, re-wrapping on every zoom step?
+because:
+- decision/zoom-bands
+options:
+- id: scales-inside-band
+  label: Text scales with zoom inside a band, content cross-fades at a band threshold
+- id: constant-pixel-size
+  label: Text keeps one pixel size on screen and re-wraps as the zoom changes
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
+proposal:
+  chose: scales-inside-band
+  why: Nothing moves inside a card until the next band snaps in, so zoom is one transform and arrows to rows stay attached without recomputing.

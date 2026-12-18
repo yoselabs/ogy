@@ -10,5 +10,5 @@ options:
 - id: dropped
   label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: read-only
-  why: Halves the server work and keeps one place where an owner's agreement is recorded; answering on the board is the next stage.
+  chose: dropped
+  why: The owner answered dropped (2026-12-18), so the earlier pick read-only no longer stands.

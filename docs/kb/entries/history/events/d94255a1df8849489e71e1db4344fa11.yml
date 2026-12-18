@@ -1,0 +1,325 @@
+condition: effective
+supersedes:
+- event: 491079ac720b43958bf85edfc5736aa0
+  target: decision/kind-reasons
+  fields:
+  - - options
+    - because-key-computed
+operation: answer
+where: coordinator-742f2ac6 guided round 7
+by: owner
+before:
+  decision/kind-reasons: 0862d2dcd8c952aa9ae85081611f92056efa4e8b56bcffcb4def2cdf2e3106b8
+after:
+  decision/kind-reasons: 0862d2dcd8c952aa9ae85081611f92056efa4e8b56bcffcb4def2cdf2e3106b8
+choice:
+  decision: decision/kind-reasons
+  option: because-key-computed
+said: 'Owner re-confirmed: the answer stands on the reworded card (guided round 7, 2026-12-18).'
+receipt:
+  cards:
+  - decision/kind-reasons
+  - decision/lists-copied-from-shipped-files
+  - decision/made-for-minds
+  - decision/moved-citation-found
+  - decision/new-field-declared-and-linted
+  - decision/no-quote-marks
+  targets:
+    term/entry: 91e872ca8b0b2564dd03b648f7422e968917cf3bb6aa170a85f223d9f8dd93e4
+    term/decision: 25e030f2750acb563299a96746ed168ffba959cd86b4fd72118b40430304ad09
+  effects:
+    decision/kind-reasons#because-key: 82c9f128dd4aec3279aa51597984243ae592cdbf89afd72142255edc52f16d86
+    decision/kind-reasons#decision-names-kind: f146fd61ed60fd95eb9af6629463f5b460148a2dc84615d2bd017944f70e5aa6
+    decision/kind-reasons#kinds-as-entries: 180baa4befe8fb340320b6ff27de13edf88dd0687ca03c239e7a3c009fadb31e
+    decision/kind-reasons#comments: d2aa49209404909c34a62acf5fcd46fde4c3703e86a90d6f323be09668e4786a
+    decision/kind-reasons#because-key-computed: 517b38755133fad4e0bbc7fc55469eed89ab463ca6d3f7ed792a2c58f41e1162
+    decision/lists-copied-from-shipped-files#owner-only: 658b2caeac5cb16b19756cc724a9013bf5d0c38f95eb1d45a360db840828a33d
+    decision/lists-copied-from-shipped-files#keep-and-fix: f07611daec5c8d3656f79d508ed5ff820e404ebfea42ca54921d69114cc5af1e
+    decision/made-for-minds#principle: b47fe6ca96521c781c37514c910069f1fc6708b409b360c335eefac7286d00d1
+    decision/made-for-minds#research: a0fde70fd065d3b1dccae0d34c52940c61e02030b581fc8764a4b70f54b25cf7
+    decision/made-for-minds#later: 6b6ba40aff7ae49a48154f64bdad0b026d46da361194db15c92f9832d6a06997
+    decision/moved-citation-found#repoint-exact: 0a7f9ea9da99946f1095cf8536d2654b435becf1eb193776d117ca56a4b2267f
+    decision/moved-citation-found#propose-only: cf9d507534687da835a9f7f9d50698bdf9c1f6d27aad1c02c13fbbbbf791bfc4
+    decision/moved-citation-found#markers-in-code: 58cdfcb37785d35e01bb339ef7ce566026e96e812d024c4ad2cce88f27dacfb8
+    decision/moved-citation-found#as-today: 67272daeafd797f084017c70d343745287f45a6802deea75d075226542128681
+    decision/new-field-declared-and-linted#declared-and-linted: 6beaba8cc2b6e12fe6a8e058100ec4247f510b40322c88fa1bc0850c92dca7aa
+    decision/new-field-declared-and-linted#reserved-names-only: 7b93f4656301e9c917b6b0abd7bd1ab817bb6a73ca26b0aa9d0e5811c1e5998d
+    decision/new-field-declared-and-linted#nothing: 713d39dd0e4640f789e73c63bb7e27a5f9732d29b3bcd666d54882b3916d7a33
+    decision/new-field-declared-and-linted#declared-on-option: 555bb8d242120527dd2866388f40169e18f5e35f564e3b365c4fdba36cc83cdb
+    decision/no-quote-marks#refuse: dbae96e831786c5aea91082720d634086730378a1d32834d0376caed30975226
+    decision/no-quote-marks#as-today: b5f4df99a29d30f78d5557c0aaed97f3befd460619d38b90a8b2b1d8f415edbf
+    decision/no-quote-marks#double-only: 0760d6e13439b3f4fe4c32a4085c2d44fd3a2b34a071288a66a4fec134618890
+  authority:
+    decision/kind-reasons:
+      owner: owner
+      grants: {}
+    decision/lists-copied-from-shipped-files:
+      owner: owner
+      grants: {}
+    decision/made-for-minds:
+      owner: owner
+      grants: {}
+    decision/moved-citation-found:
+      owner: owner
+      grants: {}
+    decision/new-field-declared-and-linted:
+      owner: owner
+      grants: {}
+    decision/no-quote-marks:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/kind-reasons
+      lines:
+      - 'decision/kind-reasons: "How does a kind file say which decision or principle is behind a kind, its layers and each of its fields?"'
+      - '  Reopened:'
+      - '    "question meaning differs from 491079ac720b43958bf85edfc5736aa0"'
+      - '  Common effects: none'
+      - "  Option because-key: \"A kind file gains `because`: addresses of decisions or principles in ogy's own knowledge base, for the kind, for `layers` and for a field. A test in ogy's repository reads them: each address exists, and a kind or field with none sits in a list UNJUSTIFIED with one line of why, as UNEXERCISED does today. A link only, no reason text; other repositories ignore the key\""
+      - "    Reviewed option: {\"id\": \"because-key\", \"label\": \"A kind file gains `because`: addresses of decisions or principles in ogy's own knowledge base, for the kind, for `layers` and for a field. A test in ogy's repository reads them: each address exists, and a kind or field with none sits in a list UNJUSTIFIED with one line of why, as UNEXERCISED does today. A link only, no reason text; other repositories ignore the key\"}"
+      - '    Additional effects: none'
+      - '    Displaces 491079ac720b43958bf85edfc5736aa0 option because-key-computed:'
+      - '      Displaced paths: {}'
+      - '  Option decision-names-kind: "The other way: a decision gains a link to the kind or field it decides; a kind gets an address"'
+      - '    Reviewed option: {"id": "decision-names-kind", "label": "The other way: a decision gains a link to the kind or field it decides; a kind gets an address"}'
+      - '    Additional effects: none'
+      - '    Displaces 491079ac720b43958bf85edfc5736aa0 option because-key-computed:'
+      - '      Displaced paths: {}'
+      - "  Option kinds-as-entries: \"ogy's knowledge base describes each kind and field as an entry of its own with `because`\""
+      - "    Reviewed option: {\"id\": \"kinds-as-entries\", \"label\": \"ogy's knowledge base describes each kind and field as an entry of its own with `because`\"}"
+      - '    Additional effects: none'
+      - '    Displaces 491079ac720b43958bf85edfc5736aa0 option because-key-computed:'
+      - '      Displaced paths: {}'
+      - '  Option comments: "As today: comments in the kind file, read by no check"'
+      - '    Reviewed option: {"id": "comments", "label": "As today: comments in the kind file, read by no check"}'
+      - '    Additional effects: none'
+      - '    Displaces 491079ac720b43958bf85edfc5736aa0 option because-key-computed:'
+      - '      Displaced paths: {}'
+      - '  Option because-key-computed: "As because-key, with no hand-kept list: a command prints the kinds and fields that name no decision or principle. Decisions are not listed: whether an answer changed a kind file cannot be computed" [proposed]'
+      - '    Proposal: {"chose": "because-key-computed", "why": "The kinds and fields with no reason are the worklist of earned-on-a-real-case, computed instead of kept by hand (deterministic-first). A kind-file answer still leaves no work item; such a task is a tracker item that names the decision. Before: because-key."}'
+      - '    Reviewed option: {"id": "because-key-computed", "label": "As because-key, with no hand-kept list: a command prints the kinds and fields that name no decision or principle. Decisions are not listed: whether an answer changed a kind file cannot be computed"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/deterministic-first"]}'
+      - '  Current effective answers:'
+      - '    491079ac720b43958bf85edfc5736aa0: {"id": "because-key-computed", "label": "As because-key, with no hand-kept list: a command prints the kinds and fields that name no decision or principle. Decisions are not listed: whether an answer changed a kind file cannot be computed"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-11-28T02:00:06+01:00"'
+      - '        binding: "bdc6c2ba93cdc8451fccd9175e0207397b50f76a84cfe446f81a4d527597ab9b"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/kind-reasons", "option": "because-key-computed"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - "        said: \"A on all eight of batch 1: readiness computed, stage filters, reverse links by field word, trace in a workflow's brief, the kind files the only owner of their lists, a ui scheme for the board, I don't know records nothing, kind files carry because\""
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: 6bc52174143e74ba57f86e631cccb246e75c997ae0031dfab93a3ab773dc3f8d'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+    - id: decision/lists-copied-from-shipped-files
+      lines:
+      - 'decision/lists-copied-from-shipped-files: "Four enums copy a list whose owner is a shipped file (software/storage/enum/layers, software/cli/enum/where-schemes, software/checks/enum/checks, software/checks/enum/landing-checks). Nothing links to them, and where-schemes already says `file` where answer.yml says `path`. Do they stay?"'
+      - '  Reopened:'
+      - '    "question meaning differs from 66a2261ee7984f919960a99b1dbc957a"'
+      - '  Common effects: none'
+      - '  Option owner-only: "The shipped file is the only owner; the four copies do not exist." [proposed]'
+      - '    Proposal: {"chose": "owner-only", "why": "One owner per fact; a copy cannot be checked against its owner."}'
+      - '    Reviewed option: {"id": "owner-only", "label": "The shipped file is the only owner; the four copies do not exist."}'
+      - '    Additional effects: none'
+      - '  Option keep-and-fix: "Keep the four and correct where-schemes to the schemes answer.yml lists."'
+      - '    Reviewed option: {"id": "keep-and-fix", "label": "Keep the four and correct where-schemes to the schemes answer.yml lists."}'
+      - '    Additional effects: none'
+      - '    Displaces 66a2261ee7984f919960a99b1dbc957a option owner-only:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"area": "storage", "because": ["decision/one-owner-per-fact"]}'
+      - '  Current effective answers:'
+      - '    66a2261ee7984f919960a99b1dbc957a: {"id": "owner-only", "label": "The shipped file is the only owner; the four copies do not exist."}'
+      - '      Recorded interaction:'
+      - '        at: "2026-11-28T02:00:06+01:00"'
+      - '        binding: "39b809d72a964a448ce54097f9595b8c875982fe5ccb88bf7c704ac2087bea4b"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/lists-copied-from-shipped-files", "option": "owner-only"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - "        said: \"A on all eight of batch 1: readiness computed, stage filters, reverse links by field word, trace in a workflow's brief, the kind files the only owner of their lists, a ui scheme for the board, I don't know records nothing, kind files carry because\""
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: b35fe028ca8b57038c2ac3146b3f22ff81e6d402aff45a9d633a11f614d4ea34'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+    - id: decision/made-for-minds
+      lines:
+      - 'decision/made-for-minds: "Does the constitution gain a principle that ogy is shaped to how human and neural minds read: grouped under labels, and text that unfolds? — Merged principle: What a reader must choose from or scan comes grouped under named classes, and every text opens with the line that lets the reader skip the rest."'
+      - '  Reopened:'
+      - '    "question meaning differs from afef27aaf63c4aa3aad4e68cbca36ace"'
+      - '  Common effects: none'
+      - '  Option principle: "New principle made-for-minds: what a reader chooses from comes grouped under named classes; each text opens with what lets the reader skip the rest." [proposed]'
+      - '    Proposal: {"chose": "principle", "heard": "ogy capitalises on how human brains and neural networks work: categories and labels make choices easier, and text should unfold so each step shows what to skip", "why": "Three cases already rest on it; a principle lets decisions cite it with because and judge cards, the board and the glossary by it."}'
+      - '    Reviewed option: {"id": "principle", "label": "New principle made-for-minds: what a reader chooses from comes grouped under named classes; each text opens with what lets the reader skip the rest."}'
+      - '    Additional effects: none'
+      - '  Option research: "No principle yet: a research note in a2kay, linked to ogy, gathers the idea and its cases first."'
+      - '    Reviewed option: {"id": "research", "label": "No principle yet: a research note in a2kay, linked to ogy, gathers the idea and its cases first."}'
+      - '    Additional effects: none'
+      - '    Displaces afef27aaf63c4aa3aad4e68cbca36ace option principle:'
+      - '      Displaced paths: {}'
+      - '  Option later: "Not now."'
+      - '    Reviewed option: {"id": "later", "label": "Not now."}'
+      - '    Additional effects: none'
+      - '    Displaces afef27aaf63c4aa3aad4e68cbca36ace option principle:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"area": "principles"}'
+      - '  Current effective answers:'
+      - '    afef27aaf63c4aa3aad4e68cbca36ace: {"id": "principle", "label": "New principle made-for-minds: what a reader chooses from comes grouped under named classes; each text opens with what lets the reader skip the rest."}'
+      - '      Recorded interaction:'
+      - '        at: "2026-11-29T21:55:05+01:00"'
+      - '        binding: "24b7b579ac8cb00ede4e2beb3455b147ab70abc44492099606d490c4ecabedf6"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/made-for-minds", "option": "principle"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Agrees to made-for-minds as Fable worded it"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: 7ff1861554f832e1688fb4f98bbc28162fc394adc6bcfc0beb97dac0a071595b'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+    - id: decision/moved-citation-found
+      lines:
+      - 'decision/moved-citation-found: "When the code a citation names moves, does ogy find the new place itself from hashes and the commit kept in the knowledge base, and does the agent learn of it right after the edit that moved it? — Merged rule: Each code citation keeps a hash of its body, a hash of its context (name, enclosing function or class, the lines just before and after) and the commit it was captured at, in the knowledge base. A citation that resolves to nothing is looked for in the files one `git diff -M --name-status <captured>..HEAD` renames or touches, or in every file of its language, said so, when that commit or Git is missing: the same body hash is re-pointed by ogy and printed; the same name or context with another body is a proposed place, a work row; anything else is a work row. An agent hook after each edit prints these rows."'
+      - '  Reopened:'
+      - '    "question meaning differs from 4017d46bede14d3585c5dfea05a6245c"'
+      - '    "term/entry changed since 4017d46bede14d3585c5dfea05a6245c"'
+      - '  Common effects: none'
+      - '  Option repoint-exact: "Each citation keeps body and context hashes and its captured commit; one diff since then names the files to search; ogy re-points an exact move and prints it, proposes the rest; an after-edit hook prints them" [proposed]'
+      - "    Proposal: {\"chose\": \"repoint-exact\", \"heard\": \"Propose new places deterministically; learning in parallel lets the agent fix it straight away.\", \"why\": \"A move found by an exact body hash needs no judgement, so the program does it and prints it; the rest arrives while the agent still holds the edit in context (owner, docs/thoughts/owner-inputs.md, heading 2026-12-05), and nothing is written into the product's code.\"}"
+      - '    Reviewed option: {"id": "repoint-exact", "label": "Each citation keeps body and context hashes and its captured commit; one diff since then names the files to search; ogy re-points an exact move and prints it, proposes the rest; an after-edit hook prints them"}'
+      - '    Additional effects: none'
+      - '  Option propose-only: "The same hashes, captured commit, one diff and after-edit hook, but ogy never re-points a citation; an exact move is a proposed place too, a work row to confirm"'
+      - '    Reviewed option: {"id": "propose-only", "label": "The same hashes, captured commit, one diff and after-edit hook, but ogy never re-points a citation; an exact move is a proposed place too, a work row to confirm"}'
+      - '    Additional effects: none'
+      - '    Displaces 4017d46bede14d3585c5dfea05a6245c option repoint-exact:'
+      - '      Displaced paths: {}'
+      - "  Option markers-in-code: \"ogy writes an id comment beside each cited place in the product's code and finds a moved place by searching for its id\""
+      - "    Reviewed option: {\"id\": \"markers-in-code\", \"label\": \"ogy writes an id comment beside each cited place in the product's code and finds a moved place by searching for its id\"}"
+      - '    Additional effects: none'
+      - '    Displaces 4017d46bede14d3585c5dfea05a6245c option repoint-exact:'
+      - '      Displaced paths: {}'
+      - '  Option as-today: "As today: a moved place shows as code changed since captured until someone finds it; `ogy check --base` refuses a citation that resolves to nothing at commit"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: a moved place shows as code changed since captured until someone finds it; `ogy check --base` refuses a citation that resolves to nothing at commit"}'
+      - '    Additional effects: none'
+      - '    Displaces 4017d46bede14d3585c5dfea05a6245c option repoint-exact:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"applies_to": ["term/entry"], "area": "checks", "because": ["decision/deterministic-first", "decision/fix-the-class"], "src": [{"location": "src/ogy/moved.py#Finder.search", "revision": "unknown"}, {"location": "src/ogy/movedwork.py#repoint", "revision": "unknown"}, {"location": "src/ogy/captured.py#context_hash", "revision": "unknown"}, {"location": "src/ogy/captured.py#holds_body", "revision": "unknown"}, {"location": "src/ogy/hookedit.py#lines", "revision": "unknown"}, {"location": "src/ogy/stampsrc.py#sources", "revision": "unknown"}, {"location": "src/ogy/stampsrc.py#inherit", "revision": "unknown"}, {"location": "src/ogy/confirm.py#confirm", "revision": "unknown"}, {"location": "src/ogy/confirmed.py#token", "revision": "unknown"}, {"location": "src/ogy/evidencecheck.py#_absent", "revision": "unknown"}, {"location": "src/ogy/built.py#entomb", "revision": "unknown"}, {"location": "src/ogy/receipts.py#_sourced", "revision": "unknown"}]}'
+      - '  Current effective answers:'
+      - '    4017d46bede14d3585c5dfea05a6245c: {"id": "repoint-exact", "label": "Each citation keeps body and context hashes and its captured commit; one diff since then names the files to search; ogy re-points an exact move and prints it, proposes the rest; an after-edit hook prints them"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-05T17:48:21+01:00"'
+      - '        binding: "a3a720ccb0c58de68e447c517e869a6eaacd2225ba58354c5581b6c364893835"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/moved-citation-found", "option": "repoint-exact"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Yes: hashes and the captured commit in the KB; exact moves re-pointed and printed, the rest proposed; agent told right after the edit"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: cfe840ca7fb6bf79f806cc3f14cbb63ab4d9dbed9f7cfa4489840db56604325b'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - '    term/entry: {"area": "capture", "id": "entry", "kind": "term", "says": "What the product keeps of an entry: its sentence, its sources and whether the owner agreed to the sentence now on it, computed. — Merged term: One item of a kind with a permanent id; one file may hold many.", "src": [{"location": "src/ogy/status.py#Status", "revision": "unknown"}]}'
+      targets:
+      - term/entry
+    - id: decision/new-field-declared-and-linted
+      lines:
+      - "decision/new-field-declared-and-linted: \"A rule can coin a field the kind lint first sees at build. Is a rule or option naming a new field refused unless it declares the field and the field passes the kind lint at put? — Merged rule: An option that adds a field to a kind declares it in `declares`, by kind and field name, in the kind file's field shape; the put's trial adds it to that kind in memory and runs the kind lint, and a put whose declared field fails the lint is refused.\""
+      - '  Reopened:'
+      - '    "question meaning differs from 49d8fdf867ed47118c3a41b817df0665"'
+      - '    "term/decision changed since 49d8fdf867ed47118c3a41b817df0665"'
+      - '  Common effects: none'
+      - "  Option declared-and-linted: \"A rule or option adding a field declares it as data (kind, name, type); the put's trial runs the kind lint on it; a new field undeclared or failing the lint is refused\""
+      - "    Reviewed option: {\"id\": \"declared-and-linted\", \"label\": \"A rule or option adding a field declares it as data (kind, name, type); the put's trial runs the kind lint on it; a new field undeclared or failing the lint is refused\"}"
+      - '    Additional effects: none'
+      - '    Displaces 49d8fdf867ed47118c3a41b817df0665 option declared-on-option:'
+      - '      Displaced paths: {}'
+      - "  Option reserved-names-only: \"Each backticked single word in a rule's or option's text is looked up in the reserved names; a hit is refused; nothing is declared\""
+      - "    Reviewed option: {\"id\": \"reserved-names-only\", \"label\": \"Each backticked single word in a rule's or option's text is looked up in the reserved names; a hit is refused; nothing is declared\"}"
+      - '    Additional effects: none'
+      - '    Displaces 49d8fdf867ed47118c3a41b817df0665 option declared-on-option:'
+      - '      Displaced paths: {}'
+      - '  Option nothing: "As today: a field a rule names is first linted when the field is built; no rule checks it earlier"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: a field a rule names is first linted when the field is built; no rule checks it earlier"}'
+      - '    Additional effects: none'
+      - '    Displaces 49d8fdf867ed47118c3a41b817df0665 option declared-on-option:'
+      - '      Displaced paths: {}'
+      - "  Option declared-on-option: \"An option that adds a field to a kind declares it in `declares`, by kind and field name, in the kind file's shape; the put's trial lints it; a field named only in prose is linted at build.\" [proposed]"
+      - '    Proposal: {"chose": "declared-on-option", "heard": "The owner asked Fable to design the two holding rules.", "why": "Free text cannot show a coined field, so only the declared half can be proved."}'
+      - "    Reviewed option: {\"id\": \"declared-on-option\", \"label\": \"An option that adds a field to a kind declares it in `declares`, by kind and field name, in the kind file's shape; the put's trial lints it; a field named only in prose is linted at build.\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "writes", "because": ["decision/fix-the-class", "decision/deterministic-first"], "src": [{"location": "src/ogy/kindtrial.py#refused", "revision": "unknown"}, {"location": "src/ogy/kindtrial.py#_with", "revision": "unknown"}]}'
+      - '  Current effective answers:'
+      - "    49d8fdf867ed47118c3a41b817df0665: {\"id\": \"declared-on-option\", \"label\": \"An option that adds a field to a kind declares it in `declares`, by kind and field name, in the kind file's shape; the put's trial lints it; a field named only in prose is linted at build.\"}"
+      - '      Recorded interaction:'
+      - '        at: "2026-12-10T21:45:31+01:00"'
+      - '        binding: "6507a606343ea63d70153a7e0ddcd8e4e51108adde92fe3f401e051c2464875d"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/new-field-declared-and-linted", "option": "declared-on-option"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Yes: an option adding a kind field declares it in declares; the put lints it."'
+      - '        supersedes: []'
+      - '        where: "ai:claude/885975e2"'
+      - '      Receipt fingerprint: f4dda3e8274bb1975297a4a0b2cade9c03b0d13885694b8a48dcc1870a48bff7'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/no-quote-marks
+      lines:
+      - "decision/no-quote-marks: \"Does a write refuse a quoted span, in double or single quotation marks, in an answer's said and note, an agreement's said and a proposal's heard, so no quote of the person is stored? — Merged rule: A write refuses a quoted span, in double or single quotation marks, in an answer's `said` and `note`, an agreement's `agreed.said` and a proposal's `heard`; a single quotation mark after a letter is an apostrophe, never a span.\""
+      - '  Reopened:'
+      - '    "question meaning differs from 28c33b6ce3ed43f481895405220e4e82"'
+      - '  Common effects: none'
+      - '  Option refuse: "Yes: a write refuses a quoted span, double or single, in `said`, `note`, `agreed.said` and `heard`; a single mark after a letter is an apostrophe" [proposed]'
+      - '    Proposal: {"chose": "refuse", "why": "Both quote styles got past the prose rule in about 27 decision files; a check at the write is the earliest point the gap is visible."}'
+      - '    Reviewed option: {"id": "refuse", "label": "Yes: a write refuses a quoted span, double or single, in `said`, `note`, `agreed.said` and `heard`; a single mark after a letter is an apostrophe"}'
+      - '    Additional effects: none'
+      - '  Option as-today: "No: the rule stays prose and the agent keeps to it"'
+      - '    Reviewed option: {"id": "as-today", "label": "No: the rule stays prose and the agent keeps to it"}'
+      - '    Additional effects: none'
+      - '    Displaces 28c33b6ce3ed43f481895405220e4e82 option refuse:'
+      - '      Displaced paths: {}'
+      - '  Option double-only: "Only double quotation marks are refused, in `said`, `note`, `agreed.said` and `heard`; a single-quoted span is left to the agent"'
+      - '    Reviewed option: {"id": "double-only", "label": "Only double quotation marks are refused, in `said`, `note`, `agreed.said` and `heard`; a single-quoted span is left to the agent"}'
+      - '    Additional effects: none'
+      - '    Displaces 28c33b6ce3ed43f481895405220e4e82 option refuse:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"area": "capture", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers:'
+      - '    28c33b6ce3ed43f481895405220e4e82: {"id": "refuse", "label": "Yes: a write refuses a quoted span, double or single, in `said`, `note`, `agreed.said` and `heard`; a single mark after a letter is an apostrophe"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-03T01:47:01+01:00"'
+      - '        binding: "66574776bf14ca370ca61e07c8fee3a2fca560312937c7d24ad86cb3029629af"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/no-quote-marks", "option": "refuse"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Takes the recommended option A on all 39 cards Fable cleared"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: 0269336426f217fc0d79a1be593d45a6b65534091c08b33e38a4ed299923e74e'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+  meaning: b0e75814a1eb47a6908d4e6d2a425a41d0cc17d42487fdc8746b4c6f391cf2df
+at: '2026-12-18T13:40:03.000140+00:00'
+binding: 5ab63e475fdda6b0cd479e209749c5ea34517a03abf2dc0374665333979cea94

@@ -1,0 +1,16 @@
+id: view-delivery
+kind: decision
+area: inspection
+says: Does ogy view only write a page file, or also serve the view from a local server that reads the knowledge base again on each reload?
+options:
+- id: file
+  label: A page file only; nothing runs after ogy view
+- id: server
+  label: 'A local server as well: ogy view --serve prints its address; the page and its data are read from the knowledge base on each reload; --out still writes a file'
+- id: serve-command
+  label: 'A local server only: ogy serve prints its address; the page and its data are read from the knowledge base on each reload; no page file is written once the list page is removed'
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
+proposal:
+  chose: serve-command
+  why: 'Two later answers changed the answered line, which still says ogy view --serve and --out: the command is ogy serve, and the list page that --out writes is removed.'

@@ -12,6 +12,6 @@ options:
 - id: dropped
   label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: entries-and-viewer-tokens
-  why: Rules and reasons are requirements the knowledge base already knows how to hold and check; values are viewer data.
+  chose: dropped
+  why: The owner answered dropped (2026-12-18), so the earlier pick entries-and-viewer-tokens no longer stands.
   heard: Many micro decisions together make a style book; it should live somewhere in ogy if ogy allows it.

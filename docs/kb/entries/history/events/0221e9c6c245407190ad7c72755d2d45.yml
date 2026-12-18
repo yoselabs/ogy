@@ -1,0 +1,31 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/tracker-written-from-main: 83c6b24504a89e59bb6287f00b3384de2d6b81ce8f6853bc23343d526a478bfd
+after:
+  decision/tracker-written-from-main: 295e9665e3f135922a39bb8538ad07239d779ab7884a296e4a7cd6554c3e147a
+base:
+  decision/tracker-written-from-main:
+    id: tracker-written-from-main
+    kind: decision
+    area: inspection
+    says: "`just tasks --apply` writes the tracker only when the commit it reads is main's tip; on any other commit it prints the plan, writes nothing and fails."
+    src:
+    - location: tools/ogy_beads.py#refusal
+      revision: unknown
+    options:
+    - id: keep
+      label: "Keep the rule: `just tasks --apply` writes the tracker only when the commit it reads is main's tip; on any other commit it prints the plan, writes nothing and fails."
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: drop
+      heard: "He said yes: the tracker is written only from main's tip"
+      why: The owner answered drop (2026-12-18), so the earlier pick keep no longer stands.
+follows:
+- event: 693a93a3f4e048b4af72a192c9d411d0
+  target: decision/tracker-written-from-main
+at: '2026-12-18T13:57:50.317111+00:00'

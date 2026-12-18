@@ -10,6 +10,6 @@ options:
 - id: dropped
   label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: board-mode
-  why: Humans decide faster seeing the object and the difference; the engine's rules stay in Python.
+  chose: dropped
+  why: The owner answered dropped (2026-12-18), so the earlier pick board-mode no longer stands.
   heard: Wants a decisions mode in the UI for humans, zooming to the object, highlighting what is handled and what impacts.

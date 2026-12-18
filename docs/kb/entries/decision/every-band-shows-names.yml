@@ -12,5 +12,5 @@ options:
 - id: dropped
   label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: names-always
-  why: A card without its name cannot be recognised; the Areas band keeps a big board readable without dropping any name.
+  chose: dropped
+  why: The owner answered dropped (2026-12-18), so the earlier pick names-always no longer stands.

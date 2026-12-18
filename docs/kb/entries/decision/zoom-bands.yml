@@ -40,6 +40,6 @@ options:
     term/band:
     parameter/zoom-band:
 proposal:
-  chose: named-bands
-  why: 'A closed list of named members is an enum: one owner, and the decisions that say a band name it with because.'
+  chose: retired
+  why: The owner answered retired (2026-12-18), so the earlier pick named-bands no longer stands.
   heard: Asks whether zoom steps are hard-coded and glossary words, and wants them linked to the other decisions.

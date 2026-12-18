@@ -23,6 +23,6 @@ options:
   sets:
     parameter/service-idle-stop:
 proposal:
-  chose: detached-owner
-  why: One port per worktree answers the many ports; a board that dies with whoever started first does not. It is a2kay's shape (lock, bridge) with a free port and an idle stop instead of a login item; the bridge and the one-owner-per-root piece move to shelf, as serve-includes-mcp asked. It refines capability one-process-serves-all, which realizes goal one-checked-door.
+  chose: retired
+  why: The owner answered retired (2026-12-18), so the earlier pick detached-owner no longer stands.
   heard: Joining, reusing processes in the same worktree to reuse the same port and collaborate, would be awesome.

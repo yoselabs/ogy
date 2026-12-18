@@ -10,5 +10,5 @@ options:
 - id: dropped
   label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: model-steps
-  why: Detail levels, parity coverage and the work list all read steps; prose gives them nothing to read.
+  chose: dropped
+  why: The owner answered dropped (2026-12-18), so the earlier pick model-steps no longer stands.

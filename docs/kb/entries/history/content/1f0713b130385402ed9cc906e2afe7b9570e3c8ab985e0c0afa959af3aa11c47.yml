@@ -1,0 +1,19 @@
+id: agent-view-projection
+kind: decision
+area: cli
+says: How does an agent request the same semantic inspection data as the board?
+because:
+- decision/view-command-contract
+- decision/one-owner-per-fact
+options:
+- id: show-mode
+  label: Add a machine-readable inspection mode to show and its existing MCP tool
+- id: new-read-command
+  label: Add a dedicated read-only inspection command and MCP tool
+- id: no
+  label: Keep existing reads without a contextual inspection envelope
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
+proposal:
+  chose: show-mode
+  why: Reuses entry selection and an existing agent tool while keeping process and file delivery out of read-only MCP.

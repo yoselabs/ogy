@@ -43,5 +43,5 @@ options:
     parameter/flow-band-from:
     parameter/detail-band-from:
 proposal:
-  chose: quantities-and-rule
-  why: A number has one owner, a quantity; the proof keeps code and knowledge base equal (deterministic-first).
+  chose: retired
+  why: The owner answered retired (2026-12-18), so the earlier pick quantities-and-rule no longer stands.

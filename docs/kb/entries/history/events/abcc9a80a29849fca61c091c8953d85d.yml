@@ -1,0 +1,313 @@
+condition: effective
+supersedes:
+- event: 9f80d8a6125a40f3ad6f99f0b22f66e3
+  target: decision/option-effects-declared
+  fields:
+  - - options
+    - every-kind
+operation: answer
+where: coordinator-742f2ac6 guided round 7
+by: owner
+before:
+  decision/option-effects-declared: dfcbf37daa92a36f06c2860f4f2eddd2ac9a429b4f2e25bf0cb2d3c8f8d0bb50
+after:
+  decision/option-effects-declared: dfcbf37daa92a36f06c2860f4f2eddd2ac9a429b4f2e25bf0cb2d3c8f8d0bb50
+choice:
+  decision: decision/option-effects-declared
+  option: every-kind
+said: 'Owner re-confirmed: the answer stands on the reworded card (guided round 7, 2026-12-18).'
+receipt:
+  cards:
+  - decision/notes-hold-measurements
+  - decision/option-effects-declared
+  - decision/option-names-no-sibling
+  - decision/options-set-different-values
+  - decision/output-is-condensed-for-agents
+  - decision/owner-words-cite-a-record
+  targets:
+    term/decision: 25e030f2750acb563299a96746ed168ffba959cd86b4fd72118b40430304ad09
+    term/entry: 91e872ca8b0b2564dd03b648f7422e968917cf3bb6aa170a85f223d9f8dd93e4
+  effects:
+    decision/notes-hold-measurements#keep: 45f14f670c8a49e8685dccf712867d9336197ef82099af036b41bbd89da946cc
+    decision/notes-hold-measurements#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/option-effects-declared#option-fields: 8b1c745d149b76a72417702d701f2984c3826ff1eb70579da1a0bf8cde1603a9
+    decision/option-effects-declared#every-kind: 989220d71ba012e104e6668985cc955ffa4f11e1bdf6225c5b218ac3bfeb50f9
+    decision/option-effects-declared#nothing: 03cff8a370e77ddd4d097568c5cb08147a9797c19be65742292fe6bd8965cc5b
+    decision/option-names-no-sibling#refused: 7daf7bf7792d98d1dd5efa813142cf979bc7b36aeb62e1f8091b7effb7637e14
+    decision/option-names-no-sibling#printed: f352280afa75e7028653faaf28f80dc4bf4689a459884b1f2493e62a62c1a561
+    decision/option-names-no-sibling#nothing: 3cc29bec87e9c2af46b45c30c198fcae01787b4d2b4154400b8b49299b9ef5a9
+    decision/options-set-different-values#equal-values: b9df9dd2f431c384314227444764ed8928bcdaad2f29b1ea8ed988d624c18740
+    decision/options-set-different-values#delegates-count: 5d6b6b4366ed240c4bdf847ff3914b3e6caffba292e267c72adc98c1b546781e
+    decision/options-set-different-values#every-pair: 235928c8832b4735a8ffb9485895469dd78f67bcb58cbb989eae638de5fc6d0b
+    decision/options-set-different-values#nothing: 966ec85b5bb85744a2bcaa737a82f9f6cec9fbf042ba7728df2de4e5daf8e15e
+    decision/output-is-condensed-for-agents#keep: 63c67d0971dddcf5d6bdfaa79f1e5b0f69f407e798f17d937cd2140d240ecbfc
+    decision/output-is-condensed-for-agents#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/owner-words-cite-a-record#refused: cc2d46485fc86ed18812826b0eac4070f87d537a66169059dc4fbfc716a2074d
+    decision/owner-words-cite-a-record#printed: 2ec41bc18d34a430d37ce41c297afdc4febf3ab64431ea6d0a4b1a1ed71f36fa
+    decision/owner-words-cite-a-record#nothing: 57bb7948bbc90b4f8ecdbab164d38406780aab9f6bfba1d9cd22d694e0923080
+  authority:
+    decision/notes-hold-measurements:
+      owner: owner
+      grants: {}
+    decision/option-effects-declared:
+      owner: owner
+      grants: {}
+    decision/option-names-no-sibling:
+      owner: owner
+      grants: {}
+    decision/options-set-different-values:
+      owner: owner
+      grants: {}
+    decision/output-is-condensed-for-agents:
+      owner: owner
+      grants: {}
+    decision/owner-words-cite-a-record:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/notes-hold-measurements
+      lines:
+      - 'decision/notes-hold-measurements: "The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work."'
+      - '  Reopened:'
+      - '    "term/decision changed since e67461034f6a4b1989753d0cff916f57"'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He wanted dates refused only beside a named entry whose record holds them, round ids always refused, other numbers as text", "why": "A number in a context or a why is a measurement of its day, so it is not owed work."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '    Displaces e67461034f6a4b1989753d0cff916f57 option keep:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "kind-model", "src": [{"location": "src/ogy/prose.py#noted_fields", "revision": "unknown"}, {"location": "src/ogy/textwork.py#_numbers", "revision": "unknown"}]}'
+      - '  Current effective answers:'
+      - '    e67461034f6a4b1989753d0cff916f57: {"id": "keep", "label": "Keep the rule: The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work."}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T05:03:10.454222+00:00"'
+      - '        binding: "8bd449b60d8500297567d7f3dba6e8e0327199ca7192e45f1e1d32f62af1bddb"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/notes-hold-measurements", "option": "keep"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Owner keeps this rule as worded, still how ogy behaves or what he wants (guided round 2 group B1, 2026-12-18)."'
+      - '        supersedes: []'
+      - '        where: "coordinator-742f2ac6 guided round 2B1"'
+      - '      Receipt fingerprint: a9fa1be4f6b4f931853cd609128eb8dceefb5e11f16fba78e9092e8bd1734393'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/option-effects-declared
+      lines:
+      - 'decision/option-effects-declared: "Each reader of an option picks by hand which of its fields to read, so a field with an effect, such as `delegates`, hides from some of them. Are those fields declared once and read from that list? — Merged rule: The fingerprint, the review card, the comparison of two options and the trial of each option read the fields and links that a kind file declares as carrying meaning, for every kind and part, and no list kept in code; a test per declared field proves each one reads it."'
+      - '  Reopened:'
+      - '    "question meaning differs from 9f80d8a6125a40f3ad6f99f0b22f66e3"'
+      - '    "term/decision changed since 9f80d8a6125a40f3ad6f99f0b22f66e3"'
+      - '  Common effects: none'
+      - '  Option option-fields: "The decision kind file lists the option fields that have an effect, today `sets` and `delegates`; the review card, the fingerprint, the comparison of options and the trial of each option read that list, with a test per field"'
+      - '    Reviewed option: {"id": "option-fields", "label": "The decision kind file lists the option fields that have an effect, today `sets` and `delegates`; the review card, the fingerprint, the comparison of options and the trial of each option read that list, with a test per field"}'
+      - '    Additional effects: none'
+      - '    Displaces 9f80d8a6125a40f3ad6f99f0b22f66e3 option every-kind:'
+      - '      Displaced paths: {}'
+      - '  Option every-kind: "For every kind: the fingerprint, the review card, the comparison and the trial of each option read the fields and links each kind file declares as carrying meaning, never a list in code; a test per field" [proposed]'
+      - '    Proposal: {"chose": "every-kind", "why": "Fable traces `delegates`, a link change the fingerprint misses and a hidden `heard` to one cause, a list of fields kept by hand; `constitution/principle/fix-the-class` asks for the whole class, and bead ogy-xdtq is a field of an entry, not of an option."}'
+      - '    Reviewed option: {"id": "every-kind", "label": "For every kind: the fingerprint, the review card, the comparison and the trial of each option read the fields and links each kind file declares as carrying meaning, never a list in code; a test per field"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "As today: each reader keeps its own list of fields"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: each reader keeps its own list of fields"}'
+      - '    Additional effects: none'
+      - '    Displaces 9f80d8a6125a40f3ad6f99f0b22f66e3 option every-kind:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "writes", "because": ["decision/fix-the-class", "decision/one-owner-per-fact"], "src": [{"location": "src/ogy/meaning.py#effects", "revision": "unknown"}, {"location": "src/ogy/meaning.py#meaning", "revision": "unknown"}, {"location": "src/ogy/seen.py#shown_print", "revision": "unknown"}, {"location": "src/ogy/optioncard.py#then_lines", "revision": "unknown"}]}'
+      - '  Current effective answers:'
+      - '    9f80d8a6125a40f3ad6f99f0b22f66e3: {"id": "every-kind", "label": "For every kind: the fingerprint, the review card, the comparison and the trial of each option read the fields and links each kind file declares as carrying meaning, never a list in code; a test per field"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-03T03:57:12+01:00"'
+      - '        binding: "6eff1603f7e2605d72408911e62fd0c1dffa641929b8eda204c60ab1ed5d9f34"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/option-effects-declared", "option": "every-kind"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Takes the recommended option A on all 12 prevention cards Fable cleared"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: 79255091111be31660e91ba69d6e6da0dff806b90b96423d84ccd0b3b1e3c048'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/option-names-no-sibling
+      lines:
+      - "decision/option-names-no-sibling: \"A label such as \\\"As `agent-judges`, and ...\\\" makes the owner look up another option. Is a label or decided line naming another option of its decision by id refused? — Merged rule: An option's label and decided line say what the option does; neither names another option of its decision as a backticked id or, for a hyphenated id, as a whole word. An option an answer chose is exempt.\""
+      - '  Reopened:'
+      - '    "question meaning differs from c4a001f73f7f4958808bb39eb1c49386"'
+      - '    "term/decision changed since c4a001f73f7f4958808bb39eb1c49386"'
+      - '  Common effects: none'
+      - '  Option refused: "A label or decided line naming another option of its decision, as a backticked id or a hyphenated id as a whole word, is refused at write, work where it stands; a chosen option is exempt" [proposed]'
+      - "    Proposal: {\"chose\": \"refused\", \"heard\": \"Catch these with checks, so a second model is not needed to read every batch of decisions\", \"why\": \"The owner reads each option alone on the review card; a sibling's id sends him to another line and hides what differs. Matching backticked ids and whole hyphenated ids leaves plain words alone.\"}"
+      - '    Reviewed option: {"id": "refused", "label": "A label or decided line naming another option of its decision, as a backticked id or a hyphenated id as a whole word, is refused at write, work where it stands; a chosen option is exempt"}'
+      - '    Additional effects: none'
+      - '  Option printed: "The put prints each such mention, a backticked id or a hyphenated id as a whole word, as a hint and refuses nothing"'
+      - '    Reviewed option: {"id": "printed", "label": "The put prints each such mention, a backticked id or a hyphenated id as a whole word, as a hint and refuses nothing"}'
+      - '    Additional effects: none'
+      - '    Displaces c4a001f73f7f4958808bb39eb1c49386 option refused:'
+      - '      Displaced paths: {}'
+      - '  Option nothing: "As today: option text may name another option"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: option text may name another option"}'
+      - '    Additional effects: none'
+      - '    Displaces c4a001f73f7f4958808bb39eb1c49386 option refused:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "writes", "because": ["decision/fix-the-class", "decision/intuitive-for-ai"], "src": [{"location": "src/ogy/typedfacts.py#options", "revision": "unknown"}]}'
+      - '  Current effective answers:'
+      - '    c4a001f73f7f4958808bb39eb1c49386: {"id": "refused", "label": "A label or decided line naming another option of its decision, as a backticked id or a hyphenated id as a whole word, is refused at write, work where it stands; a chosen option is exempt"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-03T01:47:01+01:00"'
+      - '        binding: "70a7ef0e226e01da75b3c8ca974f71fe1b6ceaf1005b03bb6fc156a9d5051704"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/option-names-no-sibling", "option": "refused"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Takes the recommended option A on all 39 cards Fable cleared"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: 89500efcb61d13807a0affad1a7beb985bc237a36e772b31d5133bcc2cd2b1ee'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/options-set-different-values
+      lines:
+      - 'decision/options-set-different-values: "Two options of one decision can set the same entries to the same values, so the review card shows the same then-lines twice. Is such a pair refused? — Merged rule: No two options of one decision set the same values and delegate the same decisions and areas, unless every value is null or one of them is the option in force, which a re-ask that only rewords it repeats."'
+      - '  Reopened:'
+      - '    "question meaning differs from 3f2107992d984294aa385708f7eb77c4"'
+      - '    "term/decision changed since 3f2107992d984294aa385708f7eb77c4"'
+      - '  Common effects: none'
+      - '  Option equal-values: "Only set values are compared: two options setting the same values, one not null, are refused even when they delegate different decisions; null-only sets may match, and so may a re-ask equal to the answer in force"'
+      - '    Reviewed option: {"id": "equal-values", "label": "Only set values are compared: two options setting the same values, one not null, are refused even when they delegate different decisions; null-only sets may match, and so may a re-ask equal to the answer in force"}'
+      - '    Additional effects: none'
+      - '    Displaces 3f2107992d984294aa385708f7eb77c4 option delegates-count:'
+      - '      Displaced paths: {}'
+      - '  Option delegates-count: "Two options equal in both what they set and what they delegate, one value not null, are refused at write, work where they stand; null-only sets may match, and so may a re-ask equal to the answer in force" [proposed]'
+      - "    Proposal: {\"chose\": \"delegates-count\", \"heard\": \"Catch these with checks, so a second model is not needed to read every batch of decisions\", \"why\": \"An option's effect is what it sets and what it delegates together; two options equal in both print the same then-lines and do the same. A no and a not now both set null by design, and a re-ask that only rewords the option in force repeats it on purpose.\"}"
+      - '    Reviewed option: {"id": "delegates-count", "label": "Two options equal in both what they set and what they delegate, one value not null, are refused at write, work where they stand; null-only sets may match, and so may a re-ask equal to the answer in force"}'
+      - '    Additional effects: none'
+      - '  Option every-pair: "Any two options with equal sets are refused, null-only sets included"'
+      - '    Reviewed option: {"id": "every-pair", "label": "Any two options with equal sets are refused, null-only sets included"}'
+      - '    Additional effects: none'
+      - '    Displaces 3f2107992d984294aa385708f7eb77c4 option delegates-count:'
+      - '      Displaced paths: {}'
+      - '  Option nothing: "As today: options may set the same values"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: options may set the same values"}'
+      - '    Additional effects: none'
+      - '    Displaces 3f2107992d984294aa385708f7eb77c4 option delegates-count:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "writes", "because": ["decision/fix-the-class", "decision/rigid-where-checked"], "src": [{"location": "src/ogy/optionpairs.py#twins", "revision": "unknown"}, {"location": "src/ogy/optionpairs.py#refused", "revision": "unknown"}, {"location": "src/ogy/optionpairs.py#standing", "revision": "unknown"}]}'
+      - '  Current effective answers:'
+      - '    3f2107992d984294aa385708f7eb77c4: {"id": "delegates-count", "label": "Two options equal in both what they set and what they delegate, one value not null, are refused at write, work where they stand; null-only sets may match, and so may a re-ask equal to the answer in force"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-03T01:47:01+01:00"'
+      - '        binding: "21064231fb37fc80d01b4f89d809b35dce8d4cd44c71c577d70718399e179257"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/options-set-different-values", "option": "delegates-count"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Takes the recommended option A on all 39 cards Fable cleared"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: 4f4012eb5a8732d55087a3317cae121519a55ad918a7a1b7a06a925db7fb6945'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/output-is-condensed-for-agents
+      lines:
+      - 'decision/output-is-condensed-for-agents: "Every command and MCP tool prints for an agent reader: one line per item, short labels, a legend once, no prose repeated per item."'
+      - '  Reopened:'
+      - '    "term/entry changed since c8d6405ff377444f8373b007fefaf383"'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: Every command and MCP tool prints for an agent reader: one line per item, short labels, a legend once, no prose repeated per item." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He liked condensed output for agent readers and said yes", "why": "An agent reads every line, so repeated prose per item costs tokens for nothing."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: Every command and MCP tool prints for an agent reader: one line per item, short labels, a legend once, no prose repeated per item."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '    Displaces c8d6405ff377444f8373b007fefaf383 option keep:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"applies_to": ["term/entry"], "area": "cli"}'
+      - '  Current effective answers:'
+      - '    c8d6405ff377444f8373b007fefaf383: {"id": "keep", "label": "Keep the rule: Every command and MCP tool prints for an agent reader: one line per item, short labels, a legend once, no prose repeated per item."}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T05:03:10.343899+00:00"'
+      - '        base: {"decision/output-is-condensed-for-agents": {"applies_to": ["term/entry"], "area": "cli", "id": "output-is-condensed-for-agents", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: Every command and MCP tool prints for an agent reader: one line per item, short labels, a legend once, no prose repeated per item."}, {"id": "drop", "label": "No such rule."}], "proposal": {"chose": "keep", "heard": "He liked condensed output for agent readers and said yes", "why": "An agent reads every line, so repeated prose per item costs tokens for nothing."}, "says": "Every command and MCP tool prints for an agent reader: one line per item, short labels, a legend once, no prose repeated per item."}}'
+      - '        binding: "dd8a3f97d00e69747336324bc9d667d0d898d6a57b63deaf032e52552c2fde8c"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/output-is-condensed-for-agents", "option": "keep"}'
+      - '        condition: "effective"'
+      - '        follows: [{"event": "58e0fb7bde1143b0968408c7b00ef2da", "target": "decision/output-is-condensed-for-agents"}]'
+      - '        operation: "answer"'
+      - '        said: "Owner keeps this rule as worded, still how ogy behaves or what he wants (guided round 2 group B1, 2026-12-18)."'
+      - '        supersedes: []'
+      - '        where: "coordinator-742f2ac6 guided round 2B1"'
+      - '      Receipt fingerprint: a9fa1be4f6b4f931853cd609128eb8dceefb5e11f16fba78e9092e8bd1734393'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - '    term/entry: {"area": "capture", "id": "entry", "kind": "term", "says": "What the product keeps of an entry: its sentence, its sources and whether the owner agreed to the sentence now on it, computed. — Merged term: One item of a kind with a permanent id; one file may hold many.", "src": [{"location": "src/ogy/status.py#Status", "revision": "unknown"}]}'
+      targets:
+      - term/entry
+    - id: decision/owner-words-cite-a-record
+      lines:
+      - 'decision/owner-words-cite-a-record: "A context or `why` can say the owner said or ruled something with no record behind it. Must such a sentence name a recorded answer or a heading of the inputs file? — Merged rule: A put prints each context or `why` sentence that says the owner said, asked, ruled or chose something and names no decision recording it and no heading of the inputs file; it refuses nothing."'
+      - '  Reopened:'
+      - '    "question meaning differs from 6e1e8cb5a7ed43a9aea995ce0784906e"'
+      - '    "term/decision changed since 6e1e8cb5a7ed43a9aea995ce0784906e"'
+      - '  Common effects: none'
+      - '  Option refused: "A context or `why` that says the owner said, asked, ruled or chose something names the decision that records it or a heading of the inputs file; a put whose new text does not is refused"'
+      - '    Reviewed option: {"id": "refused", "label": "A context or `why` that says the owner said, asked, ruled or chose something names the decision that records it or a heading of the inputs file; a put whose new text does not is refused"}'
+      - '    Additional effects: none'
+      - '    Displaces 6e1e8cb5a7ed43a9aea995ce0784906e option printed:'
+      - '      Displaced paths: {}'
+      - '  Option printed: "A put prints each such sentence that names no record, as a hint, and refuses nothing" [proposed]'
+      - '    Proposal: {"chose": "printed", "why": "The only match written so far is a first draft whose hits are mostly legitimate; a printed hint shows the writer each sentence at the write that adds it, as `constitution/principle/fix-the-class` asks, without refusing sound text until the exact match is known."}'
+      - '    Reviewed option: {"id": "printed", "label": "A put prints each such sentence that names no record, as a hint, and refuses nothing"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "As today: such sentences are not checked"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: such sentences are not checked"}'
+      - '    Additional effects: none'
+      - '    Displaces 6e1e8cb5a7ed43a9aea995ce0784906e option printed:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "writes", "because": ["decision/fix-the-class"], "src": [{"location": "src/ogy/ownerwords.py#hints", "revision": "unknown"}]}'
+      - '  Current effective answers:'
+      - '    6e1e8cb5a7ed43a9aea995ce0784906e: {"id": "printed", "label": "A put prints each such sentence that names no record, as a hint, and refuses nothing"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-03T03:57:12+01:00"'
+      - '        binding: "f025128c3fc90302e3b794fb66dd31b92a182926aa04ec1c60d431177f748931"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/owner-words-cite-a-record", "option": "printed"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Takes the recommended option A on all 12 prevention cards Fable cleared"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: e8a9940434e721c4e09cc0b1c6318a9f50565b27b4a7eed3da8a937e5214acde'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+  meaning: ee03bb3f3ee3b9bd53a8b61b5ae86f76a1b6c261c9c130fd781ca1c0d00d1ab3
+at: '2026-12-18T13:45:01.476625+00:00'
+binding: 33b7a7d8c39eb659b7deb26acb2c8e0b853a034fe7750a5bfba94fe34038a4d7

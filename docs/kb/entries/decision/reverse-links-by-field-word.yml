@@ -11,6 +11,6 @@ options:
 - id: drop
   label: No such rule.
 proposal:
-  chose: keep
-  why: Naming a reverse link by its field word keeps it readable without a second vocabulary.
+  chose: drop
+  why: The owner answered drop (2026-12-18), so the earlier pick keep no longer stands.
   heard: He agreed to the twenty cards the review found true or resting on answers already given, this rule among them

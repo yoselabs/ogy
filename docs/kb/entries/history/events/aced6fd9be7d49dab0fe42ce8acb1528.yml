@@ -1,0 +1,30 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/task-label-is-a-value: 96a13a31a1910d4db10b2faf2698b050bfd10a3bf3b29e2588a01b6fe29e58bb
+after:
+  decision/task-label-is-a-value: 44ce30527b7091d2f7c5e9945011f5146f69cc294d0dffb5175206f19a8c5d04
+base:
+  decision/task-label-is-a-value:
+    id: task-label-is-a-value
+    kind: decision
+    area: inspection
+    says: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.
+    applies_to:
+    - parameter/task-label
+    options:
+    - id: keep
+      label: 'Keep the rule: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.'
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: drop
+      heard: 'He said yes: tasks the sync creates or holds by key carry the label kb'
+      why: The owner answered drop (2026-12-18), so the earlier pick keep no longer stands.
+follows:
+- event: f7b749845c934589be807ed6c19dba64
+  target: decision/task-label-is-a-value
+at: '2026-12-18T13:57:50.309319+00:00'
