@@ -7,3 +7,18 @@ src:
   revision: unknown
 because:
 - pain/kb-drifts-from-code
+steps:
+- id: check
+  who: actor/agent
+  does: The agent runs ogy check, for the whole knowledge base or for one area.
+  mode: choice
+  outcomes:
+  - id: check
+    label: Check
+    to:
+      complete: ogy reports every problem; the exit code is 1 when there is one.
+entries:
+- id: start
+  kind: start
+  source: actor/agent
+  to: flow/check-the-kb#steps/check

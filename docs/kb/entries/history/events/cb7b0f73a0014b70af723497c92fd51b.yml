@@ -1,0 +1,11 @@
+condition: effective
+supersedes: []
+operation: remove
+where: unknown
+by: agent
+before:
+  flow/doctor: ccc053bf03c168c6e919e86bfcdffd664a3c1d594f7ee4447b17ed808929be78
+after:
+  flow/doctor:
+reason: 'Owner retired it on 2026-12-18: it describes a v1 mechanism that no longer exists in v3'
+at: '2026-12-18T06:03:20.820807+00:00'

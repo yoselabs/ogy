@@ -1,0 +1,36 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  flow/remove-with-reason: 0cf4cb57c04d3db0a117310fdee987588c893b10a920f49d65497172f01f7812
+after:
+  flow/remove-with-reason: 3aa51770b099df4164eb5f8f5d07dd5dcb1109e073d31916b0e3dd9004aaa222
+base:
+  flow/remove-with-reason:
+    id: remove-with-reason
+    kind: flow
+    area: removal
+    says: An agent deletes an entry only with a reason; an entry the base commit had, one ogy init starts with, one a person agreed to, an answered decision or an option of one is kept in its area's removed ledger so its id is never reused.
+    src:
+    - location: src/ogy/removal.py#remove
+      revision: unknown
+    because:
+    - pain/silent-drops
+    steps:
+    - id: remove
+      who: actor/agent
+      does: The agent deletes an entry and gives a reason.
+      mode: choice
+      outcomes:
+      - id: remove
+        label: Remove
+        to:
+          complete: The entry is deleted; one the base commit had, one ogy init starts with, one a person agreed to, an answered decision or an option of one is kept in its area's removed ledger so its id is never reused.
+    entries:
+    - id: start
+      kind: start
+      source: actor/agent
+      to: flow/remove-with-reason#steps/remove
+at: '2026-12-18T06:03:20.837332+00:00'

@@ -7,3 +7,18 @@ src:
   revision: unknown
 because:
 - pain/silent-drops
+steps:
+- id: remove
+  who: actor/agent
+  does: The agent deletes an entry and gives a reason.
+  mode: choice
+  outcomes:
+  - id: remove
+    label: Remove
+    to:
+      complete: The entry is deleted; one the base commit had, one ogy init starts with, one a person agreed to, an answered decision or an option of one is kept in its area's removed ledger so its id is never reused.
+entries:
+- id: start
+  kind: start
+  source: actor/agent
+  to: flow/remove-with-reason#steps/remove

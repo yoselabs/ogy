@@ -7,3 +7,18 @@ src:
   revision: unknown
 because:
 - pain/guesses-look-decided
+steps:
+- id: answer
+  who: actor/agent
+  does: The agent answers a decision for the owner, under a decision whose answer let it decide.
+  mode: choice
+  outcomes:
+  - id: answer
+    label: Answer
+    to:
+      complete: The answer is in force at once and is listed in the read-back for the owner's veto.
+entries:
+- id: start
+  kind: start
+  source: actor/agent
+  to: flow/answer-under-delegation#steps/answer

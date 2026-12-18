@@ -1,0 +1,39 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  flow/answer-under-delegation: f25efea467193ddab4acdb1f570e82e73ef7d078d13ef7795f2b64a051b95216
+after:
+  flow/answer-under-delegation: dc2fe03e92a7df1066a5a322da2a459ce798970c6129ca9c7e605556d566dc21
+base:
+  flow/answer-under-delegation:
+    id: answer-under-delegation
+    kind: flow
+    area: capture
+    says: An agent answers a decision for the owner only under a decision whose answer, the owner's, let it decide; such answers are in force at once and listed for the owner's veto.
+    src:
+    - location: src/ogy/settle.py#_delegation
+      revision: unknown
+    because:
+    - pain/guesses-look-decided
+    steps:
+    - id: answer
+      who: actor/agent
+      does: The agent answers a decision for the owner, under a decision whose answer let it decide.
+      mode: choice
+      outcomes:
+      - id: answer
+        label: Answer
+        to:
+          complete: The answer is in force at once and is listed in the read-back for the owner's veto.
+    entries:
+    - id: start
+      kind: start
+      source: actor/agent
+      to: flow/answer-under-delegation#steps/answer
+follows:
+- event: d41f2db61b03412da87bae02c1c5cbfb
+  target: flow/answer-under-delegation
+at: '2026-12-18T06:03:20.833922+00:00'
