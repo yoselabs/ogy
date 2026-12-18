@@ -1,0 +1,11 @@
+condition: effective
+supersedes: []
+operation: remove
+where: unknown
+by: agent
+before:
+  parameter/near-addresses: 3ae9fab216ad5502e97025a8b7768f2054c4f51c008e7db589eee0c8dc4ef2fa
+after:
+  parameter/near-addresses:
+reason: 'Owner removed it on 2026-12-18: no v3 code reads it and its flow is retired'
+at: '2026-12-18T07:40:43.235335+00:00'

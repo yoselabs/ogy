@@ -1,0 +1,11 @@
+condition: effective
+supersedes: []
+operation: remove
+where: unknown
+by: agent
+before:
+  parameter/cards-per-round: e8577f96aa316b3b4163b7e2a6c26eb77b73be4ef9dfcae369f8f9618d4cc97c
+after:
+  parameter/cards-per-round:
+reason: 'Owner removed it on 2026-12-18: no v3 code reads it and its flow is retired'
+at: '2026-12-18T07:40:43.231615+00:00'

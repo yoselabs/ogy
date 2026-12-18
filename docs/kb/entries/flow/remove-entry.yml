@@ -37,8 +37,6 @@ steps:
       complete: Nothing is written; the refusal says why.
     when:
       text: a person agreed to the entry and the reason is not the address of a decision
-      reads:
-      - term/entry#states/decided-by-you
   - id: single-part
     label: single-part
     to:

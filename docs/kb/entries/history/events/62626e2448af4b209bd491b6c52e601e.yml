@@ -1,0 +1,11 @@
+condition: effective
+supersedes: []
+operation: remove
+where: unknown
+by: agent
+before:
+  parameter/rounds-kept: 409757d776f8795295201a02f29022d30d9d6af94e60e338d011d174c6495476
+after:
+  parameter/rounds-kept:
+reason: 'Owner removed it on 2026-12-18: no v3 code reads it and its flow is retired'
+at: '2026-12-18T07:40:43.239152+00:00'

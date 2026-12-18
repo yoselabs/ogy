@@ -1,0 +1,11 @@
+condition: effective
+supersedes: []
+operation: remove
+where: unknown
+by: agent
+before:
+  parameter/reply-items: ba0a20fc7c720ca1d49982ca9a14d5612c4d763084b5a12ae9428fc6a444e51a
+after:
+  parameter/reply-items:
+reason: 'Owner removed it on 2026-12-18: no v3 code reads it and its flow is retired'
+at: '2026-12-18T07:40:43.237293+00:00'
