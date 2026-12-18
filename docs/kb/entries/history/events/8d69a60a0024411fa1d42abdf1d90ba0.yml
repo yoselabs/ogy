@@ -1,0 +1,123 @@
+condition: effective
+supersedes:
+- event: 95478050dda44ccc963acfe36aec8378
+  target: decision/service-owner
+  fields:
+  - - options
+    - detached-owner
+- event: 95478050dda44ccc963acfe36aec8378
+  target: parameter/service-idle-stop
+  fields: []
+operation: answer
+where: coordinator-742f2ac6 guided round 5
+by: owner
+before:
+  parameter/service-idle-stop: a75a01ad111f86856ffcf711b49d5e3896f1b9ad4d17ed227b533b6ebfec60c4
+  decision/service-owner: f5a288f03f486e5c3e3059db8c9b5baf34071c7f551cb0ec4ff4e0e7e698625d
+after:
+  parameter/service-idle-stop:
+  decision/service-owner: f5a288f03f486e5c3e3059db8c9b5baf34071c7f551cb0ec4ff4e0e7e698625d
+choice:
+  decision: decision/service-owner
+  option: retired
+said: 'Owner retires this answer: the board/service no longer exists in v3 (guided round 5, 2026-12-18).'
+receipt:
+  cards:
+  - decision/service-owner
+  targets:
+    parameter/service-idle-stop: a75a01ad111f86856ffcf711b49d5e3896f1b9ad4d17ed227b533b6ebfec60c4
+  effects:
+    decision/service-owner#detached-owner: 0af9c2f9f5367c22dc94a15de8e2fff5da8e0e5d856fe5a13f3768017fcafff0
+    decision/service-owner#first-session-hosts: 90cd55ff5cbe38d7e3d5ab0a193c9822ccc274c9bd0cd387642653b440ed4bf0
+    decision/service-owner#per-session: b3c974a75f11bb673f4822c264ce710bed3a1dabe656493909b7571a8351ace9
+    decision/service-owner#retired: aa56d699768b3129f71029c5f634a6bdcd3e9b4a598edae4d09a962bb90a21dd
+  authority:
+    decision/service-owner:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/service-owner
+      lines:
+      - 'decision/service-owner: "Which process is the one ogy service of a worktree, and what happens when the session that started it ends?"'
+      - '  Reopened:'
+      - '    "parameter/service-idle-stop changed since 95478050dda44ccc963acfe36aec8378"'
+      - '    "question meaning differs from 95478050dda44ccc963acfe36aec8378"'
+      - '  Common effects: none'
+      - '  Option detached-owner: "A detached owner: the first ogy mcp finds no owner of the worktree and starts one on a free port; every session is a stdio bridge to it; the owner outlives the session and stops after an idle time with no bridge and no browser; ogy serve starts or joins it and prints the link" [proposed]'
+      - "    Proposal: {\"chose\": \"detached-owner\", \"heard\": \"Joining, reusing processes in the same worktree to reuse the same port and collaborate, would be awesome.\", \"why\": \"One port per worktree answers the many ports; a board that dies with whoever started first does not. It is a2kay's shape (lock, bridge) with a free port and an idle stop instead of a login item; the bridge and the one-owner-per-root piece move to shelf, as serve-includes-mcp asked. It refines capability one-process-serves-all, which realizes goal one-checked-door.\"}"
+      - '    Reviewed option: {"id": "detached-owner", "label": "A detached owner: the first ogy mcp finds no owner of the worktree and starts one on a free port; every session is a stdio bridge to it; the owner outlives the session and stops after an idle time with no bridge and no browser; ogy serve starts or joins it and prints the link", "sets": {"parameter/service-idle-stop": {"says": "How long the ogy service of a worktree runs with no session and no browser before it stops.", "unit": "minutes", "value": 15}}}'
+      - '    parameter/service-idle-stop.says: unchanged "How long the ogy service of a worktree runs with no session and no browser before it stops."'
+      - '    parameter/service-idle-stop.unit: unchanged "minutes"'
+      - '    parameter/service-idle-stop.value: unchanged 15'
+      - "  Option first-session-hosts: \"The first session's process serves; later sessions bridge to it; when it ends another takes over\""
+      - "    Reviewed option: {\"id\": \"first-session-hosts\", \"label\": \"The first session's process serves; later sessions bridge to it; when it ends another takes over\", \"sets\": {\"parameter/service-idle-stop\": null}}"
+      - '    parameter/service-idle-stop: {"area": "mcp", "because": ["decision/service-owner"], "id": "service-idle-stop", "kind": "parameter", "says": "How long the ogy service of a worktree runs with no session and no browser before it stops.", "unit": "minutes", "value": 15} -> remove entry'
+      - '    Displaces 95478050dda44ccc963acfe36aec8378 option detached-owner:'
+      - '      Displaced paths: {"parameter/service-idle-stop": [[], ["says"], ["unit"], ["value"]]}'
+      - '      replaced: parameter/service-idle-stop: {"area": "mcp", "because": ["decision/service-owner"], "id": "service-idle-stop", "kind": "parameter", "says": "How long the ogy service of a worktree runs with no session and no browser before it stops.", "unit": "minutes", "value": 15} -> absent'
+      - '      replaced: parameter/service-idle-stop.area: "mcp" -> absent'
+      - '      replaced: parameter/service-idle-stop.because: ["decision/service-owner"] -> absent'
+      - '      replaced: parameter/service-idle-stop.says: "How long the ogy service of a worktree runs with no session and no browser before it stops." -> absent'
+      - '      replaced: parameter/service-idle-stop.unit: "minutes" -> absent'
+      - '      replaced: parameter/service-idle-stop.value: 15 -> absent'
+      - '  Option per-session: "Each session its own process and port"'
+      - '    Reviewed option: {"id": "per-session", "label": "Each session its own process and port", "sets": {"parameter/service-idle-stop": null}}'
+      - '    parameter/service-idle-stop: {"area": "mcp", "because": ["decision/service-owner"], "id": "service-idle-stop", "kind": "parameter", "says": "How long the ogy service of a worktree runs with no session and no browser before it stops.", "unit": "minutes", "value": 15} -> remove entry'
+      - '    Displaces 95478050dda44ccc963acfe36aec8378 option detached-owner:'
+      - '      Displaced paths: {"parameter/service-idle-stop": [[], ["says"], ["unit"], ["value"]]}'
+      - '      replaced: parameter/service-idle-stop: {"area": "mcp", "because": ["decision/service-owner"], "id": "service-idle-stop", "kind": "parameter", "says": "How long the ogy service of a worktree runs with no session and no browser before it stops.", "unit": "minutes", "value": 15} -> absent'
+      - '      replaced: parameter/service-idle-stop.area: "mcp" -> absent'
+      - '      replaced: parameter/service-idle-stop.because: ["decision/service-owner"] -> absent'
+      - '      replaced: parameter/service-idle-stop.says: "How long the ogy service of a worktree runs with no session and no browser before it stops." -> absent'
+      - '      replaced: parameter/service-idle-stop.unit: "minutes" -> absent'
+      - '      replaced: parameter/service-idle-stop.value: 15 -> absent'
+      - '  Option retired: "Retired: the answer to this question no longer holds; the board and the detached service no longer exist in v3, so what it set is removed"'
+      - '    Reviewed option: {"id": "retired", "label": "Retired: the answer to this question no longer holds; the board and the detached service no longer exist in v3, so what it set is removed", "sets": {"parameter/service-idle-stop": null}}'
+      - '    parameter/service-idle-stop: {"area": "mcp", "because": ["decision/service-owner"], "id": "service-idle-stop", "kind": "parameter", "says": "How long the ogy service of a worktree runs with no session and no browser before it stops.", "unit": "minutes", "value": 15} -> remove entry'
+      - '    Displaces 95478050dda44ccc963acfe36aec8378 option detached-owner:'
+      - '      Displaced paths: {"parameter/service-idle-stop": [[], ["says"], ["unit"], ["value"]]}'
+      - '      replaced: parameter/service-idle-stop: {"area": "mcp", "because": ["decision/service-owner"], "id": "service-idle-stop", "kind": "parameter", "says": "How long the ogy service of a worktree runs with no session and no browser before it stops.", "unit": "minutes", "value": 15} -> absent'
+      - '      replaced: parameter/service-idle-stop.area: "mcp" -> absent'
+      - '      replaced: parameter/service-idle-stop.because: ["decision/service-owner"] -> absent'
+      - '      replaced: parameter/service-idle-stop.says: "How long the ogy service of a worktree runs with no session and no browser before it stops." -> absent'
+      - '      replaced: parameter/service-idle-stop.unit: "minutes" -> absent'
+      - '      replaced: parameter/service-idle-stop.value: 15 -> absent'
+      - '  Question details: {"area": "mcp"}'
+      - '  Current effective answers:'
+      - '    95478050dda44ccc963acfe36aec8378: {"id": "detached-owner", "label": "A detached owner: the first ogy mcp finds no owner of the worktree and starts one on a free port; every session is a stdio bridge to it; the owner outlives the session and stops after an idle time with no bridge and no browser; ogy serve starts or joins it and prints the link", "sets": {"parameter/service-idle-stop": {"says": "How long the ogy service of a worktree runs with no session and no browser before it stops.", "unit": "minutes", "value": 15}}}'
+      - '      Recorded interaction:'
+      - '        at: "2026-11-27T21:20:45+01:00"'
+      - '        base: {"parameter/service-idle-stop": {"area": "mcp", "id": "service-idle-stop", "kind": "parameter", "says": "How long the ogy service of a worktree runs with no session and no browser before it stops.", "unit": "minutes", "value": 15}}'
+      - '        binding: "97f999b18ed4756ac3fed1bada61883816b1272aa629292c629ff52b1692550c"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/service-owner", "option": "detached-owner"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - "        said: \"Yes to Fable's picks: one budget of 300 words for the sentences, one detached service per worktree, the principle merges, check before adding, principles on their own card, the rule triage delegated, and the eight cards\""
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: 41be9b451b89ac6e9d6bf7a992da829befc794f8e91be18dcbda43ea4ed762fa'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - '    parameter/service-idle-stop: {"area": "mcp", "because": ["decision/service-owner"], "id": "service-idle-stop", "kind": "parameter", "says": "How long the ogy service of a worktree runs with no session and no browser before it stops.", "unit": "minutes", "value": 15}'
+      targets:
+      - parameter/service-idle-stop
+  meaning: 79c17698cb1b947aaeca7f09a934420813cdec968dd78a4a6acc72725acb9233
+base:
+  parameter/service-idle-stop:
+    id: service-idle-stop
+    kind: parameter
+    area: mcp
+    says: How long the ogy service of a worktree runs with no session and no browser before it stops.
+    value: 15
+    unit: minutes
+    because:
+    - decision/service-owner
+follows:
+- event: 6fee29a637be47e8a3b745b3e0fc8c22
+  target: parameter/service-idle-stop
+at: '2026-12-18T08:10:14.883705+00:00'
+binding: 92a2caf705824a922fe4743c59808dec8f04d7ec9065167ea02c3fad56f04b00
