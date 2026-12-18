@@ -1,0 +1,11 @@
+condition: effective
+supersedes: []
+operation: remove
+where: unknown
+by: agent
+before:
+  parameter/cards-per-page: d0988ed6bd1fcd335727c59d82abf2c56f6d4f6fdfe0de17c5d6eef0136a3269
+after:
+  parameter/cards-per-page:
+reason: 'Owner removed it on 2026-12-18: no v3 code reads it and its flow is retired'
+at: '2026-12-18T07:40:43.229741+00:00'

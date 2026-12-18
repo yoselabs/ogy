@@ -1,0 +1,30 @@
+condition: effective
+supersedes:
+- event: 463e2d6b8b093d20f175c89e0c8a1f3b
+  target: term/entry
+  fields:
+  - - states
+  - - states
+    - changed-since-agreed
+  - - states
+    - changed-since-agreed
+    - says
+  - - states
+    - decided-by-you
+  - - states
+    - decided-by-you
+    - says
+  - - states
+    - nobody-agreed
+  - - states
+    - nobody-agreed
+    - says
+operation: remove
+where: unknown
+by: agent
+before:
+  term/entry: 7ce016cd5ca399e4f1a5ea0a0e9275094dba4d72bdc82d2c25245215c3aa3653
+after:
+  term/entry: 91e872ca8b0b2564dd03b648f7422e968917cf3bb6aa170a85f223d9f8dd93e4
+reason: unknown
+at: '2026-12-18T07:40:43.241019+00:00'

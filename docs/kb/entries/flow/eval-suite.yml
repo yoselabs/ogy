@@ -17,6 +17,9 @@ steps:
     label: Compare
     to:
       complete: The result is recorded in the ledger and the metrics.
+  uses:
+  - parameter/runs-per-arm
+  - parameter/runs-per-arm-per-group
 entries:
 - id: start
   kind: start

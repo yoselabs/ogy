@@ -8,6 +8,7 @@ src:
 states:
   question-waiting:
     says: No answer yet; the proposal's additions are built, its removals wait.
+    initial: true
   answered:
     says: The owner, or an agent under the owner's delegation, chose an option.
 avoid:

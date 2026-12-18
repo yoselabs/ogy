@@ -50,11 +50,6 @@ steps:
     label: otherwise
     to:
       complete: Each item is applied to its review card, and what it records carries a short paraphrase of what the owner said.
-    moves:
-    - from:
-      - term/entry#states/nobody-agreed
-      - term/entry#states/changed-since-agreed
-      to: term/entry#states/decided-by-you
   mode: automatic
 entries:
 - id: start

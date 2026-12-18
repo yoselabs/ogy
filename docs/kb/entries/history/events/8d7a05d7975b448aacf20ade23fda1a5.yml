@@ -1,0 +1,33 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  term/decision: b0f89231a7be5194c9e9e10774bacfb34dfd47851229e0cc60b0efd54a7af583
+after:
+  term/decision: 25e030f2750acb563299a96746ed168ffba959cd86b4fd72118b40430304ad09
+base:
+  term/decision:
+    id: decision
+    kind: term
+    area: review
+    says: 'A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.'
+    src:
+    - location: src/ogy/settle.py#Decision
+      revision: unknown
+    states:
+      question-waiting:
+        says: No answer yet; the proposal's additions are built, its removals wait.
+        initial: true
+      answered:
+        says: The owner, or an agent under the owner's delegation, chose an option.
+    avoid:
+    - settles
+    - ?open
+follows:
+- event: 3aaa495d241ec0bd7030022dd7227834
+  target: term/decision
+- event: ddb385aaaf251135c63c34f0666a5fa8
+  target: term/decision
+at: '2026-12-18T07:40:43.243884+00:00'
