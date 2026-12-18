@@ -1,0 +1,201 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/inspect-without-workflow: 5c2693b458427896023c290b74b1bc3fdcb9fd00c5ea74e7bbc54900f83eb8f5
+after:
+  decision/inspect-without-workflow: 5c2693b458427896023c290b74b1bc3fdcb9fd00c5ea74e7bbc54900f83eb8f5
+choice:
+  decision: decision/inspect-without-workflow
+  option: keep
+said: 're-confirmed: No; keep the one-step inspect workflow'
+receipt:
+  cards:
+  - decision/init-hook-owner
+  - decision/input-carries-fact
+  - decision/inputs-that-are-no-fact
+  - decision/inspect-without-workflow
+  - decision/instructions-one-home
+  - decision/interface-allows
+  - decision/interface-form
+  targets: {}
+  effects:
+    decision/init-hook-owner#follow-the-repo: 29a712cb4a207300e35b86b8b12812b11ae757c89f7496f32d56a99e3ac01dd8
+    decision/init-hook-owner#githooks-only: 0ac6c560ae8f83d4683d2392afbb10a3913b7df2995a88ac0c54f443734c069d
+    decision/init-hook-owner#prek-only: 2a9c300657148d4dce67ffc332aa25b485e5223c15e58308de56309a864b17b3
+    decision/init-hook-owner#print-only: 45da2ca05bc8e1e10c1d49c173f7db34a1beca03ecda6699958d44f6accf080c
+    decision/input-carries-fact#input-of: 18397cf0960ddee42f233b84d8f12c7d7c55463c097ead2d4c28b3980dc21c9f
+    decision/input-carries-fact#accepts-apart: 12329a63999420c480fe4b87a96447114409b64462c86e4ddeccaf0bf3a5c906
+    decision/inputs-that-are-no-fact#declared-inputs: eafc643570a75aa1b40b4eca8f5c1b8a805ae16d8a79d18f669c4d756415ea98
+    decision/inputs-that-are-no-fact#exempt: e20568bc15c5bb6bc08fd0697473a933bc80e8c2adba7a91a3c905381901bcfa
+    decision/inspect-without-workflow#remove: 205364b45dadc0e4a4decfc88643ff54296deedf7e84b94e769b6bed2ae5eff9
+    decision/inspect-without-workflow#keep: cc26f01eac93957f5f7dc64229766752f8fc6658552c741fa35cf841a4e4be44
+    decision/instructions-one-home#render-and-test: 6db86fa673fa6acef0ee0b7c6a93d3c09b01f9d4fd97d27b6b0f1dd8136e0aee
+    decision/instructions-one-home#fix-once: b3645a47ff02a9634bfa4186317540bc6fd8a0b3bcd766f585b0b4c101c3457a
+    decision/instructions-one-home#nothing: 52d32b6d5092cd6bc608908f922a93ab4f40bc61dc9d9c719f4cb9fb3d33c078
+    decision/interface-allows#no-step-only: 62889498917fd6db1128a7a89d59d47634f4eee6f4c6d20330202ddf5207349f
+    decision/interface-allows#always: bd6c4faa2af9867c683b74eff8e2078d20bdfbe8bf2a6468462dc1e1c819ecca
+    decision/interface-form#enum: 22bf2a28acba426058fe8f35473a994979545e067f0c1e2abe4812d454c0058f
+    decision/interface-form#text: 74bc8a9c7c9634fbaef22ecc44161ad01a549ed9639908bd423eb79047ee010a
+    decision/interface-form#enum-list: 0a5dc7d34ef70500945f122672f42f1f4f9880bd3a5df9c05d24b61655bd06f9
+  authority:
+    decision/init-hook-owner:
+      owner: owner
+      grants: {}
+    decision/input-carries-fact:
+      owner: owner
+      grants: {}
+    decision/inputs-that-are-no-fact:
+      owner: owner
+      grants: {}
+    decision/inspect-without-workflow:
+      owner: owner
+      grants: {}
+    decision/instructions-one-home:
+      owner: owner
+      grants: {}
+    decision/interface-allows:
+      owner: owner
+      grants: {}
+    decision/interface-form:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/init-hook-owner
+      lines:
+      - 'decision/init-hook-owner: "Who owns the Git hooks `ogy init` installs, now that a repo on the gate kit has prek own its hooks?"'
+      - '  Common effects: none'
+      - "  Option follow-the-repo: \"A prek config in the repo: init merges one pre-commit `ogy hook` entry and leaves core.hooksPath alone (pre-push stays in the gate's own entry, since a gate kit allows no other pre-push hook); no prek config: init writes `.githooks` as today and refuses when core.hooksPath already points elsewhere\" [proposed]"
+      - '    Proposal: {"chose": "follow-the-repo", "why": "Init promises to merge and never clobber, yet it overwrites core.hooksPath; a repo with no hook manager still needs a dependency-free hook because the check runs on every commit."}'
+      - "    Reviewed option: {\"id\": \"follow-the-repo\", \"label\": \"A prek config in the repo: init merges one pre-commit `ogy hook` entry and leaves core.hooksPath alone (pre-push stays in the gate's own entry, since a gate kit allows no other pre-push hook); no prek config: init writes `.githooks` as today and refuses when core.hooksPath already points elsewhere\"}"
+      - '    Additional effects: none'
+      - '  Option githooks-only: "Keep today: always `.githooks` and core.hooksPath"'
+      - '    Reviewed option: {"id": "githooks-only", "label": "Keep today: always `.githooks` and core.hooksPath"}'
+      - '    Additional effects: none'
+      - '  Option prek-only: "Always write the prek entry; a repo with no prek config gets one"'
+      - '    Reviewed option: {"id": "prek-only", "label": "Always write the prek entry; a repo with no prek config gets one"}'
+      - '    Additional effects: none'
+      - '  Option print-only: "Init writes no hook and prints the entry to add"'
+      - '    Reviewed option: {"id": "print-only", "label": "Init writes no hook and prints the entry to add"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "setup"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/input-carries-fact
+      lines:
+      - 'decision/input-carries-fact: "`software/ontology/decision/inputs-that-are-no-fact` (answered declared-inputs) gives an interface a list of input parts. Does each input name the product fact it carries, or does `accepts` stay the one list of facts?"'
+      - '  Common effects: none'
+      - '  Option input-of: "An input has `says`, `optional` and `of` (the entity or attribute it carries, only for a product fact); `accepts` is computed from the inputs, and every `<name>` of invoked_as is an input and every input is in invoked_as" [proposed]'
+      - '    Proposal: {"chose": "input-of", "why": "One home for the fact an input carries: a stored accepts beside the inputs would say it twice and drift."}'
+      - '    Reviewed option: {"id": "input-of", "label": "An input has `says`, `optional` and `of` (the entity or attribute it carries, only for a product fact); `accepts` is computed from the inputs, and every `<name>` of invoked_as is an input and every input is in invoked_as"}'
+      - '    Additional effects: none'
+      - '  Option accepts-apart: "An input has `says` and `optional` only; `accepts` stays a stored list beside it, and the check matches only placeholders to inputs"'
+      - '    Reviewed option: {"id": "accepts-apart", "label": "An input has `says` and `optional` only; `accepts` stays a stored list beside it, and the check matches only placeholders to inputs"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/one-owner-per-fact", "decision/rigid-where-checked"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/inputs-that-are-no-fact
+      lines:
+      - 'decision/inputs-that-are-no-fact: "`software/ontology/decision/command-inputs-are-accepted` (answered checked) matches each placeholder of `invoked_as` to an accepted entity or attribute. What does a placeholder match that is no fact the product keeps, such as `--rev` or an area?"'
+      - '  Common effects: none'
+      - '  Option declared-inputs: "An interface lists its inputs as parts (name, what it holds, optional); `accepts` names the product facts among them, and `invoked_as` is checked against the list" [proposed]'
+      - '    Proposal: {"chose": "declared-inputs", "why": "What is checked is rigid (principle rigid-where-checked); prose placeholders are what the board cannot walk."}'
+      - '    Reviewed option: {"id": "declared-inputs", "label": "An interface lists its inputs as parts (name, what it holds, optional); `accepts` names the product facts among them, and `invoked_as` is checked against the list"}'
+      - '    Additional effects: none'
+      - '  Option exempt: "Only a placeholder naming an entity or attribute is checked; the rest stay prose"'
+      - '    Reviewed option: {"id": "exempt", "label": "Only a placeholder naming an entity or attribute is checked; the rest stay prose"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/rigid-where-checked"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/inspect-without-workflow
+      lines:
+      - 'decision/inspect-without-workflow: "May a capability stand with no workflow, so the one-step workflow inspect-kb goes?"'
+      - '  Common effects: none'
+      - '  Option remove: "Yes; remove `product/inspection/workflow/inspect-kb`, a capability needs no workflow"'
+      - '    Reviewed option: {"id": "remove", "label": "Yes; remove `product/inspection/workflow/inspect-kb`, a capability needs no workflow"}'
+      - '    Additional effects: none'
+      - '  Option keep: "No; keep the workflow" [proposed]'
+      - '    Proposal: {"chose": "keep", "why": "Kept until the owner answers."}'
+      - '    Reviewed option: {"id": "keep", "label": "No; keep the workflow"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/instructions-one-home
+      lines:
+      - 'decision/instructions-one-home: "About a fifth of instruction sentences repeat another home, and the AGENTS.md block differs from its source agents.md. How is each instruction kept in one place?"'
+      - '  Common effects: none'
+      - '  Option render-and-test: "The AGENTS.md block is the render of agents.md, checked by a test; a skill or guidance line links its source instead of restating it; the proposal line is rewritten to match the answer" [proposed]'
+      - '    Proposal: {"chose": "render-and-test", "why": "Two homes drift; a test that the copy equals its render fires at the commit that breaks it."}'
+      - '    Reviewed option: {"id": "render-and-test", "label": "The AGENTS.md block is the render of agents.md, checked by a test; a skill or guidance line links its source instead of restating it; the proposal line is rewritten to match the answer"}'
+      - '    Additional effects: none'
+      - '  Option fix-once: "Fix the differences and the proposal line by hand once, with no test"'
+      - '    Reviewed option: {"id": "fix-once", "label": "Fix the differences and the proposal line by hand once, with no test"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "As today"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/fix-the-class", "decision/agents-text-from-kinds"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/interface-allows
+      lines:
+      - 'decision/interface-allows: "Where does an interface say who may use it?"'
+      - '  Common effects: none'
+      - '  Option no-step-only: "allows only on an interface that serves no step; for one that serves steps, who may use it comes from their actors" [proposed]'
+      - '    Proposal: {"chose": "no-step-only", "why": "One home per fact; a served step already names its actor."}'
+      - '    Reviewed option: {"id": "no-step-only", "label": "allows only on an interface that serves no step; for one that serves steps, who may use it comes from their actors"}'
+      - '    Additional effects: none'
+      - '  Option always: "allows on any interface"'
+      - '    Reviewed option: {"id": "always", "label": "allows on any interface"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/interface-form
+      lines:
+      - 'decision/interface-form: "How does an interface say how it is reached?"'
+      - '  Common effects: none'
+      - '  Option enum: "A required enum form, `interface.form` (web, cli, http, mcp, library, file, message); invoked_as kept, required when form is cli" [proposed]'
+      - '    Proposal: {"chose": "enum", "why": "An interface is one point of reach in one form (borrow-cli and borrow-page are two); MCP tools are generated from the command table and one interface, mcp, serves them."}'
+      - '    Reviewed option: {"id": "enum", "label": "A required enum form, `interface.form` (web, cli, http, mcp, library, file, message); invoked_as kept, required when form is cli"}'
+      - '    Additional effects: none'
+      - '  Option text: "A free text form, a note"'
+      - '    Reviewed option: {"id": "text", "label": "A free text form, a note"}'
+      - '    Additional effects: none'
+      - '  Option enum-list: "`form` is a list of the same enum; an interface reached as a command and as an MCP tool says both, and the 18 ogy commands become cli and mcp"'
+      - '    Reviewed option: {"id": "enum-list", "label": "`form` is a list of the same enum; an interface reached as a command and as an MCP tool says both, and the 18 ogy commands become cli and mcp"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: fd38c3e3620760bc11f106bbf26481c172374844a8679c94f251aa082e12b8c8
+at: '2026-12-18T15:44:33.366244+00:00'
+binding: b4efb23029aea68593d4373c11acbc1559fcd85233cb0dd254521b1a3d6974d2

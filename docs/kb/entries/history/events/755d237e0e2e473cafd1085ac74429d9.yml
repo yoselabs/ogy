@@ -1,0 +1,120 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/layer-placement-rule: b485dad1032b3053bbeb565d76fdebddb9ecca605278fa5d7857135a3705ba60
+after:
+  decision/layer-placement-rule: b485dad1032b3053bbeb565d76fdebddb9ecca605278fa5d7857135a3705ba60
+choice:
+  decision: decision/layer-placement-rule
+  option: links-decide
+said: 're-confirmed: Links decide: naming software makes it software'
+receipt:
+  cards:
+  - decision/layer-placement-rule
+  - decision/live-answer-is-in-force
+  - decision/mainstream-field-names
+  - decision/mainstream-kind-names
+  targets: {}
+  effects:
+    decision/layer-placement-rule#links-decide: 93685f9dbfddb4836241c2200f47b6744801382d9f7dfcd49628e6972a7462bf
+    decision/layer-placement-rule#one-layer-per-kind: 278552b8f5acc19eac557c38f724710abac725d51fbec748a19cffdbfb1bc2ee
+    decision/layer-placement-rule#as-today: b40faa5957c2ea76eac0d4ff8a45f55ff2b60b753bd66eb7de1c1f00ed56a81b
+    decision/live-answer-is-in-force#in-force-listed: 602590596ce3fc3541d3cab166c3925dad62f6d1c3f820d546fb97f99d214421
+    decision/live-answer-is-in-force#waits: aa169031c7d4685ed23d2d7e042599f30e2037aa12779c5f111412d7f7b4dd2e
+    decision/mainstream-field-names#rename: ea813ac71282f74e9e18240a19ba52bc966e429852131a5ca70f7a732023bd53
+    decision/mainstream-field-names#keep: dffc4be3803129504d67f3e4f6dfa2ff6d11bfabd0ec374d377aa65ab875ddf3
+    decision/mainstream-kind-names#rename: 6218ba124ffea5b4e8c60dcf82aec8179c6c5c52c196a0390bbac24303a56c9b
+    decision/mainstream-kind-names#keep: 03a4188c9b309c1c98b5d1fa08a3339db8865f2876f73dcc1e06737c21a007d9
+  authority:
+    decision/layer-placement-rule:
+      owner: owner
+      grants: {}
+    decision/live-answer-is-in-force:
+      owner: owner
+      grants: {}
+    decision/mainstream-field-names:
+      owner: owner
+      grants: {}
+    decision/mainstream-kind-names:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/layer-placement-rule
+      lines:
+      - 'decision/layer-placement-rule: "For a kind that may live in both layers, which rule that ogy can compute says where an entry lives?"'
+      - '  Common effects: none'
+      - '  Option links-decide: "Three computed rules for entity, enum, quantity, rule and workflow: an entry that names a software entry is software (checked today); an entry that a product entry names is product (the same check); an entry that neither rule places and that only software entries name is software (new, reported as work). An entry no link places is listed as placed by hand. Actor and interface take one layer from the kind file. A decision, a term and an area take the layer of the folder they are written in; no rule" [proposed]'
+      - '    Proposal: {"chose": "links-decide", "heard": "If a kind sits on both layers there must be a deterministic way to tell what goes where and to see a wrong placement.", "why": "The first two rules exist; the third makes the common case computable and names the few entries a person must place. One layer per kind would need new kinds for a software rule, enum, quantity and entity, with no fact of their own."}'
+      - '    Reviewed option: {"id": "links-decide", "label": "Three computed rules for entity, enum, quantity, rule and workflow: an entry that names a software entry is software (checked today); an entry that a product entry names is product (the same check); an entry that neither rule places and that only software entries name is software (new, reported as work). An entry no link places is listed as placed by hand. Actor and interface take one layer from the kind file. A decision, a term and an area take the layer of the folder they are written in; no rule"}'
+      - '    Additional effects: none'
+      - '  Option one-layer-per-kind: "Every kind has one layer; a kind of both layers is split in two kinds or folded into one layer"'
+      - '    Reviewed option: {"id": "one-layer-per-kind", "label": "Every kind has one layer; a kind of both layers is split in two kinds or folded into one layer"}'
+      - '    Additional effects: none'
+      - '  Option as-today: "As today: guidance text in the kind file, judged per entry"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: guidance text in the kind file, judged per entry"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/live-answer-is-in-force
+      lines:
+      - "decision/live-answer-is-in-force: \"Is an answer recorded while the owner speaks in force at once? — Merged rule: An answer recorded live is in force at once and listed at the session end for the owner's veto.\""
+      - '  Common effects: none'
+      - "  Option in-force-listed: \"In force at once, listed at the session end for the owner's veto\" [proposed]"
+      - '    Proposal: {"chose": "in-force-listed", "why": "The sentences it sets still need a yes; asking twice is the cost of the other option."}'
+      - "    Reviewed option: {\"id\": \"in-force-listed\", \"label\": \"In force at once, listed at the session end for the owner's veto\"}"
+      - '    Additional effects: none'
+      - "  Option waits: \"It waits for the owner's yes\""
+      - "    Reviewed option: {\"id\": \"waits\", \"label\": \"It waits for the owner's yes\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "capture", "src": [{"location": "src/ogy/writes.py#answer", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/mainstream-field-names
+      lines:
+      - 'decision/mainstream-field-names: "Do the fields take mainstream names too?"'
+      - '  Common effects: none'
+      - '  Option rename: "Rename by, capability.serves, setting.binds and area.distinct" [proposed]'
+      - "    Proposal: {\"chose\": \"rename\", \"why\": \"serves meant two things (a capability's goal and a view's step); by read as a preposition.\"}"
+      - '    Reviewed option: {"id": "rename", "label": "Rename by, capability.serves, setting.binds and area.distinct"}'
+      - '    Additional effects: none'
+      - '  Option keep: "Keep the current field names"'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the current field names"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/mainstream-kind-names
+      lines:
+      - "decision/mainstream-kind-names: \"Do the kinds take the names mainstream modelling uses (UML and SysML, ISO 80000, ADR), so an agent's prior knowledge points the right way?\""
+      - '  Common effects: none'
+      - '  Option rename: "Rename all eight kinds to the mainstream names; the glossary word guess becomes proposal" [proposed]'
+      - '    Proposal: {"chose": "rename", "why": "An agent reads a kind by the word it already knows; value, set and external meant other things to it."}'
+      - '    Reviewed option: {"id": "rename", "label": "Rename all eight kinds to the mainstream names; the glossary word guess becomes proposal"}'
+      - '    Additional effects: none'
+      - '  Option keep: "Keep the current kind names"'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the current kind names"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 501e48d9613c80607d0db9865057b375941b8b627b1afc335f49827633f93cc2
+at: '2026-12-18T15:52:02.905253+00:00'
+binding: 7c62c7d0f3cc1c3606be5d0f5fb8cb6a8fdf2478391712f6586646b72fce36b1

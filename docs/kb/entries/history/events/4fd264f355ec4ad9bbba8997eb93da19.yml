@@ -1,0 +1,184 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/reason-is-owed: 24ba5da7aabc5138b7519d999ec588a09a4bdca9dd4654ff2dba1a346d4ef35e
+after:
+  decision/reason-is-owed: 24ba5da7aabc5138b7519d999ec588a09a4bdca9dd4654ff2dba1a346d4ef35e
+choice:
+  decision: decision/reason-is-owed
+  option: goal-owes
+said: 're-confirmed: Only goals; others take reasons from their chain'
+receipt:
+  cards:
+  - decision/reason-is-owed
+  - decision/recommendation-judges-the-end-state
+  - decision/relayed-reason-wait
+  - decision/relayed-why
+  - decision/removal-cost-on-card
+  - decision/remove-needs-a-reason
+  targets: {}
+  effects:
+    decision/reason-is-owed#goal-owes: daaa669d03367c5e2a793a519762227d85380a428d18ee14a21eda5042581267
+    decision/reason-is-owed#every-proven: 66ec4fdafd1a9223708d2f4e0a0388c527b58f422f8de4b7f4ed39734a59d357
+    decision/reason-is-owed#board-only: 422650259103de571c21ad4496e9689b0c2fd2c46092438f6009ed73c4fd989b
+    decision/recommendation-judges-the-end-state#end-state-and-new-word: 65f96da6a1fa2310c61b88f206da8c0cfe194ea6f4ffb9ffd675181406984649
+    decision/recommendation-judges-the-end-state#end-state-only: 178f4f162bb7044d38a746165d6d9ea47cf392de733bfc9257ed7f03fdd7e3e4
+    decision/recommendation-judges-the-end-state#new-word-only: bbd545af8408013514047322c71f132b7325413fb9f1087b67e958c629e26a53
+    decision/recommendation-judges-the-end-state#not-now: cd81d5ed256d65b63ba2da0b25a5aa083674eb15a1a626b4a0822e4b54e00f94
+    decision/relayed-reason-wait#side-wait: 7cdb026e280c68e1b03bedf6e1e7f7baa3e8dece6dc8cc43e4a8ab0cc0271663
+    decision/relayed-reason-wait#stops: e76bfd768326aa9ea5775befd393779dcdb7181e23e78908593ac95c3b24d2ae
+    decision/relayed-reason-wait#bead: 93fbbbc125dbce2a7ca22324ff64466132d0b4e385d038e4a8cb5a62dbfc58ff
+    decision/relayed-why#reason-not-known: 6119e85c6ba1024624ee8dce5ec399642ec49ee44b89955d02bdfedc179cf7fc
+    decision/relayed-why#agent-proposes: e74ef78ce4329483e5adc7592f4bae5b1458cf777c1a258464bef509387a5cd2
+    decision/removal-cost-on-card#on-card: bb89423e1c32b83e09976787a5f0e929967595ec3c9f1f9b3130284aa8f2bc01
+    decision/removal-cost-on-card#after: 4ccf8a78d59221f069e8972c53c643e872afc876e9f84d58d52e465e815c2dc8
+    decision/removal-cost-on-card#whole-reach: 58bd44ade5c5e30fd50007dca1756ae64c39743ba069a1924c7e7ae33d174ddf
+    decision/remove-needs-a-reason#required: 0a311ebb29783dd032988eebdb9e16f823aff055878ed87df85610de8e6fcb9d
+    decision/remove-needs-a-reason#optional: fb813d825402a14743dd95821a07fd98aa859f69abc035af8f000109a6822a06
+  authority:
+    decision/reason-is-owed:
+      owner: owner
+      grants: {}
+    decision/recommendation-judges-the-end-state:
+      owner: owner
+      grants: {}
+    decision/relayed-reason-wait:
+      owner: owner
+      grants: {}
+    decision/relayed-why:
+      owner: owner
+      grants: {}
+    decision/removal-cost-on-card:
+      owner: owner
+      grants: {}
+    decision/remove-needs-a-reason:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/reason-is-owed
+      lines:
+      - 'decision/reason-is-owed: "Which entries owe a because, and does a missing one show as work in ogy work?"'
+      - '  Common effects: none'
+      - "  Option goal-owes: \"A goal with no because is discover work ('reason not given'); every other entry takes its reason from its chain to a goal, and an entry with no chain is already work\" [proposed]"
+      - '    Proposal: {"chose": "goal-owes", "heard": "Every proven entry should have a because; read from code it stays empty until someone gives one.", "why": "One reason per chain, at its top, where a person must give it; the rest is derived as decided on 2026-11-21. A goal read from code starts empty and stays owed until someone says why."}'
+      - "    Reviewed option: {\"id\": \"goal-owes\", \"label\": \"A goal with no because is discover work ('reason not given'); every other entry takes its reason from its chain to a goal, and an entry with no chain is already work\"}"
+      - '    Additional effects: none'
+      - '  Option every-proven: "Every entry that carries a proof owes its own because; an empty one is work. Reopens `software/ontology/decision/derive-justification`"'
+      - '    Reviewed option: {"id": "every-proven", "label": "Every entry that carries a proof owes its own because; an empty one is work. Reopens `software/ontology/decision/derive-justification`"}'
+      - '    Additional effects: none'
+      - '  Option board-only: "As today: a missing reason shows only on the board"'
+      - '    Reviewed option: {"id": "board-only", "label": "As today: a missing reason shows only on the board"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/recommendation-judges-the-end-state
+      lines:
+      - 'decision/recommendation-judges-the-end-state: "What does the agent judge a recommendation by, and what must a new word show before it enters the glossary?"'
+      - '  Common effects: none'
+      - '  Option end-state-and-new-word: "Both: a recommendation names what is true once the change is long done, never what changing costs; waiting names what it risks; a new word shows what sets it apart from each term its definition names" [proposed]'
+      - '    Proposal: {"chose": "end-state-and-new-word", "heard": "Find out why we did not judge it the right way at first; the elicitation skill must improve.", "why": "End state with either half alone: the judge alone still lets a second word for one thing into the glossary before anyone is asked, and the word test alone lets every other question reach a recommendation that waits because waiting is easy. Both halves relieve `product/work-flow/pain/code-speaks-another-language` (a second word for a product word is that pain in small) and answer `constitution/principle/earned-on-a-real-case`, which already says what would not be added today is dropped whatever the change costs; the case shows nothing made the agent apply it. `constitution/principle/fix-the-class`: the text reaches every recommendation and every new word, not this one card. Build: the paragraphs drafted for skills/elicit/SKILL.md (sections two, three, four, six, eight and the pre-send line) and skills/ogy-capture/SKILL.md
+        (sections one and four), with an eval ledger line marked untested until the replay case runs."}'
+      - '    Reviewed option: {"id": "end-state-and-new-word", "label": "Both: a recommendation names what is true once the change is long done, never what changing costs; waiting names what it risks; a new word shows what sets it apart from each term its definition names"}'
+      - '    Additional effects: none'
+      - '  Option end-state-only: "Only the judge: a recommendation names what is true once the change is long done, and an option that waits names what it risks; new words enter as today"'
+      - '    Reviewed option: {"id": "end-state-only", "label": "Only the judge: a recommendation names what is true once the change is long done, and an option that waits names what it risks; new words enter as today"}'
+      - '    Additional effects: none'
+      - '  Option new-word-only: "Only the word test: a new word shows what sets it apart from each term its definition names; recommendations are reasoned as today"'
+      - '    Reviewed option: {"id": "new-word-only", "label": "Only the word test: a new word shows what sets it apart from each term its definition names; recommendations are reasoned as today"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: both skill texts stay as they are. Risk: the next owner doubt is again answered with wait, and the next second word enters unseen"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: both skill texts stay as they are. Risk: the next owner doubt is again answered with wait, and the next second word enters unseen"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "capture", "because": ["decision/earned-on-a-real-case", "decision/fix-the-class", "decision/area-word", "pain/code-speaks-another-language"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/relayed-reason-wait
+      lines:
+      - 'decision/relayed-reason-wait: "Where does the reason of a relayed assignment wait, once the review card is answered \"given to me, reason not known\"?"'
+      - '  Common effects: none'
+      - '  Option side-wait: "The goal carries because: unknown, listed as an owner wait that never stops work and stays until answered" [proposed]'
+      - "    Proposal: {\"chose\": \"side-wait\", \"why\": \"Keeps the reason never guessed, and a third party's silence does not freeze the work.\"}"
+      - '    Reviewed option: {"id": "side-wait", "label": "The goal carries because: unknown, listed as an owner wait that never stops work and stays until answered"}'
+      - '    Additional effects: none'
+      - '  Option stops: "The owed reason is a why wait and stops everything until it is answered"'
+      - '    Reviewed option: {"id": "stops", "label": "The owed reason is a why wait and stops everything until it is answered"}'
+      - '    Additional effects: none'
+      - '  Option bead: "A bead for the person who relayed it; the knowledge base records nothing owed"'
+      - '    Reviewed option: {"id": "bead", "label": "A bead for the person who relayed it; the knowledge base records nothing owed"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/agent-guesses-next-step", "decision/relayed-why", "decision/because-as-evidence"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/relayed-why
+      lines:
+      - 'decision/relayed-why: "When the person relays an assignment (add subscriptions to the pet shop) without its reason, whose why is written?"'
+      - '  Common effects: none'
+      - '  Option reason-not-known: "The starter review card offers given to me, reason not known; the goal owes its reason as an owner wait, never an AI guess" [proposed]'
+      - '    Proposal: {"chose": "reason-not-known", "why": "A guessed why looks like an agreed one a month later."}'
+      - '    Reviewed option: {"id": "reason-not-known", "label": "The starter review card offers given to me, reason not known; the goal owes its reason as an owner wait, never an AI guess"}'
+      - '    Additional effects: none'
+      - '  Option agent-proposes: "The agent proposes a why on the review card for the owner to confirm"'
+      - '    Reviewed option: {"id": "agent-proposes", "label": "The agent proposes a why on the review card for the owner to confirm"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/agent-guesses-next-step"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/removal-cost-on-card
+      lines:
+      - 'decision/removal-cost-on-card: "An option that sets an entry to null shows what links to that entry only after the answer, as work. Should the review card show it before?"'
+      - '  Common effects: none'
+      - '  Option on-card: "The review card and the put print how many entries link to each entry an option removes, with their addresses"'
+      - '    Reviewed option: {"id": "on-card", "label": "The review card and the put print how many entries link to each entry an option removes, with their addresses"}'
+      - '    Additional effects: none'
+      - '  Option after: "As today: the links show as work after the answer"'
+      - '    Reviewed option: {"id": "after", "label": "As today: the links show as work after the answer"}'
+      - '    Additional effects: none'
+      - '  Option whole-reach: "As chosen, and under every option the review card also prints what reads each entry the option changes, and which entries cite the decision with `because`" [proposed]'
+      - '    Proposal: {"chose": "whole-reach", "heard": "Show what an answer would break and what it would create, as a quick draft of what it leads to.", "why": "The review card prints today what each option creates and what links to an entry it removes. It prints nothing for an entry an option only changes, and nothing for the entries that cite the decision with `because`. Measured: two entries cite `product/mcp/decision/mcp-door-home` and no option line names them; one option of `software/ontology/decision/deterministic-first` rewords a principle many entries cite and prints none of them. `ogy impact` computes both already, so the build prints them and stores nothing: src/ogy/optioncard.py reads src/ogy/reach.py, proof in tests, and an eval ledger line or the word untested. That those citing entries become work when the answer changes is `software/ontology/decision/reason-changed-is-work`, answered and not yet built; this option only prints them. The option in force stays the no. Prior
+        art, opened: the plan command of Terraform lists what will be created, updated and destroyed before anything is applied. The words heard are in docs/thoughts/owner-inputs.md, heading 2026-12-05."}'
+      - '    Reviewed option: {"id": "whole-reach", "label": "As chosen, and under every option the review card also prints what reads each entry the option changes, and which entries cite the decision with `because`"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/remove-needs-a-reason
+      lines:
+      - 'decision/remove-needs-a-reason: "Does `ogy remove` always need a reason? — Merged rule: `ogy remove` always needs `--why`: a decision address, or plain text; an address stays required when a person had agreed; text-only reasons are listed by `dropped`."'
+      - '  Common effects: none'
+      - '  Option required: "`--why` is required: a decision address, or plain text; text-only reasons are listed by `dropped`" [proposed]'
+      - '    Proposal: {"chose": "required", "why": "Nothing may be dropped without a stated reason a person can read."}'
+      - '    Reviewed option: {"id": "required", "label": "`--why` is required: a decision address, or plain text; text-only reasons are listed by `dropped`"}'
+      - '    Additional effects: none'
+      - '  Option optional: "`--why` stays optional"'
+      - '    Reviewed option: {"id": "optional", "label": "`--why` stays optional"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "removal", "src": [{"location": "src/ogy/removal.py#remove", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 2d806949a063b04754f71caf1622d821d6356cb4e55fe02af7120b7a9da883f7
+at: '2026-12-18T16:15:06.977310+00:00'
+binding: 9fbf129cb46ac6a2fadadd5899747322131f9cdd859bfc5e9971062cace552b6

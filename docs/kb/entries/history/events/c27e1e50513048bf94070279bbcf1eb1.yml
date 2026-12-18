@@ -1,0 +1,174 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/why-own-letter: a8eeb3e7dbfc64736cdff91f9c015aced8930dc307d630099f217de62429186f
+after:
+  decision/why-own-letter: a8eeb3e7dbfc64736cdff91f9c015aced8930dc307d630099f217de62429186f
+choice:
+  decision: decision/why-own-letter
+  option: own-letter
+said: 're-confirmed: Yes, needs its own letter, never yes-all'
+receipt:
+  cards:
+  - decision/v3-working-copy-accounts
+  - decision/what-a-new-kb-starts-with
+  - decision/where-a-code-answer-lands
+  - decision/who-answered-computed
+  - decision/who-may-say-yes
+  - decision/why-own-letter
+  targets: {}
+  effects:
+    decision/v3-working-copy-accounts#one-account: f67d36b53d5f00c606f4f95daeeb41f2783a6091fe5a2ce9e618afa4a70b4873
+    decision/v3-working-copy-accounts#shared-copies: fe6c8be5b0e622fb0eb753e0f47d28220f5ba214a1e14f90fad61741772922f0
+    decision/what-a-new-kb-starts-with#actors-only: 4187425399e761c6db16496d4baaaa897ec155ff9d3420eedf9b169cc9fe6950
+    decision/what-a-new-kb-starts-with#nothing: 82fda376c1f2b62875502e7dfc46d335196e8bacafb95a5105da6168b6e0bd44
+    decision/what-a-new-kb-starts-with#as-today: 41c9bd8b0eb3fdb7f2a21142ec3eacf2a3d92c3837907b13affe7060ae3e6f64
+    decision/where-a-code-answer-lands#code-cites: ec09c06eea4c0914599c91ae8d0bd65ad405267b36e7863adeca1f3835329a8c
+    decision/where-a-code-answer-lands#kinds-only: 0b90ee12206d03cce21d3e92dbb72791e05519ba487e17744e8cd0ef46069f8a
+    decision/where-a-code-answer-lands#backfill-first: a21d64c50076dce58a198a60bfbe54d7ceca1b9d8670daa62dde52f3da1e0305
+    decision/who-answered-computed#computed: dda6b0a3edfddcff14cdbe6f2194e2fe9b150cbb89f2364a034dc4a8c01abeeb
+    decision/who-answered-computed#keep: 0e5faf431a5caf19cff7ed73aca46071000e862dae895d4f0909c1eba6606349
+    decision/who-may-say-yes#human: 94da5d3153111dc5f1ef994700bc9594b830beee820c664573c05b96c247b603
+    decision/who-may-say-yes#decides-per-layer: 98513bc01372a41444adc7ca0c1608f6a202852d125e276f91a654de78598c42
+    decision/who-may-say-yes#named-owner: 40b5c7c2a4a95e75604071167a3d105947c6e985674176c4ca8534fcc9e5ac71
+    decision/why-own-letter#own-letter: 66ce5c654fe16be34baf6adf7caabf6183112de8d0c7bfff94e35f3bddf68fd1
+    decision/why-own-letter#yes-all-ok: df0efc5de2da1a92158fde301609e0a47db88fcf54ed6f573c62777bdb1416fe
+  authority:
+    decision/v3-working-copy-accounts:
+      owner: owner
+      grants: {}
+    decision/what-a-new-kb-starts-with:
+      owner: owner
+      grants: {}
+    decision/where-a-code-answer-lands:
+      owner: owner
+      grants: {}
+    decision/who-answered-computed:
+      owner: owner
+      grants: {}
+    decision/who-may-say-yes:
+      owner: owner
+      grants: {}
+    decision/why-own-letter:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/v3-working-copy-accounts
+      lines:
+      - 'decision/v3-working-copy-accounts: "Which operating-system accounts may share one v3 working copy under the reader lock?"'
+      - '  Common effects: none'
+      - '  Option one-account: "One account per working copy, documented" [proposed]'
+      - '    Proposal: {"chose": "one-account", "heard": "One account per copy", "why": "No requirement asks for shared copies; a local CLI per account is the normal deployment; keeps the per-account lock that fixed finding 15."}'
+      - '    Reviewed option: {"id": "one-account", "label": "One account per working copy, documented"}'
+      - '    Additional effects: none'
+      - '  Option shared-copies: "Several accounts may share a working copy"'
+      - '    Reviewed option: {"id": "shared-copies", "label": "Several accounts may share a working copy"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/v3-reader-consistency"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/what-a-new-kb-starts-with
+      lines:
+      - "decision/what-a-new-kb-starts-with: \"Does `ogy init` put ogy's own modelling principle (`constitution/principle/rigid-where-checked`) and the actors owner and agent into every new product?\""
+      - '  Common effects: none'
+      - '  Option actors-only: "No principle is seeded; the actors owner and agent stay, and agents.md names product/shared/actor/owner instead of making a human actor" [proposed]'
+      - "    Proposal: {\"chose\": \"actors-only\", \"why\": \"A product's constitution holds that product's values; ogy's modelling rule is already printed by the kinds' guidance. One person keeps one identity.\"}"
+      - '    Reviewed option: {"id": "actors-only", "label": "No principle is seeded; the actors owner and agent stay, and agents.md names product/shared/actor/owner instead of making a human actor"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "Nothing is seeded; agents.md says to make both actors"'
+      - '    Reviewed option: {"id": "nothing", "label": "Nothing is seeded; agents.md says to make both actors"}'
+      - '    Additional effects: none'
+      - '  Option as-today: "As today"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/one-owner-per-fact", "decision/layers-split-business-from-technical"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/where-a-code-answer-lands
+      lines:
+      - 'decision/where-a-code-answer-lands: "`software/cli/decision/answered-uncited-is-work` lists an answered decision that sets no entry and that nothing cites. Many changed only code, which neither a kind file nor an entry can cite. What lets one stop being work?"'
+      - '  Common effects: none'
+      - '  Option code-cites: "ogy reads a citation in code (the text \"decision <address>\" in a docstring of the source files the ontology names); a decision cited by a kind file, an entry or code is not work; the 143 are cited in batches, and the rest are real work" [proposed]'
+      - '    Proposal: {"chose": "code-cites", "why": "The citations already exist in the docstrings; reading them is deterministic and leaves only real work listed."}'
+      - '    Reviewed option: {"id": "code-cites", "label": "ogy reads a citation in code (the text \"decision <address>\" in a docstring of the source files the ontology names); a decision cited by a kind file, an entry or code is not work; the 143 are cited in batches, and the rest are real work"}'
+      - '    Additional effects: none'
+      - '  Option kinds-only: "Only decisions of software/ontology are listed (a kind file can cite them); a decision that changes code stays a decision bead opened by hand"'
+      - '    Reviewed option: {"id": "kinds-only", "label": "Only decisions of software/ontology are listed (a kind file can cite them); a decision that changes code stays a decision bead opened by hand"}'
+      - '    Additional effects: none'
+      - '  Option backfill-first: "As answered, with no code citation: an agent first cites each of the 143 from the kind or entry it changed, and one that changed only code gets an entry that states its behaviour (entry-carries-it)"'
+      - '    Reviewed option: {"id": "backfill-first", "label": "As answered, with no code citation: an agent first cites each of the 143 from the kind or entry it changed, and one that changed only code gets an entry that states its behaviour (entry-carries-it)"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli", "because": ["decision/deterministic-first", "decision/earned-on-a-real-case"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/who-answered-computed
+      lines:
+      - 'decision/who-answered-computed: "Is who answered computed from `delegated`, dropping `answer.from` and `agreed.from`?"'
+      - '  Common effects: none'
+      - "  Option computed: \"Yes; an answer with `delegated` is an agent's, every other answer and agreement a person's\" [proposed]"
+      - '    Proposal: {"chose": "computed", "why": "One fact, one field."}'
+      - "    Reviewed option: {\"id\": \"computed\", \"label\": \"Yes; an answer with `delegated` is an agent's, every other answer and agreement a person's\"}"
+      - '    Additional effects: none'
+      - '  Option keep: "Keep `from` as a readable field"'
+      - '    Reviewed option: {"id": "keep", "label": "Keep `from` as a readable field"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/who-may-say-yes
+      lines:
+      - 'decision/who-may-say-yes: "Who may confirm a sentence or answer a question for the owner? — Merged rule: Only a human actor confirms; an AI decides for the owner only when the owner says so explicitly in an answer to a decision; today a person is written as human, with no name; a second human actor is a finding."'
+      - '  Common effects: none'
+      - '  Option human: "A human actor confirms; an AI decides for the owner only when the owner says so in an answer to a decision; a second human actor is a finding" [proposed]'
+      - '    Proposal: {"chose": "human", "why": "One human so far; the other two model a case nobody has met."}'
+      - '    Reviewed option: {"id": "human", "label": "A human actor confirms; an AI decides for the owner only when the owner says so in an answer to a decision; a second human actor is a finding"}'
+      - '    Additional effects: none'
+      - '  Option decides-per-layer: "An actor lists the layers it decides"'
+      - '    Reviewed option: {"id": "decides-per-layer", "label": "An actor lists the layers it decides"}'
+      - '    Additional effects: none'
+      - '  Option named-owner: "One owner is named in `ogy.yml`"'
+      - '    Reviewed option: {"id": "named-owner", "label": "One owner is named in `ogy.yml`"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "src": [{"location": "src/ogy/settle.py#_delegation", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/why-own-letter
+      lines:
+      - 'decision/why-own-letter: "Is a question that asks why a goal exists answered only by its own letter, never by yes all?"'
+      - '  Common effects: none'
+      - '  Option own-letter: "Yes: a why question needs its own letter, as a re-asked review card does" [proposed]'
+      - '    Proposal: {"chose": "own-letter", "why": "A reason is the one thing the AI cannot supply; a bulk yes would let it."}'
+      - '    Reviewed option: {"id": "own-letter", "label": "Yes: a why question needs its own letter, as a re-asked review card does"}'
+      - '    Additional effects: none'
+      - '  Option yes-all-ok: "No: yes all may answer it"'
+      - '    Reviewed option: {"id": "yes-all-ok", "label": "No: yes all may answer it"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 58c8c86bed9398c2f6a5dcc89db6642c57ce8e299d42a3c9c3473fe6dfd8bb04
+at: '2026-12-18T16:42:28.523063+00:00'
+binding: 8bc7cf880b5d7bdce639b1d4edce8c38ee368d2290edeb2306aeefd0da53b452

@@ -1,0 +1,177 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/path-scheme: 51de0988a10948ce717e5e3577a579e9ed3459f893dbf5c8c0bb4b373e5c5704
+after:
+  decision/path-scheme: 51de0988a10948ce717e5e3577a579e9ed3459f893dbf5c8c0bb4b373e5c5704
+choice:
+  decision: decision/path-scheme
+  option: path
+said: 're-confirmed: The path: scheme'
+receipt:
+  cards:
+  - decision/pain-kind
+  - decision/pain-with-goal
+  - decision/path-scheme
+  - decision/planning-choice-shows
+  - decision/pre-commit-realizes
+  - decision/prevention-built-first
+  targets:
+    term/decision: 25e030f2750acb563299a96746ed168ffba959cd86b4fd72118b40430304ad09
+  effects:
+    decision/pain-kind#not-yet: 4a2b971409718c02492756262659d6eecdb786d6b6dee2215556bd617dd3f86d
+    decision/pain-kind#now: 8bfb7f2813653a59b849f52aa90eeff72cdea2cd770409b663f54bb68d7eb8f9
+    decision/pain-with-goal#one-letter: b3111393b3a441aea7bd286598898a98e5536df77109a06d6e7c8bb1c93779d6
+    decision/pain-with-goal#two-cards: a740fa3800c141995e29be5b98b0cadf184590d4f09bd535b62afeaed3ec0bf2
+    decision/path-scheme#path: 3858a0c913e1c25e56ba45a4d2c3f0fe6d0e55dea2d7705cc629f99fa2545899
+    decision/path-scheme#keep: 0e7d9f7b4077371313e2413526d800b968ca98f4a9ebfa11e61f924171621449
+    decision/planning-choice-shows#code-check: e599ebe767fe2fc2df93b0c27b7e8c5b007282bf3fcdfc7fb05845333d5ebb17
+    decision/planning-choice-shows#close-line: a0a7a447fe64c9e62618eedb15a4a55fb88de6816c1a0802000a4980886ea901
+    decision/planning-choice-shows#both: 67436a747f9e3d69a92c6a1cac0437c43ce85f99f90c4f9bd39a8e78d3c02441
+    decision/planning-choice-shows#nothing: 7a924f0980017be1f56765cb253f7021432dedfbf153734f75499e5c3b6361c5
+    decision/pre-commit-realizes#link: ccdcc674b9704a0f5f04d337cdfb5b2746f29edbdc811afe54cff5eceeb4b804
+    decision/pre-commit-realizes#apart: 480b4555f2d524992ea7c6aa05b02ba23ec058308167b52e2545f0a10d96ed26
+    decision/prevention-built-first#ranked: ae18c7b4aa384cf62d00859a21852f9563c96916ee79a2d7d8547cb642a6f75f
+    decision/prevention-built-first#nothing: d0ffc37d5e14e3ba1956f526714e2bd9202430ff619678f027437a9eecdd3ed9
+    decision/prevention-built-first#held-back: 75dfd682fff0006a79e38285bbfbc9ba9e97e9b6249f142e3ad74a14699cb240
+  authority:
+    decision/pain-kind:
+      owner: owner
+      grants: {}
+    decision/pain-with-goal:
+      owner: owner
+      grants: {}
+    decision/path-scheme:
+      owner: owner
+      grants: {}
+    decision/planning-choice-shows:
+      owner: owner
+      grants: {}
+    decision/pre-commit-realizes:
+      owner: owner
+      grants: {}
+    decision/prevention-built-first:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/pain-kind
+      lines:
+      - 'decision/pain-kind: "Is a pain its own kind now, or does it stay inside the decision it raised, with goals citing that decision?"'
+      - '  Common effects: none'
+      - '  Option not-yet: "Not yet: a pain stays in its decision until a real case needs more"'
+      - '    Reviewed option: {"id": "not-yet", "label": "Not yet: a pain stays in its decision until a real case needs more"}'
+      - '    Additional effects: none'
+      - "  Option now: \"Now, minimal: a product kind pain, one sentence (what goes wrong for the people the product serves), no options and no other field; a goal or a decision cites it with because; a goal's reason may be a pain a person agreed to, each by its own review card, never yes all\" [proposed]"
+      - '    Proposal: {"chose": "now", "why": "Fable, second look: three real cases the decision cannot hold (two pains confirmed apart, one pain behind two entries, five sentences waiting for a yes); the kind stays one field, so no flexibility is added beyond them. Before: not-yet, from counting links instead of reading the words."}'
+      - "    Reviewed option: {\"id\": \"now\", \"label\": \"Now, minimal: a product kind pain, one sentence (what goes wrong for the people the product serves), no options and no other field; a goal or a decision cites it with because; a goal's reason may be a pain a person agreed to, each by its own review card, never yes all\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "capture"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/pain-with-goal
+      lines:
+      - "decision/pain-with-goal: \"Is a pain read from the owner's sentence and the goal that answers it asked on one review card?\""
+      - '  Common effects: none'
+      - '  Option one-letter: "A pain reading may carry one proposed goal; one letter agrees to both" [proposed]'
+      - '    Proposal: {"chose": "one-letter", "why": "One round trip; the goal is still shown and can be refused alone."}'
+      - '    Reviewed option: {"id": "one-letter", "label": "A pain reading may carry one proposed goal; one letter agrees to both"}'
+      - '    Additional effects: none'
+      - '  Option two-cards: "Two review cards in turn, as `product/capture/decision/pain-kind` says now"'
+      - '    Reviewed option: {"id": "two-cards", "label": "Two review cards in turn, as `product/capture/decision/pain-kind` says now"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/agent-guesses-next-step", "decision/starter-card"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/path-scheme
+      lines:
+      - "decision/path-scheme: \"Is the uri scheme for a file of the repository, in an answer's `where`, `path:`?\""
+      - '  Common effects: none'
+      - '  Option path: "`path:`" [proposed]'
+      - '    Proposal: {"chose": "path", "why": "The place is a repository path, not a file URL."}'
+      - '    Reviewed option: {"id": "path", "label": "`path:`"}'
+      - '    Additional effects: none'
+      - '  Option keep: "Keep `file:`"'
+      - '    Reviewed option: {"id": "keep", "label": "Keep `file:`"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/planning-choice-shows
+      lines:
+      - 'decision/planning-choice-shows: "What makes a design choice taken while planning a ticket visible: a check on code that adds a door or dependency with no entry, a line required to close the ticket, both, or nothing?"'
+      - '  Common effects: none'
+      - '  Option code-check: "A check on code that adds a command, route, dependency or setting with no entry"'
+      - '    Reviewed option: {"id": "code-check", "label": "A check on code that adds a command, route, dependency or setting with no entry"}'
+      - '    Additional effects: none'
+      - '  Option close-line: "A line required to close a ticket: the decisions made, or none"'
+      - '    Reviewed option: {"id": "close-line", "label": "A line required to close a ticket: the decisions made, or none"}'
+      - '    Additional effects: none'
+      - '  Option both: "Both the code check and the closing line" [proposed]'
+      - '    Proposal: {"chose": "both", "heard": "Decisions taken while planning a ticket may go unrecognized and lost, and the code then changes without control.", "why": "The code check sees four kinds of choice without anyone remembering, and the closing line covers the rest; each alone leaves a gap the other fills."}'
+      - '    Reviewed option: {"id": "both", "label": "Both the code check and the closing line"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "Neither: agent discipline stays the only guard"'
+      - '    Reviewed option: {"id": "nothing", "label": "Neither: agent discipline stays the only guard"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["pain/agents-decide-apart", "decision/deterministic-first", "decision/error-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/pre-commit-realizes
+      lines:
+      - 'decision/pre-commit-realizes: "Does the pre-commit check realize the capability `product/checks/capability/check-the-kb`?"'
+      - '  Common effects: none'
+      - '  Option link: "Yes: `product/checks/workflow/pre-commit-check` realizes `product/checks/capability/check-the-kb`" [proposed]'
+      - '    Proposal: {"chose": "link", "why": "Closes two rows at once: the workflow gets its why and the capability its workflow."}'
+      - '    Reviewed option: {"id": "link", "label": "Yes: `product/checks/workflow/pre-commit-check` realizes `product/checks/capability/check-the-kb`"}'
+      - '    Additional effects: none'
+      - '  Option apart: "No: it realizes nothing; the applier takes the link out with this decision as the reason (an option cannot set a single link to null yet, bead ogy-o4a)"'
+      - '    Reviewed option: {"id": "apart", "label": "No: it realizes nothing; the applier takes the link out with this decision as the reason (an option cannot set a single link to null yet, bead ogy-o4a)"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "checks"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/prevention-built-first
+      lines:
+      - 'decision/prevention-built-first: "Rules the owner answered to hold how decisions are written wait unbuilt while new decisions are written, and those decisions repeat the faults the rules would catch. Do new decisions stay out of review rounds until that build is done? — Merged rule: The do-now line names an unbuilt rule that an answered decision set to hold decisions or review rounds ahead of all other work except a finding; a new decision is listed in review rounds unless its own proposed check rule is unbuilt."'
+      - '  Common effects: none'
+      - '  Option ranked: "New decisions enter review rounds, except one whose own proposed check rule is unbuilt; the do-now line names that build ahead of other work except a finding" [proposed]'
+      - '    Proposal: {"chose": "ranked", "heard": "The owner asked Fable to design the holding rules.", "why": "The hold hides decisions that set nothing and stalls on a rule waiting for the owner; a built rule checks every waiting decision anyway."}'
+      - '    Reviewed option: {"id": "ranked", "label": "New decisions enter review rounds, except one whose own proposed check rule is unbuilt; the do-now line names that build ahead of other work except a finding"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "As today: build and new decisions go in any order"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: build and new decisions go in any order"}'
+      - '    Additional effects: none'
+      - '  Option held-back: "While a rule an answered decision set to hold decisions or review rounds is unbuilt, a new decision is written but held out of review rounds; starter review cards excepted"'
+      - '    Reviewed option: {"id": "held-back", "label": "While a rule an answered decision set to hold decisions or review rounds is unbuilt, a new decision is written but held out of review rounds; starter review cards excepted"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "capture", "because": ["decision/fix-the-class"], "src": [{"location": "src/ogy/held.py#holding", "revision": "unknown"}, {"location": "src/ogy/donow.py#_classes", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+  meaning: 297ff9f9239eb7a97e600e1e131908e77b49d83aee45c67b4d6564c6b1fae66f
+at: '2026-12-18T16:06:22.187259+00:00'
+binding: 0a1c80e788136a981faf2c565a8670a74d4d40e16e3ff66737adeb32af8035e7

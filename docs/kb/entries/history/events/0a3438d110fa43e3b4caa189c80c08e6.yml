@@ -1,0 +1,158 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/starter-card-reason: 240b3999c7c5d509ee4dd2b349df08e7ae40ec3268bc4dc8661b8e84d8e33780
+after:
+  decision/starter-card-reason: 240b3999c7c5d509ee4dd2b349df08e7ae40ec3268bc4dc8661b8e84d8e33780
+choice:
+  decision: decision/starter-card-reason
+  option: unknown-waits
+said: 're-confirmed: Owed as unknown, a side wait that stops nothing'
+receipt:
+  cards:
+  - decision/split-the-ontology-area
+  - decision/staged-changes-home
+  - decision/starter-card
+  - decision/starter-card-reason
+  - decision/sweep-findings-rewritten
+  targets:
+    term/decision: 25e030f2750acb563299a96746ed168ffba959cd86b4fd72118b40430304ad09
+  effects:
+    decision/split-the-ontology-area#split: 0ac92b745d39daaca23e85ddd3b7984cc54d3d6799078bcf91c77e5ccba59a3b
+    decision/split-the-ontology-area#keep: e7fc0eb12ce7af526100b1a8eda91e22cb43788f962bda04f18e1e34ac0f44be
+    decision/staged-changes-home#kb-proposals: c80b28f5a908e4a6c91bd55d499f427eee0bbf868c4392e32685f7c9bf36b5e8
+    decision/staged-changes-home#staging-file: e2ff1d280890aebcc55bb0ab851adb67836e926d7b165c26fd6f1e2e073aaeea
+    decision/staged-changes-home#memory-only: f11029d59fff8bb9188317489fafef587dc1f8e7c2ab7e9551a0dd7b8e7cf18a
+    decision/starter-card#starter-card: 3bdf648fbbb6c9a926344577c92942cd57b41199423b88fa02f4f71f1f059c21
+    decision/starter-card#per-class: cf90f941613ea0651dfbbcf8ebee56cc6583cb6f4bdf4c8656ff1c9226f63b1e
+    decision/starter-card#as-today: 5b778b16f6f2e0ae95408ef98fc54df44b11f9946ed3a284f99c3fd3e3b0a448
+    decision/starter-card-reason#heard-is-reason: b1b7a1daa5376849ddd810ec21b74d98ffd2e19c3b4d592e5da001ec267359ef
+    decision/starter-card-reason#invented-principle: af632bd28fa70f7948ee92886c24ab0b9c48d2628e43339311523e47c462142c
+    decision/starter-card-reason#unknown-waits: 41e116b0205ceea775d3cdc04228049149ae5a41adffe0a0c51f946701b1e4fc
+    decision/sweep-findings-rewritten#rewrite-then-review: 9513a1dc3edfde95fba64da6aaea6743074318b38bf1d72cd75834e2c42c52a3
+    decision/sweep-findings-rewritten#card-each: 7b544f22320ff8dc631fd962efd81814bb23b443f6c7c5457edc4630b60f232f
+    decision/sweep-findings-rewritten#not-now: 6b23bf32a6af16d3d2912db35fda403a69ad2b58081fc65759e48809fda0bb2a
+  authority:
+    decision/split-the-ontology-area:
+      owner: owner
+      grants: {}
+    decision/staged-changes-home:
+      owner: owner
+      grants: {}
+    decision/starter-card:
+      owner: owner
+      grants: {}
+    decision/starter-card-reason:
+      owner: owner
+      grants: {}
+    decision/sweep-findings-rewritten:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/split-the-ontology-area
+      lines:
+      - 'decision/split-the-ontology-area: "`software/ontology` holds nearly half of all decisions and nearly every entry in the known duplicate chains. Is it split into smaller areas?"'
+      - '  Common effects: none'
+      - '  Option split: "An agent proposes four to six areas, each with its area file, as one decision; after your yes it moves each entry with ogy move" [proposed]'
+      - '    Proposal: {"chose": "split", "why": "An area is the unit an agent reads whole; one area holding nearly half the decisions is where the duplicates are."}'
+      - '    Reviewed option: {"id": "split", "label": "An agent proposes four to six areas, each with its area file, as one decision; after your yes it moves each entry with ogy move"}'
+      - '    Additional effects: none'
+      - '  Option keep: "Keep one area"'
+      - '    Reviewed option: {"id": "keep", "label": "Keep one area"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/write-plan"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/staged-changes-home
+      lines:
+      - 'decision/staged-changes-home: "Until the owner accepts a change the agent has prepared, where is it kept?"'
+      - '  Common effects: none'
+      - '  Option kb-proposals: "In the knowledge base itself, as proposals on decisions; the board shows pending proposals as the preview and what waits for the owner is computed from them" [proposed]'
+      - '    Proposal: {"chose": "kb-proposals", "heard": "Wants to see the staged requirement on the board and answer later.", "why": "It uses the existing proposal rule, adds no second store of facts, and survives a restart."}'
+      - '    Reviewed option: {"id": "kb-proposals", "label": "In the knowledge base itself, as proposals on decisions; the board shows pending proposals as the preview and what waits for the owner is computed from them"}'
+      - '    Additional effects: none'
+      - '  Option staging-file: "In a staging file beside the knowledge base that the board reads and an accept step writes into it"'
+      - '    Reviewed option: {"id": "staging-file", "label": "In a staging file beside the knowledge base that the board reads and an accept step writes into it"}'
+      - '    Additional effects: none'
+      - '  Option memory-only: "In the memory of the running server only"'
+      - '    Reviewed option: {"id": "memory-only", "label": "In the memory of the running server only"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "viewing"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/starter-card
+      lines:
+      - 'decision/starter-card: "What does an agent write first when the person says one sentence (an idea, a pain, a task, a complaint, a tech change)?"'
+      - '  Common effects: none'
+      - '  Option starter-card: "One decision that heard the sentence; its options are the readings: a pain to relieve, a result wanted without a pain, a change to what exists, or a plain task (null)" [proposed]'
+      - '    Proposal: {"chose": "starter-card", "heard": "Asked whether any entry change is a healthy start, or some starters should be prevented", "why": "The one judgement, how to read the sentence, lands as a card the owner confirms; it uses sets, heard and null only."}'
+      - '    Reviewed option: {"id": "starter-card", "label": "One decision that heard the sentence; its options are the readings: a pain to relieve, a result wanted without a pain, a change to what exists, or a plain task (null)"}'
+      - '    Additional effects: none'
+      - '  Option per-class: "A recipe per starter class; the agent classifies the sentence silently and follows the recipe"'
+      - '    Reviewed option: {"id": "per-class", "label": "A recipe per starter class; the agent classifies the sentence silently and follows the recipe"}'
+      - '    Additional effects: none'
+      - '  Option as-today: "As today: the agent picks a kind from ogy kinds --map"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: the agent picks a kind from ogy kinds --map"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/agent-guesses-next-step"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/starter-card-reason
+      lines:
+      - "decision/starter-card-reason: \"What is the reason of a decision that only heard the owner's sentence: the sentence, a reason owed as unknown, or an invented principle? — Merged rule: A new decision that heard a sentence may carry because unknown, which waits on the side line until answered; the sentence stays in heard as its source, never as its reason.\""
+      - '  Common effects: none'
+      - '  Option heard-is-reason: "The sentence heard counts as its reason: no because needed when heard is set and its options set a pain or a goal"'
+      - '    Reviewed option: {"id": "heard-is-reason", "label": "The sentence heard counts as its reason: no because needed when heard is set and its options set a pain or a goal"}'
+      - '    Additional effects: none'
+      - '  Option invented-principle: "As today: it cites an invented principle or is saved with none"'
+      - '    Reviewed option: {"id": "invented-principle", "label": "As today: it cites an invented principle or is saved with none"}'
+      - '    Additional effects: none'
+      - '  Option unknown-waits: "Its reason is owed: because unknown, a side wait that stops nothing until the owner answers" [proposed]'
+      - '    Proposal: {"chose": "unknown-waits", "heard": "A decision mapped to nothing is a problem", "why": "Source and rationale are two things; unknown reuses a wait ogy already has and keeps because honest. Close second: the sentence as reason, simpler but it blurs source and rationale."}'
+      - '    Reviewed option: {"id": "unknown-waits", "label": "Its reason is owed: because unknown, a side wait that stops nothing until the owner answers"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "kind-model", "because": ["decision/decision-names-its-reasons", "decision/from-pain-to-built"], "src": [{"location": "src/ogy/requires.py#_heard_unknown", "revision": "unknown"}, {"location": "src/ogy/donow.py#relayed", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/sweep-findings-rewritten
+      lines:
+      - 'decision/sweep-findings-rewritten: "The sweep found about 30 earlier rules, decided lines and instruction lines that a later answer already changed, and about 20 merge candidates. How are they fixed?"'
+      - '  Common effects: none'
+      - '  Option rewrite-then-review: "An agent checks each finding, rewrites the earlier entry to match the later answer with it in `because`, and removes a merged one with --why; each comes back to you as changed" [proposed]'
+      - '    Proposal: {"chose": "rewrite-then-review", "why": "Each later answer is already yours; the rewrite builds it, and the changed-since-agreed list shows you every one."}'
+      - '    Reviewed option: {"id": "rewrite-then-review", "label": "An agent checks each finding, rewrites the earlier entry to match the later answer with it in `because`, and removes a merged one with --why; each comes back to you as changed"}'
+      - '    Additional effects: none'
+      - '  Option card-each: "Each pair comes to you as one re-asked review card before anything changes"'
+      - '    Reviewed option: {"id": "card-each", "label": "Each pair comes to you as one re-asked review card before anything changes"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: they wait until neighbours-at-put is built"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: they wait until neighbours-at-put is built"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/later-answer-changes-an-earlier-set"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 1639fa066a7dc418d2a210b08d79faefb1f96ed624253325e4027c2e5dea9e21
+at: '2026-12-18T16:28:44.219653+00:00'
+binding: fd8755d47de9faf589c0f5bf43a9b2bc2b2813fd63796495c587a1d43d95a045

@@ -1,0 +1,213 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/kind-likeness: 3562c72e59a703452dae8f2f33b4791cdb6ac68cdc6e43cbdbb7468075afdd09
+after:
+  decision/kind-likeness: 3562c72e59a703452dae8f2f33b4791cdb6ac68cdc6e43cbdbb7468075afdd09
+choice:
+  decision: decision/kind-likeness
+  option: lines
+said: 're-confirmed: Yes, one "like" and one "unlike" line'
+receipt:
+  cards:
+  - decision/interface-includes
+  - decision/interface-kind
+  - decision/interface-layer
+  - decision/interface-shows-accepts
+  - decision/kind-guidance
+  - decision/kind-likeness
+  - decision/layer-direction
+  targets: {}
+  effects:
+    decision/interface-includes#includes: 3edbbdf84c0790b1afa00a5cd4105e980a0d0a0619fc92f82c1cf563f5c3ede7
+    decision/interface-includes#none: 2077ffb4379b5f42ddb5437e56767018ac44264fd4562888acedfab44ac8cd56
+    decision/interface-kind#interface: ea5c833e48f82aeccab77ef4bb241031115deb9221e8479af3c0ec57a07b5f99
+    decision/interface-kind#keep: 75850e52b3d31bba8a18acb929fe84443c1704b279addefec0ec325da73f45c8
+    decision/interface-layer#software: 5c01de0b27772d5cb0ab282668081a9f1ba10139af18793eff3b94a7a9467b1d
+    decision/interface-layer#product: 9aceb68b9e9030a14110a5a6dfdec655fd350649747834bd465fbf9f399083c6
+    decision/interface-layer#split: 5cd3b6e17a92f2cd72ab96f179a64fcd3bfb59bc07be771b4a7105e8d3362a0f
+    decision/interface-layer#design-layer: 818d0b7d734f8eebc1a27b78c6fa9c19991c792401d4fdccef50ed9e693f166c
+    decision/interface-layer#both-layers: 61be88e7a2c839de7566b8a1a99a58616649e86011426ee955e69c40992dfcb3
+    decision/interface-layer#product-only: b1e1e8cdd9ef4f956c9d26e258f0fc97f46718d71bd91f9322c19adb163f6428
+    decision/interface-shows-accepts#links: 1bfefda36241b7decf609bed518048749398ed656d01261e7aa809a998d05906
+    decision/interface-shows-accepts#step-shows: e9bb39504639fc62e802712bf472b112938786ca2cf66d9f91a8e5417a208d21
+    decision/interface-shows-accepts#step-first: e120c8e6d09c8f17222736b0cb9935a92e1b94ffd33da313f7ea501bf6d3a186
+    decision/interface-shows-accepts#step-and-interface: bee9eac83db8eddae7081bd17a6ae06c880c13f336932ddbd04ef16063d7b449
+    decision/kind-guidance#in-kind-files: 704b9c24c4dd1ea5d36d34a3f61877936162d9588f5c0f4e5d89247367fefd3b
+    decision/kind-guidance#in-docs: e31366aad1dc088f5185a3e78d49a51050dcbd884dfd40b60c19148979796d7a
+    decision/kind-likeness#lines: 7d002d1eeb47e43c0530a16c005e0b19d3750eeb492b705a6d1b160bfbc1639d
+    decision/kind-likeness#none: b75bdd43ba1bba3d3beaa3065b3ce84ed71c954794314ae05187141446f9b398
+    decision/layer-direction#never: 2246d2b5641929e02e715d52192132ddeba0b5f63772000e8438239f26c8f700
+    decision/layer-direction#listed: 45d561e1eff459a4d4ca4a246f84a6dbd4512009be2d1fc61790cbbbc0f4d90b
+    decision/layer-direction#allowed: 5c9751397c02fcef51736864c810348b1c8216219935a77e904015d38d5e83a3
+  authority:
+    decision/interface-includes:
+      owner: owner
+      grants: {}
+    decision/interface-kind:
+      owner: owner
+      grants: {}
+    decision/interface-layer:
+      owner: owner
+      grants: {}
+    decision/interface-shows-accepts:
+      owner: owner
+      grants: {}
+    decision/kind-guidance:
+      owner: owner
+      grants: {}
+    decision/kind-likeness:
+      owner: owner
+      grants: {}
+    decision/layer-direction:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/interface-includes
+      lines:
+      - 'decision/interface-includes: "How does a page hold the parts inside it?"'
+      - '  Common effects: none'
+      - '  Option includes: "includes links to the interfaces inside it, a content input, never a cycle (link-cycle, from `acyclic:` in the kind file)" [proposed]'
+      - '    Proposal: {"chose": "includes", "why": "A changed card makes the pages that include it work, and a cycle is caught by a generic check."}'
+      - '    Reviewed option: {"id": "includes", "label": "includes links to the interfaces inside it, a content input, never a cycle (link-cycle, from `acyclic:` in the kind file)"}'
+      - '    Additional effects: none'
+      - '  Option none: "No link between pages and their parts"'
+      - '    Reviewed option: {"id": "none", "label": "No link between pages and their parts"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/interface-kind
+      lines:
+      - 'decision/interface-kind: "Are view and command one kind, interface, in the ArchiMate sense?"'
+      - '  Common effects: none'
+      - '  Option interface: "One kind, interface: where an actor reaches the product; like an ArchiMate application interface, unlike a UML, Java or TypeScript interface" [proposed]'
+      - '    Proposal: {"chose": "interface", "why": "One concept, one kind; a screen and a CLI command for one step are the same construct."}'
+      - '    Reviewed option: {"id": "interface", "label": "One kind, interface: where an actor reaches the product; like an ArchiMate application interface, unlike a UML, Java or TypeScript interface"}'
+      - '    Additional effects: none'
+      - '  Option keep: "Keep view and command apart"'
+      - '    Reviewed option: {"id": "keep", "label": "Keep view and command apart"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/interface-layer
+      lines:
+      - 'decision/interface-layer: "Is an interface a software entry, a product entry, two kinds (what a person meets and how it is built), or an entry of a third design layer?"'
+      - '  Common effects: none'
+      - '  Option software: "Stays a software kind: one built point of reach in one form"'
+      - '    Reviewed option: {"id": "software", "label": "Stays a software kind: one built point of reach in one form"}'
+      - '    Additional effects: none'
+      - '  Option product: "Moves to the product layer"'
+      - '    Reviewed option: {"id": "product", "label": "Moves to the product layer"}'
+      - '    Additional effects: none'
+      - '  Option split: "Two kinds: a product one for what a person meets, a software one for how it is built"'
+      - '    Reviewed option: {"id": "split", "label": "Two kinds: a product one for what a person meets, a software one for how it is built"}'
+      - '    Additional effects: none'
+      - '  Option design-layer: "A third layer, design, between product and software, holding interfaces"'
+      - '    Reviewed option: {"id": "design-layer", "label": "A third layer, design, between product and software, holding interfaces"}'
+      - '    Additional effects: none'
+      - '  Option both-layers: "A kind of both layers, as actor is: an interface that serves a product step lives in product, also when it serves a software step too; one that serves only software steps, or shows or accepts a software entity, lives in software; one that serves no step, in the layer of the actors it allows. No new kind and no new field"'
+      - '    Reviewed option: {"id": "both-layers", "label": "A kind of both layers, as actor is: an interface that serves a product step lives in product, also when it serves a software step too; one that serves only software steps, or shows or accepts a software entity, lives in software; one that serves no step, in the layer of the actors it allows. No new kind and no new field"}'
+      - '    Additional effects: none'
+      - '  Option product-only: "A product kind only: an interface is where an actor outside the product reaches it, whatever its form (web, cli, http, mcp, message, file); the kind file says layers: product, so a software address is refused at write. A contract between two of our own parts is not an interface (see own-part-contracts)" [proposed]'
+      - "    Proposal: {\"chose\": \"product-only\", \"heard\": \"Every interface is where something outside reaches the system; MCP is product-facing too.\", \"why\": \"The both-layers rule gives two answers for 5 of 26 interfaces (they serve product steps and show software/viewing entities), and product may not name software. Only 2 of 26 serve software steps alone, and both reach an outside party (Git, an MCP client). One layer per kind needs no judgement per entry. Cost: 26 moves and 23 links to repair. Before: both-layers (third pass); moved by the zero-base pass on the owner's view that every interface faces the outside.\"}"
+      - '    Reviewed option: {"id": "product-only", "label": "A product kind only: an interface is where an actor outside the product reaches it, whatever its form (web, cli, http, mcp, message, file); the kind file says layers: product, so a software address is refused at write. A contract between two of our own parts is not an interface (see own-part-contracts)"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/interface-shows-accepts
+      lines:
+      - 'decision/interface-shows-accepts: "How does an interface say what it shows and what it takes in?"'
+      - '  Common effects: none'
+      - '  Option links: "shows and accepts link to entities and attributes (content inputs); one that only shows may serve no step, one that accepts or offers serves a step" [proposed]'
+      - '    Proposal: {"chose": "links", "why": "Kept as answered. Interfaces serving one step differ in content: 11 on inspect-kb read; in the tool library borrow-cli accepts parts while borrow-page shows the tool. A step field would be a second home for one fact (one-owner-per-fact). If interface-layer is answered both-layers, shown content has a product home."}'
+      - '    Reviewed option: {"id": "links", "label": "shows and accepts link to entities and attributes (content inputs); one that only shows may serve no step, one that accepts or offers serves a step"}'
+      - '    Additional effects: none'
+      - "  Option step-shows: \"A step's shows field\""
+      - "    Reviewed option: {\"id\": \"step-shows\", \"label\": \"A step's shows field\"}"
+      - '    Additional effects: none'
+      - '  Option step-first: "A step says what its actor is shown and gives; an interface serving it takes both from the step, as it takes who may use it; its own shows and accepts stay for one that serves no step"'
+      - '    Reviewed option: {"id": "step-first", "label": "A step says what its actor is shown and gives; an interface serving it takes both from the step, as it takes who may use it; its own shows and accepts stay for one that serves no step"}'
+      - '    Additional effects: none'
+      - '  Option step-and-interface: "A step says what its actor is shown and gives, in product entities; an interface keeps shows and accepts for what only the build has"'
+      - '    Reviewed option: {"id": "step-and-interface", "label": "A step says what its actor is shown and gives, in product entities; an interface keeps shows and accepts for what only the build has"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/kind-guidance
+      lines:
+      - 'decision/kind-guidance: "Where does an agent read how to decide between kinds (when a variation is a new actor, an attribute or a lifecycle state), and what does `ogy intro` print of it? — Merged rule: Every kind file in the ontology carries a short `guidance:` text, how to decide when to use the kind (for example when a variation is a new actor, an attribute or a lifecycle state; renaming or adding actors later is normal); `ogy kinds <kind>` prints it, and `ogy intro` prints pointers to the `ogy kinds` to read, not every guidance."'
+      - '  Common effects: none'
+      - '  Option in-kind-files: "Every kind file carries a short `guidance:`; `ogy kinds <kind>` prints it; `ogy intro` prints pointers to it" [proposed]'
+      - '    Proposal: {"chose": "in-kind-files", "heard": "Every kind file gets guidance; intro points to it rather than printing it all.", "why": "The guidance sits next to the shape it explains, ships with the ontology and is read with one `ogy kinds` call; intro stays short with pointers."}'
+      - '    Reviewed option: {"id": "in-kind-files", "label": "Every kind file carries a short `guidance:`; `ogy kinds <kind>` prints it; `ogy intro` prints pointers to it"}'
+      - '    Additional effects: none'
+      - '  Option in-docs: "Guidance only in docs/guidance.md and the capture skill"'
+      - '    Reviewed option: {"id": "in-docs", "label": "Guidance only in docs/guidance.md and the capture skill"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/kind-likeness
+      lines:
+      - 'decision/kind-likeness: "Does each kind say which mainstream notion it is like and which of the same name it is not?"'
+      - '  Common effects: none'
+      - '  Option lines: "like and unlike, one line each, printed by kinds, the map and the glossary" [proposed]'
+      - "    Proposal: {\"chose\": \"lines\", \"why\": \"An agent's prior knowledge is the cheapest guidance; the unlike line stops the near miss.\"}"
+      - '    Reviewed option: {"id": "lines", "label": "like and unlike, one line each, printed by kinds, the map and the glossary"}'
+      - '    Additional effects: none'
+      - '  Option none: "No such lines"'
+      - '    Reviewed option: {"id": "none", "label": "No such lines"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/layer-direction
+      lines:
+      - 'decision/layer-direction: "May a product entry link to a software entry?"'
+      - '  Common effects: none'
+      - '  Option never: "Never: a link stays in its layer or names an earlier one; software names product (an error)" [proposed]'
+      - '    Proposal: {"chose": "never", "why": "It is what the layer principle says."}'
+      - '    Reviewed option: {"id": "never", "label": "Never: a link stays in its layer or names an earlier one; software names product (an error)"}'
+      - '    Additional effects: none'
+      - '  Option listed: "Never for new links; existing ones are listed as work"'
+      - '    Reviewed option: {"id": "listed", "label": "Never for new links; existing ones are listed as work"}'
+      - '    Additional effects: none'
+      - '  Option allowed: "Allowed; the layers are folders only"'
+      - '    Reviewed option: {"id": "allowed", "label": "Allowed; the layers are folders only"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: fabd3462801a9ff0d15c32024879a1571c7f50c8e56eada71a78baac2370349a
+at: '2026-12-18T15:48:29.508944+00:00'
+binding: add5d5c84768868f28edebd28e7ebec019cbdfc6b72b301ab9c659b68ed383c3

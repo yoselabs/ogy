@@ -1,0 +1,143 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/heard-is-a-field: ccff5b8b1e7ba07cb0731682d894d637deb00379dab57d081d2381526728d08a
+after:
+  decision/heard-is-a-field: ccff5b8b1e7ba07cb0731682d894d637deb00379dab57d081d2381526728d08a
+choice:
+  decision: decision/heard-is-a-field
+  option: field
+said: 're-confirmed: Yes, a short text field; the heard kind goes'
+receipt:
+  cards:
+  - decision/goal-reason-in-option
+  - decision/guard-is-a-case
+  - decision/heard-is-a-field
+  - decision/inbox-empties
+  - decision/init-adapts
+  targets: {}
+  effects:
+    decision/goal-reason-in-option#in-option: cf6fa9b867555f3aa64c3b9face4e2fd213635c9bbe1ae8a58847bad86839076
+    decision/goal-reason-in-option#after: 2670f0133e81c36779051b7a0a927d32099e0db3f96ed247b7bde9d18a065507
+    decision/guard-is-a-case#delete: c72ecf8a6f9f493006e6010e61e52b84c7f771a24ef785dcc7c46c261bf77418
+    decision/guard-is-a-case#across-layers: 8932c54964af0e4476c3ed55c722233ed45710d187c1843b9478d66d4b97e65b
+    decision/guard-is-a-case#keep: f50e196473455b0f4dac229ac03be554acce4ccb70a884491473004da4998339
+    decision/heard-is-a-field#field: aec7da3401c6bc0491f156bf5d8cfe26d3b341a4c1ca2112b2234c9beeb3da90
+    decision/heard-is-a-field#keep: 744005a239ecc3f9c140e2da7085c30062bcc681393641690d878851496f6d42
+    decision/inbox-empties#work: dfbe2377cbd37ef9df08a143fef952ed029c7b072e6e1b44d59046b413a79c46
+    decision/inbox-empties#nothing: 52d32b6d5092cd6bc608908f922a93ab4f40bc61dc9d9c719f4cb9fb3d33c078
+    decision/init-adapts#adaptive: f7b8db5e4b2ae37aee84520388eb5368334c233e39333accb5f900af28195960
+    decision/init-adapts#built-in: 9635fd6bb1f908d699cee1055e063ab8007d0dc32542d097fc2bea330ab789ee
+  authority:
+    decision/goal-reason-in-option:
+      owner: owner
+      grants: {}
+    decision/guard-is-a-case:
+      owner: owner
+      grants: {}
+    decision/heard-is-a-field:
+      owner: owner
+      grants: {}
+    decision/inbox-empties:
+      owner: owner
+      grants: {}
+    decision/init-adapts:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/goal-reason-in-option
+      lines:
+      - 'decision/goal-reason-in-option: "The starter decision sets a goal, and its `because` is written after the answer. Should an option that sets a goal give its reason in the same option?"'
+      - '  Common effects: none'
+      - '  Option in-option: "An option that sets a goal gives its `because` (the pain, or [unknown]) in the same option; missing is refused" [proposed]'
+      - '    Proposal: {"chose": "in-option", "heard": "Find every similar case and fix it all; preventive detection is our constitution.", "why": "The goal never exists without its reason, even for a moment."}'
+      - '    Reviewed option: {"id": "in-option", "label": "An option that sets a goal gives its `because` (the pain, or [unknown]) in the same option; missing is refused"}'
+      - '    Additional effects: none'
+      - '  Option after: "As today: the reason is put after the answer"'
+      - '    Reviewed option: {"id": "after", "label": "As today: the reason is put after the answer"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/guard-is-a-case
+      lines:
+      - 'decision/guard-is-a-case: "Does the guard kind stay, or is a refusal a case that leads to a failure end?"'
+      - '  Common effects: none'
+      - "  Option delete: \"Delete guard: a refusal is a case to a failure end; who may act is the step's actor; every condition reads at least one entry\" [proposed]"
+      - '    Proposal: {"chose": "delete", "why": "One home per question."}'
+      - "    Reviewed option: {\"id\": \"delete\", \"label\": \"Delete guard: a refusal is a case to a failure end; who may act is the step's actor; every condition reads at least one entry\"}"
+      - '    Additional effects: none'
+      - '  Option across-layers: "Keep guard only for a software entry refusing a product step"'
+      - '    Reviewed option: {"id": "across-layers", "label": "Keep guard only for a software entry refusing a product step"}'
+      - '    Additional effects: none'
+      - '  Option keep: "Keep guard as it is and fix its workflow form"'
+      - '    Reviewed option: {"id": "keep", "label": "Keep guard as it is and fix its workflow form"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/heard-is-a-field
+      lines:
+      - 'decision/heard-is-a-field: "Is what the owner said that a proposal rests on a text field of the proposal, instead of a part kind of its own?"'
+      - '  Common effects: none'
+      - '  Option field: "`heard` is a text field of the proposal, a short paraphrase; the heard kind goes" [proposed]'
+      - '    Proposal: {"chose": "field", "why": "One kind fewer and the same card; nothing read the part but its one field."}'
+      - '    Reviewed option: {"id": "field", "label": "`heard` is a text field of the proposal, a short paraphrase; the heard kind goes"}'
+      - '    Additional effects: none'
+      - '  Option keep: "Keep heard as a part with `said`"'
+      - '    Reviewed option: {"id": "keep", "label": "Keep heard as a part with `said`"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/inbox-empties
+      lines:
+      - 'decision/inbox-empties: "After the answer the agent moves the starter decision out of the inbox; nothing checks it did. Should an answered starter decision still in the inbox be work?"'
+      - '  Common effects: none'
+      - '  Option work: "An answered decision or entry still in an inbox area is work: move it; ogy move also carries its null addresses" [proposed]'
+      - '    Proposal: {"chose": "work", "heard": "Find every similar case and fix it all; preventive detection is our constitution.", "why": "The inbox is a queue; an answered item left there is a step skipped."}'
+      - '    Reviewed option: {"id": "work", "label": "An answered decision or entry still in an inbox area is work: move it; ogy move also carries its null addresses"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "As today"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "checks", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/init-adapts
+      lines:
+      - 'decision/init-adapts: "What does `ogy init` write when the knowledge base is new, and what does it do when one exists? — Merged rule: `ogy init` writes the actors owner (human) and agent (ai) in product/shared as ordinary entries nobody has agreed; it adapts like a migration: with nothing there it creates, with something there it finds what is missing or outdated and addresses it, and it never re-adds what was removed."'
+      - '  Common effects: none'
+      - '  Option adaptive: "Starter actors owner and agent as ordinary entries; init creates what is missing and migrates what exists" [proposed]'
+      - '    Proposal: {"chose": "adaptive", "heard": "init creates what is missing and migrates what exists.", "why": "Ordinary entries can be renamed, agreed and removed like any other; a built-in would be a second source of actors."}'
+      - '    Reviewed option: {"id": "adaptive", "label": "Starter actors owner and agent as ordinary entries; init creates what is missing and migrates what exists"}'
+      - '    Additional effects: none'
+      - '  Option built-in: "Built-in starter actors read from the package; init writes none"'
+      - '    Reviewed option: {"id": "built-in", "label": "Built-in starter actors read from the package; init writes none"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "setup"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 9b89bce040a23421ceaff3abcd4c641c3e6dedb2d78ede982081d47d13a8cd69
+at: '2026-12-18T15:40:43.265286+00:00'
+binding: 6858c6aa36934e2f91a9dccf8d7a207dff519d147c4ccfda6532a5a574cde601

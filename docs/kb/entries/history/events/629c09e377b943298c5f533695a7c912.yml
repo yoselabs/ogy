@@ -1,0 +1,186 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/detail-sentence: 0f3108d3fa09066e3019d80345156622ab8ef333a50bbd4f1a28d30f9accb46c
+after:
+  decision/detail-sentence: 0f3108d3fa09066e3019d80345156622ab8ef333a50bbd4f1a28d30f9accb46c
+choice:
+  decision: decision/detail-sentence
+  option: heard-entry
+said: 're-confirmed: No; it becomes an entry that stops nothing'
+receipt:
+  cards:
+  - decision/detail-sentence
+  - decision/do-now
+  - decision/duplicate-decisions
+  - decision/earned-entry-evidence
+  - decision/effect-do-words
+  - decision/engine-names-in-yaml
+  targets: {}
+  effects:
+    decision/detail-sentence#heard-entry: 5ced5b1f82e7e511d0fd1cd64fbf5d937672fc78d88922c7f719441468e578bf
+    decision/detail-sentence#card: 1e4f4acb55db5540ba760e7cad36466423337b8e865333262ed94c6e0747bf35
+    decision/do-now#head-line: 9333d3e97b30b5b54de79d01bb6f3e560a64977a0cb5182071b1de639a67383b
+    decision/do-now#next-command: 62bbc5932912a2bf3796ff50aa738bee57cec2cbbbd0a4370b617768279b127b
+    decision/do-now#as-today: 50225c20a8c893c0c4582f095abd8bc0bd066adcb515160894462d50dca7f66a
+    decision/duplicate-decisions#links-only: c38287628f77df8a9d1f75a3305fa2aa3dd06c4f08502cef624eb6732e551ab5
+    decision/duplicate-decisions#text-match: 3f85459b8a9557b24dae8c47c0f080da693006ebe60fc1dbbdce3f221c51c926
+    decision/duplicate-decisions#merge-command: cdd71aef49cc0b2a5f26c97073cd2dfa1d10a1012f5babaa166ccdb32c5c07af
+    decision/duplicate-decisions#no: a9ddfd904884fdf7aad6c4ca442f081d911e7118cffe03c70d471646d4c49a8d
+    decision/duplicate-decisions#shown-on-put: f2c0f015bb0c2c2c2768e9e097a13864b7442cbe1c25863d58b982df883ca69f
+    decision/earned-entry-evidence#record-or-reference-case: 1b0033ca23cafd15e35155024e431a37c242273aa0e032afe5c992d209cee74b
+    decision/earned-entry-evidence#reference-case-only: 9c139f7157516479f74e049e4fce8705459115fb0a6367f4da0348c6d4dc91f3
+    decision/earned-entry-evidence#keep: 4f71364d1f3f58ccbb4e1e7fceea2fcde1acab657c99a000620d402f0cc060e1
+    decision/effect-do-words#move: 0473388a9ef05c18a653973f45d7be0488ad1d82289d2cadbe89d2d26e8adfe3
+    decision/effect-do-words#keep: eaae49f17ba98913e3b4efe93b9302ec7ef20c973a7c03c49e4b8fea9d3df5c7
+    decision/engine-names-in-yaml#all-now: 0751ff3d305dc843f7d7a8791bb4112768c3d23a2548c0dcb475b1ac77566c74
+    decision/engine-names-in-yaml#needed-only: da5da16023b22b082b27b095b5e4b265a1c558c028a65431c64ea027a2453889
+    decision/engine-names-in-yaml#later: 8925606821d9d3822755b84b21e9c9dbe6a02d6a082b1191ff03c948dd20cc5d
+  authority:
+    decision/detail-sentence:
+      owner: owner
+      grants: {}
+    decision/do-now:
+      owner: owner
+      grants: {}
+    decision/duplicate-decisions:
+      owner: owner
+      grants: {}
+    decision/earned-entry-evidence:
+      owner: owner
+      grants: {}
+    decision/effect-do-words:
+      owner: owner
+      grants: {}
+    decision/engine-names-in-yaml:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/detail-sentence
+      lines:
+      - 'decision/detail-sentence: "Is a detail the owner says in passing (the dog is a dachshund called Kolbaska) a starter review card that stops work?"'
+      - '  Common effects: none'
+      - '  Option heard-entry: "A detail inside an agreed goal becomes an entry the AI wrote with proposal.heard; it stops nothing" [proposed]'
+      - "    Proposal: {\"chose\": \"heard-entry\", \"why\": \"The owner's words still show on review; only a new end or pain needs a card.\"}"
+      - '    Reviewed option: {"id": "heard-entry", "label": "A detail inside an agreed goal becomes an entry the AI wrote with proposal.heard; it stops nothing"}'
+      - '    Additional effects: none'
+      - '  Option card: "A review card, as `product/inspection/decision/later-sentence` says now"'
+      - '    Reviewed option: {"id": "card", "label": "A review card, as `product/inspection/decision/later-sentence` says now"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/agent-guesses-next-step", "decision/later-sentence"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/do-now
+      lines:
+      - 'decision/do-now: "What tells an agent the one action to take now, from any state of the knowledge base, an empty one included?"'
+      - '  Common effects: none'
+      - '  Option head-line: "ogy work and every write end with one do-now line: the first non-empty class in a fixed order (finding, nothing heard, owner wait on the why, uncaptured, this layer, owner wait, next layer, build)" [proposed]'
+      - '    Proposal: {"chose": "head-line", "heard": "Wants ogy to take the AI by the hand from what the person said to pending work, ideally deterministically", "why": "The order is derived from work ogy already computes, so no stored state; one line where the agent already looks."}'
+      - '    Reviewed option: {"id": "head-line", "label": "ogy work and every write end with one do-now line: the first non-empty class in a fixed order (finding, nothing heard, owner wait on the why, uncaptured, this layer, owner wait, next layer, build)"}'
+      - '    Additional effects: none'
+      - '  Option next-command: "A separate ogy next command returns the one action; this asks `product/inspection/decision/next-on-write` again, which chose write-prints-next"'
+      - '    Reviewed option: {"id": "next-command", "label": "A separate ogy next command returns the one action; this asks `product/inspection/decision/next-on-write` again, which chose write-prints-next"}'
+      - '    Additional effects: none'
+      - '  Option as-today: "As today: the agent reads ogy work and the next lines and picks"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: the agent reads ogy work and the next lines and picks"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/agent-guesses-next-step"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/duplicate-decisions
+      lines:
+      - 'decision/duplicate-decisions: "How does ogy find two decisions that ask the same thing, and how is one merged into the other?"'
+      - '  Common effects: none'
+      - "  Option links-only: \"Only links are compared: two-homes as today; a decision about a field of a kind is found from the kind file (`software/ontology/decision/kind-reasons`); otherwise the agent runs ogy find. Merge: the kept decision gains the other's option, because links are re-pointed, then ogy remove --why --to; removing a duplicate decision is allowed. An answered duplicate whose answer differs is asked again, never merged\""
+      - "    Reviewed option: {\"id\": \"links-only\", \"label\": \"Only links are compared: two-homes as today; a decision about a field of a kind is found from the kind file (`software/ontology/decision/kind-reasons`); otherwise the agent runs ogy find. Merge: the kept decision gains the other's option, because links are re-pointed, then ogy remove --why --to; removing a duplicate decision is allowed. An answered duplicate whose answer differs is asked again, never merged\"}"
+      - '    Additional effects: none'
+      - '  Option text-match: "ogy check reports decisions whose questions read alike"'
+      - '    Reviewed option: {"id": "text-match", "label": "ogy check reports decisions whose questions read alike"}'
+      - '    Additional effects: none'
+      - '  Option merge-command: "A new command merges one decision into another"'
+      - '    Reviewed option: {"id": "merge-command", "label": "A new command merges one decision into another"}'
+      - '    Additional effects: none'
+      - '  Option no: "As today; merging is not written down"'
+      - '    Reviewed option: {"id": "no", "label": "As today; merging is not written down"}'
+      - '    Additional effects: none'
+      - '  Option shown-on-put: "When a decision is put, ogy prints the decisions that name the same addresses or share the main words of its question; the agent says for each whether it is the same question" [proposed]'
+      - '    Proposal: {"chose": "shown-on-put", "why": "126 decisions set nothing, so links alone could not have caught Q16 (it asked what mcp-door-home answered). The program shows the candidates, the agent only judges (principle deterministic-first). Capability ask-the-owner realizes goal fewest-questions, which answers pain design-errors-pass-checks. Before: links-only."}'
+      - '    Reviewed option: {"id": "shown-on-put", "label": "When a decision is put, ogy prints the decisions that name the same addresses or share the main words of its question; the agent says for each whether it is the same question"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/deterministic-first", "pain/design-errors-pass-checks"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/earned-entry-evidence
+      lines:
+      - 'decision/earned-entry-evidence: "The ontology-designer skill admits a term only with a real case that exists today. What does that law read once the cases are named reference cases, some of them planned or sketched?"'
+      - '  Common effects: none'
+      - '  Option record-or-reference-case: "The proposed text: a record in the data today, or a record quoted from a named reference case with its source" [proposed]'
+      - "    Proposal: {\"chose\": \"record-or-reference-case\", \"heard\": \"Replace the skill's real case with something, or think against the real projects; Fable decides.\", \"why\": \"Keeps the bar (a failing question and a quoted record) and changes only where the record may come from. Reference cases alone would bar real data in ontologies that have plenty.\"}"
+      - '    Reviewed option: {"id": "record-or-reference-case", "label": "The proposed text: a record in the data today, or a record quoted from a named reference case with its source"}'
+      - '    Additional effects: none'
+      - "  Option reference-case-only: \"Only a named reference case counts; the ontology's own data never does\""
+      - "    Reviewed option: {\"id\": \"reference-case-only\", \"label\": \"Only a named reference case counts; the ontology's own data never does\"}"
+      - '    Additional effects: none'
+      - '  Option keep: "Keep the words: a real case that exists today"'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the words: a real case that exists today"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/effect-do-words
+      lines:
+      - 'decision/effect-do-words: "The `effect.do` value `transition` has the name of a kind, while the other four (create, delete, write, tell) are verbs. Does it become a verb?"'
+      - '  Common effects: none'
+      - '  Option move: "The value is `move` (\"do: move, on: <transition>\"), declared for `ogy migrate`" [proposed]'
+      - "    Proposal: {\"chose\": \"move\", \"why\": \"The word is already in the transition's own definition, and one word keeps one level (principle words-from-known-tools).\"}"
+      - '    Reviewed option: {"id": "move", "label": "The value is `move` (\"do: move, on: <transition>\"), declared for `ogy migrate`"}'
+      - '    Additional effects: none'
+      - '  Option keep: "The value stays `transition`"'
+      - '    Reviewed option: {"id": "keep", "label": "The value stays `transition`"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/words-from-known-tools"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/engine-names-in-yaml
+      lines:
+      - 'decision/engine-names-in-yaml: "Does the engine stop knowing the software ontology by name, every kind, field, harm tag and path declared in YAML, tested by a toy ontology with every name changed?"'
+      - '  Common effects: none'
+      - '  Option all-now: "All of it now, before the kind changes, with a toy ontology as the test" [proposed]'
+      - '    Proposal: {"chose": "all-now", "why": "It makes every later change a YAML edit."}'
+      - '    Reviewed option: {"id": "all-now", "label": "All of it now, before the kind changes, with a toy ontology as the test"}'
+      - '    Additional effects: none'
+      - '  Option needed-only: "Only the names the coming kind changes need"'
+      - '    Reviewed option: {"id": "needed-only", "label": "Only the names the coming kind changes need"}'
+      - '    Additional effects: none'
+      - '  Option later: "Later"'
+      - '    Reviewed option: {"id": "later", "label": "Later"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 2d9d6ee014121bb37f4f0571b2591fdeca563a2bc47560c93e78706eac877739
+at: '2026-12-18T15:33:22.174395+00:00'
+binding: f5aa9e9c744a21b8d58b64ac72a7bbc8d21cf836f8212c3f7523678b30b0575a

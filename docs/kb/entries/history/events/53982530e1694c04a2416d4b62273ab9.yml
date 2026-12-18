@@ -1,0 +1,213 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/v3-ontology-area-id: f4eaf52bbd777b55d2a677674f20e4dd3e6086cdb33f901d0f1f9b1aad0125bd
+after:
+  decision/v3-ontology-area-id: f4eaf52bbd777b55d2a677674f20e4dd3e6086cdb33f901d0f1f9b1aad0125bd
+choice:
+  decision: decision/v3-ontology-area-id
+  option: areas-renamed
+said: 're-confirmed: Areas become kind-model and principles'
+receipt:
+  cards:
+  - decision/v3-ontology-area-id
+  - decision/v3-parameter-line
+  - decision/v3-proposed-sections
+  - decision/v3-ready-unbuilt-checks
+  - decision/v3-repeat-safety
+  - decision/v3-reservation-evidence
+  - decision/v3-starter-card
+  targets: {}
+  effects:
+    decision/v3-ontology-area-id#refused: 14a9134273f8e021ec0ff1cd59bbd0397db8c9bc4fb063096536bbf9b369bb90
+    decision/v3-ontology-area-id#areas-renamed: 836e68127d3d7dcd4aa0b041d4487d6513dc9a1dcd1d00e83740b871b7b7e935
+    decision/v3-ontology-area-id#terms-renamed: 370baf4a42ce02b4e8a16539c04608b23b761f8c08ff100bdfa3df22a0a6e53c
+    decision/v3-parameter-line#obligations: e16ca739bf001a3b5312aead241f00ef075859bedfa19366a4948c94b53019c5
+    decision/v3-parameter-line#config-too: 5f23652c43799e79779a470035b8487e628b2e8c407b4af954eb12c9745b10eb
+    decision/v3-parameter-line#keep: 0d1253c5c2c8118230e4626a7bb9912bace35389debc591908b4cf410f18a72b
+    decision/v3-proposed-sections#merged: 8784b55a132ce0099d5acb72a44d1bd68a116db5701b15a8a62b8dce734ee139
+    decision/v3-proposed-sections#astra: 3be61449e53845bbb81e62ab6426ac4efe1253a973d62d0419d0ff0bd396ba83
+    decision/v3-proposed-sections#all: 42702dbcbf10069981f7be5067ca523ed16c9c0ab4a9cf63624e451acbbba7d3
+    decision/v3-ready-unbuilt-checks#names-gaps: 0331dcba21facbaabd5a7848d9f911a550e589baf55de0ee7502068402f828db
+    decision/v3-ready-unbuilt-checks#blocks: dbbf58ef331c68c6eb9a409bf8caf25ea193fc32a17e17a3f10f8bb1d40a1400
+    decision/v3-ready-unbuilt-checks#unstrike: 354c7098cbd7d7b0158616117adbacd7e26ecb99357d7d158010ad4e9e5d8165
+    decision/v3-repeat-safety#port: 29bc2012031af58888c9af996bbffab4a91206ab8844d6ba8b7919b9855590a2
+    decision/v3-repeat-safety#drop: e62213261835a595918376da564b9aa3fb80f2f7133b5d6c6d0b175af91a69f0
+    decision/v3-reservation-evidence#seen-covers-reservations: ba895c3d5b2c5c517ba13db0925b6ecaded5992d4d729850907e1029876a0502
+    decision/v3-reservation-evidence#evidence-field: bac02d91bf6a4a5832d5b6c40835dbe1443f946ad9819ebbe400f2a4e4b2da14
+    decision/v3-reservation-evidence#narrow: b683a59d48e320f61a8f1dbf608d53684e86e8def9412c08752fe6c921db9460
+    decision/v3-reservation-evidence#integrity-fault: bd089df617695c2633b788d2026c962a6e57981457d0b977ac5dd9704b512ba3
+    decision/v3-starter-card#plain-decision: ffc490b01e712569fc051f2c60d5334a2669ed2797ebc56d0d963dda424e7b62
+    decision/v3-starter-card#port: 32b0ccc07407c275ce1b0f213fc9dd5299243c81cd006063e21c536c2032f177
+    decision/v3-starter-card#drop: 93c7515c5e3ee6e8bd3d63f07d89dcba1859a275248158b1b2e949beb208f165
+  authority:
+    decision/v3-ontology-area-id:
+      owner: owner
+      grants: {}
+    decision/v3-parameter-line:
+      owner: owner
+      grants: {}
+    decision/v3-proposed-sections:
+      owner: owner
+      grants: {}
+    decision/v3-ready-unbuilt-checks:
+      owner: owner
+      grants: {}
+    decision/v3-repeat-safety:
+      owner: owner
+      grants: {}
+    decision/v3-reservation-evidence:
+      owner: owner
+      grants: {}
+    decision/v3-starter-card:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/v3-ontology-area-id
+      lines:
+      - 'decision/v3-ontology-area-id: "v3 ids are global, so the areas ontology and constitution cannot sit beside the terms of the same word; which side is renamed in v3?"'
+      - '  Common effects: none'
+      - '  Option refused: "Neither side is renamed: the ontology area stays refused and the constitution area stays clashing"'
+      - '    Reviewed option: {"id": "refused", "label": "Neither side is renamed: the ontology area stays refused and the constitution area stays clashing"}'
+      - '    Additional effects: none'
+      - '  Option areas-renamed: "The areas become kind-model and principles in v3; the terms keep their words" [proposed]'
+      - '    Proposal: {"chose": "areas-renamed", "why": "The terms are the owner-agreed words the whole glossary uses; an area is only a folder name and nothing outside its own entries cites its id."}'
+      - '    Reviewed option: {"id": "areas-renamed", "label": "The areas become kind-model and principles in v3; the terms keep their words"}'
+      - '    Additional effects: none'
+      - '  Option terms-renamed: "The terms become ontology-kinds and constitution-folder in v3; the areas keep their names"'
+      - '    Reviewed option: {"id": "terms-renamed", "label": "The terms become ontology-kinds and constitution-folder in v3; the areas keep their names"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/v3-convert-v1-answers"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/v3-parameter-line
+      lines:
+      - 'decision/v3-parameter-line: "Which literal values does the v3 spec make parameters?"'
+      - '  Common effects: none'
+      - '  Option obligations: "Only values that define an obligation someone can demand of the product" [proposed]'
+      - '    Proposal: {"chose": "obligations", "why": "A model upgrade no longer edits requirements; on paper Sol keeps 4 of 20 and Astra 8 of 15 (t1-fold.md:59-60)."}'
+      - '    Reviewed option: {"id": "obligations", "label": "Only values that define an obligation someone can demand of the product"}'
+      - '    Additional effects: none'
+      - '  Option config-too: "Obligation values and observed config defaults"'
+      - '    Reviewed option: {"id": "config-too", "label": "Obligation values and observed config defaults"}'
+      - '    Additional effects: none'
+      - '  Option keep: "Leave design-v3 section 2 as it is"'
+      - '    Reviewed option: {"id": "keep", "label": "Leave design-v3 section 2 as it is"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/earned-on-a-real-case", "decision/intuitive-for-ai"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/v3-proposed-sections
+      lines:
+      - 'decision/v3-proposed-sections: "Which of the 17 proposed sections of design-v3 stand, judged only on what a real case needs from now on?"'
+      - '  Common effects: none'
+      - "  Option merged: \"Fable's set: strike source inspection, evidence claims, selected execution, definition hints, unknown placement and the status prefix; cut the protected batch to its R3 refusal and the choice hints to the fill marker and single-option hint; keep the rest\" [proposed]"
+      - "    Proposal: {\"chose\": \"merged\", \"why\": \"Both reviewers strike five of these; Fable's case is stronger on evidence claims and the protected batch; each kept section has a T1 or pet-shop case.\"}"
+      - "    Reviewed option: {\"id\": \"merged\", \"label\": \"Fable's set: strike source inspection, evidence claims, selected execution, definition hints, unknown placement and the status prefix; cut the protected batch to its R3 refusal and the choice hints to the fill marker and single-option hint; keep the rest\"}"
+      - '    Additional effects: none'
+      - "  Option astra: \"Astra's set: strike source inspection, selected execution, definition hints, unknown placement, the protected batch and the status prefix; cut five others down\""
+      - "    Reviewed option: {\"id\": \"astra\", \"label\": \"Astra's set: strike source inspection, selected execution, definition hints, unknown placement, the protected batch and the status prefix; cut five others down\"}"
+      - '    Additional effects: none'
+      - '  Option all: "All 17 stand as written"'
+      - '    Reviewed option: {"id": "all", "label": "All 17 stand as written"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/earned-on-a-real-case"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/v3-ready-unbuilt-checks
+      lines:
+      - 'decision/v3-ready-unbuilt-checks: "What does a v3 readiness claim print and return when an agreed check it would need is not built?"'
+      - '  Common effects: none'
+      - '  Option names-gaps: "Ready covers only built checks and names every agreed check it did not run; exit 0" [proposed]'
+      - '    Proposal: {"chose": "names-gaps", "why": "No real case reaches these checks; naming them keeps the claim honest without blocking every claim or rebuilding struck code."}'
+      - '    Reviewed option: {"id": "names-gaps", "label": "Ready covers only built checks and names every agreed check it did not run; exit 0"}'
+      - '    Additional effects: none'
+      - '  Option blocks: "Any agreed but unbuilt check blocks every readiness claim; exit 1"'
+      - '    Reviewed option: {"id": "blocks", "label": "Any agreed but unbuilt check blocks every readiness claim; exit 1"}'
+      - '    Additional effects: none'
+      - '  Option unstrike: "Bring back evidence claims, selected execution and source inspection"'
+      - '    Reviewed option: {"id": "unstrike", "label": "Bring back evidence claims, selected execution and source inspection"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/v3-proposed-sections", "decision/error-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/v3-repeat-safety
+      lines:
+      - 'decision/v3-repeat-safety: "v3 has no successor for the v1 obligation that a call to an outside system says whether a repeat is safe. Port it to v3 or drop it?"'
+      - '  Common effects: none'
+      - '  Option port: "Port it: a v3 check asks that a flow call says whether repeating it is safe"'
+      - '    Reviewed option: {"id": "port", "label": "Port it: a v3 check asks that a flow call says whether repeating it is safe"}'
+      - '    Additional effects: none'
+      - '  Option drop: "Drop it: v3 does not ask about repeat safety" [proposed]'
+      - '    Proposal: {"chose": "drop", "why": "You kept this obligation on 2026-12-09; dropping it reverses that answer, and a retry after silence is exactly where an unsafe repeat loses data. The v3 checks C5d and C5f already name the call result and silence, so one more declared fact fits there."}'
+      - '    Reviewed option: {"id": "drop", "label": "Drop it: v3 does not ask about repeat safety"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/rigid-where-checked"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/v3-reservation-evidence
+      lines:
+      - 'decision/v3-reservation-evidence: "How does a v3 save made in a separate CLI call know that the identity reservations seen at preview are still there?"'
+      - '  Common effects: none'
+      - '  Option seen-covers-reservations: "The existing seen fingerprint also covers the reservations"'
+      - '    Reviewed option: {"id": "seen-covers-reservations", "label": "The existing seen fingerprint also covers the reservations"}'
+      - '    Additional effects: none'
+      - '  Option evidence-field: "A new reservation-evidence field in the batch"'
+      - '    Reviewed option: {"id": "evidence-field", "label": "A new reservation-evidence field in the batch"}'
+      - '    Additional effects: none'
+      - '  Option narrow: "Not now: guarantee freshness within one call only"'
+      - '    Reviewed option: {"id": "narrow", "label": "Not now: guarantee freshness within one call only"}'
+      - '    Additional effects: none'
+      - '  Option integrity-fault: "A lost reservation is a base fault the reader finds from durable removal records (slice 18)" [proposed]'
+      - "    Proposal: {\"chose\": \"integrity-fault\", \"heard\": \"Ask Fable\", \"why\": \"Fable: options 1 and 2 close only the preview-to-save window, not a ledger lost before preview; both would duplicate slice 18's event-derived reservations (one owner per fact); no wire field survives the Rust rewrite. Risk: the gap is forgotten, so finding 12's replay joins slice 18's acceptance.\"}"
+      - '    Reviewed option: {"id": "integrity-fault", "label": "A lost reservation is a base fault the reader finds from durable removal records (slice 18)"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/v3-proposed-sections"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/v3-starter-card
+      lines:
+      - 'decision/v3-starter-card: "v1 writes an owner sentence as a starter card in an inbox area with readings. v3 has no inbox, goal kind or owed-reason state. Port the card, write a plain decision, or drop it?"'
+      - '  Common effects: none'
+      - '  Option plain-decision: "The sentence becomes one ordinary decision in its area; its options are the readings" [proposed]'
+      - '    Proposal: {"chose": "plain-decision", "why": "The quickstart already writes a decision with options and leaves it unanswered; one decision per sentence keeps one version of the capture path and needs no inbox, goal kind or reason state."}'
+      - '    Reviewed option: {"id": "plain-decision", "label": "The sentence becomes one ordinary decision in its area; its options are the readings"}'
+      - '    Additional effects: none'
+      - '  Option port: "Port the inbox area and the pain, relayed and task readings to v3"'
+      - '    Reviewed option: {"id": "port", "label": "Port the inbox area and the pain, relayed and task readings to v3"}'
+      - '    Additional effects: none'
+      - '  Option drop: "Drop the starter card: no sentence-first capture in v3"'
+      - '    Reviewed option: {"id": "drop", "label": "Drop the starter card: no sentence-first capture in v3"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/v3-retire-sync-board", "decision/earned-on-a-real-case"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 14b1fbcd039c73b24c7175343f1d61901e07af42ea02765194dd3fc9e9a0227d
+at: '2026-12-18T16:37:42.803970+00:00'
+binding: 7467d9e5e15df44279282477d0de4ea87271abb5be455ce65a81b6eaba9e892f

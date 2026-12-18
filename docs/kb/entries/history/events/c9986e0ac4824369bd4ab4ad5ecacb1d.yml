@@ -1,0 +1,101 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/never-written: 4866191bda62a1d3b401bc526d2a1ede2eb0258df94db0c5205d5ccabfba708d
+after:
+  decision/never-written: 4866191bda62a1d3b401bc526d2a1ede2eb0258df94db0c5205d5ccabfba708d
+choice:
+  decision: decision/never-written
+  option: finding
+said: 're-confirmed: Yes, unless derived, written by an effect or accepted'
+receipt:
+  cards:
+  - decision/named-entries-are-links
+  - decision/never-written
+  - decision/no-n-keeps-the-sentence-built
+  targets: {}
+  effects:
+    decision/named-entries-are-links#backticked-address: 8d16f694a45803b163c5598960d2ee7b473f0bdd4183bddfb6a15addcd2c32b8
+    decision/named-entries-are-links#see-field: a6e1c136ec0a119078c3de94631730abb05180b775ba0d414464af16ec34f10d
+    decision/named-entries-are-links#nothing: 77f279d2d04d4807dcf9aa01acec918c8851110e4165e2ab8ad69630d2541a9c
+    decision/never-written#finding: 6729f18b411b8769d86f17a90bfab35bb33491f6403aad9e9ba239280d01a9b3
+    decision/never-written#none: 4dbb17178f7c597d64a2fc104a03aae3848fc7c20acda1a721a2fb9fdf086c70
+    decision/no-n-keeps-the-sentence-built#question-opens: 3f369c36765f90ce68012ebfe5197a3875cfcc9b72df33dc2d4d19425bc46b86
+    decision/no-n-keeps-the-sentence-built#removes: b064e3948befca208ed937e9a927fc75864da1f5a0f7ae68d81bb448f873d904
+    decision/no-n-keeps-the-sentence-built#unbuild-unagreed: 2be70346aebc118e814ba9397e1831fc4e65d9ff954c2529f3ecf1df0f51567d
+  authority:
+    decision/named-entries-are-links:
+      owner: owner
+      grants: {}
+    decision/never-written:
+      owner: owner
+      grants: {}
+    decision/no-n-keeps-the-sentence-built:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/named-entries-are-links
+      lines:
+      - 'decision/named-entries-are-links: "Mentions of a live id sit in text with no link from the entry. Should a hyphenated id in text be refused unless written as a backticked address that resolves?"'
+      - '  Common effects: none'
+      - '  Option backticked-address: "A hyphenated live id in text must be a backticked full address; ogy resolves it, lists it as a link and refuses one that resolves to nothing" [proposed]'
+      - '    Proposal: {"chose": "backticked-address", "heard": "Find every similar case and fix it all; preventive detection is our constitution.", "why": "No new field: the text keeps its link, and ogy can read and resolve it."}'
+      - '    Reviewed option: {"id": "backticked-address", "label": "A hyphenated live id in text must be a backticked full address; ogy resolves it, lists it as a link and refuses one that resolves to nothing"}'
+      - '    Additional effects: none'
+      - '  Option see-field: "A new `see` link field on every kind for references that are no reason"'
+      - '    Reviewed option: {"id": "see-field", "label": "A new `see` link field on every kind for references that are no reason"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "As today: names in text are free"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: names in text are free"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/never-written
+      lines:
+      - 'decision/never-written: "Is an attribute that nothing writes and no interface accepts a finding?"'
+      - '  Common effects: none'
+      - '  Option finding: "never-written: an attribute that is not derived is written by an effect on it or its entity, or accepted by an interface (it or its entity)" [proposed]'
+      - '    Proposal: {"chose": "finding", "why": "A fact nobody can set is either derived or missing its writer."}'
+      - '    Reviewed option: {"id": "finding", "label": "never-written: an attribute that is not derived is written by an effect on it or its entity, or accepted by an interface (it or its entity)"}'
+      - '    Additional effects: none'
+      - '  Option none: "No check"'
+      - '    Reviewed option: {"id": "none", "label": "No check"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/no-n-keeps-the-sentence-built
+      lines:
+      - 'decision/no-n-keeps-the-sentence-built: "What does `no N` do in a review reply? — Merged rule: `no N` stores the words and opens a decision that asks whether the sentence is still right; a sentence nobody agreed to and no answer set stops being built until it is answered, an agreed one stays built; ogy blocks nothing."'
+      - '  Common effects: none'
+      - '  Option question-opens: "The words are stored, a decision \"Is this still right: ...\" opens, and the sentence stays built until it is answered"'
+      - '    Reviewed option: {"id": "question-opens", "label": "The words are stored, a decision \"Is this still right: ...\" opens, and the sentence stays built until it is answered"}'
+      - '    Additional effects: none'
+      - '  Option removes: "The sentence is removed"'
+      - '    Reviewed option: {"id": "removes", "label": "The sentence is removed"}'
+      - '    Additional effects: none'
+      - '  Option unbuild-unagreed: "An entry nobody agreed to and no answer set stops being built after no N until its question is answered; an agreed entry stays built, as today" [proposed]'
+      - '    Proposal: {"chose": "unbuild-unagreed", "why": "A refused AI guess should not stay in the work list and the tracker (pain guesses-look-decided, goal requirements-agreed); an agreed sentence stays built. Found by the audit of 2026-11-28. Before: question-opens."}'
+      - '    Reviewed option: {"id": "unbuild-unagreed", "label": "An entry nobody agreed to and no answer set stops being built after no N until its question is answered; an agreed entry stays built, as today"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review", "because": ["pain/guesses-look-decided"], "src": [{"location": "src/ogy/reply.py#_reconsider", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 1b0c32ed6104fd9164829a5a3f3ae70ca6f7092d4088db355ce4072e4898c69e
+at: '2026-12-18T15:55:36.125644+00:00'
+binding: 2efa8ba95e04280fb863d1a3ec0cd2077997b3514a0ec8b36c41bc665fdfec06

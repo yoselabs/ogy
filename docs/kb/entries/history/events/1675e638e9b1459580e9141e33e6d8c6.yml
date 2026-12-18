@@ -1,0 +1,190 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/archive-instead-of-remove: eb0b8cc39a6601593f266bc1de22f9bc6e75709c79defa7ae78dca6735872ce2
+after:
+  decision/archive-instead-of-remove: eb0b8cc39a6601593f266bc1de22f9bc6e75709c79defa7ae78dca6735872ce2
+choice:
+  decision: decision/archive-instead-of-remove
+  option: not-now
+said: 're-confirmed: Not now; dropped things are removed, as build work'
+receipt:
+  cards:
+  - decision/a-layer-commits-alone
+  - decision/actor-program
+  - decision/answer-agrees-shown
+  - decision/answer-that-builds-nothing
+  - decision/answer-that-removes-used-entries
+  - decision/archive-instead-of-remove
+  targets: {}
+  effects:
+    decision/a-layer-commits-alone#work: bc19f07063fddeb68f7428a1582b24c94290b9271e33aacd3f34f1344e03fa21
+    decision/a-layer-commits-alone#fault: 82015cb42a7fa2a7e194bf97023f1034ba056fdc784d1bc8bb8e85a24559798a
+    decision/actor-program#program: 7c50a563629145afb957358ccf5ce5edc16b544c06aded25ec16cfbf5a5350c8
+    decision/actor-program#system: d6b6297c82e32f3a5f33b16a2b5f6596c23005917edc148fdd1ab59298621f53
+    decision/actor-program#keep-external: 22ab496e54d81fdce8fd4ff592f87d29b6fa291353081a6e1b867cec960207ed
+    decision/answer-agrees-shown#agrees: 6dec9c172310a1cbaee4927c1aa75c78aa14337884a28313ac7a4b85d16bf986
+    decision/answer-agrees-shown#status-only: 9664d8f0ad09320a276f15740a366cca5a9ad0085343144355339100aa4f5f3e
+    decision/answer-agrees-shown#keep: df286a9614640ba3e042f013b2dbfa300f57203b05260bbe98605187bd42c09a
+    decision/answer-that-builds-nothing#keeps: fe1abd98efe4423afba45634200bfc5e16620924ed41c80649fa3be0df2cf135
+    decision/answer-that-builds-nothing#cite-what-stays: 61bc635fbc00f1e2faedd7923b8a436b5ba0ec5078d84e6914d3773cd5bff905
+    decision/answer-that-builds-nothing#stays-work: f9b19c1189dcc0c8782bdb16226e8b4ee7715c94d2f1fc1986b36320589828f6
+    decision/answer-that-builds-nothing#keeps-or-waits: 888760bcfeed8ae843c73546d9c6f761e19e4360b062f62866a59dadf6a79ea6
+    decision/answer-that-builds-nothing#boundary: 02161857e30472d41d9d5f4ee8a1dfe42681aafd8b9439713cfa9eb1c5913a00
+    decision/answer-that-removes-used-entries#record-then-work: 7caad942937eb0c5a233be12217c48b638edc2222116422aeb0a7cb2349f5e2e
+    decision/answer-that-removes-used-entries#refuse: 3dae4e441d297d4c8592a0ac8b767d9e3a50999ce270dc8c2cc43929c0ef5dab
+    decision/answer-that-removes-used-entries#cascade: de581711872cabb9163458da8b992aeb120b675f2555bdf2fb8fe83aaf113543
+    decision/archive-instead-of-remove#not-now: ba69979ea4afd0f79824f3ef00f731e701f22caddce3ee1e439362cdd11ed465
+    decision/archive-instead-of-remove#archive: a1a6f9cd861e918f70173c6946e7316097e77410a539f77ef269f856ca9376f3
+    decision/archive-instead-of-remove#ask-when-data: d59c772143efdef7f10308bbfcc158f6c4b79e010effbc7639d1e2f0badf9b44
+  authority:
+    decision/a-layer-commits-alone:
+      owner: owner
+      grants: {}
+    decision/actor-program:
+      owner: owner
+      grants: {}
+    decision/answer-agrees-shown:
+      owner: owner
+      grants: {}
+    decision/answer-that-builds-nothing:
+      owner: owner
+      grants: {}
+    decision/answer-that-removes-used-entries:
+      owner: owner
+      grants: {}
+    decision/archive-instead-of-remove:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/a-layer-commits-alone
+      lines:
+      - 'decision/a-layer-commits-alone: "May the product layer be committed before the software that builds it?"'
+      - '  Common effects: none'
+      - '  Option work: "Each layer commits alone: the three requirements are work (unhandled for the two handler rules, unwritten for `software/ontology/decision/never-written`), and ogy work takes a layer" [proposed]'
+      - '    Proposal: {"chose": "work", "why": "Business facts and build facts are kept apart (layers-split-business-from-technical); a gap in a later stage is work left, as unserved already is."}'
+      - '    Reviewed option: {"id": "work", "label": "Each layer commits alone: the three requirements are work (unhandled for the two handler rules, unwritten for `software/ontology/decision/never-written`), and ogy work takes a layer"}'
+      - '    Additional effects: none'
+      - '  Option fault: "The three requirements stay faults, so a product row with an effect waits for its software"'
+      - '    Reviewed option: {"id": "fault", "label": "The three requirements stay faults, so a product row with an effect waits for its software"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/layers-split-business-from-technical"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/actor-program
+      lines:
+      - "decision/actor-program: \"A step's actor may link to an actor or an external, so `mcp-clients` is an external that acts. What is a third-party system that invokes a workflow, and what may a step's actor link to? — Merged rule: An actor's nature is human, ai or program; a third-party system that invokes a workflow is an actor of nature program; a step's actor links only to an actor; a dependency is only what the product calls; a step with no actor is a system step.\""
+      - '  Common effects: none'
+      - '  Option program: "Actor nature [human, ai, program]; step.actor links only to actors; a dependency stays what the product calls" [proposed]'
+      - '    Proposal: {"chose": "program", "why": "A system step already means a step with no actor, so the nature `system` would read as two things; one link target per field keeps step.actor checked."}'
+      - '    Reviewed option: {"id": "program", "label": "Actor nature [human, ai, program]; step.actor links only to actors; a dependency stays what the product calls"}'
+      - '    Additional effects: none'
+      - '  Option system: "Actor nature [human, ai, system]; step.actor links only to actors"'
+      - '    Reviewed option: {"id": "system", "label": "Actor nature [human, ai, system]; step.actor links only to actors"}'
+      - '    Additional effects: none'
+      - "  Option keep-external: \"A step's actor may stay an external\""
+      - "    Reviewed option: {\"id\": \"keep-external\", \"label\": \"A step's actor may stay an external\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/answer-agrees-shown
+      lines:
+      - 'decision/answer-agrees-shown: "When the owner answers a decision whose review card showed the sentences the option sets, do those sentences read decided by you?"'
+      - '  Common effects: none'
+      - '  Option agrees: "Yes; the answer agrees to the sentences the review card showed" [proposed]'
+      - '    Proposal: {"chose": "agrees", "why": "The owner chose that exact text."}'
+      - '    Reviewed option: {"id": "agrees", "label": "Yes; the answer agrees to the sentences the review card showed"}'
+      - '    Additional effects: none'
+      - '  Option status-only: "No, but the status says chosen by you in the decision"'
+      - '    Reviewed option: {"id": "status-only", "label": "No, but the status says chosen by you in the decision"}'
+      - '    Additional effects: none'
+      - '  Option keep: "Keep as it is"'
+      - '    Reviewed option: {"id": "keep", "label": "Keep as it is"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/answer-that-builds-nothing
+      lines:
+      - 'decision/answer-that-builds-nothing: "`software/cli/decision/answered-uncited-is-work` (answered computed) lists every answered decision that no kind file, entry or code cites. Seven answers chose not now or keep as it is, so nothing was built and nothing can cite them. How does such an answer stop being work?"'
+      - '  Common effects: none'
+      - '  Option keeps: "An option says `keeps: true` when it changes nothing (not now, keep as it is); an answer that chose such an option is no work"'
+      - '    Reviewed option: {"id": "keeps", "label": "An option says `keeps: true` when it changes nothing (not now, keep as it is); an answer that chose such an option is no work"}'
+      - '    Additional effects: none'
+      - '  Option cite-what-stays: "No new field: the agent cites the answer from the kind file or code it leaves as it is, with `because` or a docstring line"'
+      - '    Reviewed option: {"id": "cite-what-stays", "label": "No new field: the agent cites the answer from the kind file or code it leaves as it is, with `because` or a docstring line"}'
+      - '    Additional effects: none'
+      - '  Option stays-work: "They stay work until the owner asks the decision again"'
+      - '    Reviewed option: {"id": "stays-work", "label": "They stay work until the owner asks the decision again"}'
+      - '    Additional effects: none'
+      - '  Option keeps-or-waits: "Two marks on an option: `keeps: true` confirms the system as it is; `waits: <trigger>` defers until the trigger; neither is work, and ogy work lists the waiting ones with their triggers"'
+      - '    Reviewed option: {"id": "keeps-or-waits", "label": "Two marks on an option: `keeps: true` confirms the system as it is; `waits: <trigger>` defers until the trigger; neither is work, and ogy work lists the waiting ones with their triggers"}'
+      - '    Additional effects: none'
+      - '  Option boundary: "A no is a boundary, of three classes: an absent entry is set to null; forbidden behaviour sets a rule, work until its proof passes; a judgement is cited with `because`" [proposed]'
+      - '    Proposal: {"chose": "boundary", "heard": "A no adds a boundary; some may need the code analysed and rewritten, so the proof must be part of it", "why": "ogy already checks a null set and holds a rule unbuilt until its proof passes; the proof is the analysis. Six of the seven are absent entries, one a judgement."}'
+      - '    Reviewed option: {"id": "boundary", "label": "A no is a boundary, of three classes: an absent entry is set to null; forbidden behaviour sets a rule, work until its proof passes; a judgement is cited with `because`"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli", "because": ["decision/rigid-where-checked"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/answer-that-removes-used-entries
+      lines:
+      - "decision/answer-that-removes-used-entries: \"When the owner's new answer sets an entry to null and other entries link to it, is the answer recorded?\""
+      - '  Common effects: none'
+      - '  Option record-then-work: "The answer is recorded at once; each entry that still links to the absent one prints as work until removed or re-pointed" [proposed]'
+      - '    Proposal: {"chose": "record-then-work", "why": "What the owner said must not depend on clean-up; a cascade removes entries nobody looked at."}'
+      - '    Reviewed option: {"id": "record-then-work", "label": "The answer is recorded at once; each entry that still links to the absent one prints as work until removed or re-pointed"}'
+      - '    Additional effects: none'
+      - '  Option refuse: "As today: refused until the agent removes every linking entry"'
+      - '    Reviewed option: {"id": "refuse", "label": "As today: refused until the agent removes every linking entry"}'
+      - '    Additional effects: none'
+      - '  Option cascade: "ogy removes the linking entries itself"'
+      - '    Reviewed option: {"id": "cascade", "label": "ogy removes the linking entries itself"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/archive-instead-of-remove
+      lines:
+      - 'decision/archive-instead-of-remove: "When a built workflow or its data is dropped, is it removed, or archived or disabled?"'
+      - '  Common effects: none'
+      - '  Option not-now: "Not now: a dropped thing is removed, and its removal is build work" [proposed]'
+      - '    Proposal: {"chose": "not-now", "why": "No described product has dropped an entry with stored data; the task loop drops none. An automatic five-way question on every data-holding removal is flexibility ahead of a case (no-flexibility-until-needed). Today an agent writes a decision about the data and cites it in ogy remove --why. Reopen on the first removal of an entity, attribute or state with stored rows. Before: ask-when-data."}'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: a dropped thing is removed, and its removal is build work"}'
+      - '    Additional effects: none'
+      - '  Option archive: "A dropped workflow is disabled and its data archived, never deleted"'
+      - '    Reviewed option: {"id": "archive", "label": "A dropped workflow is disabled and its data archived, never deleted"}'
+      - '    Additional effects: none'
+      - '  Option ask-when-data: "When a dropped entry holds data (an entity, an attribute or a state, or a workflow that writes one), its removal work comes with a decision asking what happens to the data: disable the feature, change it, archive the data, soft-delete, or delete. An entry with no data is removed as build work"'
+      - '    Reviewed option: {"id": "ask-when-data", "label": "When a dropped entry holds data (an entity, an attribute or a state, or a workflow that writes one), its removal work comes with a decision asking what happens to the data: disable the feature, change it, archive the data, soft-delete, or delete. An entry with no data is removed as build work"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 1556aa9d52cf6f47d65b8c51f46caf655ece8fe4e9e3c530c49216564d6bf183
+at: '2026-12-18T15:18:36.135706+00:00'
+binding: 40d3c3f656608f38725393608035f2039397f7eb8671bc260bcaf5ecad441faa

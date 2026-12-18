@@ -1,0 +1,208 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/proposal-is-written: f9b5c82f3ca70da7123750b816786208593abfa6a1836ccc98b9006ccc25cf93
+after:
+  decision/proposal-is-written: f9b5c82f3ca70da7123750b816786208593abfa6a1836ccc98b9006ccc25cf93
+choice:
+  decision: decision/proposal-is-written
+  option: write-the-entry
+said: 're-confirmed: Written and reviewed on its own card'
+receipt:
+  cards:
+  - decision/principle-own-card
+  - decision/product-layer-name
+  - decision/proposal-history
+  - decision/proposal-is-written
+  - decision/proposed-word-blocks-its-change
+  - decision/put-tries-changed-options
+  - decision/re-ask-conditions
+  targets:
+    term/decision: 25e030f2750acb563299a96746ed168ffba959cd86b4fd72118b40430304ad09
+  effects:
+    decision/principle-own-card#own-card: 9fd969459741a569f85c553d153b83fb3c930fd572ee7a51ba73e1746b7edde2
+    decision/principle-own-card#as-today: 0c8953ea02c502ce48a6cc9d5ce243da1db28685ec7958be7c363d8f7026e459
+    decision/product-layer-name#keep: 2e407e8b53d39e77cff635d5a9bc29c625937c29b46e1695486f385fee090a7c
+    decision/product-layer-name#rename: e9a459c6477b9126084357f0a94a1f3bb1ebe7e32497f7c365941875f6287375
+    decision/proposal-history#proposal-list: 24533802ae8e0c92abfdd9b15fb10ff7ed83e19c593517ed26506e40c8dadb47
+    decision/proposal-history#before-field: 64d9ad300a323fffdece083d8435cfe62f51a236912aaac95e1b047daf835e5b
+    decision/proposal-history#git-only: 3dce3a3e83b856a4d29022249fa6ff362cbad688b3530fec9dd02dc78e51eeb7
+    decision/proposal-history#as-today: 1e4a2400d21a54a7411c5c48df19cea6b990062d717083607c89b54615fd8a9d
+    decision/proposal-is-written#write-the-entry: 031623c3620f6095f5119d9c351bc7e2c445a6469d62985d04ea80fb0fdab949
+    decision/proposal-is-written#decision-first: a17ad093d4231df3a382db72bd042ea23cdd53f01893ba8f7ee38b520c69efde
+    decision/proposed-word-blocks-its-change#change-only: 9353ce0d167715157578757e70841d5bcdb7b7b97bef9a31c9aa57c428356847
+    decision/proposed-word-blocks-its-change#every-landing: c7d6f304bf9e8cb6a02858f50c1390141a50c30e63b577125aed12953bf7437d
+    decision/proposed-word-blocks-its-change#never: c6ab569a0e8910929ee7f6decb7bd3a211f840fe56d86c86f6e97f8d14a770fd
+    decision/put-tries-changed-options#changed-options: d9e198424f2cc767d7984016ab5f1d2599d3758ae242c336ba7ed007ef2ddcb7
+    decision/put-tries-changed-options#repair-first: defaff6088dd31753d060a0bfdc58839f2f8ceb49431f14b99f08bfdc431769a
+    decision/put-tries-changed-options#not-now: eb92e16f85ae7a6a04698bb2b9d64a51ce1e72ac0979362e3c4c9fe6bab002e1
+    decision/re-ask-conditions#all-four: c65d36a109cbcb4df8139cc9325071a9762d70ad811ca256730b249bf4705708
+    decision/re-ask-conditions#first-three: ed6bf0ae91f67a9a964e1a9be725f08de5ab4950dd606a9b13215f83ad9744c5
+    decision/re-ask-conditions#as-chosen: 2d541a6c475cb2ceebb7620cc9e74fd3a5d1fda870288f524c5636910d60b687
+  authority:
+    decision/principle-own-card:
+      owner: owner
+      grants: {}
+    decision/product-layer-name:
+      owner: owner
+      grants: {}
+    decision/proposal-history:
+      owner: owner
+      grants: {}
+    decision/proposal-is-written:
+      owner: owner
+      grants: {}
+    decision/proposed-word-blocks-its-change:
+      owner: owner
+      grants: {}
+    decision/put-tries-changed-options:
+      owner: owner
+      grants: {}
+    decision/re-ask-conditions:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/principle-own-card
+      lines:
+      - 'decision/principle-own-card: "Is a principle agreed only by its own review card, never by yes all, as a pain is?"'
+      - '  Common effects: none'
+      - '  Option own-card: "Yes: the principle kind gains `own_card`" [proposed]'
+      - '    Proposal: {"chose": "own-card", "heard": "Every time we create a new principle, we should assess it against the ones we have.", "why": "A principle judges every decision after it; the owner should agree to each one alone."}'
+      - '    Reviewed option: {"id": "own-card", "label": "Yes: the principle kind gains `own_card`"}'
+      - '    Additional effects: none'
+      - '  Option as-today: "No: yes all agrees principles too"'
+      - '    Reviewed option: {"id": "as-today", "label": "No: yes all agrees principles too"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/product-layer-name
+      lines:
+      - 'decision/product-layer-name: "Is the layer that holds what the product does, for whom and through which points of reach still called product?"'
+      - '  Common effects: none'
+      - '  Option keep: "Keep product; the term layer is reworded to say the product layer holds every input and output the business agrees, whoever draws it (that rewording comes back to you as its own review card)" [proposed]'
+      - '    Proposal: {"chose": "keep", "why": "The definition is already neutral; only the name leans, and a rename moves every address for no question it lets ogy answer."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep product; the term layer is reworded to say the product layer holds every input and output the business agrees, whoever draws it (that rewording comes back to you as its own review card)"}'
+      - '    Additional effects: none'
+      - '  Option rename: "Rename the layer to a word free of that bias (behaviour)"'
+      - '    Reviewed option: {"id": "rename", "label": "Rename the layer to a word free of that bias (behaviour)"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/proposal-history
+      lines:
+      - 'decision/proposal-history: "When an agent changes the proposal of a decision, where do the earlier proposal and what moved it stay?"'
+      - '  Common effects: none'
+      - '  Option proposal-list: "A decision keeps its proposals as a list, as it keeps answers: a new one is appended with its time, an earlier one is never edited (checked against the base commit), the last is in force. Its `why` says what moved it. ogy show, the board and ogy history print the current proposal and answer first, then the earlier turns as History, newest first: what was proposed and why, what was answered and said" [proposed]'
+      - '    Proposal: {"chose": "proposal-list", "heard": "When we return to an earlier choice we must recall why it was made and why the other was not; keep one current answer with a history underneath.", "why": "Answers are already a log; the proposal is one slot, so the reason for a pick and against the others is lost on every change. The history is computed from the two logs, not moved into a field: moving would rewrite records checked as never edited, and a stored current beside the log is a second home. What the owner sees is the same: one current answer on top, History under it. About 224 decisions migrate."}'
+      - '    Reviewed option: {"id": "proposal-list", "label": "A decision keeps its proposals as a list, as it keeps answers: a new one is appended with its time, an earlier one is never edited (checked against the base commit), the last is in force. Its `why` says what moved it. ogy show, the board and ogy history print the current proposal and answer first, then the earlier turns as History, newest first: what was proposed and why, what was answered and said"}'
+      - '    Additional effects: none'
+      - '  Option before-field: "One proposal; it gains `before` (the option it replaced) and `moved` (one line). One step is kept, the others stay in Git"'
+      - '    Reviewed option: {"id": "before-field", "label": "One proposal; it gains `before` (the option it replaced) and `moved` (one line). One step is kept, the others stay in Git"}'
+      - '    Additional effects: none'
+      - '  Option git-only: "No field: ogy history prints proposal changes from Git; changes made inside one commit are lost"'
+      - '    Reviewed option: {"id": "git-only", "label": "No field: ogy history prints proposal changes from Git; changes made inside one commit are lost"}'
+      - '    Additional effects: none'
+      - "  Option as-today: \"As today: the agent writes 'Before: ...' in `why` when it remembers\""
+      - "    Reviewed option: {\"id\": \"as-today\", \"label\": \"As today: the agent writes 'Before: ...' in `why` when it remembers\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/proposal-is-written
+      lines:
+      - 'decision/proposal-is-written: "Is a proposed entry written and agreed by its own review card, or asked as a decision first?"'
+      - '  Common effects: none'
+      - '  Option write-the-entry: "A proposed entry is written and waits for its review card; a decision is written only for two or more alternatives one could live with, a no to something that exists, or a choice with no entry" [proposed]'
+      - '    Proposal: {"chose": "write-the-entry", "why": "The card already offers yes, a reworded sentence and no; a decision around a confirmation asks the same yes twice (goal fewest-questions, pain flooded-with-questions). Safe only behind the four safeguards."}'
+      - '    Reviewed option: {"id": "write-the-entry", "label": "A proposed entry is written and waits for its review card; a decision is written only for two or more alternatives one could live with, a no to something that exists, or a choice with no entry"}'
+      - '    Additional effects: none'
+      - '  Option decision-first: "As today: every proposal becomes a decision before it is acted on"'
+      - '    Reviewed option: {"id": "decision-first", "label": "As today: every proposal becomes a decision before it is acted on"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["pain/flooded-with-questions"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/proposed-word-blocks-its-change
+      lines:
+      - 'decision/proposed-word-blocks-its-change: "Does a proposed new word block every landing, only the change that adds it, or none? — Merged rule: A proposed word blocks only the change that adds it."'
+      - '  Common effects: none'
+      - '  Option change-only: "It blocks only the change that adds the word" [proposed]'
+      - "    Proposal: {\"chose\": \"change-only\", \"why\": \"The owner left it to the agent; one agent's naming question then stops no parallel task and the word cannot land first.\"}"
+      - '    Reviewed option: {"id": "change-only", "label": "It blocks only the change that adds the word"}'
+      - '    Additional effects: none'
+      - '  Option every-landing: "It blocks every landing"'
+      - '    Reviewed option: {"id": "every-landing", "label": "It blocks every landing"}'
+      - '    Additional effects: none'
+      - '  Option never: "It never blocks; it waits like any question"'
+      - '    Reviewed option: {"id": "never", "label": "It never blocks; it waits like any question"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "checks", "src": [{"location": "src/ogy/terms.py#proposed_terms", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/put-tries-changed-options
+      lines:
+      - "decision/put-tries-changed-options: \"When a put changes a decision, which of its options are tried as if chosen: every option but the one in force, or only those the put adds or changes? — Merged rule: At a put, an option of a decision is tried as if chosen when the put adds it or changes a field of it that has an effect; a put that writes the decision's proposal tries every option. An option the put leaves as it was is not tried; a choice of it that would fail is refused when it is answered.\""
+      - '  Common effects: none'
+      - '  Option changed-options: "Only the options the put adds or changes are tried, and every option when the put writes the proposal; one it leaves alone is checked when it is answered, so a fault in it is seen later" [proposed]'
+      - "    Proposal: {\"chose\": \"changed-options\", \"heard\": \"Move on: a put should check only what it changes.\", \"why\": \"The writer can fix only what the put writes. An old option that would fail is still refused at its answer, and a put of the proposal tries all, so the owner is never asked with an untried option. Today such an option blocks every repair of its decision's wording. Build: would_fail in src/ogy/trial.py and its call in src/ogy/put.py get the snapshot before the put; proof in tests/test_writes.py (a context edit passes beside an old failing option, a changed option and a new proposal are still refused); an eval ledger line, or the word untested.\"}"
+      - '    Reviewed option: {"id": "changed-options", "label": "Only the options the put adds or changes are tried, and every option when the put writes the proposal; one it leaves alone is checked when it is answered, so a fault in it is seen later"}'
+      - '    Additional effects: none'
+      - '  Option repair-first: "Every option is tried, as built; each old option that fails is repaired, or the check that fails it is, before other edits of its decision land"'
+      - '    Reviewed option: {"id": "repair-first", "label": "Every option is tried, as built; each old option that fails is repaired, or the check that fails it is, before other edits of its decision land"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the trial stays as built and no rule is written; decisions with an old failing option keep their wording"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the trial stays as built and no rule is written; decisions with an old failing option keep their wording"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "writes", "because": ["decision/every-option-would-land", "decision/error-first", "decision/fix-the-class"], "src": [{"location": "src/ogy/trial.py#_to_try", "revision": "unknown"}, {"location": "src/ogy/trial.py#would_fail", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/re-ask-conditions
+      lines:
+      - "decision/re-ask-conditions: \"You chose that a proposal with a time (`at`), newer than the newest answer, turns an answered decision back into a question. Fable's check says that as written it has two holes that bring the old problem back or loop forever. Do these four conditions come with it: ogy stamps `at` itself, time order is enforced on both sides, only an explicit letter answers a re-ask review card, and the definition of `proposal` changes?\""
+      - '  Common effects: none'
+      - "  Option all-four: \"All four, widened: (1) ogy stamps `at` itself on every proposal written to an answered decision, with the same option (a confirmation) or another, and refuses a hand-written `at`; (2) a proposal is never dated later than now, and an answer to a re-ask is newer than the proposal; (3) a re-ask card is answered only by its own letter from the owner: never yes, yes all, decide, Read as, or an answer under a delegation; (4) the kind text and glossary lines of `proposal` and of `question` are reworded, each with the owner's yes; (5) the entries this decision sets keep their status while it is asked again: only the queue changes.\" [proposed]"
+      - '    Proposal: {"chose": "all-four", "why": "Each condition closes a concrete way for the re-ask to fail silently, loop, or answer for you (principles one-owner-per-fact, intuitive-for-ai; AGENTS.md: never answer for the owner)."}'
+      - "    Reviewed option: {\"id\": \"all-four\", \"label\": \"All four, widened: (1) ogy stamps `at` itself on every proposal written to an answered decision, with the same option (a confirmation) or another, and refuses a hand-written `at`; (2) a proposal is never dated later than now, and an answer to a re-ask is newer than the proposal; (3) a re-ask card is answered only by its own letter from the owner: never yes, yes all, decide, Read as, or an answer under a delegation; (4) the kind text and glossary lines of `proposal` and of `question` are reworded, each with the owner's yes; (5) the entries this decision sets keep their status while it is asked again: only the queue changes.\"}"
+      - '    Additional effects: none'
+      - '  Option first-three: "The first three now; the definition of proposal is reworded later"'
+      - '    Reviewed option: {"id": "first-three", "label": "The first three now; the definition of proposal is reworded later"}'
+      - '    Additional effects: none'
+      - '  Option as-chosen: "Build exactly as chosen, without the conditions"'
+      - '    Reviewed option: {"id": "as-chosen", "label": "Build exactly as chosen, without the conditions"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/one-owner-per-fact", "decision/intuitive-for-ai"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: b4a7ce8b73e715def0fac35c012e058046b1bb7a97505cea773a5ee743fb3867
+at: '2026-12-18T16:10:41.586136+00:00'
+binding: cce0ef391e5a95bbc3ec0c18a20cd3eda90e9fa793f2eecfdc1ffff728c94306

@@ -1,0 +1,93 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/work-status-unserved: 25e356efad734e9eb71ebd323bfe9a1dd98839bcdb9baa1ad08482779ad91049
+after:
+  decision/work-status-unserved: 25e356efad734e9eb71ebd323bfe9a1dd98839bcdb9baa1ad08482779ad91049
+choice:
+  decision: decision/work-status-unserved
+  option: unserved
+said: 're-confirmed: Unserved'
+receipt:
+  cards:
+  - decision/withdraw-keeps-empty-mapping
+  - decision/work-by-cause
+  - decision/work-status-unserved
+  targets: {}
+  effects:
+    decision/withdraw-keeps-empty-mapping#keep: 145da72edec1b6f976c4f58ba49951f4292697139328b5b406ac4f0ed4fe8427
+    decision/withdraw-keeps-empty-mapping#remove: 8abfd62aafa5105aba49d01870bd2f4dec4c4330472ddeaf75426da9e89097d4
+    decision/work-by-cause#by-cause: 28c18340f0f895e09f20234a2d43a7cc3e501e059f4181caf89b9ca6db8e9eb3
+    decision/work-by-cause#flat: 3efabb958800749d297025c96ba7facdcc5fac705f58e4deebb7011fa96d25a0
+    decision/work-status-unserved#unserved: b103bbef2f586f5fc6581fa7c1e338793365102188b8e7dc7e56e6037223743b
+    decision/work-status-unserved#unmet: 0c0125ec9df575139ffee051143d3333c71f3b69618d6a25174fb7f36f34fbd9
+  authority:
+    decision/withdraw-keeps-empty-mapping:
+      owner: owner
+      grants: {}
+    decision/work-by-cause:
+      owner: owner
+      grants: {}
+    decision/work-status-unserved:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/withdraw-keeps-empty-mapping
+      lines:
+      - 'decision/withdraw-keeps-empty-mapping: "When an answer created a mapping and a later put wrote inside it then undid it, does withdrawing the answer keep the empty mapping?"'
+      - '  Common effects: none'
+      - '  Option keep: "Keep it: any put inside the mapping counts as maintenance" [proposed]'
+      - '    Proposal: {"chose": "keep", "why": "A put is deliberate maintenance of the mapping; losing the mapping would silently drop work the base records, and keep matches the operation oracle."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep it: any put inside the mapping counts as maintenance"}'
+      - '    Additional effects: none'
+      - '  Option remove: "Remove it: only the net visible state counts"'
+      - '    Reviewed option: {"id": "remove", "label": "Remove it: only the net visible state counts"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/v3-switch-slices"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/work-by-cause
+      lines:
+      - 'decision/work-by-cause: "How does ogy work print the work for a person?"'
+      - '  Common effects: none'
+      - '  Option by-cause: "Grouped by the deciding decision, then by the capability realized" [proposed]'
+      - '    Proposal: {"chose": "by-cause", "why": "The owner reads why each piece of work is there."}'
+      - '    Reviewed option: {"id": "by-cause", "label": "Grouped by the deciding decision, then by the capability realized"}'
+      - '    Additional effects: none'
+      - '  Option flat: "One flat list"'
+      - '    Reviewed option: {"id": "flat", "label": "One flat list"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/work-status-unserved
+      lines:
+      - 'decision/work-status-unserved: "What does ogy work call an unmet requirement that is work?"'
+      - '  Common effects: none'
+      - '  Option unserved: "unserved" [proposed]'
+      - '    Proposal: {"chose": "unserved", "why": "Its one use today is a step nothing serves; the word says what to build."}'
+      - '    Reviewed option: {"id": "unserved", "label": "unserved"}'
+      - '    Additional effects: none'
+      - '  Option unmet: "unmet requirement"'
+      - '    Reviewed option: {"id": "unmet", "label": "unmet requirement"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: ca15e9ef994abc85648c3d3029ba1664f790050c6d4e7835edc3b726f159b5c8
+at: '2026-12-18T16:46:09.173453+00:00'
+binding: 58d21731108dc1e17b04e62846aab83b46a2b8cd2141f925d699289d4ecbbc26
