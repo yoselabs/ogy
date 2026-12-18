@@ -24,7 +24,7 @@ def known_duration(snapshot: Snapshot, outcome: Record) -> bool:
 
 def handles(snapshot: Snapshot, outcome: Record) -> bool:
     target = snapshot.subjects.get(destination(snapshot, outcome))
-    return bool(target and target.text("does") and target.text("who"))
+    return bool(target and target.text("does"))
 
 
 def accepts_obligation(snapshot: Snapshot, step: Record, subject: str, kind: str, result: str, *, acceptance: Record) -> bool:

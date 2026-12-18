@@ -127,8 +127,9 @@ def check_flow(snapshot: Snapshot, flow: Record, analysis: FlowAnalysis) -> list
             findings.append(
                 Finding(Rule.STEP_REACHABILITY, subject, "step and its results are unreachable from a start", snapshot=snapshot.context)
             )
-        if not step.text("who") or not step.text("does"):
-            findings.append(Finding(Rule.STEP_ACTION, subject, "declare performer and action", snapshot=snapshot.context))
+        # A step with no performer is ogy's own (decision/performer-of-ogy-steps); only the action is required.
+        if not step.text("does"):
+            findings.append(Finding(Rule.STEP_ACTION, subject, "declare the action", snapshot=snapshot.context))
         if not step.records("outcomes"):
             findings.append(Finding(Rule.STEP_OUTCOMES, subject, "declare an explicit outcome and destination", snapshot=snapshot.context))
         elif subject not in analysis.escaping:

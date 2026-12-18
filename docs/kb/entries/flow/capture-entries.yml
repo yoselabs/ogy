@@ -34,7 +34,6 @@ steps:
       step: flow/capture-entries#steps/check
   mode: choice
 - id: check
-  who: unknown
   does: ogy checks the batch together and writes it under the write lock.
   outcomes:
   - id: refused
