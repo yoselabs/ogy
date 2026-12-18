@@ -1,0 +1,126 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/moving-entries: f9ac14789c9edb8398c78f056979b6a26e214183e5669bd31eecc4fc397d6b60
+  decision/move-keeps-history: 229e7cc09188428b18f0a70821fa41676c778c24c51350f65a5358c5f698d229
+after:
+  decision/moving-entries: f9ac14789c9edb8398c78f056979b6a26e214183e5669bd31eecc4fc397d6b60
+  decision/move-keeps-history: 229e7cc09188428b18f0a70821fa41676c778c24c51350f65a5358c5f698d229
+choice:
+  decision: decision/moving-entries
+  option: move-by-kind-and-id
+said: 'earlier answer stands: build ogy move, git keeps history'
+receipt:
+  cards:
+  - decision/term-sources
+  - decision/trigger-computed
+  - decision/moving-entries
+  targets:
+    decision/term-use-is-computed: 1d9dad96907635b6dfd3d2dfd292d02826e05fb98ed30ecbdb4620bc0962c583
+    decision/workflow-start-is-computed: b2e9629b07f60cecdbe073cc9bae377850e00d66e2758bbd26371eae1d18800c
+    decision/move-keeps-history: b83a444dca1dc7e151b9b8275e37d1d21280280450e5079194483ec2728ced81
+  effects:
+    decision/term-sources#computed: 3b86d36bcdfe4e833b8c575d119362e80c8f96a4fe90649155ab06061694647b
+    decision/term-sources#stored: 56252cc1e7f232d6a8b71e850f6dc1de2f4b2c99a365277df7935d4100277463
+    decision/trigger-computed#computed: 7909239036ce3b9925eb4a4030c674b17012f64f43cb4e245128d6b544023b73
+    decision/trigger-computed#declared: 5e1c97d0c0e9cacf2200e272a2d12afd114b0cd1ac7b7ae0dea8a70a3db3fb0a
+    decision/moving-entries#move-command: 196aa4bdbf8a4209ffdd82b18bd609e8a40f1f36d8f0d92c9912e427cc9a2521
+    decision/moving-entries#stay: 6290586fd140897b90d23a860329497f3df5850d42d1a6fb24e0faa85b6c625e
+    decision/moving-entries#move-leaves-no-record: 1815daa1c728fb3b43ba53d11f3b4ec73092f4060be616030bb5d3391643bf80
+    decision/moving-entries#move-by-kind-and-id: b94007b5248761fd2b1709343e0803da86110bbf10942c6bb0ee06330fd3df12
+  authority:
+    decision/term-sources:
+      owner: owner
+      grants: {}
+    decision/trigger-computed:
+      owner: owner
+      grants: {}
+    decision/moving-entries:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/term-sources
+      lines:
+      - 'decision/term-sources: "Does a term keep the sources it came from, or is where it is used computed?"'
+      - '  Common effects: none'
+      - "  Option computed: \"No sources; use is computed from the knowledge base's sentences\" [proposed]"
+      - '    Proposal: {"chose": "computed", "heard": "Probably", "why": "The sentences already say where a word is used; stored sources are a second copy of that fact."}'
+      - "    Reviewed option: {\"id\": \"computed\", \"label\": \"No sources; use is computed from the knowledge base's sentences\", \"sets\": {\"decision/term-use-is-computed\": {\"says\": \"A term keeps no sources. Where a term is used is computed from the sentences of the knowledge base, never from source code; a term that no area uses is an error.\"}}}"
+      - '    decision/term-use-is-computed.says: unchanged "A term keeps no sources. Where a term is used is computed from the sentences of the knowledge base, never from source code; a term that no area uses is an error."'
+      - '  Option stored: "A term keeps its sources, stored but not printed"'
+      - '    Reviewed option: {"id": "stored", "label": "A term keeps its sources, stored but not printed", "sets": {"decision/term-use-is-computed": {"says": "A term keeps the sources it came from (messages, documents, code); they are stored but not printed."}}}'
+      - '    decision/term-use-is-computed.says: "A term keeps no sources. Where a term is used is computed from the sentences of the knowledge base, never from source code; a term that no area uses is an error." -> "A term keeps the sources it came from (messages, documents, code); they are stored but not printed."'
+      - '  Question details: {"area": "language"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/term-use-is-computed: {"area": "language", "effective": [], "id": "term-use-is-computed", "kind": "decision", "says": "A term keeps no sources. Where a term is used is computed from the sentences of the knowledge base, never from source code; a term that no area uses is an error.", "src": [{"location": "src/ogy/termuse.py#all_users", "revision": "unknown"}, {"location": "src/ogy/termuse.py#unused_terms", "revision": "unknown"}]}'
+      targets:
+      - decision/term-use-is-computed
+    - id: decision/trigger-computed
+      lines:
+      - 'decision/trigger-computed: "Does a workflow declare who starts it (trigger actor, schedule, event or called), or is it computed from the links?"'
+      - '  Common effects: none'
+      - '  Option computed: "Drop trigger; a workflow is started by an actor on its first step, a schedule, an event or a started caller; one nothing starts is an error" [proposed]'
+      - '    Proposal: {"chose": "computed", "why": "The owner said to drop it."}'
+      - '    Reviewed option: {"id": "computed", "label": "Drop trigger; a workflow is started by an actor on its first step, a schedule, an event or a started caller; one nothing starts is an error", "sets": {"decision/workflow-start-is-computed": {"says": "No workflow declares who starts it: an actor on its first step, a schedule, an event, or a then or calls from a started workflow starts it, and a workflow nothing starts is an error."}}}'
+      - '    decision/workflow-start-is-computed.says: unchanged "No workflow declares who starts it: an actor on its first step, a schedule, an event, or a then or calls from a started workflow starts it, and a workflow nothing starts is an error."'
+      - '  Option declared: "Keep trigger on every workflow"'
+      - '    Reviewed option: {"id": "declared", "label": "Keep trigger on every workflow", "sets": {"decision/workflow-start-is-computed": null}}'
+      - '    decision/workflow-start-is-computed: {"area": "kind-model", "id": "workflow-start-is-computed", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: No workflow declares who starts it: an actor on its first step, a schedule, an event, or a then or calls from a started workflow starts it, and a workflow nothing starts is an error."}, {"id": "drop", "label": "No such rule."}], "says": "No workflow declares who starts it: an actor on its first step, a schedule, an event, or a then or calls from a started workflow starts it, and a workflow nothing starts is an error.", "src": [{"location": "src/ogy/flowcheck.py#orphans", "revision": "unknown"}]} -> remove entry'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/workflow-start-is-computed: {"area": "kind-model", "effective": [], "id": "workflow-start-is-computed", "kind": "decision", "says": "No workflow declares who starts it: an actor on its first step, a schedule, an event, or a then or calls from a started workflow starts it, and a workflow nothing starts is an error.", "src": [{"location": "src/ogy/flowcheck.py#orphans", "revision": "unknown"}]}'
+      targets:
+      - decision/workflow-start-is-computed
+    - id: decision/moving-entries
+      lines:
+      - 'decision/moving-entries: "How does ogy move an entry to another area without losing its agreements and the decisions that name it, and how does a later check tell a move from a removal?"'
+      - '  Common effects: none'
+      - '  Option move-command: "Build `ogy move`: keeps the id, rewrites links and decision sets, carries agreements and history"'
+      - '    Reviewed option: {"id": "move-command", "label": "Build `ogy move`: keeps the id, rewrites links and decision sets, carries agreements and history", "sets": {"decision/move-keeps-history": {"says": "`ogy move <address> <address>` moves an entry, or every entry of an area, to another area: it keeps the id, rewrites every link and decision that names it, records the move so agreements and history follow it, and never reuses the old address."}}}'
+      - '    decision/move-keeps-history.says: "A move keeps the kind and id, names the new address wherever the old one was in the same write, and is never a removal." -> "`ogy move <address> <address>` moves an entry, or every entry of an area, to another area: it keeps the id, rewrites every link and decision that names it, records the move so agreements and history follow it, and never reuses the old address."'
+      - '  Option stay: "The entries stay in the area ogy; only new entries go to topic areas"'
+      - '    Reviewed option: {"id": "stay", "label": "The entries stay in the area ogy; only new entries go to topic areas", "sets": {"decision/move-keeps-history": null}}'
+      - '    decision/move-keeps-history: {"area": "storage", "id": "move-keeps-history", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: A move keeps the kind and id, names the new address wherever the old one was in the same write, and is never a removal."}, {"id": "drop", "label": "No such rule."}], "says": "A move keeps the kind and id, names the new address wherever the old one was in the same write, and is never a removal."} -> remove entry'
+      - '  Option move-leaves-no-record: "Build `ogy move`, which records nothing: it rewrites every address in the same write, and Git keeps the history" [proposed]'
+      - '    Proposal: {"chose": "move-leaves-no-record", "heard": "Migrations never cause removals", "why": "The owner wants a migration to cause no removals and leave no record per move."}'
+      - "    Reviewed option: {\"id\": \"move-leaves-no-record\", \"label\": \"Build `ogy move`, which records nothing: it rewrites every address in the same write, and Git keeps the history\", \"sets\": {\"decision/move-keeps-history\": {\"says\": \"`ogy move <address> <area>` moves an entry to another area: it keeps the kind and id and, in the same write, names the new address wherever the old one was (links, decisions, the agreed keys and by of messages, answers, the why of removed items); a message's words never change. It writes no removed.yml item: Git keeps the history, and check --base tells a move (same kind, id and fingerprint) from a loss.\"}}}"
+      - "    decision/move-keeps-history.says: \"A move keeps the kind and id, names the new address wherever the old one was in the same write, and is never a removal.\" -> \"`ogy move <address> <area>` moves an entry to another area: it keeps the kind and id and, in the same write, names the new address wherever the old one was (links, decisions, the agreed keys and by of messages, answers, the why of removed items); a message's words never change. It writes no removed.yml item: Git keeps the history, and check --base tells a move (same kind, id and fingerprint) from a loss.\""
+      - '  Option move-by-kind-and-id: "Build `ogy move`, which records nothing; check --base tells a move by kind and id, and the fingerprint only breaks ties"'
+      - '    Reviewed option: {"id": "move-by-kind-and-id", "label": "Build `ogy move`, which records nothing; check --base tells a move by kind and id, and the fingerprint only breaks ties", "sets": {"decision/move-keeps-history": {"says": "A move keeps the kind and id, names the new address wherever the old one was in the same write, and is never a removal."}}}'
+      - '    decision/move-keeps-history.says: unchanged "A move keeps the kind and id, names the new address wherever the old one was in the same write, and is never a removal."'
+      - '  Question details: {"area": "storage"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/move-keeps-history: {"area": "storage", "effective": [], "id": "move-keeps-history", "kind": "decision", "says": "A move keeps the kind and id, names the new address wherever the old one was in the same write, and is never a removal."}'
+      targets:
+      - decision/move-keeps-history
+  meaning: 641ea0d94f25d8042c7446393d875ac56756c9f69258ba0f2893a99679044ee7
+base:
+  decision/move-keeps-history:
+    id: move-keeps-history
+    kind: decision
+    area: storage
+    says: A move keeps the kind and id, names the new address wherever the old one was in the same write, and is never a removal.
+    options:
+    - id: keep
+      label: 'Keep the rule: A move keeps the kind and id, names the new address wherever the old one was in the same write, and is never a removal.'
+    - id: drop
+      label: No such rule.
+follows:
+- event: ab64c4d9f4dd42cc879b897965f7617f
+  target: decision/move-keeps-history
+at: '2026-12-18T18:06:10.323340+00:00'
+binding: 8beece810c2df69704ce5cdf9b4e30d02ef4fd2159d736ce89bf4f500d6c699e

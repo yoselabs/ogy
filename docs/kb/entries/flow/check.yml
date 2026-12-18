@@ -1,7 +1,7 @@
 id: check
 kind: flow
 area: checks
-says: ogy reports every problem of the knowledge base, of one area, a commit or the worktree, and exits 1 when there is one.
+says: ogy checks a commit or the worktree and reports what is wrong.
 src:
 - location: src/ogy/cli_check.py#invoke
   revision: unknown

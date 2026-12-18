@@ -1,0 +1,66 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/address-keeps-the-area: 91bf5616ee9cf8cf212a307873c31af6260919e2fa8394425099189d0a7bd60d
+  decision/area-in-address: 0ebff544ec5f3c3d6290abbf09a70764d60cdb2e9a588e1234640e9dc252fbb8
+after:
+  decision/address-keeps-the-area: 91bf5616ee9cf8cf212a307873c31af6260919e2fa8394425099189d0a7bd60d
+  decision/area-in-address: 0ebff544ec5f3c3d6290abbf09a70764d60cdb2e9a588e1234640e9dc252fbb8
+choice:
+  decision: decision/area-in-address
+  option: keep
+said: 're-confirmed: Yes, keep layer, area, kind and id'
+receipt:
+  cards:
+  - decision/area-in-address
+  targets:
+    decision/address-keeps-the-area: dcc9a8a939b79f73fa2e72d25c5536574054b69e909363c1f1a2b24fd5a6356c
+  effects:
+    decision/area-in-address#keep: 3cde2bd0fe00e9c13d83783a18ba04a12169783f5a228a3c0e8c4c317a849a84
+    decision/area-in-address#drop: bdf96fc7f85f57b37f698e120e7bcf30cf660f4b878dce60586433d367c6f055
+  authority:
+    decision/area-in-address:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/area-in-address
+      lines:
+      - 'decision/area-in-address: "Does an address keep its area?"'
+      - '  Common effects: none'
+      - '  Option keep: "Keep: <layer>/<area>/<kind>/<id>" [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "The area must stay in the address", "why": "The area is how a reader finds an entry and how files are laid out; the owner calls it a must."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep: <layer>/<area>/<kind>/<id>", "sets": {"decision/address-keeps-the-area": {"says": "Every address names its area: <layer>/<area>/<kind>/<id>; a part adds its kind and key."}}}'
+      - '    decision/address-keeps-the-area.says: unchanged "Every address names its area: <layer>/<area>/<kind>/<id>; a part adds its kind and key."'
+      - '  Option drop: "Drop the area: <layer>/<kind>/<id>"'
+      - '    Reviewed option: {"id": "drop", "label": "Drop the area: <layer>/<kind>/<id>", "sets": {"decision/address-keeps-the-area": {"says": "An address has no area: <layer>/<kind>/<id>; an id is unique within its layer."}}}'
+      - '    decision/address-keeps-the-area.says: "Every address names its area: <layer>/<area>/<kind>/<id>; a part adds its kind and key." -> "An address has no area: <layer>/<kind>/<id>; an id is unique within its layer."'
+      - '  Question details: {"area": "storage"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/address-keeps-the-area: {"area": "storage", "effective": [], "id": "address-keeps-the-area", "kind": "decision", "says": "Every address names its area: <layer>/<area>/<kind>/<id>; a part adds its kind and key."}'
+      targets:
+      - decision/address-keeps-the-area
+  meaning: 08b537c3574c0bdcb8777ffb3871781c72ee5fba28ef6350fb6e7b44781c4960
+base:
+  decision/address-keeps-the-area:
+    id: address-keeps-the-area
+    kind: decision
+    area: storage
+    says: 'Every address names its area: <layer>/<area>/<kind>/<id>; a part adds its kind and key.'
+    options:
+    - id: keep
+      label: 'Keep the rule: Every address names its area: <layer>/<area>/<kind>/<id>; a part adds its kind and key.'
+    - id: drop
+      label: No such rule.
+follows:
+- event: 7d995410a2534bef8560c0fe084121d2
+  target: decision/address-keeps-the-area
+at: '2026-12-18T17:46:04.946385+00:00'
+binding: 8e44d38c6d18921879131e64d0207da909baf45e4b9a30680622fab235a50fc0
