@@ -1,0 +1,107 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  pain/agents-collide: 34c483c323dcf060b19839a1f7a205707a0b26fd81a7a773cf6cf8997a633f23
+  pain/agents-decide-apart: 4209f29261c839fe2a405cf92c343ab9eff6d5e7e0c72c5698326765d07e237e
+  decision/change-scatter: d2e70c2fe09bc62d7e991c9b1520f077c815d32ccfc55c7ad0cf0cbe8d468a87
+  pain/scatter-loses-context: 7d0de3d8965957f7b8c2426148034560a3b594311eb18291bc298032dfd5e466
+  pain/code-speaks-another-language: 9ac9441b868ff2d42fb7728b3e70d7e022b833df2bbeb994d4aaddfa27e6e8eb
+after:
+  pain/agents-collide: 34c483c323dcf060b19839a1f7a205707a0b26fd81a7a773cf6cf8997a633f23
+  pain/agents-decide-apart: 4209f29261c839fe2a405cf92c343ab9eff6d5e7e0c72c5698326765d07e237e
+  decision/change-scatter: d2e70c2fe09bc62d7e991c9b1520f077c815d32ccfc55c7ad0cf0cbe8d468a87
+  pain/scatter-loses-context: 7d0de3d8965957f7b8c2426148034560a3b594311eb18291bc298032dfd5e466
+  pain/code-speaks-another-language: 9ac9441b868ff2d42fb7728b3e70d7e022b833df2bbeb994d4aaddfa27e6e8eb
+choice:
+  decision: decision/change-scatter
+  option: pain
+said: 're-confirmed: Treat it as four real pains, each with a goal'
+receipt:
+  cards:
+  - decision/change-scatter
+  targets:
+    pain/agents-collide: 34c483c323dcf060b19839a1f7a205707a0b26fd81a7a773cf6cf8997a633f23
+    pain/agents-decide-apart: 4209f29261c839fe2a405cf92c343ab9eff6d5e7e0c72c5698326765d07e237e
+    pain/code-speaks-another-language: 9ac9441b868ff2d42fb7728b3e70d7e022b833df2bbeb994d4aaddfa27e6e8eb
+    pain/scatter-loses-context: 7d0de3d8965957f7b8c2426148034560a3b594311eb18291bc298032dfd5e466
+  effects:
+    decision/change-scatter#pain: 889a8cf2ea49f7fb5fc386171bc025bfd668fac879fd0215d85855989613b025
+    decision/change-scatter#relayed: 511f6181b5c2d7144001d16b087769bd4e6df74d6ed5153e09e3713e694b34ab
+    decision/change-scatter#task: 9079a1b5b4ff253ebf992f9677e872f03bee2ac27179834b11317bcafe689e43
+  authority:
+    decision/change-scatter:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/change-scatter
+      lines:
+      - 'decision/change-scatter: "What does the sentence about changes spread over many folders ask for?"'
+      - '  Common effects: none'
+      - '  Option pain: "Four pains to relieve, each goal answering its pains" [proposed]'
+      - "    Proposal: {\"chose\": \"pain\", \"heard\": \"Scattered changes are a symptom; the pains are clashing parallel agents, lost context and code that does not speak the product's words.\", \"why\": \"Research shows merge conflicts, semantic conflicts and context loss are real; scatter itself is only their symptom.\"}"
+      - "    Reviewed option: {\"id\": \"pain\", \"label\": \"Four pains to relieve, each goal answering its pains\", \"sets\": {\"pain/agents-collide\": {\"says\": \"Agents working in parallel edit the same files, so merges conflict and work is redone.\", \"wanted\": \"Agents working in parallel on different features do not touch the same files.\"}, \"pain/agents-decide-apart\": {\"says\": \"Agents working in parallel make clashing choices even in different files, and the clash shows late.\"}, \"pain/code-speaks-another-language\": {\"says\": \"People and agents who think in the product's words find controllers and layers in the code.\", \"wanted\": \"Owner, business and agents find code by the same words the product is described in.\"}, \"pain/scatter-loses-context\": {\"says\": \"A change spread over many places makes an agent, or a person, misread it or lose context.\", \"wanted\": \"A whole change is found in one place, so an agent or a person reads it whole.\"}}}"
+      - '    pain/agents-collide.says: unchanged "Agents working in parallel edit the same files, so merges conflict and work is redone."'
+      - '    pain/agents-collide.wanted: unchanged "Agents working in parallel on different features do not touch the same files."'
+      - '    pain/agents-decide-apart.says: unchanged "Agents working in parallel make clashing choices even in different files, and the clash shows late."'
+      - "    pain/code-speaks-another-language.says: unchanged \"People and agents who think in the product's words find controllers and layers in the code.\""
+      - '    pain/code-speaks-another-language.wanted: unchanged "Owner, business and agents find code by the same words the product is described in."'
+      - '    pain/scatter-loses-context.says: unchanged "A change spread over many places makes an agent, or a person, misread it or lose context."'
+      - '    pain/scatter-loses-context.wanted: unchanged "A whole change is found in one place, so an agent or a person reads it whole."'
+      - '  Option relayed: "Given to me; the reasons are not known"'
+      - '    Reviewed option: {"id": "relayed", "label": "Given to me; the reasons are not known", "sets": {"pain/agents-collide": null, "pain/agents-decide-apart": null, "pain/code-speaks-another-language": {"wanted": "Owner, business and agents find code by the same words the product is described in."}, "pain/scatter-loses-context": null}}'
+      - '    pain/agents-collide: {"area": "work-flow", "id": "agents-collide", "kind": "pain", "says": "Agents working in parallel edit the same files, so merges conflict and work is redone.", "wanted": "Agents working in parallel on different features do not touch the same files."} -> remove entry'
+      - '    pain/agents-decide-apart: {"area": "work-flow", "id": "agents-decide-apart", "kind": "pain", "says": "Agents working in parallel make clashing choices even in different files, and the clash shows late."} -> remove entry'
+      - '    pain/code-speaks-another-language.wanted: unchanged "Owner, business and agents find code by the same words the product is described in."'
+      - '    pain/scatter-loses-context: {"area": "work-flow", "id": "scatter-loses-context", "kind": "pain", "says": "A change spread over many places makes an agent, or a person, misread it or lose context.", "wanted": "A whole change is found in one place, so an agent or a person reads it whole."} -> remove entry'
+      - '  Option task: "A plain task: nothing to keep"'
+      - '    Reviewed option: {"id": "task", "label": "A plain task: nothing to keep", "sets": {"pain/agents-collide": null, "pain/agents-decide-apart": null, "pain/code-speaks-another-language": null, "pain/scatter-loses-context": null}}'
+      - '    pain/agents-collide: {"area": "work-flow", "id": "agents-collide", "kind": "pain", "says": "Agents working in parallel edit the same files, so merges conflict and work is redone.", "wanted": "Agents working in parallel on different features do not touch the same files."} -> remove entry'
+      - '    pain/agents-decide-apart: {"area": "work-flow", "id": "agents-decide-apart", "kind": "pain", "says": "Agents working in parallel make clashing choices even in different files, and the clash shows late."} -> remove entry'
+      - "    pain/code-speaks-another-language: {\"area\": \"work-flow\", \"id\": \"code-speaks-another-language\", \"kind\": \"pain\", \"says\": \"People and agents who think in the product's words find controllers and layers in the code.\", \"wanted\": \"Owner, business and agents find code by the same words the product is described in.\"} -> remove entry"
+      - '    pain/scatter-loses-context: {"area": "work-flow", "id": "scatter-loses-context", "kind": "pain", "says": "A change spread over many places makes an agent, or a person, misread it or lose context.", "wanted": "A whole change is found in one place, so an agent or a person reads it whole."} -> remove entry'
+      - '  Question details: {"area": "work-flow"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    pain/agents-collide: {"area": "work-flow", "id": "agents-collide", "kind": "pain", "says": "Agents working in parallel edit the same files, so merges conflict and work is redone.", "wanted": "Agents working in parallel on different features do not touch the same files."}'
+      - '    pain/agents-decide-apart: {"area": "work-flow", "id": "agents-decide-apart", "kind": "pain", "says": "Agents working in parallel make clashing choices even in different files, and the clash shows late."}'
+      - "    pain/code-speaks-another-language: {\"area\": \"work-flow\", \"id\": \"code-speaks-another-language\", \"kind\": \"pain\", \"says\": \"People and agents who think in the product's words find controllers and layers in the code.\", \"wanted\": \"Owner, business and agents find code by the same words the product is described in.\"}"
+      - '    pain/scatter-loses-context: {"area": "work-flow", "id": "scatter-loses-context", "kind": "pain", "says": "A change spread over many places makes an agent, or a person, misread it or lose context.", "wanted": "A whole change is found in one place, so an agent or a person reads it whole."}'
+      targets:
+      - pain/agents-collide
+      - pain/agents-decide-apart
+      - pain/code-speaks-another-language
+      - pain/scatter-loses-context
+  meaning: 02039c3a8cd07a395cac11037d7286e40f1545241096cadcee045e2170c07d73
+base:
+  pain/agents-collide:
+    id: agents-collide
+    kind: pain
+    area: work-flow
+    says: Agents working in parallel edit the same files, so merges conflict and work is redone.
+    wanted: Agents working in parallel on different features do not touch the same files.
+  pain/agents-decide-apart:
+    id: agents-decide-apart
+    kind: pain
+    area: work-flow
+    says: Agents working in parallel make clashing choices even in different files, and the clash shows late.
+  pain/scatter-loses-context:
+    id: scatter-loses-context
+    kind: pain
+    area: work-flow
+    says: A change spread over many places makes an agent, or a person, misread it or lose context.
+    wanted: A whole change is found in one place, so an agent or a person reads it whole.
+  pain/code-speaks-another-language:
+    id: code-speaks-another-language
+    kind: pain
+    area: work-flow
+    says: People and agents who think in the product's words find controllers and layers in the code.
+    wanted: Owner, business and agents find code by the same words the product is described in.
+at: '2026-12-18T17:57:23.281128+00:00'
+binding: df92047a940dfdc8c128d0da38c56ae9d047ef03ae65e754c08defeb809be508

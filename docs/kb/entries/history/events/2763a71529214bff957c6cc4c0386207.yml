@@ -1,0 +1,83 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/capture-judgement: ff2e8ca6f7bbcb47e0464b67e7b003012f8b94aaf788854ed2029e0c2f70f006
+  decision/capture-judges-critically: 1cba54c25cc62a36dc9540f08538efafce9b41331d33a5dd3d5846690023a973
+after:
+  decision/capture-judgement: ff2e8ca6f7bbcb47e0464b67e7b003012f8b94aaf788854ed2029e0c2f70f006
+  decision/capture-judges-critically: 1cba54c25cc62a36dc9540f08538efafce9b41331d33a5dd3d5846690023a973
+choice:
+  decision: decision/capture-judgement
+  option: agent-judges-named-decisions
+said: 're-confirmed: Yes, but only for two already-answered decisions'
+receipt:
+  cards:
+  - decision/capture-judgement
+  targets:
+    decision/capture-judges-critically: 675111d1566182bc6ca956a8506c8fa7b489bb0989b405d3a03ba487589be0a9
+  effects:
+    decision/capture-judgement#agent-judges: 0f82506ca18d3d2a0752ecb1403ced6ff9299490878d909fb7dff43323edaf2d
+    decision/capture-judgement#owner-each: 752dad2b725517e2861ed154be24fb363d31990a39c050ff720a479827ed3040
+    decision/capture-judgement#agent-judges-named-decisions: 096e876cf9e9561e4822bb90a126506694bc71bda5184d19e89f20a36c3ac0b0
+    decision/capture-judgement#agent-judges-named-areas: 1467c5fbe9581af90f40aeee1c1fb70885e88eb4714d37c5d5c6562b5255f945
+    decision/capture-judgement#no-rule: 65c276ac2f1043e2b54e04f03af7fc2f96d6c6d52094517f26d56eef727af531
+  authority:
+    decision/capture-judgement:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/capture-judgement
+      lines:
+      - "decision/capture-judgement: \"When an agent re-absorbs a product's knowledge, does it decide what to keep and fix, or ask the owner each time?\""
+      - '  Common effects: none'
+      - '  Option agent-judges: "The agent judges critically and decides; decisions are listed at session end for veto"'
+      - "    Reviewed option: {\"id\": \"agent-judges\", \"label\": \"The agent judges critically and decides; decisions are listed at session end for veto\", \"sets\": {\"decision/capture-judges-critically\": {\"says\": \"When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own; every such decision is listed at session end for the owner's veto.\"}}}"
+      - "    decision/capture-judges-critically.says: \"When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own where the owner's delegation covers the question, every such decision listed at session end for the owner's veto; elsewhere the owner answers each one.\" -> \"When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own; every such decision is listed at session end for the owner's veto.\""
+      - '  Option owner-each: "The agent asks the owner about each change"'
+      - "    Reviewed option: {\"id\": \"owner-each\", \"label\": \"The agent asks the owner about each change\", \"sets\": {\"decision/capture-judges-critically\": {\"says\": \"When an agent captures a product's knowledge, it asks the owner before trimming or correcting anything.\"}}}"
+      - "    decision/capture-judges-critically.says: \"When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own where the owner's delegation covers the question, every such decision listed at session end for the owner's veto; elsewhere the owner answers each one.\" -> \"When an agent captures a product's knowledge, it asks the owner before trimming or correcting anything.\""
+      - '  Option agent-judges-named-decisions: "The agent keeps judging during capture, covering only the two decisions already answered under it; it widens nothing, so every new capture judgement goes to the owner" [proposed]'
+      - "    Proposal: {\"chose\": \"agent-judges-named-decisions\", \"why\": \"On 2026-11-17 the owner answered that the agent judges and decides, as skills/ogy-capture/SKILL.md says. `product/review/decision/delegation-is-checked` now needs the chosen option to name what it covers. Naming the two decisions already answered under it is the narrowest cover that keeps both answers valid; a wider cover, such as whole areas, is the owner's to name.\"}"
+      - "    Reviewed option: {\"id\": \"agent-judges-named-decisions\", \"label\": \"The agent keeps judging during capture, covering only the two decisions already answered under it; it widens nothing, so every new capture judgement goes to the owner\", \"sets\": {\"decision/capture-judges-critically\": {\"says\": \"When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own where the owner's delegation covers the question, every such decision listed at session end for the owner's veto; elsewhere the owner answers each one.\"}}}"
+      - "    decision/capture-judges-critically.says: unchanged \"When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own where the owner's delegation covers the question, every such decision listed at session end for the owner's veto; elsewhere the owner answers each one.\""
+      - '  Option agent-judges-named-areas: "The agent keeps judging during capture across the areas software/cli and software/checks, widened so any decision there, new ones included, can be answered under it; elsewhere the owner answers"'
+      - "    Reviewed option: {\"id\": \"agent-judges-named-areas\", \"label\": \"The agent keeps judging during capture across the areas software/cli and software/checks, widened so any decision there, new ones included, can be answered under it; elsewhere the owner answers\", \"sets\": {\"decision/capture-judges-critically\": {\"says\": \"When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own where the owner's delegation covers the question, every such decision listed at session end for the owner's veto; elsewhere the owner answers each one.\"}}}"
+      - "    decision/capture-judges-critically.says: unchanged \"When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own where the owner's delegation covers the question, every such decision listed at session end for the owner's veto; elsewhere the owner answers each one.\""
+      - '  Option no-rule: "The agent keeps judging during capture, covering only the two decisions already answered under it; it widens nothing, so every new capture judgement goes to the owner; this answer keeps it, no rule"'
+      - '    Reviewed option: {"id": "no-rule", "label": "The agent keeps judging during capture, covering only the two decisions already answered under it; it widens nothing, so every new capture judgement goes to the owner; this answer keeps it, no rule", "sets": {"decision/capture-judges-critically": null}}'
+      - "    decision/capture-judges-critically: {\"area\": \"writes\", \"id\": \"capture-judges-critically\", \"kind\": \"decision\", \"options\": [{\"id\": \"keep\", \"label\": \"Keep the rule: When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own where the owner's delegation covers the question, every such decision listed at session end for the owner's veto; elsewhere the owner answers each one.\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}], \"proposal\": {\"chose\": \"keep\", \"heard\": \"He took the recommended option on all 39 cards Fable cleared, this rule among them\", \"why\": \"Sources are not always right, so capture must judge them and list its own decisions for the owner's veto.\"}, \"says\": \"When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain
+        words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own where the owner's delegation covers the question, every such decision listed at session end for the owner's veto; elsewhere the owner answers each one.\"} -> remove entry"
+      - '  Question details: {"area": "writes"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    decision/capture-judges-critically: {\"area\": \"writes\", \"effective\": [], \"id\": \"capture-judges-critically\", \"kind\": \"decision\", \"says\": \"When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own where the owner's delegation covers the question, every such decision listed at session end for the owner's veto; elsewhere the owner answers each one.\"}"
+      targets:
+      - decision/capture-judges-critically
+  meaning: 3b9667686e4bcb5d497ab47a81e83236a62a19fbaf37eb1c7dc3a1baae920f17
+base:
+  decision/capture-judges-critically:
+    id: capture-judges-critically
+    kind: decision
+    area: writes
+    says: When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own where the owner's delegation covers the question, every such decision listed at session end for the owner's veto; elsewhere the owner answers each one.
+    options:
+    - id: keep
+      label: "Keep the rule: When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own where the owner's delegation covers the question, every such decision listed at session end for the owner's veto; elsewhere the owner answers each one."
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: keep
+      why: Sources are not always right, so capture must judge them and list its own decisions for the owner's veto.
+      heard: He took the recommended option on all 39 cards Fable cleared, this rule among them
+follows:
+- event: 65cc511495b64b3ca31a272e68881c73
+  target: decision/capture-judges-critically
+at: '2026-12-18T17:53:32.218313+00:00'
+binding: 1a3bbb10007908ba4b3c4df6263cee373396aa3c20851eb648df8ae78559c77e

@@ -1,0 +1,241 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/mcp-is-a-subcommand: 77d831418599af3c6e642f2c462ab3eb91e9a0af16929dc98e6120de77dab9c5
+  decision/mcp-is-the-ogy-mcp-command: be4f95a170225646e309b8562c06b4734ec0a1ebe34aa2dad61124aefde6a8c2
+after:
+  decision/mcp-is-a-subcommand: 77d831418599af3c6e642f2c462ab3eb91e9a0af16929dc98e6120de77dab9c5
+  decision/mcp-is-the-ogy-mcp-command: be4f95a170225646e309b8562c06b4734ec0a1ebe34aa2dad61124aefde6a8c2
+choice:
+  decision: decision/mcp-is-a-subcommand
+  option: subcommand-only
+said: 're-confirmed: As the ogy mcp subcommand only'
+receipt:
+  cards:
+  - decision/guided-agent
+  - decision/hand-over-home
+  - decision/mcp-door-home
+  - decision/mcp-is-a-subcommand
+  - decision/message-and-answer-are-public
+  - decision/new-decision-meets-its-neighbours
+  targets:
+    pain/agent-guesses-next-step: 93c9b0739e756e18b77cac7937684304da87b483151eb54a98a49f686a9bc80e
+    flow/hand-over: 27943c231440da39603ba6c7868bfd11bf79158333a09904692a0f6536a58b3b
+    flow/call-a-tool: e612e71473cbd24f6f222c9977d69b2f315bedfec098a03ac777a3e2315c4a4b
+    decision/mcp-is-the-ogy-mcp-command: 6298cfd0a1a2eac93b51c09566a432bb793ef3d5d0b8c34c54453c3aed3be209
+    decision/answer-and-reply-are-public: db77d99812e2081a5efdd0a570517e81331e68d9f8c5b0f0634e79ed9b6aadab
+    decision/new-decision-cites-what-it-changes: 805eee7b7cb5f7759b3126f73e383e495579c7e62eade429292baef9bb26e9f3
+  effects:
+    decision/guided-agent#goal: a26abdf2d0f1510184b215a160e08a39e637996fda887a223bf04a8f3ccdb613
+    decision/guided-agent#sharpen: e0d35cc0be2b27a963e49f11504e2fbbb784c995478a2fa7362436e92f9c2847
+    decision/guided-agent#not-now: 8c43736c72a5fa6f09518462eec4ae7d5b6dcf6ad0320237f9fb45b0ad742232
+    decision/hand-over-home#list-dropped: 1f9074fda315391c588998b84438066621f72dfcc62e1b67b56999340a10a6f7
+    decision/hand-over-home#ask-the-owner: 6aec7f88b2ee8d51738b143b4595d37885d13266d729ee0bfc186a8b9696d129
+    decision/hand-over-home#remove: 98d5b6233ce9a2255e042c6178e16197c7452a4718686bcf8827ba27a23559a2
+    decision/mcp-door-home#new-capability: 842aaf9fafe98f4bc9c9017ae80db41091de4492e7caae145df54409b252465b
+    decision/mcp-door-home#write-entries: c0990fb585b3be05f488e4679b5321a8462fae7615235fec6980b12ff65d9e8d
+    decision/mcp-door-home#remove: 933cea7ec57da7b17b9384940154707a68d4895e5ad2a7dd8ef4f9b3148b81a1
+    decision/mcp-is-a-subcommand#subcommand: 9d9d6428c6b07001e04a4d8101a4b7bfce685ceab7894b80b9ada7024c830433
+    decision/mcp-is-a-subcommand#binary: a445e70bb1abe9204b791f8afb5ec790750653bc64127b928355d7349ce7f536
+    decision/mcp-is-a-subcommand#subcommand-only: 1a67769bd77627e8b650fb632f52decd770213032a5562e9b5434ef1de71f533
+    decision/message-and-answer-are-public#keep-two: 5dd8010495642abe3ad4efd81a567001f77791597079c368549cb87d97690c23
+    decision/message-and-answer-are-public#keep-all: e0af27450edebb0b4e8e4314cf28430dcc980815cc1a59b7107a9b4266b5b866
+    decision/message-and-answer-are-public#answer-only: 1b8e42e9a785a724edbb21e5651aa7353f1fdab1261f5b9a07f17b2920dd4730
+    decision/new-decision-meets-its-neighbours#neighbours-at-put: dd0e9fce8dadc0a0b05c0b1a0ca77492fe809d6fb643737612d972bcf38d81c4
+    decision/new-decision-meets-its-neighbours#link-only: e443bfe9affc435b0f0ff91fa6d4dc160086188804cae078e5fa093ec2647164
+    decision/new-decision-meets-its-neighbours#monthly-sweep: 92580ba1d7e9e5a52ce1b7a1f1092e8bc45ad3b65eec0286ab46417721a2c186
+    decision/new-decision-meets-its-neighbours#changes-link: 2352ae2e262b4c4879ad40fbb2aae80b908f4e03412347e008facd2a7e51631a
+    decision/new-decision-meets-its-neighbours#changes-asks-again: ffb3e13581e88df90ee63aaac66dfcd9ee4b0f8c2feb204eb9320880ae15c7d5
+  authority:
+    decision/guided-agent:
+      owner: owner
+      grants: {}
+    decision/hand-over-home:
+      owner: owner
+      grants: {}
+    decision/mcp-door-home:
+      owner: owner
+      grants: {}
+    decision/mcp-is-a-subcommand:
+      owner: owner
+      grants: {}
+    decision/message-and-answer-are-public:
+      owner: owner
+      grants: {}
+    decision/new-decision-meets-its-neighbours:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/guided-agent
+      lines:
+      - 'decision/guided-agent: "Does ogy become a system that tells an agent, at every step, what it owes next and how to choose?"'
+      - '  Common effects: none'
+      - '  Option goal: "A goal with the pain it relieves: every step tells the agent what it owes next and how to choose; each gap found becomes a decision" [proposed]'
+      - '    Proposal: {"chose": "goal", "heard": "Wants ogy to guide an AI agent on everything, at every step", "why": "A result the product exists to reach is a goal; its pain names the gap, and each unguided step found later is a decision under it."}'
+      - '    Reviewed option: {"id": "goal", "label": "A goal with the pain it relieves: every step tells the agent what it owes next and how to choose; each gap found becomes a decision", "sets": {"pain/agent-guesses-next-step": {"says": "An agent working through ogy works out alone what it owes next and how to choose; ogy speaks only after a wrong write.", "wanted": "At every step, an agent working through ogy is told what it owes next and how to choose among its options."}}}'
+      - '    pain/agent-guesses-next-step.says: unchanged "An agent working through ogy works out alone what it owes next and how to choose; ogy speaks only after a wrong write."'
+      - '    pain/agent-guesses-next-step.wanted: unchanged "At every step, an agent working through ogy is told what it owes next and how to choose among its options."'
+      - '  Option sharpen: "No new goal: `product/inspection/goal/work-follows-the-kb` gains that each work item says how to do it and how to choose"'
+      - '    Reviewed option: {"id": "sharpen", "label": "No new goal: `product/inspection/goal/work-follows-the-kb` gains that each work item says how to do it and how to choose", "sets": {"pain/agent-guesses-next-step": null}}'
+      - '    pain/agent-guesses-next-step: {"area": "inspection", "id": "agent-guesses-next-step", "kind": "pain", "says": "An agent working through ogy works out alone what it owes next and how to choose; ogy speaks only after a wrong write.", "wanted": "At every step, an agent working through ogy is told what it owes next and how to choose among its options."} -> remove entry'
+      - '  Option not-now: "Not now"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now", "sets": {"pain/agent-guesses-next-step": null}}'
+      - '    pain/agent-guesses-next-step: {"area": "inspection", "id": "agent-guesses-next-step", "kind": "pain", "says": "An agent working through ogy works out alone what it owes next and how to choose; ogy speaks only after a wrong write.", "wanted": "At every step, an agent working through ogy is told what it owes next and how to choose among its options."} -> remove entry'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    pain/agent-guesses-next-step: {"area": "inspection", "id": "agent-guesses-next-step", "kind": "pain", "says": "An agent working through ogy works out alone what it owes next and how to choose; ogy speaks only after a wrong write.", "wanted": "At every step, an agent working through ogy is told what it owes next and how to choose among its options."}'
+      targets:
+      - pain/agent-guesses-next-step
+    - id: decision/hand-over-home
+      lines:
+      - 'decision/hand-over-home: "The hand-over at the end of a session belongs to no capability. Which one does it deliver?"'
+      - '  Common effects: none'
+      - '  Option list-dropped: "It delivers list-dropped: ogy lists what no person has seen" [proposed]'
+      - "    Proposal: {\"chose\": \"list-dropped\", \"why\": \"Its end shows the owner what no person has seen, which is what list-dropped says; it also clears list-dropped's no-workflow row. ask-the-owner is about question cards, which the hand-over does not show.\"}"
+      - '    Reviewed option: {"id": "list-dropped", "label": "It delivers list-dropped: ogy lists what no person has seen", "sets": {"flow/hand-over": {}}}'
+      - '    flow/hand-over: unchanged {"area": "review", "entries": [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/hand-over#steps/check"}, {"id": "check", "kind": "interaction", "source": "actor/agent", "to": "flow/hand-over#steps/check", "via": "ogy check"}, {"id": "readback", "kind": "interaction", "source": "actor/agent", "to": "flow/hand-over#steps/list", "via": "ogy show --view readback"}], "id": "hand-over", "kind": "flow", "says": "At the end of a session the agent leaves no error it may fix and shows the owner what waits and what no person has seen.", "src": [{"location": "skills/ogy-capture/SKILL.md#8-check-hand-over-end-the-session", "revision": "61048d84cd375c433ec891246697eb413736ea29"}], "steps": [{"does": "The agent runs ogy check and fixes every error that is its own to fix.", "id": "check", "mode": "choice", "outcomes": [{"id": "clean", "label": "Check", "to": {"step": "flow/hand-over#steps/list"}}], "who": "actor/agent"}, {"does": "The agent runs
+        ogy show --view readback and reads back the answers recorded today, those given under a delegation among them, beside the waiting count ogy check printed.", "id": "list", "mode": "choice", "outcomes": [{"id": "read-back", "label": "Read back", "to": {"complete": "The owner has the waiting count and the answers they may veto."}}], "who": "actor/agent"}]}'
+      - '  Option ask-the-owner: "It delivers asking the owner: the question review cards"'
+      - '    Reviewed option: {"id": "ask-the-owner", "label": "It delivers asking the owner: the question review cards", "sets": {"flow/hand-over": {}}}'
+      - '    flow/hand-over: unchanged {"area": "review", "entries": [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/hand-over#steps/check"}, {"id": "check", "kind": "interaction", "source": "actor/agent", "to": "flow/hand-over#steps/check", "via": "ogy check"}, {"id": "readback", "kind": "interaction", "source": "actor/agent", "to": "flow/hand-over#steps/list", "via": "ogy show --view readback"}], "id": "hand-over", "kind": "flow", "says": "At the end of a session the agent leaves no error it may fix and shows the owner what waits and what no person has seen.", "src": [{"location": "skills/ogy-capture/SKILL.md#8-check-hand-over-end-the-session", "revision": "61048d84cd375c433ec891246697eb413736ea29"}], "steps": [{"does": "The agent runs ogy check and fixes every error that is its own to fix.", "id": "check", "mode": "choice", "outcomes": [{"id": "clean", "label": "Check", "to": {"step": "flow/hand-over#steps/list"}}], "who": "actor/agent"}, {"does": "The agent runs
+        ogy show --view readback and reads back the answers recorded today, those given under a delegation among them, beside the waiting count ogy check printed.", "id": "list", "mode": "choice", "outcomes": [{"id": "read-back", "label": "Read back", "to": {"complete": "The owner has the waiting count and the answers they may veto."}}], "who": "actor/agent"}]}'
+      - '  Option remove: "No: the workflow `product/review/workflow/hand-over` is dropped"'
+      - '    Reviewed option: {"id": "remove", "label": "No: the workflow `product/review/workflow/hand-over` is dropped", "sets": {"flow/hand-over": null}}'
+      - '    flow/hand-over: {"area": "review", "entries": [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/hand-over#steps/check"}, {"id": "check", "kind": "interaction", "source": "actor/agent", "to": "flow/hand-over#steps/check", "via": "ogy check"}, {"id": "readback", "kind": "interaction", "source": "actor/agent", "to": "flow/hand-over#steps/list", "via": "ogy show --view readback"}], "id": "hand-over", "kind": "flow", "says": "At the end of a session the agent leaves no error it may fix and shows the owner what waits and what no person has seen.", "src": [{"location": "skills/ogy-capture/SKILL.md#8-check-hand-over-end-the-session", "revision": "61048d84cd375c433ec891246697eb413736ea29"}], "steps": [{"does": "The agent runs ogy check and fixes every error that is its own to fix.", "id": "check", "mode": "choice", "outcomes": [{"id": "clean", "label": "Check", "to": {"step": "flow/hand-over#steps/list"}}], "who": "actor/agent"}, {"does": "The agent runs ogy show
+        --view readback and reads back the answers recorded today, those given under a delegation among them, beside the waiting count ogy check printed.", "id": "list", "mode": "choice", "outcomes": [{"id": "read-back", "label": "Read back", "to": {"complete": "The owner has the waiting count and the answers they may veto."}}], "who": "actor/agent"}]} -> remove entry'
+      - '  Question details: {"area": "review"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    flow/hand-over: {"area": "review", "entries": [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/hand-over#steps/check"}, {"id": "check", "kind": "interaction", "source": "actor/agent", "to": "flow/hand-over#steps/check", "via": "ogy check"}, {"id": "readback", "kind": "interaction", "source": "actor/agent", "to": "flow/hand-over#steps/list", "via": "ogy show --view readback"}], "id": "hand-over", "kind": "flow", "says": "At the end of a session the agent leaves no error it may fix and shows the owner what waits and what no person has seen.", "src": [{"location": "skills/ogy-capture/SKILL.md#8-check-hand-over-end-the-session", "revision": "61048d84cd375c433ec891246697eb413736ea29"}], "steps": [{"does": "The agent runs ogy check and fixes every error that is its own to fix.", "id": "check", "mode": "choice", "outcomes": [{"id": "clean", "label": "Check", "to": {"step": "flow/hand-over#steps/list"}}], "who": "actor/agent"}, {"does": "The agent runs ogy show
+        --view readback and reads back the answers recorded today, those given under a delegation among them, beside the waiting count ogy check printed.", "id": "list", "mode": "choice", "outcomes": [{"id": "read-back", "label": "Read back", "to": {"complete": "The owner has the waiting count and the answers they may veto."}}], "who": "actor/agent"}]}'
+      targets:
+      - flow/hand-over
+    - id: decision/mcp-door-home
+      lines:
+      - 'decision/mcp-door-home: "Calling an ogy tool over MCP belongs to no capability. What does it deliver?"'
+      - '  Common effects: none'
+      - '  Option new-capability: "A new capability: a program calls every ogy command as an MCP tool; the reason is yours to give later" [proposed]'
+      - "    Proposal: {\"chose\": \"new-capability\", \"why\": \"The door carries reads and writes alike, so write-entries is too narrow. No pain or goal says why it exists, so the new capability will show under 'the why is missing' until the owner gives the reason.\"}"
+      - '    Reviewed option: {"id": "new-capability", "label": "A new capability: a program calls every ogy command as an MCP tool; the reason is yours to give later", "sets": {"flow/call-a-tool": {}}}'
+      - "    flow/call-a-tool: unchanged {\"area\": \"mcp\", \"because\": [\"pain/hand-edits-break-the-kb\"], \"entries\": [{\"id\": \"start\", \"kind\": \"start\", \"source\": \"actor/mcp-client\", \"to\": \"flow/call-a-tool#steps/call\"}, {\"id\": \"mcp\", \"kind\": \"interaction\", \"source\": \"actor/mcp-client\", \"to\": \"flow/call-a-tool#steps/call\", \"via\": \"ogy mcp\"}], \"id\": \"call-a-tool\", \"kind\": \"flow\", \"says\": \"An MCP client calls an ogy tool and gets what the same CLI command returns.\", \"src\": [{\"location\": \"src/ogy/mcp_server.py#_run\", \"revision\": \"unknown\"}], \"steps\": [{\"does\": \"The client calls a tool with the command's arguments, and every tool also takes --repo, --rev and --ontology.\", \"id\": \"call\", \"mode\": \"choice\", \"outcomes\": [{\"id\": \"call\", \"label\": \"Call the tool\", \"to\": {\"step\": \"flow/call-a-tool#steps/run\"}}], \"who\": \"actor/mcp-client\"}, {\"does\": \"ogy runs the CLI command inside the MCP server's process
+        and returns tables and records for an agent.\", \"id\": \"run\", \"mode\": \"automatic\", \"outcomes\": [{\"id\": \"unnamed-round\", \"label\": \"unnamed-round\", \"to\": {\"complete\": \"The client gets a tool error with the reason.\"}, \"when\": {\"text\": \"the tool is reply and names no round with --round\"}}, {\"id\": \"error\", \"label\": \"error\", \"to\": {\"complete\": \"The client gets a tool error with the reason.\"}, \"when\": {\"text\": \"the command ends with a usage error, a refusal or not found (exit 2 to 4)\", \"uses\": [\"parameter/exit-codes\"]}}, {\"id\": \"otherwise\", \"label\": \"otherwise\", \"to\": {\"complete\": \"The client gets the exit code and the output.\"}}]}]}"
+      - '  Option write-entries: "It delivers only the writing of entries"'
+      - '    Reviewed option: {"id": "write-entries", "label": "It delivers only the writing of entries", "sets": {"flow/call-a-tool": {}}}'
+      - "    flow/call-a-tool: unchanged {\"area\": \"mcp\", \"because\": [\"pain/hand-edits-break-the-kb\"], \"entries\": [{\"id\": \"start\", \"kind\": \"start\", \"source\": \"actor/mcp-client\", \"to\": \"flow/call-a-tool#steps/call\"}, {\"id\": \"mcp\", \"kind\": \"interaction\", \"source\": \"actor/mcp-client\", \"to\": \"flow/call-a-tool#steps/call\", \"via\": \"ogy mcp\"}], \"id\": \"call-a-tool\", \"kind\": \"flow\", \"says\": \"An MCP client calls an ogy tool and gets what the same CLI command returns.\", \"src\": [{\"location\": \"src/ogy/mcp_server.py#_run\", \"revision\": \"unknown\"}], \"steps\": [{\"does\": \"The client calls a tool with the command's arguments, and every tool also takes --repo, --rev and --ontology.\", \"id\": \"call\", \"mode\": \"choice\", \"outcomes\": [{\"id\": \"call\", \"label\": \"Call the tool\", \"to\": {\"step\": \"flow/call-a-tool#steps/run\"}}], \"who\": \"actor/mcp-client\"}, {\"does\": \"ogy runs the CLI command inside the MCP server's process
+        and returns tables and records for an agent.\", \"id\": \"run\", \"mode\": \"automatic\", \"outcomes\": [{\"id\": \"unnamed-round\", \"label\": \"unnamed-round\", \"to\": {\"complete\": \"The client gets a tool error with the reason.\"}, \"when\": {\"text\": \"the tool is reply and names no round with --round\"}}, {\"id\": \"error\", \"label\": \"error\", \"to\": {\"complete\": \"The client gets a tool error with the reason.\"}, \"when\": {\"text\": \"the command ends with a usage error, a refusal or not found (exit 2 to 4)\", \"uses\": [\"parameter/exit-codes\"]}}, {\"id\": \"otherwise\", \"label\": \"otherwise\", \"to\": {\"complete\": \"The client gets the exit code and the output.\"}}]}]}"
+      - '  Option remove: "No: the MCP door is dropped"'
+      - '    Reviewed option: {"id": "remove", "label": "No: the MCP door is dropped", "sets": {"flow/call-a-tool": null}}'
+      - "    flow/call-a-tool: {\"area\": \"mcp\", \"because\": [\"pain/hand-edits-break-the-kb\"], \"entries\": [{\"id\": \"start\", \"kind\": \"start\", \"source\": \"actor/mcp-client\", \"to\": \"flow/call-a-tool#steps/call\"}, {\"id\": \"mcp\", \"kind\": \"interaction\", \"source\": \"actor/mcp-client\", \"to\": \"flow/call-a-tool#steps/call\", \"via\": \"ogy mcp\"}], \"id\": \"call-a-tool\", \"kind\": \"flow\", \"says\": \"An MCP client calls an ogy tool and gets what the same CLI command returns.\", \"src\": [{\"location\": \"src/ogy/mcp_server.py#_run\", \"revision\": \"unknown\"}], \"steps\": [{\"does\": \"The client calls a tool with the command's arguments, and every tool also takes --repo, --rev and --ontology.\", \"id\": \"call\", \"mode\": \"choice\", \"outcomes\": [{\"id\": \"call\", \"label\": \"Call the tool\", \"to\": {\"step\": \"flow/call-a-tool#steps/run\"}}], \"who\": \"actor/mcp-client\"}, {\"does\": \"ogy runs the CLI command inside the MCP server's process and returns
+        tables and records for an agent.\", \"id\": \"run\", \"mode\": \"automatic\", \"outcomes\": [{\"id\": \"unnamed-round\", \"label\": \"unnamed-round\", \"to\": {\"complete\": \"The client gets a tool error with the reason.\"}, \"when\": {\"text\": \"the tool is reply and names no round with --round\"}}, {\"id\": \"error\", \"label\": \"error\", \"to\": {\"complete\": \"The client gets a tool error with the reason.\"}, \"when\": {\"text\": \"the command ends with a usage error, a refusal or not found (exit 2 to 4)\", \"uses\": [\"parameter/exit-codes\"]}}, {\"id\": \"otherwise\", \"label\": \"otherwise\", \"to\": {\"complete\": \"The client gets the exit code and the output.\"}}]}]} -> remove entry"
+      - '  Question details: {"area": "mcp"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    flow/call-a-tool: {\"area\": \"mcp\", \"because\": [\"pain/hand-edits-break-the-kb\"], \"entries\": [{\"id\": \"start\", \"kind\": \"start\", \"source\": \"actor/mcp-client\", \"to\": \"flow/call-a-tool#steps/call\"}, {\"id\": \"mcp\", \"kind\": \"interaction\", \"source\": \"actor/mcp-client\", \"to\": \"flow/call-a-tool#steps/call\", \"via\": \"ogy mcp\"}], \"id\": \"call-a-tool\", \"kind\": \"flow\", \"says\": \"An MCP client calls an ogy tool and gets what the same CLI command returns.\", \"src\": [{\"location\": \"src/ogy/mcp_server.py#_run\", \"revision\": \"unknown\"}], \"steps\": [{\"does\": \"The client calls a tool with the command's arguments, and every tool also takes --repo, --rev and --ontology.\", \"id\": \"call\", \"mode\": \"choice\", \"outcomes\": [{\"id\": \"call\", \"label\": \"Call the tool\", \"to\": {\"step\": \"flow/call-a-tool#steps/run\"}}], \"who\": \"actor/mcp-client\"}, {\"does\": \"ogy runs the CLI command inside the MCP server's process and returns
+        tables and records for an agent.\", \"id\": \"run\", \"mode\": \"automatic\", \"outcomes\": [{\"id\": \"unnamed-round\", \"label\": \"unnamed-round\", \"to\": {\"complete\": \"The client gets a tool error with the reason.\"}, \"when\": {\"text\": \"the tool is reply and names no round with --round\"}}, {\"id\": \"error\", \"label\": \"error\", \"to\": {\"complete\": \"The client gets a tool error with the reason.\"}, \"when\": {\"text\": \"the command ends with a usage error, a refusal or not found (exit 2 to 4)\", \"uses\": [\"parameter/exit-codes\"]}}, {\"id\": \"otherwise\", \"label\": \"otherwise\", \"to\": {\"complete\": \"The client gets the exit code and the output.\"}}]}]}"
+      targets:
+      - flow/call-a-tool
+    - id: decision/mcp-is-a-subcommand
+      lines:
+      - 'decision/mcp-is-a-subcommand: "How is the MCP server started?"'
+      - '  Common effects: none'
+      - '  Option subcommand: "`ogy mcp`, a subcommand of the CLI"'
+      - '    Reviewed option: {"id": "subcommand", "label": "`ogy mcp`, a subcommand of the CLI", "sets": {"decision/mcp-is-the-ogy-mcp-command": {"says": "The MCP server is the subcommand ogy mcp, and each CLI command is a tool."}}}'
+      - '    decision/mcp-is-the-ogy-mcp-command.says: "The MCP server is the subcommand `ogy mcp` of the CLI." -> "The MCP server is the subcommand ogy mcp, and each CLI command is a tool."'
+      - '  Option binary: "A separate executable"'
+      - '    Reviewed option: {"id": "binary", "label": "A separate executable", "sets": {"decision/mcp-is-the-ogy-mcp-command": {"says": "The MCP server is a separate executable."}}}'
+      - '    decision/mcp-is-the-ogy-mcp-command.says: "The MCP server is the subcommand `ogy mcp` of the CLI." -> "The MCP server is a separate executable."'
+      - '  Option subcommand-only: "`ogy mcp`, a subcommand of the CLI; which commands are tools is left to the rule `software/mcp/rule/init-and-mcp-are-no-tools`" [proposed]'
+      - "    Proposal: {\"chose\": \"subcommand-only\", \"why\": \"The rule's second half, each CLI command is a tool, repeats `software/mcp/rule/init-and-mcp-are-no-tools` and contradicts it: that rule lists the commands that are no tools. `constitution/principle/one-owner-per-fact`: the list stays in one rule.\"}"
+      - '    Reviewed option: {"id": "subcommand-only", "label": "`ogy mcp`, a subcommand of the CLI; which commands are tools is left to the rule `software/mcp/rule/init-and-mcp-are-no-tools`", "sets": {"decision/mcp-is-the-ogy-mcp-command": {"says": "The MCP server is the subcommand `ogy mcp` of the CLI."}}}'
+      - '    decision/mcp-is-the-ogy-mcp-command.says: unchanged "The MCP server is the subcommand `ogy mcp` of the CLI."'
+      - '  Question details: {"area": "mcp", "because": ["decision/mcp-door-home", "decision/cli-is-kept"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/mcp-is-the-ogy-mcp-command: {"area": "mcp", "effective": [], "id": "mcp-is-the-ogy-mcp-command", "kind": "decision", "says": "The MCP server is the subcommand `ogy mcp` of the CLI."}'
+      targets:
+      - decision/mcp-is-the-ogy-mcp-command
+    - id: decision/message-and-answer-are-public
+      lines:
+      - 'decision/message-and-answer-are-public: "Are `message` and `answer` commands agents use, and does `agree` stay?"'
+      - '  Common effects: none'
+      - '  Option keep-two: "Keep `message` and `answer`; remove the `agree` command"'
+      - '    Reviewed option: {"id": "keep-two", "label": "Keep `message` and `answer`; remove the `agree` command", "sets": {"decision/answer-and-reply-are-public": {"says": "`message` and `answer` are public commands for words said outside a review round; `agree` is not a command, a review round is the only road to agreement."}}}'
+      - '    decision/answer-and-reply-are-public.says: "`answer` and `reply` are the public commands for what a person said; there is no `message` and no `agree` command; a review round is the only road to agreement." -> "`message` and `answer` are public commands for words said outside a review round; `agree` is not a command, a review round is the only road to agreement."'
+      - '  Option keep-all: "Keep all three"'
+      - '    Reviewed option: {"id": "keep-all", "label": "Keep all three", "sets": {"decision/answer-and-reply-are-public": {"says": "`message`, `answer` and `agree` are public commands."}}}'
+      - '    decision/answer-and-reply-are-public.says: "`answer` and `reply` are the public commands for what a person said; there is no `message` and no `agree` command; a review round is the only road to agreement." -> "`message`, `answer` and `agree` are public commands."'
+      - '  Option answer-only: "Only `answer` and `reply`: no `message` and no `agree` command" [proposed]'
+      - '    Proposal: {"chose": "answer-only", "why": "The owner chose it on 2026-11-18, with no messages stored."}'
+      - '    Reviewed option: {"id": "answer-only", "label": "Only `answer` and `reply`: no `message` and no `agree` command", "sets": {"decision/answer-and-reply-are-public": {"says": "`answer` and `reply` are the public commands for what a person said; there is no `message` and no `agree` command; a review round is the only road to agreement."}}}'
+      - '    decision/answer-and-reply-are-public.says: unchanged "`answer` and `reply` are the public commands for what a person said; there is no `message` and no `agree` command; a review round is the only road to agreement."'
+      - '  Question details: {"area": "cli"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/answer-and-reply-are-public: {"area": "cli", "effective": [], "id": "answer-and-reply-are-public", "kind": "decision", "says": "`answer` and `reply` are the public commands for what a person said; there is no `message` and no `agree` command; a review round is the only road to agreement.", "src": [{"location": "src/ogy/cli.py#_writes", "revision": "unknown"}]}'
+      targets:
+      - decision/answer-and-reply-are-public
+    - id: decision/new-decision-meets-its-neighbours
+      lines:
+      - 'decision/new-decision-meets-its-neighbours: "A new decision often decides again what an answered one decided, and the earlier decision and its rule keep the old sentence. How is that caught at the write?"'
+      - '  Common effects: none'
+      - '  Option neighbours-at-put: "A put adding a decision prints the three nearest answered ones; the agent cites each it changes in `because`, and their rules and decided lines are rewritten in that put"'
+      - "    Reviewed option: {\"id\": \"neighbours-at-put\", \"label\": \"A put adding a decision prints the three nearest answered ones; the agent cites each it changes in `because`, and their rules and decided lines are rewritten in that put\", \"sets\": {\"decision/new-decision-cites-what-it-changes\": {\"says\": \"A decision that changes what an answered decision decided cites it in `because`, and the put rewrites that decision's rules and decided line.\"}}}"
+      - "    decision/new-decision-cites-what-it-changes.says: \"A decision that changes what an answered decision decided links it with `changes`, and the changed decision is asked again on its own review card.\" -> \"A decision that changes what an answered decision decided cites it in `because`, and the put rewrites that decision's rules and decided line.\""
+      - '  Option link-only: "Nothing printed: a decision that changes an earlier answer names it in `because`, and `software/ontology/decision/reason-changed-is-work` asks the rest"'
+      - '    Reviewed option: {"id": "link-only", "label": "Nothing printed: a decision that changes an earlier answer names it in `because`, and `software/ontology/decision/reason-changed-is-work` asks the rest", "sets": {"decision/new-decision-cites-what-it-changes": {"says": "A decision that changes what an answered decision decided cites it in `because`."}}}'
+      - '    decision/new-decision-cites-what-it-changes.says: "A decision that changes what an answered decision decided links it with `changes`, and the changed decision is asked again on its own review card." -> "A decision that changes what an answered decision decided cites it in `because`."'
+      - '  Option monthly-sweep: "Nothing at the write: a near-duplicate sweep runs as an eval each month and its findings become decisions"'
+      - '    Reviewed option: {"id": "monthly-sweep", "label": "Nothing at the write: a near-duplicate sweep runs as an eval each month and its findings become decisions", "sets": {"decision/new-decision-cites-what-it-changes": null}}'
+      - '    decision/new-decision-cites-what-it-changes: {"area": "kind-model", "id": "new-decision-cites-what-it-changes", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: A decision that changes what an answered decision decided links it with `changes`, and the changed decision is asked again on its own review card."}, {"id": "drop", "label": "No such rule."}], "proposal": {"chose": "keep", "heard": "He said yes to all eight recommendations on write safety, this rule among them", "why": "A decision that changes an answered one must say so, or the earlier answer stays in force unquestioned."}, "says": "A decision that changes what an answered decision decided links it with `changes`, and the changed decision is asked again on its own review card.", "src": [{"location": "src/ogy/changed.py#standing", "revision": "unknown"}, {"location": "src/ogy/changed.py#work", "revision": "unknown"}]} -> remove entry'
+      - '  Option changes-link: "A field `changes` on the new decision links each answered decision it changes; that put restamps their decided lines and rewrites the rules they set"'
+      - "    Reviewed option: {\"id\": \"changes-link\", \"label\": \"A field `changes` on the new decision links each answered decision it changes; that put restamps their decided lines and rewrites the rules they set\", \"sets\": {\"decision/new-decision-cites-what-it-changes\": {\"says\": \"A decision that changes what an answered decision decided links it with `changes`, and the put rewrites that decision's rules and decided line.\"}}}"
+      - "    decision/new-decision-cites-what-it-changes.says: \"A decision that changes what an answered decision decided links it with `changes`, and the changed decision is asked again on its own review card.\" -> \"A decision that changes what an answered decision decided links it with `changes`, and the put rewrites that decision's rules and decided line.\""
+      - '  Option changes-asks-again: "A field `changes` links each answered decision the new one changes; each changed decision is asked again as its own review card, never rewritten in that put" [proposed]'
+      - "    Proposal: {\"chose\": \"changes-asks-again\", \"why\": \"Fable's probe: a rule changes only through its own decision, so one put cannot rewrite it; asking it again brings the change to you as its own review card.\"}"
+      - '    Reviewed option: {"id": "changes-asks-again", "label": "A field `changes` links each answered decision the new one changes; each changed decision is asked again as its own review card, never rewritten in that put", "sets": {"decision/new-decision-cites-what-it-changes": {"says": "A decision that changes what an answered decision decided links it with `changes`, and the changed decision is asked again on its own review card."}}}'
+      - '    decision/new-decision-cites-what-it-changes.says: unchanged "A decision that changes what an answered decision decided links it with `changes`, and the changed decision is asked again on its own review card."'
+      - '  Question details: {"area": "kind-model", "because": ["decision/fix-the-class", "decision/later-answer-changes-an-earlier-set"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/new-decision-cites-what-it-changes: {"area": "kind-model", "effective": [], "id": "new-decision-cites-what-it-changes", "kind": "decision", "says": "A decision that changes what an answered decision decided links it with `changes`, and the changed decision is asked again on its own review card.", "src": [{"location": "src/ogy/changed.py#standing", "revision": "unknown"}, {"location": "src/ogy/changed.py#work", "revision": "unknown"}]}'
+      targets:
+      - decision/new-decision-cites-what-it-changes
+  meaning: 1aee3bb28bff782df623add056bb1fec2f30932cb646be6bd1e956e331b27c18
+base:
+  decision/mcp-is-the-ogy-mcp-command:
+    id: mcp-is-the-ogy-mcp-command
+    kind: decision
+    area: mcp
+    says: The MCP server is the subcommand `ogy mcp` of the CLI.
+    options:
+    - id: keep
+      label: 'Keep the rule: The MCP server is the subcommand `ogy mcp` of the CLI.'
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: keep
+      why: One subcommand starts the MCP server, so there is one place to find it.
+      heard: He took the recommended option on all 39 cards Fable cleared, this rule among them
+follows:
+- event: 333d4214d27f4b479755988d7bb9ab0b
+  target: decision/mcp-is-the-ogy-mcp-command
+at: '2026-12-18T17:21:37.740776+00:00'
+binding: a2ea2de8f00026fe77a641d1d678ca641f29f1a4385afe31eaf206a865005457

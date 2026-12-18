@@ -1,0 +1,230 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/technical-code-in-shelf: 4d78158f02578ab30a8833dcb20df9533a08a70e5ea730b7a146fc8f289b62db
+  decision/ogy-holds-business-logic-only: 0849e3dcffd3aa3407cbbf03b26e4a5eb8b19a70fb0c0aced775e6d0df978263
+after:
+  decision/technical-code-in-shelf: 4d78158f02578ab30a8833dcb20df9533a08a70e5ea730b7a146fc8f289b62db
+  decision/ogy-holds-business-logic-only: 0849e3dcffd3aa3407cbbf03b26e4a5eb8b19a70fb0c0aced775e6d0df978263
+choice:
+  decision: decision/technical-code-in-shelf
+  option: in-shelf
+said: 're-confirmed: In shelf packages; ogy keeps business logic only'
+receipt:
+  cards:
+  - decision/removed-ledger-content
+  - decision/removed-ledger-store
+  - decision/set-edited-with-no-answer
+  - decision/software-ontology-name
+  - decision/status-quo-names-what-holds
+  - decision/technical-code-in-shelf
+  targets:
+    decision/removed-item-keeps-snapshot: 3a9f3388d4aff2efb93648ecf1d72739f4d94e9a812f548bcf822c5aaba6bf42
+    decision/removed-id-is-recorded: eb2eb941b4a8fc3cc3d282ef24c76c7be38d03068eddbc13f7d77bc7fab1128d
+    decision/answered-sets-change-by-answer: 1e7579016ce2387af1cfd2ac4095467a6bf7a5f592906f2ce4f785a501bf9317
+    decision/shipped-ontology-is-named-software: 80e958eef0fee5eab17f72595954a46a5b5602227997f612ee765e8a5db269f7
+    decision/as-today-names-what-holds: 6df05700f29c0b0b894e85755fc824b96651ce8156ef31d215d655b86e6c95b4
+    decision/ogy-holds-business-logic-only: 41664f772dec8f224ac3269d89e4e2bdaf5d6134a5513042ca2d96543abb4bcd
+  effects:
+    decision/removed-ledger-content#ids-only: f5c20e9b5a9e01001af27b858adf78a3876fa8027ecc4555387426d1db1530d6
+    decision/removed-ledger-content#envelope-and-snapshot: 53fd1d7b32444736ab5ce565aa5c448e795a8d8af9024682142c8421db8eaba5
+    decision/removed-ledger-store#file: 96bab6dab417147e4d663fe5abd83ad4744b6d404de00a334313ecb7beb961ae
+    decision/removed-ledger-store#git: 5d759c68c579c311b39d41b812d68266b4e03149ae87fb9860717934aa5c8d04
+    decision/removed-ledger-store#marked: 63a2bbab01f9557f27b00703d0c24e82890ed45776e25eaf35c52e2efde61b87
+    decision/removed-ledger-store#none: 81e840d52677b20f6e8d153c484ad5f64a50ce9b9d629e7040f65f14b3038051
+    decision/set-edited-with-no-answer#refused: 5365a93f87abed857661853c4743ff9b1196132dd3d92467f3f6d2a04564bbe3
+    decision/set-edited-with-no-answer#as-today: c445ecaa44a0230462849d812dfa087d6723fb63928576edf7a236ff40de523c
+    decision/set-edited-with-no-answer#refused-by-effect: e20108eff4649204cb2fc6ef76aa3d43335007054e519415e7fafdf0f2456798
+    decision/software-ontology-name#software: 1428bb45837616fc646a0e6ef74dbf4c0ffa6437cac8aec392ef405ae62f7b40
+    decision/software-ontology-name#product: 8c3e7fcbf7b49d14d1738c0d69c2558a3c52baa2f0ec62708c0cf42c6e411729
+    decision/software-ontology-name#requirements: 88433d62e5b9b6ac89c1c18789dc3b0ab9ebed4ad0e4dd1184f6923e722656bf
+    decision/status-quo-names-what-holds#names-it: d1023f27abfa951b26b5519a36e113085a5d75945b9339a14284cc88161d59cc
+    decision/status-quo-names-what-holds#nothing: cddabd384cee15c45d5bdc6be7b70312323acb50abac955f7cfe5f9e5344bb55
+    decision/status-quo-names-what-holds#names-and-matches: d4a99f753d77bd0166fdb64717ce8845c404a5c5f94f9bc75b81432fcf3a11b7
+    decision/status-quo-names-what-holds#renamed-field: 511a109a207556a29c1d50c7486cdf7ce34a09f8a59f6fd99f04114674d64878
+    decision/status-quo-names-what-holds#freed-name: a7285e8731d4c8fe7cfa7819df822017281f2cb065b741fce4d4d93c9218b874
+    decision/technical-code-in-shelf#in-shelf: c2a2c600610fc3fb745325adaf539b9344a13d22b7eae4db93bae6a934863228
+    decision/technical-code-in-shelf#in-ogy: 532a0446f17b9528ac0cf6aced49c069efdef4ed556dde8e2a79149e8c1a2461
+  authority:
+    decision/removed-ledger-content:
+      owner: owner
+      grants: {}
+    decision/removed-ledger-store:
+      owner: owner
+      grants: {}
+    decision/set-edited-with-no-answer:
+      owner: owner
+      grants: {}
+    decision/software-ontology-name:
+      owner: owner
+      grants: {}
+    decision/status-quo-names-what-holds:
+      owner: owner
+      grants: {}
+    decision/technical-code-in-shelf:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/removed-ledger-content
+      lines:
+      - 'decision/removed-ledger-content: "What does an item of a removed.yml hold?"'
+      - '  Common effects: none'
+      - '  Option ids-only: "The id, the time and the reason"'
+      - '    Reviewed option: {"id": "ids-only", "label": "The id, the time and the reason", "sets": {"decision/removed-item-keeps-snapshot": {"says": "A removed.yml item holds the id, the time and the reason."}}}'
+      - '    decision/removed-item-keeps-snapshot.says: "A removed.yml item holds a fixed envelope (id, kind, parent, title, said, why, replaced_by, at, last_seen, hash, ontology) and a verbatim snapshot of the entry as it was; the snapshot is checked only when appended." -> "A removed.yml item holds the id, the time and the reason."'
+      - '  Option envelope-and-snapshot: "A fixed envelope and a verbatim snapshot of the entry" [proposed]'
+      - '    Proposal: {"chose": "envelope-and-snapshot", "why": "The snapshot lets a person or an agent find and place the entry again without Git."}'
+      - '    Reviewed option: {"id": "envelope-and-snapshot", "label": "A fixed envelope and a verbatim snapshot of the entry", "sets": {"decision/removed-item-keeps-snapshot": {"says": "A removed.yml item holds a fixed envelope (id, kind, parent, title, said, why, replaced_by, at, last_seen, hash, ontology) and a verbatim snapshot of the entry as it was; the snapshot is checked only when appended."}}}'
+      - '    decision/removed-item-keeps-snapshot.says: unchanged "A removed.yml item holds a fixed envelope (id, kind, parent, title, said, why, replaced_by, at, last_seen, hash, ontology) and a verbatim snapshot of the entry as it was; the snapshot is checked only when appended."'
+      - '  Question details: {"area": "storage"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/removed-item-keeps-snapshot: {"area": "storage", "effective": [], "id": "removed-item-keeps-snapshot", "kind": "decision", "says": "A removed.yml item holds a fixed envelope (id, kind, parent, title, said, why, replaced_by, at, last_seen, hash, ontology) and a verbatim snapshot of the entry as it was; the snapshot is checked only when appended."}'
+      targets:
+      - decision/removed-item-keeps-snapshot
+    - id: decision/removed-ledger-store
+      lines:
+      - 'decision/removed-ledger-store: "Where does the knowledge base remember a removed id?"'
+      - '  Common effects: none'
+      - '  Option file: "A file, `<area>/removed.yml`, written only by `ogy remove`" [proposed]'
+      - '    Proposal: {"chose": "file", "why": "A clone without history must still refuse a reused id."}'
+      - "    Reviewed option: {\"id\": \"file\", \"label\": \"A file, `<area>/removed.yml`, written only by `ogy remove`\", \"sets\": {\"decision/removed-id-is-recorded\": {\"says\": \"A removed entry is deleted from its file and recorded in its area's removed.yml, which only ogy remove writes; its id is never used again.\"}}}"
+      - "    decision/removed-id-is-recorded.says: unchanged \"A removed entry is deleted from its file and recorded in its area's removed.yml, which only ogy remove writes; its id is never used again.\""
+      - '  Option git: "Nothing is stored; used ids are read from Git"'
+      - '    Reviewed option: {"id": "git", "label": "Nothing is stored; used ids are read from Git", "sets": {"decision/removed-id-is-recorded": {"says": "A new id is refused when Git history holds an entry with that address."}}}'
+      - "    decision/removed-id-is-recorded.says: \"A removed entry is deleted from its file and recorded in its area's removed.yml, which only ogy remove writes; its id is never used again.\" -> \"A new id is refused when Git history holds an entry with that address.\""
+      - '  Option marked: "The entry stays in its file, marked `retired`"'
+      - '    Reviewed option: {"id": "marked", "label": "The entry stays in its file, marked `retired`", "sets": {"decision/removed-id-is-recorded": {"says": "A removed entry stays in its file with a marker."}}}'
+      - "    decision/removed-id-is-recorded.says: \"A removed entry is deleted from its file and recorded in its area's removed.yml, which only ogy remove writes; its id is never used again.\" -> \"A removed entry stays in its file with a marker.\""
+      - '  Option none: "No record of removed ids"'
+      - '    Reviewed option: {"id": "none", "label": "No record of removed ids", "sets": {"decision/removed-id-is-recorded": null}}'
+      - "    decision/removed-id-is-recorded: {\"area\": \"storage\", \"id\": \"removed-id-is-recorded\", \"kind\": \"decision\", \"options\": [{\"id\": \"keep\", \"label\": \"Keep the rule: A removed entry is deleted from its file and recorded in its area's removed.yml, which only ogy remove writes; its id is never used again.\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}], \"proposal\": {\"chose\": \"drop\", \"heard\": \"In the 17 November round he settled the ontology and ledger shape, this rule among them\", \"why\": \"It describes a v1 mechanism that no longer exists in the code.\"}, \"says\": \"A removed entry is deleted from its file and recorded in its area's removed.yml, which only ogy remove writes; its id is never used again.\"} -> remove entry"
+      - '  Question details: {"area": "storage"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    decision/removed-id-is-recorded: {\"area\": \"storage\", \"effective\": [], \"id\": \"removed-id-is-recorded\", \"kind\": \"decision\", \"says\": \"A removed entry is deleted from its file and recorded in its area's removed.yml, which only ogy remove writes; its id is never used again.\"}"
+      targets:
+      - decision/removed-id-is-recorded
+    - id: decision/set-edited-with-no-answer
+      lines:
+      - "decision/set-edited-with-no-answer: \"When a chosen option's sets, the entry it set and its decided line are edited together with no new answer, is the write refused?\""
+      - '  Common effects: none'
+      - '  Option refused: "`ogy check --base` refuses a chosen option whose sets differ from the base when no newer answer was given; what an answer set changes only by a new answer"'
+      - '    Reviewed option: {"id": "refused", "label": "`ogy check --base` refuses a chosen option whose sets differ from the base when no newer answer was given; what an answer set changes only by a new answer", "sets": {"decision/answered-sets-change-by-answer": {"says": "`ogy check --base` refuses a chosen option whose `sets` differ from the base when no answer newer than the base was given: what an answer in force set changes only by a new answer or a re-ask."}}}'
+      - '    decision/answered-sets-change-by-answer.says: "`ogy check --base` refuses a chosen option whose `sets` differ in effect from the base when no answer newer than the base was given; a `null` added for an entry neither side holds, that another option of the decision sets, is no difference; a dropped `null` is a difference." -> "`ogy check --base` refuses a chosen option whose `sets` differ from the base when no answer newer than the base was given: what an answer in force set changes only by a new answer or a re-ask."'
+      - "  Option as-today: \"As today: a chosen option's sets, the entry it set and its decided line edited together pass\""
+      - "    Reviewed option: {\"id\": \"as-today\", \"label\": \"As today: a chosen option's sets, the entry it set and its decided line edited together pass\", \"sets\": {\"decision/answered-sets-change-by-answer\": null}}"
+      - '    decision/answered-sets-change-by-answer: {"applies_to": ["term/decision"], "area": "writes", "id": "answered-sets-change-by-answer", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: `ogy check --base` refuses a chosen option whose `sets` differ in effect from the base when no answer newer than the base was given; a `null` added for an entry neither side holds, that another option of the decision sets, is no difference; a dropped `null` is a difference."}, {"id": "drop", "label": "No such rule."}], "proposal": {"chose": "drop", "heard": "He said yes: adding a null for an entry nobody holds is no edit, and a dropped null stays refused", "why": "It describes a v1 mechanism that no longer exists in the code."}, "says": "`ogy check --base` refuses a chosen option whose `sets` differ in effect from the base when no answer newer than the base was given; a `null` added for an entry neither side holds, that another option of the decision sets, is no difference;
+        a dropped `null` is a difference.", "src": [{"location": "src/ogy/setsedit.py#check_sets_edited", "revision": "unknown"}]} -> remove entry'
+      - '  Option refused-by-effect: "Refused when what the answer set changes; an added `null` for an entry neither side holds, set by another option, is no change; a dropped `null` is refused" [proposed]'
+      - '    Proposal: {"chose": "refused-by-effect", "why": "A re-ask that sets a new entry must name it `null` on the answered option; the check read that as an edit, so the re-ask could not be committed."}'
+      - '    Reviewed option: {"id": "refused-by-effect", "label": "Refused when what the answer set changes; an added `null` for an entry neither side holds, set by another option, is no change; a dropped `null` is refused", "sets": {"decision/answered-sets-change-by-answer": {"says": "`ogy check --base` refuses a chosen option whose `sets` differ in effect from the base when no answer newer than the base was given; a `null` added for an entry neither side holds, that another option of the decision sets, is no difference; a dropped `null` is a difference."}}}'
+      - '    decision/answered-sets-change-by-answer.says: unchanged "`ogy check --base` refuses a chosen option whose `sets` differ in effect from the base when no answer newer than the base was given; a `null` added for an entry neither side holds, that another option of the decision sets, is no difference; a dropped `null` is a difference."'
+      - '  Question details: {"area": "writes", "because": ["decision/error-first", "decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/answered-sets-change-by-answer: {"applies_to": ["term/decision"], "area": "writes", "effective": [], "id": "answered-sets-change-by-answer", "kind": "decision", "says": "`ogy check --base` refuses a chosen option whose `sets` differ in effect from the base when no answer newer than the base was given; a `null` added for an entry neither side holds, that another option of the decision sets, is no difference; a dropped `null` is a difference.", "src": [{"location": "src/ogy/setsedit.py#check_sets_edited", "revision": "unknown"}]}'
+      targets:
+      - decision/answered-sets-change-by-answer
+    - id: decision/software-ontology-name
+      lines:
+      - 'decision/software-ontology-name: "What is the shipped ontology called?"'
+      - '  Common effects: none'
+      - '  Option software: "software" [proposed]'
+      - '    Proposal: {"chose": "software", "why": "It describes a software product, not only its requirements."}'
+      - '    Reviewed option: {"id": "software", "label": "software", "sets": {"decision/shipped-ontology-is-named-software": {"says": "The shipped ontology is named software."}}}'
+      - '    decision/shipped-ontology-is-named-software.says: unchanged "The shipped ontology is named software."'
+      - '  Option product: "product"'
+      - '    Reviewed option: {"id": "product", "label": "product", "sets": {"decision/shipped-ontology-is-named-software": {"says": "The shipped ontology is named product."}}}'
+      - '    decision/shipped-ontology-is-named-software.says: "The shipped ontology is named software." -> "The shipped ontology is named product."'
+      - '  Option requirements: "requirements"'
+      - '    Reviewed option: {"id": "requirements", "label": "requirements", "sets": {"decision/shipped-ontology-is-named-software": {"says": "The shipped ontology is named requirements."}}}'
+      - '    decision/shipped-ontology-is-named-software.says: "The shipped ontology is named software." -> "The shipped ontology is named requirements."'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/shipped-ontology-is-named-software: {"area": "kind-model", "effective": [], "id": "shipped-ontology-is-named-software", "kind": "decision", "says": "The shipped ontology is named software."}'
+      targets:
+      - decision/shipped-ontology-is-named-software
+    - id: decision/status-quo-names-what-holds
+      lines:
+      - 'decision/status-quo-names-what-holds: "An option that keeps things as they are claims to know what is decided today. Must it name the entry, decision or source that makes it so?"'
+      - '  Common effects: none'
+      - '  Option names-it: "A status-quo option carries `holds`: links to the decisions, rules or sources that make today so, or says none explicitly, which makes the plan demand verdicts on the top neighbours"'
+      - '    Reviewed option: {"id": "names-it", "label": "A status-quo option carries `holds`: links to the decisions, rules or sources that make today so, or says none explicitly, which makes the plan demand verdicts on the top neighbours", "sets": {"decision/as-today-names-what-holds": {"says": "An option that keeps things as they are links with `holds` the decisions, rules or sources that make today so, or states that none does."}}}'
+      - '    decision/as-today-names-what-holds.says: "An option that keeps things as they are links with `keeps` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused." -> "An option that keeps things as they are links with `holds` the decisions, rules or sources that make today so, or states that none does."'
+      - '  Option nothing: "As today: a status-quo option is a label only"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: a status-quo option is a label only", "sets": {"decision/as-today-names-what-holds": null}}'
+      - '    decision/as-today-names-what-holds: {"applies_to": ["term/decision"], "area": "kind-model", "id": "as-today-names-what-holds", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: An option that keeps things as they are links with `keeps` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused."}, {"id": "drop", "label": "No such rule."}], "proposal": {"chose": "keep", "heard": "He took the recommended option on all four catch-at-write cards Fable read, this rule among them", "why": "An option that keeps things as they are must say what makes today so, or it hides the reason."}, "says": "An option that keeps things as they are links with `keeps` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the
+        answer in force, sets exactly the values that answer sets, and a put where it differs is refused.", "src": [{"location": "src/ogy/astoday.py#refused", "revision": "unknown"}]} -> remove entry'
+      - '  Option names-and-matches: "A status-quo option carries `holds` (what makes today so, or none, which makes the plan demand verdicts on the top neighbours); one written on a re-ask also sets exactly the values in force, or is refused"'
+      - '    Reviewed option: {"id": "names-and-matches", "label": "A status-quo option carries `holds` (what makes today so, or none, which makes the plan demand verdicts on the top neighbours); one written on a re-ask also sets exactly the values in force, or is refused", "sets": {"decision/as-today-names-what-holds": {"says": "An option that keeps things as they are links with `holds` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused."}}}'
+      - '    decision/as-today-names-what-holds.says: "An option that keeps things as they are links with `keeps` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused." -> "An option that keeps things as they are links with `holds` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused."'
+      - '  Option renamed-field: "As in force, with the link field named `keeps`, a name that is not reserved, not common to every kind and no field of any kind file" [proposed]'
+      - "    Proposal: {\"chose\": \"renamed-field\", \"why\": \"Bead ogy-t5zw: as answered, the rule names a field `holds`, which the kind lint refuses as a reserved sentence name (src/ogy/kindlint.py), so the rule cannot be built. Fable's catch-at-write study, 2026-12-03, proposes `keeps`; `grep -rnE '^[[:space:]]*keeps:' src/ogy/ontologies` and `grep -n keeps src/ogy/ontologies/software/ontology.yml` print nothing, so it is no field of any kind file and no reserved or common name. Freeing `holds` instead, as `software/ontology/decision/shows-unreserved` freed `shows`, keeps a word the kind lint holds as another name for a sentence. This changes your answer in force by the field's name alone. Not run on today's base.\"}"
+      - '    Reviewed option: {"id": "renamed-field", "label": "As in force, with the link field named `keeps`, a name that is not reserved, not common to every kind and no field of any kind file", "sets": {"decision/as-today-names-what-holds": {"says": "An option that keeps things as they are links with `keeps` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused."}}}'
+      - '    decision/as-today-names-what-holds.says: unchanged "An option that keeps things as they are links with `keeps` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused."'
+      - '  Option freed-name: "As in force, keeping the link field `holds`, and `holds` leaves the reserved sentence names, as `shows` did for interfaces"'
+      - '    Reviewed option: {"id": "freed-name", "label": "As in force, keeping the link field `holds`, and `holds` leaves the reserved sentence names, as `shows` did for interfaces", "sets": {"decision/as-today-names-what-holds": {"says": "An option that keeps things as they are links with `holds` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused; `holds` is no reserved sentence name."}}}'
+      - '    decision/as-today-names-what-holds.says: "An option that keeps things as they are links with `keeps` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused." -> "An option that keeps things as they are links with `holds` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused; `holds` is no reserved sentence name."'
+      - '  Question details: {"area": "kind-model", "because": ["decision/write-plan", "decision/new-decision-meets-its-neighbours"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/as-today-names-what-holds: {"applies_to": ["term/decision"], "area": "kind-model", "effective": [], "id": "as-today-names-what-holds", "kind": "decision", "says": "An option that keeps things as they are links with `keeps` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused.", "src": [{"location": "src/ogy/astoday.py#refused", "revision": "unknown"}]}'
+      targets:
+      - decision/as-today-names-what-holds
+    - id: decision/technical-code-in-shelf
+      lines:
+      - 'decision/technical-code-in-shelf: "Where does technical code live: in ogy or in shelf packages?"'
+      - '  Common effects: none'
+      - '  Option in-shelf: "In shelf packages; ogy holds business logic only" [proposed]'
+      - '    Proposal: {"chose": "in-shelf", "why": "The owner wants shelf packages adjusted or created when needed."}'
+      - '    Reviewed option: {"id": "in-shelf", "label": "In shelf packages; ogy holds business logic only", "sets": {"decision/ogy-holds-business-logic-only": {"says": "ogy holds business logic only; technical details (Git, YAML, hashes, locks, MCP, atomic writes) live in shelf packages."}}}'
+      - '    decision/ogy-holds-business-logic-only.says: unchanged "ogy holds business logic only; technical details (Git, YAML, hashes, locks, MCP, atomic writes) live in shelf packages."'
+      - '  Option in-ogy: "In ogy"'
+      - '    Reviewed option: {"id": "in-ogy", "label": "In ogy", "sets": {"decision/ogy-holds-business-logic-only": {"says": "ogy holds its own technical helpers."}}}'
+      - '    decision/ogy-holds-business-logic-only.says: "ogy holds business logic only; technical details (Git, YAML, hashes, locks, MCP, atomic writes) live in shelf packages." -> "ogy holds its own technical helpers."'
+      - '  Question details: {"area": "packaging"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/ogy-holds-business-logic-only: {"area": "packaging", "effective": [], "id": "ogy-holds-business-logic-only", "kind": "decision", "says": "ogy holds business logic only; technical details (Git, YAML, hashes, locks, MCP, atomic writes) live in shelf packages."}'
+      targets:
+      - decision/ogy-holds-business-logic-only
+  meaning: 8c8fe5e0521377bca9a992c2c5fd83ef1d251bd60a5b0cb3e0611cd2f31315d9
+base:
+  decision/ogy-holds-business-logic-only:
+    id: ogy-holds-business-logic-only
+    kind: decision
+    area: packaging
+    says: ogy holds business logic only; technical details (Git, YAML, hashes, locks, MCP, atomic writes) live in shelf packages.
+    options:
+    - id: keep
+      label: 'Keep the rule: ogy holds business logic only; technical details (Git, YAML, hashes, locks, MCP, atomic writes) live in shelf packages.'
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: keep
+      why: Technical details belong in shelf packages so ogy stays about its business.
+      heard: He said ogy keeps only business logic
+follows:
+- event: 764aa217d53241a78ded2dc4c36abf0f
+  target: decision/ogy-holds-business-logic-only
+at: '2026-12-18T17:36:41.762610+00:00'
+binding: 78e64aae6d324d4da1fc93ba47a6bafca33bb64143a0b398001ec080e7685dd5

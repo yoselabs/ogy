@@ -1,0 +1,232 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/no-plugin-system: fd6ffc33b9a31230f759b86d241bb5f2b1c945e47d7bbb83aad6f0c6ab359332
+  decision/ogy-has-no-plugin-system: 5641777f93f844e76ad81c7c149990086e740f13c518915dc435a43af059e599
+after:
+  decision/no-plugin-system: fd6ffc33b9a31230f759b86d241bb5f2b1c945e47d7bbb83aad6f0c6ab359332
+  decision/ogy-has-no-plugin-system: 5641777f93f844e76ad81c7c149990086e740f13c518915dc435a43af059e599
+choice:
+  decision: decision/no-plugin-system
+  option: no-plugins
+said: 're-confirmed: No; one package with built-in checks'
+receipt:
+  cards:
+  - decision/next-step-after-entry
+  - decision/no-axis-above-area
+  - decision/no-plugin-system
+  - decision/no-restore-command
+  - decision/note-facts-and-record-facts
+  - decision/null-means-no
+  targets:
+    flow/name-the-next-step: b90c8d51035c4f26b5b05b39b4811ea6fff3edc1e2ffc4c2d3f654b09d69cd06
+    decision/layers-are-mandatory: 1034ef7796fe433814019b78dea0d13966505b6469987230dd804a893bee4bfb
+    decision/ogy-has-no-plugin-system: 846fd7aae53de45c76b9a9a1c1961ac9b7e18e5dad0f66db7bf6acc86db0149b
+    decision/removed-entry-is-restored-by-proposal: f1bc32695230c24f8f1ae563d48cf6fbf4fe202e3e7f5972412dcae703f59e8a
+    decision/dates-and-round-ids-in-text: c2c6602bc97aab4ada1452b9bdfc3185d40f8d9e6d70b2ff5cd9e7ce92a6e59a
+    decision/notes-hold-measurements: f4a581de160722b90bbb5f4dc2fab808ace93fcc4698923895f294ecfa568c80
+    decision/null-in-sets-is-no: e1d54869ba787bfe5aabd66bf33f8f4d8649e76eeb43ad914a986d30ccc97168
+  effects:
+    decision/next-step-after-entry#enforce: c2869d3f1c6f0b16acbad9eefdbba534eae9bbf8f53f38799c199c5b3382e40d
+    decision/next-step-after-entry#not-now: e794bb8bc13a0959ed4852e3befdfc26c41c0f5873bda5e135a99ae4bc45d067
+    decision/next-step-after-entry#reason-refused-rest-listed: f161b8c66806c9efd42d7e51345d613c37d8928bfad6b3a1b3e238d3495663fc
+    decision/no-axis-above-area#drop: 9a0b9a16f02911609e6bb47ef374c96110840f8831c00261039224932b6a6517
+    decision/no-axis-above-area#keep: 6d0563225166381f5d53b6f875918cc2f5e28b002598997c59e3452eef51d085
+    decision/no-axis-above-area#layers-mandatory: c57f5b354fa1a2c52f11fc4fcabf4a6ec3fae1eb52ae56fda1d0b105fb3bb37c
+    decision/no-plugin-system#no-plugins: 8f93721585445f311d0973dc6f644a6509fa302af0a909591baec36e98fe99be
+    decision/no-plugin-system#dynamic: c3394947d977a51a283ba6a448646f16cef9f01d4b0058f06ddebea055e39963
+    decision/no-plugin-system#ontology-package: d032734e0438271b29ce31fe4403663bdea987a6f0501adbd6aa148fb544f2f7
+    decision/no-restore-command#proposal: d9ff918900d8fc73d416d669450bf592a195a2d04c2bdec5be02629ebc17a48b
+    decision/no-restore-command#command: 281bd9e060e272f2f9d29db4c5cc19879eaa36a544ae4e4a674716d3c546ddd1
+    decision/note-facts-and-record-facts#record-or-note: d409b051022228f720152b47eceb959d1441d096dbd93eb0f126fafbc25e5e5e
+    decision/note-facts-and-record-facts#stamped-day: b897743b5938b5ae7779c100a3f7059766ad0e524f8022cdba07c5cb2b0c3f77
+    decision/note-facts-and-record-facts#remove: b42a669625c5e04a0a441d107b236121c737f2dd996bb375e44f8be61b1f7e47
+    decision/note-facts-and-record-facts#not-now: d51ae90da282d01f74b05e11fcea79a8cfdd9f23d138925783db975748bcc495
+    decision/null-means-no#null-in-sets: 0ecd697671459b4fba3ca35d6c383c77a7043a3dbbb6eb4e92761814eeec43d2
+    decision/null-means-no#status-field: 9de68ab34b9905872e20df08bad7895fafdd48d74b810d3a1232d27ddd096daf
+  authority:
+    decision/next-step-after-entry:
+      owner: owner
+      grants: {}
+    decision/no-axis-above-area:
+      owner: owner
+      grants: {}
+    decision/no-plugin-system:
+      owner: owner
+      grants: {}
+    decision/no-restore-command:
+      owner: owner
+      grants: {}
+    decision/note-facts-and-record-facts:
+      owner: owner
+      grants: {}
+    decision/null-means-no:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/next-step-after-entry
+      lines:
+      - 'decision/next-step-after-entry: "When a put agrees an entry, does ogy answer with the follow-ups that this exact entry owes, by its kind?"'
+      - '  Common effects: none'
+      - '  Option enforce: "Same, and a chain left unfinished is a finding in the check"'
+      - '    Reviewed option: {"id": "enforce", "label": "Same, and a chain left unfinished is a finding in the check", "sets": {"flow/name-the-next-step": {"says": "After every put, ogy tells the agent, about that entry alone, which entry it owes next for that kind, and reports an unfinished chain as a finding."}}}'
+      - '    flow/name-the-next-step.says: "After every put, ogy tells the agent, about that entry alone, which entry it owes next for that kind, which neighbours to cite and how to word its options." -> "After every put, ogy tells the agent, about that entry alone, which entry it owes next for that kind, and reports an unfinished chain as a finding."'
+      - '  Option not-now: "Not now: the work briefs stay as they are"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the work briefs stay as they are", "sets": {"flow/name-the-next-step": null}}'
+      - '    flow/name-the-next-step: {"area": "inspection", "because": ["pain/agent-guesses-next-step"], "entries": [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/name-the-next-step#steps/put"}], "id": "name-the-next-step", "kind": "flow", "says": "After every put, ogy tells the agent, about that entry alone, which entry it owes next for that kind, which neighbours to cite and how to word its options.", "steps": [{"does": "The agent puts an entry.", "id": "put", "mode": "choice", "outcomes": [{"id": "put", "label": "Put", "to": {"complete": "ogy tells the agent, about that entry alone, which entry it owes next for that kind, which neighbours to cite and how to word its options."}}], "who": "actor/agent"}]} -> remove entry'
+      - '  Option reason-refused-rest-listed: "A missing reason is refused at put; what an entry owes next is listed as work and printed after the put; no finding for an unfinished chain" [proposed]'
+      - '    Proposal: {"chose": "reason-refused-rest-listed", "heard": "After a pain, ogy should tell the agent what to do next", "why": "The writer knows the reason upward at the write, so it is refused; only a later write can supply the answer downward, so it stays work. A finding would block every session."}'
+      - '    Reviewed option: {"id": "reason-refused-rest-listed", "label": "A missing reason is refused at put; what an entry owes next is listed as work and printed after the put; no finding for an unfinished chain", "sets": {"flow/name-the-next-step": {"says": "After every put, ogy tells the agent, about that entry alone, which entry it owes next for that kind, which neighbours to cite and how to word its options."}}}'
+      - '    flow/name-the-next-step.says: unchanged "After every put, ogy tells the agent, about that entry alone, which entry it owes next for that kind, which neighbours to cite and how to word its options."'
+      - '  Question details: {"area": "inspection", "because": ["decision/guided-agent", "pain/agent-guesses-next-step"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    flow/name-the-next-step: {"area": "inspection", "because": ["pain/agent-guesses-next-step"], "entries": [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/name-the-next-step#steps/put"}], "id": "name-the-next-step", "kind": "flow", "says": "After every put, ogy tells the agent, about that entry alone, which entry it owes next for that kind, which neighbours to cite and how to word its options.", "steps": [{"does": "The agent puts an entry.", "id": "put", "mode": "choice", "outcomes": [{"id": "put", "label": "Put", "to": {"complete": "ogy tells the agent, about that entry alone, which entry it owes next for that kind, which neighbours to cite and how to word its options."}}], "who": "actor/agent"}]}'
+      targets:
+      - flow/name-the-next-step
+    - id: decision/no-axis-above-area
+      lines:
+      - 'decision/no-axis-above-area: "Does an address have an axis above the area (product or development)?"'
+      - '  Common effects: none'
+      - '  Option drop: "Drop it; only the area groups entries"'
+      - '    Reviewed option: {"id": "drop", "label": "Drop it; only the area groups entries", "sets": {"decision/layers-are-mandatory": {"says": "Entries are grouped by area only; there is no axis above it."}}}'
+      - '    decision/layers-are-mandatory.says: "Every entry lives under a layer folder, product or software, then an area; the ontology enforces it and nothing skips it." -> "Entries are grouped by area only; there is no axis above it."'
+      - '  Option keep: "Keep a product or development axis"'
+      - '    Reviewed option: {"id": "keep", "label": "Keep a product or development axis", "sets": {"decision/layers-are-mandatory": {"says": "Every entry lives under a product or development axis, then an area."}}}'
+      - '    decision/layers-are-mandatory.says: "Every entry lives under a layer folder, product or software, then an area; the ontology enforces it and nothing skips it." -> "Every entry lives under a product or development axis, then an area."'
+      - '  Option layers-mandatory: "Keep: product/ and software/ layer folders, mandatory, enforced by the ontology" [proposed]'
+      - '    Proposal: {"chose": "layers-mandatory", "why": "The owner said the layout is mandatory and the ontology must not allow skipping it."}'
+      - '    Reviewed option: {"id": "layers-mandatory", "label": "Keep: product/ and software/ layer folders, mandatory, enforced by the ontology", "sets": {"decision/layers-are-mandatory": {"says": "Every entry lives under a layer folder, product or software, then an area; the ontology enforces it and nothing skips it."}}}'
+      - '    decision/layers-are-mandatory.says: unchanged "Every entry lives under a layer folder, product or software, then an area; the ontology enforces it and nothing skips it."'
+      - '  Question details: {"area": "storage"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/layers-are-mandatory: {"area": "storage", "effective": [], "id": "layers-are-mandatory", "kind": "decision", "says": "Every entry lives under a layer folder, product or software, then an area; the ontology enforces it and nothing skips it.", "src": [{"location": "src/ogy/layout.py#locate", "revision": "unknown"}]}'
+      targets:
+      - decision/layers-are-mandatory
+    - id: decision/no-plugin-system
+      lines:
+      - 'decision/no-plugin-system: "Does ogy have a plugin system?"'
+      - '  Common effects: none'
+      - '  Option no-plugins: "No; one package, with built-in checks and ontology data" [proposed]'
+      - '    Proposal: {"chose": "no-plugins", "why": "Dynamic loading adds a failure mode with no job that data cannot do."}'
+      - '    Reviewed option: {"id": "no-plugins", "label": "No; one package, with built-in checks and ontology data", "sets": {"decision/ogy-has-no-plugin-system": {"says": "ogy has no plugin system; checks are built in and switched on by kind data."}}}'
+      - '    decision/ogy-has-no-plugin-system.says: unchanged "ogy has no plugin system; checks are built in and switched on by kind data."'
+      - '  Option dynamic: "Plugins loaded by name at run time"'
+      - '    Reviewed option: {"id": "dynamic", "label": "Plugins loaded by name at run time", "sets": {"decision/ogy-has-no-plugin-system": {"says": "ogy loads plugins by name at run time."}}}'
+      - '    decision/ogy-has-no-plugin-system.says: "ogy has no plugin system; checks are built in and switched on by kind data." -> "ogy loads plugins by name at run time."'
+      - '  Option ontology-package: "An ontology may ship in its own Python package as data files; the engine imports no code from it"'
+      - '    Reviewed option: {"id": "ontology-package", "label": "An ontology may ship in its own Python package as data files; the engine imports no code from it", "sets": {"decision/ogy-has-no-plugin-system": {"says": "ogy loads no extension code; an ontology may ship as data files in its own package."}}}'
+      - '    decision/ogy-has-no-plugin-system.says: "ogy has no plugin system; checks are built in and switched on by kind data." -> "ogy loads no extension code; an ontology may ship as data files in its own package."'
+      - '  Question details: {"area": "checks"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/ogy-has-no-plugin-system: {"area": "checks", "effective": [], "id": "ogy-has-no-plugin-system", "kind": "decision", "says": "ogy has no plugin system; checks are built in and switched on by kind data."}'
+      targets:
+      - decision/ogy-has-no-plugin-system
+    - id: decision/no-restore-command
+      lines:
+      - 'decision/no-restore-command: "Does ogy restore a removed entry by itself?"'
+      - '  Common effects: none'
+      - '  Option proposal: "No command; an agent proposes from the snapshot and Git, the owner decides" [proposed]'
+      - '    Proposal: {"chose": "proposal", "why": "The owner wants a restore to be an AI proposal that a person decides; nobody asked for a command."}'
+      - "    Reviewed option: {\"id\": \"proposal\", \"label\": \"No command; an agent proposes from the snapshot and Git, the owner decides\", \"sets\": {\"decision/removed-entry-is-restored-by-proposal\": {\"says\": \"A removed entry is brought back only by an agent's proposal built from its snapshot and Git, and by the owner's decision under a new id.\"}}}"
+      - "    decision/removed-entry-is-restored-by-proposal.says: unchanged \"A removed entry is brought back only by an agent's proposal built from its snapshot and Git, and by the owner's decision under a new id.\""
+      - '  Option command: "`ogy restore` puts the snapshot back as it was"'
+      - '    Reviewed option: {"id": "command", "label": "`ogy restore` puts the snapshot back as it was", "sets": {"decision/removed-entry-is-restored-by-proposal": {"says": "`ogy restore` puts a removed entry back from its snapshot."}}}'
+      - "    decision/removed-entry-is-restored-by-proposal.says: \"A removed entry is brought back only by an agent's proposal built from its snapshot and Git, and by the owner's decision under a new id.\" -> \"`ogy restore` puts a removed entry back from its snapshot.\""
+      - '  Question details: {"area": "writes"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    decision/removed-entry-is-restored-by-proposal: {\"area\": \"writes\", \"effective\": [], \"id\": \"removed-entry-is-restored-by-proposal\", \"kind\": \"decision\", \"says\": \"A removed entry is brought back only by an agent's proposal built from its snapshot and Git, and by the owner's decision under a new id.\"}"
+      targets:
+      - decision/removed-entry-is-restored-by-proposal
+    - id: decision/note-facts-and-record-facts
+      lines:
+      - 'decision/note-facts-and-record-facts: "Which facts may a context or a `why` type as text (a reading day, a measurement, a source), and which does ogy refuse because the record of a named entry holds them?"'
+      - '  Common effects: none'
+      - '  Option record-or-note: "Reduce: a date is refused only beside a named entry whose record holds it; a round id is always refused; dates and numbers in a context or a `why` are otherwise text" [proposed]'
+      - "    Proposal: {\"chose\": \"record-or-note\", \"heard\": \"Ask Fable: reduce typed facts, remove the rule or create something else; judge by what is right in six months.\", \"why\": \"Measured on this base. Of the 21 strings taken out of 18 contexts, `ogy show` prints 7 unchanged and 2 with another day; 1 needs its decision named; 11 are printed by no command (4 round ids, local state of the worktree that showed them: none of the 3 ids resolves here; 3 batches; 3 event days; 1 earlier agreement). You said to restore the dates: under the reduced rule 7 return as written and 2 once the day stands before the verb; 8 stay out because the named entry prints its day; the 4 round ids stay out. 168 of 170 number hits on 102 rows sit in a context or a `why`. The quantity kind file calls a measured reading unlike a quantity, yet the work row asks for one. Read: Nygard and MADR keep context as prose with at most one date field; W3C PROV-O, nanopublications and Wikidata type the source and
+        its day which this proposal reads as: programs query them (asserted); no check here reads either. Rests on `constitution/principle/rigid-where-checked`: a fact only a reader needs is text. `constitution/principle/fix-the-class` and `constitution/principle/error-first` still hold: the class refused at the write is the copy of a record. For numbers this returns to your first answer on `software/checks/decision/numbers-in-any-text`. Known misses of the reduced rule on these strings: 2 event days still refused, 2 days of the decision's own answers let through, 1 refusal that names the wrong entry. This changes your answers: both checks stop reading notes for facts ogy does not hold. Build: src/ogy/typedfacts.py (a sentence splitter, the named entry's record, a true message for a round id), src/ogy/textwork.py and src/ogy/proposalwork.py (fields read), `ogy show` and the review card print the option in force and its day beside each decision a context names (today they print the address
+        only); proof in tests/test_typedfacts.py and tests/test_textwork.py. Close second: the stamped day; it wins once a check or a card must read where a decision came from.\"}"
+      - '    Reviewed option: {"id": "record-or-note", "label": "Reduce: a date is refused only beside a named entry whose record holds it; a round id is always refused; dates and numbers in a context or a `why` are otherwise text", "sets": {"decision/dates-and-round-ids-in-text": {"says": "A date typed after answered, agreed, chose or said is refused only in a sentence that names an entry holding an answer or an agreement, and the refusal prints the recorded date; a round id is refused in every sentence; any other date is text."}, "decision/notes-hold-measurements": {"says": "The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work."}}}'
+      - '    decision/dates-and-round-ids-in-text.says: unchanged "A date typed after answered, agreed, chose or said is refused only in a sentence that names an entry holding an answer or an agreement, and the refusal prints the recorded date; a round id is refused in every sentence; any other date is text."'
+      - '    decision/notes-hold-measurements.says: unchanged "The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work."'
+      - '  Option stamped-day: "Create: as the reduced checks, and ogy also stamps the day a decision is first written, so a context no longer types the day it was raised"'
+      - '    Reviewed option: {"id": "stamped-day", "label": "Create: as the reduced checks, and ogy also stamps the day a decision is first written, so a context no longer types the day it was raised", "sets": {"decision/dates-and-round-ids-in-text": {"says": "A date typed after answered, agreed, chose or said is refused only in a sentence that names an entry holding an answer or an agreement, and the refusal prints the recorded date; a round id is refused in every sentence; any other date is text."}, "decision/notes-hold-measurements": {"says": "The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work."}}}'
+      - '    decision/dates-and-round-ids-in-text.says: unchanged "A date typed after answered, agreed, chose or said is refused only in a sentence that names an entry holding an answer or an agreement, and the refusal prints the recorded date; a round id is refused in every sentence; any other date is text."'
+      - '    decision/notes-hold-measurements.says: unchanged "The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work."'
+      - '  Option remove: "Remove: no check reads dates, round ids or numbers in a context or a `why`; addresses still link"'
+      - '    Reviewed option: {"id": "remove", "label": "Remove: no check reads dates, round ids or numbers in a context or a `why`; addresses still link", "sets": {"decision/dates-and-round-ids-in-text": {"says": "No check reads a date, a round id or a number in a context or in a `why`; they are plain text there."}, "decision/notes-hold-measurements": null}}'
+      - '    decision/dates-and-round-ids-in-text.says: "A date typed after answered, agreed, chose or said is refused only in a sentence that names an entry holding an answer or an agreement, and the refusal prints the recorded date; a round id is refused in every sentence; any other date is text." -> "No check reads a date, a round id or a number in a context or in a `why`; they are plain text there."'
+      - '    decision/notes-hold-measurements: {"applies_to": ["term/decision"], "area": "kind-model", "id": "notes-hold-measurements", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work."}, {"id": "drop", "label": "No such rule."}], "proposal": {"chose": "keep", "heard": "He wanted dates refused only beside a named entry whose record holds them, round ids always refused, other numbers as text", "why": "A number in a context or a why is a measurement of its day, so it is not owed work."}, "says": "The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work.", "src": [{"location": "src/ogy/prose.py#noted_fields", "revision": "unknown"}, {"location": "src/ogy/textwork.py#_numbers", "revision": "unknown"}]}
+        -> remove entry'
+      - '  Option not-now: "Not now: both checks stay as answered, the dates stay out and the number rows stay as work"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: both checks stay as answered, the dates stay out and the number rows stay as work", "sets": {"decision/dates-and-round-ids-in-text": null, "decision/notes-hold-measurements": null}}'
+      - '    decision/dates-and-round-ids-in-text: {"applies_to": ["term/decision"], "area": "kind-model", "id": "dates-and-round-ids-in-text", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: A date typed after answered, agreed, chose or said is refused only in a sentence that names an entry holding an answer or an agreement, and the refusal prints the recorded date; a round id is refused in every sentence; any other date is text."}, {"id": "drop", "label": "No such rule."}], "proposal": {"chose": "keep", "heard": "He wanted dates refused only beside a named entry whose record holds them, round ids always refused, other numbers as text", "why": "A date typed beside an answer would duplicate the recorded one and go stale."}, "says": "A date typed after answered, agreed, chose or said is refused only in a sentence that names an entry holding an answer or an agreement, and the refusal prints the recorded date; a round id is refused in every sentence; any other date is
+        text.", "src": [{"location": "src/ogy/typedfacts.py#typed", "revision": "unknown"}, {"location": "src/ogy/typedfacts.py#_record", "revision": "unknown"}, {"location": "src/ogy/typedfacts.py#_days", "revision": "unknown"}]} -> remove entry'
+      - '    decision/notes-hold-measurements: {"applies_to": ["term/decision"], "area": "kind-model", "id": "notes-hold-measurements", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work."}, {"id": "drop", "label": "No such rule."}], "proposal": {"chose": "keep", "heard": "He wanted dates refused only beside a named entry whose record holds them, round ids always refused, other numbers as text", "why": "A number in a context or a why is a measurement of its day, so it is not owed work."}, "says": "The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work.", "src": [{"location": "src/ogy/prose.py#noted_fields", "revision": "unknown"}, {"location": "src/ogy/textwork.py#_numbers", "revision": "unknown"}]}
+        -> remove entry'
+      - '  Question details: {"area": "kind-model", "because": ["decision/rigid-where-checked", "decision/one-owner-per-fact", "decision/earned-on-a-real-case", "decision/context-names-entries", "decision/numbers-in-any-text"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/dates-and-round-ids-in-text: {"applies_to": ["term/decision"], "area": "kind-model", "effective": [], "id": "dates-and-round-ids-in-text", "kind": "decision", "says": "A date typed after answered, agreed, chose or said is refused only in a sentence that names an entry holding an answer or an agreement, and the refusal prints the recorded date; a round id is refused in every sentence; any other date is text.", "src": [{"location": "src/ogy/typedfacts.py#typed", "revision": "unknown"}, {"location": "src/ogy/typedfacts.py#_record", "revision": "unknown"}, {"location": "src/ogy/typedfacts.py#_days", "revision": "unknown"}]}'
+      - '    decision/notes-hold-measurements: {"applies_to": ["term/decision"], "area": "kind-model", "effective": [], "id": "notes-hold-measurements", "kind": "decision", "says": "The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work.", "src": [{"location": "src/ogy/prose.py#noted_fields", "revision": "unknown"}, {"location": "src/ogy/textwork.py#_numbers", "revision": "unknown"}]}'
+      targets:
+      - decision/dates-and-round-ids-in-text
+      - decision/notes-hold-measurements
+    - id: decision/null-means-no
+      lines:
+      - 'decision/null-means-no: "How does a decision say no, not now or removed?"'
+      - '  Common effects: none'
+      - "  Option null-in-sets: \"`null` in an option's `sets`\" [proposed]"
+      - "    Proposal: {\"chose\": \"null-in-sets\", \"why\": \"The owner's answer then picks that option, and nothing needs a new field.\"}"
+      - "    Reviewed option: {\"id\": \"null-in-sets\", \"label\": \"`null` in an option's `sets`\", \"sets\": {\"decision/null-in-sets-is-no\": {\"says\": \"`null` in an option's sets is the one way to say no, not now or removed: under that option the entry does not exist.\"}}}"
+      - "    decision/null-in-sets-is-no.says: unchanged \"`null` in an option's sets is the one way to say no, not now or removed: under that option the entry does not exist.\""
+      - '  Option status-field: "A status field on the entry"'
+      - '    Reviewed option: {"id": "status-field", "label": "A status field on the entry", "sets": {"decision/null-in-sets-is-no": {"says": "An entry carries a field that says it is not done, later or removed."}}}'
+      - "    decision/null-in-sets-is-no.says: \"`null` in an option's sets is the one way to say no, not now or removed: under that option the entry does not exist.\" -> \"An entry carries a field that says it is not done, later or removed.\""
+      - '  Question details: {"area": "writes"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    decision/null-in-sets-is-no: {\"area\": \"writes\", \"effective\": [], \"id\": \"null-in-sets-is-no\", \"kind\": \"decision\", \"says\": \"`null` in an option's sets is the one way to say no, not now or removed: under that option the entry does not exist.\"}"
+      targets:
+      - decision/null-in-sets-is-no
+  meaning: 9973ef64f2c72cdc29116e67971f5afb1cb772fba2d9269e432def2359d887de
+base:
+  decision/ogy-has-no-plugin-system:
+    id: ogy-has-no-plugin-system
+    kind: decision
+    area: checks
+    says: ogy has no plugin system; checks are built in and switched on by kind data.
+    options:
+    - id: keep
+      label: 'Keep the rule: ogy has no plugin system; checks are built in and switched on by kind data.'
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: keep
+      why: Built-in checks switched on by kind data need no plugin machinery.
+      heard: He said one package, no plugins, and the ontology ships with ogy
+follows:
+- event: 3dbb6fcb8bd2435899d36824042491c5
+  target: decision/ogy-has-no-plugin-system
+at: '2026-12-18T17:26:35.867229+00:00'
+binding: 558679700de5a86161f5553fec508cb8f2213aa97c565bfba14ab898986b1669

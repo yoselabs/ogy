@@ -1,0 +1,69 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/edits-only-through-ogy: e761e817708ff93f05607c6d6354702a6a822e20552ed4ca408f8ebaed3a14fc
+  decision/agents-edit-only-through-ogy: 9ac678c50fdce9b831dd64d29e2c834e19ee19b19c79c5e75c30cb38b929be01
+after:
+  decision/edits-only-through-ogy: e761e817708ff93f05607c6d6354702a6a822e20552ed4ca408f8ebaed3a14fc
+  decision/agents-edit-only-through-ogy: 9ac678c50fdce9b831dd64d29e2c834e19ee19b19c79c5e75c30cb38b929be01
+choice:
+  decision: decision/edits-only-through-ogy
+  option: through-ogy
+said: 're-confirmed: No, only through the CLI or MCP commands'
+receipt:
+  cards:
+  - decision/edits-only-through-ogy
+  targets:
+    decision/agents-edit-only-through-ogy: 48d6c568080de98ad15d26dd61a389d5bf23f295b85c573aec78c2c8106604ec
+  effects:
+    decision/edits-only-through-ogy#through-ogy: 0d84552a22cd01b32855a41be1995f795047b242e4c1fbb792645fb938cb0cc3
+    decision/edits-only-through-ogy#by-hand: bfa7633b8e9bbaab4e847b15433b11c3be01adf285e1d858dfa5f5e3c27955dd
+  authority:
+    decision/edits-only-through-ogy:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/edits-only-through-ogy
+      lines:
+      - 'decision/edits-only-through-ogy: "May an agent edit the knowledge base files directly?"'
+      - '  Common effects: none'
+      - '  Option through-ogy: "No; only through the CLI or MCP commands" [proposed]'
+      - '    Proposal: {"chose": "through-ogy", "why": "Every write is checked and put back on failure."}'
+      - '    Reviewed option: {"id": "through-ogy", "label": "No; only through the CLI or MCP commands", "sets": {"decision/agents-edit-only-through-ogy": {"says": "An agent changes the knowledge base only through ogy (CLI or MCP) and reads it through ogy."}}}'
+      - '    decision/agents-edit-only-through-ogy.says: unchanged "An agent changes the knowledge base only through ogy (CLI or MCP) and reads it through ogy."'
+      - '  Option by-hand: "Yes, then run `ogy check`"'
+      - '    Reviewed option: {"id": "by-hand", "label": "Yes, then run `ogy check`", "sets": {"decision/agents-edit-only-through-ogy": {"says": "An agent may edit the YAML files directly and run ogy check."}}}'
+      - '    decision/agents-edit-only-through-ogy.says: "An agent changes the knowledge base only through ogy (CLI or MCP) and reads it through ogy." -> "An agent may edit the YAML files directly and run ogy check."'
+      - '  Question details: {"area": "writes"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/agents-edit-only-through-ogy: {"area": "writes", "effective": [], "id": "agents-edit-only-through-ogy", "kind": "decision", "says": "An agent changes the knowledge base only through ogy (CLI or MCP) and reads it through ogy.", "src": [{"location": "src/ogy/init.py#_deny", "revision": "unknown"}]}'
+      targets:
+      - decision/agents-edit-only-through-ogy
+  meaning: 4bd4cdf91cdbe716ee683edbd56ce62c6e6685b1492f89596bdbedd44e17a858
+base:
+  decision/agents-edit-only-through-ogy:
+    id: agents-edit-only-through-ogy
+    kind: decision
+    area: writes
+    says: An agent changes the knowledge base only through ogy (CLI or MCP) and reads it through ogy.
+    src:
+    - location: src/ogy/init.py#_deny
+      revision: unknown
+    options:
+    - id: keep
+      label: 'Keep the rule: An agent changes the knowledge base only through ogy (CLI or MCP) and reads it through ogy.'
+    - id: drop
+      label: No such rule.
+follows:
+- event: d8d5f3f30b364aaf94ead377f072620d
+  target: decision/agents-edit-only-through-ogy
+at: '2026-12-18T18:00:52.641549+00:00'
+binding: 4814c1ba3376ebcf9618b745887ece8b44869ce08c38bf6e16c0a2ac160915c7

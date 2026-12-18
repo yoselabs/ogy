@@ -1,0 +1,248 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  term/unanswered: 544a942c8f3c9bcd5cb63f6f4edda5a018b723d672c57c8e585875d2d83e3208
+  term/row: e73d1633add425e2155f3100f620e5982c53c70438cd41249f7429d96d7ba729
+  term/unused: 69b8353f83613c754da26721d5a3864679c020eda091b4bf30e05303a3392299
+  term/context: 584e0910e7808154f43fab76fd8446794a719e039bdf12ffbf5aa127081d0454
+  term/decided-by-ai: 50ad469ec06bb6c6c1053b93316393187ced105c88bef59b468ea62addaf1fdb
+  decision/one-word-each-terms: dd4378427287c22443a5032256e7f076784d4042df2866776937a3c3fa63d0a6
+after:
+  term/unanswered: 544a942c8f3c9bcd5cb63f6f4edda5a018b723d672c57c8e585875d2d83e3208
+  term/row: e73d1633add425e2155f3100f620e5982c53c70438cd41249f7429d96d7ba729
+  term/unused: 69b8353f83613c754da26721d5a3864679c020eda091b4bf30e05303a3392299
+  term/context: 584e0910e7808154f43fab76fd8446794a719e039bdf12ffbf5aa127081d0454
+  term/decided-by-ai: 50ad469ec06bb6c6c1053b93316393187ced105c88bef59b468ea62addaf1fdb
+  decision/one-word-each-terms: dd4378427287c22443a5032256e7f076784d4042df2866776937a3c3fa63d0a6
+choice:
+  decision: decision/one-word-each-terms
+  option: add
+said: 're-confirmed: Yes, add them as written'
+receipt:
+  cards:
+  - decision/one-check-workflow
+  - decision/one-word-each-terms
+  - decision/ontology-by-reference
+  - decision/ontology-shipped-with-ogy
+  - decision/permanent-ids
+  - decision/receipts-in-built
+  targets:
+    flow/check: 8896671a6e6640e3b66c24c3e92f4753246de593cdb765776107cdb53d6addaf
+    term/context: 584e0910e7808154f43fab76fd8446794a719e039bdf12ffbf5aa127081d0454
+    term/decided-by-ai: 50ad469ec06bb6c6c1053b93316393187ced105c88bef59b468ea62addaf1fdb
+    term/row: e73d1633add425e2155f3100f620e5982c53c70438cd41249f7429d96d7ba729
+    term/unanswered: 544a942c8f3c9bcd5cb63f6f4edda5a018b723d672c57c8e585875d2d83e3208
+    term/unused: 69b8353f83613c754da26721d5a3864679c020eda091b4bf30e05303a3392299
+    decision/repository-names-its-ontology: ddd3eee6a6d2999bf5ea0a9ad972bd9138505ff7e875a0b0a641bcd0ab7de309
+    decision/software-ontology-ships-with-ogy: f2ea8a6ccf8cde880f3e3eee579856baacfaa615b75d131c1b48e78f1b73d82d
+    decision/id-is-permanent: 58611272fcf7156d57a658f6b0df1c2bbcfa8ca0cb9b49be0016be82cdc6491b
+    decision/built-record-lives-under-built: 031a09837e43c21212591a8a8d4251f58b3dc890aa3a28e89948f3ed0018e7f9
+  effects:
+    decision/one-check-workflow#split: c73335de18db02a2c8c18d8823eb36bcdc85eecb9ffba40e814b4156fb0a878a
+    decision/one-check-workflow#keep: 2c8306e121487a3a7c51b33f1a40a9cfd2d738ee40b81ffbb396233740b4b665
+    decision/one-word-each-terms#add: 246c5275830b8db6e8b10654a2785585dec36dadc1204bb153e46ed51914e84b
+    decision/one-word-each-terms#none: cccdf113676c6fc95369cd53ae3427b418abe3ac0168fef1afacd7f4e14f8416
+    decision/ontology-by-reference#by-name: c6e13125552548f0b555a562e859bf393ea5c70f367a0ad04365ac9508ba2c27
+    decision/ontology-by-reference#copied: 5c187b8cf513ae30cc5b6a61916d19e3e7e1a58f0b73dd20f96398cd063f63d6
+    decision/ontology-by-reference#by-name-only: b5dc75dfe3b3e17a6d0787225ba3a1194b5f074d717a40dc7eae30b7e3c02416
+    decision/ontology-by-reference#by-name-or-folder: 0bbcb84e04f8bb57f197e29190ab9df21dfdd2e093a135cb38cef00b338b10d7
+    decision/ontology-shipped-with-ogy#shipped: a08b4d02ece86634c2361989d6ef184e65872e4d0ccc436ee42b7071f54b2899
+    decision/ontology-shipped-with-ogy#separate: daa27bc1464f5a5358ba8701c84f637984fc96e6b37f5ea12a7161bfd53a9506
+    decision/permanent-ids#permanent: b9dade7ee6b4a455acfc59e044f3231e24d07b788aa3975effe5bea3fe41970a
+    decision/permanent-ids#renameable: a08ca9379934cacd2124d417612773f996a8a583f8470722074c83229d98bcfa
+    decision/permanent-ids#changed-only-by-move: 9188c6778571364265a991b1555405ed70ea0a43f96e29258c79d929aca89e52
+    decision/receipts-in-built#built: 864b06739cc07ee26168e42ed2e0664252b644305037b1c010e9f603aed4744c
+    decision/receipts-in-built#inline: c0582098712441635f2fd85848373710ee106d653bbe5bf0d7485a5d049f8f8f
+  authority:
+    decision/one-check-workflow:
+      owner: owner
+      grants: {}
+    decision/one-word-each-terms:
+      owner: owner
+      grants: {}
+    decision/ontology-by-reference:
+      owner: owner
+      grants: {}
+    decision/ontology-shipped-with-ogy:
+      owner: owner
+      grants: {}
+    decision/permanent-ids:
+      owner: owner
+      grants: {}
+    decision/receipts-in-built:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/one-check-workflow
+      lines:
+      - 'decision/one-check-workflow: "check-and-land and pre-commit-check both run the check and refuse on findings. Is the shared part one called workflow?"'
+      - '  Common effects: none'
+      - '  Option split: "One called workflow check; check-and-land and pre-commit-check call it" [proposed]'
+      - '    Proposal: {"chose": "split", "why": "The owner said to go as discussed."}'
+      - '    Reviewed option: {"id": "split", "label": "One called workflow check; check-and-land and pre-commit-check call it", "sets": {"flow/check": {"says": "ogy checks a commit or the worktree and reports what is wrong."}}}'
+      - '    flow/check.says: "ogy reports every problem of the knowledge base, of one area, a commit or the worktree, and exits 1 when there is one." -> "ogy checks a commit or the worktree and reports what is wrong."'
+      - '  Option keep: "Keep both workflows whole"'
+      - '    Reviewed option: {"id": "keep", "label": "Keep both workflows whole", "sets": {"flow/check": null}}'
+      - '    flow/check: {"area": "checks", "because": ["pain/kb-drifts-from-code"], "entries": [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/check#steps/judge"}], "id": "check", "kind": "flow", "says": "ogy reports every problem of the knowledge base, of one area, a commit or the worktree, and exits 1 when there is one.", "src": [{"location": "src/ogy/cli_check.py#invoke", "revision": "unknown"}], "steps": [{"does": "ogy checks the commit or the worktree it was pointed at.", "id": "judge", "mode": "automatic", "outcomes": [{"id": "findings", "label": "findings", "to": {"complete": "The findings are printed and the exit code is 1."}, "when": {"text": "the check reports a finding"}}, {"id": "otherwise", "label": "otherwise", "to": {"complete": "No finding."}}]}]} -> remove entry'
+      - '  Question details: {"area": "checks"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    flow/check: {"area": "checks", "because": ["pain/kb-drifts-from-code"], "entries": [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/check#steps/judge"}], "id": "check", "kind": "flow", "says": "ogy reports every problem of the knowledge base, of one area, a commit or the worktree, and exits 1 when there is one.", "src": [{"location": "src/ogy/cli_check.py#invoke", "revision": "unknown"}], "steps": [{"does": "ogy checks the commit or the worktree it was pointed at.", "id": "judge", "mode": "automatic", "outcomes": [{"id": "findings", "label": "findings", "to": {"complete": "The findings are printed and the exit code is 1."}, "when": {"text": "the check reports a finding"}}, {"id": "otherwise", "label": "otherwise", "to": {"complete": "No finding."}}]}]}'
+      targets:
+      - flow/check
+    - id: decision/one-word-each-terms
+      lines:
+      - 'decision/one-word-each-terms: "`software/ontology/decision/one-word-each` (answered terms) gives `card`, context, row, proposal and unused one meaning each. Are these five terms the words it adds?"'
+      - '  Common effects: none'
+      - '  Option add: "Add the five terms as written" [proposed]'
+      - '    Proposal: {"chose": "add", "why": "Each one names a meaning the kind files use with no term today."}'
+      - "    Reviewed option: {\"id\": \"add\", \"label\": \"Add the five terms as written\", \"sets\": {\"term/context\": {\"says\": \"A decision's note on why its question comes up; not a board situation.\"}, \"term/decided-by-ai\": {\"says\": \"An agent's entry waiting for the owner's yes; not a decision's proposal.\"}, \"term/row\": {\"says\": \"A choice, case or timeout of a step: one way the step goes on.\"}, \"term/unanswered\": {\"says\": \"Work status of a pain that no goal or decision answers yet.\"}, \"term/unused\": {\"says\": \"Work status: nothing links to the entry, so nothing needs it yet.\"}}}"
+      - "    term/context.says: unchanged \"A decision's note on why its question comes up; not a board situation.\""
+      - "    term/decided-by-ai.says: unchanged \"An agent's entry waiting for the owner's yes; not a decision's proposal.\""
+      - '    term/row.says: unchanged "A choice, case or timeout of a step: one way the step goes on."'
+      - '    term/unanswered.says: unchanged "Work status of a pain that no goal or decision answers yet."'
+      - '    term/unused.says: unchanged "Work status: nothing links to the entry, so nothing needs it yet."'
+      - '  Option none: "Add none of them"'
+      - '    Reviewed option: {"id": "none", "label": "Add none of them", "sets": {"term/context": null, "term/decided-by-ai": null, "term/row": null, "term/unanswered": null, "term/unused": null}}'
+      - "    term/context: {\"area\": \"shared\", \"id\": \"context\", \"kind\": \"term\", \"says\": \"A decision's note on why its question comes up; not a board situation.\"} -> remove entry"
+      - "    term/decided-by-ai: {\"area\": \"shared\", \"id\": \"decided-by-ai\", \"kind\": \"term\", \"says\": \"An agent's entry waiting for the owner's yes; not a decision's proposal.\"} -> remove entry"
+      - '    term/row: {"area": "shared", "id": "row", "kind": "term", "says": "A choice, case or timeout of a step: one way the step goes on."} -> remove entry'
+      - '    term/unanswered: {"area": "shared", "id": "unanswered", "kind": "term", "says": "Work status of a pain that no goal or decision answers yet."} -> remove entry'
+      - '    term/unused: {"area": "shared", "id": "unused", "kind": "term", "says": "Work status: nothing links to the entry, so nothing needs it yet."} -> remove entry'
+      - '  Question details: {"area": "kind-model", "because": ["decision/one-word-each"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    term/context: {\"area\": \"shared\", \"id\": \"context\", \"kind\": \"term\", \"says\": \"A decision's note on why its question comes up; not a board situation.\"}"
+      - "    term/decided-by-ai: {\"area\": \"shared\", \"id\": \"decided-by-ai\", \"kind\": \"term\", \"says\": \"An agent's entry waiting for the owner's yes; not a decision's proposal.\"}"
+      - '    term/row: {"area": "shared", "id": "row", "kind": "term", "says": "A choice, case or timeout of a step: one way the step goes on."}'
+      - '    term/unanswered: {"area": "shared", "id": "unanswered", "kind": "term", "says": "Work status of a pain that no goal or decision answers yet."}'
+      - '    term/unused: {"area": "shared", "id": "unused", "kind": "term", "says": "Work status: nothing links to the entry, so nothing needs it yet."}'
+      targets:
+      - term/context
+      - term/decided-by-ai
+      - term/row
+      - term/unanswered
+      - term/unused
+    - id: decision/ontology-by-reference
+      lines:
+      - 'decision/ontology-by-reference: "Does a repository copy the kinds of a shipped ontology or name them?"'
+      - '  Common effects: none'
+      - '  Option by-name: "`ogy.yml` names the ontology; kinds come from the installed ogy"'
+      - '    Reviewed option: {"id": "by-name", "label": "`ogy.yml` names the ontology; kinds come from the installed ogy", "sets": {"decision/repository-names-its-ontology": {"says": "A repository names its ontology in ogy.yml; the kinds come from the installed ogy and the repository may add kinds."}}}'
+      - '    decision/repository-names-its-ontology.says: "A repository names its ontology in ogy.yml: a shipped name gives the kinds of the installed ogy, a name holding a `/` gives the kinds of that folder in the repository." -> "A repository names its ontology in ogy.yml; the kinds come from the installed ogy and the repository may add kinds."'
+      - '  Option copied: "`ogy init` copies the kinds into the repository"'
+      - '    Reviewed option: {"id": "copied", "label": "`ogy init` copies the kinds into the repository", "sets": {"decision/repository-names-its-ontology": {"says": "ogy init copies the kinds of the ontology into the repository."}}}'
+      - '    decision/repository-names-its-ontology.says: "A repository names its ontology in ogy.yml: a shipped name gives the kinds of the installed ogy, a name holding a `/` gives the kinds of that folder in the repository." -> "ogy init copies the kinds of the ontology into the repository."'
+      - '  Option by-name-only: "`ogy.yml` names the ontology; kinds come from the installed ogy; a repository cannot add kinds for now"'
+      - '    Reviewed option: {"id": "by-name-only", "label": "`ogy.yml` names the ontology; kinds come from the installed ogy; a repository cannot add kinds for now", "sets": {"decision/repository-names-its-ontology": {"says": "A repository names its ontology in ogy.yml; the kinds come from the installed ogy."}}}'
+      - '    decision/repository-names-its-ontology.says: "A repository names its ontology in ogy.yml: a shipped name gives the kinds of the installed ogy, a name holding a `/` gives the kinds of that folder in the repository." -> "A repository names its ontology in ogy.yml; the kinds come from the installed ogy."'
+      - '  Option by-name-or-folder: "`ogy.yml` names the ontology: a shipped name gives the kinds of the installed ogy, a name holding a `/` gives the kinds of that folder in the repository" [proposed]'
+      - "    Proposal: {\"chose\": \"by-name-or-folder\", \"heard\": \"Agrees with Fable's card: a repository may bring its own kinds, as the code does today.\", \"why\": \"Follows `software/ontology/decision/repository-kinds`: the rule said the kinds come only from the installed ogy, which the code contradicts; the reworded rule stays and is work until a test proves it.\"}"
+      - '    Reviewed option: {"id": "by-name-or-folder", "label": "`ogy.yml` names the ontology: a shipped name gives the kinds of the installed ogy, a name holding a `/` gives the kinds of that folder in the repository", "sets": {"decision/repository-names-its-ontology": {"says": "A repository names its ontology in ogy.yml: a shipped name gives the kinds of the installed ogy, a name holding a `/` gives the kinds of that folder in the repository."}}}'
+      - '    decision/repository-names-its-ontology.says: unchanged "A repository names its ontology in ogy.yml: a shipped name gives the kinds of the installed ogy, a name holding a `/` gives the kinds of that folder in the repository."'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/repository-names-its-ontology: {"area": "kind-model", "effective": [], "id": "repository-names-its-ontology", "kind": "decision", "says": "A repository names its ontology in ogy.yml: a shipped name gives the kinds of the installed ogy, a name holding a `/` gives the kinds of that folder in the repository.", "src": [{"location": "src/ogy/config.py#KEYS", "revision": "unknown"}]}'
+      targets:
+      - decision/repository-names-its-ontology
+    - id: decision/ontology-shipped-with-ogy
+      lines:
+      - 'decision/ontology-shipped-with-ogy: "Where does the software ontology live?"'
+      - '  Common effects: none'
+      - '  Option shipped: "Inside ogy as a named ontology" [proposed]'
+      - '    Proposal: {"chose": "shipped", "why": "One package to install."}'
+      - '    Reviewed option: {"id": "shipped", "label": "Inside ogy as a named ontology", "sets": {"decision/software-ontology-ships-with-ogy": {"says": "The software ontology is shipped inside ogy under ontologies/software."}}}'
+      - '    decision/software-ontology-ships-with-ogy.says: unchanged "The software ontology is shipped inside ogy under ontologies/software."'
+      - '  Option separate: "In its own package"'
+      - '    Reviewed option: {"id": "separate", "label": "In its own package", "sets": {"decision/software-ontology-ships-with-ogy": {"says": "The software ontology is a separate package."}}}'
+      - '    decision/software-ontology-ships-with-ogy.says: "The software ontology is shipped inside ogy under ontologies/software." -> "The software ontology is a separate package."'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/software-ontology-ships-with-ogy: {"area": "kind-model", "effective": [], "id": "software-ontology-ships-with-ogy", "kind": "decision", "says": "The software ontology is shipped inside ogy under ontologies/software."}'
+      targets:
+      - decision/software-ontology-ships-with-ogy
+    - id: decision/permanent-ids
+      lines:
+      - 'decision/permanent-ids: "Can an id change?"'
+      - '  Common effects: none'
+      - '  Option permanent: "The id is permanent and the title can be renamed"'
+      - '    Reviewed option: {"id": "permanent", "label": "The id is permanent and the title can be renamed", "sets": {"decision/id-is-permanent": {"says": "An id is permanent; the title is the part that can be renamed."}}}'
+      - '    decision/id-is-permanent.says: "An id changes only through `ogy move`, which names the new address wherever the old one was in the same write; the title is renamed freely." -> "An id is permanent; the title is the part that can be renamed."'
+      - '  Option renameable: "An id changes with a rename"'
+      - '    Reviewed option: {"id": "renameable", "label": "An id changes with a rename", "sets": {"decision/id-is-permanent": {"says": "An id changes when the entry is renamed."}}}'
+      - '    decision/id-is-permanent.says: "An id changes only through `ogy move`, which names the new address wherever the old one was in the same write; the title is renamed freely." -> "An id changes when the entry is renamed."'
+      - '  Option changed-only-by-move: "An id changes only through `ogy move` to a new address of the same kind, every address following in the same write" [proposed]'
+      - '    Proposal: {"chose": "changed-only-by-move", "why": "`software/storage/rule/rename-is-a-move` (from code, with a test) lets `ogy move` give an entry a new id, against `software/storage/rule/id-is-permanent`. Every address follows in the same write, so what the answer protected still holds: links, answers and removed items keep naming the same entry."}'
+      - '    Reviewed option: {"id": "changed-only-by-move", "label": "An id changes only through `ogy move` to a new address of the same kind, every address following in the same write", "sets": {"decision/id-is-permanent": {"says": "An id changes only through `ogy move`, which names the new address wherever the old one was in the same write; the title is renamed freely."}}}'
+      - '    decision/id-is-permanent.says: unchanged "An id changes only through `ogy move`, which names the new address wherever the old one was in the same write; the title is renamed freely."'
+      - '  Question details: {"area": "storage"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/id-is-permanent: {"area": "storage", "effective": [], "id": "id-is-permanent", "kind": "decision", "says": "An id changes only through `ogy move`, which names the new address wherever the old one was in the same write; the title is renamed freely."}'
+      targets:
+      - decision/id-is-permanent
+    - id: decision/receipts-in-built
+      lines:
+      - 'decision/receipts-in-built: "Where do the tool-written receipts (what was proved and built, and its hash) live?"'
+      - '  Common effects: none'
+      - '  Option built: "One file per source file under `built/`" [proposed]'
+      - '    Proposal: {"chose": "built", "why": "Diffs of meaning stay free of tool output."}'
+      - '    Reviewed option: {"id": "built", "label": "One file per source file under `built/`", "sets": {"decision/built-record-lives-under-built": {"says": "The built record lives under built/, one file per source file, written only by the tool; ogy show and the library join it to the entry."}}}'
+      - '    decision/built-record-lives-under-built.says: unchanged "The built record lives under built/, one file per source file, written only by the tool; ogy show and the library join it to the entry."'
+      - '  Option inline: "A block inside each entry"'
+      - '    Reviewed option: {"id": "inline", "label": "A block inside each entry", "sets": {"decision/built-record-lives-under-built": {"says": "Receipts sit in a block inside each entry."}}}'
+      - '    decision/built-record-lives-under-built.says: "The built record lives under built/, one file per source file, written only by the tool; ogy show and the library join it to the entry." -> "Receipts sit in a block inside each entry."'
+      - '  Question details: {"area": "storage"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/built-record-lives-under-built: {"area": "storage", "effective": [], "id": "built-record-lives-under-built", "kind": "decision", "says": "The built record lives under built/, one file per source file, written only by the tool; ogy show and the library join it to the entry."}'
+      targets:
+      - decision/built-record-lives-under-built
+  meaning: 5aa2f22c0ca5cc5e7a815dab87d3b09fc8e9d036c5b11cfb27f0dead5867a5d2
+base:
+  term/unanswered:
+    id: unanswered
+    kind: term
+    area: shared
+    says: Work status of a pain that no goal or decision answers yet.
+  term/row:
+    id: row
+    kind: term
+    area: shared
+    says: 'A choice, case or timeout of a step: one way the step goes on.'
+  term/unused:
+    id: unused
+    kind: term
+    area: shared
+    says: 'Work status: nothing links to the entry, so nothing needs it yet.'
+  term/context:
+    id: context
+    kind: term
+    area: shared
+    says: A decision's note on why its question comes up; not a board situation.
+  term/decided-by-ai:
+    id: decided-by-ai
+    kind: term
+    area: shared
+    says: An agent's entry waiting for the owner's yes; not a decision's proposal.
+at: '2026-12-18T17:31:31.096920+00:00'
+binding: eed60006f2f2f57d639edcc2eda328ce30c6b2c7ef3ff6beeb72c77f30591a07
