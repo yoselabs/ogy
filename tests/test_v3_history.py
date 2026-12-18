@@ -750,6 +750,12 @@ def test_event_imports_refuse_filesystem_identity_collisions(tmp_path, source):
         for key, address in (("one", "parameter/duration"), ("One", "area/work"))
     }
     if source == "files":
+        probe = root / "case-probe"
+        probe.write_text("x")
+        folds = (root / "CASE-PROBE").exists()
+        probe.unlink()
+        if folds:
+            pytest.skip("this filesystem folds names (macOS default): the second event file replaces the first, no collision exists")
         for key, value in events.items():
             any_yaml.replace(root / "history/events" / f"{key}.yml", value)
         assert any("collision" in error.text for error in load(root).errors)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fcntl
 import os
 import signal
 import sys
@@ -50,17 +51,25 @@ class InterruptedStream:
         return written + self.stream.write(data[split:])
 
 
+def descriptor_path(fd: int) -> Path:
+    """The resolved path an open descriptor names: `/proc` on Linux, `F_GETPATH` where it exists (macOS has no `/proc`)."""
+    if hasattr(fcntl, "F_GETPATH"):
+        return Path(os.fsdecode(fcntl.fcntl(fd, fcntl.F_GETPATH, b"\0" * 1024).split(b"\0", 1)[0]))
+    return Path(f"/proc/self/fd/{fd}").readlink()
+
+
 def publication_boundaries(root, stop, connection):
     """Observe file creation, partial writes and every durable recovery operation."""
+    root = root.resolve()  # a descriptor names the resolved path; macOS temporary folders sit behind /var -> /private/var
     journal = publication_recovery.journal_path(root)
     boundaries = []
 
     def boundary(kind, target, dir_fd=None):
         if isinstance(target, int):
-            target = Path(f"/proc/self/fd/{target}").readlink()
+            target = descriptor_path(target)
         path = Path(target)
         if dir_fd is not None and not path.is_absolute():
-            path = Path(f"/proc/self/fd/{dir_fd}").readlink() / path
+            path = descriptor_path(dir_fd) / path
         if not (
             path.is_relative_to(root)
             or path == base_path(root)
