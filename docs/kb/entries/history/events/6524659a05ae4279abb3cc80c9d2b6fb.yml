@@ -1,0 +1,290 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 7
+by: owner
+before:
+  flow/check-and-land: 7207680d4be3362e1e6e0fe0343cbc65fa5bd919dea50510adb878407f6ba491
+  decision/call-failures-refuse: 82063c94a3b6748ff714b2a8bf0f25c01cc843a58aa522ec14314970d4b98756
+  flow/pre-commit-check: d8b7d5b14f50e9ae014f9b506464814ba18deb9ea9acfbeb4c45403936bbd5a8
+  flow/write-entries: 6e102d1031b303895a4f0d5ea8dd0a3b674b84ec1941e2bdcf819d46854c9b05
+after:
+  flow/check-and-land: 23a8d5a01467874df5af6cd9a8b02114434d79662ede7574da3bd6ae1be819f1
+  decision/call-failures-refuse: 82063c94a3b6748ff714b2a8bf0f25c01cc843a58aa522ec14314970d4b98756
+  flow/pre-commit-check: a9db9a3a93f0da579a8f0d4b4eb27405bd45f3d859f05a27ebb4db8d5de1a26b
+  flow/write-entries: a3cb037c5f717c740919477718201fd781c51091b08196f5b0d636b8c5e80946
+choice:
+  decision: decision/call-failures-refuse
+  option: refuse-and-wait
+  fills: {}
+said: Check problems or a check crash refuse the commit or land; a held write lock refuses the write and the caller retries; a silent caller gets nothing, the caller waits.
+receipt:
+  cards:
+  - decision/call-failures-refuse
+  targets:
+    flow/check#outcomes/judge/findings: 053049aaf2a858bc7c5248f2bceaabf2239325ecc6435b063b5d28eef8d5914d
+    flow/check#outcomes/judge/otherwise: cc5598d4e02854dcffe7d87eea5436f0ae3ae945232d79032e82d4969ff355ac
+    flow/check-and-land: 7207680d4be3362e1e6e0fe0343cbc65fa5bd919dea50510adb878407f6ba491
+    flow/check-and-land#steps/judge: 624cfbd2bdb53e1dcb35d1e529122d4af16a4d924e0c27b7c04f89bdea5709bf
+    flow/check-and-land#steps/proceed:
+    flow/check-and-land#steps/refuse:
+    flow/pre-commit-check: d8b7d5b14f50e9ae014f9b506464814ba18deb9ea9acfbeb4c45403936bbd5a8
+    flow/pre-commit-check#steps/check: 0e7f920aa41bb6dccf7ff8aba0dd4d96c986a195b4e3c228fcb325e41cbcbc88
+    flow/pre-commit-check#steps/commit-made:
+    flow/pre-commit-check#steps/commit-refused:
+    flow/write-entries: 6e102d1031b303895a4f0d5ea8dd0a3b674b84ec1941e2bdcf819d46854c9b05
+    flow/write-entries#steps/retry:
+    flow/write-entries#steps/write: b441ae677f06159c8a89f4da97199370431bb3e44f24dd21673f77335623e078
+    flow/write-entries#steps/wrote:
+    flow/write-under-the-lock#outcomes/lock/locked: 0dc753ad988f350bcd577a302aad45ea3ea0e5e6681b04cedf5473109486844b
+    flow/write-under-the-lock#outcomes/lock/otherwise: 38696476e42d7c429109bb777a42ce884314e4830bfa009d89845bc08e95f140
+  effects:
+    decision/call-failures-refuse#refuse-and-wait: ad06696341358d416abeac3ad0c4fd03d243ffefde111f149dadf9ccb2cdd9ae
+    decision/call-failures-refuse#not-now: f2316bd361bcd62044601ddaa224b38c44eb9acc3678b2834afc668ebaf6d0c3
+  authority:
+    decision/call-failures-refuse:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/call-failures-refuse
+      lines:
+      - 'decision/call-failures-refuse: "When a shared check or a write under the lock finds a problem or crashes, what happens to the commit, the land or the write, and how long does ogy wait on a silent caller?"'
+      - '  Common effects: none'
+      - '  Option refuse-and-wait: "A check that finds a problem or crashes refuses the commit or the land; a write that finds the lock held is refused, nothing written or queued, and the caller retries; ogy puts no timer on a silent caller, the caller waits" [proposed]'
+      - '    Proposal: {"chose": "refuse-and-wait", "heard": "Check finds problems or crashes: refuse the commit or land; write finds the lock held: refuse and the caller retries; caller silent: nothing, the caller waits.", "why": "Matches flow/write-under-the-lock (a second write is refused, not queued) and the existing blocked outcomes; ogy runs no timer on a caller, so silence is accepted with no deadline."}'
+      - '    Reviewed option: {"id": "refuse-and-wait", "label": "A check that finds a problem or crashes refuses the commit or the land; a write that finds the lock held is refused, nothing written or queued, and the caller retries; ogy puts no timer on a silent caller, the caller waits", "sets": {"flow/check-and-land": {"steps": [{"does": "The agent runs ogy check, CI runs ogy check --base against main, and --landing is added before a land.", "id": "run", "mode": "choice", "outcomes": [{"id": "run", "label": "Check", "to": {"step": "flow/check-and-land#steps/judge"}}], "who": "actor/agent"}, {"does": "ogy runs the shared check.", "id": "judge", "mode": "call", "outcomes": [{"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean", "to": {"step": "flow/check-and-land#steps/proceed"}}, {"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked", "to": {"step": "flow/check-and-land#steps/refuse"}}], "to": "flow/check", "waits":
+        true}, {"does": "The agent hands the knowledge base over or lands it.", "id": "proceed", "mode": "automatic", "outcomes": [{"id": "done", "label": "Handed over", "to": {"complete": "No finding; the knowledge base may be handed over or landed."}}], "who": "actor/agent"}, {"does": "The agent holds the hand-over or land: the findings are printed and the exit code is 1; a check that crashed refuses the same way.", "id": "refuse", "mode": "automatic", "outcomes": [{"id": "done", "label": "Refused", "to": {"complete": "The land or hand-over is refused; nothing passes until the check is clean."}}], "who": "actor/agent"}]}, "flow/pre-commit-check": {"steps": [{"does": "Git starts a commit of a person or an agent and runs the hook.", "id": "commit", "mode": "choice", "outcomes": [{"id": "commit", "label": "Commit", "to": {"step": "flow/pre-commit-check#steps/check"}}], "who": "actor/committer"}, {"does": "The hook writes the staged tree as a commit and runs the shared check on it.", "id":
+        "check", "mode": "call", "outcomes": [{"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean", "to": {"step": "flow/pre-commit-check#steps/commit-made"}}, {"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked", "to": {"step": "flow/pre-commit-check#steps/commit-refused"}}], "to": "flow/check", "waits": true}, {"does": "Git makes the commit.", "id": "commit-made", "mode": "automatic", "outcomes": [{"id": "done", "label": "Made", "to": {"complete": "The commit is made."}}], "who": "actor/git"}, {"does": "Git refuses the commit and prints the findings; a check that crashed refuses it the same way.", "id": "commit-refused", "mode": "automatic", "outcomes": [{"id": "done", "label": "Refused", "to": {"complete": "The commit is refused and the findings are printed."}}], "who": "actor/git"}]}, "flow/write-entries": {"steps": [{"does": "The agent sends a batch of entries to add or change.", "id": "put", "mode": "choice",
+        "outcomes": [{"id": "put", "label": "Put", "to": {"step": "flow/write-entries#steps/write"}}], "who": "actor/agent"}, {"does": "ogy checks the batch and writes it whole or not at all.", "id": "write", "mode": "call", "outcomes": [{"covers": ["flow/write-under-the-lock#outcomes/lock/otherwise"], "id": "written", "label": "Written", "to": {"step": "flow/write-entries#steps/wrote"}}, {"covers": ["flow/write-under-the-lock#outcomes/lock/locked", "failure"], "id": "refused", "label": "Refused", "to": {"step": "flow/write-entries#steps/retry"}}], "to": "flow/write-under-the-lock", "waits": true}, {"does": "The agent has its entries written.", "id": "wrote", "mode": "automatic", "outcomes": [{"id": "done", "label": "Written", "to": {"complete": "Every entry of the batch is added or changed, or none is."}}], "who": "actor/agent"}, {"does": "The agent sees the write refused (the lock was held, or the write failed), nothing written and nothing queued, and tries again later.", "id": "retry",
+        "mode": "automatic", "outcomes": [{"id": "done", "label": "Retry", "to": {"complete": "The write is refused; the caller retries."}}], "who": "actor/agent"}]}}}'
+      - '    flow/check-and-land.steps: [{"does": "The agent runs ogy check, CI runs ogy check --base against main, and --landing is added before a land.", "id": "run", "mode": "choice", "outcomes": [{"id": "run", "label": "Check", "to": {"step": "flow/check-and-land#steps/judge"}}], "who": "actor/agent"}, {"does": "ogy runs the shared check.", "id": "judge", "mode": "call", "outcomes": [{"id": "clean", "label": "clean", "to": {"complete": "No finding; the knowledge base may be handed over or landed."}}, {"id": "blocked", "label": "blocked", "to": {"complete": "The findings are printed and the exit code is 1."}}], "to": "flow/check", "who": "unknown"}] -> [{"does": "The agent runs ogy check, CI runs ogy check --base against main, and --landing is added before a land.", "id": "run", "mode": "choice", "outcomes": [{"id": "run", "label": "Check", "to": {"step": "flow/check-and-land#steps/judge"}}], "who": "actor/agent"}, {"does": "ogy runs the shared check.", "id": "judge", "mode": "call",
+        "outcomes": [{"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean", "to": {"step": "flow/check-and-land#steps/proceed"}}, {"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked", "to": {"step": "flow/check-and-land#steps/refuse"}}], "to": "flow/check", "waits": true}, {"does": "The agent hands the knowledge base over or lands it.", "id": "proceed", "mode": "automatic", "outcomes": [{"id": "done", "label": "Handed over", "to": {"complete": "No finding; the knowledge base may be handed over or landed."}}], "who": "actor/agent"}, {"does": "The agent holds the hand-over or land: the findings are printed and the exit code is 1; a check that crashed refuses the same way.", "id": "refuse", "mode": "automatic", "outcomes": [{"id": "done", "label": "Refused", "to": {"complete": "The land or hand-over is refused; nothing passes until the check is clean."}}], "who": "actor/agent"}]'
+      - '    flow/pre-commit-check.steps: [{"does": "Git starts a commit of a person or an agent and runs the hook.", "id": "commit", "mode": "choice", "outcomes": [{"id": "commit", "label": "Commit", "to": {"step": "flow/pre-commit-check#steps/check"}}], "who": "actor/committer"}, {"does": "The hook writes the staged tree as a commit and runs the shared check on it.", "id": "check", "mode": "call", "outcomes": [{"id": "clean", "label": "clean", "to": {"complete": "The commit is made."}}, {"id": "blocked", "label": "blocked", "to": {"complete": "The commit is refused and the findings are printed."}}], "to": "flow/check", "who": "unknown"}] -> [{"does": "Git starts a commit of a person or an agent and runs the hook.", "id": "commit", "mode": "choice", "outcomes": [{"id": "commit", "label": "Commit", "to": {"step": "flow/pre-commit-check#steps/check"}}], "who": "actor/committer"}, {"does": "The hook writes the staged tree as a commit and runs the shared check on it.", "id": "check", "mode":
+        "call", "outcomes": [{"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean", "to": {"step": "flow/pre-commit-check#steps/commit-made"}}, {"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked", "to": {"step": "flow/pre-commit-check#steps/commit-refused"}}], "to": "flow/check", "waits": true}, {"does": "Git makes the commit.", "id": "commit-made", "mode": "automatic", "outcomes": [{"id": "done", "label": "Made", "to": {"complete": "The commit is made."}}], "who": "actor/git"}, {"does": "Git refuses the commit and prints the findings; a check that crashed refuses it the same way.", "id": "commit-refused", "mode": "automatic", "outcomes": [{"id": "done", "label": "Refused", "to": {"complete": "The commit is refused and the findings are printed."}}], "who": "actor/git"}]'
+      - '    flow/write-entries.steps: [{"does": "The agent sends a batch of entries to add or change.", "id": "put", "mode": "choice", "outcomes": [{"id": "put", "label": "Put", "to": {"step": "flow/write-entries#steps/write"}}], "who": "actor/agent"}, {"does": "ogy checks the batch and writes it whole or not at all.", "id": "write", "mode": "call", "outcomes": [{"id": "written", "label": "Written", "to": {"complete": "Every entry of the batch is added or changed, or none is."}}], "to": "flow/write-under-the-lock", "who": "unknown"}] -> [{"does": "The agent sends a batch of entries to add or change.", "id": "put", "mode": "choice", "outcomes": [{"id": "put", "label": "Put", "to": {"step": "flow/write-entries#steps/write"}}], "who": "actor/agent"}, {"does": "ogy checks the batch and writes it whole or not at all.", "id": "write", "mode": "call", "outcomes": [{"covers": ["flow/write-under-the-lock#outcomes/lock/otherwise"], "id": "written", "label": "Written", "to": {"step": "flow/write-entries#steps/wrote"}},
+        {"covers": ["flow/write-under-the-lock#outcomes/lock/locked", "failure"], "id": "refused", "label": "Refused", "to": {"step": "flow/write-entries#steps/retry"}}], "to": "flow/write-under-the-lock", "waits": true}, {"does": "The agent has its entries written.", "id": "wrote", "mode": "automatic", "outcomes": [{"id": "done", "label": "Written", "to": {"complete": "Every entry of the batch is added or changed, or none is."}}], "who": "actor/agent"}, {"does": "The agent sees the write refused (the lock was held, or the write failed), nothing written and nothing queued, and tries again later.", "id": "retry", "mode": "automatic", "outcomes": [{"id": "done", "label": "Retry", "to": {"complete": "The write is refused; the caller retries."}}], "who": "actor/agent"}]'
+      - '    accepts:'
+      - '      acceptance: {"call": "flow/check-and-land#steps/judge", "reviewed": {"does": "ogy runs the shared check.", "id": "judge", "mode": "call", "outcomes": [{"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean", "to": {"step": "flow/check-and-land#steps/proceed"}}, {"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked", "to": {"step": "flow/check-and-land#steps/refuse"}}], "to": "flow/check", "waits": true}}'
+      - '        obligation: {"kind": "handling", "result": "silence"}'
+      - '        obligation: {"kind": "timing", "result": "silence"}'
+      - '      acceptance: {"call": "flow/pre-commit-check#steps/check", "reviewed": {"does": "The hook writes the staged tree as a commit and runs the shared check on it.", "id": "check", "mode": "call", "outcomes": [{"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean", "to": {"step": "flow/pre-commit-check#steps/commit-made"}}, {"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked", "to": {"step": "flow/pre-commit-check#steps/commit-refused"}}], "to": "flow/check", "waits": true}}'
+      - '        obligation: {"kind": "handling", "result": "silence"}'
+      - '        obligation: {"kind": "timing", "result": "silence"}'
+      - '      acceptance: {"call": "flow/write-entries#steps/write", "reviewed": {"does": "ogy checks the batch and writes it whole or not at all.", "id": "write", "mode": "call", "outcomes": [{"covers": ["flow/write-under-the-lock#outcomes/lock/otherwise"], "id": "written", "label": "Written", "to": {"step": "flow/write-entries#steps/wrote"}}, {"covers": ["flow/write-under-the-lock#outcomes/lock/locked", "failure"], "id": "refused", "label": "Refused", "to": {"step": "flow/write-entries#steps/retry"}}], "to": "flow/write-under-the-lock", "waits": true}}'
+      - '        obligation: {"kind": "handling", "result": "silence"}'
+      - '        obligation: {"kind": "timing", "result": "silence"}'
+      - '    Calls after choice:'
+      - '      flow/check-and-land#steps/judge: call -> flow/check; waits=true'
+      - '      Call or transfer?'
+      - '      Call context: {"does": "ogy runs the shared check.", "id": "judge", "mode": "call"}'
+      - '      Handling: flow/check-and-land#outcomes/judge/clean -> {"step": "flow/check-and-land#steps/proceed"}; details={"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean"}'
+      - '      Handling: flow/check-and-land#outcomes/judge/blocked -> {"step": "flow/check-and-land#steps/refuse"}; details={"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked"}'
+      - '      Eventual: flow/check#outcomes/judge/findings -> {"complete": "The findings are printed and the exit code is 1."}; details={"id": "findings", "label": "findings", "when": {"text": "the check reports a finding"}}'
+      - '      Eventual: flow/check#outcomes/judge/otherwise -> {"complete": "No finding."}; details={"id": "otherwise", "label": "otherwise"}'
+      - '      flow/pre-commit-check#steps/check: call -> flow/check; waits=true'
+      - '      Call or transfer?'
+      - '      Call context: {"does": "The hook writes the staged tree as a commit and runs the shared check on it.", "id": "check", "mode": "call"}'
+      - '      Handling: flow/pre-commit-check#outcomes/check/clean -> {"step": "flow/pre-commit-check#steps/commit-made"}; details={"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean"}'
+      - '      Handling: flow/pre-commit-check#outcomes/check/blocked -> {"step": "flow/pre-commit-check#steps/commit-refused"}; details={"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked"}'
+      - '      Eventual: flow/check#outcomes/judge/findings -> {"complete": "The findings are printed and the exit code is 1."}; details={"id": "findings", "label": "findings", "when": {"text": "the check reports a finding"}}'
+      - '      Eventual: flow/check#outcomes/judge/otherwise -> {"complete": "No finding."}; details={"id": "otherwise", "label": "otherwise"}'
+      - '      flow/write-entries#steps/write: call -> flow/write-under-the-lock; waits=true'
+      - '      Call or transfer?'
+      - '      Call context: {"does": "ogy checks the batch and writes it whole or not at all.", "id": "write", "mode": "call"}'
+      - '      Handling: flow/write-entries#outcomes/write/written -> {"step": "flow/write-entries#steps/wrote"}; details={"covers": ["flow/write-under-the-lock#outcomes/lock/otherwise"], "id": "written", "label": "Written"}'
+      - '      Handling: flow/write-entries#outcomes/write/refused -> {"step": "flow/write-entries#steps/retry"}; details={"covers": ["flow/write-under-the-lock#outcomes/lock/locked", "failure"], "id": "refused", "label": "Refused"}'
+      - '      Eventual: flow/write-under-the-lock#outcomes/lock/locked -> {"complete": "Nothing is written; a second write is refused, not queued."}; details={"id": "locked", "label": "locked", "when": {"text": "another ogy write holds the write lock"}}'
+      - '      Eventual: flow/write-under-the-lock#outcomes/lock/otherwise -> {"complete": "The write holds the lock until it ends."}; details={"id": "otherwise", "label": "otherwise"}'
+      - '  Option not-now: "Not now: the failure and silence of these three calls stay undeclared"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the failure and silence of these three calls stay undeclared"}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["flow/check-and-land#steps/judge", "flow/pre-commit-check#steps/check", "flow/write-entries#steps/write"], "area": "checks", "because": ["pain/design-errors-pass-checks", "pain/agents-collide"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    flow/check-and-land#steps/judge: call -> flow/check; waits=absent'
+      - '    Call or transfer?'
+      - '    Call context: {"does": "ogy runs the shared check.", "id": "judge", "mode": "call", "who": "unknown"}'
+      - '    Immediate: flow/check-and-land#outcomes/judge/clean -> {"complete": "No finding; the knowledge base may be handed over or landed."}; details={"id": "clean", "label": "clean"}'
+      - '    Immediate: flow/check-and-land#outcomes/judge/blocked -> {"complete": "The findings are printed and the exit code is 1."}; details={"id": "blocked", "label": "blocked"}'
+      - '    Eventual: flow/check#outcomes/judge/findings -> {"complete": "The findings are printed and the exit code is 1."}; details={"id": "findings", "label": "findings", "when": {"text": "the check reports a finding"}}'
+      - '    Eventual: flow/check#outcomes/judge/otherwise -> {"complete": "No finding."}; details={"id": "otherwise", "label": "otherwise"}'
+      - '    flow/pre-commit-check#steps/check: call -> flow/check; waits=absent'
+      - '    Call or transfer?'
+      - '    Call context: {"does": "The hook writes the staged tree as a commit and runs the shared check on it.", "id": "check", "mode": "call", "who": "unknown"}'
+      - '    Immediate: flow/pre-commit-check#outcomes/check/clean -> {"complete": "The commit is made."}; details={"id": "clean", "label": "clean"}'
+      - '    Immediate: flow/pre-commit-check#outcomes/check/blocked -> {"complete": "The commit is refused and the findings are printed."}; details={"id": "blocked", "label": "blocked"}'
+      - '    Eventual: flow/check#outcomes/judge/findings -> {"complete": "The findings are printed and the exit code is 1."}; details={"id": "findings", "label": "findings", "when": {"text": "the check reports a finding"}}'
+      - '    Eventual: flow/check#outcomes/judge/otherwise -> {"complete": "No finding."}; details={"id": "otherwise", "label": "otherwise"}'
+      - '    flow/write-entries#steps/write: call -> flow/write-under-the-lock; waits=absent'
+      - '    Call or transfer?'
+      - '    Call context: {"does": "ogy checks the batch and writes it whole or not at all.", "id": "write", "mode": "call", "who": "unknown"}'
+      - '    Immediate: flow/write-entries#outcomes/write/written -> {"complete": "Every entry of the batch is added or changed, or none is."}; details={"id": "written", "label": "Written"}'
+      - '    Eventual: flow/write-under-the-lock#outcomes/lock/locked -> {"complete": "Nothing is written; a second write is refused, not queued."}; details={"id": "locked", "label": "locked", "when": {"text": "another ogy write holds the write lock"}}'
+      - '    Eventual: flow/write-under-the-lock#outcomes/lock/otherwise -> {"complete": "The write holds the lock until it ends."}; details={"id": "otherwise", "label": "otherwise"}'
+      - '    Step order of flow/check-and-land: ["run", "judge"]'
+      - '    Outcome order of flow/check-and-land#steps/judge: ["clean", "blocked"]'
+      - '    Remaining fields of flow/check-and-land: {"area": "checks", "entries": [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/check-and-land#steps/run"}, {"id": "check-landing", "kind": "interaction", "source": "actor/agent", "to": "flow/check-and-land#steps/run", "via": "ogy check --landing [--base <commit>]"}, {"id": "check", "kind": "interaction", "source": "actor/agent", "to": "flow/check-and-land#steps/run", "via": "ogy check [area] [--base <commit>] [--landing]"}], "id": "check-and-land", "kind": "flow", "says": "An agent or CI checks the knowledge base before it hands over or lands.", "src": [{"location": "src/ogy/ops.py#run_check", "revision": "unknown"}], "steps": [{"does": "The agent runs ogy check, CI runs ogy check --base against main, and --landing is added before a land.", "id": "run", "mode": "choice", "outcomes": [{"id": "run", "label": "Check", "to": {"step": "flow/check-and-land#steps/judge"}}], "who": "actor/agent"}]}'
+      - '    Step order of flow/pre-commit-check: ["commit", "check"]'
+      - '    Outcome order of flow/pre-commit-check#steps/check: ["clean", "blocked"]'
+      - '    Remaining fields of flow/pre-commit-check: {"area": "checks", "because": ["decision/pre-commit-realizes"], "entries": [{"id": "start", "kind": "start", "source": "actor/committer", "to": "flow/pre-commit-check#steps/commit"}, {"id": "pre-commit-hook", "kind": "interaction", "source": "actor/committer", "to": "flow/pre-commit-check#steps/commit", "via": "git commit (runs the prek entry `ogy hook pre-commit` when the repo has a prek config, else .githooks/pre-commit)"}], "id": "pre-commit-check", "kind": "flow", "says": "Every commit is made only when ogy check passes on the staged tree: a code rename can break a code: source without a knowledge-base change.", "src": [{"location": "src/ogy/init.py#HOOK", "revision": "unknown"}], "steps": [{"does": "Git starts a commit of a person or an agent and runs the hook.", "id": "commit", "mode": "choice", "outcomes": [{"id": "commit", "label": "Commit", "to": {"step": "flow/pre-commit-check#steps/check"}}], "who": "actor/committer"}]}'
+      - '    Step order of flow/write-entries: ["put", "write"]'
+      - '    Outcome order of flow/write-entries#steps/write: ["written"]'
+      - '    Remaining fields of flow/write-entries: {"area": "capture", "because": ["pain/hand-edits-break-the-kb"], "entries": [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/write-entries#steps/put"}], "id": "write-entries", "kind": "flow", "says": "An agent adds and changes entries in one checked write that is made whole or not at all.", "src": [{"location": "src/ogy/cli_put.py#invoke", "revision": "unknown"}], "steps": [{"does": "The agent sends a batch of entries to add or change.", "id": "put", "mode": "choice", "outcomes": [{"id": "put", "label": "Put", "to": {"step": "flow/write-entries#steps/write"}}], "who": "actor/agent"}]}'
+      targets:
+      - flow/check#outcomes/judge/findings
+      - flow/check#outcomes/judge/otherwise
+      - flow/check-and-land
+      - flow/check-and-land#steps/judge
+      - flow/check-and-land#steps/proceed
+      - flow/check-and-land#steps/refuse
+      - flow/pre-commit-check
+      - flow/pre-commit-check#steps/check
+      - flow/pre-commit-check#steps/commit-made
+      - flow/pre-commit-check#steps/commit-refused
+      - flow/write-entries
+      - flow/write-entries#steps/retry
+      - flow/write-entries#steps/write
+      - flow/write-entries#steps/wrote
+      - flow/write-under-the-lock#outcomes/lock/locked
+      - flow/write-under-the-lock#outcomes/lock/otherwise
+  meaning: 5ae2869934efeabf6b01d5b18757426e555f6a1bc19fc6c96501bc53bcecf0a7
+base:
+  flow/check-and-land:
+    id: check-and-land
+    kind: flow
+    area: checks
+    says: An agent or CI checks the knowledge base before it hands over or lands.
+    src:
+    - location: src/ogy/ops.py#run_check
+      revision: unknown
+    steps:
+    - id: run
+      who: actor/agent
+      does: The agent runs ogy check, CI runs ogy check --base against main, and --landing is added before a land.
+      outcomes:
+      - id: run
+        label: Check
+        to:
+          step: flow/check-and-land#steps/judge
+      mode: choice
+    - id: judge
+      who: unknown
+      does: ogy runs the shared check.
+      to: flow/check
+      outcomes:
+      - id: clean
+        label: clean
+        to:
+          complete: No finding; the knowledge base may be handed over or landed.
+      - id: blocked
+        label: blocked
+        to:
+          complete: The findings are printed and the exit code is 1.
+      mode: call
+    entries:
+    - id: start
+      kind: start
+      source: actor/agent
+      to: flow/check-and-land#steps/run
+    - id: check-landing
+      kind: interaction
+      source: actor/agent
+      to: flow/check-and-land#steps/run
+      via: ogy check --landing [--base <commit>]
+    - id: check
+      kind: interaction
+      source: actor/agent
+      to: flow/check-and-land#steps/run
+      via: ogy check [area] [--base <commit>] [--landing]
+  flow/pre-commit-check:
+    id: pre-commit-check
+    kind: flow
+    area: checks
+    says: 'Every commit is made only when ogy check passes on the staged tree: a code rename can break a code: source without a knowledge-base change.'
+    src:
+    - location: src/ogy/init.py#HOOK
+      revision: unknown
+    because:
+    - decision/pre-commit-realizes
+    steps:
+    - id: commit
+      who: actor/committer
+      does: Git starts a commit of a person or an agent and runs the hook.
+      outcomes:
+      - id: commit
+        label: Commit
+        to:
+          step: flow/pre-commit-check#steps/check
+      mode: choice
+    - id: check
+      who: unknown
+      does: The hook writes the staged tree as a commit and runs the shared check on it.
+      to: flow/check
+      outcomes:
+      - id: clean
+        label: clean
+        to:
+          complete: The commit is made.
+      - id: blocked
+        label: blocked
+        to:
+          complete: The commit is refused and the findings are printed.
+      mode: call
+    entries:
+    - id: start
+      kind: start
+      source: actor/committer
+      to: flow/pre-commit-check#steps/commit
+    - id: pre-commit-hook
+      kind: interaction
+      source: actor/committer
+      to: flow/pre-commit-check#steps/commit
+      via: git commit (runs the prek entry `ogy hook pre-commit` when the repo has a prek config, else .githooks/pre-commit)
+  flow/write-entries:
+    id: write-entries
+    kind: flow
+    area: capture
+    says: An agent adds and changes entries in one checked write that is made whole or not at all.
+    src:
+    - location: src/ogy/cli_put.py#invoke
+      revision: unknown
+    because:
+    - pain/hand-edits-break-the-kb
+    steps:
+    - id: put
+      who: actor/agent
+      does: The agent sends a batch of entries to add or change.
+      mode: choice
+      outcomes:
+      - id: put
+        label: Put
+        to:
+          step: flow/write-entries#steps/write
+    - id: write
+      who: unknown
+      does: ogy checks the batch and writes it whole or not at all.
+      to: flow/write-under-the-lock
+      mode: call
+      outcomes:
+      - id: written
+        label: Written
+        to:
+          complete: Every entry of the batch is added or changed, or none is.
+    entries:
+    - id: start
+      kind: start
+      source: actor/agent
+      to: flow/write-entries#steps/put
+follows:
+- event: edffd12dfab14455099092e83ced1e7d
+  target: flow/check-and-land
+- event: b91bf6d5ec8a408c5223eba8eb0fe791
+  target: flow/pre-commit-check
+- event: b055f8f98e29a85d121ff5f52ded1806
+  target: flow/pre-commit-check
+at: '2026-12-18T10:56:12.866484+00:00'
+binding: c13bfd934c6e3d8b6ec6408b719fc2e48fc37eecd06c63e85508c97fac1b76cc

@@ -1,0 +1,83 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 7
+by: owner
+before:
+  decision/layers-split-business-from-technical: 3b082593fe71978c8b6dfb753adfdde4d2f7fae1b95105532341d529bc17eee5
+  decision/actor-layers: e8923025c1a9ecbf76ac7798324e8147d08705df89dc0db9b46be15801e55b82
+after:
+  decision/layers-split-business-from-technical: 3b082593fe71978c8b6dfb753adfdde4d2f7fae1b95105532341d529bc17eee5
+  decision/actor-layers: e8923025c1a9ecbf76ac7798324e8147d08705df89dc0db9b46be15801e55b82
+choice:
+  decision: decision/actor-layers
+  option: product-only
+  fills: {}
+said: Yes, all actors outside the product, in the product layer; scheduled work has no actor.
+receipt:
+  cards:
+  - decision/actor-layers
+  targets:
+    decision/layers-split-business-from-technical: cbb81fbc30338f1248ad8539404d9e29a905efd6e8c18e255f816a55ae13ba64
+  effects:
+    decision/actor-layers#by-layer: 14e4e54149df1f7f0f93d0977dc4acec081b61656f63041c4f6d8226532437ac
+    decision/actor-layers#by-field: 856f756434960d25a58dfb1b2a58f66a331165b6a4182c7dc843939492d3df61
+    decision/actor-layers#business-party: bda393d8637db2dd34bc00599871795bc8eaea232d724704260c8f9d783b0174
+    decision/actor-layers#product-only: 7e572a7d1b75adfee0120e41b9c674662e4173d6707275f5ce0301e8b445bdf4
+    decision/actor-layers#no-rule: cc120e5dad8dd5dc9ca6ffc8e701b7348a0871effeeade249e283112bac3b4fc
+  authority:
+    decision/actor-layers:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/actor-layers
+      lines:
+      - 'decision/actor-layers: "Which layer holds an actor: is it a party the business deals with (a customer, a payment provider), or does it exist only because of how the product is built (a scheduler, CI, an MCP client)?"'
+      - '  Common effects: none'
+      - '  Option by-layer: "Business actors in the product layer, technical actors in the software layer; no new field"'
+      - '    Reviewed option: {"id": "by-layer", "label": "Business actors in the product layer, technical actors in the software layer; no new field", "sets": {"decision/layers-split-business-from-technical": {"says": "What the business decides is kept apart from how it is built: a business fact lives in the product layer, a build fact in the software layer."}}}'
+      - '    decision/layers-split-business-from-technical.says: unchanged "What the business decides is kept apart from how it is built: a business fact lives in the product layer, a build fact in the software layer."'
+      - '  Option by-field: "One layer, and a field on the actor marks it business or technical"'
+      - '    Reviewed option: {"id": "by-field", "label": "One layer, and a field on the actor marks it business or technical"}'
+      - '    Additional effects: none'
+      - '  Option business-party: "An actor the business deals with lives in product whatever its nature; an actor that exists only because of how the product is built lives in software; no new field"'
+      - '    Reviewed option: {"id": "business-party", "label": "An actor the business deals with lives in product whatever its nature; an actor that exists only because of how the product is built lives in software; no new field", "sets": {"decision/layers-split-business-from-technical": {"says": "What the business decides is kept apart from how it is built: a business fact lives in the product layer, a build fact in the software layer."}}}'
+      - '    decision/layers-split-business-from-technical.says: unchanged "What the business decides is kept apart from how it is built: a business fact lives in the product layer, a build fact in the software layer."'
+      - "  Option product-only: \"Every actor lives in product, whatever its nature: an actor is always outside the product. The product's own clock is a workflow schedule, its own reaction an event; neither is an actor. An outside scheduler, CI, Git or an MCP client that calls us is a program actor in product\" [proposed]"
+      - "    Proposal: {\"chose\": \"product-only\", \"heard\": \"All actors are outside the product, AI too; scheduled work has no actor.\", \"why\": \"The 2 software actors (committer, mcp-client) are named only by the first step of one software workflow each; both are programs outside ogy that call it. A workflow already starts without an actor by schedule or event (tool library: remind, close-loan). Asked again on the owner's words of 2026-11-24.\"}"
+      - "    Reviewed option: {\"id\": \"product-only\", \"label\": \"Every actor lives in product, whatever its nature: an actor is always outside the product. The product's own clock is a workflow schedule, its own reaction an event; neither is an actor. An outside scheduler, CI, Git or an MCP client that calls us is a program actor in product\", \"sets\": {\"decision/layers-split-business-from-technical\": {\"says\": \"What the business decides is kept apart from how it is built: a business fact lives in the product layer, a build fact in the software layer.\"}}}"
+      - '    decision/layers-split-business-from-technical.says: unchanged "What the business decides is kept apart from how it is built: a business fact lives in the product layer, a build fact in the software layer."'
+      - '  Option no-rule: "Every actor lives in product, whatever its nature; an outside scheduler, CI, Git or MCP client that calls us is a program actor; this answer keeps it, no rule"'
+      - '    Reviewed option: {"id": "no-rule", "label": "Every actor lives in product, whatever its nature; an outside scheduler, CI, Git or MCP client that calls us is a program actor; this answer keeps it, no rule", "sets": {"decision/layers-split-business-from-technical": {"says": "What the business decides is kept apart from how it is built: a business fact lives in the product layer, a build fact in the software layer."}}}'
+      - '    decision/layers-split-business-from-technical.says: unchanged "What the business decides is kept apart from how it is built: a business fact lives in the product layer, a build fact in the software layer."'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/layers-split-business-from-technical: {"area": "principles", "effective": [], "id": "layers-split-business-from-technical", "kind": "decision", "says": "What the business decides is kept apart from how it is built: a business fact lives in the product layer, a build fact in the software layer."}'
+      targets:
+      - decision/layers-split-business-from-technical
+  meaning: 39f7ed276a2f148bb82bc7d5079ef3be361d8f7bdb30dc4033f194aa70ec8735
+base:
+  decision/layers-split-business-from-technical:
+    id: layers-split-business-from-technical
+    kind: decision
+    area: principles
+    says: 'What the business decides is kept apart from how it is built: a business fact lives in the product layer, a build fact in the software layer.'
+    options:
+    - id: keep
+      label: 'Keep the principle: What the business decides is kept apart from how it is built: a business fact lives in the product layer, a build fact in the software layer.'
+    - id: drop
+      label: No such principle.
+    proposal:
+      chose: keep
+      why: A business fact and a build fact change for different reasons and are owned by different people, so each lives in its own layer.
+      heard: He said yes to all nine recommended picks, read on the pet shop example cards, which included this split
+follows:
+- event: 423917236b034933b60de1418986bb44
+  target: decision/layers-split-business-from-technical
+at: '2026-12-18T10:44:01.285885+00:00'
+binding: 25732835b87683514bec53199092526ec5f3ec49f18d0013f0d97fad966e341a

@@ -16,19 +16,42 @@ steps:
       step: flow/check-and-land#steps/judge
   mode: choice
 - id: judge
-  who: unknown
   does: ogy runs the shared check.
   to: flow/check
+  waits: true
+  mode: call
   outcomes:
   - id: clean
     label: clean
+    covers:
+    - flow/check#outcomes/judge/otherwise
     to:
-      complete: No finding; the knowledge base may be handed over or landed.
+      step: flow/check-and-land#steps/proceed
   - id: blocked
     label: blocked
+    covers:
+    - flow/check#outcomes/judge/findings
+    - failure
     to:
-      complete: The findings are printed and the exit code is 1.
-  mode: call
+      step: flow/check-and-land#steps/refuse
+- id: proceed
+  who: actor/agent
+  does: The agent hands the knowledge base over or lands it.
+  mode: automatic
+  outcomes:
+  - id: done
+    label: Handed over
+    to:
+      complete: No finding; the knowledge base may be handed over or landed.
+- id: refuse
+  who: actor/agent
+  does: 'The agent holds the hand-over or land: the findings are printed and the exit code is 1; a check that crashed refuses the same way.'
+  mode: automatic
+  outcomes:
+  - id: done
+    label: Refused
+    to:
+      complete: The land or hand-over is refused; nothing passes until the check is clean.
 entries:
 - id: start
   kind: start

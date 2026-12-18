@@ -1,0 +1,29 @@
+kind: decision
+id: delegation-cards-answered-by-agent
+area: review
+says: Does the agent answer these twelve delegation cards for the owner on their proposed picks, each under this grant and listed in the read-back for his veto, or does the owner answer each himself?
+because:
+- pain/flooded-with-questions
+options:
+- id: agent-answers-with-veto
+  label: The agent answers the twelve delegation cards on their proposed picks under this grant; every answer is listed in the read-back and the owner may veto it
+  delegates:
+    targets:
+    - decision/fable-decides-citations
+    - decision/fable-decides-minds
+    - decision/judgement-delegation
+    - decision/language-rule-triage-delegation
+    - decision/named-delegation
+    - decision/review-delegation
+    - decision/rule-triage-delegation
+    - decision/structural-delegation
+    - decision/v3-cheap-detail-grant
+    - decision/v3-convert-agent-changes
+    - decision/v3-owner-inputs-delegation
+    - decision/agent-decides-these
+- id: owner-answers
+  label: The owner answers each of the twelve cards himself
+proposal:
+  chose: agent-answers-with-veto
+  heard: Yes, the agent answers these cards for me, listed for my veto.
+  why: Each card's pick equals the owner's earlier answer; a recorded grant with a veto costs no control.
