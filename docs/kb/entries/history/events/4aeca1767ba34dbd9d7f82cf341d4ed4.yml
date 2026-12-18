@@ -1,0 +1,235 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 1
+by: owner
+before:
+  decision/one-owner-per-fact: 2da9a6bdc0373936cb1fde88787dce3fb8df2fe1619f269365f89241b21906c8
+after:
+  decision/one-owner-per-fact: 2da9a6bdc0373936cb1fde88787dce3fb8df2fe1619f269365f89241b21906c8
+choice:
+  decision: decision/one-owner-per-fact
+  option: keep
+said: Owner keeps one owner per fact as a principle (guided round 1a, 2026-12-18).
+receipt:
+  cards:
+  - decision/fix-the-class
+  - decision/one-owner-per-fact
+  - decision/earned-on-a-real-case
+  - decision/technology-agnostic
+  - decision/intuitive-for-ai
+  - decision/layers-split-business-from-technical
+  - decision/storage-is-a-projection
+  - decision/deterministic-first
+  - decision/words-from-known-tools
+  targets: {}
+  effects:
+    decision/fix-the-class#keep: 8d80ffd76fddf33086ddc18ec0f9a19c13bb5ca22652201758c7334d5c7c9b7a
+    decision/fix-the-class#drop: a8f3a057a87a6c5b50a3451bb0e67dd4a738a567bd062ce79cf6af0c6bdb77ce
+    decision/one-owner-per-fact#keep: ceec125e14a8b13852451bde345b1b9e3a15b1bd47c6fe6c38222f93fb586350
+    decision/one-owner-per-fact#drop: a8f3a057a87a6c5b50a3451bb0e67dd4a738a567bd062ce79cf6af0c6bdb77ce
+    decision/earned-on-a-real-case#keep: fa405388684f8b6fbddcf68fb966dfb661deab1d3b97f22628ea8422c5f5feba
+    decision/earned-on-a-real-case#drop: a8f3a057a87a6c5b50a3451bb0e67dd4a738a567bd062ce79cf6af0c6bdb77ce
+    decision/technology-agnostic#keep: 39f6d5aa7c30f4a6b331440c45a76ea3d37f8e36c8cad89dcc8a5e310e6beded
+    decision/technology-agnostic#drop: a8f3a057a87a6c5b50a3451bb0e67dd4a738a567bd062ce79cf6af0c6bdb77ce
+    decision/intuitive-for-ai#keep: e33e918a09875456c1a12dbed7d12ba3edceafcdbbebe17539c3769bd54ad58b
+    decision/intuitive-for-ai#drop: a8f3a057a87a6c5b50a3451bb0e67dd4a738a567bd062ce79cf6af0c6bdb77ce
+    decision/layers-split-business-from-technical#keep: 344bee0be7e582a11b57bcd59be2684490d2d283bf9c869eba0116b269fc0c34
+    decision/layers-split-business-from-technical#drop: a8f3a057a87a6c5b50a3451bb0e67dd4a738a567bd062ce79cf6af0c6bdb77ce
+    decision/storage-is-a-projection#keep: d0cda705dab3baedbbb454a85e44e66cc39a725df0ab9f940998fbfdea7905ba
+    decision/storage-is-a-projection#drop: a8f3a057a87a6c5b50a3451bb0e67dd4a738a567bd062ce79cf6af0c6bdb77ce
+    decision/deterministic-first#one-principle: 2b082739317be5845b130926cd4ff09c3daae583c0be395b4eaea2f6fe860a16
+    decision/deterministic-first#two-principles: ecdd13af535868aa70be7472508465281788663ebf5ba39d50a1b786e7285b7f
+    decision/deterministic-first#no-principle: 335fcebf8075aa358fa079a1d3f9e38d4f2ced6dcbfbc3be6fc3cb155e2e00c3
+    decision/words-from-known-tools#add: 9ca944631b0b7a8b66896c5db03f397fceebb30ca7f919b686d1a306118c7901
+    decision/words-from-known-tools#no: 2c8b03ab762d2442d1351c0056d1550abdb97b9be216adb5dbda0c57690751d4
+  authority:
+    decision/fix-the-class:
+      owner: owner
+      grants: {}
+    decision/one-owner-per-fact:
+      owner: owner
+      grants: {}
+    decision/earned-on-a-real-case:
+      owner: owner
+      grants: {}
+    decision/technology-agnostic:
+      owner: owner
+      grants: {}
+    decision/intuitive-for-ai:
+      owner: owner
+      grants: {}
+    decision/layers-split-business-from-technical:
+      owner: owner
+      grants: {}
+    decision/storage-is-a-projection:
+      owner: owner
+      grants: {}
+    decision/deterministic-first:
+      owner: owner
+      grants: {}
+    decision/words-from-known-tools:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/fix-the-class
+      lines:
+      - 'decision/fix-the-class: "Every bug or problem found, in code, knowledge base or how work is done, is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the principle: Every bug or problem found, in code, knowledge base or how work is done, is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "Fix a problem for its whole class, name the root cause, and catch it at the earliest step, even at extra token cost; the widened wording was the one he kept", "why": "A fix that closes one case leaves its siblings hidden."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the principle: Every bug or problem found, in code, knowledge base or how work is done, is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such principle."'
+      - '    Reviewed option: {"id": "drop", "label": "No such principle."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "principles"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/one-owner-per-fact
+      lines:
+      - 'decision/one-owner-per-fact: "Each fact has one owner: a rule is a check or prose on its entry, never both; a copy elsewhere points to its owner."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the principle: Each fact has one owner: a rule is a check or prose on its entry, never both; a copy elsewhere points to its owner." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He agreed with the two new principles proposed together, this one saying a fact has a single owner and copies point to it", "why": "Copies drift, and a rule kept in prose that a check could read hides the gaps the check would find."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the principle: Each fact has one owner: a rule is a check or prose on its entry, never both; a copy elsewhere points to its owner."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such principle."'
+      - '    Reviewed option: {"id": "drop", "label": "No such principle."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "principles"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/earned-on-a-real-case
+      lines:
+      - 'decision/earned-on-a-real-case: "Everything in the ontology earns its place on a real case, whether proposed today or already there: nothing is added on the chance it is wanted, and what would not be added today is rebuilt or dropped, whatever the change costs."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the principle: Everything in the ontology earns its place on a real case, whether proposed today or already there: nothing is added on the chance it is wanted, and what would not be added today is rebuilt or dropped, whatever the change costs." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He agreed that everything in the ontology must earn its place on a real case", "why": "Unproven flexibility costs every writer a choice and every reader a branch; work already done and the size of a change are no reason to keep what would not be added today."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the principle: Everything in the ontology earns its place on a real case, whether proposed today or already there: nothing is added on the chance it is wanted, and what would not be added today is rebuilt or dropped, whatever the change costs."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such principle."'
+      - '    Reviewed option: {"id": "drop", "label": "No such principle."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "principles"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/technology-agnostic
+      lines:
+      - 'decision/technology-agnostic: "No part of the ontology names a programming language or a tool of one stack; a repository declares its own."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the principle: No part of the ontology names a programming language or a tool of one stack; a repository declares its own." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "Programming languages and tools of a single stack stay out of the ontology; a tool most popular languages share is acceptable", "why": "ogy proves Rust, TypeScript and Python products alike; a kind that knows one stack fails the others."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the principle: No part of the ontology names a programming language or a tool of one stack; a repository declares its own."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such principle."'
+      - '    Reviewed option: {"id": "drop", "label": "No such principle."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "principles"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/intuitive-for-ai
+      lines:
+      - 'decision/intuitive-for-ai: "The ontology reads the same to people and to models of any vendor: a reader of the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words that keep one reading."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the principle: The ontology reads the same to people and to models of any vendor: a reader of the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words that keep one reading." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He took the recommended option on all 39 cards cleared for him, which included this principle", "why": "A reader of the kinds, the glossary and one entry, human or model of any vendor, should need no hidden convention to know what an entry means, where it goes and what it links to."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the principle: The ontology reads the same to people and to models of any vendor: a reader of the kinds, the glossary and one entry can tell what it means, where it goes and what it links to, without hidden conventions; every entry is worded concretely, in professional terms and the fewest words that keep one reading."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such principle."'
+      - '    Reviewed option: {"id": "drop", "label": "No such principle."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "principles"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/layers-split-business-from-technical
+      lines:
+      - 'decision/layers-split-business-from-technical: "What the business decides is kept apart from how it is built: a business fact lives in the product layer, a build fact in the software layer."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the principle: What the business decides is kept apart from how it is built: a business fact lives in the product layer, a build fact in the software layer." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He said yes to all nine recommended picks, read on the pet shop example cards, which included this split", "why": "A business fact and a build fact change for different reasons and are owned by different people, so each lives in its own layer."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the principle: What the business decides is kept apart from how it is built: a business fact lives in the product layer, a build fact in the software layer."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such principle."'
+      - '    Reviewed option: {"id": "drop", "label": "No such principle."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "principles"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/storage-is-a-projection
+      lines:
+      - 'decision/storage-is-a-projection: "The ontology is a graph of linked entries. How an entry is stored (its own file, an item in a list, inline in its parent) is a projection: no meaning and no address depends on it."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the principle: The ontology is a graph of linked entries. How an entry is stored (its own file, an item in a list, inline in its parent) is a projection: no meaning and no address depends on it." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He said yes to all four proposed items, which included this principle", "why": "An entry means the same wherever it is stored, so no meaning and no address may depend on its file, list or parent."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the principle: The ontology is a graph of linked entries. How an entry is stored (its own file, an item in a list, inline in its parent) is a projection: no meaning and no address depends on it."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such principle."'
+      - '    Reviewed option: {"id": "drop", "label": "No such principle."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "principles"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/deterministic-first
+      lines:
+      - 'decision/deterministic-first: "Does the constitution gain the principle that what a program can compute, check or render is done by the program, and does it take the place of `constitution/principle/missing-is-computed`? — Merged principle: What a program can compute, check or render is done by the program: nothing it can know is marked by hand, and a skill or a prompt carries only what needs judgement."'
+      - '  Common effects: none'
+      - '  Option one-principle: "One principle deterministic-first with the sentence above; `constitution/principle/missing-is-computed` is removed with this decision as its reason" [proposed]'
+      - '    Proposal: {"chose": "one-principle", "heard": "We should prefer deterministic logic rather than skills and prompts.", "why": "One value, one sentence: fewer principles for every agent to read first, as the owner asked."}'
+      - '    Reviewed option: {"id": "one-principle", "label": "One principle deterministic-first with the sentence above; `constitution/principle/missing-is-computed` is removed with this decision as its reason"}'
+      - '    Additional effects: none'
+      - '  Option two-principles: "A second principle only about skills and prompts; `constitution/principle/missing-is-computed` stays"'
+      - '    Reviewed option: {"id": "two-principles", "label": "A second principle only about skills and prompts; `constitution/principle/missing-is-computed` stays"}'
+      - '    Additional effects: none'
+      - '  Option no-principle: "No principle; the note on `software/ontology/decision/skill-is-an-interface` stays"'
+      - '    Reviewed option: {"id": "no-principle", "label": "No principle; the note on `software/ontology/decision/skill-is-an-interface` stays"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "principles"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/words-from-known-tools
+      lines:
+      - "decision/words-from-known-tools: \"Does the constitution say that ogy's words are taken from vocabularies people already know from popular tools and methods? — Merged principle: ogy takes its words from vocabularies people already know from popular tools and methods, such as GitHub, Figma and Domain-Driven Design, each for its own domain; a word none of them uses needs a decision.\""
+      - '  Common effects: none'
+      - '  Option add: "Add the principle words-from-known-tools" [proposed]'
+      - '    Proposal: {"chose": "add", "heard": "Most readers come from other countries and know technical or business English; take the vocabulary from popular software: GitHub, Figma, Domain-Driven Design.", "why": "The owner asked for it in these words."}'
+      - '    Reviewed option: {"id": "add", "label": "Add the principle words-from-known-tools"}'
+      - '    Additional effects: none'
+      - '  Option no: "No principle"'
+      - '    Reviewed option: {"id": "no", "label": "No principle"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "principles"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: cea629483598fcbfbd44270d1a0ee328a48a37c953895c40df74dbfbf5de9377
+at: '2026-12-18T04:25:03.526396+00:00'
+binding: e7b54e292a182d834b3f70dbfb09c1c128601b99cb980508171606a21f3f8e07
