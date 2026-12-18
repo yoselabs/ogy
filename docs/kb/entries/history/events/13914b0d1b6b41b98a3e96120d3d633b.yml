@@ -1,0 +1,208 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 7
+by: owner
+before:
+  decision/decision-statement: 9e906671573bb24097156428f5e54392d1265f536785a34ffa306df297f5095f
+after:
+  decision/decision-statement: 9e906671573bb24097156428f5e54392d1265f536785a34ffa306df297f5095f
+choice:
+  decision: decision/decision-statement
+  option: dropped
+said: Owner drops the view-building cards (G2).
+receipt:
+  cards:
+  - decision/derived-relations-declared
+  - decision/contextual-view-structure
+  - decision/reason-of-a-product-entry
+  - decision/inspection-outcome
+  - decision/decision-statement
+  - decision/area-map
+  targets:
+    pain/decisions-go-back-and-forth: cc71d8503479fb7a5b3a05cc9af350e830dd155a52f44ed4fbc7fe4a72bfd2cb
+    decision/show-area-is-a-map: f0844c1a8d8735c419b44b068933c2191a53c6653129baebc97e0e5790f2bcf4
+  effects:
+    decision/derived-relations-declared#declared: b608320eb8a9599df20198cfbc35b1dc7b2d330e4aa4ecb5b795dfdd87ad00ce
+    decision/derived-relations-declared#each-viewer: e8288bbbb6aa650cc65eb85c6c17949e38203530024be7eeeea46845da5fcf2f
+    decision/derived-relations-declared#reverse-by-field-word: 501d084d7c3faf8a07f8ed73e2977896bb34266897c1b5b1cd7926bb186c10a0
+    decision/derived-relations-declared#dropped: b1f610e8b8e2711d742d8bbd0c76565bf65e5815c2ef2ec318c5165109852286
+    decision/contextual-view-structure#projection: 3086897f82fc7de2999c19bd1852ce4028a98fffabbc1c067829b322165dbf7e
+    decision/contextual-view-structure#matrix: 42004ae2bfebebb0a2481e07a7f8647e175065fb95e9baca9530a0238178e311
+    decision/contextual-view-structure#generic: 8680c0c642c614ac96714a9a6328350be932292128a6846e3c2edb234c2f38bc
+    decision/contextual-view-structure#no: 73a2bf1b22bb281abececc25bf7f23b259248305fa5755e8c0898668847f9133
+    decision/contextual-view-structure#dropped: b1f610e8b8e2711d742d8bbd0c76565bf65e5815c2ef2ec318c5165109852286
+    decision/reason-of-a-product-entry#move-the-decisions: a7065fbc97d63fe6b21b350567436d4ed0032918d086fbc3112fdefce923f2d8
+    decision/reason-of-a-product-entry#cite-a-pain: 6deda7cbd7a194979922689cb72952c2c0c77c1f2af1d6a7d4d370bfdf0f59ff
+    decision/reason-of-a-product-entry#dropped: b1f610e8b8e2711d742d8bbd0c76565bf65e5815c2ef2ec318c5165109852286
+    decision/inspection-outcome#understand: 9168559de876ea479dd318f4c13e0631bce3345ff7bb65424dc6aecd19feb7f2
+    decision/inspection-outcome#no: fa736fde0c14210299895261ff363e72b9741703866291b5c6651c63809f4d19
+    decision/inspection-outcome#dropped: b1f610e8b8e2711d742d8bbd0c76565bf65e5815c2ef2ec318c5165109852286
+    decision/decision-statement#computed: c7d54a2653ac0b647f6681ab639ebeddc9b3f6cec4c1eaed6f2f5ff323101aa4
+    decision/decision-statement#stated: 40941c3ae54b16b703b2825595ab6092331b50b09c27eea51b868e40fc5bcf8b
+    decision/decision-statement#none: ca09da18ed383dab29f21139b16e530d99f621d2e87251fa07b1c0ed5913bba7
+    decision/decision-statement#dropped: b1f610e8b8e2711d742d8bbd0c76565bf65e5815c2ef2ec318c5165109852286
+    decision/area-map#map: a968375483b55170a0d32c674ad84f132ff17177b2a5ce3ddf425998b6770103
+    decision/area-map#index-file: 459be00a1e2188dcd6436f8254512ae0f1da2b9461881e0ecad24a90e35c88f6
+    decision/area-map#dropped: b1f610e8b8e2711d742d8bbd0c76565bf65e5815c2ef2ec318c5165109852286
+  authority:
+    decision/derived-relations-declared:
+      owner: owner
+      grants: {}
+    decision/contextual-view-structure:
+      owner: owner
+      grants: {}
+    decision/reason-of-a-product-entry:
+      owner: owner
+      grants: {}
+    decision/inspection-outcome:
+      owner: owner
+      grants: {}
+    decision/decision-statement:
+      owner: owner
+      grants: {}
+    decision/area-map:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/derived-relations-declared
+      lines:
+      - 'decision/derived-relations-declared: "Relations derived from links (an actor acts in a workflow, a step is told by an effect) are computed by each viewer in its own code. Are they declared once in the kind files, or computed by each viewer?"'
+      - '  Common effects: none'
+      - '  Option declared: "A `derived:` block in the kind files; the engine computes once, CLI, MCP and board read the same names"'
+      - '    Reviewed option: {"id": "declared", "label": "A `derived:` block in the kind files; the engine computes once, CLI, MCP and board read the same names"}'
+      - '    Additional effects: none'
+      - '  Option each-viewer: "Each viewer computes what it needs"'
+      - '    Reviewed option: {"id": "each-viewer", "label": "Each viewer computes what it needs"}'
+      - '    Additional effects: none'
+      - "  Option reverse-by-field-word: \"The engine gives every reverse link under the field word it came from (an effect's `on` under its `do` word), the same in show, MCP, inspection and the board; no reverse gets a second name. A path of two hops or more is written in a kind file in the `requires` hop syntax, with no name of its own, only when a check or a shipped view reads it.\""
+      - "    Reviewed option: {\"id\": \"reverse-by-field-word\", \"label\": \"The engine gives every reverse link under the field word it came from (an effect's `on` under its `do` word), the same in show, MCP, inspection and the board; no reverse gets a second name. A path of two hops or more is written in a kind file in the `requires` hop syntax, with no name of its own, only when a check or a shipped view reads it.\"}"
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set" [proposed]'
+      - "    Proposal: {\"chose\": \"dropped\", \"why\": \"The owner dropped this card in guided round 7: the question belongs to v1's board and view building, which are retired.\"}"
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/contextual-view-structure
+      lines:
+      - 'decision/contextual-view-structure: "How are situation-specific representations of entries built?"'
+      - '  Common effects: none'
+      - '  Option projection: "Derive shared inspection data, then compose kind recipes in context adapters"'
+      - '    Reviewed option: {"id": "projection", "label": "Derive shared inspection data, then compose kind recipes in context adapters"}'
+      - '    Additional effects: none'
+      - '  Option matrix: "Maintain an independent renderer for every supported kind and context"'
+      - '    Reviewed option: {"id": "matrix", "label": "Maintain an independent renderer for every supported kind and context"}'
+      - '    Additional effects: none'
+      - '  Option generic: "Use a generic board card with kind-driven slots everywhere"'
+      - '    Reviewed option: {"id": "generic", "label": "Use a generic board card with kind-driven slots everywhere"}'
+      - '    Additional effects: none'
+      - '  Option no: "Keep the current rendering structure for now"'
+      - '    Reviewed option: {"id": "no", "label": "Keep the current rendering structure for now"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set" [proposed]'
+      - "    Proposal: {\"chose\": \"dropped\", \"heard\": \"Wants each entry to have a suitable representation for its situation and asks whether a separate view for each is the right structure.\", \"why\": \"The owner dropped this card in guided round 7: the question belongs to v1's board and view building, which are retired.\"}"
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["decision/one-owner-per-fact", "decision/reason-of-a-product-entry"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/reason-of-a-product-entry
+      lines:
+      - 'decision/reason-of-a-product-entry: "`product/inspection/decision/derived-relations-declared` and `product/inspection/decision/contextual-view-structure` decide what product interfaces show and accept, but live in software, so the product entries resting on them cannot cite them. Where do they live?"'
+      - '  Common effects: none'
+      - '  Option move-the-decisions: "Move both decisions to product/inspection (ogy move); the four entries then cite them with because"'
+      - '    Reviewed option: {"id": "move-the-decisions", "label": "Move both decisions to product/inspection (ogy move); the four entries then cite them with because"}'
+      - '    Additional effects: none'
+      - '  Option cite-a-pain: "They stay in software; the entries cite a pain or a goal"'
+      - '    Reviewed option: {"id": "cite-a-pain", "label": "They stay in software; the entries cite a pain or a goal"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set" [proposed]'
+      - "    Proposal: {\"chose\": \"dropped\", \"why\": \"The owner dropped this card in guided round 7: the question belongs to v1's board and view building, which are retired.\"}"
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["decision/layers-split-business-from-technical"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/inspection-outcome
+      lines:
+      - 'decision/inspection-outcome: "Does inspection have one goal shared by reading, the canvas, walking and previews?"'
+      - '  Common effects: none'
+      - '  Option understand: "Record the common inspection result"'
+      - '    Reviewed option: {"id": "understand", "label": "Record the common inspection result", "sets": {"pain/decisions-go-back-and-forth": {"wanted": "The owner and agent understand the recorded product, its reasons and the consequences of a proposed change before changing it."}}}'
+      - '    pain/decisions-go-back-and-forth.wanted: unchanged "The owner and agent understand the recorded product, its reasons and the consequences of a proposed change before changing it."'
+      - '  Option no: "No common inspection goal for now"'
+      - '    Reviewed option: {"id": "no", "label": "No common inspection goal for now"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set" [proposed]'
+      - "    Proposal: {\"chose\": \"dropped\", \"why\": \"The owner dropped this card in guided round 7: the question belongs to v1's board and view building, which are retired.\"}"
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["decision/layers-split-business-from-technical"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    pain/decisions-go-back-and-forth: {"area": "inspection", "id": "decisions-go-back-and-forth", "kind": "pain", "says": "Looking at a decision, the owner could not see what each choice would change.", "wanted": "The owner and agent understand the recorded product, its reasons and the consequences of a proposed change before changing it."}'
+      targets:
+      - pain/decisions-go-back-and-forth
+    - id: decision/decision-statement
+      lines:
+      - 'decision/decision-statement: "What does a reader outside review (a work item, ogy show, the board) get of an answered decision?"'
+      - '  Common effects: none'
+      - '  Option computed: "Print the question and the chosen label together; nothing stored."'
+      - '    Reviewed option: {"id": "computed", "label": "Print the question and the chosen label together; nothing stored."}'
+      - '    Additional effects: none'
+      - "  Option stated: \"Field `decided`: one line under 25 words fusing question and chosen option, written by the agent recording the answer. It is the decision's sentence once answered, so work, show and the board print it; any kind may declare the same. ogy checks the length; a new answer in force makes it work. The 276 answered decisions get one in a pass; question, options, said and why stay as evidence.\""
+      - "    Reviewed option: {\"id\": \"stated\", \"label\": \"Field `decided`: one line under 25 words fusing question and chosen option, written by the agent recording the answer. It is the decision's sentence once answered, so work, show and the board print it; any kind may declare the same. ogy checks the length; a new answer in force makes it work. The 276 answered decisions get one in a pass; question, options, said and why stay as evidence.\"}"
+      - '    Additional effects: none'
+      - '  Option none: "Not now: readers keep the question."'
+      - '    Reviewed option: {"id": "none", "label": "Not now: readers keep the question."}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set" [proposed]'
+      - "    Proposal: {\"chose\": \"dropped\", \"heard\": \"Once settled, what was said is evidence only; readers need the gist of question and chosen option, short, from one mechanism any kind can reuse\", \"why\": \"The owner dropped this card in guided round 7: the question belongs to v1's board and view building, which are retired.\"}"
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection", "because": ["pain/decided-costs-tokens", "decision/deterministic-first", "decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/area-map
+      lines:
+      - 'decision/area-map: "How does a person or an agent read one area?"'
+      - '  Common effects: none'
+      - '  Option map: "`ogy show <layer>/<area>` prints the area as a map"'
+      - '    Reviewed option: {"id": "map", "label": "`ogy show <layer>/<area>` prints the area as a map", "sets": {"decision/show-area-is-a-map": {"says": "`ogy show <layer>/<area>` prints the area as a map: its goals, capabilities, workflows, steps with the rules they follow, decisions and what they set, values, questions, and the entries that link nothing."}}}'
+      - '    decision/show-area-is-a-map.says: unchanged "`ogy show <layer>/<area>` prints the area as a map: its goals, capabilities, workflows, steps with the rules they follow, decisions and what they set, values, questions, and the entries that link nothing."'
+      - '  Option index-file: "A generated index file per area"'
+      - '    Reviewed option: {"id": "index-file", "label": "A generated index file per area", "sets": {"decision/show-area-is-a-map": {"says": "Each area has a generated index file that lists its entries and their links; a person reads that file."}}}'
+      - '    decision/show-area-is-a-map.says: "`ogy show <layer>/<area>` prints the area as a map: its goals, capabilities, workflows, steps with the rules they follow, decisions and what they set, values, questions, and the entries that link nothing." -> "Each area has a generated index file that lists its entries and their links; a person reads that file."'
+      - '  Option dropped: "Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set" [proposed]'
+      - "    Proposal: {\"chose\": \"dropped\", \"heard\": \"Liked the map\", \"why\": \"The owner dropped this card in guided round 7: the question belongs to v1's board and view building, which are retired.\"}"
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/show-area-is-a-map: {"area": "cli", "effective": [], "id": "show-area-is-a-map", "kind": "decision", "says": "`ogy show <layer>/<area>` prints the area as a map: its goals, capabilities, workflows, steps with the rules they follow, decisions and what they set, values, questions, and the entries that link nothing."}'
+      targets:
+      - decision/show-area-is-a-map
+  meaning: afe6a3ae07ab24ad899f3f3e32dea09d7d991d5a85b0b596a89ef79f7c224683
+at: '2026-12-18T14:39:11.923978+00:00'
+binding: 9259608650a82953958e4acfbf92af6c169ddf10491f878f3c70e9f3c51e9213

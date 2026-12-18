@@ -14,7 +14,9 @@ options:
   label: Use a generic board card with kind-driven slots everywhere
 - id: no
   label: Keep the current rendering structure for now
+- id: dropped
+  label: 'Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: projection
-  why: Typed fact selection has one owner and is reusable by agents; kind recipes preserve distinct meanings while context adapters share layout and interaction.
+  chose: dropped
+  why: "The owner dropped this card in guided round 7: the question belongs to v1's board and view building, which are retired."
   heard: Wants each entry to have a suitable representation for its situation and asks whether a separate view for each is the right structure.

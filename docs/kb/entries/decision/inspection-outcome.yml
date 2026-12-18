@@ -12,6 +12,8 @@ options:
       wanted: The owner and agent understand the recorded product, its reasons and the consequences of a proposed change before changing it.
 - id: no
   label: No common inspection goal for now
+- id: dropped
+  label: 'Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: understand
-  why: One result connects the existing inspection capabilities without making canvas mechanics a product goal.
+  chose: dropped
+  why: "The owner dropped this card in guided round 7: the question belongs to v1's board and view building, which are retired."

@@ -1,0 +1,113 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 7
+by: owner
+before:
+  decision/taskloop-fit-fixture: 9ca83e5cdabb2e18469a699bcc0ff22c409d6a28d5c5ec7dd6225f9aa244e024
+after:
+  decision/taskloop-fit-fixture: 9ca83e5cdabb2e18469a699bcc0ff22c409d6a28d5c5ec7dd6225f9aa244e024
+choice:
+  decision: decision/taskloop-fit-fixture
+  option: replace
+said: Owner accepts the proposal (G3).
+receipt:
+  cards:
+  - decision/word-senses
+  - decision/system-word
+  - decision/taskloop-fit-fixture
+  targets: {}
+  effects:
+    decision/word-senses#split-terms: 1c9dc9d8a99e24cdf3e2e4e2853898e171c8773358290d210ddbd2e5b2e04d4e
+    decision/word-senses#collocations: 8979951f60430e96bf6054affb07efa228bc5fcdfb7ccb95c609732a6cb22f35
+    decision/word-senses#nothing: 52d32b6d5092cd6bc608908f922a93ab4f40bc61dc9d9c719f4cb9fb3d33c078
+    decision/system-word#system: 9ee6fd5882b342e4c92d7b602bc90c09391873d62e5f4fd26daac162b6f2746f
+    decision/system-word#product: 8146c5ddf76b92f4bf447435ef5500aeba5dd4916eecebad2859a39c794f21f9
+    decision/system-word#program: 37fcd521841cfa157f35593f8727bc9188df7a4964f3e6e62fd583ea7ac78b9a
+    decision/system-word#container: dc38e1c926c90a3d3f617231f8314f863a1b8ab6df5bc9af83ed2692bfd37fb9
+    decision/system-word#none-yet: c8bf73894382f49228e4585e55aa03e50866e201505c928683ef40cf3173bdad
+    decision/taskloop-fit-fixture#replace: 25855198f6079be4d449b7ad099c97d0b459161915679b4dc4a4f81cda9ba456
+    decision/taskloop-fit-fixture#both: 1c52fb40b25b2cef98a2c99d30d6163186bc320f57054cde0c22d9d83d30b724
+    decision/taskloop-fit-fixture#keep-fixture: fee58a844bbd9cac9fc728a4de00ff7f1cbe756624b89a864406dcf0f20ad3e2
+  authority:
+    decision/word-senses:
+      owner: owner
+      grants: {}
+    decision/system-word:
+      owner: owner
+      grants: {}
+    decision/taskloop-fit-fixture:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/word-senses
+      lines:
+      - 'decision/word-senses: "The term `card` means an item of a review round, yet many uses mean a board card; board and Fable have no term. How are two senses kept apart?"'
+      - '  Common effects: none'
+      - '  Option split-terms: "Each second sense becomes its own term (board card, review card); the bare word in text is then work in the areas where both live" [proposed]'
+      - '    Proposal: {"chose": "split-terms", "heard": "Find every similar case and fix it all; preventive detection is our constitution.", "why": "Two meanings need two words; the glossary already owns words."}'
+      - '    Reviewed option: {"id": "split-terms", "label": "Each second sense becomes its own term (board card, review card); the bare word in text is then work in the areas where both live"}'
+      - '    Additional effects: none'
+      - '  Option collocations: "Each term lists the phrases of its other senses; ogy reports the bare word outside them"'
+      - '    Reviewed option: {"id": "collocations", "label": "Each term lists the phrases of its other senses; ogy reports the bare word outside them"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "As today"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "language", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/system-word
+      lines:
+      - 'decision/system-word: "If the ontology gains a kind for one thing the owner ships and names (the engine, the board), is it called system, product or program?"'
+      - '  Common effects: none'
+      - '  Option system: "`system`: like a C4 software system"'
+      - '    Reviewed option: {"id": "system", "label": "`system`: like a C4 software system"}'
+      - '    Additional effects: none'
+      - '  Option product: "`product`: the word the layer already has"'
+      - '    Reviewed option: {"id": "product", "label": "`product`: the word the layer already has"}'
+      - '    Additional effects: none'
+      - '  Option program: "`program`: the nature of an actor we do not ship"'
+      - '    Reviewed option: {"id": "program", "label": "`program`: the nature of an actor we do not ship"}'
+      - '    Additional effects: none'
+      - '  Option container: "container: the C4 word for one thing shipped inside a bigger system (the CLI, the board, the MCP server of ogy); one level only, no nesting field until a second level has a real case"'
+      - '    Reviewed option: {"id": "container", "label": "container: the C4 word for one thing shipped inside a bigger system (the CLI, the board, the MCP server of ogy); one level only, no nesting field until a second level has a real case"}'
+      - '    Additional effects: none'
+      - "  Option none-yet: \"No kind yet: `system` already means the product in \\\"system step\\\" and someone else's program in \\\"outside system\\\"; ask again when one knowledge base holds two shipped things that share no handler\" [proposed]"
+      - '    Proposal: {"chose": "none-yet", "why": "One real case (ogy); the CLI, MCP and board are areas of one shipped command set; `system` already means two opposite things in 7 kind files (Fable, final review 2026-11-24)."}'
+      - "    Reviewed option: {\"id\": \"none-yet\", \"label\": \"No kind yet: `system` already means the product in \\\"system step\\\" and someone else's program in \\\"outside system\\\"; ask again when one knowledge base holds two shipped things that share no handler\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/taskloop-fit-fixture
+      lines:
+      - 'decision/taskloop-fit-fixture: "Once examples/task-loop exists, does tests/fixtures/taskloop-fit stay?"'
+      - '  Common effects: none'
+      - "  Option replace: \"examples/task-loop lands first with the land and claim areas; then the fixture goes in the same change that rewrites test_examples.py, which pins per example folder only that it loads and that check finds nothing but terms awaiting the owner's yes. No entry counts, no exact addresses\" [proposed]"
+      - '    Proposal: {"chose": "replace", "heard": "The fixture may be removed and replaced with examples.", "why": "Two copies of one product drift; a pinned count freezes design input."}'
+      - "    Reviewed option: {\"id\": \"replace\", \"label\": \"examples/task-loop lands first with the land and claim areas; then the fixture goes in the same change that rewrites test_examples.py, which pins per example folder only that it loads and that check finds nothing but terms awaiting the owner's yes. No entry counts, no exact addresses\"}"
+      - '    Additional effects: none'
+      - '  Option both: "Keep the fixture and the example; two copies of one product"'
+      - '    Reviewed option: {"id": "both", "label": "Keep the fixture and the example; two copies of one product"}'
+      - '    Additional effects: none'
+      - '  Option keep-fixture: "Keep only the fixture"'
+      - '    Reviewed option: {"id": "keep-fixture", "label": "Keep only the fixture"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 0688823f64e4af66e5c6945277d7b1b4a1c92e170036e3124197fade387d0e67
+at: '2026-12-18T14:41:55.461013+00:00'
+binding: b59ce1fa3c0209182fac403695232ad2a104efe323c8d71f4a1bf7fc64c54e92

@@ -9,6 +9,8 @@ options:
   label: Hide the pick everywhere until asked
 - id: show-all
   label: Show the pick everywhere
+- id: dropped
+  label: 'Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: hide-business
-  why: Business questions are the owner's own judgement and the pick would anchor it; technical ones are where the owner already follows the agent.
+  chose: dropped
+  why: "The owner dropped this card in guided round 7: the question belongs to v1's board and view building, which are retired."
