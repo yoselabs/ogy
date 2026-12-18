@@ -2,3 +2,12 @@ id: mcp-is-the-ogy-mcp-command
 kind: decision
 area: mcp
 says: The MCP server is the subcommand `ogy mcp` of the CLI.
+options:
+- id: keep
+  label: 'Keep the rule: The MCP server is the subcommand `ogy mcp` of the CLI.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: One subcommand starts the MCP server, so there is one place to find it.
+  heard: He took the recommended option on all 39 cards Fable cleared, this rule among them

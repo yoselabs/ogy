@@ -5,3 +5,8 @@ says: Every entry lives under a layer folder, product or software, then an area;
 src:
 - location: src/ogy/layout.py#locate
   revision: unknown
+options:
+- id: keep
+  label: 'Keep the rule: Every entry lives under a layer folder, product or software, then an area; the ontology enforces it and nothing skips it.'
+- id: drop
+  label: No such rule.

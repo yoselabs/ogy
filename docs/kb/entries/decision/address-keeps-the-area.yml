@@ -2,3 +2,8 @@ id: address-keeps-the-area
 kind: decision
 area: storage
 says: 'Every address names its area: <layer>/<area>/<kind>/<id>; a part adds its kind and key.'
+options:
+- id: keep
+  label: 'Keep the rule: Every address names its area: <layer>/<area>/<kind>/<id>; a part adds its kind and key.'
+- id: drop
+  label: No such rule.

@@ -1,0 +1,28 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/task-is-labelled: 0dbf0e0a1651973cb19391ff96931dc56fd5fab7b0ae94c6830271d74dd4c426
+after:
+  decision/task-is-labelled: d1c5f68d2a1f852982702be6aba872d93a97157fe658155b1dc916a5fa3dfb3a
+base:
+  decision/task-is-labelled:
+    id: task-is-labelled
+    kind: decision
+    area: inspection
+    says: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.
+    options:
+    - id: keep
+      label: "Keep the rule: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label."
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: keep
+      heard: 'He said yes: tasks the sync creates or holds by key carry the label kb'
+      why: A label lets the sync touch only its own tasks.
+follows:
+- event: 12b320f09be949b0bccb48387a711c98
+  target: decision/task-is-labelled
+at: '2026-12-18T04:41:52.392108+00:00'

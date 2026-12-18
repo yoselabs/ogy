@@ -1,0 +1,28 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/sync-logs-its-changes: d22d711b8c8d1e377c5e126c862ca49226c996826190ab51081ba9e9b5b083ea
+after:
+  decision/sync-logs-its-changes: 700d8a2e5c14269cff9eafbbafacb4988075839c70633c5b80286937bb6a3347
+base:
+  decision/sync-logs-its-changes:
+    id: sync-logs-its-changes
+    kind: decision
+    area: inspection
+    says: "`just tasks --apply` prints on stdout one line per task it created, rewrote or closed, and per error it found, with the task's id and the work item's key; a move shows as one close and one create. It writes no comment to log a change; a task's history is the tracker's own record of its rewritten text (`bd history <id>` today)."
+    options:
+    - id: keep
+      label: "Keep the rule: `just tasks --apply` prints on stdout one line per task it created, rewrote or closed, and per error it found, with the task's id and the work item's key; a move shows as one close and one create. It writes no comment to log a change; a task's history is the tracker's own record of its rewritten text (`bd history <id>` today)."
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: keep
+      heard: "He said yes: the log is printed and the tracker's own history keeps each task's past text"
+      why: A printed line per change gives a record without writing comments into the tracker.
+follows:
+- event: ebf5170c4c8e420eb9dd34a2c280032b
+  target: decision/sync-logs-its-changes
+at: '2026-12-18T04:41:52.389173+00:00'

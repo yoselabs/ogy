@@ -1,0 +1,30 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/task-label-is-a-value: b8ff54a2961d503cadded468b6d63a41bdc5442d2dad944810f57644cb8349dd
+after:
+  decision/task-label-is-a-value: 96a13a31a1910d4db10b2faf2698b050bfd10a3bf3b29e2588a01b6fe29e58bb
+base:
+  decision/task-label-is-a-value:
+    id: task-label-is-a-value
+    kind: decision
+    area: inspection
+    says: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.
+    applies_to:
+    - parameter/task-label
+    options:
+    - id: keep
+      label: 'Keep the rule: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.'
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: keep
+      heard: 'He said yes: tasks the sync creates or holds by key carry the label kb'
+      why: A label written in code would drift from the one declared.
+follows:
+- event: 12b320f09be949b0bccb48387a711c98
+  target: decision/task-label-is-a-value
+at: '2026-12-18T04:41:52.393584+00:00'

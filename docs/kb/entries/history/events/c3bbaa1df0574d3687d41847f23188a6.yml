@@ -1,0 +1,30 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/agent-hooks-print-what-is-owed: 9bd5f7c801f714ea92bac0e989a3832c25e333736ccbfceaa3ee190ad27a2281
+after:
+  decision/agent-hooks-print-what-is-owed: a18f3282a29b7be9f17b709242090404c5302c6a8e892b3d792d2de71a77265b
+base:
+  decision/agent-hooks-print-what-is-owed:
+    id: agent-hooks-print-what-is-owed
+    kind: decision
+    area: capture
+    says: Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix.
+    applies_to:
+    - term/entry
+    options:
+    - id: keep
+      label: 'Keep the rule: Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix.'
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: keep
+      heard: He agreed to the agent hooks and wanted their output kept short for AI readers
+      why: The agent is told at the start what is owed and cannot stop while a fixable finding is left.
+follows:
+- event: 835f695e9119437b868652cadbd45517
+  target: decision/agent-hooks-print-what-is-owed
+at: '2026-12-18T04:41:52.377511+00:00'

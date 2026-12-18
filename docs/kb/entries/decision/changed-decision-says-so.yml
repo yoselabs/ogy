@@ -13,3 +13,12 @@ src:
   revision: unknown
 applies_to:
 - term/decision
+options:
+- id: keep
+  label: 'Keep the rule: A decision a later one links with `changes` prints as changed by it wherever it prints, and an entry citing it in `because` is work.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: A reader of a decision must see that a later one changed it.
+  heard: He said yes to all eight recommendations on write safety, this rule among them

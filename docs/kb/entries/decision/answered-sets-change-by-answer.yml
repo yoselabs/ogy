@@ -7,3 +7,12 @@ src:
   revision: unknown
 applies_to:
 - term/decision
+options:
+- id: keep
+  label: 'Keep the rule: `ogy check --base` refuses a chosen option whose `sets` differ in effect from the base when no answer newer than the base was given; a `null` added for an entry neither side holds, that another option of the decision sets, is no difference; a dropped `null` is a difference.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: An answered decision's effects should change only by a new answer, not by a quiet edit.
+  heard: 'He said yes: adding a null for an entry nobody holds is no edit, and a dropped null stays refused'

@@ -2,3 +2,12 @@ id: built-record-lives-under-built
 kind: decision
 area: storage
 says: The built record lives under built/, one file per source file, written only by the tool; ogy show and the library join it to the entry.
+options:
+- id: keep
+  label: 'Keep the rule: The built record lives under built/, one file per source file, written only by the tool; ogy show and the library join it to the entry.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: Keeping the built record in one place, written only by the tool, stops it drifting from hand edits.
+  heard: He chose to keep the built record under built

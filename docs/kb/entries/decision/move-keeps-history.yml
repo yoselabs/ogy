@@ -2,3 +2,8 @@ id: move-keeps-history
 kind: decision
 area: storage
 says: A move keeps the kind and id, names the new address wherever the old one was in the same write, and is never a removal.
+options:
+- id: keep
+  label: 'Keep the rule: A move keeps the kind and id, names the new address wherever the old one was in the same write, and is never a removal.'
+- id: drop
+  label: No such rule.

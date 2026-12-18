@@ -5,3 +5,12 @@ says: ogy show, the MCP tools and the board name each reverse link only by the w
 because:
 - decision/derived-relations-declared
 - decision/one-owner-per-fact
+options:
+- id: keep
+  label: 'Keep the rule: ogy show, the MCP tools and the board name each reverse link only by the word of the field it came from.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: Naming a reverse link by its field word keeps it readable without a second vocabulary.
+  heard: He agreed to the twenty cards the review found true or resting on answers already given, this rule among them

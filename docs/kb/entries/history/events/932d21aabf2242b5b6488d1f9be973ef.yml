@@ -1,0 +1,37 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/bulk-reply-levels: 0e27adba6a0ffab5e4e43192bf3c9e36ebcccf9833b82e3f1f72408d7930ce4e
+after:
+  decision/bulk-reply-levels: 783a34e200e97e5c3300e15ab5c5cc8c88f4d3947f921ec279a74404afb4d533
+base:
+  decision/bulk-reply-levels:
+    id: bulk-reply-levels
+    kind: decision
+    area: review
+    says: Which review cards a bare yes, yes all or only their own yes takes is one table of signal to level; a new signal is a row in it.
+    src:
+    - location: src/ogy/levels.py#level
+      revision: unknown
+    - location: src/ogy/levels.py#why_not
+      revision: unknown
+    - location: src/ogy/levels.py#entry_signals
+      revision: unknown
+    applies_to:
+    - term/review-round
+    options:
+    - id: keep
+      label: 'Keep the rule: Which review cards a bare yes, yes all or only their own yes takes is one table of signal to level; a new signal is a row in it.'
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: keep
+      heard: He said yes to all eight recommendations on write safety, this rule among them
+      why: One table of signal to level keeps a bulk yes from taking a card it should not.
+follows:
+- event: 5e6c6d1863a04a4c9ade765611dfc28c
+  target: decision/bulk-reply-levels
+at: '2026-12-18T04:41:52.379076+00:00'

@@ -11,3 +11,12 @@ src:
   revision: unknown
 applies_to:
 - term/review-round
+options:
+- id: keep
+  label: 'Keep the rule: Which review cards a bare yes, yes all or only their own yes takes is one table of signal to level; a new signal is a row in it.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: One table of signal to level keeps a bulk yes from taking a card it should not.
+  heard: He said yes to all eight recommendations on write safety, this rule among them

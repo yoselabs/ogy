@@ -2,3 +2,8 @@ id: show-area-is-a-map
 kind: decision
 area: cli
 says: '`ogy show <layer>/<area>` prints the area as a map: its goals, capabilities, workflows, steps with the rules they follow, decisions and what they set, values, questions, and the entries that link nothing.'
+options:
+- id: keep
+  label: 'Keep the rule: `ogy show <layer>/<area>` prints the area as a map: its goals, capabilities, workflows, steps with the rules they follow, decisions and what they set, values, questions, and the entries that link nothing.'
+- id: drop
+  label: No such rule.
