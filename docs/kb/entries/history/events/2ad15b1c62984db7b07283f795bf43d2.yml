@@ -1,0 +1,93 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 3C3
+by: owner
+before:
+  decision/kb-is-docs-kb: 5ad8d8216e61ac1ea447abe3eef3ba3351cc6fb9c3b3831f9c46bc894866bf91
+after:
+  decision/kb-is-docs-kb: 5ad8d8216e61ac1ea447abe3eef3ba3351cc6fb9c3b3831f9c46bc894866bf91
+choice:
+  decision: decision/kb-is-docs-kb
+  option: drop
+said: 'Owner drops this rule: v3 reads any base folder, so the KB is not always docs/kb (guided round 3 group C3, 2026-12-18).'
+receipt:
+  cards:
+  - decision/kb-is-docs-kb
+  - decision/term-use-is-computed
+  - decision/slice-cut-is-measured
+  targets:
+    parameter/pilot-commits: 49852dc2249ea066d05e8c31f91dad315d9365265306b78f75f459376da8951f
+  effects:
+    decision/kb-is-docs-kb#keep: 46fe344a5adbde45204e3a6b79f599cafbea748d6e70dec38909519be2308841
+    decision/kb-is-docs-kb#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/term-use-is-computed#keep: 78f8303f51d665cf3beffbd2147c75de818ae288674f04605dfd021693d860e8
+    decision/term-use-is-computed#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/slice-cut-is-measured#keep: ed666d37fa6f0e80453d53eb71dd68ad96742dc6517ab169fe09c351bd7f0e4e
+    decision/slice-cut-is-measured#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+  authority:
+    decision/kb-is-docs-kb:
+      owner: owner
+      grants: {}
+    decision/term-use-is-computed:
+      owner: owner
+      grants: {}
+    decision/slice-cut-is-measured:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/kb-is-docs-kb
+      lines:
+      - 'decision/kb-is-docs-kb: "The knowledge base is always the folder docs/kb of the repository; no flag or setting moves it."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: The knowledge base is always the folder docs/kb of the repository; no flag or setting moves it."'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: The knowledge base is always the folder docs/kb of the repository; no flag or setting moves it."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "storage", "src": [{"location": "src/ogy/source.py#KB_DIR", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/term-use-is-computed
+      lines:
+      - 'decision/term-use-is-computed: "A term keeps no sources. Where a term is used is computed from the sentences of the knowledge base, never from source code; a term that no area uses is an error."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: A term keeps no sources. Where a term is used is computed from the sentences of the knowledge base, never from source code; a term that no area uses is an error."'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: A term keeps no sources. Where a term is used is computed from the sentences of the knowledge base, never from source code; a term that no area uses is an error."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "language", "src": [{"location": "src/ogy/termuse.py#all_users", "revision": "unknown"}, {"location": "src/ogy/termuse.py#unused_terms", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/slice-cut-is-measured
+      lines:
+      - 'decision/slice-cut-is-measured: "One area is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one area, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: One area is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one area, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it."'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: One area is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one area, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["parameter/pilot-commits"], "area": "structure"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    parameter/pilot-commits: {\"area\": \"structure\", \"because\": [\"decision/slice-cut-proof\"], \"id\": \"pilot-commits\", \"kind\": \"parameter\", \"says\": \"How many code commits follow the pilot area's move before the cut is measured.\", \"unit\": \"commits\", \"value\": 30}"
+      targets:
+      - parameter/pilot-commits
+  meaning: 5c36a05ac88f9df7bd40dd986cea3c4f5a1374ec0b19541a84dcb7e3b565685a
+at: '2026-12-18T05:49:33.442247+00:00'
+binding: a8517194cd546db0a7abcf1cfd3e4c2864a181c81a2f40b6115e57e62b168b83

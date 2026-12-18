@@ -1,0 +1,354 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 3C
+by: owner
+before:
+  decision/agents-edit-only-through-ogy: 9ac678c50fdce9b831dd64d29e2c834e19ee19b19c79c5e75c30cb38b929be01
+after:
+  decision/agents-edit-only-through-ogy: 9ac678c50fdce9b831dd64d29e2c834e19ee19b19c79c5e75c30cb38b929be01
+choice:
+  decision: decision/agents-edit-only-through-ogy
+  option: keep
+said: 'Owner keeps this rule: it still matches how ogy works (guided round 3 group C1, 2026-12-18).'
+receipt:
+  cards:
+  - decision/agents-edit-only-through-ogy
+  - decision/no-stored-words
+  - decision/move-keeps-history
+  - decision/write-is-put-back-on-a-new-error
+  - decision/removed-entry-is-restored-by-proposal
+  - decision/agreement-lives-on-the-entry
+  - decision/init-and-mcp-are-no-tools
+  - decision/one-mention-path
+  - decision/show-area-is-a-map
+  - decision/address-keeps-the-area
+  - decision/layers-are-mandatory
+  - decision/workflow-start-is-computed
+  - decision/rename-is-a-move
+  - decision/answer-and-reply-are-public
+  - decision/area-named-like-the-product-is-an-error
+  targets: {}
+  effects:
+    decision/agents-edit-only-through-ogy#keep: abb52d8442b440f5927023447670597838dde32bd00d1d2928b41400cb23da01
+    decision/agents-edit-only-through-ogy#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/no-stored-words#keep: edc76408fa7aa974d3fe208282ac61c9b009f3103e042a0006eab8151989f989
+    decision/no-stored-words#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/move-keeps-history#keep: 3f2cab456f12c3f950158a134ad9b36ae61701665a2afda8d10e4491521fffe0
+    decision/move-keeps-history#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/write-is-put-back-on-a-new-error#keep: beec284bc163d8806cd06d8781aa53d108191b006974e7a12a73a3f89394200f
+    decision/write-is-put-back-on-a-new-error#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/removed-entry-is-restored-by-proposal#keep: 6f6ac103e4c694648cb73ca8c6df29a377a94853603b24c822d880e3b564c032
+    decision/removed-entry-is-restored-by-proposal#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/agreement-lives-on-the-entry#keep: 8ba4f34d375c8ecfaeb7c235eb1453bfbe5d2ee36b317d8dc1a1ca7097de55ca
+    decision/agreement-lives-on-the-entry#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/init-and-mcp-are-no-tools#keep: 87e6684d738b98373725f845e1b48e39fc873b643301ebe721748d76c469bd20
+    decision/init-and-mcp-are-no-tools#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/one-mention-path#keep: 2c1171ba5bf5cc991168f11de0cd904928ac4727da55ece11646e5610f50bc59
+    decision/one-mention-path#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/show-area-is-a-map#keep: e35bb39040ba71dfdd9c11bbcc057858242d897a1ea022be9b0a77e6ede07a08
+    decision/show-area-is-a-map#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/address-keeps-the-area#keep: 7aae7d270de13a9d0ad3fff0d684ca6ab9a53f5493ebb136e91755c400f737d5
+    decision/address-keeps-the-area#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/layers-are-mandatory#keep: b55076397a53e71da6fa7aaeab401206831b6d71bb842589c6622be434ebf7d7
+    decision/layers-are-mandatory#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/workflow-start-is-computed#keep: fc96fcf268419f5d3273644d150dfdb07d11cb8bcdd42adbcbc814bfd414ea23
+    decision/workflow-start-is-computed#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/rename-is-a-move#keep: dbd989075e494ee2b3b3c5aaf56b869321ea69f11b7aa8fa9e7665c7153e02ab
+    decision/rename-is-a-move#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/answer-and-reply-are-public#keep: 929fd0d5efb18c0be40c854789cfa9d93151c48212c43b8fb974e4535374acf5
+    decision/answer-and-reply-are-public#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/area-named-like-the-product-is-an-error#keep: a5dd49adbda8b55591db2c527002c2546fe68ae2c8a0de9e840a53abba8926f9
+    decision/area-named-like-the-product-is-an-error#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+  authority:
+    decision/agents-edit-only-through-ogy:
+      owner: owner
+      grants: {}
+    decision/no-stored-words:
+      owner: owner
+      grants: {}
+    decision/move-keeps-history:
+      owner: owner
+      grants: {}
+    decision/write-is-put-back-on-a-new-error:
+      owner: owner
+      grants: {}
+    decision/removed-entry-is-restored-by-proposal:
+      owner: owner
+      grants: {}
+    decision/agreement-lives-on-the-entry:
+      owner: owner
+      grants: {}
+    decision/init-and-mcp-are-no-tools:
+      owner: owner
+      grants: {}
+    decision/one-mention-path:
+      owner: owner
+      grants: {}
+    decision/show-area-is-a-map:
+      owner: owner
+      grants: {}
+    decision/address-keeps-the-area:
+      owner: owner
+      grants: {}
+    decision/layers-are-mandatory:
+      owner: owner
+      grants: {}
+    decision/workflow-start-is-computed:
+      owner: owner
+      grants: {}
+    decision/rename-is-a-move:
+      owner: owner
+      grants: {}
+    decision/answer-and-reply-are-public:
+      owner: owner
+      grants: {}
+    decision/area-named-like-the-product-is-an-error:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/agents-edit-only-through-ogy
+      lines:
+      - 'decision/agents-edit-only-through-ogy: "An agent changes the knowledge base only through ogy (CLI or MCP) and reads it through ogy."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: An agent changes the knowledge base only through ogy (CLI or MCP) and reads it through ogy."'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: An agent changes the knowledge base only through ogy (CLI or MCP) and reads it through ogy."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "src": [{"location": "src/ogy/init.py#_deny", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/no-stored-words
+      lines:
+      - "decision/no-stored-words: \"ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated).\""
+      - '  Common effects: none'
+      - "  Option keep: \"Keep the rule: ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated).\""
+      - "    Reviewed option: {\"id\": \"keep\", \"label\": \"Keep the rule: ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated).\"}"
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "capture"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/move-keeps-history
+      lines:
+      - 'decision/move-keeps-history: "A move keeps the kind and id, names the new address wherever the old one was in the same write, and is never a removal."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: A move keeps the kind and id, names the new address wherever the old one was in the same write, and is never a removal."'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: A move keeps the kind and id, names the new address wherever the old one was in the same write, and is never a removal."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "storage"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/write-is-put-back-on-a-new-error
+      lines:
+      - "decision/write-is-put-back-on-a-new-error: \"A write that adds a finding anywhere in the knowledge base puts every file back and is refused; a term that waits for the owner's agreement is no reason to refuse it.\""
+      - '  Common effects: none'
+      - "  Option keep: \"Keep the rule: A write that adds a finding anywhere in the knowledge base puts every file back and is refused; a term that waits for the owner's agreement is no reason to refuse it.\""
+      - "    Reviewed option: {\"id\": \"keep\", \"label\": \"Keep the rule: A write that adds a finding anywhere in the knowledge base puts every file back and is refused; a term that waits for the owner's agreement is no reason to refuse it.\"}"
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/write-refuses-any-new-finding"], "src": [{"location": "src/ogy/writes.py#commit", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/removed-entry-is-restored-by-proposal
+      lines:
+      - "decision/removed-entry-is-restored-by-proposal: \"A removed entry is brought back only by an agent's proposal built from its snapshot and Git, and by the owner's decision under a new id.\""
+      - '  Common effects: none'
+      - "  Option keep: \"Keep the rule: A removed entry is brought back only by an agent's proposal built from its snapshot and Git, and by the owner's decision under a new id.\""
+      - "    Reviewed option: {\"id\": \"keep\", \"label\": \"Keep the rule: A removed entry is brought back only by an agent's proposal built from its snapshot and Git, and by the owner's decision under a new id.\"}"
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/agreement-lives-on-the-entry
+      lines:
+      - "decision/agreement-lives-on-the-entry: \"A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it.\""
+      - '  Common effects: none'
+      - "  Option keep: \"Keep the rule: A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it.\""
+      - "    Reviewed option: {\"id\": \"keep\", \"label\": \"Keep the rule: A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it.\"}"
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/init-and-mcp-are-no-tools
+      lines:
+      - 'decision/init-and-mcp-are-no-tools: "`ogy init`, `ogy mcp`, `ogy hook` and `ogy serve` are no MCP tools; the other commands become tools generated from the CLI and return the same operation results."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: `ogy init`, `ogy mcp`, `ogy hook` and `ogy serve` are no MCP tools; the other commands become tools generated from the CLI and return the same operation results."'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: `ogy init`, `ogy mcp`, `ogy hook` and `ogy serve` are no MCP tools; the other commands become tools generated from the CLI and return the same operation results."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "mcp", "because": ["decision/view-command-contract"], "src": [{"location": "src/ogy/mcp_server.py#NO_TOOL", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/one-mention-path
+      lines:
+      - 'decision/one-mention-path: "Every structured entry mention, including a heading, uses the same identity token with its canonical icon, title, full address and navigation action; context adds the field name beside it and cannot replace its identity with raw text."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: Every structured entry mention, including a heading, uses the same identity token with its canonical icon, title, full address and navigation action; context adds the field name beside it and cannot replace its identity with raw text."'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: Every structured entry mention, including a heading, uses the same identity token with its canonical icon, title, full address and navigation action; context adds the field name beside it and cannot replace its identity with raw text."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "viewing", "because": ["decision/board-is-product", "decision/board-read-model-home"], "src": [{"location": "docs/design/board/labs/lab29b/FEEDBACK.md#owner-feedback-on-lab-28-that-lab-29b-must-address-paraphrased-his-raw-words-docsthoughtsowner-inputsmd-and-transcript-lines-3221-3371-3452-4058", "revision": "44b841f8ba6e3dc9b562bd8906524977144d91e0"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/show-area-is-a-map
+      lines:
+      - 'decision/show-area-is-a-map: "`ogy show <layer>/<area>` prints the area as a map: its goals, capabilities, workflows, steps with the rules they follow, decisions and what they set, values, questions, and the entries that link nothing."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: `ogy show <layer>/<area>` prints the area as a map: its goals, capabilities, workflows, steps with the rules they follow, decisions and what they set, values, questions, and the entries that link nothing."'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: `ogy show <layer>/<area>` prints the area as a map: its goals, capabilities, workflows, steps with the rules they follow, decisions and what they set, values, questions, and the entries that link nothing."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/address-keeps-the-area
+      lines:
+      - 'decision/address-keeps-the-area: "Every address names its area: <layer>/<area>/<kind>/<id>; a part adds its kind and key."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: Every address names its area: <layer>/<area>/<kind>/<id>; a part adds its kind and key."'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: Every address names its area: <layer>/<area>/<kind>/<id>; a part adds its kind and key."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "storage"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/layers-are-mandatory
+      lines:
+      - 'decision/layers-are-mandatory: "Every entry lives under a layer folder, product or software, then an area; the ontology enforces it and nothing skips it."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: Every entry lives under a layer folder, product or software, then an area; the ontology enforces it and nothing skips it."'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: Every entry lives under a layer folder, product or software, then an area; the ontology enforces it and nothing skips it."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "storage", "src": [{"location": "src/ogy/layout.py#locate", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/workflow-start-is-computed
+      lines:
+      - 'decision/workflow-start-is-computed: "No workflow declares who starts it: an actor on its first step, a schedule, an event, or a then or calls from a started workflow starts it, and a workflow nothing starts is an error."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: No workflow declares who starts it: an actor on its first step, a schedule, an event, or a then or calls from a started workflow starts it, and a workflow nothing starts is an error."'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: No workflow declares who starts it: an actor on its first step, a schedule, an event, or a then or calls from a started workflow starts it, and a workflow nothing starts is an error."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "src": [{"location": "src/ogy/flowcheck.py#orphans", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/rename-is-a-move
+      lines:
+      - 'decision/rename-is-a-move: "`ogy move` to a full address of the same kind gives an entry a new id: every address naming it follows in the same write, and check --base pairs the old and new id by meaning."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: `ogy move` to a full address of the same kind gives an entry a new id: every address naming it follows in the same write, and check --base pairs the old and new id by meaning."'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: `ogy move` to a full address of the same kind gives an entry a new id: every address naming it follows in the same write, and check --base pairs the old and new id by meaning."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "storage", "src": [{"location": "src/ogy/relocate.py#destination", "revision": "unknown"}, {"location": "src/ogy/moves.py#detect", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/answer-and-reply-are-public
+      lines:
+      - 'decision/answer-and-reply-are-public: "`answer` and `reply` are the public commands for what a person said; there is no `message` and no `agree` command; a review round is the only road to agreement."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: `answer` and `reply` are the public commands for what a person said; there is no `message` and no `agree` command; a review round is the only road to agreement."'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: `answer` and `reply` are the public commands for what a person said; there is no `message` and no `agree` command; a review round is the only road to agreement."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli", "src": [{"location": "src/ogy/cli.py#_writes", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/area-named-like-the-product-is-an-error
+      lines:
+      - 'decision/area-named-like-the-product-is-an-error: "An area named like the repository is a finding of check (product-area), as every finding is: check prints no warnings."'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: An area named like the repository is a finding of check (product-area), as every finding is: check prints no warnings."'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: An area named like the repository is a finding of check (product-area), as every finding is: check prints no warnings."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "checks", "src": [{"location": "src/ogy/coverage.py#product_areas", "revision": "unknown"}]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 87f28a2c31c5e7143dd229d5767db29a75babe4be2b58837870088cc16ba2d94
+at: '2026-12-18T05:26:50.857356+00:00'
+binding: 4866bcfa91a8300704e36116c382a36bedae5f3e684b445f2e246de9ab250f54
