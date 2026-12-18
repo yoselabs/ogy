@@ -7,6 +7,8 @@ options:
   label: "One screen: list in, review card to answer, the decision's history beside it"
 - id: keep-three
   label: Keep the three screens as built
+- id: dropped
+  label: 'Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: one-screen
-  why: The same question reads the same way wherever the owner meets it, and one rule for the pick holds at every door.
+  chose: dropped
+  why: "The owner dropped this card in guided round 7: the question belongs to v1's board and view building, which are retired."

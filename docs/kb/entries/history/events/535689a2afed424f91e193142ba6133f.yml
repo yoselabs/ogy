@@ -1,0 +1,183 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 7
+by: owner
+before:
+  decision/ai-pick-on-business-questions: d1b20e93e07e73aa89299f8af1450dcaa1cf6b0a43b5d261064b2edcf076f18f
+after:
+  decision/ai-pick-on-business-questions: d1b20e93e07e73aa89299f8af1450dcaa1cf6b0a43b5d261064b2edcf076f18f
+choice:
+  decision: decision/ai-pick-on-business-questions
+  option: dropped
+said: Owner drops the v1 board and review-screen cards (G1).
+receipt:
+  cards:
+  - decision/one-decision-screen
+  - decision/ai-pick-on-business-questions
+  - decision/similar-decisions-strip
+  - decision/why-chain-on-board
+  - decision/v3-retire-sync-board
+  targets: {}
+  effects:
+    decision/one-decision-screen#one-screen: d47d2bd67289283c8675e7b4eb99fb21ece539f1acbf6cb5fc79249c6f37ad41
+    decision/one-decision-screen#keep-three: eb7175f13b1f91a32a0c232dba117bd2c92e838ea834eeece237818a42ee250b
+    decision/one-decision-screen#dropped: b1f610e8b8e2711d742d8bbd0c76565bf65e5815c2ef2ec318c5165109852286
+    decision/ai-pick-on-business-questions#hide-business: 5b2c18fb7de5d66f75e5a7bbb92bb5cea76b098e2943e867bb4e2a6e27275174
+    decision/ai-pick-on-business-questions#hide-all: a9a59de4cab80be87f306f7575e96640dbebf902664b11cf465e4a3eb6aab0d7
+    decision/ai-pick-on-business-questions#show-all: eae502192d532117e995556e02a17d10fdf71f72beef6d83a19e10233812e83c
+    decision/ai-pick-on-business-questions#dropped: b1f610e8b8e2711d742d8bbd0c76565bf65e5815c2ef2ec318c5165109852286
+    decision/similar-decisions-strip#rename: ceb7db89af9dbc5edb3e3dcda61af04a5cb9dd5182dc13091288884ab692e4d7
+    decision/similar-decisions-strip#remove: e3aae983a492d180792321d4e50b6a8e9249ec959f7db30b17f3aede0e9b0110
+    decision/similar-decisions-strip#tune: 45fe89bbf388630427a44feac9a4cc07360f06a08ef43e00ec403f4d26cec344
+    decision/similar-decisions-strip#dropped: b1f610e8b8e2711d742d8bbd0c76565bf65e5815c2ef2ec318c5165109852286
+    decision/why-chain-on-board#expose-existing: 620808e5388c0a045d2a6624f5ed9bda0173d9f361852e4c68faf24807e8c39a
+    decision/why-chain-on-board#goal-pain: ba3bcd86909c2af73efd085e05900169c1905c4d20d7fdce7e97ca2a832617e4
+    decision/why-chain-on-board#problem-kind: 531c4da4fc88d0c24edb8fc8963301c410137d20e97dfdc11a52a88577ec7c93
+    decision/why-chain-on-board#pain-and-trace: 1c4e5d1f3f4ce4e7ab05332543de059e227bd519c90a7d412f88440f733b78ff
+    decision/why-chain-on-board#pains-list: bb167ffaf03a3a7ea4ae8e287fe7f785aa13cdd7a2b885fd7ca11847dc19a1d5
+    decision/why-chain-on-board#because-decisions: 46c57b5ec300587c704b760158fad75d168fe3c79aeb14842e31f73a6060398d
+    decision/why-chain-on-board#pain-entries: 51a5a4422c65cd4d6ba265d0696c974cf66a35e68dd6fdf44816783537a0dcc1
+    decision/why-chain-on-board#dropped: b1f610e8b8e2711d742d8bbd0c76565bf65e5815c2ef2ec318c5165109852286
+    decision/v3-retire-sync-board#retire: c6415ed955dba913a7182e988b6a5d7801077e0a3498f0df615de7054abf3aeb
+    decision/v3-retire-sync-board#port: 788ff7a8643068c6abc1a4fa1b897092a6be3a8d39192ea1be17be94afbd83a1
+  authority:
+    decision/one-decision-screen:
+      owner: owner
+      grants: {}
+    decision/ai-pick-on-business-questions:
+      owner: owner
+      grants: {}
+    decision/similar-decisions-strip:
+      owner: owner
+      grants: {}
+    decision/why-chain-on-board:
+      owner: owner
+      grants: {}
+    decision/v3-retire-sync-board:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/one-decision-screen
+      lines:
+      - "decision/one-decision-screen: \"Are the waiting list, the decision page and the review flow merged into one screen: a list to enter, a card to answer, one rule for the AI's pick, and the decision's own earlier answers beside it?\""
+      - '  Common effects: none'
+      - "  Option one-screen: \"One screen: list in, review card to answer, the decision's history beside it\""
+      - "    Reviewed option: {\"id\": \"one-screen\", \"label\": \"One screen: list in, review card to answer, the decision's history beside it\"}"
+      - '    Additional effects: none'
+      - '  Option keep-three: "Keep the three screens as built"'
+      - '    Reviewed option: {"id": "keep-three", "label": "Keep the three screens as built"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set" [proposed]'
+      - "    Proposal: {\"chose\": \"dropped\", \"why\": \"The owner dropped this card in guided round 7: the question belongs to v1's board and view building, which are retired.\"}"
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/ai-pick-on-business-questions
+      lines:
+      - "decision/ai-pick-on-business-questions: \"On the decision screen, is the AI's pick hidden until asked for business questions and shown for technical ones, or hidden for all, or shown for all?\""
+      - '  Common effects: none'
+      - '  Option hide-business: "Hide the pick on product-layer questions, show it on software-layer ones"'
+      - '    Reviewed option: {"id": "hide-business", "label": "Hide the pick on product-layer questions, show it on software-layer ones"}'
+      - '    Additional effects: none'
+      - '  Option hide-all: "Hide the pick everywhere until asked"'
+      - '    Reviewed option: {"id": "hide-all", "label": "Hide the pick everywhere until asked"}'
+      - '    Additional effects: none'
+      - '  Option show-all: "Show the pick everywhere"'
+      - '    Reviewed option: {"id": "show-all", "label": "Show the pick everywhere"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set" [proposed]'
+      - "    Proposal: {\"chose\": \"dropped\", \"why\": \"The owner dropped this card in guided round 7: the question belongs to v1's board and view building, which are retired.\"}"
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/similar-decisions-strip
+      lines:
+      - "decision/similar-decisions-strip: \"Is the strip beside the review card renamed 'Asked together' and kept only as 'same note, same area', or removed, or kept and tuned?\""
+      - '  Common effects: none'
+      - "  Option rename: \"Rename it 'Asked together' and keep only same note and same area\""
+      - "    Reviewed option: {\"id\": \"rename\", \"label\": \"Rename it 'Asked together' and keep only same note and same area\"}"
+      - '    Additional effects: none'
+      - '  Option remove: "Remove the strip"'
+      - '    Reviewed option: {"id": "remove", "label": "Remove the strip"}'
+      - '    Additional effects: none'
+      - '  Option tune: "Keep it and tune the browser-side scorer"'
+      - '    Reviewed option: {"id": "tune", "label": "Keep it and tune the browser-side scorer"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set" [proposed]'
+      - "    Proposal: {\"chose\": \"dropped\", \"why\": \"The owner dropped this card in guided round 7: the question belongs to v1's board and view building, which are retired.\"}"
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/why-chain-on-board
+      lines:
+      - 'decision/why-chain-on-board: "For the question what problem a workflow solves, does ogy first show the chain it already has (goal text, capability, workflow) on the board, add an optional pain text to a goal, or add a new problem kind?"'
+      - '  Common effects: none'
+      - "  Option expose-existing: \"Expose the existing chain: goal text on the board, and need to goal to capability to workflow on a workflow's board card\""
+      - "    Reviewed option: {\"id\": \"expose-existing\", \"label\": \"Expose the existing chain: goal text on the board, and need to goal to capability to workflow on a workflow's board card\"}"
+      - '    Additional effects: none'
+      - '  Option goal-pain: "Also add an optional pain text to a goal, read by a missing-pain work check"'
+      - '    Reviewed option: {"id": "goal-pain", "label": "Also add an optional pain text to a goal, read by a missing-pain work check"}'
+      - '    Additional effects: none'
+      - '  Option problem-kind: "A new problem kind with its own evidence and review"'
+      - '    Reviewed option: {"id": "problem-kind", "label": "A new problem kind with its own evidence and review"}'
+      - '    Additional effects: none'
+      - '  Option pain-and-trace: "No new kind. A goal gains one optional text, `pain`: what goes wrong today for the actors it is for; a goal without it is work. A product workflow that realizes no capability, and is not called by one that does, is work. The board shows pain, goal, capability, workflow"'
+      - '    Reviewed option: {"id": "pain-and-trace", "label": "No new kind. A goal gains one optional text, `pain`: what goes wrong today for the actors it is for; a goal without it is work. A product workflow that realizes no capability, and is not called by one that does, is work. The board shows pain, goal, capability, workflow"}'
+      - '    Additional effects: none'
+      - '  Option pains-list: "No new top kind. A goal holds a list pains; each pain is a short paraphrase with when and where it was heard, added and never rewritten. A goal with no pain is work; a product workflow realizing no capability is work. The board shows pains, goal, capability, workflow"'
+      - '    Reviewed option: {"id": "pains-list", "label": "No new top kind. A goal holds a list pains; each pain is a short paraphrase with when and where it was heard, added and never rewritten. A goal with no pain is work; a product workflow realizing no capability is work. The board shows pains, goal, capability, workflow"}'
+      - '    Additional effects: none'
+      - '  Option because-decisions: "No new field. A pain lives in the context of the decision it raised; the goal cites that decision with because. The board shows, under a goal, each cited decision with its title, date and place, then capability and workflow. A goal citing none reads: purpose not recorded"'
+      - '    Reviewed option: {"id": "because-decisions", "label": "No new field. A pain lives in the context of the decision it raised; the goal cites that decision with because. The board shows, under a goal, each cited decision with its title, date and place, then capability and workflow. A goal citing none reads: purpose not recorded"}'
+      - '    Additional effects: none'
+      - '  Option pain-entries: "A pain is its own entry; a goal cites with because every pain it relieves. The board shows, under a goal, its pains with whether a person agreed, then the decisions, capability and workflow. A goal citing none reads: purpose not recorded"'
+      - '    Reviewed option: {"id": "pain-entries", "label": "A pain is its own entry; a goal cites with because every pain it relieves. The board shows, under a goal, its pains with whether a person agreed, then the decisions, capability and workflow. A goal citing none reads: purpose not recorded"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set" [proposed]'
+      - "    Proposal: {\"chose\": \"dropped\", \"why\": \"The owner dropped this card in guided round 7: the question belongs to v1's board and view building, which are retired.\"}"
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/v3-retire-sync-board
+      lines:
+      - 'decision/v3-retire-sync-board: "What happens to the tracker sync, the board, and the decisions waiting in v1 when v1 goes?"'
+      - '  Common effects: none'
+      - '  Option retire: "Retire the sync and the board with v1; waiting decisions convert as unanswered" [proposed]'
+      - '    Proposal: {"chose": "retire", "why": "One version of everything: neither is needed to capture or build, and the board can return later if still wanted."}'
+      - '    Reviewed option: {"id": "retire", "label": "Retire the sync and the board with v1; waiting decisions convert as unanswered"}'
+      - '    Additional effects: none'
+      - '  Option port: "Port the sync and the board to v3 before v1 goes"'
+      - '    Reviewed option: {"id": "port", "label": "Port the sync and the board to v3 before v1 goes"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/v3-proposed-sections"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 35cfe2f804aed2f9ec4be1ffd0f8c726c8d425485933e960182ba7882aef7bff
+at: '2026-12-18T14:35:55.104991+00:00'
+binding: a2ae59339b1feeb88749ac77562b7dbd0631d37728f2278eb6c396d486d72ee1

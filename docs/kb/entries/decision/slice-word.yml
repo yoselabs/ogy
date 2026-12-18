@@ -11,6 +11,6 @@ options:
 - id: use-area
   label: Use area for the code folder too; no second word
 proposal:
-  chose: keep-slice
-  why: 'Keeping the word costs nothing: other entries already use it and it can be dropped later without moving a folder. Waiting for a real confusion is this option.'
+  chose: use-area
+  why: The owner answered that the code folder of an area is also called area, with no second word.
   heard: Maybe drop the word slice and use the word area straight away, or it is too early to decide.

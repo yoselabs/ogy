@@ -18,5 +18,5 @@ options:
 - id: kind-guidance-owns
   label: "No rule entry: the kind files' guidance already owns where a term, an actor or an enum lives (area, actor, term and enum say so); the rule is removed with this decision as its reason"
 proposal:
-  chose: guidance-reworded
-  why: 'The answer in force is guidance, given under a delegation, and it matches what is built. Its sentence says `a set`, which is no kind (the kind is enum), and names two files, which storage-is-a-projection rules out. A chosen option is never edited, so the corrected sentence is a new option. Before: guidance.'
+  chose: kind-guidance-owns
+  why: The owner answered that the kind files' guidance owns where a shared entry lives, so no rule entry is kept.

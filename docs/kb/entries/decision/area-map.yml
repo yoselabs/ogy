@@ -13,7 +13,9 @@ options:
   sets:
     decision/show-area-is-a-map:
       says: Each area has a generated index file that lists its entries and their links; a person reads that file.
+- id: dropped
+  label: 'Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: map
-  why: One command reads the area from the entries themselves; a generated file is a second copy that drifts.
+  chose: dropped
+  why: "The owner dropped this card in guided round 7: the question belongs to v1's board and view building, which are retired."
   heard: Liked the map

@@ -9,6 +9,8 @@ options:
   label: Move both decisions to product/inspection (ogy move); the four entries then cite them with because
 - id: cite-a-pain
   label: They stay in software; the entries cite a pain or a goal
+- id: dropped
+  label: 'Dropped: the board, its views, maps and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: move-the-decisions
-  why: A decision about what users see belongs where users' promises live (principle layers-split-business-from-technical).
+  chose: dropped
+  why: "The owner dropped this card in guided round 7: the question belongs to v1's board and view building, which are retired."

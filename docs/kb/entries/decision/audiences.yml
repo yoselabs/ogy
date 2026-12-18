@@ -8,5 +8,5 @@ options:
 - id: not-now
   label: 'Not now: the four actors written on the earlier proposal (analyst, architect, engineer, operator) are removed; the actors that existed before stay'
 proposal:
-  chose: four-actors
-  why: Goals can then say for whom they are, with no new kind; adding them later is also cheap, so this is only worth doing if the owner wants goals named by audience.
+  chose: not-now
+  why: The owner answered not-now, so no actors are added.
