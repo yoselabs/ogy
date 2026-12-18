@@ -12,5 +12,5 @@ options:
 - id: dropped
   label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: product
-  why: 'The product layer already describes it: 3 workflows and 13 decisions. It shares handlers with the commands, so it is not a second shipped thing.'
+  chose: dropped
+  why: The owner answered dropped (2026-12-18), so the earlier pick product no longer stands.

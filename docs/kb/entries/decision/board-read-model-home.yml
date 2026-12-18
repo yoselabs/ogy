@@ -12,5 +12,5 @@ options:
 - id: dropped
   label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: software-viewing
-  why: How a screen renders is technical (principle layers-split-business-from-technical), and board-is-product already says so.
+  chose: dropped
+  why: The owner answered dropped (2026-12-18), so the earlier pick software-viewing no longer stands.

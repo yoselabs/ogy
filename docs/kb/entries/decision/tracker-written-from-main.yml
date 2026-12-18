@@ -11,6 +11,6 @@ options:
 - id: drop
   label: No such rule.
 proposal:
-  chose: keep
-  why: Writing the tracker from a side branch would record work that may never land.
+  chose: drop
+  why: The owner answered drop (2026-12-18), so the earlier pick keep no longer stands.
   heard: "He said yes: the tracker is written only from main's tip"

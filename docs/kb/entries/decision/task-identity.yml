@@ -24,5 +24,5 @@ options:
 - id: dropped
   label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: external-ref-code-key
-  why: 'Asked again for `product/inspection/decision/recheck-is-a-task`, which keys a task by what changed: one edit of a symbol that several entries name is one change, so it is one task, not one per entry. The rest of the answer in force stays.'
+  chose: dropped
+  why: The owner answered dropped (2026-12-18), so the earlier pick external-ref-code-key no longer stands.

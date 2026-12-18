@@ -12,5 +12,5 @@ options:
 - id: dropped
   label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: derived-index
-  why: It gives the speed and the live state the board needs and keeps Git as the truth, as a2kay does; a database as the truth would break reading and reviewing the knowledge base in Git.
+  chose: dropped
+  why: The owner answered dropped (2026-12-18), so the earlier pick derived-index no longer stands.

@@ -10,5 +10,5 @@ options:
 - id: dropped
   label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: laptop-board-phone-answers
-  why: Untested touch on a dense canvas is a promise nobody can check; answering is where a phone is useful.
+  chose: dropped
+  why: The owner answered dropped (2026-12-18), so the earlier pick laptop-board-phone-answers no longer stands.

@@ -10,6 +10,6 @@ options:
 - id: dropped
   label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: per-check
-  why: 'One check is one job: the same fix across its entries; a task per entry buries it.'
+  chose: dropped
+  why: The owner answered dropped (2026-12-18), so the earlier pick per-check no longer stands.
   heard: 'Group the text-check rows: one task per check'

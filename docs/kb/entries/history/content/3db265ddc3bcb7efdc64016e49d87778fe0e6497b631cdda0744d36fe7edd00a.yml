@@ -1,0 +1,16 @@
+id: board-is-product
+kind: decision
+area: inspection
+says: Is the board part of what ogy promises its owner and agents, or a tool used only to build ogy?
+options:
+- id: product
+  label: 'Product: board, `product/inspection/interface/entry-details`, view and `product/inspection/interface/view-server` live in product/inspection; both entities and each of the rules are judged one by one (what is promised moves, how it renders stays); handlers stay in software/viewing'
+- id: build-tool
+  label: 'A build tool: the board leaves the product layer, with the workflows whose actor is the owner'
+- id: own-kb
+  label: A second shipped thing with its own knowledge base
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
+proposal:
+  chose: product
+  why: 'The product layer already describes it: 3 workflows and 13 decisions. It shares handlers with the commands, so it is not a second shipped thing.'

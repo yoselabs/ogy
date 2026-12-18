@@ -1,0 +1,47 @@
+id: band-thresholds
+kind: decision
+area: viewing
+says: Where do the zoom percentages that switch the board between bands live, and what holds the board code to them?
+because:
+- decision/zoom-bands
+options:
+- id: quantities-and-rule
+  label: Each threshold is a quantity, and a rule with a proof holds the board's band table to the enum and the quantities
+  sets:
+    decision/board-follows-bands:
+      says: The board draws exactly the `product/inspection/enum/zoom-band` members, switching at the band quantities.
+    parameter/names-band-from:
+      says: The zoom where the Names band starts.
+      value: 20
+      unit: percent
+    parameter/map-band-from:
+      says: The zoom where the Map band starts.
+      value: 45
+      unit: percent
+    parameter/flow-band-from:
+      says: The zoom where the Flow band starts.
+      value: 75
+      unit: percent
+    parameter/detail-band-from:
+      says: The zoom where the Detail band starts.
+      value: 135
+      unit: percent
+- id: code-only
+  label: The thresholds live only in the board code; nothing checks them against the knowledge base
+  sets:
+    decision/board-follows-bands:
+    parameter/names-band-from:
+    parameter/map-band-from:
+    parameter/flow-band-from:
+    parameter/detail-band-from:
+- id: retired
+  label: 'Retired: the answer to this question no longer holds; the board and the detached service no longer exist in v3, so what it set is removed'
+  sets:
+    decision/board-follows-bands:
+    parameter/names-band-from:
+    parameter/map-band-from:
+    parameter/flow-band-from:
+    parameter/detail-band-from:
+proposal:
+  chose: quantities-and-rule
+  why: A number has one owner, a quantity; the proof keeps code and knowledge base equal (deterministic-first).

@@ -1,0 +1,28 @@
+id: service-owner
+kind: decision
+area: mcp
+says: Which process is the one ogy service of a worktree, and what happens when the session that started it ends?
+options:
+- id: detached-owner
+  label: 'A detached owner: the first ogy mcp finds no owner of the worktree and starts one on a free port; every session is a stdio bridge to it; the owner outlives the session and stops after an idle time with no bridge and no browser; ogy serve starts or joins it and prints the link'
+  sets:
+    parameter/service-idle-stop:
+      says: How long the ogy service of a worktree runs with no session and no browser before it stops.
+      value: 15
+      unit: minutes
+- id: first-session-hosts
+  label: The first session's process serves; later sessions bridge to it; when it ends another takes over
+  sets:
+    parameter/service-idle-stop:
+- id: per-session
+  label: Each session its own process and port
+  sets:
+    parameter/service-idle-stop:
+- id: retired
+  label: 'Retired: the answer to this question no longer holds; the board and the detached service no longer exist in v3, so what it set is removed'
+  sets:
+    parameter/service-idle-stop:
+proposal:
+  chose: detached-owner
+  why: One port per worktree answers the many ports; a board that dies with whoever started first does not. It is a2kay's shape (lock, bridge) with a free port and an idle stop instead of a login item; the bridge and the one-owner-per-root piece move to shelf, as serve-includes-mcp asked. It refines capability one-process-serves-all, which realizes goal one-checked-door.
+  heard: Joining, reusing processes in the same worktree to reuse the same port and collaborate, would be awesome.

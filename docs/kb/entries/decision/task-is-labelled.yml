@@ -8,6 +8,6 @@ options:
 - id: drop
   label: No such rule.
 proposal:
-  chose: keep
-  why: A label lets the sync touch only its own tasks.
+  chose: drop
+  why: The owner answered drop (2026-12-18), so the earlier pick keep no longer stands.
   heard: 'He said yes: tasks the sync creates or holds by key carry the label kb'

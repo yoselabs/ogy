@@ -8,6 +8,6 @@ options:
 - id: drop
   label: No such rule.
 proposal:
-  chose: keep
-  why: A recheck is not work needing hands, so it belongs inside the change's task, not in a task of its own.
+  chose: drop
+  why: The owner answered drop (2026-12-18), so the earlier pick keep no longer stands.
   heard: "He said yes: rechecks are listed inside the change's task"

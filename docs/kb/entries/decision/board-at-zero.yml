@@ -12,6 +12,6 @@ options:
 - id: dropped
   label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: heard-and-asked
-  why: The owner's first view is the question that unblocks everything.
+  chose: dropped
+  why: The owner answered dropped (2026-12-18), so the earlier pick heard-and-asked no longer stands.
   heard: The ogy interface is how the person learns what is going on, is asked and decides

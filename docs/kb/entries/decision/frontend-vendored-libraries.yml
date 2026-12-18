@@ -14,6 +14,6 @@ options:
 - id: dropped
   label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: packaged
-  why: Main bundles every library through pnpm and removed lit-html; after a yes the lit-html dependency is removed citing this decision.
+  chose: dropped
+  why: The owner answered dropped (2026-12-18), so the earlier pick packaged no longer stands.
   heard: Use pnpm and proper libraries; do not care about the old front end.

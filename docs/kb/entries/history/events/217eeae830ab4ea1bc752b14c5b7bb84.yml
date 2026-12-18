@@ -1,0 +1,314 @@
+condition: effective
+supersedes:
+- event: c25b2ca8dc3d46c79795e96a16bdb9f1
+  target: decision/decision-names-its-reasons
+  fields:
+  - - options
+    - required-new
+operation: answer
+where: coordinator-742f2ac6 guided round 7
+by: owner
+before:
+  decision/decision-names-its-reasons: 246dd43a0dcefff1842be9ccad2cb3cf0175d54100443d2375d83090d378c86c
+after:
+  decision/decision-names-its-reasons: 246dd43a0dcefff1842be9ccad2cb3cf0175d54100443d2375d83090d378c86c
+choice:
+  decision: decision/decision-names-its-reasons
+  option: required-new
+said: 'Owner re-confirmed: the answer stands on the reworded card (guided round 7, 2026-12-18).'
+receipt:
+  cards:
+  - decision/claim-names-what-was-shown
+  - decision/code-citation-pattern
+  - decision/confirm-hedged-answers
+  - decision/dates-and-round-ids-in-text
+  - decision/decision-names-its-reasons
+  - decision/decision-reads-plain
+  targets:
+    term/decision: 25e030f2750acb563299a96746ed168ffba959cd86b4fd72118b40430304ad09
+    term/entry: 91e872ca8b0b2564dd03b648f7422e968917cf3bb6aa170a85f223d9f8dd93e4
+  effects:
+    decision/claim-names-what-was-shown#keep: 3caed0131204629c0e04480892bad17f57dc1607ebb8ca1ef0f2c17318c6520a
+    decision/claim-names-what-was-shown#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/code-citation-pattern#ast-grep-pattern: dad162a7142ce55cd96fece4a0dd80fc72e117ddfd5434e2706b69719346365e
+    decision/code-citation-pattern#tree-sitter-query: 39dfc453586806fa4fad596f95d7f5bc661f48ebafad58a2e278b538bf08c01a
+    decision/code-citation-pattern#as-today: 8abf9d0a42ee8bcaca93e5c2799aacd856491ee3be614e643f4c3d61e586a7b1
+    decision/confirm-hedged-answers#confirmed: 00e46423d65c5e0a544264980965a323d0e5f0294955c4b96e6545a9b4186c4c
+    decision/confirm-hedged-answers#revisit: fd144668150fca37132931002ea380ba31bcc1df4097ecdccf1465292b5b97a9
+    decision/confirm-hedged-answers#ask-each: e7db0dd25eae4b4608d93a1ab140580d84373b399a6c166831efddb651117bb3
+    decision/confirm-hedged-answers#hedges-stand: 35afa2a829c4fd140c6115841711f6d810901d6e7f42df81a9e0a0c6af4af12e
+    decision/dates-and-round-ids-in-text#keep: b26942b50dac001a6437d7ab04ee9b3a10ce67d5008ccef0e085d975818f6cb9
+    decision/dates-and-round-ids-in-text#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/decision-names-its-reasons#required-new: 7d88bbd2e80a95db617e6b6f3bb4c02f0bbb04c6c55f5203acfc63d4095e071b
+    decision/decision-names-its-reasons#backfill-first: b25eee10f658af423b5e0aa3ff8330ead1ed8337223c344093bbdf7121f9df5a
+    decision/decision-names-its-reasons#as-today: 1c04cb2a3392d6b9eb8c0600e2a838f6571623d6e3c9c7a046d920433d5c31f1
+    decision/decision-reads-plain#example-field: dee7c491a091afed7a8033be4e6df299eb94e02dd9e08106b784529ccd87f04b
+    decision/decision-reads-plain#guidance: b4bdbe718d7af4a34c6ea205e62d7e2f14d032113609f0c41e5829d99a3b8e53
+    decision/decision-reads-plain#no: a18d6e3632e40c709692c98b75bbf4fffeaf31fc637b77aadd4ec1793527a34a
+    decision/decision-reads-plain#reach-printed: f9110349b35de1e055b4ca30fed67b7a1a61c737fce22c3ba64d5a40c5e832ae
+  authority:
+    decision/claim-names-what-was-shown:
+      owner: owner
+      grants: {}
+    decision/code-citation-pattern:
+      owner: owner
+      grants: {}
+    decision/confirm-hedged-answers:
+      owner: owner
+      grants: {}
+    decision/dates-and-round-ids-in-text:
+      owner: owner
+      grants: {}
+    decision/decision-names-its-reasons:
+      owner: owner
+      grants: {}
+    decision/decision-reads-plain:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/claim-names-what-was-shown
+      lines:
+      - 'decision/claim-names-what-was-shown: "An answer, a reply or an update of an entry names the fingerprint of what its writer was shown, options and their sets included; ogy refuses it when that changed."'
+      - '  Reopened:'
+      - '    "term/decision changed since 0f026f2acbd445a288dbc6c48e56a047"'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: An answer, a reply or an update of an entry names the fingerprint of what its writer was shown, options and their sets included; ogy refuses it when that changed." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He said yes to all eight recommendations on write safety, this rule among them", "why": "A write made against what the writer was not shown could overwrite a change unseen."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: An answer, a reply or an update of an entry names the fingerprint of what its writer was shown, options and their sets included; ogy refuses it when that changed."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '    Displaces 0f026f2acbd445a288dbc6c48e56a047 option keep:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "kind-model", "src": [{"location": "src/ogy/seen.py#shown_print", "revision": "unknown"}, {"location": "src/ogy/seen.py#stale", "revision": "unknown"}, {"location": "src/ogy/put.py#unseen", "revision": "unknown"}, {"location": "src/ogy/writes.py#answer", "revision": "unknown"}, {"location": "src/ogy/reply.py#_stale", "revision": "unknown"}]}'
+      - '  Current effective answers:'
+      - '    0f026f2acbd445a288dbc6c48e56a047: {"id": "keep", "label": "Keep the rule: An answer, a reply or an update of an entry names the fingerprint of what its writer was shown, options and their sets included; ogy refuses it when that changed."}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T05:03:10.389963+00:00"'
+      - '        base: {"decision/claim-names-what-was-shown": {"applies_to": ["term/decision"], "area": "kind-model", "id": "claim-names-what-was-shown", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: An answer, a reply or an update of an entry names the fingerprint of what its writer was shown, options and their sets included; ogy refuses it when that changed."}, {"id": "drop", "label": "No such rule."}], "proposal": {"chose": "keep", "heard": "He said yes to all eight recommendations on write safety, this rule among them", "why": "A write made against what the writer was not shown could overwrite a change unseen."}, "says": "An answer, a reply or an update of an entry names the fingerprint of what its writer was shown, options and their sets included; ogy refuses it when that changed.", "src": [{"location": "src/ogy/seen.py#shown_print", "revision": "unknown"}, {"location": "src/ogy/seen.py#stale", "revision": "unknown"}, {"location": "src/ogy/put.py#unseen",
+        "revision": "unknown"}, {"location": "src/ogy/writes.py#answer", "revision": "unknown"}, {"location": "src/ogy/reply.py#_stale", "revision": "unknown"}]}}'
+      - '        binding: "fcd160eb9c1833270cf13a4ecdf1aab3b3c2cbe7a49e9f900c79aa2caa91645b"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/claim-names-what-was-shown", "option": "keep"}'
+      - '        condition: "effective"'
+      - '        follows: [{"event": "72847fff8c504493b20fa3b1b48912e2", "target": "decision/claim-names-what-was-shown"}]'
+      - '        operation: "answer"'
+      - '        said: "Owner keeps this rule as worded, still how ogy behaves or what he wants (guided round 2 group B1, 2026-12-18)."'
+      - '        supersedes: []'
+      - '        where: "coordinator-742f2ac6 guided round 2B1"'
+      - '      Receipt fingerprint: a9fa1be4f6b4f931853cd609128eb8dceefb5e11f16fba78e9092e8bd1734393'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/code-citation-pattern
+      lines:
+      - 'decision/code-citation-pattern: "Does a `code:` citation keep its scheme and take, after `#`, either a symbol or an ast-grep pattern, looked up by ast-grep for every language? — Merged rule: A `code:<path>#<fragment>` citation names one place: the fragment is a symbol, meaning what it means today, or an ast-grep pattern; ogy looks both up with ast-grep in every language, and a fragment that matches no place or more than one is an error."'
+      - '  Reopened:'
+      - '    "question meaning differs from b9a1eb6bafc0487babce8e0f8efe78c4"'
+      - '    "term/entry changed since b9a1eb6bafc0487babce8e0f8efe78c4"'
+      - '  Common effects: none'
+      - '  Option ast-grep-pattern: "The `code:` scheme stays; the fragment is a symbol (meaning unchanged) or an ast-grep pattern; ast-grep looks up every language; a pattern matching no place or several is an error" [proposed]'
+      - '    Proposal: {"chose": "ast-grep-pattern", "heard": "Keep the prefix, put the query in it; ast-grep, yes; performance is key.", "why": "A pattern names less than a whole function, so a split stops moving what a citation names; one engine reads Rust, TypeScript and Python and is fast on large codebases, and every symbol citation keeps its meaning."}'
+      - '    Reviewed option: {"id": "ast-grep-pattern", "label": "The `code:` scheme stays; the fragment is a symbol (meaning unchanged) or an ast-grep pattern; ast-grep looks up every language; a pattern matching no place or several is an error"}'
+      - '    Additional effects: none'
+      - '  Option tree-sitter-query: "The `code:` scheme stays; the fragment is a symbol or a tree-sitter query; tree-sitter looks up every language; a query matching no place or several is an error"'
+      - '    Reviewed option: {"id": "tree-sitter-query", "label": "The `code:` scheme stays; the fragment is a symbol or a tree-sitter query; tree-sitter looks up every language; a query matching no place or several is an error"}'
+      - '    Additional effects: none'
+      - '    Displaces b9a1eb6bafc0487babce8e0f8efe78c4 option ast-grep-pattern:'
+      - '      Displaced paths: {}'
+      - '  Option as-today: "As today: the fragment is a symbol only, read by the Python AST through py_symbols"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: the fragment is a symbol only, read by the Python AST through py_symbols"}'
+      - '    Additional effects: none'
+      - '    Displaces b9a1eb6bafc0487babce8e0f8efe78c4 option ast-grep-pattern:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"applies_to": ["term/entry"], "area": "kind-model", "because": ["decision/technology-agnostic", "decision/fix-the-class"], "src": [{"location": "src/ogy/astgrep.py#find", "revision": "unknown"}, {"location": "src/ogy/evidence.py#lookup", "revision": "unknown"}]}'
+      - '  Current effective answers:'
+      - '    b9a1eb6bafc0487babce8e0f8efe78c4: {"id": "ast-grep-pattern", "label": "The `code:` scheme stays; the fragment is a symbol (meaning unchanged) or an ast-grep pattern; ast-grep looks up every language; a pattern matching no place or several is an error"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-05T17:47:21+01:00"'
+      - '        binding: "91e4a03e1ee8a74b069f829099f66e4d5ea402fb609a0d75e5441aec02b0ee44"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/code-citation-pattern", "option": "ast-grep-pattern"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Yes: keep the code: scheme; after # a symbol or an ast-grep pattern, looked up by ast-grep"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: cf2b15c5ff347fb0435f60a6bbf155ecaa0679538a5a4f69baf0e789fecb9848'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - '    term/entry: {"area": "capture", "id": "entry", "kind": "term", "says": "What the product keeps of an entry: its sentence, its sources and whether the owner agreed to the sentence now on it, computed. — Merged term: One item of a kind with a permanent id; one file may hold many.", "src": [{"location": "src/ogy/status.py#Status", "revision": "unknown"}]}'
+      targets:
+      - term/entry
+    - id: decision/confirm-hedged-answers
+      lines:
+      - 'decision/confirm-hedged-answers: "Thirteen answers in force carry the hedge \"Yes, I guess\" or an equal one. Are they confirmed as recorded, or does the owner revisit some of them?"'
+      - '  Reopened:'
+      - '    "question meaning differs from 7d86352d030347a883de587d91544b7c"'
+      - '  Common effects: none'
+      - '  Option confirmed: "Confirmed as recorded"'
+      - '    Reviewed option: {"id": "confirmed", "label": "Confirmed as recorded"}'
+      - '    Additional effects: none'
+      - '    Displaces 7d86352d030347a883de587d91544b7c option hedges-stand:'
+      - '      Displaced paths: {}'
+      - '  Option revisit: "Revisit these, one by one"'
+      - '    Reviewed option: {"id": "revisit", "label": "Revisit these, one by one"}'
+      - '    Additional effects: none'
+      - '    Displaces 7d86352d030347a883de587d91544b7c option hedges-stand:'
+      - '      Displaced paths: {}'
+      - '  Option ask-each: "Neither here: each of the 13 is asked again on its own decision, by a dated proposal that names the answer in force; its own letter confirms or changes it; this decision records nothing more."'
+      - '    Reviewed option: {"id": "ask-each", "label": "Neither here: each of the 13 is asked again on its own decision, by a dated proposal that names the answer in force; its own letter confirms or changes it; this decision records nothing more."}'
+      - '    Additional effects: none'
+      - '    Displaces 7d86352d030347a883de587d91544b7c option hedges-stand:'
+      - '      Displaced paths: {}'
+      - '  Option hedges-stand: "A hedged answer is in force like any other; ogy dropped keeps listing it; it is asked again only when something new bears on it" [proposed]'
+      - '    Proposal: {"chose": "hedges-stand", "why": "ask-each would put 13 cards in front of the owner, against goal fewest-questions (pain flooded-with-questions); reason-changed-is-work (computed-row) already brings an answer back when what it rests on changes. Before: ask-each."}'
+      - '    Reviewed option: {"id": "hedges-stand", "label": "A hedged answer is in force like any other; ogy dropped keeps listing it; it is asked again only when something new bears on it"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review", "because": ["pain/flooded-with-questions"]}'
+      - '  Current effective answers:'
+      - '    7d86352d030347a883de587d91544b7c: {"id": "hedges-stand", "label": "A hedged answer is in force like any other; ogy dropped keeps listing it; it is asked again only when something new bears on it"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-11-28T02:33:49+01:00"'
+      - '        binding: "d3278bb619be139c06b15bcd99964df005819ce812112bee50ccc866e96a94d5"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/confirm-hedged-answers", "option": "hedges-stand"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "A on the last fifteen, with the shared-entries rule dropped because the kind files already say where shared entries live"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: e576328bd2f5255903044d7fd1f27ef65f31055a0c45c014a086f835db79e359'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+    - id: decision/dates-and-round-ids-in-text
+      lines:
+      - 'decision/dates-and-round-ids-in-text: "A date typed after answered, agreed, chose or said is refused only in a sentence that names an entry holding an answer or an agreement, and the refusal prints the recorded date; a round id is refused in every sentence; any other date is text."'
+      - '  Reopened:'
+      - '    "term/decision changed since 6a763a63a00c48d99b74dca300ed720f"'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: A date typed after answered, agreed, chose or said is refused only in a sentence that names an entry holding an answer or an agreement, and the refusal prints the recorded date; a round id is refused in every sentence; any other date is text." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He wanted dates refused only beside a named entry whose record holds them, round ids always refused, other numbers as text", "why": "A date typed beside an answer would duplicate the recorded one and go stale."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: A date typed after answered, agreed, chose or said is refused only in a sentence that names an entry holding an answer or an agreement, and the refusal prints the recorded date; a round id is refused in every sentence; any other date is text."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '    Displaces 6a763a63a00c48d99b74dca300ed720f option keep:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "kind-model", "src": [{"location": "src/ogy/typedfacts.py#typed", "revision": "unknown"}, {"location": "src/ogy/typedfacts.py#_record", "revision": "unknown"}, {"location": "src/ogy/typedfacts.py#_days", "revision": "unknown"}]}'
+      - '  Current effective answers:'
+      - '    6a763a63a00c48d99b74dca300ed720f: {"id": "keep", "label": "Keep the rule: A date typed after answered, agreed, chose or said is refused only in a sentence that names an entry holding an answer or an agreement, and the refusal prints the recorded date; a round id is refused in every sentence; any other date is text."}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T05:03:10.420308+00:00"'
+      - '        binding: "8b4a971028243da76f13ecf9b2b1f523dcbaf28eff64eb1d87244cf10766b9da"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/dates-and-round-ids-in-text", "option": "keep"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Owner keeps this rule as worded, still how ogy behaves or what he wants (guided round 2 group B1, 2026-12-18)."'
+      - '        supersedes: []'
+      - '        where: "coordinator-742f2ac6 guided round 2B1"'
+      - '      Receipt fingerprint: a9fa1be4f6b4f931853cd609128eb8dceefb5e11f16fba78e9092e8bd1734393'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/decision-names-its-reasons
+      lines:
+      - 'decision/decision-names-its-reasons: "Must a new decision name one or more reasons in `because` (a principle, decision or pain), and what happens to the decisions that name none today? — Merged rule: `ogy put` refuses a new decision with no `because`; a decision names one or more reasons there, each a principle, decision or pain. A decision the base already holds without one is an `ogy work` row until a reason is linked."'
+      - '  Reopened:'
+      - '    "question meaning differs from c25b2ca8dc3d46c79795e96a16bdb9f1"'
+      - '    "term/decision changed since c25b2ca8dc3d46c79795e96a16bdb9f1"'
+      - '  Common effects: none'
+      - '  Option required-new: "A new decision names one or more reasons in `because` (a principle, decision or pain), refused at put without one; a decision the base holds without one is an `ogy work` row" [proposed]'
+      - '    Proposal: {"chose": "required-new", "heard": "Because points to several reasons and should be the norm.", "why": "The owner wants several reasons to be the norm; refusing only new writes is how src/ogy/putneeds.py already works, and the decisions without a reason stay visible as work instead of stopping everything until they are all filled."}'
+      - '    Reviewed option: {"id": "required-new", "label": "A new decision names one or more reasons in `because` (a principle, decision or pain), refused at put without one; a decision the base holds without one is an `ogy work` row"}'
+      - '    Additional effects: none'
+      - '  Option backfill-first: "Every decision names one or more reasons in `because`; the decisions without one get their reasons first, before other work, and `ogy check` then fails on any decision without one"'
+      - '    Reviewed option: {"id": "backfill-first", "label": "Every decision names one or more reasons in `because`; the decisions without one get their reasons first, before other work, and `ogy check` then fails on any decision without one"}'
+      - '    Additional effects: none'
+      - '    Displaces c25b2ca8dc3d46c79795e96a16bdb9f1 option required-new:'
+      - '      Displaced paths: {}'
+      - '  Option as-today: "As today: `because` stays optional on a decision; the Why of its task prints no reason recorded"'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: `because` stays optional on a decision; the Why of its task prints no reason recorded"}'
+      - '    Additional effects: none'
+      - '    Displaces c25b2ca8dc3d46c79795e96a16bdb9f1 option required-new:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "kind-model", "because": ["decision/rigid-where-checked", "decision/error-first"], "src": [{"location": "src/ogy/putneeds.py#refused", "revision": "unknown"}, {"location": "src/ogy/reasons.py#decision_owes_reason", "revision": "unknown"}, {"location": "src/ogy/requires.py#_outside", "revision": "unknown"}]}'
+      - '  Current effective answers:'
+      - '    c25b2ca8dc3d46c79795e96a16bdb9f1: {"id": "required-new", "label": "A new decision names one or more reasons in `because` (a principle, decision or pain), refused at put without one; a decision the base holds without one is an `ogy work` row"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-05T17:46:21+01:00"'
+      - '        binding: "501055456e68697ab4fd66c24c57594eaa86c3daa8ce728e8e8a6af453a074a0"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/decision-names-its-reasons", "option": "required-new"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Yes: a new decision must name one or more reasons in because; existing ones become work"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: c43bdf86188d08ef88193db9e54fa250ff4e6866b63637a8c7ffe39ae69d17b8'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/decision-reads-plain
+      lines:
+      - 'decision/decision-reads-plain: "Does a decision show, in plain words, the pain it answers on one real example, and what each option makes possible or impossible on that example?"'
+      - '  Reopened:'
+      - '    "question meaning differs from d46b54bb241e459abd4cdef6664297e0"'
+      - '  Common effects: none'
+      - '  Option example-field: "A decision gains an optional field example: one real case in plain words, with what each option does to it. ogy review prints it first. ogy check requires it on a structural decision"'
+      - '    Reviewed option: {"id": "example-field", "label": "A decision gains an optional field example: one real case in plain words, with what each option does to it. ogy review prints it first. ogy check requires it on a structural decision"}'
+      - '    Additional effects: none'
+      - '    Displaces d46b54bb241e459abd4cdef6664297e0 option reach-printed:'
+      - '      Displaced paths: {}'
+      - "  Option guidance: \"Only the kind's guidance asks for it; no check reads it\""
+      - "    Reviewed option: {\"id\": \"guidance\", \"label\": \"Only the kind's guidance asks for it; no check reads it\"}"
+      - '    Additional effects: none'
+      - '    Displaces d46b54bb241e459abd4cdef6664297e0 option reach-printed:'
+      - '      Displaced paths: {}'
+      - '  Option no: "No; context as today"'
+      - '    Reviewed option: {"id": "no", "label": "No; context as today"}'
+      - '    Additional effects: none'
+      - '    Displaces d46b54bb241e459abd4cdef6664297e0 option reach-printed:'
+      - '      Displaced paths: {}'
+      - "  Option reach-printed: \"ogy review prints, under each option, what it sets and what that reaches (computed, as the board's option reach already is). The decision kind's guidance asks for one real example in the context, with what each option does to it; no new field, no check\" [proposed]"
+      - '    Proposal: {"chose": "reach-printed", "why": "What an option changes is computed where it sets entries (deterministic-first). 105 of 129 decisions in software/ontology set nothing, so for those the example in the context is all a reader gets, and the guidance must ask for it. example-field required it on a structural decision, a mark the decision kind dropped. Goal fewest-questions, pain question-not-alone. Before: example-field."}'
+      - "    Reviewed option: {\"id\": \"reach-printed\", \"label\": \"ogy review prints, under each option, what it sets and what that reaches (computed, as the board's option reach already is). The decision kind's guidance asks for one real example in the context, with what each option does to it; no new field, no check\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/deterministic-first", "pain/question-not-alone"]}'
+      - '  Current effective answers:'
+      - "    d46b54bb241e459abd4cdef6664297e0: {\"id\": \"reach-printed\", \"label\": \"ogy review prints, under each option, what it sets and what that reaches (computed, as the board's option reach already is). The decision kind's guidance asks for one real example in the context, with what each option does to it; no new field, no check\"}"
+      - '      Recorded interaction:'
+      - '        at: "2026-11-28T02:33:49+01:00"'
+      - '        binding: "a9359f642dc77f618a591f78c4aa5afba45f3a2559ed7c59f7c0a8f54a0a8cc5"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/decision-reads-plain", "option": "reach-printed"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "A on the last fifteen, with the shared-entries rule dropped because the kind files already say where shared entries live"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: 842768a0947725dd016cdeb3ecdf95ea3670f6a0dbf10d943afcdfeba89f72b6'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+  meaning: 5e55f88705ef2673209e084bababb0efc41614a66516e4ca9bb7d70d77341642
+at: '2026-12-18T13:28:20.470656+00:00'
+binding: e9d1b7be763dcc19852a7c6641cb2d6afbe66fe8ec33e5a6ebc1eabd16b61fbb

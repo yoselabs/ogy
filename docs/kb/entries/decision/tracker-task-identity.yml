@@ -8,6 +8,6 @@ options:
 - id: drop
   label: No such rule.
 proposal:
-  chose: keep
-  why: A key per work item makes one edit one task and not two.
+  chose: drop
+  why: The owner answered drop (2026-12-18), so the earlier pick keep no longer stands.
   heard: 'He said yes: a code symbol is a key too, so one edit is one task'

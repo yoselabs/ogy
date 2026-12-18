@@ -16,5 +16,5 @@ options:
 - id: dropped
   label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: symbolic
-  why: Follows the answered shared-hints direction while leaving structural metadata authoritative and every hint optional; absent hints use the viewer adapter. Exact implementation remains untested until the separate ontology evaluation.
+  chose: dropped
+  why: The owner answered dropped (2026-12-18), so the earlier pick symbolic no longer stands.

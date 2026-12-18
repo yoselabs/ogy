@@ -8,6 +8,6 @@ options:
 - id: drop
   label: No such rule.
 proposal:
-  chose: keep
-  why: A task for work that is gone would mislead, and a closed task with work still owed hides it.
+  chose: drop
+  why: The owner answered drop (2026-12-18), so the earlier pick keep no longer stands.
   heard: 'He said yes: gone work closes the task, refreshed and commented if touched, and a closed task with owed work is an error'

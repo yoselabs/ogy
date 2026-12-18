@@ -1,0 +1,17 @@
+id: ontology-derived-detail
+kind: decision
+area: viewing
+says: Local detail follows declared parts and typed motivation or flow projections; layer, call depth, context and layout rank remain independent, hidden parts retain inspectable summaries, and hidden geometry has no interaction targets.
+because:
+- decision/contextual-view-structure
+applies_to:
+- parameter/inspection-detail
+options:
+- id: keep
+  label: 'Keep the rule: Local detail follows declared parts and typed motivation or flow projections; layer, call depth, context and layout rank remain independent, hidden parts retain inspectable summaries, and hidden geometry has no interaction targets.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: Detail that follows declared parts keeps the board predictable at every zoom.
+  heard: He agreed to the twenty cards the review found true or resting on answers already given, this rule among them

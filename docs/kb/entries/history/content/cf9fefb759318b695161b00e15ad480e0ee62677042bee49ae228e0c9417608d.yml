@@ -1,0 +1,45 @@
+id: zoom-bands
+kind: decision
+area: inspection
+says: Is the board's zoom a handful of discrete bands (Areas, Names, Map, Flow, Detail), each with its own geometry table that decides what a board card and a workflow show, or one continuous zoom where content appears and disappears gradually?
+options:
+- id: discrete-bands
+  label: Five discrete bands with hysteresis, one geometry table per band; the band names live only in the board code
+  sets:
+    term/band:
+    parameter/zoom-band:
+- id: continuous
+  label: One continuous zoom; content fades in and out by its own size thresholds, no shared table
+  sets:
+    term/band:
+    parameter/zoom-band:
+- id: fewer-bands
+  label: Three discrete bands only (far, middle, near), each a geometry table; their words come after the answer
+  sets:
+    term/band:
+    parameter/zoom-band:
+- id: named-bands
+  label: 'Five discrete bands with hysteresis, named once: the enum `product/inspection/enum/zoom-band` lists them and each band decision names it'
+  sets:
+    term/band:
+      says: One zoom level of the board; each shows a fixed set of facts.
+    parameter/zoom-band:
+      says: The zoom levels of the board, farthest first.
+      value:
+      - areas
+      - names
+      - map
+      - flow
+      - detail
+      src:
+      - location: docs/research/2026-11-28-board-rendering-strategy.md#31-levels-same-for-every-hat
+        revision: 834c1d1d8e019afc97d4605bc4548b7e2050096f
+- id: retired
+  label: 'Retired: the answer to this question no longer holds; the board and the detached service no longer exist in v3, so what it set is removed'
+  sets:
+    term/band:
+    parameter/zoom-band:
+proposal:
+  chose: named-bands
+  why: 'A closed list of named members is an enum: one owner, and the decisions that say a band name it with because.'
+  heard: Asks whether zoom steps are hard-coded and glossary words, and wants them linked to the other decisions.

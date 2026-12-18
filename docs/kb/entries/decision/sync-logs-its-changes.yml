@@ -8,6 +8,6 @@ options:
 - id: drop
   label: No such rule.
 proposal:
-  chose: keep
-  why: A printed line per change gives a record without writing comments into the tracker.
+  chose: drop
+  why: The owner answered drop (2026-12-18), so the earlier pick keep no longer stands.
   heard: "He said yes: the log is printed and the tracker's own history keeps each task's past text"

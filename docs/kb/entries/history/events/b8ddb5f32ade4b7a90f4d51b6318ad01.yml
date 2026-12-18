@@ -1,0 +1,28 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/recheck-in-the-tracker: 5452772ccb493b414c57d348a19243847de115171405c90618c5403abfd8055b
+after:
+  decision/recheck-in-the-tracker: d7e90526ff83c30c8b587cff00ff18fab0379ed533dd3ef098b6c1028d801f6a
+base:
+  decision/recheck-in-the-tracker:
+    id: recheck-in-the-tracker
+    kind: decision
+    area: inspection
+    says: A recheck is never a tracker task of its own. The sync makes a task only for a work item that needs hands and lists each recheck that change caused in that task and under the change in `ogy work`. A recheck that goes red is deleted from both, and its entry, now unbuilt, is a task of its own.
+    options:
+    - id: keep
+      label: 'Keep the rule: A recheck is never a tracker task of its own. The sync makes a task only for a work item that needs hands and lists each recheck that change caused in that task and under the change in `ogy work`. A recheck that goes red is deleted from both, and its entry, now unbuilt, is a task of its own.'
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: drop
+      heard: "He said yes: rechecks are listed inside the change's task"
+      why: The owner answered drop (2026-12-18), so the earlier pick keep no longer stands.
+follows:
+- event: 359a0d7706ad4a7cb69aedd58e85f6e2
+  target: decision/recheck-in-the-tracker
+at: '2026-12-18T13:57:50.293675+00:00'

@@ -1,0 +1,312 @@
+condition: effective
+supersedes:
+- event: 66e8da2282fe49b89dba41ab03571fc3
+  target: decision/agent-hooks-print-what-is-owed
+  fields:
+  - - options
+    - drop
+operation: answer
+where: coordinator-742f2ac6 guided round 7
+by: owner
+before:
+  decision/agent-hooks-print-what-is-owed: 691599b0ceb55ff906048916b10109ff9de86db2023be1e38b04789c91fb859b
+after:
+  decision/agent-hooks-print-what-is-owed: 691599b0ceb55ff906048916b10109ff9de86db2023be1e38b04789c91fb859b
+choice:
+  decision: decision/agent-hooks-print-what-is-owed
+  option: drop
+said: 'Owner re-confirmed: the answer stands on the reworded card (guided round 7, 2026-12-18).'
+receipt:
+  cards:
+  - decision/agent-hooks-print-what-is-owed
+  - decision/answered-sets-change-by-answer
+  - decision/area-entry
+  - decision/as-today-names-what-holds
+  - decision/card-prints-delegates
+  - decision/changed-decision-says-so
+  targets:
+    term/entry: 91e872ca8b0b2564dd03b648f7422e968917cf3bb6aa170a85f223d9f8dd93e4
+    term/decision: 25e030f2750acb563299a96746ed168ffba959cd86b4fd72118b40430304ad09
+  effects:
+    decision/agent-hooks-print-what-is-owed#keep: 91d9f96efac6e88d180331864627eb3c6efc758e0d82dcc643d714b54e383c7d
+    decision/agent-hooks-print-what-is-owed#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/answered-sets-change-by-answer#keep: 5adb2f5a88b354b69534eddb8f90648b42149b2e18fbad9b207722e9d579ef42
+    decision/answered-sets-change-by-answer#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/area-entry#area-yml: d3c1b93aced8b0b7543ec4a04c8684f77da7a073efe4fc1257f8fc502a0ecdeb
+    decision/area-entry#none: 77e5900ee2ef6e4f195b5ae93d5694db066fc38bce095ff54b706a81ada7ed33
+    decision/area-entry#area-yml-unlike: f8c0ef636f766c829807bdc5c06bf7a1f4488c8bbfc3538f090b384c5151e79f
+    decision/area-entry#no-rule: 7a35f53e6cd7a30249cc144a7c1e0834ef77567c15982d93df8070abbdf94e47
+    decision/as-today-names-what-holds#keep: 834ac0f8c67b3bd7283f0cc8d4fd62447a3bea7d06b200414c4ed1dbb1e8b9a6
+    decision/as-today-names-what-holds#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+    decision/card-prints-delegates#print: 867cfbee2bf3c9d2de7381c4a3657aa49e99b786ec6a1b083478c7cf3d943510
+    decision/card-prints-delegates#nothing: 290fdc44716d9351143aa17e32fc028f27512fea49384ab87f7f00fb1ef66d98
+    decision/changed-decision-says-so#keep: 4fb9d1ae2a0c312b6e89b81f840c5f1cbe110444e52292f0623a68c16d14f4b7
+    decision/changed-decision-says-so#drop: 655008da55575cd6e80e111ef6bdc37a1710add4d205ccad4f0c6393a4bc4b93
+  authority:
+    decision/agent-hooks-print-what-is-owed:
+      owner: owner
+      grants: {}
+    decision/answered-sets-change-by-answer:
+      owner: owner
+      grants: {}
+    decision/area-entry:
+      owner: owner
+      grants: {}
+    decision/as-today-names-what-holds:
+      owner: owner
+      grants: {}
+    decision/card-prints-delegates:
+      owner: owner
+      grants: {}
+    decision/changed-decision-says-so:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/agent-hooks-print-what-is-owed
+      lines:
+      - 'decision/agent-hooks-print-what-is-owed: "Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix."'
+      - '  Reopened:'
+      - '    "term/entry changed since 66e8da2282fe49b89dba41ab03571fc3"'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix."'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix."}'
+      - '    Additional effects: none'
+      - '    Displaces 66e8da2282fe49b89dba41ab03571fc3 option drop:'
+      - '      Displaced paths: {}'
+      - '  Option drop: "No such rule." [proposed]'
+      - '    Proposal: {"chose": "drop", "heard": "He agreed to the agent hooks and wanted their output kept short for AI readers", "why": "It describes a v1 mechanism that no longer exists in the code."}'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/entry"], "area": "capture"}'
+      - '  Current effective answers:'
+      - '    66e8da2282fe49b89dba41ab03571fc3: {"id": "drop", "label": "No such rule."}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T04:56:39.862205+00:00"'
+      - '        base: {"decision/agent-hooks-print-what-is-owed": {"applies_to": ["term/entry"], "area": "capture", "id": "agent-hooks-print-what-is-owed", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix."}, {"id": "drop", "label": "No such rule."}], "proposal": {"chose": "keep", "heard": "He agreed to the agent hooks and wanted their output kept short for AI readers", "why": "The agent is told at the start what is owed and cannot stop while a fixable finding is left."}, "says": "Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix."}}'
+      - '        binding: "77c42242fcc1bd429c1726e0fbb94fde5b6cfc7756955d40429333f81dab3656"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/agent-hooks-print-what-is-owed", "option": "drop"}'
+      - '        condition: "effective"'
+      - '        follows: [{"event": "c3bbaa1df0574d3687d41847f23188a6", "target": "decision/agent-hooks-print-what-is-owed"}]'
+      - '        operation: "answer"'
+      - '        said: "Owner drops this rule: it describes a v1 mechanism that no longer exists in the code (guided round 2 group A, 2026-12-18)."'
+      - '        supersedes: []'
+      - '        where: "coordinator-742f2ac6 guided round 2A"'
+      - '      Receipt fingerprint: 8f5ee4321d3bc20c22d8cea4a15f1498cc9a431b899f2a2ccb384ffcab786bb8'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - '    term/entry: {"area": "capture", "id": "entry", "kind": "term", "says": "What the product keeps of an entry: its sentence, its sources and whether the owner agreed to the sentence now on it, computed. — Merged term: One item of a kind with a permanent id; one file may hold many.", "src": [{"location": "src/ogy/status.py#Status", "revision": "unknown"}]}'
+      targets:
+      - term/entry
+    - id: decision/answered-sets-change-by-answer
+      lines:
+      - 'decision/answered-sets-change-by-answer: "`ogy check --base` refuses a chosen option whose `sets` differ in effect from the base when no answer newer than the base was given; a `null` added for an entry neither side holds, that another option of the decision sets, is no difference; a dropped `null` is a difference."'
+      - '  Reopened:'
+      - '    "term/decision changed since 3454fbf3d8024effadbb72eddaf55989"'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: `ogy check --base` refuses a chosen option whose `sets` differ in effect from the base when no answer newer than the base was given; a `null` added for an entry neither side holds, that another option of the decision sets, is no difference; a dropped `null` is a difference."'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: `ogy check --base` refuses a chosen option whose `sets` differ in effect from the base when no answer newer than the base was given; a `null` added for an entry neither side holds, that another option of the decision sets, is no difference; a dropped `null` is a difference."}'
+      - '    Additional effects: none'
+      - '    Displaces 3454fbf3d8024effadbb72eddaf55989 option drop:'
+      - '      Displaced paths: {}'
+      - '  Option drop: "No such rule." [proposed]'
+      - '    Proposal: {"chose": "drop", "heard": "He said yes: adding a null for an entry nobody holds is no edit, and a dropped null stays refused", "why": "It describes a v1 mechanism that no longer exists in the code."}'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "writes", "src": [{"location": "src/ogy/setsedit.py#check_sets_edited", "revision": "unknown"}]}'
+      - '  Current effective answers:'
+      - '    3454fbf3d8024effadbb72eddaf55989: {"id": "drop", "label": "No such rule."}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T04:56:39.888084+00:00"'
+      - '        binding: "e18e2692684dbcb2aa1d74a93b65a0cf993cf222ddc42245ccb9837ec7995707"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/answered-sets-change-by-answer", "option": "drop"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Owner drops this rule: it describes a v1 mechanism that no longer exists in the code (guided round 2 group A, 2026-12-18)."'
+      - '        supersedes: []'
+      - '        where: "coordinator-742f2ac6 guided round 2A"'
+      - '      Receipt fingerprint: 8f5ee4321d3bc20c22d8cea4a15f1498cc9a431b899f2a2ccb384ffcab786bb8'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/area-entry
+      lines:
+      - 'decision/area-entry: "Does each area get an entry of its own, and what does it hold?"'
+      - '  Reopened:'
+      - '    "question meaning differs from c53b60cd3f3d42aabccab94a6d56ffa3"'
+      - '  Common effects: none'
+      - '  Option area-yml: "An area.yml per area: says (what the area covers) and distinct (what belongs in a neighbouring area)"'
+      - '    Reviewed option: {"id": "area-yml", "label": "An area.yml per area: says (what the area covers) and distinct (what belongs in a neighbouring area)"}'
+      - '    Additional effects: none'
+      - '    Displaces c53b60cd3f3d42aabccab94a6d56ffa3 option area-yml-unlike:'
+      - '      Displaced paths: {}'
+      - '  Option none: "No area entry: an area is only a folder"'
+      - '    Reviewed option: {"id": "none", "label": "No area entry: an area is only a folder"}'
+      - '    Additional effects: none'
+      - '    Displaces c53b60cd3f3d42aabccab94a6d56ffa3 option area-yml-unlike:'
+      - '      Displaced paths: {}'
+      - '  Option area-yml-unlike: "An area.yml per area: `says` (what the area covers, ending with what is not here) and `unlike` (links to the neighbouring areas)" [proposed]'
+      - '    Proposal: {"chose": "area-yml-unlike", "why": "`software/ontology/decision/area-unlike-links` renamed `distinct` to `unlike` and made it links to areas; the rule and the decided line here still say `distinct`."}'
+      - '    Reviewed option: {"id": "area-yml-unlike", "label": "An area.yml per area: `says` (what the area covers, ending with what is not here) and `unlike` (links to the neighbouring areas)"}'
+      - '    Additional effects: none'
+      - '  Option no-rule: "An `area.yml` per area with `says` and `unlike`; its id is the folder name; it needs no proof and no agreement; the product areas a software area builds are computed from links; this answer keeps it, no rule"'
+      - '    Reviewed option: {"id": "no-rule", "label": "An `area.yml` per area with `says` and `unlike`; its id is the folder name; it needs no proof and no agreement; the product areas a software area builds are computed from links; this answer keeps it, no rule"}'
+      - '    Additional effects: none'
+      - '    Displaces c53b60cd3f3d42aabccab94a6d56ffa3 option area-yml-unlike:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers:'
+      - '    c53b60cd3f3d42aabccab94a6d56ffa3: {"id": "area-yml-unlike", "label": "An area.yml per area: `says` (what the area covers, ending with what is not here) and `unlike` (links to the neighbouring areas)"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-03T01:47:01+01:00"'
+      - '        binding: "4c61b68ea120fe9b053b622a29fbc1b06a5f371ec43f7f2e23143e8607990a43"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/area-entry", "option": "area-yml-unlike"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Takes the recommended option A on all 39 cards Fable cleared"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: 03e47d72bf906b0a6b09182b6a2232c503e4ee14e718e60ca245fdbbb8eebc04'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+    - id: decision/as-today-names-what-holds
+      lines:
+      - 'decision/as-today-names-what-holds: "An option that keeps things as they are links with `keeps` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused."'
+      - '  Reopened:'
+      - '    "term/decision changed since 1919428c849d442790b637309aef0011"'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: An option that keeps things as they are links with `keeps` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He took the recommended option on all four catch-at-write cards Fable read, this rule among them", "why": "An option that keeps things as they are must say what makes today so, or it hides the reason."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: An option that keeps things as they are links with `keeps` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '    Displaces 1919428c849d442790b637309aef0011 option keep:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "kind-model", "src": [{"location": "src/ogy/astoday.py#refused", "revision": "unknown"}]}'
+      - '  Current effective answers:'
+      - '    1919428c849d442790b637309aef0011: {"id": "keep", "label": "Keep the rule: An option that keeps things as they are links with `keeps` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused."}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T05:03:10.364347+00:00"'
+      - '        binding: "037675d7fddbef40f8f8cfe1c72ecd6c3bb8c5ceeced553550c32a8fb049c86d"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/as-today-names-what-holds", "option": "keep"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Owner keeps this rule as worded, still how ogy behaves or what he wants (guided round 2 group B1, 2026-12-18)."'
+      - '        supersedes: []'
+      - '        where: "coordinator-742f2ac6 guided round 2B1"'
+      - '      Receipt fingerprint: a9fa1be4f6b4f931853cd609128eb8dceefb5e11f16fba78e9092e8bd1734393'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/card-prints-delegates
+      lines:
+      - "decision/card-prints-delegates: \"The review card prints what each option sets but not what it delegates, so two options differing only in `delegates` read the same. Does the review card print each option's `delegates`? — Merged rule: A review card prints, under each option that names `delegates`, the decisions and areas the option lets the agent answer for the owner.\""
+      - '  Reopened:'
+      - '    "question meaning differs from ec63a49c43b84c98996a7a3c2350a2a9"'
+      - '    "term/decision changed since ec63a49c43b84c98996a7a3c2350a2a9"'
+      - '  Common effects: none'
+      - '  Option print: "Under each option that names `delegates`, the review card prints the decisions and areas it lets the agent answer for the owner" [proposed]'
+      - '    Proposal: {"chose": "print", "why": "A review card must print every option field that has an effect; `delegates` decides which answers the agent may give, and today two options that differ only there print identical lines."}'
+      - '    Reviewed option: {"id": "print", "label": "Under each option that names `delegates`, the review card prints the decisions and areas it lets the agent answer for the owner"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "As today: the review card prints what an option sets and not what it delegates"'
+      - '    Reviewed option: {"id": "nothing", "label": "As today: the review card prints what an option sets and not what it delegates"}'
+      - '    Additional effects: none'
+      - '    Displaces ec63a49c43b84c98996a7a3c2350a2a9 option print:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "review", "because": ["decision/made-for-minds", "decision/fix-the-class"], "src": [{"location": "src/ogy/optioncard.py#field_line", "revision": "unknown"}]}'
+      - '  Current effective answers:'
+      - '    ec63a49c43b84c98996a7a3c2350a2a9: {"id": "print", "label": "Under each option that names `delegates`, the review card prints the decisions and areas it lets the agent answer for the owner"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-03T01:47:01+01:00"'
+      - '        binding: "d16ec38a647ac2f26473feac715f4b3b94fe1fc9e1365cd7c9f33542bb60259a"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/card-prints-delegates", "option": "print"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Takes the recommended option A on all 39 cards Fable cleared"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: eadcd0071df172025ffc951ecd58169fc62803ce71ddcd3837ce3d7f4c1ea5ab'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/changed-decision-says-so
+      lines:
+      - 'decision/changed-decision-says-so: "A decision a later one links with `changes` prints as changed by it wherever it prints, and an entry citing it in `because` is work."'
+      - '  Reopened:'
+      - '    "term/decision changed since 03fca2583c4e4bf5ad2f09bcce45517c"'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the rule: A decision a later one links with `changes` prints as changed by it wherever it prints, and an entry citing it in `because` is work." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He said yes to all eight recommendations on write safety, this rule among them", "why": "A reader of a decision must see that a later one changed it."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the rule: A decision a later one links with `changes` prints as changed by it wherever it prints, and an entry citing it in `because` is work."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such rule."'
+      - '    Reviewed option: {"id": "drop", "label": "No such rule."}'
+      - '    Additional effects: none'
+      - '    Displaces 03fca2583c4e4bf5ad2f09bcce45517c option keep:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "kind-model", "src": [{"location": "src/ogy/changed.py#changed_by", "revision": "unknown"}, {"location": "src/ogy/changed.py#work", "revision": "unknown"}, {"location": "src/ogy/show.py#show", "revision": "unknown"}, {"location": "src/ogy/render.py#render_show", "revision": "unknown"}]}'
+      - '  Current effective answers:'
+      - '    03fca2583c4e4bf5ad2f09bcce45517c: {"id": "keep", "label": "Keep the rule: A decision a later one links with `changes` prints as changed by it wherever it prints, and an entry citing it in `because` is work."}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T05:03:10.377142+00:00"'
+      - '        base: {"decision/changed-decision-says-so": {"applies_to": ["term/decision"], "area": "kind-model", "id": "changed-decision-says-so", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: A decision a later one links with `changes` prints as changed by it wherever it prints, and an entry citing it in `because` is work."}, {"id": "drop", "label": "No such rule."}], "proposal": {"chose": "keep", "heard": "He said yes to all eight recommendations on write safety, this rule among them", "why": "A reader of a decision must see that a later one changed it."}, "says": "A decision a later one links with `changes` prints as changed by it wherever it prints, and an entry citing it in `because` is work.", "src": [{"location": "src/ogy/changed.py#changed_by", "revision": "unknown"}, {"location": "src/ogy/changed.py#work", "revision": "unknown"}, {"location": "src/ogy/show.py#show", "revision": "unknown"}, {"location": "src/ogy/render.py#render_show", "revision": "unknown"}]}}'
+      - '        binding: "89679744cd525e3d86c0e3d04c1bf49d79b9d40972e6554dcb5b5b4abe53d15b"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/changed-decision-says-so", "option": "keep"}'
+      - '        condition: "effective"'
+      - '        follows: [{"event": "c1db567a36b245e79a63d87fa78d4127", "target": "decision/changed-decision-says-so"}]'
+      - '        operation: "answer"'
+      - '        said: "Owner keeps this rule as worded, still how ogy behaves or what he wants (guided round 2 group B1, 2026-12-18)."'
+      - '        supersedes: []'
+      - '        where: "coordinator-742f2ac6 guided round 2B1"'
+      - '      Receipt fingerprint: a9fa1be4f6b4f931853cd609128eb8dceefb5e11f16fba78e9092e8bd1734393'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+  meaning: 46e083afccac121a023092e560e533d9237ab7f0e83ee32254243ae2f5e0a6a6
+base:
+  decision/agent-hooks-print-what-is-owed:
+    id: agent-hooks-print-what-is-owed
+    kind: decision
+    area: capture
+    says: Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix.
+    applies_to:
+    - term/entry
+    options:
+    - id: keep
+      label: 'Keep the rule: Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix.'
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: drop
+      heard: He agreed to the agent hooks and wanted their output kept short for AI readers
+      why: It describes a v1 mechanism that no longer exists in the code.
+follows:
+- event: 63866848124a46a2923beb078bef6e71
+  target: decision/agent-hooks-print-what-is-owed
+at: '2026-12-18T13:22:58.975455+00:00'
+binding: 95dbeffe7e6d3057dd08e99e1b00048020d26dc0df15fcb9c8ab73925c4c6b23

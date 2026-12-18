@@ -15,5 +15,5 @@ options:
 - id: dropped
   label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: show-mode
-  why: Reuses entry selection and an existing agent tool while keeping process and file delivery out of read-only MCP.
+  chose: dropped
+  why: The owner answered dropped (2026-12-18), so the earlier pick show-mode no longer stands.

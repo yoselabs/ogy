@@ -1,0 +1,331 @@
+condition: effective
+supersedes:
+- event: 47fb0ec88b4a4184b00d69b8edde7848
+  target: decision/re-ask-card-names-its-cause
+  fields:
+  - - options
+    - cause-shown
+operation: answer
+where: coordinator-742f2ac6 guided round 7
+by: owner
+before:
+  decision/re-ask-card-names-its-cause: 37c2a1cd6d345b651b633b0c71da483a9cacc9e5c9ce99cb4a3b0dc0690ee226
+after:
+  decision/re-ask-card-names-its-cause: 37c2a1cd6d345b651b633b0c71da483a9cacc9e5c9ce99cb4a3b0dc0690ee226
+choice:
+  decision: decision/re-ask-card-names-its-cause
+  option: cause-shown
+said: 'Owner re-confirmed: the answer stands on the reworded card (guided round 7, 2026-12-18).'
+receipt:
+  cards:
+  - decision/owner-words-logged-first
+  - decision/program-actor-direction
+  - decision/re-ask-card-names-its-cause
+  - decision/re-ask-card-shows-drops
+  - decision/re-ask-cites-a-later-answer
+  - decision/readiness-computed
+  targets:
+    term/entry: 91e872ca8b0b2564dd03b648f7422e968917cf3bb6aa170a85f223d9f8dd93e4
+    term/decision: 25e030f2750acb563299a96746ed168ffba959cd86b4fd72118b40430304ad09
+  effects:
+    decision/owner-words-logged-first#hook: 7f803c6ee109ebf9c7d3775b15e39aef120bd5a337bf89f156523f6963deb679
+    decision/owner-words-logged-first#agent-first: 4d630ebcbc9ed6398ee6504368af6b6a29419936e5dbe76c335bd3560bd85b8b
+    decision/owner-words-logged-first#nothing: fa6658d4904376264e7604185a603f47d8ade77ff8ca04c11c42b92d76a3cb09
+    decision/program-actor-direction#derive: 16535a2b7fe567194482a4242618810e6a810de9f0d2d5ab6b15abb14c3f7563
+    decision/program-actor-direction#nature-value: 0b79d1bf562450c298c8a26a347aaf3aeee73e039adf559c3cfaaf72daa051f9
+    decision/program-actor-direction#none: 168b10cdd97a4b62345c1407b1d4a36053664ea8c40774e22fdc09313003a8c2
+    decision/re-ask-card-names-its-cause#cause-shown: 2bb6dd886e3abae25d18a7767f9636f71faea96eabd02ea0c3a440cc1ca4427f
+    decision/re-ask-card-names-its-cause#all-new: 00dd2a3195d4a47be9e05698abfd7afccd571684c321244816d8c199da6b026c
+    decision/re-ask-card-names-its-cause#nothing: 90417617f4d46857770a307fcbe319af877e855ff3ef50b9410ff97fce6033aa
+    decision/re-ask-card-names-its-cause#why-cited: d3346fadc967ece982dbc258591cc71d01a4c75657d911ff3406580c31f5055b
+    decision/re-ask-card-shows-drops#drops-line: 7556074685e3f5a46ae2b54aab00073d26352927b773b7e0b424d1c23390df8b
+    decision/re-ask-card-shows-drops#full-diff: 65452ab150f6ab4e463a4735dcd6ba05f6af83361a396567c148437ceb176b92
+    decision/re-ask-card-shows-drops#nothing: bd7b558b6536d64aa44f60a7491edc85c32898a8a226e56cf510ecfca3d41582
+    decision/re-ask-cites-a-later-answer#why-names-later: 55a89ada1b08d3ece8b7f6dcdaf8a24270c5914644cb0444f9cd5d9a0f9cce8c
+    decision/re-ask-cites-a-later-answer#changes-link-later: 01579658db3534740117eaf9fbd5592bc888596fb57917ddc85210490e4d3d7c
+    decision/re-ask-cites-a-later-answer#nothing: 56c62c138e4e9b95d43c8725f840d002392822830d60a3c7fd4a6546820a7666
+    decision/readiness-computed#computed: e2ff563ea97f2c38748c76aa85277dee361fd1737251bf6f490c8b9e35eb6d78
+    decision/readiness-computed#stored-mark: 670bd74bdead595ee1dda9530156a66e448a301937fbbae9688cd628e0660723
+    decision/readiness-computed#none: e0c98281738c9ee2deb463c90897e30f09a876a49d93ebe496b3a345192630dc
+    decision/readiness-computed#computed-unanswered-only: 48a40fc7c078bf7b0705f5910c39d58df6638a3db3cf91ff4167c4d0fa3472f9
+    decision/readiness-computed#unagreed-ai-waits: 17613f968df2df6a0c64612e62dd2e8a491f66a551919a14de505d44bbdc193c
+  authority:
+    decision/owner-words-logged-first:
+      owner: owner
+      grants: {}
+    decision/program-actor-direction:
+      owner: owner
+      grants: {}
+    decision/re-ask-card-names-its-cause:
+      owner: owner
+      grants: {}
+    decision/re-ask-card-shows-drops:
+      owner: owner
+      grants: {}
+    decision/re-ask-cites-a-later-answer:
+      owner: owner
+      grants: {}
+    decision/readiness-computed:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/owner-words-logged-first
+      lines:
+      - "decision/owner-words-logged-first: \"The owner's words reach the inputs file late, after the agent has acted on them. Are they logged as the first act of the turn they are said in, and by a hook or by the agent? — Merged rule: A hook that ogy init installs for each supported agent appends each prompt the owner submits under a dated heading of the inputs file before the agent acts on it.\""
+      - '  Reopened:'
+      - '    "question meaning differs from 2f1f01e956de43f5b1526021f6928e24"'
+      - '    "term/entry changed since 2f1f01e956de43f5b1526021f6928e24"'
+      - '  Common effects: none'
+      - '  Option hook: "ogy init installs a hook that runs when the owner submits a prompt and appends it under a dated heading of the inputs file before the agent acts" [proposed]'
+      - '    Proposal: {"chose": "hook", "why": "A hook logs every prompt the same way, before any agent can act or forget; `constitution/principle/deterministic-first` gives such a step to the program, and `product/capture/decision/agent-hooks` already installs hooks."}'
+      - '    Reviewed option: {"id": "hook", "label": "ogy init installs a hook that runs when the owner submits a prompt and appends it under a dated heading of the inputs file before the agent acts"}'
+      - '    Additional effects: none'
+      - "  Option agent-first: \"The capture skill says the agent's first act in a turn appends the owner's words under a dated heading of the inputs file; no hook\""
+      - "    Reviewed option: {\"id\": \"agent-first\", \"label\": \"The capture skill says the agent's first act in a turn appends the owner's words under a dated heading of the inputs file; no hook\"}"
+      - '    Additional effects: none'
+      - '    Displaces 2f1f01e956de43f5b1526021f6928e24 option hook:'
+      - '      Displaced paths: {}'
+      - "  Option nothing: \"As today: the agent logs the owner's words when it sees fit\""
+      - "    Reviewed option: {\"id\": \"nothing\", \"label\": \"As today: the agent logs the owner's words when it sees fit\"}"
+      - '    Additional effects: none'
+      - '    Displaces 2f1f01e956de43f5b1526021f6928e24 option hook:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"applies_to": ["term/entry"], "area": "capture", "because": ["decision/fix-the-class", "decision/intake-of-inputs"]}'
+      - '  Current effective answers:'
+      - '    2f1f01e956de43f5b1526021f6928e24: {"id": "hook", "label": "ogy init installs a hook that runs when the owner submits a prompt and appends it under a dated heading of the inputs file before the agent acts"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-03T03:57:12+01:00"'
+      - '        binding: "d239a03ac8c581aec16da8d0319666410298549c5e2dc0206c1c8e80f19eb3a6"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/owner-words-logged-first", "option": "hook"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Takes the recommended option A on all 12 prevention cards Fable cleared"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: b5ef393f0b7ac309c3a950e7fb04d168adcfed33ab5c2b7452d2c521d1e87f47'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - '    term/entry: {"area": "capture", "id": "entry", "kind": "term", "says": "What the product keeps of an entry: its sentence, its sources and whether the owner agreed to the sentence now on it, computed. — Merged term: One item of a kind with a permanent id; one file may hold many.", "src": [{"location": "src/ogy/status.py#Status", "revision": "unknown"}]}'
+      targets:
+      - term/entry
+    - id: decision/program-actor-direction
+      lines:
+      - 'decision/program-actor-direction: "An actor of nature program is either one we tell (a payment provider: a dependency realizes it) or one that calls us (an MCP client, a scheduler). Does ogy tell them apart by what links to them, or by a new value, or not at all?"'
+      - '  Reopened:'
+      - '    "question meaning differs from b6ce8ccf5c0442af8a66dc9935284196"'
+      - '  Common effects: none'
+      - "  Option derive: \"Derived from links, never stored: told when an effect `tell` names it, calling us when a step or `allows` names it; the actor kind's `about` is reworded to say so (a kind-file change, filed as a tracker item)\" [proposed]"
+      - '    Proposal: {"chose": "derive", "why": "Direction is already in the links, and a stored value would drift from them (principle one-owner-per-fact); a value before a kind, and a derived fact before a value."}'
+      - "    Reviewed option: {\"id\": \"derive\", \"label\": \"Derived from links, never stored: told when an effect `tell` names it, calling us when a step or `allows` names it; the actor kind's `about` is reworded to say so (a kind-file change, filed as a tracker item)\"}"
+      - '    Additional effects: none'
+      - '  Option nature-value: "Split nature `program` into two values, one we tell and one that calls us"'
+      - '    Reviewed option: {"id": "nature-value", "label": "Split nature `program` into two values, one we tell and one that calls us"}'
+      - '    Additional effects: none'
+      - '    Displaces b6ce8ccf5c0442af8a66dc9935284196 option derive:'
+      - '      Displaced paths: {}'
+      - '  Option none: "No difference; the owed-dependency work stays off for program actors"'
+      - '    Reviewed option: {"id": "none", "label": "No difference; the owed-dependency work stays off for program actors"}'
+      - '    Additional effects: none'
+      - '    Displaces b6ce8ccf5c0442af8a66dc9935284196 option derive:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"area": "kind-model", "because": ["decision/one-owner-per-fact"]}'
+      - '  Current effective answers:'
+      - "    b6ce8ccf5c0442af8a66dc9935284196: {\"id\": \"derive\", \"label\": \"Derived from links, never stored: told when an effect `tell` names it, calling us when a step or `allows` names it; the actor kind's `about` is reworded to say so (a kind-file change, filed as a tracker item)\"}"
+      - '      Recorded interaction:'
+      - '        at: "2026-11-28T02:33:49+01:00"'
+      - '        binding: "8fc3b73a3f3a581723082e82e4c4b11628109490da6849ca12368daf0646c4b8"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/program-actor-direction", "option": "derive"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "A on the last fifteen, with the shared-entries rule dropped because the kind files already say where shared entries live"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: 09901dcf6a7f6ea008cc80e95f401f105b27dab4bde539b7a4c1e3b44c15217e'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+    - id: decision/re-ask-card-names-its-cause
+      lines:
+      - "decision/re-ask-card-names-its-cause: \"A review card asked again reads as catching up with a later answer even when no later answer exists. How does it show whether it follows a later answer or changes yours? — Merged rule: A review card asked again prints, beside the new option, the decided line of each later answered decision that links it with `changes`; with no such link it is shown as a new choice that changes the owner's answer. Until the `changes` field is built, the review card prints as it does today.\""
+      - '  Reopened:'
+      - '    "question meaning differs from 47fb0ec88b4a4184b00d69b8edde7848"'
+      - '    "term/decision changed since 47fb0ec88b4a4184b00d69b8edde7848"'
+      - '  Common effects: none'
+      - '  Option cause-shown: "A review card asked again prints the decided line of each later answer whose decision links it with `changes`; with no such link it reads as a new choice; until `changes` is built it prints as today" [proposed]'
+      - "    Proposal: {\"chose\": \"cause-shown\", \"heard\": \"Catch these with checks, so a second model is not needed to read every batch of decisions\", \"why\": \"A catch-up needs only your nod, a new choice needs your thought; the review card must say which from a link, not from the agent's wording, and the answers of 2026-12-02 made that link `changes`.\"}"
+      - '    Reviewed option: {"id": "cause-shown", "label": "A review card asked again prints the decided line of each later answer whose decision links it with `changes`; with no such link it reads as a new choice; until `changes` is built it prints as today"}'
+      - '    Additional effects: none'
+      - '  Option all-new: "Every review card asked again is shown as a new choice that changes your answer; no cause is printed"'
+      - '    Reviewed option: {"id": "all-new", "label": "Every review card asked again is shown as a new choice that changes your answer; no cause is printed"}'
+      - '    Additional effects: none'
+      - '    Displaces 47fb0ec88b4a4184b00d69b8edde7848 option cause-shown:'
+      - '      Displaced paths: {}'
+      - "  Option nothing: \"As today: the proposal's why alone says the cause\""
+      - "    Reviewed option: {\"id\": \"nothing\", \"label\": \"As today: the proposal's why alone says the cause\"}"
+      - '    Additional effects: none'
+      - '    Displaces 47fb0ec88b4a4184b00d69b8edde7848 option cause-shown:'
+      - '      Displaced paths: {}'
+      - "  Option why-cited: \"The cause stays prose: a review card whose proposal cites a later answered decision in `why` prints that answer's decided line beside the new option; one citing none is shown as a new choice that changes your answer\""
+      - "    Reviewed option: {\"id\": \"why-cited\", \"label\": \"The cause stays prose: a review card whose proposal cites a later answered decision in `why` prints that answer's decided line beside the new option; one citing none is shown as a new choice that changes your answer\"}"
+      - '    Additional effects: none'
+      - '    Displaces 47fb0ec88b4a4184b00d69b8edde7848 option cause-shown:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "review", "because": ["decision/made-for-minds"], "src": [{"location": "src/ogy/cause.py#cause", "revision": "unknown"}, {"location": "src/ogy/cause.py#changes_built", "revision": "unknown"}]}'
+      - '  Current effective answers:'
+      - '    47fb0ec88b4a4184b00d69b8edde7848: {"id": "cause-shown", "label": "A review card asked again prints the decided line of each later answer whose decision links it with `changes`; with no such link it reads as a new choice; until `changes` is built it prints as today"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-03T01:47:01+01:00"'
+      - '        binding: "69398d925cce36dc9683815d8c7500a2789ebce4359e6accead41e24e7b06137"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/re-ask-card-names-its-cause", "option": "cause-shown"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Takes the recommended option A on all 39 cards Fable cleared"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: 119813e27d2c2fadac60ffb2f95123637642c1045deaba9d9a2dc2750b1026d8'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/re-ask-card-shows-drops
+      lines:
+      - 'decision/re-ask-card-shows-drops: "A review card asked again shows the new option and the answer in force, but not what the new option leaves out. Does it print what it drops? — Merged rule: A review card asked again prints what the proposed option drops from and adds to the option in force, from labels, set values and `delegates`."'
+      - '  Reopened:'
+      - '    "question meaning differs from b2bc1a7f4a5c4727a824b039e1c1d5e4"'
+      - '    "term/decision changed since b2bc1a7f4a5c4727a824b039e1c1d5e4"'
+      - '  Common effects: none'
+      - '  Option drops-line: "A review card asked again prints a drops line: the words of the in-force label and the set values that the new option leaves out"'
+      - '    Reviewed option: {"id": "drops-line", "label": "A review card asked again prints a drops line: the words of the in-force label and the set values that the new option leaves out"}'
+      - '    Additional effects: none'
+      - '    Displaces b2bc1a7f4a5c4727a824b039e1c1d5e4 option full-diff:'
+      - '      Displaced paths: {}'
+      - '  Option full-diff: "A review card asked again prints what the proposed option drops from and adds to the option in force, from labels, set values and `delegates`" [proposed]'
+      - "    Proposal: {\"chose\": \"full-diff\", \"why\": \"Fable's prevention review, section 2: a drops line misses an option that widens the answer in force, such as a fixer widening a delegation, and printing what the option adds shows it. This changes your answer: the review card prints additions as well as drops.\"}"
+      - '    Reviewed option: {"id": "full-diff", "label": "A review card asked again prints what the proposed option drops from and adds to the option in force, from labels, set values and `delegates`"}'
+      - '    Additional effects: none'
+      - '  Option nothing: "No difference line: the review card shows both options whole"'
+      - '    Reviewed option: {"id": "nothing", "label": "No difference line: the review card shows both options whole"}'
+      - '    Additional effects: none'
+      - '    Displaces b2bc1a7f4a5c4727a824b039e1c1d5e4 option full-diff:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "review", "because": ["decision/made-for-minds", "decision/deterministic-first"], "src": [{"location": "src/ogy/optioncard.py#difference", "revision": "unknown"}, {"location": "src/ogy/status.py#_differs", "revision": "unknown"}]}'
+      - '  Current effective answers:'
+      - '    b2bc1a7f4a5c4727a824b039e1c1d5e4: {"id": "full-diff", "label": "A review card asked again prints what the proposed option drops from and adds to the option in force, from labels, set values and `delegates`"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-03T03:57:12+01:00"'
+      - '        binding: "ee84ee3d10e1ea144d4a248aeeaa51aa7975008036264602af4d2a592d9e79c1"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/re-ask-card-shows-drops", "option": "full-diff"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Takes the recommended option A on all 12 prevention cards Fable cleared"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: 09225e802571709a8adec768f05a592f0b4476c3441a6414a3eedde4c3f89f2d'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/re-ask-cites-a-later-answer
+      lines:
+      - "decision/re-ask-cites-a-later-answer: \"A proposal that asks an answered decision again often names a later answer as its cause. Must each answered decision it names be answered after the answer in force? — Merged rule: A put that adds a `changes` link is refused when the linking decision's newest answer is older than the linked decision's answer in force; a linking decision with no answer passes, and the link is not checked again later.\""
+      - '  Reopened:'
+      - '    "question meaning differs from 37087cd2486e4e08953872185bc45cbd"'
+      - '    "term/decision changed since 37087cd2486e4e08953872185bc45cbd"'
+      - '  Common effects: none'
+      - '  Option why-names-later: "The cause stays prose: each answered decision a re-ask proposal names in `why` has its newest answer after the answer in force; one answered earlier is refused at write"'
+      - '    Reviewed option: {"id": "why-names-later", "label": "The cause stays prose: each answered decision a re-ask proposal names in `why` has its newest answer after the answer in force; one answered earlier is refused at write"}'
+      - '    Additional effects: none'
+      - '    Displaces 37087cd2486e4e08953872185bc45cbd option changes-link-later:'
+      - '      Displaced paths: {}'
+      - "  Option changes-link-later: \"The cause is the `changes` link: a put adding one is refused when the linking decision's newest answer is older than the linked decision's answer in force; an unanswered linking decision passes; it is not checked again later\" [proposed]"
+      - '    Proposal: {"chose": "changes-link-later", "heard": "Catch these with checks, so a second model is not needed to read every batch of decisions", "why": "The answers of 2026-12-02 on `software/ontology/decision/new-decision-meets-its-neighbours` and `software/ontology/decision/changed-by-is-shown` make the `changes` link the cause of a re-ask; a check on the prose in `why` would hold a form those answers replace."}'
+      - "    Reviewed option: {\"id\": \"changes-link-later\", \"label\": \"The cause is the `changes` link: a put adding one is refused when the linking decision's newest answer is older than the linked decision's answer in force; an unanswered linking decision passes; it is not checked again later\"}"
+      - '    Additional effects: none'
+      - "  Option nothing: \"As today: the dates of a re-ask's cause are not checked\""
+      - "    Reviewed option: {\"id\": \"nothing\", \"label\": \"As today: the dates of a re-ask's cause are not checked\"}"
+      - '    Additional effects: none'
+      - '    Displaces 37087cd2486e4e08953872185bc45cbd option changes-link-later:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"applies_to": ["term/decision"], "area": "writes", "because": ["decision/fix-the-class", "decision/re-ask-conditions", "decision/new-decision-meets-its-neighbours"], "src": [{"location": "src/ogy/changeslater.py#refused", "revision": "unknown"}]}'
+      - '  Current effective answers:'
+      - "    37087cd2486e4e08953872185bc45cbd: {\"id\": \"changes-link-later\", \"label\": \"The cause is the `changes` link: a put adding one is refused when the linking decision's newest answer is older than the linked decision's answer in force; an unanswered linking decision passes; it is not checked again later\"}"
+      - '      Recorded interaction:'
+      - '        at: "2026-12-03T01:47:01+01:00"'
+      - '        binding: "e2a508583373a12a6cb0ee27d958229c7144c523f5c659e87e434c5a6d2ecdea"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/re-ask-cites-a-later-answer", "option": "changes-link-later"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Takes the recommended option A on all 39 cards Fable cleared"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: f5e992f68833186bd1c4a65314dc4a8375aee7f25164174d94db0bc37023e368'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - "    term/decision: {\"area\": \"review\", \"avoid\": [\"settles\", \"?open\"], \"id\": \"decision\", \"kind\": \"term\", \"says\": \"A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.\", \"src\": [{\"location\": \"src/ogy/settle.py#Decision\", \"revision\": \"unknown\"}], \"states\": {\"answered\": {\"says\": \"The owner, or an agent under the owner's delegation, chose an option.\"}, \"question-waiting\": {\"initial\": true, \"says\": \"No answer yet; the proposal's additions are built, its removals wait.\"}}}"
+      targets:
+      - term/decision
+    - id: decision/readiness-computed
+      lines:
+      - 'decision/readiness-computed: "How does ogy know that a part of the product is not ready for design, for instance because a question about it waits for the owner or an AI decided it and nobody agreed?"'
+      - '  Reopened:'
+      - '    "question meaning differs from f25e5bf07e0e4816b2c3e414a5266589"'
+      - '  Common effects: none'
+      - '  Option computed: "Computed from decisions and status, never stored: `ready` joins the computed names, `ogy work` lists a row owed for a waiting entry apart, `ogy status` counts ready per area"'
+      - '    Reviewed option: {"id": "computed", "label": "Computed from decisions and status, never stored: `ready` joins the computed names, `ogy work` lists a row owed for a waiting entry apart, `ogy status` counts ready per area"}'
+      - '    Additional effects: none'
+      - '    Displaces f25e5bf07e0e4816b2c3e414a5266589 option unagreed-ai-waits:'
+      - '      Displaced paths: {}'
+      - '  Option stored-mark: "A field on each entry that a person or agent sets to ready or waiting"'
+      - '    Reviewed option: {"id": "stored-mark", "label": "A field on each entry that a person or agent sets to ready or waiting"}'
+      - '    Additional effects: none'
+      - '    Displaces f25e5bf07e0e4816b2c3e414a5266589 option unagreed-ai-waits:'
+      - '      Displaced paths: {}'
+      - '  Option none: "No readiness; the owner reads `ogy status` and `ogy review`"'
+      - '    Reviewed option: {"id": "none", "label": "No readiness; the owner reads `ogy status` and `ogy review`"}'
+      - '    Additional effects: none'
+      - '    Displaces f25e5bf07e0e4816b2c3e414a5266589 option unagreed-ai-waits:'
+      - '      Displaced paths: {}'
+      - '  Option computed-unanswered-only: "Computed, never stored, and no new name: an entry waits when its status is `question waiting`, or it cites an unanswered decision with `because`, or a part of it or an entry it links to waits. `ogy work <layer>` lists a row owed for a waiting entry apart, with the address waited on. Entries decided by AI or changed since agreed stay counted apart. A decision asked again does not make its entries wait."'
+      - '    Reviewed option: {"id": "computed-unanswered-only", "label": "Computed, never stored, and no new name: an entry waits when its status is `question waiting`, or it cites an unanswered decision with `because`, or a part of it or an entry it links to waits. `ogy work <layer>` lists a row owed for a waiting entry apart, with the address waited on. Entries decided by AI or changed since agreed stay counted apart. A decision asked again does not make its entries wait."}'
+      - '    Additional effects: none'
+      - '    Displaces f25e5bf07e0e4816b2c3e414a5266589 option unagreed-ai-waits:'
+      - '      Displaced paths: {}'
+      - '  Option unagreed-ai-waits: "As computed-unanswered-only, and an entry an AI wrote that nobody agreed to and no answered decision set waits too: its rows are listed apart and the tracker opens no task for it" [proposed]'
+      - '    Proposal: {"chose": "unagreed-ai-waits", "why": "A guess must not reach the work list or the tracker before a person saw it (goal work-follows-the-kb, pain tasks-drift); one of the safeguards before proposal-is-written. Before: computed-unanswered-only."}'
+      - '    Reviewed option: {"id": "unagreed-ai-waits", "label": "As computed-unanswered-only, and an entry an AI wrote that nobody agreed to and no answered decision set waits too: its rows are listed apart and the tracker opens no task for it"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["pain/tasks-drift"]}'
+      - '  Current effective answers:'
+      - '    f25e5bf07e0e4816b2c3e414a5266589: {"id": "unagreed-ai-waits", "label": "As computed-unanswered-only, and an entry an AI wrote that nobody agreed to and no answered decision set waits too: its rows are listed apart and the tracker opens no task for it"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-11-28T06:51:56+01:00"'
+      - '        binding: "fe094715bf2b9d8150ab85cdb905b9c4e54ec0ec8bd257dfdd81e927f778dbd8"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/readiness-computed", "option": "unagreed-ai-waits"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - "        said: \"A on all five of the audit's second batch: unagreed AI entries wait, yes all skips them, proposals are written as entries once the safeguards are built, a computed overlap read, avoided words refused as phrases\""
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: 0ac9c86709b59b1f50468be9f375f28891097f9a7e8154394ef0d9a9f9403f54'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+  meaning: b70f826c3dd141d003bf70644f54b30af6c405312f97675885488234f1252fbd
+at: '2026-12-18T13:50:15.697852+00:00'
+binding: 47f35555bbb4c6f6654c9ff4f11b17800ec7a65d3076d985b6b203a0f1f4d1d7

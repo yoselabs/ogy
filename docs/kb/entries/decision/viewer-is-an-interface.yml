@@ -10,6 +10,6 @@ options:
 - id: dropped
   label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: declared
-  why: Parity becomes visible and checkable with the vocabulary the ontology already has.
+  chose: dropped
+  why: The owner answered dropped (2026-12-18), so the earlier pick declared no longer stands.
   heard: The UI should reflect the experience the agent has; alternative interfaces with parity.

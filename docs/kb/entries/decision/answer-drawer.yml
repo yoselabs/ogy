@@ -12,6 +12,6 @@ options:
 - id: dropped
   label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: drawer-by-area
-  why: It is what the owner described, and grouping by area shows how much waits where.
+  chose: dropped
+  why: The owner answered dropped (2026-12-18), so the earlier pick drawer-by-area no longer stands.
   heard: A drawer or menu always at hand, aggregated by area; click an item to see its question and context around it; the same as the yes and option replies of the command line.

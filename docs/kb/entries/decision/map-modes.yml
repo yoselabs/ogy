@@ -22,6 +22,6 @@ options:
   sets:
     flow/walk-the-product:
 proposal:
-  chose: walk-and-history
-  why: Feeling a product comes from walking it and seeing it grow; both read only entries and Git history that ogy already keeps.
+  chose: retired
+  why: The owner answered retired (2026-12-18), so the earlier pick walk-and-history no longer stands.
   heard: Wants to feel the product, see how it develops over time, and see how flows lead into other flows; asked for creative ways to show it.

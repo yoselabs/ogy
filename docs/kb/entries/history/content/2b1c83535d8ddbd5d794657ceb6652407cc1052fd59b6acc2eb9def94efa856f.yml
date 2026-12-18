@@ -1,0 +1,14 @@
+id: board-answers-in-v1
+kind: decision
+area: inspection
+says: Does the first version of the board only inspect and walk the product, or can a person also answer a decision on it?
+options:
+- id: read-only
+  label: The board only inspects and walks; answers stay in ogy review and ogy answer
+- id: with-answers
+  label: 'The board also takes an answer: the server gets write endpoints and checks the preview is still current'
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
+proposal:
+  chose: read-only
+  why: Halves the server work and keeps one place where an owner's agreement is recorded; answering on the board is the next stage.

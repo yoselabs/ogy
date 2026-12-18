@@ -10,6 +10,6 @@ options:
 - id: dropped
   label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: api-and-frontend
-  why: One data contract serves the board, the answer page and the agent, so the board is never a second source of truth; the frontend can change without touching the data.
+  chose: dropped
+  why: The owner answered dropped (2026-12-18), so the earlier pick api-and-frontend no longer stands.
   heard: The owner wants a server he opens in a browser, not a renderer of HTML pages; the split between API and frontend is the assistant's choice.

@@ -1,0 +1,35 @@
+id: pain-owes-rival-answers
+kind: decision
+area: kind-model
+says: What does ogy do about the answers that already exist when a goal or decision answers a pain?
+because:
+- decision/next-step-after-entry
+- decision/starter-card-reason
+options:
+- id: print-by-graph
+  label: When a goal or decision cites a pain, ogy prints the goals and capabilities that already reach it; for a new pain, the pains sharing its glossary terms; an empty print says it is no proof
+  sets:
+    flow/show-rival-answers:
+      says: When a goal or decision cites a pain, ogy prints the goals and capabilities that already reach that pain, and for a new pain the pains sharing its glossary terms; an empty print says it is no proof.
+- id: print-and-owe
+  label: 'Same, and a goal answering a pain that already has an answer owes one line naming it: a work row, never a refusal'
+  sets:
+    flow/show-rival-answers:
+      says: When a goal or decision cites a pain, ogy prints what already reaches that pain; a goal answering an already answered pain owes one line naming that answer, listed as an ogy work row, never refused.
+- id: skill-only
+  label: Only the elicit skill asks the store what cites a pain; ogy prints nothing itself
+  sets:
+    flow/show-rival-answers:
+      says: The elicit skill asks the store what already cites a pain before an answer is written; ogy prints nothing itself.
+- id: not-now
+  label: 'Not now: a pain keeps only its requirement line'
+  sets:
+    flow/show-rival-answers:
+- id: retired
+  label: 'Retired: the answer to this question no longer holds; `ogy find` before proposing is enough'
+  sets:
+    flow/show-rival-answers:
+proposal:
+  chose: print-and-owe
+  why: 'The owner asked how it could be enforced; a printed list alone is ignored, a refusal stops ideas that rightly stay a goal; a work row in between keeps the question alive. Close second: print by graph.'
+  heard: Use any ask to find pains, then check what else fixes them better

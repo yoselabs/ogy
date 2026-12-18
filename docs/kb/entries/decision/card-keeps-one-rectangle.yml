@@ -14,5 +14,5 @@ options:
 - id: dropped
   label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
-  chose: fixed-rectangle
-  why: It is the owner's retain-position-and-ratio, it makes card-to-card arrows end at the same border in every band, and it needs one layout. The empty space is the smaller cost; two sizes stay the fallback.
+  chose: dropped
+  why: The owner answered dropped (2026-12-18), so the earlier pick fixed-rectangle no longer stands.
