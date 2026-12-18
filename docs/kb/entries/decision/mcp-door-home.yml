@@ -6,18 +6,14 @@ options:
 - id: new-capability
   label: 'A new capability: a program calls every ogy command as an MCP tool; the reason is yours to give later'
   sets:
-    flow/tools-over-mcp:
-      says: A program calls every ogy command as an MCP tool and gets what the command line returns.
     flow/call-a-tool: {}
 - id: write-entries
   label: It delivers only the writing of entries
   sets:
-    flow/tools-over-mcp:
     flow/call-a-tool: {}
 - id: remove
   label: 'No: the MCP door is dropped'
   sets:
-    flow/tools-over-mcp:
     flow/call-a-tool:
 proposal:
   chose: new-capability

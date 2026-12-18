@@ -9,6 +9,8 @@ options:
   label: Everything stays in the viewer's own configuration and documentation
 - id: new-kind
   label: A new kind (style or token) holds the style rules and values
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
   chose: entries-and-viewer-tokens
   why: Rules and reasons are requirements the knowledge base already knows how to hold and check; values are viewer data.

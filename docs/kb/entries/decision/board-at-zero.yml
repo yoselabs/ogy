@@ -9,6 +9,8 @@ options:
   label: 'Heard: one sentence. One question for you; the first view is the starter review card'
 - id: zeros
   label: 'As today: counts of zero'
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
   chose: heard-and-asked
   why: The owner's first view is the question that unblocks everything.

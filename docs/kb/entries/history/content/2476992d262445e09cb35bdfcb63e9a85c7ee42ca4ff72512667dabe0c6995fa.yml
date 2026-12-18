@@ -1,0 +1,28 @@
+id: check
+kind: flow
+area: checks
+says: ogy checks a commit or the worktree and reports what is wrong.
+src:
+- location: src/ogy/cli_check.py#invoke
+  revision: unknown
+steps:
+- id: judge
+  who: unknown
+  does: ogy checks the commit or the worktree it was pointed at.
+  outcomes:
+  - id: findings
+    label: findings
+    to:
+      complete: The findings are printed and the exit code is 1.
+    when:
+      text: the check reports a finding
+  - id: otherwise
+    label: otherwise
+    to:
+      complete: No finding.
+  mode: automatic
+entries:
+- id: start
+  kind: start
+  source: unknown
+  to: flow/check#steps/judge
