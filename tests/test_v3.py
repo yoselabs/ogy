@@ -780,6 +780,10 @@ def test_schema_references_and_option_removals(v3_root, capsys, mutation):
         assert "C5a flow/unrelated" in plain
         assert run(["check", str(v3_root), "--ready", "flow/launch"]) == 0
         assert "ready" in capsys.readouterr().out
+    elif mutation == "removed-existing":
+        assert "C1 " not in plain  # the option is not chosen: its world is skipped (ogy-5soj8)
+    elif mutation == "removed-patch":
+        assert "decision/no-follow-up#options/handle/decision/new" in plain  # its own new entry is still checked
     else:
         assert "C1 " in plain
         assert run(["check", str(v3_root), "--ready", "flow/launch"]) == 1
