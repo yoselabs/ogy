@@ -7,3 +7,18 @@ src:
   revision: unknown
 because:
 - pain/guesses-look-decided
+steps:
+- id: record
+  who: actor/agent
+  does: When the owner speaks, the agent records the answer at once with a short paraphrase of what they said.
+  mode: choice
+  outcomes:
+  - id: record
+    label: Record
+    to:
+      complete: The paraphrase is shown to the owner in the read-back.
+entries:
+- id: start
+  kind: start
+  source: actor/agent
+  to: flow/store-words#steps/record

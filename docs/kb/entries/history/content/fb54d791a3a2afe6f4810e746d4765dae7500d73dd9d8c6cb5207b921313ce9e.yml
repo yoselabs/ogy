@@ -1,0 +1,6 @@
+id: tools-over-mcp
+kind: flow
+area: mcp
+says: A program calls every ogy command as an MCP tool and gets what the command line returns.
+because:
+- pain/hand-edits-break-the-kb

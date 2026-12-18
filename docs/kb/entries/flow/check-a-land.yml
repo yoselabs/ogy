@@ -7,3 +7,18 @@ src:
   revision: unknown
 because:
 - pain/kb-drifts-from-code
+steps:
+- id: check
+  who: actor/agent
+  does: The agent runs ogy check with --landing, and with a base commit.
+  mode: choice
+  outcomes:
+  - id: check
+    label: Check
+    to:
+      complete: ogy also reports what blocks a land only and, with a base commit, what that commit forbids changing.
+entries:
+- id: start
+  kind: start
+  source: actor/agent
+  to: flow/check-a-land#steps/check

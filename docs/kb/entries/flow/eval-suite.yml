@@ -7,3 +7,18 @@ src:
   revision: unknown
 because:
 - pain/changes-made-on-feel
+steps:
+- id: compare
+  who: actor/agent
+  does: The agent compares two arms that differ in one thing, runs each arm the set number of times, renames the runs blind and splits them into scorer groups.
+  mode: choice
+  outcomes:
+  - id: compare
+    label: Compare
+    to:
+      complete: The result is recorded in the ledger and the metrics.
+entries:
+- id: start
+  kind: start
+  source: actor/agent
+  to: flow/eval-suite#steps/compare

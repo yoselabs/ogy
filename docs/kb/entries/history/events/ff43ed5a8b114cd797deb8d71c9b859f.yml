@@ -1,0 +1,11 @@
+condition: effective
+supersedes: []
+operation: remove
+where: unknown
+by: agent
+before:
+  flow/test-run-writes-built: e071b3c505694c42f42545d28cf18ce662defc6426b41575a9f2b65bacb777bd
+after:
+  flow/test-run-writes-built:
+reason: 'Owner retired it on 2026-12-18: it describes a v1 mechanism that no longer exists in v3'
+at: '2026-12-18T06:03:20.831656+00:00'

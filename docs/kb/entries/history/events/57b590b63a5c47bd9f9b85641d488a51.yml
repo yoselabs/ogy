@@ -1,0 +1,33 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  flow/tools-over-mcp: fb54d791a3a2afe6f4810e746d4765dae7500d73dd9d8c6cb5207b921313ce9e
+after:
+  flow/tools-over-mcp: 5411f35fb2b39213fe0ce9cfd26c48c7bd121e53dd446dc5b9b90d2c251d5edf
+base:
+  flow/tools-over-mcp:
+    id: tools-over-mcp
+    kind: flow
+    area: mcp
+    says: A program calls every ogy command as an MCP tool and gets what the command line returns.
+    because:
+    - pain/hand-edits-break-the-kb
+    steps:
+    - id: call
+      who: actor/mcp-client
+      does: The client calls an ogy command as an MCP tool.
+      mode: choice
+      outcomes:
+      - id: call
+        label: Call
+        to:
+          complete: The client gets what the command line returns.
+    entries:
+    - id: start
+      kind: start
+      source: actor/mcp-client
+      to: flow/tools-over-mcp#steps/call
+at: '2026-12-18T06:03:20.842773+00:00'

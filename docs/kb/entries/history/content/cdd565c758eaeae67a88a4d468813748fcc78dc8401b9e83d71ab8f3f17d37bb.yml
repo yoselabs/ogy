@@ -1,0 +1,6 @@
+id: name-the-next-step
+kind: flow
+area: inspection
+says: After every put, ogy tells the agent, about that entry alone, which entry it owes next for that kind, which neighbours to cite and how to word its options.
+because:
+- pain/agent-guesses-next-step

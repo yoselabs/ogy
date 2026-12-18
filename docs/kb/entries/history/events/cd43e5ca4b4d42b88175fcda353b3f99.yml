@@ -1,0 +1,11 @@
+condition: effective
+supersedes: []
+operation: remove
+where: unknown
+by: agent
+before:
+  flow/ask-the-owner: 71c301bab5faf56fb64cda9c45263b31b3b45ad9142b8b02470dee1ec367acae
+after:
+  flow/ask-the-owner:
+reason: 'Owner retired it on 2026-12-18: flow/review-and-reply covers it in v3'
+at: '2026-12-18T06:06:10.002233+00:00'

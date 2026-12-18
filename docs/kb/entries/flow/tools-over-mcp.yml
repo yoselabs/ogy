@@ -4,3 +4,18 @@ area: mcp
 says: A program calls every ogy command as an MCP tool and gets what the command line returns.
 because:
 - pain/hand-edits-break-the-kb
+steps:
+- id: call
+  who: actor/mcp-client
+  does: The client calls an ogy command as an MCP tool.
+  mode: choice
+  outcomes:
+  - id: call
+    label: Call
+    to:
+      complete: The client gets what the command line returns.
+entries:
+- id: start
+  kind: start
+  source: actor/mcp-client
+  to: flow/tools-over-mcp#steps/call

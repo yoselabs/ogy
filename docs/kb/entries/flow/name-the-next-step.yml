@@ -4,3 +4,18 @@ area: inspection
 says: After every put, ogy tells the agent, about that entry alone, which entry it owes next for that kind, which neighbours to cite and how to word its options.
 because:
 - pain/agent-guesses-next-step
+steps:
+- id: put
+  who: actor/agent
+  does: The agent puts an entry.
+  mode: choice
+  outcomes:
+  - id: put
+    label: Put
+    to:
+      complete: ogy tells the agent, about that entry alone, which entry it owes next for that kind, which neighbours to cite and how to word its options.
+entries:
+- id: start
+  kind: start
+  source: actor/agent
+  to: flow/name-the-next-step#steps/put

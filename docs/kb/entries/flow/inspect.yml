@@ -7,3 +7,18 @@ src:
   revision: unknown
 because:
 - pain/decisions-go-back-and-forth
+steps:
+- id: read
+  who: actor/agent
+  does: The agent reads one entry, what a change reaches, the flow of a workflow, what changed between two commits, the work left or the anchors of a document.
+  mode: choice
+  outcomes:
+  - id: read
+    label: Read
+    to:
+      complete: The agent has what it asked for; nothing was written.
+entries:
+- id: start
+  kind: start
+  source: actor/agent
+  to: flow/inspect#steps/read
