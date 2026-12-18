@@ -1,0 +1,11 @@
+condition: effective
+supersedes: []
+operation: remove
+where: unknown
+by: agent
+before:
+  flow/inspect-map: 25493d756c8b48ead8dee3243a8b3340dab336e4b81608f972fdf1fea8bd9ad7
+after:
+  flow/inspect-map:
+reason: 'Owner retired it on 2026-12-18: no matching v3 command'
+at: '2026-12-18T08:40:15.646058+00:00'

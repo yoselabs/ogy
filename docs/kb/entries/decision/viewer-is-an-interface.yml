@@ -7,6 +7,8 @@ options:
   label: Declare the board as web interface entries serving the same steps; a step with no web interface is work
 - id: outside
   label: The board stays outside the knowledge base
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
   chose: declared
   why: Parity becomes visible and checkable with the vocabulary the ontology already has.

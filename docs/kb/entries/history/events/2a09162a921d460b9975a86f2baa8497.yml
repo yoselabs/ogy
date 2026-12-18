@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 3889d29203761f71c2ce1d554e660c08
+  target: flow/init-repository
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  flow/init-repository: 3fbec790e54254de3c272aa7bd4fa9387628740312645acbbf6ddaef446024be
+after:
+  flow/init-repository:
+reason: 'Owner retired it on 2026-12-18: no matching v3 command'
+at: '2026-12-18T08:40:15.643165+00:00'

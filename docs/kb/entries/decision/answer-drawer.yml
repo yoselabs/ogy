@@ -9,6 +9,8 @@ options:
   label: The board shows one waiting item at a time, in the order of the review round
 - id: review-only
   label: The board only links to the command line review
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
   chose: drawer-by-area
   why: It is what the owner described, and grouping by area shows how much waits where.

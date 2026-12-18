@@ -1,0 +1,64 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  flow/call-a-tool: c231e7cb851f9b21afe5322637614eb639dcb34240b2f29831315f7075c46c14
+after:
+  flow/call-a-tool: f5de06e2f3f5c121540d6516fe09f3aa29d8efd55114573cbb165914d2c71932
+base:
+  flow/call-a-tool:
+    id: call-a-tool
+    kind: flow
+    area: mcp
+    says: An MCP client calls an ogy tool and gets what the same CLI command returns.
+    src:
+    - location: src/ogy/mcp_server.py#_run
+      revision: unknown
+    steps:
+    - id: call
+      who: actor/mcp-client
+      does: The client calls a tool with the command's arguments, and every tool also takes --repo, --rev and --ontology.
+      outcomes:
+      - id: call
+        label: Call the tool
+        to:
+          step: flow/call-a-tool#steps/run
+      mode: choice
+    - id: run
+      who: unknown
+      does: ogy runs the CLI command inside the MCP server's process and returns tables and records for an agent.
+      outcomes:
+      - id: unnamed-round
+        label: unnamed-round
+        to:
+          complete: The client gets a tool error with the reason.
+        when:
+          text: the tool is reply and names no round with --round
+      - id: error
+        label: error
+        to:
+          complete: The client gets a tool error with the reason.
+        when:
+          text: the command ends with a usage error, a refusal or not found (exit 2 to 4)
+          uses:
+          - parameter/exit-codes
+      - id: otherwise
+        label: otherwise
+        to:
+          complete: The client gets the exit code and the output.
+      mode: automatic
+    entries:
+    - id: start
+      kind: start
+      source: actor/mcp-client
+      to: flow/call-a-tool#steps/call
+    - id: mcp
+      kind: interaction
+      source: actor/mcp-client
+      to: flow/call-a-tool#steps/call
+      via: ogy mcp
+    because:
+    - pain/hand-edits-break-the-kb
+at: '2026-12-18T08:52:35.416109+00:00'

@@ -9,6 +9,8 @@ options:
   label: The five move to software/viewing with `ogy move`; product/inspection keeps what the board promises
 - id: stay
   label: They stay in product/inspection
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
   chose: software-viewing
   why: How a screen renders is technical (principle layers-split-business-from-technical), and board-is-product already says so.

@@ -1,7 +1,7 @@
 id: check
 kind: flow
 area: checks
-says: ogy checks a commit or the worktree and reports what is wrong.
+says: ogy reports every problem of the knowledge base, of one area, a commit or the worktree, and exits 1 when there is one.
 src:
 - location: src/ogy/ops.py#run_check
   revision: unknown
@@ -24,5 +24,7 @@ steps:
 entries:
 - id: start
   kind: start
-  source: unknown
+  source: actor/agent
   to: flow/check#steps/judge
+because:
+- pain/kb-drifts-from-code

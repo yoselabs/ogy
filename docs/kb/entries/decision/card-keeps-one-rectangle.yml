@@ -11,6 +11,8 @@ options:
   label: The board card hugs its content, so its size differs per band
 - id: two-sizes
   label: Two board card sizes (Names and Map; Flow and Detail), with a second layout and a slide at one threshold
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
   chose: fixed-rectangle
   why: It is the owner's retain-position-and-ratio, it makes card-to-card arrows end at the same border in every band, and it needs one layout. The empty space is the smaller cost; two sizes stay the fallback.

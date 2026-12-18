@@ -1,0 +1,19 @@
+condition: effective
+supersedes:
+- event: 57b590b63a5c47bd9f9b85641d488a51
+  target: flow/tools-over-mcp
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  flow/tools-over-mcp: 5411f35fb2b39213fe0ce9cfd26c48c7bd121e53dd446dc5b9b90d2c251d5edf
+after:
+  flow/tools-over-mcp:
+reason: Owner merged duplicate flows on 2026-12-18; kept call-a-tool
+base:
+  flow/tools-over-mcp:
+follows:
+- event: 57b590b63a5c47bd9f9b85641d488a51
+  target: flow/tools-over-mcp
+at: '2026-12-18T08:52:35.403672+00:00'

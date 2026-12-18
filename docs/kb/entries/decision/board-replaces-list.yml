@@ -7,6 +7,8 @@ options:
   label: The board is the one page of ogy view; the list code is removed
 - id: keep-both
   label: Both pages stay; each is kept in the ontology's words
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
   chose: replace
   why: Two pages are two things to keep consistent, and consistency is the problem the board is built to end.

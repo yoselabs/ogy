@@ -1,0 +1,83 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  flow/remove-entry: edd97704567c62a5ecea62511d1f80f61338ad14c8a9f84248f3ee3daba2a521
+after:
+  flow/remove-entry: 76a080c4f2a0215249224fa1f7179a82814235a6f7244388286b1fd0c5361850
+base:
+  flow/remove-entry:
+    id: remove-entry
+    kind: flow
+    area: removal
+    says: An agent removes an entry with a reason; ogy records it in the removed ledger when the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one, then deletes it.
+    src:
+    - location: src/ogy/removal.py#remove
+      revision: unknown
+    steps:
+    - id: ask
+      who: actor/agent
+      does: The agent runs ogy remove <address> --why <reason>.
+      outcomes:
+      - id: remove
+        label: Remove
+        to:
+          step: flow/remove-entry#steps/check
+      mode: choice
+    - id: check
+      who: unknown
+      does: ogy checks that the entry may go.
+      outcomes:
+      - id: blank-why
+        label: blank-why
+        to:
+          complete: Nothing is written; the refusal says why.
+        when:
+          text: the reason is blank
+      - id: linked
+        label: linked
+        to:
+          complete: Nothing is written; the refusal says why.
+        when:
+          text: a live link or a decision in force names the entry or a part of it
+      - id: agreed-without-address
+        label: agreed-without-address
+        to:
+          complete: Nothing is written; the refusal says why.
+        when:
+          text: a person agreed to the entry and the reason is not the address of a decision
+      - id: single-part
+        label: single-part
+        to:
+          complete: Nothing is written; the refusal says why.
+        when:
+          text: the entry is of a kind its parent holds only one of
+      - id: bad-why
+        label: bad-why
+        to:
+          complete: Nothing is written; the refusal says why.
+        when:
+          text: the reason looks like an address but names no live decision, or the replacement chain ends at no live entry
+      - id: otherwise
+        label: otherwise
+        to:
+          complete: The entry is gone from its file. removed.yml holds its item if the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one; otherwise none.
+      mode: automatic
+    entries:
+    - id: start
+      kind: start
+      source: actor/agent
+      to: flow/remove-entry#steps/ask
+    - id: remove
+      kind: interaction
+      source: actor/agent
+      to: flow/remove-entry#steps/ask
+      via: ogy remove <address> --why <why> [--to <replacement>]
+    because:
+    - pain/silent-drops
+follows:
+- event: fa6b3ecb212b40bcadd8fc3ba1efb5b0
+  target: flow/remove-entry
+at: '2026-12-18T08:52:35.411669+00:00'

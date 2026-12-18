@@ -10,7 +10,7 @@ because:
 steps:
 - id: read
   who: actor/agent
-  does: The agent reads one entry, what a change reaches, the flow of a workflow, what changed between two commits, the work left or the anchors of a document.
+  does: The agent reads one entry, what a change reaches, the flow of a workflow, what changed between two commits, the work left or the anchors of a document. Reads see the worktree unless --rev names a commit.
   mode: choice
   outcomes:
   - id: read
@@ -22,3 +22,38 @@ entries:
   kind: start
   source: actor/agent
   to: flow/inspect#steps/read
+- id: anchors
+  kind: interaction
+  source: actor/agent
+  to: flow/inspect-kb#steps/read
+  via: ogy anchors <file>
+- id: diagram
+  kind: interaction
+  source: actor/agent
+  to: flow/inspect-kb#steps/read
+  via: ogy diagram <address>
+- id: diff
+  kind: interaction
+  source: actor/agent
+  to: flow/inspect-kb#steps/read
+  via: ogy diff <before> <after>
+- id: history
+  kind: interaction
+  source: actor/agent
+  to: flow/inspect-kb#steps/read
+  via: ogy history <address> [--limit <commits>]
+- id: impact
+  kind: interaction
+  source: actor/agent
+  to: flow/inspect-kb#steps/read
+  via: ogy impact <address>
+- id: show
+  kind: interaction
+  source: actor/agent
+  to: flow/inspect-kb#steps/read
+  via: ogy show <address>
+- id: work
+  kind: interaction
+  source: actor/agent
+  to: flow/inspect-kb#steps/read
+  via: ogy work [area | address]

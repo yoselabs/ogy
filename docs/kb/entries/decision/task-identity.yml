@@ -21,6 +21,8 @@ options:
   sets:
     decision/tracker-task-identity:
       says: A tracker task is keyed by its work item's key (an entry's address, `code:<path>#<symbol>` for a change in code, or `check:<status>` for a text check) in the tracker's external ref. Its title and brief are printed by rule from the knowledge base (the address, what is owed, the decided line, the commands that read it), never written by an AI at sync time; the agent that takes the task writes its plan. The task is rewritten, title included, when the fingerprint over its title and brief differs from the one the task holds.
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
   chose: external-ref-code-key
   why: 'Asked again for `product/inspection/decision/recheck-is-a-task`, which keys a task by what changed: one edit of a symbol that several entries name is one change, so it is one task, not one per entry. The rest of the answer in force stays.'

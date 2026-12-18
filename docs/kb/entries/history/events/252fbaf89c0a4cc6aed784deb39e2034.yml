@@ -1,0 +1,11 @@
+condition: effective
+supersedes: []
+operation: remove
+where: unknown
+by: agent
+before:
+  flow/prove-built: c2eda3b6b2b2482f4d057fb712fb03753aef9d608450c0a1a09cedfbde4b9c40
+after:
+  flow/prove-built:
+reason: 'Owner retired it on 2026-12-18: no matching v3 command'
+at: '2026-12-18T08:40:15.649288+00:00'

@@ -1,0 +1,11 @@
+condition: effective
+supersedes: []
+operation: remove
+where: unknown
+by: agent
+before:
+  flow/sync-the-tracker: 1ef060d31840763eac9034b3fda1d316d2b7452a3290826adb61d10a1c1fefe3
+after:
+  flow/sync-the-tracker:
+reason: 'Owner retired it on 2026-12-18: no matching v3 command'
+at: '2026-12-18T08:40:15.652826+00:00'

@@ -11,6 +11,8 @@ options:
   label: Attach to the board card only; routes computed per layout and band
 - id: recompute-on-zoom
   label: Attach to the part and recompute routes whenever the zoom changes
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
   chose: parts-fallback-fixed
   why: The arrow says what it is about, the fallback keeps it attached in every band, and fixed routes keep the map stable and let every state be checked.

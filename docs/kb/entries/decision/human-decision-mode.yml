@@ -7,6 +7,8 @@ options:
   label: 'Yes: a decision mode in the board over a JSON read model, answering through the existing write path'
 - id: review-only
   label: 'No: decisions stay in ogy review for humans and agents alike'
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
   chose: board-mode
   why: Humans decide faster seeing the object and the difference; the engine's rules stay in Python.

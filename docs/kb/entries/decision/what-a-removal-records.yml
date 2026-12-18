@@ -6,27 +6,27 @@ options:
 - id: landed-only
   label: 'As today: only what the pushed land branch had'
   sets:
-    flow/remove-with-reason:
+    flow/remove-entry:
       says: An agent deletes an entry only with a reason; an entry the base commit had is kept in its area's removed ledger so its id is never reused.
 - id: landed-or-seen
   label: Also an entry a person agreed to, a decision with an answer, or an option of one
   sets:
-    flow/remove-with-reason:
+    flow/remove-entry:
       says: An agent deletes an entry only with a reason; an entry the base commit had, one a person agreed to, a decision with an answer or an option of one is kept in its area's removed ledger so its id is never reused.
 - id: every-commit
   label: Everything any commit had
   sets:
-    flow/remove-with-reason:
+    flow/remove-entry:
       says: An agent deletes an entry only with a reason; an entry any commit had is kept in its area's removed ledger so its id is never reused.
 - id: seen-and-said-so
   label: 'As answered: `ogy remove` will be built to record also what a person agreed to and answered decisions with their options; `ogy migrate`, which today takes out items the base never had, will keep them (end line: `product/removal/decision/removal-end-line`)'
   sets:
-    flow/remove-with-reason:
+    flow/remove-entry:
       says: An agent deletes an entry only with a reason; an entry the base commit had, one ogy init starts with, one a person agreed to, an answered decision or an option of one is kept in its area's removed ledger so its id is never reused.
 - id: as-built
   label: 'As built: only an entry the base commit had or ogy init starts with; the answer of 2026-11-27 is withdrawn'
   sets:
-    flow/remove-with-reason:
+    flow/remove-entry:
       says: An agent deletes an entry only with a reason; an entry the base commit had or ogy init starts with is kept in its area's removed ledger so its id is never reused.
 proposal:
   chose: seen-and-said-so

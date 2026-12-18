@@ -1,0 +1,11 @@
+condition: effective
+supersedes: []
+operation: remove
+where: unknown
+by: agent
+before:
+  flow/walk-product: 1e1da14c7c40fcbc7ccae90a4d7606a1b0c9ae8f9592f0b3d8cdea07f4770b0a
+after:
+  flow/walk-product:
+reason: 'Owner retired it on 2026-12-18: no matching v3 command'
+at: '2026-12-18T08:40:15.659135+00:00'

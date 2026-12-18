@@ -9,6 +9,8 @@ options:
   label: ogy view writes a file; --serve is opt-in; it is not an MCP tool
 - id: serve-named
   label: ogy serve serves the board on loopback and prints the address; it writes no page file once the list page is removed; the command is no MCP tool, and the server it starts also speaks MCP
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
   chose: serve-named
   why: 'Three later answers changed the answered line, which still says ogy view and --out: the command is ogy serve, its server speaks MCP, and the list page that --out writes is removed.'

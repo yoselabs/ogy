@@ -11,6 +11,8 @@ options:
   label: Vendor elkjs and a small template-rendering helper (lit-html), each pinned and checked in with its licence
 - id: packaged
   label: "No vendored files: the board's libraries, elkjs among them, are pnpm packages pinned in the lock file and bundled at build; lit-html is gone"
+- id: dropped
+  label: 'Dropped: the board, its views, maps, zoom bands and tracker sync are retired with v1, so this question no longer applies; nothing is set'
 proposal:
   chose: packaged
   why: Main bundles every library through pnpm and removed lit-html; after a yes the lit-html dependency is removed citing this decision.
