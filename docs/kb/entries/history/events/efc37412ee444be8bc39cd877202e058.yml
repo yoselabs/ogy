@@ -1,0 +1,80 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 4
+by: owner
+before:
+  decision/product-map: 2a4d54181e8a9555a4ce339472c5697c090b0af0a00b66ba1d3aaa35c808af2a
+  flow/see-the-product-map: d6688e01325c2a838a6394c4e444784b882e52ace641cba3c4c1105f8a1a4f6d
+after:
+  decision/product-map: 2a4d54181e8a9555a4ce339472c5697c090b0af0a00b66ba1d3aaa35c808af2a
+  flow/see-the-product-map:
+choice:
+  decision: decision/product-map
+  option: retired
+said: 'Owner retires this answer: the board is deleted in v3 (guided round 4, 2026-12-18).'
+receipt:
+  cards:
+  - decision/product-map
+  targets:
+    flow/see-the-product-map: d6688e01325c2a838a6394c4e444784b882e52ace641cba3c4c1105f8a1a4f6d
+  effects:
+    decision/product-map#none: 5fd2d7d3dfbc08feafd252843ebf7c300acc053609471e97a460d6c245b552c6
+    decision/product-map#sitemap: d25974c4f180b6f009da748641b2652ad60afef769021d68b87be435219f96af
+    decision/product-map#sitemap-mocks: 428c98c7ffc8d3c42f2be057be241af043828260e79215f295f3fc2820e8001b
+    decision/product-map#canvas: 7509829514c3911469810cce82b351f3c268b54555c07ddc5e865eb8dc7d57b8
+    decision/product-map#pages: 077bb0624a171315c51a1784e39115c636a78f31825433d2857e3adb586fd3db
+    decision/product-map#canvas-again: 739f4998d361468d06231e34faeecdb107753ef1954f3db86f4ba02eba933fa6
+    decision/product-map#retired: a638675e1490e93adb2f3970fcbcb2597253fbba0c9ee7427322eeacc0338f13
+  authority:
+    decision/product-map:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/product-map
+      lines:
+      - 'decision/product-map: "Does ogy show a product built with it as a map: a sitemap of every area, each one going down to its goals, workflows and entities, with a plain narrative of how it should work, rendered as a web page?"'
+      - '  Common effects: none'
+      - '  Option none: "No: the text commands (find, show, diagram, glossary) are enough"'
+      - '    Reviewed option: {"id": "none", "label": "No: the text commands (find, show, diagram, glossary) are enough", "sets": {"flow/see-the-product-map": null}}'
+      - '    flow/see-the-product-map: {"area": "inspection", "because": ["pain/decisions-go-back-and-forth"], "id": "see-the-product-map", "kind": "flow", "says": "ogy shows the product as pages to dive through: a map of areas, an area page, and one drawn flow or lifecycle at a time, with every link a click away and the entries that wait for the owner in sight."} -> remove entry'
+      - '  Option sitemap: "A generated web page: a sitemap of areas that dives into goals, workflows, entities and states, each with a narrative line written from the entries"'
+      - "    Reviewed option: {\"id\": \"sitemap\", \"label\": \"A generated web page: a sitemap of areas that dives into goals, workflows, entities and states, each with a narrative line written from the entries\", \"sets\": {\"flow/see-the-product-map\": {\"says\": \"ogy renders the product's areas as one web page to dive into, each area told as a short narrative from its goals, workflows and entities.\"}}}"
+      - "    flow/see-the-product-map.says: \"ogy shows the product as pages to dive through: a map of areas, an area page, and one drawn flow or lifecycle at a time, with every link a click away and the entries that wait for the owner in sight.\" -> \"ogy renders the product's areas as one web page to dive into, each area told as a short narrative from its goals, workflows and entities.\""
+      - '  Option sitemap-mocks: "The sitemap, and for each workflow a clickable mock of its screens (steps and choices as plain boxes and buttons), marked as an assumption"'
+      - "    Reviewed option: {\"id\": \"sitemap-mocks\", \"label\": \"The sitemap, and for each workflow a clickable mock of its screens (steps and choices as plain boxes and buttons), marked as an assumption\", \"sets\": {\"flow/see-the-product-map\": {\"says\": \"ogy renders the product's areas as one web page with a narrative per area and, per workflow, a clickable mock of its steps and choices that shows how it could work.\"}}}"
+      - "    flow/see-the-product-map.says: \"ogy shows the product as pages to dive through: a map of areas, an area page, and one drawn flow or lifecycle at a time, with every link a click away and the entries that wait for the owner in sight.\" -> \"ogy renders the product's areas as one web page with a narrative per area and, per workflow, a clickable mock of its steps and choices that shows how it could work.\""
+      - '  Option canvas: "A zoomable canvas of the whole product, like a Miro board: areas far out, workflows, entities and capabilities as board cards in the middle, steps and choices up close; every typed link drawn; a click lights what a thing reaches and what reaches it; a workflow can be stepped through"'
+      - '    Reviewed option: {"id": "canvas", "label": "A zoomable canvas of the whole product, like a Miro board: areas far out, workflows, entities and capabilities as board cards in the middle, steps and choices up close; every typed link drawn; a click lights what a thing reaches and what reaches it; a workflow can be stepped through", "sets": {"flow/see-the-product-map": {"says": "ogy shows the product as a canvas to zoom, expand and follow: areas far out, workflows and entities in the middle, steps up close, every link drawn, and a click lights what a thing reaches and what reaches it."}}}'
+      - '    flow/see-the-product-map.says: "ogy shows the product as pages to dive through: a map of areas, an area page, and one drawn flow or lifecycle at a time, with every link a click away and the entries that wait for the owner in sight." -> "ogy shows the product as a canvas to zoom, expand and follow: areas far out, workflows and entities in the middle, steps up close, every link drawn, and a click lights what a thing reaches and what reaches it."'
+      - '  Option pages: "Pages to dive through: a map of areas, an area page that tells why-chains and lists, and a drawn graph for one workflow or one entity at a time, with search and the waiting list always at hand; no free-form canvas"'
+      - '    Reviewed option: {"id": "pages", "label": "Pages to dive through: a map of areas, an area page that tells why-chains and lists, and a drawn graph for one workflow or one entity at a time, with search and the waiting list always at hand; no free-form canvas", "sets": {"flow/see-the-product-map": {"says": "ogy shows the product as pages to dive through: a map of areas, an area page, and one drawn flow or lifecycle at a time, with every link a click away and the entries that wait for the owner in sight."}}}'
+      - '    flow/see-the-product-map.says: unchanged "ogy shows the product as pages to dive through: a map of areas, an area page, and one drawn flow or lifecycle at a time, with every link a click away and the entries that wait for the owner in sight."'
+      - '  Option canvas-again: "One canvas of the whole product with pages as the zoom levels: areas far out, an area page in the middle, one flow or lifecycle up close; `pages` stays an option" [proposed]'
+      - '    Proposal: {"chose": "canvas-again", "heard": "Wants the whole thing reviewed harshly and made right, and the cost of everything is nothing, even if it means starting anew.", "why": "Recommended: ask the owner after he has tasted lab 29C. This recommends asking, not choosing; `pages` stays in force until he answers, and nothing here is his answer."}'
+      - '    Reviewed option: {"id": "canvas-again", "label": "One canvas of the whole product with pages as the zoom levels: areas far out, an area page in the middle, one flow or lifecycle up close; `pages` stays an option", "sets": {"flow/see-the-product-map": {"says": "ogy shows the product as one canvas of the whole product, with pages as its zoom levels: areas far out, an area page in the middle, one drawn flow or lifecycle up close, every link a click away and the entries that wait for the owner in sight."}}}'
+      - '    flow/see-the-product-map.says: "ogy shows the product as pages to dive through: a map of areas, an area page, and one drawn flow or lifecycle at a time, with every link a click away and the entries that wait for the owner in sight." -> "ogy shows the product as one canvas of the whole product, with pages as its zoom levels: areas far out, an area page in the middle, one drawn flow or lifecycle up close, every link a click away and the entries that wait for the owner in sight."'
+      - '  Option retired: "Retired: the answer to this question no longer holds; the board is deleted in v3, so no product map is shown"'
+      - '    Reviewed option: {"id": "retired", "label": "Retired: the answer to this question no longer holds; the board is deleted in v3, so no product map is shown", "sets": {"flow/see-the-product-map": null}}'
+      - '    flow/see-the-product-map: {"area": "inspection", "because": ["pain/decisions-go-back-and-forth"], "id": "see-the-product-map", "kind": "flow", "says": "ogy shows the product as pages to dive through: a map of areas, an area page, and one drawn flow or lifecycle at a time, with every link a click away and the entries that wait for the owner in sight."} -> remove entry'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    flow/see-the-product-map: {"area": "inspection", "because": ["pain/decisions-go-back-and-forth"], "id": "see-the-product-map", "kind": "flow", "says": "ogy shows the product as pages to dive through: a map of areas, an area page, and one drawn flow or lifecycle at a time, with every link a click away and the entries that wait for the owner in sight."}'
+      targets:
+      - flow/see-the-product-map
+  meaning: 2e9b6e19cf9c46f07a6ef4dd41dbc538493f01c30ae01c0c549d90d8739c5357
+base:
+  flow/see-the-product-map:
+    id: see-the-product-map
+    kind: flow
+    area: inspection
+    says: 'ogy shows the product as pages to dive through: a map of areas, an area page, and one drawn flow or lifecycle at a time, with every link a click away and the entries that wait for the owner in sight.'
+    because:
+    - pain/decisions-go-back-and-forth
+at: '2026-12-18T07:02:41.063748+00:00'
+binding: 9173eccceacf6f1ecff261d2f204e0155965bbbe1172c243a1d0358aef6cff1d
