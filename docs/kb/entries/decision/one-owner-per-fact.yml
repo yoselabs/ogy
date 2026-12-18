@@ -2,3 +2,12 @@ id: one-owner-per-fact
 kind: decision
 area: principles
 says: 'Each fact has one owner: a rule is a check or prose on its entry, never both; a copy elsewhere points to its owner.'
+options:
+- id: keep
+  label: 'Keep the principle: Each fact has one owner: a rule is a check or prose on its entry, never both; a copy elsewhere points to its owner.'
+- id: drop
+  label: No such principle.
+proposal:
+  chose: keep
+  why: Copies drift, and a rule kept in prose that a check could read hides the gaps the check would find.
+  heard: He agreed with the two new principles proposed together, this one saying a fact has a single owner and copies point to it

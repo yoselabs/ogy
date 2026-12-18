@@ -2,3 +2,12 @@ id: fix-the-class
 kind: decision
 area: principles
 says: 'Every bug or problem found, in code, knowledge base or how work is done, is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost.'
+options:
+- id: keep
+  label: 'Keep the principle: Every bug or problem found, in code, knowledge base or how work is done, is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost.'
+- id: drop
+  label: No such principle.
+proposal:
+  chose: keep
+  why: A fix that closes one case leaves its siblings hidden.
+  heard: Fix a problem for its whole class, name the root cause, and catch it at the earliest step, even at extra token cost; the widened wording was the one he kept

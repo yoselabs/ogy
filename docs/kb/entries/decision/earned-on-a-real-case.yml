@@ -2,3 +2,12 @@ id: earned-on-a-real-case
 kind: decision
 area: principles
 says: 'Everything in the ontology earns its place on a real case, whether proposed today or already there: nothing is added on the chance it is wanted, and what would not be added today is rebuilt or dropped, whatever the change costs.'
+options:
+- id: keep
+  label: 'Keep the principle: Everything in the ontology earns its place on a real case, whether proposed today or already there: nothing is added on the chance it is wanted, and what would not be added today is rebuilt or dropped, whatever the change costs.'
+- id: drop
+  label: No such principle.
+proposal:
+  chose: keep
+  why: Unproven flexibility costs every writer a choice and every reader a branch; work already done and the size of a change are no reason to keep what would not be added today.
+  heard: He agreed that everything in the ontology must earn its place on a real case

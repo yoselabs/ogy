@@ -1,0 +1,28 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/fix-the-class: 0891175a619adafdaf096d0aecd09f9e1eb088fa21e5bb6e6b6a4a4235074f7c
+after:
+  decision/fix-the-class: 483f9e799e7de2d6910bf75aa55a642f634316b388f60dba5944bfda15159137
+base:
+  decision/fix-the-class:
+    id: fix-the-class
+    kind: decision
+    area: principles
+    says: 'Every bug or problem found, in code, knowledge base or how work is done, is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost.'
+    proposal:
+      chose: keep
+      heard: Fix a problem for its whole class, name the root cause, and catch it at the earliest step, even at extra token cost; the widened wording was the one he kept
+      why: A fix that closes one case leaves its siblings hidden.
+    options:
+    - id: keep
+      label: 'Keep the principle: Every bug or problem found, in code, knowledge base or how work is done, is fixed for its whole class: its root cause named, prevented at the earliest write or step where it is visible, even at extra token cost.'
+    - id: drop
+      label: No such principle.
+follows:
+- event: a0c2b08b14304490ab72708e7040f6be
+  target: decision/fix-the-class
+at: '2026-12-18T03:55:03.790502+00:00'
