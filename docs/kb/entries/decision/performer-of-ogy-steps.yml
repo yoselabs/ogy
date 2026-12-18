@@ -1,0 +1,17 @@
+kind: decision
+id: performer-of-ogy-steps
+area: kind-model
+says: "Who performs a step that ogy itself carries out (the shared check, the write under the lock, applying a reply, keeping the owner's words, a tool call): does ogy appear as an actor, does a step with no performer count as ogy's own, or does the caller's actor perform it?"
+because:
+- pain/design-errors-pass-checks
+options:
+- id: ogy-actor
+  label: ogy appears as a program actor that performs its own steps
+- id: own-step
+  label: "A step with no performer is ogy's own: the product performs it, no actor is named, and the check stops asking for a performer on it"
+- id: caller-performs
+  label: "The caller's actor performs the step: the agent, the committer or the MCP client is named as its performer"
+proposal:
+  chose: own-step
+  heard: "Who does ogy's own steps: is it ogy as an actor, nobody named, or the caller?"
+  why: decision/actor-layers (product-only) says an actor is always outside the product, so ogy cannot be one of its own actors; decision/actor-program already reads a step with no actor as a system step; naming the caller would say the caller does work ogy does. Needs a checker change (C5c must accept a system step) before the holes clear; not made here.

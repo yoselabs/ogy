@@ -1,0 +1,18 @@
+kind: decision
+id: performer-of-ogy-steps-delegated
+area: kind-model
+says: Does Fable, given the full context, decide `decision/performer-of-ogy-steps`, with the agent answering it under this delegation, or does the owner decide it?
+because:
+- pain/flooded-with-questions
+options:
+- id: fable-decides
+  label: Fable decides `decision/performer-of-ogy-steps` (adding an option if it finds a better one); the agent answers it under this delegation and the read-back lists the answer for the owner veto
+  delegates:
+    targets:
+    - decision/performer-of-ogy-steps
+- id: owner-decides
+  label: The owner decides `decision/performer-of-ogy-steps` himself
+proposal:
+  chose: fable-decides
+  heard: Up to Fable.
+  why: The owner asked for it.

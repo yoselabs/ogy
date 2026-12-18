@@ -1,0 +1,34 @@
+id: write-entries
+kind: flow
+area: capture
+says: An agent adds and changes entries in one checked write that is made whole or not at all.
+src:
+- location: src/ogy/cli_put.py#invoke
+  revision: unknown
+because:
+- pain/hand-edits-break-the-kb
+steps:
+- id: put
+  who: actor/agent
+  does: The agent sends a batch of entries to add or change.
+  mode: choice
+  outcomes:
+  - id: put
+    label: Put
+    to:
+      step: flow/write-entries#steps/write
+- id: write
+  who: unknown
+  does: ogy checks the batch and writes it whole or not at all.
+  to: flow/write-under-the-lock
+  mode: call
+  outcomes:
+  - id: written
+    label: Written
+    to:
+      complete: Every entry of the batch is added or changed, or none is.
+entries:
+- id: start
+  kind: start
+  source: actor/agent
+  to: flow/write-entries#steps/put

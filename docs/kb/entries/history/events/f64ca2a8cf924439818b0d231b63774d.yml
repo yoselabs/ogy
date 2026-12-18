@@ -1,0 +1,48 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 7
+by: owner
+before:
+  decision/performer-of-ogy-steps-delegated: 3a867f8ae27151726ad8f7e930f663a6c40993c0954265351b483e60f4490b94
+after:
+  decision/performer-of-ogy-steps-delegated: 3a867f8ae27151726ad8f7e930f663a6c40993c0954265351b483e60f4490b94
+choice:
+  decision: decision/performer-of-ogy-steps-delegated
+  option: fable-decides
+  fills: {}
+said: "Up to Fable: Fable decides who performs ogy's own steps, listed for the owner's veto."
+receipt:
+  cards:
+  - decision/performer-of-ogy-steps-delegated
+  targets: {}
+  effects:
+    decision/performer-of-ogy-steps-delegated#fable-decides: 24ea0137a0a1944650b1c9475426a54f6354e0f94f4253391c133f7d946747e4
+    decision/performer-of-ogy-steps-delegated#owner-decides: c0f09629a5234d5316ae6b3e4cc09b70160f0ce14c8b37ab2d742d105c53397b
+  authority:
+    decision/performer-of-ogy-steps-delegated:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/performer-of-ogy-steps-delegated
+      lines:
+      - 'decision/performer-of-ogy-steps-delegated: "Does Fable, given the full context, decide `decision/performer-of-ogy-steps`, with the agent answering it under this delegation, or does the owner decide it?"'
+      - '  Common effects: none'
+      - '  Option fable-decides: "Fable decides `decision/performer-of-ogy-steps` (adding an option if it finds a better one); the agent answers it under this delegation and the read-back lists the answer for the owner veto" [proposed]'
+      - '    Proposal: {"chose": "fable-decides", "heard": "Up to Fable.", "why": "The owner asked for it."}'
+      - '    Reviewed option: {"delegates": {"targets": ["decision/performer-of-ogy-steps"]}, "id": "fable-decides", "label": "Fable decides `decision/performer-of-ogy-steps` (adding an option if it finds a better one); the agent answers it under this delegation and the read-back lists the answer for the owner veto"}'
+      - '    delegates: {"targets": ["decision/performer-of-ogy-steps"]}'
+      - '  Option owner-decides: "The owner decides `decision/performer-of-ogy-steps` himself"'
+      - '    Reviewed option: {"id": "owner-decides", "label": "The owner decides `decision/performer-of-ogy-steps` himself"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["pain/flooded-with-questions"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: fd496a07f497d419127370b37a3498ca0779e0393aa2b189a444922ece317cbb
+at: '2026-12-18T11:06:12.311759+00:00'
+binding: 0eb104005b88efcc15818ce83d2df6c7a59f613b6d0a6b95d84ea9c634828cbf

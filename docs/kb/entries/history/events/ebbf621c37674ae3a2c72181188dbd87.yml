@@ -1,0 +1,48 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 7
+by: owner
+before:
+  decision/delegation-cards-answered-by-agent: 4839ff6c6fc0830577c1f0f5574f5598ea43a4aa76553f6579045a5f9c273d44
+after:
+  decision/delegation-cards-answered-by-agent: 4839ff6c6fc0830577c1f0f5574f5598ea43a4aa76553f6579045a5f9c273d44
+choice:
+  decision: decision/delegation-cards-answered-by-agent
+  option: agent-answers-with-veto
+  fills: {}
+said: Yes, the agent answers the twelve delegation cards for him, each listed in the read-back for his veto.
+receipt:
+  cards:
+  - decision/delegation-cards-answered-by-agent
+  targets: {}
+  effects:
+    decision/delegation-cards-answered-by-agent#agent-answers-with-veto: 264539cbb28fdb7f4c0a2743052d1585cbac35364a0512f3ee75fe73cc5441f5
+    decision/delegation-cards-answered-by-agent#owner-answers: 5f291b0097b870ef85bd3f94236fa89f8fbd62eee8eb350314edb10a1dfd5a09
+  authority:
+    decision/delegation-cards-answered-by-agent:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/delegation-cards-answered-by-agent
+      lines:
+      - 'decision/delegation-cards-answered-by-agent: "Does the agent answer these twelve delegation cards for the owner on their proposed picks, each under this grant and listed in the read-back for his veto, or does the owner answer each himself?"'
+      - '  Common effects: none'
+      - '  Option agent-answers-with-veto: "The agent answers the twelve delegation cards on their proposed picks under this grant; every answer is listed in the read-back and the owner may veto it" [proposed]'
+      - "    Proposal: {\"chose\": \"agent-answers-with-veto\", \"heard\": \"Yes, the agent answers these cards for me, listed for my veto.\", \"why\": \"Each card's pick equals the owner's earlier answer; a recorded grant with a veto costs no control.\"}"
+      - '    Reviewed option: {"delegates": {"targets": ["decision/fable-decides-citations", "decision/fable-decides-minds", "decision/judgement-delegation", "decision/language-rule-triage-delegation", "decision/named-delegation", "decision/review-delegation", "decision/rule-triage-delegation", "decision/structural-delegation", "decision/v3-cheap-detail-grant", "decision/v3-convert-agent-changes", "decision/v3-owner-inputs-delegation", "decision/agent-decides-these"]}, "id": "agent-answers-with-veto", "label": "The agent answers the twelve delegation cards on their proposed picks under this grant; every answer is listed in the read-back and the owner may veto it"}'
+      - '    delegates: {"targets": ["decision/fable-decides-citations", "decision/fable-decides-minds", "decision/judgement-delegation", "decision/language-rule-triage-delegation", "decision/named-delegation", "decision/review-delegation", "decision/rule-triage-delegation", "decision/structural-delegation", "decision/v3-cheap-detail-grant", "decision/v3-convert-agent-changes", "decision/v3-owner-inputs-delegation", "decision/agent-decides-these"]}'
+      - '  Option owner-answers: "The owner answers each of the twelve cards himself"'
+      - '    Reviewed option: {"id": "owner-answers", "label": "The owner answers each of the twelve cards himself"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review", "because": ["pain/flooded-with-questions"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 418d27afd121fe7250e3c50fc91e4c531fde7a506975044975a9ed0cf2df3134
+at: '2026-12-18T11:08:18.910329+00:00'
+binding: 20a78709cd02f2f91767f727b2117c70c1ecfe3e06f22bb18beb5ac1e92ddb2c

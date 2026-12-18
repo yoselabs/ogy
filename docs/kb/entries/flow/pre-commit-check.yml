@@ -18,19 +18,42 @@ steps:
       step: flow/pre-commit-check#steps/check
   mode: choice
 - id: check
-  who: unknown
   does: The hook writes the staged tree as a commit and runs the shared check on it.
   to: flow/check
+  waits: true
+  mode: call
   outcomes:
   - id: clean
     label: clean
+    covers:
+    - flow/check#outcomes/judge/otherwise
     to:
-      complete: The commit is made.
+      step: flow/pre-commit-check#steps/commit-made
   - id: blocked
     label: blocked
+    covers:
+    - flow/check#outcomes/judge/findings
+    - failure
+    to:
+      step: flow/pre-commit-check#steps/commit-refused
+- id: commit-made
+  who: actor/git
+  does: Git makes the commit.
+  mode: automatic
+  outcomes:
+  - id: done
+    label: Made
+    to:
+      complete: The commit is made.
+- id: commit-refused
+  who: actor/git
+  does: Git refuses the commit and prints the findings; a check that crashed refuses it the same way.
+  mode: automatic
+  outcomes:
+  - id: done
+    label: Refused
     to:
       complete: The commit is refused and the findings are printed.
-  mode: call
 entries:
 - id: start
   kind: start

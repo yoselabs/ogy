@@ -1,0 +1,513 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 7
+by: agent
+before:
+  decision/named-delegation: 5f7f7abf868896baad7d27a8ef13b31f2fe2675839877ec972045f12bd1538ec
+after:
+  decision/named-delegation: 5f7f7abf868896baad7d27a8ef13b31f2fe2675839877ec972045f12bd1538ec
+choice:
+  decision: decision/named-delegation
+  option: named
+said: A delegation request is recorded as a decision that names what it covers.
+receipt:
+  cards:
+  - decision/fable-decides-citations
+  - decision/fable-decides-minds
+  - decision/judgement-delegation
+  - decision/language-rule-triage-delegation
+  - decision/named-delegation
+  - decision/review-delegation
+  - decision/rule-triage-delegation
+  - decision/structural-delegation
+  - decision/v3-cheap-detail-grant
+  - decision/v3-convert-agent-changes
+  - decision/v3-owner-inputs-delegation
+  - decision/agent-decides-these
+  targets: {}
+  effects:
+    decision/fable-decides-citations#fable-decides: 53741a53688d0436ea7b7902515d371d9ef7606a106b4ffee794884c33c1b7e7
+    decision/fable-decides-citations#owner-decides: c1a026abef8c8784078e63a6c5cb7b15bcea7849864f0104854ac6329123b3c5
+    decision/fable-decides-citations#fable-decides-that-one: dd493cb02fac597d43f33ac19d050d5c46a1279b45d4f9e200425c74f54b6b49
+    decision/fable-decides-minds#fable-decides: 48105b12822bcf8d42597e8dfe7ffef8be817d9f61fc3593a592ea6c6cafef69
+    decision/fable-decides-minds#owner-decides: 536bc27fe07a1bca0cddb9dfb3fe7a0567e9ffcf061952c8a2dced6693d258de
+    decision/judgement-delegation#coordinator-decides: 7ed391cc701c0a4aacec0918fc9ab1334736ea1a2549a2698acd6636b6eeb993
+    decision/judgement-delegation#owner-decides: 5499329a99d942ec938837b7c4af85e1d7c19ac9c483d4da4e32d195a62e6ab4
+    decision/judgement-delegation#coordinator-decided-named: 00b159661901a872e58ae6497a717717a30073017351665ed240a706e178aa2f
+    decision/language-rule-triage-delegation#delegated-named: 1b7784045b7f4085f3c5934eb9e6a2a86ab68f3157394875945c2f5706a38712
+    decision/language-rule-triage-delegation#one-by-one: f9be3989d15b7a66d4a1f121799d3acf3eb93d8cd93441f63613e8e1000a9f6f
+    decision/language-rule-triage-delegation#not-now: d30e1b9a7600c6de3854d635d0266e2f4669eed516d05d4f92990ea38df89661
+    decision/named-delegation#named: 92460baf172991ebe5a20f8696b91a5971253a4650cbd50c22c0cf3f4a9f2e48
+    decision/named-delegation#free: ddc9f42e0b9435c4c804faaf3fcd5a3f2bbd384d01f4986a345d6c1d54676ea4
+    decision/review-delegation#fable-reviews: 94490235b12c5f89ba6dd18265adeb1633e4a3dc1aaa1b1cefe4da46c47fe2ce
+    decision/review-delegation#owner-reviews: 3d9a75e677e3e83eb061138808a11e6fd487ccbced480b2076ebded1726cb869
+    decision/review-delegation#fable-reviewed-named: ec7ce0efb616dcde5866302d4772d9a977201c596539c87f903ec176b28a7f70
+    decision/rule-triage-delegation#delegated: 59c63e615591105d4152d745e0b37e768e528da64d7ca833332dd6a16d84cc27
+    decision/rule-triage-delegation#one-by-one: 1cc9570092086be76674026d4c521359a3c67060ac7d0649309ac6884fb47829
+    decision/rule-triage-delegation#delegated-named: a97f26ddc0da0c73596db1e8c53a2ef867f64850a9f8e920d50276c1859fd04e
+    decision/structural-delegation#fable-decides: f04efc052c5bd11476e8d4193544b9f9879e0c57f6b8995d8f2e248884ba6adc
+    decision/structural-delegation#owner-decides: 5499329a99d942ec938837b7c4af85e1d7c19ac9c483d4da4e32d195a62e6ab4
+    decision/structural-delegation#fable-decided-named: 7856d0ea79a7b844d81fe14028305e1b9a0e8fcba44685a98b86c79e6d4b6061
+    decision/v3-cheap-detail-grant#format-only: 57b1ebe0c7033928f4740aa5c7440e698a2f17f4d58e5175c68a7da4b2d17197
+    decision/v3-cheap-detail-grant#explicit: f3050ce21e56dae63a4edcd5f032613868f78d5d19cdbeee3a5d30939a36024c
+    decision/v3-cheap-detail-grant#in-spec: d54e4ef5197d3c477a4e22c0636d9a8634340d3469a8b7fb2eff25ae1f5ab827
+    decision/v3-convert-agent-changes#owner-wins: 14a33592986889ac7bc1cb329de9f79596c6a8572148553978765b1410f7ad1f
+    decision/v3-convert-agent-changes#latest-wins: d1f77f96c836745d3ec7ef595358ca5ad3835404be637e578fe4ba432cc2839e
+    decision/v3-owner-inputs-delegation#owner-decides: b5141e0941ab09078703b54bb50950750226707441eb3938166ad31fa15ffe9e
+    decision/v3-owner-inputs-delegation#fable-decides: 2fa430c866c15b105f2536ddde2166a08fcb03934859d0b459394c58fd08a46f
+    decision/agent-decides-these#delegate-button: ce8fdd88902c1de74b5df97145d5c4b2ee96d8b0733a7c96a63e1620917cfe21
+    decision/agent-decides-these#yes-all: 4ff5b84eabb4ae00a240ffb555ba19c1d62ff0e0128a70926a070fa55980e75d
+    decision/agent-decides-these#neither: 74239be470d307dfe4a341e811a82d2f0ea2382844488470e40244e163c28661
+  authority:
+    decision/fable-decides-citations:
+      owner: owner
+      grants:
+        ebbf621c37674ae3a2c72181188dbd87:
+          fingerprint: 6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622
+          targets:
+          - decision/fable-decides-citations
+          - decision/fable-decides-minds
+          - decision/judgement-delegation
+          - decision/language-rule-triage-delegation
+          - decision/named-delegation
+          - decision/review-delegation
+          - decision/rule-triage-delegation
+          - decision/structural-delegation
+          - decision/v3-cheap-detail-grant
+          - decision/v3-convert-agent-changes
+          - decision/v3-owner-inputs-delegation
+          - decision/agent-decides-these
+    decision/fable-decides-minds:
+      owner: owner
+      grants:
+        ebbf621c37674ae3a2c72181188dbd87:
+          fingerprint: 6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622
+          targets:
+          - decision/fable-decides-citations
+          - decision/fable-decides-minds
+          - decision/judgement-delegation
+          - decision/language-rule-triage-delegation
+          - decision/named-delegation
+          - decision/review-delegation
+          - decision/rule-triage-delegation
+          - decision/structural-delegation
+          - decision/v3-cheap-detail-grant
+          - decision/v3-convert-agent-changes
+          - decision/v3-owner-inputs-delegation
+          - decision/agent-decides-these
+    decision/judgement-delegation:
+      owner: owner
+      grants:
+        ebbf621c37674ae3a2c72181188dbd87:
+          fingerprint: 6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622
+          targets:
+          - decision/fable-decides-citations
+          - decision/fable-decides-minds
+          - decision/judgement-delegation
+          - decision/language-rule-triage-delegation
+          - decision/named-delegation
+          - decision/review-delegation
+          - decision/rule-triage-delegation
+          - decision/structural-delegation
+          - decision/v3-cheap-detail-grant
+          - decision/v3-convert-agent-changes
+          - decision/v3-owner-inputs-delegation
+          - decision/agent-decides-these
+    decision/language-rule-triage-delegation:
+      owner: owner
+      grants:
+        ebbf621c37674ae3a2c72181188dbd87:
+          fingerprint: 6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622
+          targets:
+          - decision/fable-decides-citations
+          - decision/fable-decides-minds
+          - decision/judgement-delegation
+          - decision/language-rule-triage-delegation
+          - decision/named-delegation
+          - decision/review-delegation
+          - decision/rule-triage-delegation
+          - decision/structural-delegation
+          - decision/v3-cheap-detail-grant
+          - decision/v3-convert-agent-changes
+          - decision/v3-owner-inputs-delegation
+          - decision/agent-decides-these
+    decision/named-delegation:
+      owner: owner
+      grants:
+        ebbf621c37674ae3a2c72181188dbd87:
+          fingerprint: 6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622
+          targets:
+          - decision/fable-decides-citations
+          - decision/fable-decides-minds
+          - decision/judgement-delegation
+          - decision/language-rule-triage-delegation
+          - decision/named-delegation
+          - decision/review-delegation
+          - decision/rule-triage-delegation
+          - decision/structural-delegation
+          - decision/v3-cheap-detail-grant
+          - decision/v3-convert-agent-changes
+          - decision/v3-owner-inputs-delegation
+          - decision/agent-decides-these
+    decision/review-delegation:
+      owner: owner
+      grants:
+        ebbf621c37674ae3a2c72181188dbd87:
+          fingerprint: 6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622
+          targets:
+          - decision/fable-decides-citations
+          - decision/fable-decides-minds
+          - decision/judgement-delegation
+          - decision/language-rule-triage-delegation
+          - decision/named-delegation
+          - decision/review-delegation
+          - decision/rule-triage-delegation
+          - decision/structural-delegation
+          - decision/v3-cheap-detail-grant
+          - decision/v3-convert-agent-changes
+          - decision/v3-owner-inputs-delegation
+          - decision/agent-decides-these
+    decision/rule-triage-delegation:
+      owner: owner
+      grants:
+        ebbf621c37674ae3a2c72181188dbd87:
+          fingerprint: 6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622
+          targets:
+          - decision/fable-decides-citations
+          - decision/fable-decides-minds
+          - decision/judgement-delegation
+          - decision/language-rule-triage-delegation
+          - decision/named-delegation
+          - decision/review-delegation
+          - decision/rule-triage-delegation
+          - decision/structural-delegation
+          - decision/v3-cheap-detail-grant
+          - decision/v3-convert-agent-changes
+          - decision/v3-owner-inputs-delegation
+          - decision/agent-decides-these
+    decision/structural-delegation:
+      owner: owner
+      grants:
+        ebbf621c37674ae3a2c72181188dbd87:
+          fingerprint: 6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622
+          targets:
+          - decision/fable-decides-citations
+          - decision/fable-decides-minds
+          - decision/judgement-delegation
+          - decision/language-rule-triage-delegation
+          - decision/named-delegation
+          - decision/review-delegation
+          - decision/rule-triage-delegation
+          - decision/structural-delegation
+          - decision/v3-cheap-detail-grant
+          - decision/v3-convert-agent-changes
+          - decision/v3-owner-inputs-delegation
+          - decision/agent-decides-these
+    decision/v3-cheap-detail-grant:
+      owner: owner
+      grants:
+        ebbf621c37674ae3a2c72181188dbd87:
+          fingerprint: 6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622
+          targets:
+          - decision/fable-decides-citations
+          - decision/fable-decides-minds
+          - decision/judgement-delegation
+          - decision/language-rule-triage-delegation
+          - decision/named-delegation
+          - decision/review-delegation
+          - decision/rule-triage-delegation
+          - decision/structural-delegation
+          - decision/v3-cheap-detail-grant
+          - decision/v3-convert-agent-changes
+          - decision/v3-owner-inputs-delegation
+          - decision/agent-decides-these
+    decision/v3-convert-agent-changes:
+      owner: owner
+      grants:
+        ebbf621c37674ae3a2c72181188dbd87:
+          fingerprint: 6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622
+          targets:
+          - decision/fable-decides-citations
+          - decision/fable-decides-minds
+          - decision/judgement-delegation
+          - decision/language-rule-triage-delegation
+          - decision/named-delegation
+          - decision/review-delegation
+          - decision/rule-triage-delegation
+          - decision/structural-delegation
+          - decision/v3-cheap-detail-grant
+          - decision/v3-convert-agent-changes
+          - decision/v3-owner-inputs-delegation
+          - decision/agent-decides-these
+    decision/v3-owner-inputs-delegation:
+      owner: owner
+      grants:
+        ebbf621c37674ae3a2c72181188dbd87:
+          fingerprint: 6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622
+          targets:
+          - decision/fable-decides-citations
+          - decision/fable-decides-minds
+          - decision/judgement-delegation
+          - decision/language-rule-triage-delegation
+          - decision/named-delegation
+          - decision/review-delegation
+          - decision/rule-triage-delegation
+          - decision/structural-delegation
+          - decision/v3-cheap-detail-grant
+          - decision/v3-convert-agent-changes
+          - decision/v3-owner-inputs-delegation
+          - decision/agent-decides-these
+    decision/agent-decides-these:
+      owner: owner
+      grants:
+        ebbf621c37674ae3a2c72181188dbd87:
+          fingerprint: 6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622
+          targets:
+          - decision/fable-decides-citations
+          - decision/fable-decides-minds
+          - decision/judgement-delegation
+          - decision/language-rule-triage-delegation
+          - decision/named-delegation
+          - decision/review-delegation
+          - decision/rule-triage-delegation
+          - decision/structural-delegation
+          - decision/v3-cheap-detail-grant
+          - decision/v3-convert-agent-changes
+          - decision/v3-owner-inputs-delegation
+          - decision/agent-decides-these
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/fable-decides-citations
+      lines:
+      - 'decision/fable-decides-citations: "Does Fable, given the full context, decide `software/cli/decision/citations-outside-python`, with the agent answering it under this delegation, or does the owner decide it?"'
+      - '  Common effects: none'
+      - "  Option fable-decides: \"Fable decides `software/cli/decision/citations-outside-python` (adding an option if it finds a better one); the agent answers it under this delegation and ogy dropped lists the answer for the owner's veto\""
+      - "    Reviewed option: {\"id\": \"fable-decides\", \"label\": \"Fable decides `software/cli/decision/citations-outside-python` (adding an option if it finds a better one); the agent answers it under this delegation and ogy dropped lists the answer for the owner's veto\"}"
+      - '    Additional effects: none'
+      - '  Option owner-decides: "The owner decides `software/cli/decision/citations-outside-python` himself"'
+      - '    Reviewed option: {"id": "owner-decides", "label": "The owner decides `software/cli/decision/citations-outside-python` himself"}'
+      - '    Additional effects: none'
+      - "  Option fable-decides-that-one: \"Fable decides `software/cli/decision/citations-outside-python` (adding an option if it finds a better one); the agent answers it under this delegation, which covers that decision only; `ogy dropped` lists the answer for the owner's veto\" [proposed]"
+      - '    Proposal: {"chose": "fable-decides-that-one", "heard": "Ask Fable with proper context and follow that decision", "why": "The answer named one decision in words; `delegates` names it as a link, so `ogy answer --delegated` can check it and the delegated answer rests on a named decision."}'
+      - "    Reviewed option: {\"id\": \"fable-decides-that-one\", \"label\": \"Fable decides `software/cli/decision/citations-outside-python` (adding an option if it finds a better one); the agent answers it under this delegation, which covers that decision only; `ogy dropped` lists the answer for the owner's veto\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {"ebbf621c37674ae3a2c72181188dbd87": {"fingerprint": "6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622", "targets": ["decision/fable-decides-citations", "decision/fable-decides-minds", "decision/judgement-delegation", "decision/language-rule-triage-delegation", "decision/named-delegation", "decision/review-delegation", "decision/rule-triage-delegation", "decision/structural-delegation", "decision/v3-cheap-detail-grant", "decision/v3-convert-agent-changes", "decision/v3-owner-inputs-delegation", "decision/agent-decides-these"]}}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/fable-decides-minds
+      lines:
+      - 'decision/fable-decides-minds: "Does Fable, given the full context, decide `software/ontology/decision/made-for-minds`, with the agent answering it under this delegation, or does the owner decide it?"'
+      - '  Common effects: none'
+      - '  Option fable-decides: "Fable decides `software/ontology/decision/made-for-minds` (adding an option if it finds a better one); the agent answers it under this delegation and ogy dropped lists the answer for the owner veto" [proposed]'
+      - '    Proposal: {"chose": "fable-decides", "heard": "Up to Fable", "why": "The owner asked for it."}'
+      - '    Reviewed option: {"id": "fable-decides", "label": "Fable decides `software/ontology/decision/made-for-minds` (adding an option if it finds a better one); the agent answers it under this delegation and ogy dropped lists the answer for the owner veto"}'
+      - '    Additional effects: none'
+      - '  Option owner-decides: "The owner decides `software/ontology/decision/made-for-minds` himself"'
+      - '    Reviewed option: {"id": "owner-decides", "label": "The owner decides `software/ontology/decision/made-for-minds` himself"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {"ebbf621c37674ae3a2c72181188dbd87": {"fingerprint": "6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622", "targets": ["decision/fable-decides-citations", "decision/fable-decides-minds", "decision/judgement-delegation", "decision/language-rule-triage-delegation", "decision/named-delegation", "decision/review-delegation", "decision/rule-triage-delegation", "decision/structural-delegation", "decision/v3-cheap-detail-grant", "decision/v3-convert-agent-changes", "decision/v3-owner-inputs-delegation", "decision/agent-decides-these"]}}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/judgement-delegation
+      lines:
+      - 'decision/judgement-delegation: "Does the coordinator decide the unanswered decisions and listed items of the 2026-11-20 reviews (prose rules L1-L11, the init hook owner, the MVP cut), or does the owner decide each?"'
+      - '  Common effects: none'
+      - "  Option coordinator-decides: \"The coordinator decides them; each answer is listed by ogy dropped for the owner's veto, and only the owner agrees sentences\""
+      - "    Reviewed option: {\"id\": \"coordinator-decides\", \"label\": \"The coordinator decides them; each answer is listed by ogy dropped for the owner's veto, and only the owner agrees sentences\"}"
+      - '    Additional effects: none'
+      - '  Option owner-decides: "The owner decides each on its own review card"'
+      - '    Reviewed option: {"id": "owner-decides", "label": "The owner decides each on its own review card"}'
+      - '    Additional effects: none'
+      - "  Option coordinator-decided-named: \"The coordinator decided them; this closes the delegation: it names the five decisions it covered and no other; `ogy dropped` lists each for the owner's veto, and only the owner agrees sentences\" [proposed]"
+      - "    Proposal: {\"chose\": \"coordinator-decided-named\", \"why\": \"`product/review/decision/delegation-is-checked` (answered checked) refuses an answer under a delegation whose chosen option names no `delegates`; five answers rest on this one. The option names exactly those five decisions, so nothing new is delegated; a wider delegation is the owner's to name. Before: coordinator-decides.\"}"
+      - "    Reviewed option: {\"id\": \"coordinator-decided-named\", \"label\": \"The coordinator decided them; this closes the delegation: it names the five decisions it covered and no other; `ogy dropped` lists each for the owner's veto, and only the owner agrees sentences\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {"ebbf621c37674ae3a2c72181188dbd87": {"fingerprint": "6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622", "targets": ["decision/fable-decides-citations", "decision/fable-decides-minds", "decision/judgement-delegation", "decision/language-rule-triage-delegation", "decision/named-delegation", "decision/review-delegation", "decision/rule-triage-delegation", "decision/structural-delegation", "decision/v3-cheap-detail-grant", "decision/v3-convert-agent-changes", "decision/v3-owner-inputs-delegation", "decision/agent-decides-these"]}}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/language-rule-triage-delegation
+      lines:
+      - 'decision/language-rule-triage-delegation: "May the agent re-ask five language decisions, keeping each answer without its rule and listing each for your veto, or is each a review card?"'
+      - '  Common effects: none'
+      - '  Option delegated-named: "Delegated for the five named decisions: the agent answers each with its option no-rule and ogy dropped lists every one for your veto" [proposed]'
+      - '    Proposal: {"chose": "delegated-named", "heard": "Wants the five language decisions cleaned up too, under the same delegation as the others.", "why": "It repeats the named delegation you already agreed in the software layer, in the layer these five belong to, so nothing wider is delegated."}'
+      - '    Reviewed option: {"id": "delegated-named", "label": "Delegated for the five named decisions: the agent answers each with its option no-rule and ogy dropped lists every one for your veto"}'
+      - '    Additional effects: none'
+      - '  Option one-by-one: "One by one: each of the five is a review card for you"'
+      - '    Reviewed option: {"id": "one-by-one", "label": "One by one: each of the five is a review card for you"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the five keep their rules as they are"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the five keep their rules as they are"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review", "because": ["pain/flooded-with-questions", "decision/delegation-is-checked"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {"ebbf621c37674ae3a2c72181188dbd87": {"fingerprint": "6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622", "targets": ["decision/fable-decides-citations", "decision/fable-decides-minds", "decision/judgement-delegation", "decision/language-rule-triage-delegation", "decision/named-delegation", "decision/review-delegation", "decision/rule-triage-delegation", "decision/structural-delegation", "decision/v3-cheap-detail-grant", "decision/v3-convert-agent-changes", "decision/v3-owner-inputs-delegation", "decision/agent-decides-these"]}}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/named-delegation
+      lines:
+      - 'decision/named-delegation: "When the owner asks the AI to design a first product vision and decide for now, is that request recorded as a delegation that names what it covers?"'
+      - '  Common effects: none'
+      - '  Option named: "Yes: one decision per such request names what it covers (for example: decide the goals and their reasons for me; I review afterwards)" [proposed]'
+      - '    Proposal: {"chose": "named", "why": "The owner sees what he handed over, and a reason is given for him only where he said so."}'
+      - '    Reviewed option: {"id": "named", "label": "Yes: one decision per such request names what it covers (for example: decide the goals and their reasons for me; I review afterwards)"}'
+      - '    Additional effects: none'
+      - '  Option free: "No: the agent decides under `software/writes/decision/capture-judgement` as today"'
+      - '    Reviewed option: {"id": "free", "label": "No: the agent decides under `software/writes/decision/capture-judgement` as today"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {"ebbf621c37674ae3a2c72181188dbd87": {"fingerprint": "6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622", "targets": ["decision/fable-decides-citations", "decision/fable-decides-minds", "decision/judgement-delegation", "decision/language-rule-triage-delegation", "decision/named-delegation", "decision/review-delegation", "decision/rule-triage-delegation", "decision/structural-delegation", "decision/v3-cheap-detail-grant", "decision/v3-convert-agent-changes", "decision/v3-owner-inputs-delegation", "decision/agent-decides-these"]}}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/review-delegation
+      lines:
+      - "decision/review-delegation: \"Does Fable review the entries waiting for the owner's eye and fix what is wrong, or does the owner review them first?\""
+      - '  Common effects: none'
+      - "  Option fable-reviews: \"Fable reviews what waits for the owner and fixes what is wrong; agreements stay the owner's\""
+      - "    Reviewed option: {\"id\": \"fable-reviews\", \"label\": \"Fable reviews what waits for the owner and fixes what is wrong; agreements stay the owner's\"}"
+      - '    Additional effects: none'
+      - '  Option owner-reviews: "The owner reviews each waiting entry first"'
+      - '    Reviewed option: {"id": "owner-reviews", "label": "The owner reviews each waiting entry first"}'
+      - '    Additional effects: none'
+      - "  Option fable-reviewed-named: \"Fable reviewed what waited for the owner and fixed what was wrong; this closes the delegation: it names the four decisions it answered and no other, and its prose rule goes; agreements stay the owner's\" [proposed]"
+      - "    Proposal: {\"chose\": \"fable-reviewed-named\", \"why\": \"`product/review/decision/delegation-is-checked` (answered checked) refuses an answer under a delegation whose chosen option names no `delegates`; four answers rest on this one. The option names exactly those four decisions, so nothing new is delegated; a wider delegation (an area) is the owner's to name. The `delegates` link then owns what `product/review/rule/review-delegation` says in prose, a rule nothing links to. Before: fable-reviews.\"}"
+      - "    Reviewed option: {\"id\": \"fable-reviewed-named\", \"label\": \"Fable reviewed what waited for the owner and fixed what was wrong; this closes the delegation: it names the four decisions it answered and no other, and its prose rule goes; agreements stay the owner's\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {"ebbf621c37674ae3a2c72181188dbd87": {"fingerprint": "6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622", "targets": ["decision/fable-decides-citations", "decision/fable-decides-minds", "decision/judgement-delegation", "decision/language-rule-triage-delegation", "decision/named-delegation", "decision/review-delegation", "decision/rule-triage-delegation", "decision/structural-delegation", "decision/v3-cheap-detail-grant", "decision/v3-convert-agent-changes", "decision/v3-owner-inputs-delegation", "decision/agent-decides-these"]}}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/rule-triage-delegation
+      lines:
+      - 'decision/rule-triage-delegation: "May the agent triage the rules counted when asked, under proof-or-decision for you, each answer listed for your veto, or is each re-ask a review card of its own?"'
+      - '  Common effects: none'
+      - '  Option delegated: "Delegated: the agent answers each re-ask under this decision, area by area, and ogy dropped lists every one for your veto"'
+      - '    Reviewed option: {"id": "delegated", "label": "Delegated: the agent answers each re-ask under this decision, area by area, and ogy dropped lists every one for your veto"}'
+      - '    Additional effects: none'
+      - '  Option one-by-one: "One by one: each re-ask is a review card for you"'
+      - '    Reviewed option: {"id": "one-by-one", "label": "One by one: each re-ask is a review card for you"}'
+      - '    Additional effects: none'
+      - '  Option delegated-named: "Delegated for the named decisions: the agent answers each with its option `no-rule`, the same answer without its rule, and `ogy dropped` lists every one for your veto" [proposed]'
+      - "    Proposal: {\"chose\": \"delegated-named\", \"heard\": \"Agrees with Fable's card: the agent drops the listed rules and each decision keeps its sentence.\", \"why\": \"The delegation answered in November names no decisions, so ogy refuses every answer under it; this option names the decisions whose rule no test can prove or a kind file already checks.\"}"
+      - '    Reviewed option: {"id": "delegated-named", "label": "Delegated for the named decisions: the agent answers each with its option `no-rule`, the same answer without its rule, and `ogy dropped` lists every one for your veto"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["pain/flooded-with-questions"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {"ebbf621c37674ae3a2c72181188dbd87": {"fingerprint": "6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622", "targets": ["decision/fable-decides-citations", "decision/fable-decides-minds", "decision/judgement-delegation", "decision/language-rule-triage-delegation", "decision/named-delegation", "decision/review-delegation", "decision/rule-triage-delegation", "decision/structural-delegation", "decision/v3-cheap-detail-grant", "decision/v3-convert-agent-changes", "decision/v3-owner-inputs-delegation", "decision/agent-decides-these"]}}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/structural-delegation
+      lines:
+      - 'decision/structural-delegation: "Items 4, 5, 6 and 9 of the ontology review (actor nature, shared homes, rule `by`, guess `sets`) change the structure; does the owner decide each on its own review card, or does Fable decide them?"'
+      - '  Common effects: none'
+      - '  Option fable-decides: "Fable decides the four structural questions; the owner may veto each at session end"'
+      - '    Reviewed option: {"id": "fable-decides", "label": "Fable decides the four structural questions; the owner may veto each at session end"}'
+      - '    Additional effects: none'
+      - '  Option owner-decides: "The owner decides each on its own review card"'
+      - '    Reviewed option: {"id": "owner-decides", "label": "The owner decides each on its own review card"}'
+      - '    Additional effects: none'
+      - '  Option fable-decided-named: "Fable decided the four structural questions; this closes the delegation: it names the five decisions it covered (shared homes took two) and no other, and its prose rule goes; the owner may veto each" [proposed]'
+      - "    Proposal: {\"chose\": \"fable-decided-named\", \"heard\": \"Let Fable decide the four structural questions\", \"why\": \"`product/review/decision/delegation-is-checked` (answered checked) refuses an answer under a delegation whose chosen option names no `delegates`; five answers rest on this one. The option names exactly those five decisions, so nothing new is delegated; a wider delegation is the owner's to name. The `delegates` link then owns what `product/review/rule/structural-delegation` says in prose, a rule nothing links to. Before: fable-decides.\"}"
+      - '    Reviewed option: {"id": "fable-decided-named", "label": "Fable decided the four structural questions; this closes the delegation: it names the five decisions it covered (shared homes took two) and no other, and its prose rule goes; the owner may veto each"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {"ebbf621c37674ae3a2c72181188dbd87": {"fingerprint": "6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622", "targets": ["decision/fable-decides-citations", "decision/fable-decides-minds", "decision/judgement-delegation", "decision/language-rule-triage-delegation", "decision/named-delegation", "decision/review-delegation", "decision/rule-triage-delegation", "decision/structural-delegation", "decision/v3-cheap-detail-grant", "decision/v3-convert-agent-changes", "decision/v3-owner-inputs-delegation", "decision/agent-decides-these"]}}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/v3-cheap-detail-grant
+      lines:
+      - 'decision/v3-cheap-detail-grant: "Does the v3 spec itself let the agent decide cheap, defensible details, shown to the owner for veto?"'
+      - '  Common effects: none'
+      - '  Option format-only: "The spec grants report order and format only"'
+      - '    Reviewed option: {"id": "format-only", "label": "The spec grants report order and format only"}'
+      - '    Additional effects: none'
+      - '  Option explicit: "Keep it explicit: nothing cheap is decided until the owner grants it"'
+      - '    Reviewed option: {"id": "explicit", "label": "Keep it explicit: nothing cheap is decided until the owner grants it"}'
+      - '    Additional effects: none'
+      - '  Option in-spec: "The spec grants it: the agent decides cheap, defensible details, each recorded and shown for veto" [proposed]'
+      - "    Proposal: {\"chose\": \"in-spec\", \"heard\": \"Costly or unguessable gaps go to me; cheap, defensible ones the agent decides, and I can veto them.\", \"why\": \"It fits the owner's own words in cut-sheet answer 2; weak, since T1 shows no fewer owner questions.\"}"
+      - '    Reviewed option: {"id": "in-spec", "label": "The spec grants it: the agent decides cheap, defensible details, each recorded and shown for veto"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/earned-on-a-real-case"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {"ebbf621c37674ae3a2c72181188dbd87": {"fingerprint": "6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622", "targets": ["decision/fable-decides-citations", "decision/fable-decides-minds", "decision/judgement-delegation", "decision/language-rule-triage-delegation", "decision/named-delegation", "decision/review-delegation", "decision/rule-triage-delegation", "decision/structural-delegation", "decision/v3-cheap-detail-grant", "decision/v3-convert-agent-changes", "decision/v3-owner-inputs-delegation", "decision/agent-decides-these"]}}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/v3-convert-agent-changes
+      lines:
+      - 'decision/v3-convert-agent-changes: "v1 holds agent answers that changed one of your answers, such as software/ontology/decision/actor-layers. What does v3 make of them?"'
+      - '  Common effects: none'
+      - "  Option owner-wins: \"Your answer converts as effective; the agent's change becomes a pending proposal\" [proposed]"
+      - "    Proposal: {\"chose\": \"owner-wins\", \"why\": \"v3 lets only you, or a grant you gave, settle an answer; this keeps your word and still shows the agent's change.\"}"
+      - "    Reviewed option: {\"id\": \"owner-wins\", \"label\": \"Your answer converts as effective; the agent's change becomes a pending proposal\"}"
+      - '    Additional effects: none'
+      - '  Option latest-wins: "The latest answer converts as effective, whoever gave it"'
+      - '    Reviewed option: {"id": "latest-wins", "label": "The latest answer converts as effective, whoever gave it"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/v3-convert-v1-answers"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {"ebbf621c37674ae3a2c72181188dbd87": {"fingerprint": "6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622", "targets": ["decision/fable-decides-citations", "decision/fable-decides-minds", "decision/judgement-delegation", "decision/language-rule-triage-delegation", "decision/named-delegation", "decision/review-delegation", "decision/rule-triage-delegation", "decision/structural-delegation", "decision/v3-cheap-detail-grant", "decision/v3-convert-agent-changes", "decision/v3-owner-inputs-delegation", "decision/agent-decides-these"]}}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/v3-owner-inputs-delegation
+      lines:
+      - "decision/v3-owner-inputs-delegation: \"May the coordinator, with Fable's ruling, answer the v3 conversion and retirement decisions waiting on 2026-12-16 for the owner?\""
+      - '  Common effects: none'
+      - '  Option owner-decides: "The owner answers each of the three decisions in review"'
+      - '    Reviewed option: {"id": "owner-decides", "label": "The owner answers each of the three decisions in review"}'
+      - '    Additional effects: none'
+      - "  Option fable-decides: \"The coordinator answers the three with Fable's ruling, as delegated answers\" [proposed]"
+      - '    Proposal: {"chose": "fable-decides", "heard": "Decide on it with Fable and move on, for the three decisions waiting in review.", "why": "The owner asked to move on; delegated answers stay listed in dropped and can be corrected or vetoed at session end."}'
+      - "    Reviewed option: {\"id\": \"fable-decides\", \"label\": \"The coordinator answers the three with Fable's ruling, as delegated answers\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/v3-retire-sync-board"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {"ebbf621c37674ae3a2c72181188dbd87": {"fingerprint": "6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622", "targets": ["decision/fable-decides-citations", "decision/fable-decides-minds", "decision/judgement-delegation", "decision/language-rule-triage-delegation", "decision/named-delegation", "decision/review-delegation", "decision/rule-triage-delegation", "decision/structural-delegation", "decision/v3-cheap-detail-grant", "decision/v3-convert-agent-changes", "decision/v3-owner-inputs-delegation", "decision/agent-decides-these"]}}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/agent-decides-these
+      lines:
+      - "decision/agent-decides-these: \"Does the decision screen offer no yes-all shortcut and instead a button 'agent decides these', recorded as a named delegation and listed back to the owner with a veto?\""
+      - '  Common effects: none'
+      - '  Option delegate-button: "No yes-all; a button hands the selected questions to the agent as a recorded delegation" [proposed]'
+      - '    Proposal: {"chose": "delegate-button", "why": "It keeps what the owner already does, with his veto and a record, and removes a bulk yes that agrees to picks he has not read."}'
+      - '    Reviewed option: {"id": "delegate-button", "label": "No yes-all; a button hands the selected questions to the agent as a recorded delegation"}'
+      - '    Additional effects: none'
+      - '  Option yes-all: "A yes-all shortcut agrees to every pick shown"'
+      - '    Reviewed option: {"id": "yes-all", "label": "A yes-all shortcut agrees to every pick shown"}'
+      - '    Additional effects: none'
+      - '  Option neither: "Neither: every question is answered one by one"'
+      - '    Reviewed option: {"id": "neither", "label": "Neither: every question is answered one by one"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {"ebbf621c37674ae3a2c72181188dbd87": {"fingerprint": "6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622", "targets": ["decision/fable-decides-citations", "decision/fable-decides-minds", "decision/judgement-delegation", "decision/language-rule-triage-delegation", "decision/named-delegation", "decision/review-delegation", "decision/rule-triage-delegation", "decision/structural-delegation", "decision/v3-cheap-detail-grant", "decision/v3-convert-agent-changes", "decision/v3-owner-inputs-delegation", "decision/agent-decides-these"]}}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 3c3bd0ea2a3ca524f6fd8a4aebb94353c454f24aee9f75b729006afcb80dab35
+delegated: ebbf621c37674ae3a2c72181188dbd87
+at: '2026-12-18T11:20:38.663635+00:00'
+binding: 599ca56dcc1612c8ea78e769007adbcad6bdfb75835b2bcf118b57baf4fa9e9a

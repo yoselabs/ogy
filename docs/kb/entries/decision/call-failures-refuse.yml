@@ -1,0 +1,244 @@
+kind: decision
+id: call-failures-refuse
+area: checks
+says: When a shared check or a write under the lock finds a problem or crashes, what happens to the commit, the land or the write, and how long does ogy wait on a silent caller?
+because:
+- pain/design-errors-pass-checks
+- pain/agents-collide
+applies_to:
+- flow/check-and-land#steps/judge
+- flow/pre-commit-check#steps/check
+- flow/write-entries#steps/write
+options:
+- id: refuse-and-wait
+  label: A check that finds a problem or crashes refuses the commit or the land; a write that finds the lock held is refused, nothing written or queued, and the caller retries; ogy puts no timer on a silent caller, the caller waits
+  sets:
+    flow/check-and-land:
+      steps:
+      - id: run
+        who: actor/agent
+        does: The agent runs ogy check, CI runs ogy check --base against main, and --landing is added before a land.
+        outcomes:
+        - id: run
+          label: Check
+          to:
+            step: flow/check-and-land#steps/judge
+        mode: choice
+      - id: judge
+        does: ogy runs the shared check.
+        to: flow/check
+        waits: true
+        mode: call
+        outcomes:
+        - id: clean
+          label: clean
+          covers:
+          - flow/check#outcomes/judge/otherwise
+          to:
+            step: flow/check-and-land#steps/proceed
+        - id: blocked
+          label: blocked
+          covers:
+          - flow/check#outcomes/judge/findings
+          - failure
+          to:
+            step: flow/check-and-land#steps/refuse
+      - id: proceed
+        who: actor/agent
+        does: The agent hands the knowledge base over or lands it.
+        mode: automatic
+        outcomes:
+        - id: done
+          label: Handed over
+          to:
+            complete: No finding; the knowledge base may be handed over or landed.
+      - id: refuse
+        who: actor/agent
+        does: 'The agent holds the hand-over or land: the findings are printed and the exit code is 1; a check that crashed refuses the same way.'
+        mode: automatic
+        outcomes:
+        - id: done
+          label: Refused
+          to:
+            complete: The land or hand-over is refused; nothing passes until the check is clean.
+    flow/pre-commit-check:
+      steps:
+      - id: commit
+        who: actor/committer
+        does: Git starts a commit of a person or an agent and runs the hook.
+        outcomes:
+        - id: commit
+          label: Commit
+          to:
+            step: flow/pre-commit-check#steps/check
+        mode: choice
+      - id: check
+        does: The hook writes the staged tree as a commit and runs the shared check on it.
+        to: flow/check
+        waits: true
+        mode: call
+        outcomes:
+        - id: clean
+          label: clean
+          covers:
+          - flow/check#outcomes/judge/otherwise
+          to:
+            step: flow/pre-commit-check#steps/commit-made
+        - id: blocked
+          label: blocked
+          covers:
+          - flow/check#outcomes/judge/findings
+          - failure
+          to:
+            step: flow/pre-commit-check#steps/commit-refused
+      - id: commit-made
+        who: actor/git
+        does: Git makes the commit.
+        mode: automatic
+        outcomes:
+        - id: done
+          label: Made
+          to:
+            complete: The commit is made.
+      - id: commit-refused
+        who: actor/git
+        does: Git refuses the commit and prints the findings; a check that crashed refuses it the same way.
+        mode: automatic
+        outcomes:
+        - id: done
+          label: Refused
+          to:
+            complete: The commit is refused and the findings are printed.
+    flow/write-entries:
+      steps:
+      - id: put
+        who: actor/agent
+        does: The agent sends a batch of entries to add or change.
+        mode: choice
+        outcomes:
+        - id: put
+          label: Put
+          to:
+            step: flow/write-entries#steps/write
+      - id: write
+        does: ogy checks the batch and writes it whole or not at all.
+        to: flow/write-under-the-lock
+        waits: true
+        mode: call
+        outcomes:
+        - id: written
+          label: Written
+          covers:
+          - flow/write-under-the-lock#outcomes/lock/otherwise
+          to:
+            step: flow/write-entries#steps/wrote
+        - id: refused
+          label: Refused
+          covers:
+          - flow/write-under-the-lock#outcomes/lock/locked
+          - failure
+          to:
+            step: flow/write-entries#steps/retry
+      - id: wrote
+        who: actor/agent
+        does: The agent has its entries written.
+        mode: automatic
+        outcomes:
+        - id: done
+          label: Written
+          to:
+            complete: Every entry of the batch is added or changed, or none is.
+      - id: retry
+        who: actor/agent
+        does: The agent sees the write refused (the lock was held, or the write failed), nothing written and nothing queued, and tries again later.
+        mode: automatic
+        outcomes:
+        - id: done
+          label: Retry
+          to:
+            complete: The write is refused; the caller retries.
+  accepts:
+  - call: flow/check-and-land#steps/judge
+    reviewed:
+      id: judge
+      does: ogy runs the shared check.
+      to: flow/check
+      waits: true
+      mode: call
+      outcomes:
+      - id: clean
+        label: clean
+        covers:
+        - flow/check#outcomes/judge/otherwise
+        to:
+          step: flow/check-and-land#steps/proceed
+      - id: blocked
+        label: blocked
+        covers:
+        - flow/check#outcomes/judge/findings
+        - failure
+        to:
+          step: flow/check-and-land#steps/refuse
+    obligations:
+    - kind: handling
+      result: silence
+    - kind: timing
+      result: silence
+  - call: flow/pre-commit-check#steps/check
+    reviewed:
+      id: check
+      does: The hook writes the staged tree as a commit and runs the shared check on it.
+      to: flow/check
+      waits: true
+      mode: call
+      outcomes:
+      - id: clean
+        label: clean
+        covers:
+        - flow/check#outcomes/judge/otherwise
+        to:
+          step: flow/pre-commit-check#steps/commit-made
+      - id: blocked
+        label: blocked
+        covers:
+        - flow/check#outcomes/judge/findings
+        - failure
+        to:
+          step: flow/pre-commit-check#steps/commit-refused
+    obligations:
+    - kind: handling
+      result: silence
+    - kind: timing
+      result: silence
+  - call: flow/write-entries#steps/write
+    reviewed:
+      id: write
+      does: ogy checks the batch and writes it whole or not at all.
+      to: flow/write-under-the-lock
+      waits: true
+      mode: call
+      outcomes:
+      - id: written
+        label: Written
+        covers:
+        - flow/write-under-the-lock#outcomes/lock/otherwise
+        to:
+          step: flow/write-entries#steps/wrote
+      - id: refused
+        label: Refused
+        covers:
+        - flow/write-under-the-lock#outcomes/lock/locked
+        - failure
+        to:
+          step: flow/write-entries#steps/retry
+    obligations:
+    - kind: handling
+      result: silence
+    - kind: timing
+      result: silence
+- id: not-now
+  label: 'Not now: the failure and silence of these three calls stay undeclared'
+proposal:
+  chose: refuse-and-wait
+  heard: 'Check finds problems or crashes: refuse the commit or land; write finds the lock held: refuse and the caller retries; caller silent: nothing, the caller waits.'
+  why: Matches flow/write-under-the-lock (a second write is refused, not queued) and the existing blocked outcomes; ogy runs no timer on a caller, so silence is accepted with no deadline.
