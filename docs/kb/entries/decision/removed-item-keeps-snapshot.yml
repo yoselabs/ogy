@@ -8,6 +8,6 @@ options:
 - id: drop
   label: No such rule.
 proposal:
-  chose: keep
-  why: A verbatim snapshot lets a removed entry be proposed back later.
+  chose: drop
+  why: It describes a v1 mechanism that no longer exists in the code.
   heard: He agreed on a ledger snapshot and on restoring by proposal

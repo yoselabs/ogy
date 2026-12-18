@@ -11,6 +11,6 @@ options:
 - id: drop
   label: No such rule.
 proposal:
-  chose: keep
-  why: A repository may need kinds of its own, as ogy's code has.
+  chose: drop
+  why: It describes something ogy no longer has in code.
   heard: He agreed with Fable's card that a repository may bring its own kinds, as the code does

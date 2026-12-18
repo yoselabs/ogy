@@ -8,6 +8,6 @@ options:
 - id: drop
   label: No such rule.
 proposal:
-  chose: keep
-  why: Keeping the built record in one place, written only by the tool, stops it drifting from hand edits.
+  chose: drop
+  why: It describes a v1 mechanism that no longer exists in the code.
   heard: He chose to keep the built record under built
