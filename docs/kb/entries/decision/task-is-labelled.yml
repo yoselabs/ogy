@@ -2,3 +2,12 @@ id: task-is-labelled
 kind: decision
 area: inspection
 says: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.
+options:
+- id: keep
+  label: "Keep the rule: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label."
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: A label lets the sync touch only its own tasks.
+  heard: 'He said yes: tasks the sync creates or holds by key carry the label kb'

@@ -1,0 +1,39 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/changed-decision-says-so: 6bf4a2120662a3ff277e05e0958e9267d02138903f570d5446bb836ced3fad36
+after:
+  decision/changed-decision-says-so: a82f60e397c042c92b0218478f277dee4aeecc07a265c4468a7155e6f9e6cab5
+base:
+  decision/changed-decision-says-so:
+    id: changed-decision-says-so
+    kind: decision
+    area: kind-model
+    says: A decision a later one links with `changes` prints as changed by it wherever it prints, and an entry citing it in `because` is work.
+    src:
+    - location: src/ogy/changed.py#changed_by
+      revision: unknown
+    - location: src/ogy/changed.py#work
+      revision: unknown
+    - location: src/ogy/show.py#show
+      revision: unknown
+    - location: src/ogy/render.py#render_show
+      revision: unknown
+    applies_to:
+    - term/decision
+    options:
+    - id: keep
+      label: 'Keep the rule: A decision a later one links with `changes` prints as changed by it wherever it prints, and an entry citing it in `because` is work.'
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: keep
+      heard: He said yes to all eight recommendations on write safety, this rule among them
+      why: A reader of a decision must see that a later one changed it.
+follows:
+- event: 59012d278b3e42c3860f32c900285083
+  target: decision/changed-decision-says-so
+at: '2026-12-18T04:41:52.380597+00:00'

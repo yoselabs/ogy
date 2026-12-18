@@ -2,3 +2,12 @@ id: id-is-permanent
 kind: decision
 area: storage
 says: An id changes only through `ogy move`, which names the new address wherever the old one was in the same write; the title is renamed freely.
+options:
+- id: keep
+  label: 'Keep the rule: An id changes only through `ogy move`, which names the new address wherever the old one was in the same write; the title is renamed freely.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: A stable id is what every address and agreement hangs on.
+  heard: He took the recommended option on all 39 cards Fable cleared, this rule among them

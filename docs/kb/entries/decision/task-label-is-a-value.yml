@@ -4,3 +4,12 @@ area: inspection
 says: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.
 applies_to:
 - parameter/task-label
+options:
+- id: keep
+  label: 'Keep the rule: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: A label written in code would drift from the one declared.
+  heard: 'He said yes: tasks the sync creates or holds by key carry the label kb'

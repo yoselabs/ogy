@@ -2,3 +2,12 @@ id: intro-prints-an-area
 kind: decision
 area: cli
 says: There is no intro command; an agent runs `ogy glossary <layer>/<area>`, which prints the constitution, the shared terms of its layer and the area's terms, then `ogy show <layer>/<area>`, which prints the area map that `software/cli/decision/area-map` owes.
+options:
+- id: keep
+  label: "Keep the rule: There is no intro command; an agent runs `ogy glossary <layer>/<area>`, which prints the constitution, the shared terms of its layer and the area's terms, then `ogy show <layer>/<area>`, which prints the area map that `software/cli/decision/area-map` owes."
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: Two existing commands give an agent its intro, so a separate intro command is a second path to one fact.
+  heard: He took the recommended option on all 39 cards Fable cleared, this rule among them

@@ -1,0 +1,28 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/task-follows-its-work: bdc19793e84712c1b6b18f46ead46d385857cc38e2e6f8e176783ef330d1cfe4
+after:
+  decision/task-follows-its-work: 2fb5fd87c3d2516be8ee8b468c4765fe1be8e6166269b5b9d0d3152aa5d69d63
+base:
+  decision/task-follows-its-work:
+    id: task-follows-its-work
+    kind: decision
+    area: inspection
+    says: "When a task's work item is gone, `just tasks --apply` closes the task. Before closing, it prints the task's text for the entry as it now stands: the text `product/inspection/rule/task-text-carries-the-work` names, without the statuses, the proof and the built rows; when that text's fingerprint differs from the one the task holds, the task is rewritten with it, so a closed task reads as the work the knowledge base states, never as a report of delivery. An unchanged task is not rewritten, and the task of a removed entry is closed unrewritten. A task closed while claimed, in progress or touched gets a comment saying why the sync closed it. When a work item is still owed and no unclosed task holds its key while a closed one does, `just tasks` prints an error naming the task and what is owed and exits non-zero; `just tasks --apply` still writes the rest of the plan first. Nothing is set back to work, and a person decides."
+    options:
+    - id: keep
+      label: "Keep the rule: When a task's work item is gone, `just tasks --apply` closes the task. Before closing, it prints the task's text for the entry as it now stands: the text `product/inspection/rule/task-text-carries-the-work` names, without the statuses, the proof and the built rows; when that text's fingerprint differs from the one the task holds, the task is rewritten with it, so a closed task reads as the work the knowledge base states, never as a report of delivery. An unchanged task is not rewritten, and the task of a removed entry is closed unrewritten. A task closed while claimed, in progress or touched gets a comment saying why the sync closed it. When a work item is still owed and no unclosed task holds its key while a closed one does, `just tasks` prints an error naming the task and what is owed and exits non-zero; `just tasks --apply` still writes the rest of the plan first. Nothing is set back to work, and a person decides."
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: keep
+      heard: 'He said yes: gone work closes the task, refreshed and commented if touched, and a closed task with owed work is an error'
+      why: A task for work that is gone would mislead, and a closed task with work still owed hides it.
+follows:
+- event: 8b7526fdff88429a9d8b2d2c570946b7
+  target: decision/task-follows-its-work
+at: '2026-12-18T04:41:52.390643+00:00'

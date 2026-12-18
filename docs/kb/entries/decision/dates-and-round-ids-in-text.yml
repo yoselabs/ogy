@@ -11,3 +11,12 @@ src:
   revision: unknown
 applies_to:
 - term/decision
+options:
+- id: keep
+  label: 'Keep the rule: A date typed after answered, agreed, chose or said is refused only in a sentence that names an entry holding an answer or an agreement, and the refusal prints the recorded date; a round id is refused in every sentence; any other date is text.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: A date typed beside an answer would duplicate the recorded one and go stale.
+  heard: He wanted dates refused only beside a named entry whose record holds them, round ids always refused, other numbers as text

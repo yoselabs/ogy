@@ -7,3 +7,12 @@ src:
   revision: unknown
 applies_to:
 - term/decision
+options:
+- id: keep
+  label: 'Keep the rule: An option that keeps things as they are links with `keeps` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: An option that keeps things as they are must say what makes today so, or it hides the reason.
+  heard: He took the recommended option on all four catch-at-write cards Fable read, this rule among them

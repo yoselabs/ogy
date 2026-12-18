@@ -8,3 +8,12 @@ applies_to:
 - parameter/map-band-from
 - parameter/flow-band-from
 - parameter/detail-band-from
+options:
+- id: keep
+  label: 'Keep the rule: The board draws exactly the `product/inspection/enum/zoom-band` members, switching at the band quantities.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: The board and the declared zoom bands must not disagree on where views switch.
+  heard: He said yes to thresholds as quantities with a rule

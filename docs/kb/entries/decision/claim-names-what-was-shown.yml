@@ -15,3 +15,12 @@ src:
   revision: unknown
 applies_to:
 - term/decision
+options:
+- id: keep
+  label: 'Keep the rule: An answer, a reply or an update of an entry names the fingerprint of what its writer was shown, options and their sets included; ogy refuses it when that changed.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: A write made against what the writer was not shown could overwrite a change unseen.
+  heard: He said yes to all eight recommendations on write safety, this rule among them

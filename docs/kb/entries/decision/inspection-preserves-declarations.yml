@@ -6,3 +6,12 @@ because:
 - decision/product-map
 - decision/map-modes
 - decision/why-chain-on-board
+options:
+- id: keep
+  label: 'Keep the rule: Inspection distinguishes recorded facts, missing purpose, selected walk paths and proposed changes; walking never evaluates conditions or performs the recorded effects, and previewing never changes entries.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: Inspection that evaluated conditions or changed entries would stop being a read.
+  heard: He agreed to the twenty cards the review found true or resting on answers already given, this rule among them

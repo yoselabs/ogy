@@ -4,3 +4,12 @@ area: kind-model
 says: The sentences of the constitution, as printed to every agent, stay within the word budget.
 because:
 - pain/too-much-to-read-first
+options:
+- id: keep
+  label: 'Keep the rule: The sentences of the constitution, as printed to every agent, stay within the word budget.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: Every agent reads the constitution, so its length is paid on every session.
+  heard: He said yes to Fable's picks, among them one 300-word budget for the constitution's sentences

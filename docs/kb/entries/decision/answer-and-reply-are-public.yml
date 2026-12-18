@@ -5,3 +5,8 @@ says: '`answer` and `reply` are the public commands for what a person said; ther
 src:
 - location: src/ogy/cli.py#_writes
   revision: unknown
+options:
+- id: keep
+  label: 'Keep the rule: `answer` and `reply` are the public commands for what a person said; there is no `message` and no `agree` command; a review round is the only road to agreement.'
+- id: drop
+  label: No such rule.

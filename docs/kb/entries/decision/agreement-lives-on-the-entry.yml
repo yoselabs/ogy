@@ -2,3 +2,8 @@ id: agreement-lives-on-the-entry
 kind: decision
 area: writes
 says: "A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it."
+options:
+- id: keep
+  label: "Keep the rule: A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it."
+- id: drop
+  label: No such rule.

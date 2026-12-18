@@ -5,3 +5,12 @@ says: 'A repository names its ontology in ogy.yml: a shipped name gives the kind
 src:
 - location: src/ogy/config.py#KEYS
   revision: unknown
+options:
+- id: keep
+  label: 'Keep the rule: A repository names its ontology in ogy.yml: a shipped name gives the kinds of the installed ogy, a name holding a `/` gives the kinds of that folder in the repository.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: A repository may need kinds of its own, as ogy's code has.
+  heard: He agreed with Fable's card that a repository may bring its own kinds, as the code does

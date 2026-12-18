@@ -7,3 +7,8 @@ src:
   revision: unknown
 because:
 - decision/view-command-contract
+options:
+- id: keep
+  label: 'Keep the rule: `ogy init`, `ogy mcp`, `ogy hook` and `ogy serve` are no MCP tools; the other commands become tools generated from the CLI and return the same operation results.'
+- id: drop
+  label: No such rule.

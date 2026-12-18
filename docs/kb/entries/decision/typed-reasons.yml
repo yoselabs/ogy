@@ -5,3 +5,12 @@ says: Purpose follows workflow realizes capability realizes goal and goal for ac
 because:
 - decision/derive-justification
 - decision/why-chain-on-board
+options:
+- id: keep
+  label: 'Keep the rule: Purpose follows workflow realizes capability realizes goal and goal for actor; structural and effect witnesses lead to that chain without arbitrary reachability, while because, src, proof, answers and proposals retain distinct meanings and missing purpose remains work.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: Keeping purpose, evidence and proposals distinct stops a missing purpose from passing as a reason.
+  heard: He agreed to the twenty cards the review found true or resting on answers already given, this rule among them

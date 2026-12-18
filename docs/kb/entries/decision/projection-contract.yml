@@ -7,3 +7,12 @@ because:
 - decision/one-owner-per-fact
 applies_to:
 - term/inspection-projection
+options:
+- id: keep
+  label: 'Keep the rule: Every inspection model is derived deterministically from the resolved snapshot, ontology and request, preserves exact field names and authored text, and identifies each selected or summarized fact by its source and ordered witnesses.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: An inspection that is not derived the same way from the same snapshot cannot be trusted.
+  heard: He agreed to the twenty cards the review found true or resting on answers already given, this rule among them

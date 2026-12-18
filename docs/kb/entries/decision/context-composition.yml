@@ -6,3 +6,12 @@ because:
 - decision/contextual-view-structure
 applies_to:
 - parameter/inspection-context
+options:
+- id: keep
+  label: 'Keep the rule: Each supported kind and context resolves deterministically through a kind recipe, a shared composition family and a context adapter; omission consumes identified facts, detached details restore context, and unsupported kinds remain identifiable and openable.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: The same kind and context must always render the same way, so readers can rely on it.
+  heard: He agreed to the twenty cards the review found true or resting on answers already given, this rule among them

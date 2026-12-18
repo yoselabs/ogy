@@ -2,3 +2,12 @@ id: removed-id-is-recorded
 kind: decision
 area: storage
 says: A removed entry is deleted from its file and recorded in its area's removed.yml, which only ogy remove writes; its id is never used again.
+options:
+- id: keep
+  label: "Keep the rule: A removed entry is deleted from its file and recorded in its area's removed.yml, which only ogy remove writes; its id is never used again."
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: An id never reused keeps old citations from pointing at a stranger.
+  heard: In the 17 November round he settled the ontology and ledger shape, this rule among them

@@ -5,3 +5,8 @@ says: The knowledge base is always the folder docs/kb of the repository; no flag
 src:
 - location: src/ogy/source.py#KB_DIR
   revision: unknown
+options:
+- id: keep
+  label: 'Keep the rule: The knowledge base is always the folder docs/kb of the repository; no flag or setting moves it.'
+- id: drop
+  label: No such rule.

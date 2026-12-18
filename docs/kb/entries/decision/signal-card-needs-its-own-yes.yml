@@ -11,3 +11,12 @@ src:
   revision: unknown
 applies_to:
 - term/decision
+options:
+- id: keep
+  label: 'Keep the rule: A review card where a structural signal fired shows the signal first and is taken only by its own yes, never by yes all.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: A card that raised a structural signal must not be taken by a bulk yes unseen.
+  heard: He said yes to all eight recommendations on write safety, this rule among them

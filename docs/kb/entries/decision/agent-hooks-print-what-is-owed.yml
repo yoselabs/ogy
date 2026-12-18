@@ -4,3 +4,12 @@ area: capture
 says: Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix.
 applies_to:
 - term/entry
+options:
+- id: keep
+  label: 'Keep the rule: Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: The agent is told at the start what is owed and cannot stop while a fixable finding is left.
+  heard: He agreed to the agent hooks and wanted their output kept short for AI readers

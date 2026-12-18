@@ -2,3 +2,12 @@ id: null-in-sets-is-no
 kind: decision
 area: writes
 says: "`null` in an option's sets is the one way to say no, not now or removed: under that option the entry does not exist."
+options:
+- id: keep
+  label: "Keep the rule: `null` in an option's sets is the one way to say no, not now or removed: under that option the entry does not exist."
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: One way to say no keeps removal, not-now and no in a single readable form.
+  heard: He said null means no, the ledger is a file, and questions live in decisions
