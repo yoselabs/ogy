@@ -25,6 +25,10 @@ options:
   label: 'Not now: a pain keeps only its requirement line'
   sets:
     flow/show-rival-answers:
+- id: retired
+  label: 'Retired: the answer to this question no longer holds; `ogy find` before proposing is enough'
+  sets:
+    flow/show-rival-answers:
 proposal:
   chose: print-and-owe
   why: 'The owner asked how it could be enforced; a printed list alone is ignored, a refusal stops ideas that rightly stay a goal; a work row in between keeps the question alive. Close second: print by graph.'
