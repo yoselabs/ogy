@@ -34,6 +34,14 @@ options:
     parameter/map-band-from:
     parameter/flow-band-from:
     parameter/detail-band-from:
+- id: retired
+  label: 'Retired: the answer to this question no longer holds; the board and the detached service no longer exist in v3, so what it set is removed'
+  sets:
+    decision/board-follows-bands:
+    parameter/names-band-from:
+    parameter/map-band-from:
+    parameter/flow-band-from:
+    parameter/detail-band-from:
 proposal:
   chose: quantities-and-rule
   why: A number has one owner, a quantity; the proof keeps code and knowledge base equal (deterministic-first).

@@ -18,6 +18,10 @@ options:
   label: Each session its own process and port
   sets:
     parameter/service-idle-stop:
+- id: retired
+  label: 'Retired: the answer to this question no longer holds; the board and the detached service no longer exist in v3, so what it set is removed'
+  sets:
+    parameter/service-idle-stop:
 proposal:
   chose: detached-owner
   why: One port per worktree answers the many ports; a board that dies with whoever started first does not. It is a2kay's shape (lock, bridge) with a free port and an idle stop instead of a login item; the bridge and the one-owner-per-root piece move to shelf, as serve-includes-mcp asked. It refines capability one-process-serves-all, which realizes goal one-checked-door.
