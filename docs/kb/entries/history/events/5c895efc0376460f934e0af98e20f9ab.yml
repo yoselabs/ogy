@@ -1,0 +1,76 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 4
+by: owner
+before:
+  flow/work-as-tracker-items: 7b8dbbc1ab1076c1bd26d16acad3fcde3dcbda72fe0523f85490d3c3daeaf293
+  decision/work-to-tracker: bbf5712de200a5a63a897829aba5f1591593928597bc8934a98ea170376934b8
+after:
+  flow/work-as-tracker-items:
+  decision/work-to-tracker: bbf5712de200a5a63a897829aba5f1591593928597bc8934a98ea170376934b8
+choice:
+  decision: decision/work-to-tracker
+  option: retired
+said: 'Owner retires this answer: tracker sync by ogy is gone (guided round 4, 2026-12-18).'
+receipt:
+  cards:
+  - decision/work-to-tracker
+  targets:
+    flow/work-as-tracker-items: 7b8dbbc1ab1076c1bd26d16acad3fcde3dcbda72fe0523f85490d3c3daeaf293
+  effects:
+    decision/work-to-tracker#print-and-runner: 24cdb0515eed82b4178cb23eb40b23959f3ded84bb1ad1873fd1d0bc6c6f2bb2
+    decision/work-to-tracker#adapter-in-ogy: a4446b5f152e2800540736408fb8c44f02ee530d92d9a204232739350acdd7ea
+    decision/work-to-tracker#by-hand: c833adbea86849a74d20f6dd95c20cf4fb09b1e595f5dda6181c0a3d22450f49
+    decision/work-to-tracker#shelf-adapter: e32515d2032c1c573342018d4048d70ae349253ebb5426a754c51dc9ae10034b
+    decision/work-to-tracker#ogy-writes-staged: a80c32d17003bc995f0e546eeb0f0e16773d0b63f9afb2b3135b5b159c60b1d6
+    decision/work-to-tracker#retired: 2ed7f1c61ff0bdb0d883b78299182173ec840d08ffab966dcea78bad5bef8c3f
+  authority:
+    decision/work-to-tracker:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/work-to-tracker
+      lines:
+      - 'decision/work-to-tracker: "How does the work left reach a tracker such as bd, so a recalculated work list creates, rewrites or closes its tasks?"'
+      - '  Common effects: none'
+      - '  Option print-and-runner: "ogy work prints the items a tracker should hold (address, title, status, fingerprint, brief); a runner outside ogy applies them; for bd a just recipe until the task loop hosts it"'
+      - "    Reviewed option: {\"id\": \"print-and-runner\", \"label\": \"ogy work prints the items a tracker should hold (address, title, status, fingerprint, brief); a runner outside ogy applies them; for bd a just recipe until the task loop hosts it\", \"sets\": {\"flow/work-as-tracker-items\": {\"says\": \"ogy prints the work left as items a tracker can hold, each with its entry's address, fingerprint and context; a runner outside ogy creates, rewrites and closes them.\"}}}"
+      - "    flow/work-as-tracker-items.says: \"ogy brings any tracker in line with the work left through shelf's any-tracker package (a protocol, the pure plan and an adapter per tracker); ogy depends on that package, never on a tracker's client. `just tasks` prints the plan (create, rewrite, close, set back to work, warn, list unlinked); `just tasks --apply` writes it and prints on stdout what it did to each task.\" -> \"ogy prints the work left as items a tracker can hold, each with its entry's address, fingerprint and context; a runner outside ogy creates, rewrites and closes them.\""
+      - '  Option adapter-in-ogy: "ogy talks to each tracker itself"'
+      - "    Reviewed option: {\"id\": \"adapter-in-ogy\", \"label\": \"ogy talks to each tracker itself\", \"sets\": {\"flow/work-as-tracker-items\": {\"says\": \"ogy creates, rewrites and closes the tracker's items itself, through an adapter per tracker.\"}}}"
+      - "    flow/work-as-tracker-items.says: \"ogy brings any tracker in line with the work left through shelf's any-tracker package (a protocol, the pure plan and an adapter per tracker); ogy depends on that package, never on a tracker's client. `just tasks` prints the plan (create, rewrite, close, set back to work, warn, list unlinked); `just tasks --apply` writes it and prints on stdout what it did to each task.\" -> \"ogy creates, rewrites and closes the tracker's items itself, through an adapter per tracker.\""
+      - '  Option by-hand: "Tasks are written by hand; ogy prints nothing for a tracker"'
+      - '    Reviewed option: {"id": "by-hand", "label": "Tasks are written by hand; ogy prints nothing for a tracker", "sets": {"flow/work-as-tracker-items": null}}'
+      - "    flow/work-as-tracker-items: {\"area\": \"inspection\", \"because\": [\"pain/tasks-drift\"], \"id\": \"work-as-tracker-items\", \"kind\": \"flow\", \"says\": \"ogy brings any tracker in line with the work left through shelf's any-tracker package (a protocol, the pure plan and an adapter per tracker); ogy depends on that package, never on a tracker's client. `just tasks` prints the plan (create, rewrite, close, set back to work, warn, list unlinked); `just tasks --apply` writes it and prints on stdout what it did to each task.\"} -> remove entry"
+      - '  Option shelf-adapter: "ogy prints the items; one runner plans and applies them through a tracker package from shelf"'
+      - '    Reviewed option: {"id": "shelf-adapter", "label": "ogy prints the items; one runner plans and applies them through a tracker package from shelf", "sets": {"flow/work-as-tracker-items": {"says": "ogy prints the work left as items a tracker can hold; one runner outside ogy brings any tracker in line through a shelf package that computes the plan and holds an adapter per tracker."}}}'
+      - "    flow/work-as-tracker-items.says: \"ogy brings any tracker in line with the work left through shelf's any-tracker package (a protocol, the pure plan and an adapter per tracker); ogy depends on that package, never on a tracker's client. `just tasks` prints the plan (create, rewrite, close, set back to work, warn, list unlinked); `just tasks --apply` writes it and prints on stdout what it did to each task.\" -> \"ogy prints the work left as items a tracker can hold; one runner outside ogy brings any tracker in line through a shelf package that computes the plan and holds an adapter per tracker.\""
+      - "  Option ogy-writes-staged: \"ogy writes the tracker itself through shelf's any-tracker package, staged: `just tasks` prints the plan, `just tasks --apply` writes it\" [proposed]"
+      - '    Proposal: {"chose": "ogy-writes-staged", "heard": "ogy may write the tracker itself, directly or through a bridge, if the write is staged; he was not sure.", "why": "The owner accepts ogy writing the tracker when the write is staged. One program then reads the work left and writes it, with no second runner to keep in step; the plan and its write guards live once in shelf, and ogy names no tracker client (`constitution/principle/deterministic-first`). A separate runner stays the choice if ogy must never write."}'
+      - "    Reviewed option: {\"id\": \"ogy-writes-staged\", \"label\": \"ogy writes the tracker itself through shelf's any-tracker package, staged: `just tasks` prints the plan, `just tasks --apply` writes it\", \"sets\": {\"flow/work-as-tracker-items\": {\"says\": \"ogy brings any tracker in line with the work left through shelf's any-tracker package (a protocol, the pure plan and an adapter per tracker); ogy depends on that package, never on a tracker's client. `just tasks` prints the plan (create, rewrite, close, set back to work, warn, list unlinked); `just tasks --apply` writes it and prints on stdout what it did to each task.\"}}}"
+      - "    flow/work-as-tracker-items.says: unchanged \"ogy brings any tracker in line with the work left through shelf's any-tracker package (a protocol, the pure plan and an adapter per tracker); ogy depends on that package, never on a tracker's client. `just tasks` prints the plan (create, rewrite, close, set back to work, warn, list unlinked); `just tasks --apply` writes it and prints on stdout what it did to each task.\""
+      - '  Option retired: "Retired: the answer to this question no longer holds; the tracker sync (`just tasks`) is gone"'
+      - '    Reviewed option: {"id": "retired", "label": "Retired: the answer to this question no longer holds; the tracker sync (`just tasks`) is gone", "sets": {"flow/work-as-tracker-items": null}}'
+      - "    flow/work-as-tracker-items: {\"area\": \"inspection\", \"because\": [\"pain/tasks-drift\"], \"id\": \"work-as-tracker-items\", \"kind\": \"flow\", \"says\": \"ogy brings any tracker in line with the work left through shelf's any-tracker package (a protocol, the pure plan and an adapter per tracker); ogy depends on that package, never on a tracker's client. `just tasks` prints the plan (create, rewrite, close, set back to work, warn, list unlinked); `just tasks --apply` writes it and prints on stdout what it did to each task.\"} -> remove entry"
+      - '  Question details: {"area": "cli", "because": ["decision/deterministic-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    flow/work-as-tracker-items: {\"area\": \"inspection\", \"because\": [\"pain/tasks-drift\"], \"id\": \"work-as-tracker-items\", \"kind\": \"flow\", \"says\": \"ogy brings any tracker in line with the work left through shelf's any-tracker package (a protocol, the pure plan and an adapter per tracker); ogy depends on that package, never on a tracker's client. `just tasks` prints the plan (create, rewrite, close, set back to work, warn, list unlinked); `just tasks --apply` writes it and prints on stdout what it did to each task.\"}"
+      targets:
+      - flow/work-as-tracker-items
+  meaning: e338ade8dc2b6d61d18d0aeac1ae465ac24866703b1637281fb549f1ffb391ce
+base:
+  flow/work-as-tracker-items:
+    id: work-as-tracker-items
+    kind: flow
+    area: inspection
+    says: ogy brings any tracker in line with the work left through shelf's any-tracker package (a protocol, the pure plan and an adapter per tracker); ogy depends on that package, never on a tracker's client. `just tasks` prints the plan (create, rewrite, close, set back to work, warn, list unlinked); `just tasks --apply` writes it and prints on stdout what it did to each task.
+    because:
+    - pain/tasks-drift
+at: '2026-12-18T07:07:34.566185+00:00'
+binding: 0530e1eddd4acbc28a5a8441b8dcda6af78d4c64fbef7d0f51063a0f456b5451

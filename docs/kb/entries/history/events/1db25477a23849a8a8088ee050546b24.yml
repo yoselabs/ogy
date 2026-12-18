@@ -1,0 +1,72 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 4
+by: owner
+before:
+  flow/show-rival-answers: 7f325c1cde67c9c1c2b54ecd072fadfe5a813987b606ad820cc6acd7e133d60d
+  decision/pain-owes-rival-answers: 3e4a25a10ecaf3633632f2b6214b9ea2b213c68e1d8fedb29fc9c734fbfeafaf
+after:
+  flow/show-rival-answers:
+  decision/pain-owes-rival-answers: 3e4a25a10ecaf3633632f2b6214b9ea2b213c68e1d8fedb29fc9c734fbfeafaf
+choice:
+  decision: decision/pain-owes-rival-answers
+  option: retired
+said: 'Owner retires this answer: ogy find before proposing is enough (guided round 4, 2026-12-18).'
+receipt:
+  cards:
+  - decision/pain-owes-rival-answers
+  targets:
+    flow/show-rival-answers: 7f325c1cde67c9c1c2b54ecd072fadfe5a813987b606ad820cc6acd7e133d60d
+  effects:
+    decision/pain-owes-rival-answers#print-by-graph: b568061ea476c1d28ff329b77ccf30c3d9be52df950857c2879dcc04377fc3bf
+    decision/pain-owes-rival-answers#print-and-owe: 6c1a225a8e4bff5bf893a8cbcfd19abd31b2ba0f39a92633e0eb193e02717453
+    decision/pain-owes-rival-answers#skill-only: 21ab248c42d3e299a8467d15fac45d90ce31395f71a634ed2b68cf01ab57d245
+    decision/pain-owes-rival-answers#not-now: 474e8bad6177262620cb85275ccc04fce3118827ada375cd389c647957c210cc
+    decision/pain-owes-rival-answers#retired: 10a584a4dc22538ca3d69775b6e2cd61e6697bf30fb3f8938fef46d31531381b
+  authority:
+    decision/pain-owes-rival-answers:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/pain-owes-rival-answers
+      lines:
+      - 'decision/pain-owes-rival-answers: "What does ogy do about the answers that already exist when a goal or decision answers a pain?"'
+      - '  Common effects: none'
+      - '  Option print-by-graph: "When a goal or decision cites a pain, ogy prints the goals and capabilities that already reach it; for a new pain, the pains sharing its glossary terms; an empty print says it is no proof"'
+      - '    Reviewed option: {"id": "print-by-graph", "label": "When a goal or decision cites a pain, ogy prints the goals and capabilities that already reach it; for a new pain, the pains sharing its glossary terms; an empty print says it is no proof", "sets": {"flow/show-rival-answers": {"says": "When a goal or decision cites a pain, ogy prints the goals and capabilities that already reach that pain, and for a new pain the pains sharing its glossary terms; an empty print says it is no proof."}}}'
+      - '    flow/show-rival-answers.says: "When a goal or decision cites a pain, ogy prints what already reaches that pain; a goal answering an already answered pain owes one line naming that answer, listed as an ogy work row, never refused." -> "When a goal or decision cites a pain, ogy prints the goals and capabilities that already reach that pain, and for a new pain the pains sharing its glossary terms; an empty print says it is no proof."'
+      - '  Option print-and-owe: "Same, and a goal answering a pain that already has an answer owes one line naming it: a work row, never a refusal" [proposed]'
+      - '    Proposal: {"chose": "print-and-owe", "heard": "Use any ask to find pains, then check what else fixes them better", "why": "The owner asked how it could be enforced; a printed list alone is ignored, a refusal stops ideas that rightly stay a goal; a work row in between keeps the question alive. Close second: print by graph."}'
+      - '    Reviewed option: {"id": "print-and-owe", "label": "Same, and a goal answering a pain that already has an answer owes one line naming it: a work row, never a refusal", "sets": {"flow/show-rival-answers": {"says": "When a goal or decision cites a pain, ogy prints what already reaches that pain; a goal answering an already answered pain owes one line naming that answer, listed as an ogy work row, never refused."}}}'
+      - '    flow/show-rival-answers.says: unchanged "When a goal or decision cites a pain, ogy prints what already reaches that pain; a goal answering an already answered pain owes one line naming that answer, listed as an ogy work row, never refused."'
+      - '  Option skill-only: "Only the elicit skill asks the store what cites a pain; ogy prints nothing itself"'
+      - '    Reviewed option: {"id": "skill-only", "label": "Only the elicit skill asks the store what cites a pain; ogy prints nothing itself", "sets": {"flow/show-rival-answers": {"says": "The elicit skill asks the store what already cites a pain before an answer is written; ogy prints nothing itself."}}}'
+      - '    flow/show-rival-answers.says: "When a goal or decision cites a pain, ogy prints what already reaches that pain; a goal answering an already answered pain owes one line naming that answer, listed as an ogy work row, never refused." -> "The elicit skill asks the store what already cites a pain before an answer is written; ogy prints nothing itself."'
+      - '  Option not-now: "Not now: a pain keeps only its requirement line"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: a pain keeps only its requirement line", "sets": {"flow/show-rival-answers": null}}'
+      - '    flow/show-rival-answers: {"area": "inspection", "because": ["pain/agent-guesses-next-step"], "id": "show-rival-answers", "kind": "flow", "says": "When a goal or decision cites a pain, ogy prints what already reaches that pain; a goal answering an already answered pain owes one line naming that answer, listed as an ogy work row, never refused."} -> remove entry'
+      - '  Option retired: "Retired: the answer to this question no longer holds; `ogy find` before proposing is enough"'
+      - '    Reviewed option: {"id": "retired", "label": "Retired: the answer to this question no longer holds; `ogy find` before proposing is enough", "sets": {"flow/show-rival-answers": null}}'
+      - '    flow/show-rival-answers: {"area": "inspection", "because": ["pain/agent-guesses-next-step"], "id": "show-rival-answers", "kind": "flow", "says": "When a goal or decision cites a pain, ogy prints what already reaches that pain; a goal answering an already answered pain owes one line naming that answer, listed as an ogy work row, never refused."} -> remove entry'
+      - '  Question details: {"area": "kind-model", "because": ["decision/next-step-after-entry", "decision/starter-card-reason"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    flow/show-rival-answers: {"area": "inspection", "because": ["pain/agent-guesses-next-step"], "id": "show-rival-answers", "kind": "flow", "says": "When a goal or decision cites a pain, ogy prints what already reaches that pain; a goal answering an already answered pain owes one line naming that answer, listed as an ogy work row, never refused."}'
+      targets:
+      - flow/show-rival-answers
+  meaning: 10782a443e1ebcb5a6d113272305cc75486f0b98444ef3cfb11adbf54f3eb65d
+base:
+  flow/show-rival-answers:
+    id: show-rival-answers
+    kind: flow
+    area: inspection
+    says: When a goal or decision cites a pain, ogy prints what already reaches that pain; a goal answering an already answered pain owes one line naming that answer, listed as an ogy work row, never refused.
+    because:
+    - pain/agent-guesses-next-step
+at: '2026-12-18T07:08:47.970741+00:00'
+binding: eea0c503fb8e7245945bab71f45062e353535a7a888afc9cce9374cd128f0994

@@ -1,0 +1,68 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 4
+by: owner
+before:
+  decision/mcp-starts-the-board: c90c91818677af2b575afe71aa3ff5cd69d45ea1cff87f4c62afa10f515be589
+  flow/one-process-serves-all: 5de7f499540d9490e1333feb93c3eb50a697d399d5939d76e761b68f86529814
+after:
+  decision/mcp-starts-the-board: c90c91818677af2b575afe71aa3ff5cd69d45ea1cff87f4c62afa10f515be589
+  flow/one-process-serves-all:
+choice:
+  decision: decision/mcp-starts-the-board
+  option: retired
+said: 'Owner retires this answer: the board is deleted in v3 (guided round 4, 2026-12-18).'
+receipt:
+  cards:
+  - decision/mcp-starts-the-board
+  targets:
+    flow/one-process-serves-all: 5de7f499540d9490e1333feb93c3eb50a697d399d5939d76e761b68f86529814
+  effects:
+    decision/mcp-starts-the-board#one-service: a1af4b302fee5529b490f0c648f63aa9ef3a62889f0abbf1d6136bb7786c3716
+    decision/mcp-starts-the-board#flag: 625783d05945bc016dbda33eff37514af95be5ba3308bae7ad5345ee785814cf
+    decision/mcp-starts-the-board#two-commands: eda15f1be4baefda0f02eaa379b865dc95761e95c1a3e68fdb0ba88ec5380063
+    decision/mcp-starts-the-board#retired: 011198af85946d4cb8442569104ddc68512230377dc6d35364119c918a835d49
+  authority:
+    decision/mcp-starts-the-board:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/mcp-starts-the-board
+      lines:
+      - 'decision/mcp-starts-the-board: "When an agent starts ogy from .mcp.json, and when a person starts the board, is it one service or two commands?"'
+      - '  Common effects: none'
+      - '  Option one-service: "One service: started by an agent over stdio or by a person in a terminal, it serves tools, board and API from one process; ogy mcp is its stdio spelling; a second start on the same worktree joins the running one or prints its link" [proposed]'
+      - "    Proposal: {\"chose\": \"one-service\", \"heard\": \"I don't want two commands which duplicate the work and confuse the AI agent; maybe ogy serve is really ogy mcp, or a flag.\", \"why\": \"A flag keeps two behaviours for an agent to choose between, the owner's worry; one service answers the pain copies-disagree through goal one-service. Before (2026-11-27, earlier today): yes-free-port, the same idea before the owner asked about ogy serve.\"}"
+      - '    Reviewed option: {"id": "one-service", "label": "One service: started by an agent over stdio or by a person in a terminal, it serves tools, board and API from one process; ogy mcp is its stdio spelling; a second start on the same worktree joins the running one or prints its link", "sets": {"flow/one-process-serves-all": {"says": "One service, started by an agent over stdio or by a person in a terminal, serves the tools, the board and the API from one process, and the agent can give the owner the board link."}}}'
+      - '    flow/one-process-serves-all.says: unchanged "One service, started by an agent over stdio or by a person in a terminal, serves the tools, the board and the API from one process, and the agent can give the owner the board link."'
+      - '  Option flag: "ogy mcp --board adds the board and the API; without the flag, tools only"'
+      - '    Reviewed option: {"id": "flag", "label": "ogy mcp --board adds the board and the API; without the flag, tools only", "sets": {"flow/one-process-serves-all": {"says": "ogy mcp --board serves the board and the API beside the tools from one process, and the agent can give the owner the board link."}}}'
+      - '    flow/one-process-serves-all.says: "One service, started by an agent over stdio or by a person in a terminal, serves the tools, the board and the API from one process, and the agent can give the owner the board link." -> "ogy mcp --board serves the board and the API beside the tools from one process, and the agent can give the owner the board link."'
+      - '  Option two-commands: "Two commands, as today: ogy mcp serves the tools, ogy serve the board"'
+      - '    Reviewed option: {"id": "two-commands", "label": "Two commands, as today: ogy mcp serves the tools, ogy serve the board", "sets": {"flow/one-process-serves-all": null}}'
+      - '    flow/one-process-serves-all: {"area": "mcp", "because": ["pain/hand-edits-break-the-kb"], "id": "one-process-serves-all", "kind": "flow", "says": "One service, started by an agent over stdio or by a person in a terminal, serves the tools, the board and the API from one process, and the agent can give the owner the board link."} -> remove entry'
+      - '  Option retired: "Retired: the answer to this question no longer holds; the board is deleted in v3, so there is no board for the service to start"'
+      - '    Reviewed option: {"id": "retired", "label": "Retired: the answer to this question no longer holds; the board is deleted in v3, so there is no board for the service to start", "sets": {"flow/one-process-serves-all": null}}'
+      - '    flow/one-process-serves-all: {"area": "mcp", "because": ["pain/hand-edits-break-the-kb"], "id": "one-process-serves-all", "kind": "flow", "says": "One service, started by an agent over stdio or by a person in a terminal, serves the tools, the board and the API from one process, and the agent can give the owner the board link."} -> remove entry'
+      - '  Question details: {"area": "mcp", "because": ["pain/copies-disagree"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    flow/one-process-serves-all: {"area": "mcp", "because": ["pain/hand-edits-break-the-kb"], "id": "one-process-serves-all", "kind": "flow", "says": "One service, started by an agent over stdio or by a person in a terminal, serves the tools, the board and the API from one process, and the agent can give the owner the board link."}'
+      targets:
+      - flow/one-process-serves-all
+  meaning: 06df350c95c31c68be9ac86c029d86ec816615c47bc1469c9122e84fc552233a
+base:
+  flow/one-process-serves-all:
+    id: one-process-serves-all
+    kind: flow
+    area: mcp
+    says: One service, started by an agent over stdio or by a person in a terminal, serves the tools, the board and the API from one process, and the agent can give the owner the board link.
+    because:
+    - pain/hand-edits-break-the-kb
+at: '2026-12-18T07:06:17.890519+00:00'
+binding: 45c9bcc6b1baa821137704f4d8dae86b7d166e8627dc9c1b5b9b3ec1945414c3

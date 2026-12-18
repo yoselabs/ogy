@@ -1,0 +1,68 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 4
+by: owner
+before:
+  flow/walk-the-product: 79341b21f6d16d6fe31ff643125119c611fc2bb4da069f167f3f04d8fd857a63
+  decision/map-modes: 2d9a31a8dd34dc33433cc0db96249e0f7a4b91e31b2ff38c6c6a8dc11adfd27f
+after:
+  flow/walk-the-product:
+  decision/map-modes: 2d9a31a8dd34dc33433cc0db96249e0f7a4b91e31b2ff38c6c6a8dc11adfd27f
+choice:
+  decision: decision/map-modes
+  option: retired
+said: 'Owner retires this answer: the board is deleted in v3 (guided round 4, 2026-12-18).'
+receipt:
+  cards:
+  - decision/map-modes
+  targets:
+    flow/walk-the-product: 79341b21f6d16d6fe31ff643125119c611fc2bb4da069f167f3f04d8fd857a63
+  effects:
+    decision/map-modes#picture: e35a17b956310cf381f9df73ac4bc8837654de6768d14e10193fa3ae3cf66db1
+    decision/map-modes#walk: db8ad698e21b5700c36925320c8b61dc529a3aac4f658f618972dd552b6935dd
+    decision/map-modes#walk-and-history: 8d3777328d46aeac5827400262dae3434dd49163801ce6ecf3b4df8e83079b8f
+    decision/map-modes#retired: 8738edaa2b02f4c50db768b1861e455e9649b22199b59a50dc3daa9a88a2449f
+  authority:
+    decision/map-modes:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/map-modes
+      lines:
+      - "decision/map-modes: \"Besides the picture of areas, flows and links, does the map let the owner walk a workflow as a person would (a window with the step's words and the buttons of its choices, hopping into the workflows it calls), and watch the product grow along its Git history?\""
+      - '  Common effects: none'
+      - '  Option picture: "The picture only: areas, flows and links to zoom and follow"'
+      - '    Reviewed option: {"id": "picture", "label": "The picture only: areas, flows and links to zoom and follow", "sets": {"flow/walk-the-product": null}}'
+      - '    flow/walk-the-product: {"area": "inspection", "because": ["pain/decisions-go-back-and-forth"], "id": "walk-the-product", "kind": "flow", "says": "ogy lets the owner walk a workflow as a person would: the words of each step, the buttons of its choices, the hop into the workflow it calls and what it changes."} -> remove entry'
+      - '  Option walk: "The picture and a walk-through: pick a workflow, press its choices, hop into the workflows it calls, see what changes"'
+      - '    Reviewed option: {"id": "walk", "label": "The picture and a walk-through: pick a workflow, press its choices, hop into the workflows it calls, see what changes", "sets": {"flow/walk-the-product": {"says": "ogy lets the owner walk a workflow as a person would: the words of each step, the buttons of its choices, the hop into the workflow it calls and what it changes."}}}'
+      - '    flow/walk-the-product.says: unchanged "ogy lets the owner walk a workflow as a person would: the words of each step, the buttons of its choices, the hop into the workflow it calls and what it changes."'
+      - '  Option walk-and-history: "The picture, the walk-through, and a time slider that replays how the product grew commit by commit" [proposed]'
+      - '    Proposal: {"chose": "walk-and-history", "heard": "Wants to feel the product, see how it develops over time, and see how flows lead into other flows; asked for creative ways to show it.", "why": "Feeling a product comes from walking it and seeing it grow; both read only entries and Git history that ogy already keeps."}'
+      - '    Reviewed option: {"id": "walk-and-history", "label": "The picture, the walk-through, and a time slider that replays how the product grew commit by commit", "sets": {"flow/walk-the-product": {"says": "ogy lets the owner walk a workflow as a person would, and replay how the product grew commit by commit."}}}'
+      - '    flow/walk-the-product.says: "ogy lets the owner walk a workflow as a person would: the words of each step, the buttons of its choices, the hop into the workflow it calls and what it changes." -> "ogy lets the owner walk a workflow as a person would, and replay how the product grew commit by commit."'
+      - '  Option retired: "Retired: the answer to this question no longer holds; the board is deleted in v3, so there is no walk-through or history replay"'
+      - '    Reviewed option: {"id": "retired", "label": "Retired: the answer to this question no longer holds; the board is deleted in v3, so there is no walk-through or history replay", "sets": {"flow/walk-the-product": null}}'
+      - '    flow/walk-the-product: {"area": "inspection", "because": ["pain/decisions-go-back-and-forth"], "id": "walk-the-product", "kind": "flow", "says": "ogy lets the owner walk a workflow as a person would: the words of each step, the buttons of its choices, the hop into the workflow it calls and what it changes."} -> remove entry'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    flow/walk-the-product: {"area": "inspection", "because": ["pain/decisions-go-back-and-forth"], "id": "walk-the-product", "kind": "flow", "says": "ogy lets the owner walk a workflow as a person would: the words of each step, the buttons of its choices, the hop into the workflow it calls and what it changes."}'
+      targets:
+      - flow/walk-the-product
+  meaning: 9e16089b504931f70024738171fa22f4edfbee4ccc838e7b41ceaab5df1ee63e
+base:
+  flow/walk-the-product:
+    id: walk-the-product
+    kind: flow
+    area: inspection
+    says: 'ogy lets the owner walk a workflow as a person would: the words of each step, the buttons of its choices, the hop into the workflow it calls and what it changes.'
+    because:
+    - pain/decisions-go-back-and-forth
+at: '2026-12-18T07:03:49.164075+00:00'
+binding: a8fdc442f8d3592b7e615cd32d0a6470d73c8486d4506e63e9509debec5fe22d

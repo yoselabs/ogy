@@ -1,0 +1,71 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 4
+by: owner
+before:
+  flow/see-what-limits-the-product: 0cd6f1abd84b8dab61a1b56701d921d4a55a13fb8858abd54c12fbd928e05d86
+  decision/map-layers: 8b3feaf74f5a58891de71ff1aaa856cbc89e9569960fc418af4f954ce2e9feb9
+after:
+  flow/see-what-limits-the-product:
+  decision/map-layers: 8b3feaf74f5a58891de71ff1aaa856cbc89e9569960fc418af4f954ce2e9feb9
+choice:
+  decision: decision/map-layers
+  option: retired
+said: 'Owner retires this answer: the board is deleted in v3 (guided round 4, 2026-12-18).'
+receipt:
+  cards:
+  - decision/map-layers
+  targets:
+    flow/see-what-limits-the-product: 0cd6f1abd84b8dab61a1b56701d921d4a55a13fb8858abd54c12fbd928e05d86
+  effects:
+    decision/map-layers#one-picture: 03ca12a83d2a5843e25235fe96c66027a0a64e5346403abfe19983f7763f3810
+    decision/map-layers#two-views: 267d632d7005175283ee7f40d77a28aa8880e183464c474960ee6bdb752d8b75
+    decision/map-layers#two-views-with-limits: 9985c8b4174d3d4db35860fdbb37961a91c41569cc5c4aefb80f248d9e8677fb
+    decision/map-layers#retired: 7c5c873efcc0c8d604d52775e29b4c5795f41294d1a1823832f7af69f839282e
+  authority:
+    decision/map-layers:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/map-layers
+      lines:
+      - 'decision/map-layers: "Does the map show the product (what people do and see) and the software (how it is built and what limits it) as two views of one board, with the product view warning where the software cannot carry a step, and the software view showing which product steps each limit holds back?"'
+      - '  Common effects: none'
+      - '  Option one-picture: "One picture for everyone: no split, no warnings"'
+      - '    Reviewed option: {"id": "one-picture", "label": "One picture for everyone: no split, no warnings", "sets": {"flow/see-what-limits-the-product": {"says": "ogy shows the product and the software as one picture."}}}'
+      - '    flow/see-what-limits-the-product.says: "ogy shows each product step the software cannot yet carry, and for each software limit the product steps it holds back." -> "ogy shows the product and the software as one picture."'
+      - '  Option two-views: "Two views, product and software, switched on the same board; each shows only its own layer"'
+      - '    Reviewed option: {"id": "two-views", "label": "Two views, product and software, switched on the same board; each shows only its own layer", "sets": {"flow/see-what-limits-the-product": {"says": "ogy shows the product and the software as two views of one map."}}}'
+      - '    flow/see-what-limits-the-product.says: "ogy shows each product step the software cannot yet carry, and for each software limit the product steps it holds back." -> "ogy shows the product and the software as two views of one map."'
+      - '  Option two-views-with-limits: "Two views as above, the product view warns on a step the software cannot yet carry, and the software view shows on each limit the product steps it holds back" [proposed]'
+      - '    Proposal: {"chose": "two-views-with-limits", "heard": "Product people should work on the product and be warned when something does not work; technical people should see how things are constrained.", "why": "Product people stay free of technology yet are told when a step has no way to run; technical people see what each limit costs the product. Both read links ogy already keeps."}'
+      - '    Reviewed option: {"id": "two-views-with-limits", "label": "Two views as above, the product view warns on a step the software cannot yet carry, and the software view shows on each limit the product steps it holds back", "sets": {"flow/see-what-limits-the-product": {"says": "ogy shows each product step the software cannot yet carry, and for each software limit the product steps it holds back."}}}'
+      - '    flow/see-what-limits-the-product.says: unchanged "ogy shows each product step the software cannot yet carry, and for each software limit the product steps it holds back."'
+      - '  Option retired: "Retired: the answer to this question no longer holds; the board is deleted in v3, so there is no product and software view"'
+      - '    Reviewed option: {"id": "retired", "label": "Retired: the answer to this question no longer holds; the board is deleted in v3, so there is no product and software view", "sets": {"flow/see-what-limits-the-product": null}}'
+      - '    flow/see-what-limits-the-product: {"area": "inspection", "because": ["pain/decisions-go-back-and-forth"], "id": "see-what-limits-the-product", "kind": "flow", "says": "ogy shows each product step the software cannot yet carry, and for each software limit the product steps it holds back."} -> remove entry'
+      - '  Question details: {"area": "inspection"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    flow/see-what-limits-the-product: {"area": "inspection", "because": ["pain/decisions-go-back-and-forth"], "id": "see-what-limits-the-product", "kind": "flow", "says": "ogy shows each product step the software cannot yet carry, and for each software limit the product steps it holds back."}'
+      targets:
+      - flow/see-what-limits-the-product
+  meaning: e339fb2237a148c0cd303bd4e5803fb3e5898c7e1d1ac7e1ce02110ddbc94c6b
+base:
+  flow/see-what-limits-the-product:
+    id: see-what-limits-the-product
+    kind: flow
+    area: inspection
+    says: ogy shows each product step the software cannot yet carry, and for each software limit the product steps it holds back.
+    because:
+    - pain/decisions-go-back-and-forth
+follows:
+- event: fc3406ea90d84df39c81c40a3c278458
+  target: flow/see-what-limits-the-product
+at: '2026-12-18T07:05:04.751404+00:00'
+binding: 7f91307ff878394323b5399f0e67548c7a400d1f07500d247952493cb20a3b76
