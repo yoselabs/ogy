@@ -278,7 +278,8 @@ def test_nested_option_does_not_inherit_its_parent_findings(v3_root, capsys):
         assert "#options/adjust/decision/policy target parameter/missing" not in output
 
 
-def test_removal_checks_unchanged_decision_options(v3_root, capsys):
+def test_removal_by_an_unpicked_option_is_not_checked_against_unchanged_decision_options(v3_root, capsys):
+    """The removing option is not the chosen one, so its world is skipped (ogy-5soj8)."""
     patch_fixture(v3_root, {"parameter/deadline": None})
     policy = {
         "id": "policy",
@@ -289,8 +290,8 @@ def test_removal_checks_unchanged_decision_options(v3_root, capsys):
     any_yaml.replace((v3_root / "decision/policy.yml"), policy)
     write_answer(v3_root, "decision/policy", "keep", identity="policy")
     for claim in ([], ["--ready", "flow/launch"]):
-        assert run(["check", str(v3_root), *claim]) == int(bool(claim))
-        assert "target parameter/deadline" in capsys.readouterr().out
+        assert run(["check", str(v3_root), *claim]) == 0
+        assert "target parameter/deadline" not in capsys.readouterr().out
 
 
 @pytest.mark.parametrize(

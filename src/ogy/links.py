@@ -357,6 +357,15 @@ def once_per_snapshot(check_one: Callable[[Snapshot], list[Finding]]) -> Callabl
     return run
 
 
+def collateral_hole(finding: Finding, applied: tuple[OptionProjection, ...], unpicked: Callable[[OptionProjection], bool]) -> bool:
+    written: set[str] = set()
+    for step in applied:
+        effects = thaw_value(step.option.sets())
+        if isinstance(effects, dict):
+            written.update(effects)
+    return finding.category == "structure" and any(unpicked(step) for step in applied) and finding.subject.partition("#")[0] not in written
+
+
 def check_links(
     snapshot: Snapshot,
     plain_check: Callable[[Snapshot], list[Finding]],
@@ -365,8 +374,12 @@ def check_links(
     *,
     projection_options: Callable[[Snapshot], Iterator[OptionProjection]],
     creation_history: History | None = None,
+    unpicked: Callable[[OptionProjection], bool] = lambda _item: False,
 ) -> list[Finding]:
-    """Diff changed option contents against their parent, with a bounded projection depth."""
+    """Diff changed option contents against their parent, with a bounded projection depth.
+
+    A hole an unpicked option causes in an entry it does not itself write (a citer of what it nulls) is dropped: that
+    world exists only if the owner picks the option, and then the citer is checked in the base."""
     findings = []
     baseline = {finding.identity for finding in plain_check(snapshot)}
     for item, projected in projection_steps(
@@ -391,9 +404,17 @@ def check_links(
         findings.extend(
             replace(finding, subject=f"{subject}/{finding.subject}", addresses=(*finding.addresses, *subjects))
             for finding in plain_check(projected)
-            if finding.identity not in baseline
+            if finding.identity not in baseline and not collateral_hole(finding, applied, unpicked)
         )
         findings.extend(
-            check_links(projected, plain_check, applied, snapshot, projection_options=projection_options, creation_history=creation_history)
+            check_links(
+                projected,
+                plain_check,
+                applied,
+                snapshot,
+                projection_options=projection_options,
+                creation_history=creation_history,
+                unpicked=unpicked,
+            )
         )
     return findings

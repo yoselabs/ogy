@@ -1,0 +1,51 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 6
+by: owner
+before:
+  decision/option-world-holes: 6edf6b34f06b2363fdd57d38c00f2b8a989db0fccc674e05d342300c1c83bc88
+after:
+  decision/option-world-holes: 6edf6b34f06b2363fdd57d38c00f2b8a989db0fccc674e05d342300c1c83bc88
+choice:
+  decision: decision/option-world-holes
+  option: skip-worlds
+said: 'Owner: check skips the worlds of unpicked options of unanswered decisions (guided round 6, 2026-12-18).'
+receipt:
+  cards:
+  - decision/option-world-holes
+  targets: {}
+  effects:
+    decision/option-world-holes#skip-worlds: c605ba54800d8a77424f0951c50c61606b43e5066248aaecce4fe0da9d1229f7
+    decision/option-world-holes#option-names-landing: fb51f1c385adace6378d62b8954a941bd81e3bb8b63274e5344d7838c432e61f
+    decision/option-world-holes#keep-holes: 2e240ce93273f2e289d45adbe6d5d5963cc770ad3263e873e80404c8f3fb3e4e
+  authority:
+    decision/option-world-holes:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/option-world-holes
+      lines:
+      - 'decision/option-world-holes: "An unanswered decision has an option that nulls an entry other entries cite in because (172 C1 holes under the options of eight decisions). Does check count those citations as holes, or must the option say where the citing entries go?"'
+      - '  Common effects: none'
+      - "  Option skip-worlds: \"check skips the hypothetical worlds of unanswered decisions: an option's nulls are checked against citers only once the option is chosen, and then each citer is a real hole to repair\" [proposed]"
+      - '    Proposal: {"chose": "skip-worlds", "why": "All 172 holes sit in alternative worlds that exist only if the owner picks that option; a citation that dangles in a world nobody chose is not a fault in the base the owner reads. Once an option is chosen its nulls are real and the citing entries are checked in the base then, so nothing is dropped silently."}'
+      - "    Reviewed option: {\"id\": \"skip-worlds\", \"label\": \"check skips the hypothetical worlds of unanswered decisions: an option's nulls are checked against citers only once the option is chosen, and then each citer is a real hole to repair\"}"
+      - '    Additional effects: none'
+      - '  Option option-names-landing: "put refuses an option that nulls a cited entry unless the same option also patches each citing entry (drops or moves the citation), so every world is whole"'
+      - '    Reviewed option: {"id": "option-names-landing", "label": "put refuses an option that nulls a cited entry unless the same option also patches each citing entry (drops or moves the citation), so every world is whole"}'
+      - '    Additional effects: none'
+      - '  Option keep-holes: "Keep as it is: the holes stay listed until the decision is answered"'
+      - '    Reviewed option: {"id": "keep-holes", "label": "Keep as it is: the holes stay listed until the decision is answered"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: d7d568aedc2570e17151c19fefe09f03c8c8dfb5f99a39e9edc6546cea5baa3f
+at: '2026-12-18T08:31:53.247626+00:00'
+binding: 4ed7d6a4f616292ba6b9acd55b6f7f6f139c9f1ef7dfcf9cf9917097a3b3fcc1

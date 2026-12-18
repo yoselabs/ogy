@@ -7,8 +7,8 @@ from functools import partial
 from typing import Literal
 
 from ogy.approvals import check_approvals, check_proposed_claims
-from ogy.assignments import check_assignments, duplicate_answer_ids, projection_sources
-from ogy.candidates import CreationConflictError, creations
+from ogy.assignments import check_assignments, duplicate_answer_ids, effective_answers, projection_sources
+from ogy.candidates import CreationConflictError, OptionProjection, creations
 from ogy.choices import check_choices
 from ogy.data import check_data
 from ogy.flows import FlowAnalysis, check_flow
@@ -115,8 +115,17 @@ def check(
         findings = inspect(indexed, stored=mode != "projection", inherited=inherited)
         if any(error.subject_collision for error in indexed.errors) or duplicate_answer_ids(indexed.answers or ()):
             return findings
+        chosen = {(answer.decision, answer.option.text("id")) for answer in effective_answers(indexed)}
+
+        def unpicked(item: OptionProjection) -> bool:
+            return item.choice not in chosen
+
         findings += check_links(
-            indexed, once_per_snapshot(inspect), projection_options=projection_sources, creation_history=creation_history
+            indexed,
+            once_per_snapshot(inspect),
+            projection_options=projection_sources,
+            creation_history=creation_history,
+            unpicked=unpicked,
         )
         if indexed.approval_claims:
             # Independent comparisons retain nested failures hidden by an ancestor's other failure.
@@ -126,5 +135,6 @@ def check(
                 once_per_snapshot(check_proposed_claims),
                 projection_options=projection_sources,
                 creation_history=creation_history,
+                unpicked=unpicked,
             )
         return sorted(set(findings))
