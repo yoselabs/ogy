@@ -180,6 +180,7 @@ The blueprint renders `docs/agents/` whole from the any-knowledge templates; the
   (`BEADS_DIR=<worktree>/.beads bd ...`); check with `bd where` before the first write. `bd config set` edits the tracked
   `.beads/config.yaml`; a `git checkout` silently reverts it. Every bead still to be started needs acceptance criteria
   (`just beads-lint`); an idea without criteria is deferred (`bd defer`), not open.
+- Scratch: `just scratch <lane>` creates and prints your own folder under the session scratch root and refuses one that exists; keep every temporary file there, never in a folder another lane uses. (`docs/agents/working-with-agents.md` is rendered from the blueprint template, so the line lives here.)
 - A shell script that must run on after a failure is excused by an `[[override]]` (`id = "stack.shell.strict-mode"`) in
   `.config/blueprint.toml`.
 
