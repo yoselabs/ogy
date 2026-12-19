@@ -1,0 +1,54 @@
+"""A reason is not the question: `because` changes leave an answered card closed; the question's words reopen it."""
+
+import pytest
+from tests.test_v3_history_review import account, seed
+
+from ogy.fingerprints import fingerprint
+from ogy.model import Value, record_data
+from ogy.review_history import review_changes
+from ogy.snapshot import load
+from ogy.storage import read_baseline
+from ogy.writer import save_batch
+
+
+def answered(root):
+    seed(root)
+    baseline = read_baseline(root)
+    event = account(baseline.snapshot)
+    assert save_batch(root, baseline, {"members": [], "inspection": {}}, events={"approved": event}).can_save
+
+
+def rewrite(root, **fields):
+    baseline = read_baseline(root)
+    seen = fingerprint(record_data(baseline.snapshot.entries["decision/policy"]))
+    batch: Value = {
+        "members": [{"address": "decision/policy", "patch": fields}],
+        "inspection": {"targets": [{"address": "decision/policy", "seen": seen}]},
+    }
+    result = save_batch(root, baseline, batch)
+    assert result.can_save, result.findings
+
+
+def reasons(root):
+    snapshot = load(root)
+    return review_changes(snapshot, "decision/policy")
+
+
+@pytest.mark.parametrize("because", [["pain/need", "area/work"], []])
+def test_changing_because_leaves_the_answered_card_closed(tmp_path, because):
+    root = tmp_path / "entries"
+    answered(root)
+    assert reasons(root) == ()
+    rewrite(root, because=because)
+    assert not any("question meaning" in text for text in reasons(root)), reasons(root)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"says": "Which hold policy?"}, {"options": [{"id": "five", "label": "Five", "sets": {"parameter/duration": {"value": 5}}}]}],
+)
+def test_changing_says_or_options_reopens_the_answered_card(tmp_path, change):
+    root = tmp_path / "entries"
+    answered(root)
+    rewrite(root, **change)
+    assert any("question meaning differs" in text for text in reasons(root)), reasons(root)
