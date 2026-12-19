@@ -1,0 +1,22 @@
+kind: decision
+id: context-reading-is-bounded
+area: capture
+says: What keeps the constitution and the glossary an agent reads first from growing with every addition?
+because:
+- pain/too-much-to-read-first
+- decision/fix-the-class
+- decision/deterministic-first
+- decision/constitution-fits-its-budget
+options:
+- id: constitution-check
+  label: A check computes the word count of the constitution sentences as `show --view context` prints them and reports a repair above the budget kept by decision/constitution-fits-its-budget (`src/ogy/checks.py`, `tests/test_v3_context_budget.py`)
+- id: whole-context-check
+  label: One check computes the words of the whole `show --view context` output (constitution, glossary, counts) on the base and reports a repair above one budget; the constitution share is the one decision/constitution-fits-its-budget sets, no second count (`src/ogy/checks.py`, `tests/test_v3_context_budget.py`)
+- id: unguardable
+  label: 'Unguardable: whether the words printed are the right ones for a session cannot be computed; a program only bounds their number'
+- id: not-now
+  label: 'Not now: the problem is only written down; no guard is built'
+proposal:
+  chose: whole-context-check
+  why: "The kept rule decision/constitution-fits-its-budget has no check behind it, and the glossary grows too; a single count of the printed context closes both and reuses the same budget instead of a second one. Close second: constitution-check, which leaves the glossary unbounded. The budget number is the owner's to set when he answers. Prior art not searched; recalled only, no new mechanism."
+  heard: Every agent reads the whole constitution and glossary first, so each addition makes every session slower and less exact; found by the coordinator (checker C7b), not said by the owner as a task.

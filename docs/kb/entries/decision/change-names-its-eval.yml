@@ -1,0 +1,23 @@
+kind: decision
+id: change-names-its-eval
+area: evals
+says: What stops a change to the ontology, a skill or the checker from landing with no eval named and no word that it is untested?
+because:
+- pain/changes-made-on-feel
+- decision/fix-the-class
+- decision/deterministic-first
+options:
+- id: commit-refusal
+  label: 'A commit-message check refuses a commit that touches `ontologies/`, `skills/` or the checker (`src/ogy/rules.py`, `src/ogy/guards.py`) unless its subject ends `(evals: <ledger record>)` or `(evals: untested)`; the staged paths come from Git through git-porcelain (`tools/`, run by the commit hook and `just check`)'
+- id: record-resolves
+  label: 'A test reads every `(evals: <record>)` in the commit log since the last tag and fails when no file `evals/records/ledger/<record>*.md` exists (`tests/test_eval_named.py`)'
+- id: both
+  label: 'Both, as one check family: the commit must name an eval or say untested, and a named record must exist; one rule, one place, no second copy of either'
+- id: unguardable
+  label: 'Unguardable: whether a named eval really shows a change helped agents cannot be computed; a reader must judge the record, a program only checks that one is named and exists'
+- id: not-now
+  label: 'Not now: the problem is only written down; no guard is built'
+proposal:
+  chose: both
+  why: 'The pain is the class (a change with no named eval), and the rule exists only as prose in AGENTS.md. Each piece is a refusal or check over data already in Git and in the ledger folder, so a program, not a reader, holds it (deterministic-first); both closes the hole where a name points at nothing. Close second: commit-refusal alone. Prior art not searched; recalled only, no new mechanism: it reuses the commit hook and the ledger folder.'
+  heard: A change to the ontology, a skill or the checker names the eval that tests it, or says it is untested; found by the coordinator (checker C7b), not said by the owner as a task.
