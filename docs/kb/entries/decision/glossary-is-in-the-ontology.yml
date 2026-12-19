@@ -14,6 +14,6 @@ options:
 - id: no-rule
   label: The term kind of the ontology, agreed term by term; where the terms live is the layout's; this answer keeps it, no rule
 proposal:
-  chose: kind-per-area
-  why: The glossary stays a kind of the ontology; only its home changes to one per area.
+  chose: no-rule
+  why: The owner answered this card with no-rule.
   heard: Glossaries one to one with an area

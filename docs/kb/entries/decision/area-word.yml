@@ -10,6 +10,6 @@ options:
 - id: no-rule
   label: Keep area; avoid domain, slice, module and context; this answer keeps it, no rule
 proposal:
-  chose: area
-  why: Area is plain, already in every address and command, and carries none of the meanings domain, module or context have in software.
+  chose: no-rule
+  why: The owner answered this card with no-rule.
   heard: Fine with it

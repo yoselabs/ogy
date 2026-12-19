@@ -1,0 +1,19 @@
+id: glossary-is-in-the-ontology
+kind: decision
+area: language
+says: Is the glossary part of the ontology?
+options:
+- id: kind
+  label: Yes, the `term` kind in one global list
+- id: document
+  label: No, a document beside it
+- id: kind-per-area
+  label: The term kind of the ontology, a glossary per area
+- id: term-kind
+  label: The term kind of the ontology, agreed term by term; where the terms live is the layout's
+- id: no-rule
+  label: The term kind of the ontology, agreed term by term; where the terms live is the layout's; this answer keeps it, no rule
+proposal:
+  chose: kind-per-area
+  why: The glossary stays a kind of the ontology; only its home changes to one per area.
+  heard: Glossaries one to one with an area

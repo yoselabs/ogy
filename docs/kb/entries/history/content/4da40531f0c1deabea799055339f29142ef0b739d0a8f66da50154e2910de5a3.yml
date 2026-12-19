@@ -1,0 +1,15 @@
+id: term-shape
+kind: decision
+area: language
+says: What does a term hold?
+options:
+- id: compressed
+  label: Word, one line under 15 words, words to avoid
+- id: full
+  label: 'Keep the fields: word, says or of, distinct, avoid, example, borrowed, group'
+- id: no-rule
+  label: Word, one line under 15 words, words to avoid; this answer keeps it, no rule
+proposal:
+  chose: compressed
+  why: Most words need little or no description; a short line keeps the glossary cheap to load.
+  heard: One line under 15 words is acceptable

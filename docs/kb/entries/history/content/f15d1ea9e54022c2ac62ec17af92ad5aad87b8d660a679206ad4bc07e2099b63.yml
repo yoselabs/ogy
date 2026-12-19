@@ -1,0 +1,16 @@
+id: list-attr-of
+kind: decision
+area: kind-model
+says: Must an attribute of type list name what it holds in `of`, when its items are plain texts (sources, hashes, answers, review cards) that no entity or set describes?
+options:
+- id: one-only
+  label: 'Only `type: one` names `of`; a list of plain texts names nothing'
+- id: every-list
+  label: 'Every `type: one` or `type: list` names `of`; plain texts get an entity or a set to name'
+- id: of-and-many
+  label: An attribute names entries in `of` or has a plain `type`, never both; the flag `many` makes either a list (decision `software/ontology/decision/attribute-types`)
+- id: no-rule
+  label: An attribute names entries in `of` or has a plain `type`, never both; the flag `many` makes either a list; this answer keeps it, no rule
+proposal:
+  chose: one-only
+  why: A list of hashes or sources has no entity to name, and inventing one adds kinds of entries nobody asked for.

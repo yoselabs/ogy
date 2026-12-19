@@ -12,5 +12,5 @@ options:
 - id: explicit-owner
   label: The agent's unless it explicitly names you (a flag such as --by owner); every answer without it prints a hint naming that flag
 proposal:
-  chose: owner-unless-delegated
-  why: Matches how you work today on one machine; signing can come later without changing the record.
+  chose: explicit-owner
+  why: The owner answered this card with explicit-owner.

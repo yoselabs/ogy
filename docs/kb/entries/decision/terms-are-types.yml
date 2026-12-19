@@ -10,6 +10,6 @@ options:
 - id: no-rule
   label: Only types, never instances; this answer keeps it, no rule
 proposal:
-  chose: types
-  why: An instance is an entry of the knowledge base, not a word of its language.
+  chose: no-rule
+  why: The owner answered this card with no-rule.
   heard: Types only, no instances

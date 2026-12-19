@@ -1,0 +1,14 @@
+id: technical-refusal
+kind: decision
+area: kind-model
+says: 'Where does a technical refusal of a product step live: init refusing unreadable settings files, a write refused while another holds the lock?'
+options:
+- id: build-facts
+  label: 'They are build facts: the refusal cases leave the product layer; the code keeps them'
+- id: business-parties
+  label: 'Git and Claude Code are parties the business deals with: product program actors the conditions read; the dependencies realize them'
+- id: software-home
+  label: 'A software step of the handler refuses: revisit a software refusal of a product step (harmony 3b)'
+proposal:
+  chose: build-facts
+  why: Nothing in the product layer reads them, and inventing a read to pass the check is worse.

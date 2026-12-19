@@ -1,0 +1,15 @@
+id: terms-are-types
+kind: decision
+area: language
+says: Does the glossary hold instances (named things) as well as types?
+options:
+- id: types
+  label: Only types, never instances
+- id: instances
+  label: Types and instances
+- id: no-rule
+  label: Only types, never instances; this answer keeps it, no rule
+proposal:
+  chose: types
+  why: An instance is an entry of the knowledge base, not a word of its language.
+  heard: Types only, no instances

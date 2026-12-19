@@ -14,5 +14,5 @@ options:
 - id: no-rule
   label: One fixed folder constitution/, kind principle, no tags; agent operating rules stay in AGENTS.md; this answer keeps it, no rule
 proposal:
-  chose: one-folder
-  why: In the simulation about half the principles bind both layers; a split per layer duplicates them and agents in one layer miss the other's. One short list keeps one address per principle.
+  chose: no-rule
+  why: The owner answered this card with no-rule.

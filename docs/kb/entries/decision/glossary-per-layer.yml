@@ -16,6 +16,6 @@ options:
 - id: no-rule
   label: A glossary.yml per area; a term a second area uses moves to the reserved area `shared` of its layer; this answer keeps it, no rule
 proposal:
-  chose: per-area
-  why: An agent working on one area loads only that area's words and the shared ones; one home per term keeps 'is this word taken' a single lookup.
+  chose: no-rule
+  why: The owner answered this card with no-rule.
   heard: Per area is simple to use

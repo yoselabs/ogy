@@ -14,6 +14,6 @@ options:
 - id: no-rule
   label: YAML only; where the files live is the layout's; this answer keeps it, no rule
 proposal:
-  chose: yaml-per-area
-  why: The files mirror the areas, so reading the folder reads the same model.
+  chose: no-rule
+  why: The owner answered this card with no-rule.
   heard: A glossary file per area

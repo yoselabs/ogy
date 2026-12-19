@@ -10,6 +10,6 @@ options:
 - id: no-rule
   label: A guide, rendered deterministically from the workflows it serves by a separate tool or extension; this answer keeps it, no rule
 proposal:
-  chose: rendered
-  why: A render keeps the guide equal to the workflow and makes its work left computable; a recorded run proves one moment only.
+  chose: no-rule
+  why: The owner answered this card with no-rule.
   heard: A guide is rendered from the workflow YAML, deterministically; the renderer is separate software or an extension.

@@ -23,6 +23,6 @@ options:
     decision/move-keeps-history:
       says: A move keeps the kind and id, names the new address wherever the old one was in the same write, and is never a removal.
 proposal:
-  chose: move-leaves-no-record
-  why: The owner wants a migration to cause no removals and leave no record per move.
+  chose: move-by-kind-and-id
+  why: The owner answered this card with move-by-kind-and-id.
   heard: Migrations never cause removals

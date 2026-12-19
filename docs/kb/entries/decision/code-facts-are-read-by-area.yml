@@ -12,8 +12,8 @@ options:
 - id: review-by-area
   label: They rest until touched, and the owner can read them page by page, one area at a time
 proposal:
-  chose: rest
-  why: Facts nobody chose are not decisions of anyone; reading them is the owner's choice.
+  chose: review-by-area
+  why: The owner answered this card with review-by-area.
 src:
 - location: src/ogy/pages.py#pages
   revision: unknown

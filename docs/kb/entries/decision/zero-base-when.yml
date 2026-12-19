@@ -12,6 +12,6 @@ options:
 - id: trial-then-monthly
   label: 'First one trial, when the backlog is ready: the owner and an agent design a few small new products with ogy, and the owner makes them harder step by step. After that, a test of the whole ontology at most once a month'
 proposal:
-  chose: challenge-change-and-new-case
-  why: A verdict moves only on a new record, and a new case or question is the one event that brings new records for every kind. A whole run on the same evidence can only repeat or flip without cause.
+  chose: trial-then-monthly
+  why: The owner answered this card with trial-then-monthly.
   heard: Run a zero-base test; how many tokens would it cost.

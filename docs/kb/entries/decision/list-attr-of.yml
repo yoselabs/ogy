@@ -12,5 +12,5 @@ options:
 - id: no-rule
   label: An attribute names entries in `of` or has a plain `type`, never both; the flag `many` makes either a list; this answer keeps it, no rule
 proposal:
-  chose: one-only
-  why: A list of hashes or sources has no entity to name, and inventing one adds kinds of entries nobody asked for.
+  chose: no-rule
+  why: The owner answered this card with no-rule.
