@@ -29,6 +29,15 @@ def pains_need_no_guard_here(request: pytest.FixtureRequest, monkeypatch: pytest
         monkeypatch.setattr("ogy.checks.check_guards", lambda _snapshot: [])
 
 
+@pytest.fixture(autouse=True)
+def fixtures_ignore_put_refusals(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The fixtures create reasonless decisions, null unnamed addresses and set an independent `chose` on purpose: the three put refusals
+    are silent everywhere but in `tests/test_v3_put_refusals.py`."""
+    if request.module.__name__.rsplit(".", 1)[-1] != "test_v3_put_refusals":
+        for name in ("reasonless_creations", "stale_picks", "unnamed_removals"):
+            monkeypatch.setattr(f"ogy.put_refusals.{name}", lambda *_args: [])
+
+
 @pytest.fixture
 def v3_root(tmp_path: Path) -> Path:
     root = tmp_path / "entries"

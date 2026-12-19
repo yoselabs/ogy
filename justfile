@@ -21,6 +21,16 @@ install:
 ogy *args:
     uv run --frozen --no-sync python -I -m ogy "$@"
 
+# A fresh scratch folder for one lane under the session scratch root (SCRATCH_ROOT, else /tmp/claude-<uid>/lanes): created and printed;
+# an existing one is refused, so two lanes never share a folder.
+[arg('lane', pattern='[A-Za-z0-9][A-Za-z0-9_-]*')]
+[script]
+scratch lane:
+    root="${SCRATCH_ROOT:-/tmp/claude-$(id -u)/lanes}"
+    mkdir -p "$root"
+    mkdir "$root/{{ lane }}" 2>/dev/null || { echo "scratch: $root/{{ lane }} exists; pick another lane name" >&2; exit 1; }
+    echo "$root/{{ lane }}"
+
 # Separate pytest CPU and wall time from time waiting for the gate's test slot.
 [positional-arguments]
 gate-times *args:

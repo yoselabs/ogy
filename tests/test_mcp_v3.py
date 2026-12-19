@@ -259,7 +259,7 @@ def test_pinned_directory_only_views_match_cli(
     assert code == 0
     answered = asyncio.run(build_v3(home).call_tool("show", arguments)).structured_content
     assert answered == {"exit_code": code, "output": expected}
-    assert {"context": "glossary:", "readback": "Recorded: 0 answers", "diff": "parameter/hold: value"}[view] in expected
+    assert {"context": "glossary:", "readback": "Recorded today: 0 answers", "diff": "parameter/hold: value"}[view] in expected
 
 
 @pytest.mark.parametrize("pinned", [False, True])

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, date, datetime
 from typing import TYPE_CHECKING
 
 from ogy.assignments import answer_states
@@ -38,20 +38,26 @@ def answer_lines(snapshot: Snapshot, key: str, event: Record, state_of: Callable
     return [*lines, f"  event: {key}"]
 
 
-def readback_view(snapshot: Snapshot, where: str | None = None) -> str:
-    """Every recorded answer with its paraphrase, speaker, delegation and note; `where` keeps one session's answers."""
+def current_day() -> date:
+    return datetime.now(UTC).date()
+
+
+def readback_view(snapshot: Snapshot, where: str | None = None, today: date | None = None) -> str:
+    """The answers of one UTC day (`today`, else now) with paraphrase, speaker, delegation and note; `where` keeps one session's."""
     state_of = answer_states(snapshot)
+    day = today or current_day()
     events = sorted(
         (
             (datetime.fromisoformat(event.text("at")), key, event)
             for key, event in snapshot.history.events.items()
-            if event.text("operation") == "answer" and (where is None or event.text("where") == where)
+            if event.text("operation") == "answer"
+            and datetime.fromisoformat(event.text("at")).astimezone(UTC).date() == day
+            and (where is None or event.text("where") == where)
         ),
         key=lambda row: row[:2],
     )
     noted = sum(1 for _, _, event in events if event.text("note"))
-    agent = sum(1 for _, _, event in events if event.text("by") == "agent")
-    lines = [f"Recorded: {len(events)} answers, {noted} with a note, {agent} by the agent"]
+    lines = [f"Recorded today: {len(events)} answers, {noted} with a note"]
     for _, key, event in events:
         lines.extend(answer_lines(snapshot, key, event, state_of))
     return "\n".join(lines) + "\n"
