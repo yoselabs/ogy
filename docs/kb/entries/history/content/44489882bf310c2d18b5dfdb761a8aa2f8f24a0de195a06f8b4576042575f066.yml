@@ -1,0 +1,22 @@
+id: context-form
+kind: decision
+area: kind-model
+says: The owner answered that areas group into contexts. Is a context a field of an area, its own kind, or only something the viewer computes?
+options:
+- id: area-field
+  label: A field of area naming its context, with a new word that is not context
+- id: own-kind
+  label: A kind of its own that areas link to
+- id: viewer-only
+  label: Nothing in the ontology; the board lets the owner group areas and keeps that outside the knowledge base
+- id: defer
+  label: Nothing for now; decide when the board filters by it
+- id: system-kind
+  label: 'A kind `system`: one thing the owner ships and names, with a sentence (`says`); areas of both layers link to it with a new field `area.system`; a system holds rules and cites principles'
+- id: computed-until-second-system
+  label: 'Nothing stored now: which product areas a software area builds is computed from `performs`, `serves` and `offers` and printed with the area; a kind for what the owner ships is asked again when one knowledge base holds two shipped things that share no handler.'
+- id: one-kb-each
+  label: Each shipped thing keeps its own knowledge base with both layers; another one reads its product interfaces as its dependencies. No kind for a shipped thing inside one knowledge base. Asked when a second knowledge base exists
+proposal:
+  chose: computed-until-second-system
+  why: One shipped thing today; system-word and proportion-home propose no kind; the product-to-software link is computed from performs, serves and offers.

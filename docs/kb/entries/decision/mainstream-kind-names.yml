@@ -10,3 +10,6 @@ options:
 proposal:
   chose: rename
   why: An agent reads a kind by the word it already knows; value, set and external meant other things to it.
+because:
+- decision/words-from-known-tools
+- decision/intuitive-for-ai

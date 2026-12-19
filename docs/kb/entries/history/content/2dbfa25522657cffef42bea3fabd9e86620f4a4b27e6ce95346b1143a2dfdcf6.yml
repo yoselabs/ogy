@@ -1,0 +1,12 @@
+id: create-on-a-lifecycle
+kind: decision
+area: kind-model
+says: The effect guidance says a transition without `from` creates an entity with a lifecycle and a create is only for an entity without one, yet `software/ontology/decision/never-written` counts only a create as writing the attributes. Which one brings an entity into being?
+options:
+- id: create-always
+  label: A create brings any entity into being and writes its attributes; a delete ends any entity; a transition without `from` only names the state the entity is created in, and it is work `unused` until some row creates its entity. The guidance changes; no entry moves.
+- id: transition-creates
+  label: A transition without `from` creates an entity with a lifecycle and counts as writing its attributes; a create names only an entity without one. The fixture's borrow row drops its create.
+proposal:
+  chose: create-always
+  why: It agrees with the answer create-writes-attributes and the never-written path, so no data and no check changes meaning.

@@ -10,3 +10,5 @@ options:
 proposal:
   chose: realizes
   why: Swapping a vendor then touches software only.
+because:
+- decision/layers-split-business-from-technical

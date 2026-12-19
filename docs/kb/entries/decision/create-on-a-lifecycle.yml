@@ -10,3 +10,6 @@ options:
 proposal:
   chose: create-always
   why: It agrees with the answer create-writes-attributes and the never-written path, so no data and no check changes meaning.
+because:
+- decision/create-writes-attributes
+- decision/never-written

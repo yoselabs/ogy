@@ -1,0 +1,12 @@
+id: create-writes-attributes
+kind: decision
+area: kind-model
+says: Does creating an entity write its attributes, for `software/ontology/decision/never-written`?
+options:
+- id: counted
+  label: A create effect on the entity writes its attributes
+- id: not-counted
+  label: Only a write effect or an accepting interface writes an attribute
+proposal:
+  chose: counted
+  why: Creating a record sets its facts; otherwise every created entity needs a second write effect.

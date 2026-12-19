@@ -10,3 +10,6 @@ options:
 proposal:
   chose: lines
   why: An agent's prior knowledge is the cheapest guidance; the unlike line stops the near miss.
+because:
+- decision/words-from-known-tools
+- decision/intuitive-for-ai

@@ -1,0 +1,15 @@
+id: earned-entry-evidence
+kind: decision
+area: kind-model
+says: The ontology-designer skill admits a term only with a real case that exists today. What does that law read once the cases are named reference cases, some of them planned or sketched?
+options:
+- id: record-or-reference-case
+  label: 'The proposed text: a record in the data today, or a record quoted from a named reference case with its source'
+- id: reference-case-only
+  label: Only a named reference case counts; the ontology's own data never does
+- id: keep
+  label: 'Keep the words: a real case that exists today'
+proposal:
+  chose: record-or-reference-case
+  why: Keeps the bar (a failing question and a quoted record) and changes only where the record may come from. Reference cases alone would bar real data in ontologies that have plenty.
+  heard: Replace the skill's real case with something, or think against the real projects; Fable decides.

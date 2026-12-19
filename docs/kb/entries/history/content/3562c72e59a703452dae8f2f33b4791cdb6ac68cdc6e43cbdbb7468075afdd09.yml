@@ -1,0 +1,12 @@
+id: kind-likeness
+kind: decision
+area: kind-model
+says: Does each kind say which mainstream notion it is like and which of the same name it is not?
+options:
+- id: lines
+  label: like and unlike, one line each, printed by kinds, the map and the glossary
+- id: none
+  label: No such lines
+proposal:
+  chose: lines
+  why: An agent's prior knowledge is the cheapest guidance; the unlike line stops the near miss.

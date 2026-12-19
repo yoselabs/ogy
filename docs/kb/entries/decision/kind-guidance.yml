@@ -11,3 +11,5 @@ proposal:
   chose: in-kind-files
   why: The guidance sits next to the shape it explains, ships with the ontology and is read with one `ogy kinds` call; intro stays short with pointers.
   heard: Every kind file gets guidance; intro points to it rather than printing it all.
+because:
+- decision/intuitive-for-ai

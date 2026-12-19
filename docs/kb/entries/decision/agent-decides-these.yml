@@ -12,3 +12,5 @@ options:
 proposal:
   chose: delegate-button
   why: It keeps what the owner already does, with his veto and a record, and removes a bulk yes that agrees to picks he has not read.
+because:
+- pain/guesses-look-decided

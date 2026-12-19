@@ -14,3 +14,5 @@ options:
 proposal:
   chose: inputs-folder-headings
   why: The only real input has one line per heading, so a line range is no finer than the heading anchor (L5).
+because:
+- decision/earned-on-a-real-case

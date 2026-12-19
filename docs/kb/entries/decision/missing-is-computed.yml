@@ -13,3 +13,5 @@ proposal:
   chose: absorbed
   why: 'Decision deterministic-first was answered one-principle (2026-11-27): one sentence holds what a program can know and what a prompt carries; the constitution stays small. Before (2026-11-27): principle.'
   heard: OK to deterministic first.
+because:
+- decision/deterministic-first
