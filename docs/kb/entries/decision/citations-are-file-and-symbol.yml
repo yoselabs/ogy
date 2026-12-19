@@ -1,0 +1,16 @@
+kind: decision
+id: citations-are-file-and-symbol
+area: kind-model
+says: Is a code citation a file and symbol (`path#symbol`, read for Python and Markdown), or an ast-grep pattern looked up in every language? Re-asks decision/code-citation-pattern, whose ast-grep answer v3 does not build.
+because:
+- decision/code-citation-pattern
+- decision/earned-on-a-real-case
+options:
+- id: accept-v3
+  label: A citation is `path#symbol`, read by Python's own parser and Markdown headings; the ast-grep promise is retired
+- id: build-ast-grep
+  label: 'Keep the ast-grep answer: a citation may be an ast-grep pattern, looked up in every language, and it is built'
+proposal:
+  chose: accept-v3
+  why: v3 cites `path#symbol` and works (src_inspection.py#python_symbols); no ast-grep code exists, and the rule is earned on a real case, not on a promise nothing builds.
+  heard: File-and-symbol citations (path#symbol, Python and Markdown) are the rule; drop the ast-grep promise.
