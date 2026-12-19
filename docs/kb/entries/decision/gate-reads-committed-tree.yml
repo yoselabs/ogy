@@ -1,0 +1,23 @@
+kind: decision
+id: gate-reads-committed-tree
+area: work-flow
+says: What makes the gate and the commit hook read the committed tree, not whatever else lies in the worktree?
+because:
+- pain/gate-reads-untracked-files
+- decision/fix-the-class
+- decision/deterministic-first
+options:
+- id: tracked-only
+  label: The spell lint and every gate step take their file list from the tracked files, and the hook's `ogy check` reads the staged tree; a test runs the gate recipes with a stray untracked file present and expects the same result (`justfile`, `.config/pre-commit-config.yaml`, `tests/shell/test_gate_tracked_only.py`)
+- id: refuse-untracked
+  label: The first gate step fails with one line naming untracked files that the later steps would read, before any step runs (`justfile`)
+- id: ignore-ui
+  label: Add the `ui/` folder to `.gitignore`; only that folder is covered
+- id: unguardable
+  label: "Unguardable: a person's stray file in the worktree is not known to a program until it runs; the lane brief must say to keep the worktree clean"
+- id: not-now
+  label: 'Not now: the problem is only written down; no guard is built'
+proposal:
+  chose: tracked-only
+  why: 'Two readers of different trees is the class; ignore-ui covers one folder, refuse-untracked blocks lanes that legitimately have scratch files. Close second: refuse-untracked. Prior art not searched; recalled only.'
+  heard: Gate and hook disagreed about untracked files; asks that both look at the committed tree only. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).

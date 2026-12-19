@@ -1,0 +1,5 @@
+kind: pain
+id: lanes-share-tmp
+area: work-flow
+says: Agents working in parallel overwrote each other's files in the shared temp folder.
+wanted: Each lane works only in a folder of its own.
