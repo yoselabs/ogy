@@ -1,0 +1,124 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 10
+by: owner
+before:
+  decision/v1-leftover-answers-withdrawn: 8a17bd8d5ca8f671455975b685a4f55747a54b2a77da3784c304d52eca1899cf
+after:
+  decision/v1-leftover-answers-withdrawn: 8a17bd8d5ca8f671455975b685a4f55747a54b2a77da3784c304d52eca1899cf
+choice:
+  decision: decision/v1-leftover-answers-withdrawn
+  option: withdraw
+said: Withdraw the roughly forty answered decisions about v1 behaviour the code no longer has.
+receipt:
+  cards:
+  - decision/twins-keep-one
+  - decision/lookalike-pairs-kept
+  - decision/v1-leftover-answers-withdrawn
+  - decision/unbuilt-rules-stay-marked
+  targets: {}
+  effects:
+    decision/twins-keep-one#keep-one: 1852b4e314fbb731204a3fdb073714a9048e9acbb65b18f3529bd10b173f0913
+    decision/twins-keep-one#keep-both: b758162a6b5856aeb0c1f03c101732814031868fb6ee57de55c78ccd330e9d15
+    decision/lookalike-pairs-kept#keep-all: 1a17534de474d4faeea6acd7615f3540612d8359f66738b2b1b7fb1b74443156
+    decision/lookalike-pairs-kept#merge-overlaps: a0a168e14785008f9e6a6f4448d37e2e2b2cc2a4e559d4474eccbbdd070e600f
+    decision/v1-leftover-answers-withdrawn#withdraw: e5bfdef38e9f675dec2f7bd235fae82c1570de2d3f2d9cc0feda29a43cde55fc
+    decision/v1-leftover-answers-withdrawn#list-first: 6fbee551a861cbdf0e1a3cc55a7cf6943d9df8386ff72736ebb1a550f5afed43
+    decision/v1-leftover-answers-withdrawn#keep-as-unbuilt: f192068b335dade8805590dcf693c2fc783e5257d0f6daefeebe904ab2af936c
+    decision/unbuilt-rules-stay-marked#mark-unbuilt: 52783a8302e0406ed6e1a6d331705e9498365a610134cd506902cdc92ad76727
+    decision/unbuilt-rules-stay-marked#build-each: 873f126112a2be9e92425aa4a8e41f1b034b76fc5e4b67908c7b36e5f7ac33f4
+    decision/unbuilt-rules-stay-marked#withdraw: 9bcfb976c0f53cc0d7b46ddb7d3750b9b35a3394f4b2ba128351d946c010231d
+  authority:
+    decision/twins-keep-one:
+      owner: owner
+      grants: {}
+    decision/lookalike-pairs-kept:
+      owner: owner
+      grants: {}
+    decision/v1-leftover-answers-withdrawn:
+      owner: owner
+      grants: {}
+    decision/unbuilt-rules-stay-marked:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/twins-keep-one
+      lines:
+      - "decision/twins-keep-one: \"Seven sets of a rule and its question (or of two questions) say the same thing twice. Is one of each set kept, carrying the owner's answer and the citations, and the twin withdrawn?\""
+      - '  Common effects: none'
+      - "  Option keep-one: \"Keep one entry of each set, the one carrying the owner's answer and the citations, and withdraw the twin(s) with a reason, losing no answer and no citation. The sets: ogy-has-no-plugin-system + no-plugin-system; ogy-holds-business-logic-only + technical-code-in-shelf; workflow-start-is-computed + trigger-computed; software-ontology-ships-with-ogy + ontology-shipped-with-ogy; removed-id-is-recorded + removed-ledger-store; glossary-yaml-only + glossary-per-layer (glossary-is-in-the-ontology asks a different question, ontology membership, and stays); rename-is-a-move + permanent-ids + move-keeps-history + moving-entries\" [proposed]"
+      - '    Proposal: {"chose": "keep-one", "heard": "The owner said seven rule-and-question pairs say the same thing twice, and ruled to keep one of each and withdraw the twin, losing no answer or citation (19 December 2026 round).", "why": "One fact has one owner (one-owner-per-fact) and the owner wants one version of everything; a rule and the question that set it are two copies. Close second: keep-both."}'
+      - "    Reviewed option: {\"id\": \"keep-one\", \"label\": \"Keep one entry of each set, the one carrying the owner's answer and the citations, and withdraw the twin(s) with a reason, losing no answer and no citation. The sets: ogy-has-no-plugin-system + no-plugin-system; ogy-holds-business-logic-only + technical-code-in-shelf; workflow-start-is-computed + trigger-computed; software-ontology-ships-with-ogy + ontology-shipped-with-ogy; removed-id-is-recorded + removed-ledger-store; glossary-yaml-only + glossary-per-layer (glossary-is-in-the-ontology asks a different question, ontology membership, and stays); rename-is-a-move + permanent-ids + move-keeps-history + moving-entries\"}"
+      - '    Additional effects: none'
+      - '  Option keep-both: "Keep every entry of every set as it is"'
+      - '    Reviewed option: {"id": "keep-both", "label": "Keep every entry of every set as it is"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "removal", "because": ["decision/one-owner-per-fact", "decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/lookalike-pairs-kept
+      lines:
+      - 'decision/lookalike-pairs-kept: "Eight pairs the similarity check flags ask different questions. Do they all stay as they are?"'
+      - '  Common effects: none'
+      - '  Option keep-all: "Keep all eight pairs: answer-that-builds-nothing/where-a-code-answer-lands; capability-realized-by-workflow/goal-realized-by-capability; capability-realizes-goal/workflow-realizes-many; fable-decides-citations/fable-decides-minds; fable-decides-citations/performer-of-ogy-steps-delegated; fable-decides-minds/performer-of-ogy-steps-delegated; interface-allows/interface-form; removal-end-line/what-a-removal-records" [proposed]'
+      - '    Proposal: {"chose": "keep-all", "heard": "The owner said the eight pairs the similarity check flags ask different questions and ruled that they stay.", "why": "Each pair asks a different question, so no fact has two owners (one-owner-per-fact); merging would cost answers for no gain. Close second: merge-overlaps."}'
+      - '    Reviewed option: {"id": "keep-all", "label": "Keep all eight pairs: answer-that-builds-nothing/where-a-code-answer-lands; capability-realized-by-workflow/goal-realized-by-capability; capability-realizes-goal/workflow-realizes-many; fable-decides-citations/fable-decides-minds; fable-decides-citations/performer-of-ogy-steps-delegated; fable-decides-minds/performer-of-ogy-steps-delegated; interface-allows/interface-form; removal-end-line/what-a-removal-records"}'
+      - '    Additional effects: none'
+      - '  Option merge-overlaps: "Read each pair again and merge the parts that overlap into one entry"'
+      - '    Reviewed option: {"id": "merge-overlaps", "label": "Read each pair again and merge the parts that overlap into one entry"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "removal", "because": ["decision/one-owner-per-fact", "decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/v1-leftover-answers-withdrawn
+      lines:
+      - 'decision/v1-leftover-answers-withdrawn: "About 40 answered decisions describe v1 behaviour the v3 code no longer has (put, held, levels, related, optioncard, seen, reply, removal). Are they withdrawn, each with a reason?"'
+      - '  Common effects: none'
+      - '  Option withdraw: "Withdraw each, with a reason; ids are never reused; anything still wanted returns as a new proposal. A later lane lists them and withdraws once this is answered" [proposed]'
+      - '    Proposal: {"chose": "withdraw", "heard": "The owner said about 40 answered decisions describe v1 behaviour that v3 no longer has, and ruled to withdraw them with a reason so only one version remains.", "why": "An answer about behaviour the code no longer has is a second, wrong copy of the truth (one-owner-per-fact), the same ruling as retired-entries-withdrawn. Close second: list-first."}'
+      - '    Reviewed option: {"id": "withdraw", "label": "Withdraw each, with a reason; ids are never reused; anything still wanted returns as a new proposal. A later lane lists them and withdraws once this is answered"}'
+      - '    Additional effects: none'
+      - '  Option list-first: "List them in a card for the owner to confirm before any is withdrawn"'
+      - '    Reviewed option: {"id": "list-first", "label": "List them in a card for the owner to confirm before any is withdrawn"}'
+      - '    Additional effects: none'
+      - '  Option keep-as-unbuilt: "Keep them live, marked as unbuilt"'
+      - '    Reviewed option: {"id": "keep-as-unbuilt", "label": "Keep them live, marked as unbuilt"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "removal", "because": ["decision/one-owner-per-fact", "decision/retired-entries-withdrawn"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/unbuilt-rules-stay-marked
+      lines:
+      - 'decision/unbuilt-rules-stay-marked: "About 18 kept rules claim behaviour the code does not do. Do they stay live, shown as unproven claims, as candidates to build later?"'
+      - '  Common effects: none'
+      - '  Option mark-unbuilt: "Keep them live; the checker (C7c) shows each as an unproven claim, and each is a candidate to build later" [proposed]'
+      - '    Proposal: {"chose": "mark-unbuilt", "heard": "The owner said about 18 kept rules claim behaviour the code does not do, and ruled they stay live, shown as unproven claims and candidates to build later.", "why": "The program already computes which rules lack code (deterministic-first), and the owner still wants these rules, so showing the gap loses nothing. Close second: build-each."}'
+      - '    Reviewed option: {"id": "mark-unbuilt", "label": "Keep them live; the checker (C7c) shows each as an unproven claim, and each is a candidate to build later"}'
+      - '    Additional effects: none'
+      - '  Option build-each: "Build the missing behaviour for each now"'
+      - '    Reviewed option: {"id": "build-each", "label": "Build the missing behaviour for each now"}'
+      - '    Additional effects: none'
+      - '  Option withdraw: "Withdraw them all"'
+      - '    Reviewed option: {"id": "withdraw", "label": "Withdraw them all"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "removal", "because": ["decision/deterministic-first", "decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 7eddfc246a42fcde82d046f1c30342ea72f314e545bf16ff2672a7c3af9ab575
+at: '2026-12-19T13:21:53.241344+00:00'
+binding: 0c37f738620edf920811a10d7eaec888d837d344c419233189c5088780121519
