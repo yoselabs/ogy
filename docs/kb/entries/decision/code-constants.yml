@@ -7,6 +7,8 @@ options:
   label: Keep rounds-kept, history-limit and near-addresses; cut the four code constants
 - id: keep-all
   label: Keep all seven
+- id: dropped
+  label: 'Dropped: the three settings the v1 answer kept were removed, so this question no longer applies; nothing is set'
 proposal:
-  chose: keep-all
-  why: Kept until the owner answers.
+  chose: dropped
+  why: 'The owner dropped this card (2026-12-18): the settings it asked about were removed.'

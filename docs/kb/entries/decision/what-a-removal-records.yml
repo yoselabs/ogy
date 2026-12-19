@@ -22,7 +22,7 @@ options:
   label: 'As answered: `ogy remove` will be built to record also what a person agreed to and answered decisions with their options; `ogy migrate`, which today takes out items the base never had, will keep them (end line: `product/removal/decision/removal-end-line`)'
   sets:
     flow/remove-entry:
-      says: An agent deletes an entry only with a reason; an entry the base commit had, one ogy init starts with, one a person agreed to, an answered decision or an option of one is kept in its area's removed ledger so its id is never reused.
+      says: An agent removes an entry with a reason; ogy records it in the removed ledger when the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one, then deletes it.
 - id: as-built
   label: 'As built: only an entry the base commit had or ogy init starts with; the answer of 2026-11-27 is withdrawn'
   sets:

@@ -12,5 +12,5 @@ options:
   sets:
     term/review-round: {}
 proposal:
-  chose: keep
-  why: Kept until the owner answers.
+  chose: fold
+  why: The owner chose fold (2026-12-18); the term already holds the merged meaning and the entity is gone.

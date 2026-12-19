@@ -1,0 +1,162 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/review-round-says-once: 32f43138f46db9ec571a38e4406c553b0ef26a842509d6c13ed41ab83d3f1f16
+  term/review-round: 2c510a2b813029d30bc1b16bd041b6d2a999d05403b21583d97fef86f61e0e11
+after:
+  decision/review-round-says-once: 32f43138f46db9ec571a38e4406c553b0ef26a842509d6c13ed41ab83d3f1f16
+  term/review-round: 2c510a2b813029d30bc1b16bd041b6d2a999d05403b21583d97fef86f61e0e11
+choice:
+  decision: decision/review-round-says-once
+  option: fold
+said: Owner folds the review-round entity into the term; the term keeps the meaning.
+receipt:
+  cards:
+  - decision/flexibility-needs-evidence
+  - decision/code-constants
+  - decision/review-round-says-once
+  - decision/what-a-removal-records
+  targets:
+    term/review-round: 2c510a2b813029d30bc1b16bd041b6d2a999d05403b21583d97fef86f61e0e11
+    flow/remove-entry: 979b14e120cf25bee3741127b01884cfdb99eacc4774649db380a37b9872ba0b
+  effects:
+    decision/flexibility-needs-evidence#add: 5feee961b9c9a2be5906293df9a402079767f0ec318fdc8057478d9f14ef07fd
+    decision/flexibility-needs-evidence#no: 2c8b03ab762d2442d1351c0056d1550abdb97b9be216adb5dbda0c57690751d4
+    decision/code-constants#knobs-only: cd09c65ea16a7090f882386d9db78da659b07995656c8a1dbc66cb76f7c34bc9
+    decision/code-constants#keep-all: 55f20ab5e18250ec798acda94c930704b05ae5ed9bd609bf2cc2262a2447aa0e
+    decision/code-constants#dropped: 33f1b911cba0be7fad73d71df2a60880f067d18ea4de8683b24444958e6a9357
+    decision/review-round-says-once#fold: 85d8c84e20bc2ea489e2896c58d6b47075738d257ec0f98215464da5923d2f72
+    decision/review-round-says-once#keep: f6fcd08361ebd6340dd803e341a7b7f0b41b0ebb5a8be89869d0471510082e14
+    decision/what-a-removal-records#landed-only: eeb228c4a1292e834e9094e6143d785aff17875fd6c6b946db95cd3e844bbdb8
+    decision/what-a-removal-records#landed-or-seen: fe1631a10b9d4bc0c2ab63e31f51a08f4e60c439a1ef432f009a66c1dcf87911
+    decision/what-a-removal-records#every-commit: d204639c59bba5e9c2a9a71b976e5a274ba7a662d6f561ae83772d737872049e
+    decision/what-a-removal-records#seen-and-said-so: 86aa681fb957482d52ac6fe06afd95f12b067aaa81caf0ba285068f2ce14b782
+    decision/what-a-removal-records#as-built: 9b08366e00b24e928312e588d6eebd02eb16e2184b2969919de19020315d2889
+  authority:
+    decision/flexibility-needs-evidence:
+      owner: owner
+      grants: {}
+    decision/code-constants:
+      owner: owner
+      grants: {}
+    decision/review-round-says-once:
+      owner: owner
+      grants: {}
+    decision/what-a-removal-records:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/flexibility-needs-evidence
+      lines:
+      - 'decision/flexibility-needs-evidence: "Does the constitution say the ontology gains no flexibility until a real case shows it is needed?"'
+      - '  Common effects: none'
+      - '  Option add: "Add the principle no-flexibility-until-needed"'
+      - '    Reviewed option: {"id": "add", "label": "Add the principle no-flexibility-until-needed"}'
+      - '    Additional effects: none'
+      - '  Option no: "No principle" [proposed]'
+      - '    Proposal: {"chose": "no", "heard": "Do not provide flexibility until it is proven to be really needed; put that principle in the knowledge base.", "why": "The owner chose no separate principle (2026-12-18)."}'
+      - '    Reviewed option: {"id": "no", "label": "No principle"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/code-constants
+      lines:
+      - 'decision/code-constants: "Which numbers that nothing links to stay values in the knowledge base?"'
+      - '  Common effects: none'
+      - '  Option knobs-only: "Keep rounds-kept, history-limit and near-addresses; cut the four code constants"'
+      - '    Reviewed option: {"id": "knobs-only", "label": "Keep rounds-kept, history-limit and near-addresses; cut the four code constants"}'
+      - '    Additional effects: none'
+      - '  Option keep-all: "Keep all seven"'
+      - '    Reviewed option: {"id": "keep-all", "label": "Keep all seven"}'
+      - '    Additional effects: none'
+      - '  Option dropped: "Dropped: the three settings the v1 answer kept were removed, so this question no longer applies; nothing is set" [proposed]'
+      - '    Proposal: {"chose": "dropped", "why": "The owner dropped this card (2026-12-18): the settings it asked about were removed."}'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the three settings the v1 answer kept were removed, so this question no longer applies; nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "storage"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/review-round-says-once
+      lines:
+      - "decision/review-round-says-once: \"The term review-round and the entity review-round say the same sentence, and the entity's one state kept is moved by nothing. Fold the state into the entity's sentence?\""
+      - '  Common effects:'
+      - '    term/review-round: unchanged {"area": "review", "facts": {"cards": {"says": "Each review card as shown: its label, the address, the sentence and its fingerprint."}, "everything": {"says": "The round was shown with --all, so a bare yes is refused."}, "id": {"says": "The short id that ogy review prints and a reply names."}}, "id": "review-round", "kind": "term", "says": "Saved by id in the Git directory, where a reply finds it. — Merged term: The review cards one ogy review showed, kept so ogy reply answers exactly them.", "src": [{"location": "src/ogy/rounds.py#Round", "revision": "unknown"}]}'
+      - '  Option fold: "The term keeps the meaning; the entity says how a round is saved; state kept and transition save go" [proposed]'
+      - '    Proposal: {"chose": "fold", "why": "The owner chose fold (2026-12-18); the term already holds the merged meaning and the entity is gone."}'
+      - '    Reviewed option: {"id": "fold", "label": "The term keeps the meaning; the entity says how a round is saved; state kept and transition save go", "sets": {"term/review-round": {}}}'
+      - '    Additional effects: none'
+      - '  Option keep: "Keep as is"'
+      - '    Reviewed option: {"id": "keep", "label": "Keep as is", "sets": {"term/review-round": {}}}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    term/review-round: {"area": "review", "facts": {"cards": {"says": "Each review card as shown: its label, the address, the sentence and its fingerprint."}, "everything": {"says": "The round was shown with --all, so a bare yes is refused."}, "id": {"says": "The short id that ogy review prints and a reply names."}}, "id": "review-round", "kind": "term", "says": "Saved by id in the Git directory, where a reply finds it. — Merged term: The review cards one ogy review showed, kept so ogy reply answers exactly them.", "src": [{"location": "src/ogy/rounds.py#Round", "revision": "unknown"}]}'
+      targets:
+      - term/review-round
+    - id: decision/what-a-removal-records
+      lines:
+      - 'decision/what-a-removal-records: "Is a removal recorded in the removed ledger only when the pushed land branch had the entry, or also when a person had seen it?"'
+      - '  Common effects: none'
+      - '  Option landed-only: "As today: only what the pushed land branch had"'
+      - "    Reviewed option: {\"id\": \"landed-only\", \"label\": \"As today: only what the pushed land branch had\", \"sets\": {\"flow/remove-entry\": {\"says\": \"An agent deletes an entry only with a reason; an entry the base commit had is kept in its area's removed ledger so its id is never reused.\"}}}"
+      - "    flow/remove-entry.says: \"An agent removes an entry with a reason; ogy records it in the removed ledger when the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one, then deletes it.\" -> \"An agent deletes an entry only with a reason; an entry the base commit had is kept in its area's removed ledger so its id is never reused.\""
+      - '  Option landed-or-seen: "Also an entry a person agreed to, a decision with an answer, or an option of one"'
+      - "    Reviewed option: {\"id\": \"landed-or-seen\", \"label\": \"Also an entry a person agreed to, a decision with an answer, or an option of one\", \"sets\": {\"flow/remove-entry\": {\"says\": \"An agent deletes an entry only with a reason; an entry the base commit had, one a person agreed to, a decision with an answer or an option of one is kept in its area's removed ledger so its id is never reused.\"}}}"
+      - "    flow/remove-entry.says: \"An agent removes an entry with a reason; ogy records it in the removed ledger when the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one, then deletes it.\" -> \"An agent deletes an entry only with a reason; an entry the base commit had, one a person agreed to, a decision with an answer or an option of one is kept in its area's removed ledger so its id is never reused.\""
+      - '  Option every-commit: "Everything any commit had"'
+      - "    Reviewed option: {\"id\": \"every-commit\", \"label\": \"Everything any commit had\", \"sets\": {\"flow/remove-entry\": {\"says\": \"An agent deletes an entry only with a reason; an entry any commit had is kept in its area's removed ledger so its id is never reused.\"}}}"
+      - "    flow/remove-entry.says: \"An agent removes an entry with a reason; ogy records it in the removed ledger when the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one, then deletes it.\" -> \"An agent deletes an entry only with a reason; an entry any commit had is kept in its area's removed ledger so its id is never reused.\""
+      - '  Option seen-and-said-so: "As answered: `ogy remove` will be built to record also what a person agreed to and answered decisions with their options; `ogy migrate`, which today takes out items the base never had, will keep them (end line: `product/removal/decision/removal-end-line`)" [proposed]'
+      - "    Proposal: {\"chose\": \"seen-and-said-so\", \"why\": \"The owner answered landed-or-seen on 2026-11-27, but `ogy remove` records only what the base had or ogy init starts with (src/ogy/removal.py), the end sentence agreed on 2026-11-28 says so, and the check step's otherwise case creates an item every time; the build that follows the answer splits that case (an effect cannot be set by an option). Codex cross-vendor reading 2026-12-02, finding 1.5. Before: landed-or-seen.\"}"
+      - '    Reviewed option: {"id": "seen-and-said-so", "label": "As answered: `ogy remove` will be built to record also what a person agreed to and answered decisions with their options; `ogy migrate`, which today takes out items the base never had, will keep them (end line: `product/removal/decision/removal-end-line`)", "sets": {"flow/remove-entry": {"says": "An agent removes an entry with a reason; ogy records it in the removed ledger when the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one, then deletes it."}}}'
+      - '    flow/remove-entry.says: unchanged "An agent removes an entry with a reason; ogy records it in the removed ledger when the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one, then deletes it."'
+      - '  Option as-built: "As built: only an entry the base commit had or ogy init starts with; the answer of 2026-11-27 is withdrawn"'
+      - "    Reviewed option: {\"id\": \"as-built\", \"label\": \"As built: only an entry the base commit had or ogy init starts with; the answer of 2026-11-27 is withdrawn\", \"sets\": {\"flow/remove-entry\": {\"says\": \"An agent deletes an entry only with a reason; an entry the base commit had or ogy init starts with is kept in its area's removed ledger so its id is never reused.\"}}}"
+      - "    flow/remove-entry.says: \"An agent removes an entry with a reason; ogy records it in the removed ledger when the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one, then deletes it.\" -> \"An agent deletes an entry only with a reason; an entry the base commit had or ogy init starts with is kept in its area's removed ledger so its id is never reused.\""
+      - '  Question details: {"area": "removal"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    flow/remove-entry: {"area": "removal", "because": ["pain/silent-drops"], "entries": [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/remove-entry#steps/ask"}, {"id": "remove", "kind": "interaction", "source": "actor/agent", "to": "flow/remove-entry#steps/ask", "via": "ogy remove <address> --why <why> [--to <replacement>]"}], "id": "remove-entry", "kind": "flow", "says": "An agent removes an entry with a reason; ogy records it in the removed ledger when the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one, then deletes it.", "src": [{"location": "src/ogy/removal.py#remove", "revision": "unknown"}], "steps": [{"does": "The agent runs ogy remove <address> --why <reason>.", "id": "ask", "mode": "choice", "outcomes": [{"id": "remove", "label": "Remove", "to": {"step": "flow/remove-entry#steps/check"}}], "who": "actor/agent"}, {"does": "ogy checks that the entry may go.", "id": "check", "mode":
+        "automatic", "outcomes": [{"id": "blank-why", "label": "blank-why", "to": {"complete": "Nothing is written; the refusal says why."}, "when": {"text": "the reason is blank"}}, {"id": "linked", "label": "linked", "to": {"complete": "Nothing is written; the refusal says why."}, "when": {"text": "a live link or a decision in force names the entry or a part of it"}}, {"id": "agreed-without-address", "label": "agreed-without-address", "to": {"complete": "Nothing is written; the refusal says why."}, "when": {"text": "a person agreed to the entry and the reason is not the address of a decision"}}, {"id": "single-part", "label": "single-part", "to": {"complete": "Nothing is written; the refusal says why."}, "when": {"text": "the entry is of a kind its parent holds only one of"}}, {"id": "bad-why", "label": "bad-why", "to": {"complete": "Nothing is written; the refusal says why."}, "when": {"text": "the reason looks like an address but names no live decision, or the replacement chain ends
+        at no live entry"}}, {"id": "otherwise", "label": "otherwise", "to": {"complete": "The entry is gone from its file. removed.yml holds its item if the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one; otherwise none."}}]}]}'
+      targets:
+      - flow/remove-entry
+  meaning: 12173bff51faed4b9ab00a3ee3ca91da907dafc4f5a8c0960a2241e310d4c5cf
+base:
+  term/review-round:
+    id: review-round
+    kind: term
+    area: review
+    says: 'Saved by id in the Git directory, where a reply finds it. — Merged term: The review cards one ogy review showed, kept so ogy reply answers exactly them.'
+    src:
+    - location: src/ogy/rounds.py#Round
+      revision: unknown
+    facts:
+      id:
+        says: The short id that ogy review prints and a reply names.
+      everything:
+        says: The round was shown with --all, so a bare yes is refused.
+      cards:
+        says: 'Each review card as shown: its label, the address, the sentence and its fingerprint.'
+follows:
+- event: 94f45181b96b6790cce33241bf7d7b91
+  target: term/review-round
+at: '2026-12-19T02:10:42.780070+00:00'
+binding: 62817a62e9441b54658f5c55e9e7d1fa3eb0faf09a6ba472d1d3614cfe5a6163
