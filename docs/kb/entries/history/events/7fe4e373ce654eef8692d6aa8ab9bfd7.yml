@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: cfbda2607bf74c84a197ccde6f7f4bb9
+  target: decision/ontology-derived-detail
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/ontology-derived-detail: 181e7b19d2002a94febe2d2f2176b76336787f9256368fe34f3936b170474765
+after:
+  decision/ontology-derived-detail:
+reason: Dropped by the owner, answered drop with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:06:25.691785+00:00'

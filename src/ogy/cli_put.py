@@ -13,6 +13,7 @@ from ogy.links import Finding
 from ogy.model import literal_data, record_data
 from ogy.mutations import preview_losses
 from ogy.rules import Rule
+from ogy.similar import similar_decisions
 from ogy.transactions import preview_batch
 from ogy.writer import save_batch
 
@@ -38,6 +39,15 @@ def invoke(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseli
     return preview_command(snapshot, args.file, root=None if args.preview else args.directory, baseline=baseline)
 
 
+def print_similar(before: Snapshot, after: Snapshot) -> None:
+    """For each decision the batch creates, the existing ones that ask or set alike; the agent says whether each is the same question."""
+    for address in sorted(set(after.entries) - set(before.entries)):
+        if after.entries[address].text("kind") != "decision":
+            continue
+        for other, why in similar_decisions(before, after.entries[address], address):
+            sys.stdout.write(f"similar to {address}: {other} ({why}); say whether it is the same question\n")
+
+
 def preview_command(snapshot: Snapshot, path: Path, *, root: Path | None = None, baseline: StorageBaseline | None = None) -> int:
     try:
         batch = read_batch(snapshot, path)
@@ -55,6 +65,7 @@ def preview_command(snapshot: Snapshot, path: Path, *, root: Path | None = None,
     print_findings(result.findings)
     if result.snapshot is None:
         return 3
+    print_similar(snapshot, result.snapshot)
     if root is not None:
         if not result.can_save:
             sys.stdout.write("batch remains a preview; saving requires an inspected envelope\n")

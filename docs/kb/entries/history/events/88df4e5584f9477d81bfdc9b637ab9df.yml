@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 2cd7a7b503dc4e3e8bbd1c86a7ff6323
+  target: decision/human-decision-mode
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/human-decision-mode: a2a35d9e465877f3924acd6c57b4887bcad0901d4379e833e0a358ebb203971d
+after:
+  decision/human-decision-mode:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:01:48.426089+00:00'

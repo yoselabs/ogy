@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: a855d8bdf2a84136a31fd7ff80187cbf
+  target: decision/board-replaces-list
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/board-replaces-list: 8b867b896819b858889f113c20ebbbb59226ed823d365d65527d4c23e4061416
+after:
+  decision/board-replaces-list:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:01:48.365546+00:00'

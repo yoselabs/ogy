@@ -28,6 +28,7 @@ from ogy.model import (
 from ogy.mutations import lost_keys, operation_patch, require_placement_only, reserve_losses
 from ogy.part_ids import normalize_allocations, reuses_retired
 from ogy.protection import check_removed, protect_batch, validate_import_application
+from ogy.put_refusals import refuse_slips
 from ogy.renames import rename_requests, renamed_snapshot
 from ogy.reservations import removed_identities
 from ogy.rules import Rule
@@ -236,7 +237,7 @@ def preview_batch(
         candidate, protected_findings = protect_batch(authority, candidate, members, replay_base=snapshot, inspected_base=replay_base)
         if any(member.operation == "move" for member in members):
             require_placement_only(authored, candidate, members)
-        protected_findings = (*base_findings, *protected_findings)
+        protected_findings = (*base_findings, *protected_findings, *refuse_slips(snapshot, candidate, tuple(members)))
         candidate = normalize_allocations(reserve_losses(snapshot, candidate))
         candidate.hypothetical = snapshot.hypothetical
         checked = [*protected_findings, *check(candidate, mode="candidate", inherited=snapshot, creation_history=authority.history)]

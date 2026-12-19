@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 18170455f78449a5919a4b54c907147a
+  target: decision/serve-includes-mcp
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/serve-includes-mcp: 226a8ac7a6fe160df1e2b1dbc1b7c55e48df6172e95a5d40f04744c23cbd8e73
+after:
+  decision/serve-includes-mcp:
+reason: 'Dropped by the owner with its subject: the board, view server or tracker sync were retired with v1 (board-is-product answered dropped, v3-retire-sync-board retire, 2026-12-18).'
+at: '2026-12-19T10:06:25.713979+00:00'

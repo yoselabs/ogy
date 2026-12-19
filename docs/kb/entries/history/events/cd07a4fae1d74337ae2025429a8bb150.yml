@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: b4d0568f3a8045aaa027c7f35a6e6bdb
+  target: decision/view-server-substrate
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/view-server-substrate: fbd9a93e38bcadcab64de2b08eb5467243ee4eeb87691312cdd4a6019a13c170
+after:
+  decision/view-server-substrate:
+reason: 'Dropped by the owner with its subject: the board, view server or tracker sync were retired with v1 (board-is-product answered dropped, v3-retire-sync-board retire, 2026-12-18).'
+at: '2026-12-19T10:16:23.261995+00:00'

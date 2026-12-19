@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 802d1723763048129eebda8b57e15022
+  target: decision/text-rows-grouped
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/text-rows-grouped: 21508fd6c0e4a8dbdb22c74fb5877c3217349074fc663ff34c6dd25980951273
+after:
+  decision/text-rows-grouped:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:14:03.427893+00:00'

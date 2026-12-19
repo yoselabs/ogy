@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: b8c6ef3118ce44659fc244fb8c3232c3
+  target: decision/reverse-links-by-field-word
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/reverse-links-by-field-word: 7d7c14d214f5929c9eacca5f1bbfa134accf5b75c62be90b829286bc2be88f69
+after:
+  decision/reverse-links-by-field-word:
+reason: Dropped by the owner, answered drop with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:06:25.707983+00:00'

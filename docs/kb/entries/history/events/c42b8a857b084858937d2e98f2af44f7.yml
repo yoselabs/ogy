@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: af803b3a357d4617ac2c72fde5abdbc0
+  target: decision/show-what-does-not-exist-yet
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/show-what-does-not-exist-yet: ecc99f64c47539a77a71e5f3e72bfcfe6a3eab87c7aefa50020e086a5afc08e5
+after:
+  decision/show-what-does-not-exist-yet:
+reason: 'Dropped by the owner with its subject: the board, view server or tracker sync were retired with v1 (board-is-product answered dropped, v3-retire-sync-board retire, 2026-12-18).'
+at: '2026-12-19T10:06:25.719902+00:00'

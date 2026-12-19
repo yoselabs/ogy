@@ -1,0 +1,19 @@
+kind: decision
+id: retired-entries-withdrawn
+area: removal
+says: About 60 decisions and one parameter about the retired board, view server, map and tracker sync stay live although the owner already answered dropped or retired (or the whole feature is gone in v3). Are they withdrawn, each with a reason, so one version of the truth remains?
+because:
+- decision/v3-retire-sync-board
+- decision/one-owner-per-fact
+- decision/drop-lists-dependents
+options:
+- id: withdraw-all
+  label: Withdraw every listed entry whose owner answer is dropped or retired, or whose whole feature is gone, in batches, each with the reason dropped by the owner; an entry still cited by a live entry that is not withdrawn stays and is listed with its reason
+- id: withdraw-by-group
+  label: Withdraw them one group at a time (board, view server, map, tracker sync), the owner confirming each group before it is written
+- id: keep
+  label: Keep them live as they are; they stay with no reason until each is judged one by one
+proposal:
+  chose: withdraw-all
+  why: 'The owner already answered dropped or retired on these questions, and the rule is one version of everything: a dropped decision left live is a second, wrong copy of the truth (one-owner-per-fact, v3-retire-sync-board). Close second: withdraw-by-group.'
+  heard: The owner said about 70 retired or dropped board, view, tracker and map decisions have no reason because he already answered dropped or retired, and asked to withdraw them all so only one version of the truth remains; he may veto the list.

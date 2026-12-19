@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 56de7e23ac3c48d081378bc6326fc5f0
+  target: decision/view-topology
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/view-topology: 62f002a417e1e9aaad2e5dd46e32dd377a3b4a7362f4a80ccc4b53b6f2ddcd51
+after:
+  decision/view-topology:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:16:23.273141+00:00'

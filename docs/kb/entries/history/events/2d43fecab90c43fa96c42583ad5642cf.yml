@@ -1,0 +1,17 @@
+condition: effective
+supersedes:
+- event: 12b320f09be949b0bccb48387a711c98
+  target: decision/task-labelled
+  fields: []
+- event: 6612521c460341f4a708688ac02c68e0
+  target: decision/task-labelled
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/task-labelled: cb88bd5a5a54554db2c717e51e43a33ff0517939992bb838b7a63bb93a33823d
+after:
+  decision/task-labelled:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:14:03.422155+00:00'

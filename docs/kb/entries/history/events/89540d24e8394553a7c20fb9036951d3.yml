@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 4b12676e75ce4459a33ad63be9896376
+  target: decision/view-hint-fields
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/view-hint-fields: 4225787ac6dc9a4869c17d189235c4dc606f629ca0253d9ba1a2dd8270e1e448
+after:
+  decision/view-hint-fields:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:14:03.469859+00:00'

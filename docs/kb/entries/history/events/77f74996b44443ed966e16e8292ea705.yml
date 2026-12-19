@@ -1,0 +1,25 @@
+condition: effective
+supersedes:
+- event: 12b320f09be949b0bccb48387a711c98
+  target: parameter/task-label
+  fields: []
+- event: 6612521c460341f4a708688ac02c68e0
+  target: parameter/task-label
+  fields: []
+- event: a5b6b30e1ec74d7183bec6f702c87abd
+  target: parameter/task-label
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  parameter/task-label: 7df2c6be059e44f692cde423235882c7be344627a989479e509d9355936beb60
+after:
+  parameter/task-label:
+reason: Withdrawn with the tracker task labels it belonged to; the owner dropped them (guided round 2A, 2026-12-18).
+base:
+  parameter/task-label:
+follows:
+- event: 6612521c460341f4a708688ac02c68e0
+  target: parameter/task-label
+at: '2026-12-19T10:16:23.289522+00:00'

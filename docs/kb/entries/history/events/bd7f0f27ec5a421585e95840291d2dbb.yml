@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 33d5ebff36bf417ab3238466eb48ede6
+  target: decision/quick-look-one-band-deeper
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/quick-look-one-band-deeper: 9c1ce95719ea6d6e13bad03aa681d395caf6572c06e42e329a166c99236f571c
+after:
+  decision/quick-look-one-band-deeper:
+reason: 'Dropped by the owner with its subject: the board, view server or tracker sync were retired with v1 (board-is-product answered dropped, v3-retire-sync-board retire, 2026-12-18).'
+at: '2026-12-19T10:06:25.702733+00:00'

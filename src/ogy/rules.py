@@ -26,6 +26,7 @@ class Rule(StrEnum):
     KNOWN_REASON = "C4a.known-reason"
     ROOTED_REASON = "C4b.rooted-reason"
     DATA_REASON = "C4c.data-reason"
+    ORPHANED_ENTRY = "C4d.orphaned-entry"
     FLOW_DESCRIPTION = "C5a.flow-description"
     FLOW_START = "C5a.flow-start"
     STEP_REACHABILITY = "C5a.step-reachability"
@@ -58,6 +59,7 @@ class Rule(StrEnum):
     GUARDLESS_PAIN = "C7b.guardless-pain"
     UNPROVEN_CLAIM = "C7c.unproven-claim"
     MISSING_ALTERNATIVES = "C8a.missing-alternatives"
+    SAME_SETS_PAIR = "C8b.same-sets-pair"
     ASSIGNMENT_CONFLICT = "C9d.assignment-conflict"
     SUPERSESSION_CYCLE = "C9d.supersession-cycle"
     DUPLICATE_ANSWER = "R1.duplicate-answer"
@@ -69,6 +71,9 @@ class Rule(StrEnum):
     HISTORY_FORK = "R1.history-fork"
     OPTION_DEPTH = "R1.option-depth"
     PATCH_TARGET = "R1.patch-target"
+    STALE_PICK = "R1.stale-pick"
+    UNNAMED_REMOVAL = "R1.unnamed-removal"
+    CREATE_NEEDS_REASON = "R1.create-needs-reason"
     SUBJECT_ID = "R1.subject-id"
     INSPECTED_TARGET = "R2.inspected-target"
     ABSENCE_ASSERTION = "R2.absence-assertion"
@@ -115,6 +120,7 @@ POLICIES = {
     "C4a": DiagnosticPolicy("structure", "agent", "Recover the reason; propose any remaining choice."),
     "C4b": DiagnosticPolicy("structure", "agent", "Trace the reason to a pain or settled constitution decision."),
     "C4c": DiagnosticPolicy("structure", "agent", "Justify the modeled data through its consuming behavior."),
+    "C4d": DiagnosticPolicy("hint", "owner", "Withdraw the entry, or cite a reason that is still live."),
     "C5a": DiagnosticPolicy("structure", "owner", "Connect the flow and its steps to a valid start."),
     "C5b": DiagnosticPolicy("structure", "owner", "Declare outcome selection and explain its guards."),
     "C5c": DiagnosticPolicy("structure", "owner", "Declare an action and explicit onward responsibility."),
@@ -128,6 +134,7 @@ POLICIES = {
     "C7b": DiagnosticPolicy("hint", "owner", "Cite the pain from a decision naming a guard or why none can exist."),
     "C7c": DiagnosticPolicy("hint", "agent", "Name a test, checker or resolving src for the claim; until then it is unbuilt."),
     "C8a": DiagnosticPolicy("hint", "owner", "Provide distinct alternatives or a typed fill-in."),
+    "C8b": DiagnosticPolicy("hint", "owner", "Merge the two decisions into one, or tell their questions apart."),
     "C9d": DiagnosticPolicy("approval", "owner", "Resolve overlapping assignments with explicit supersession."),
     "C10a": DiagnosticPolicy("approval", "owner", "Compare the claimed meaning with the effective answer."),
 }

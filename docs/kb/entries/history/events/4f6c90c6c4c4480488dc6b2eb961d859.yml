@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: abad26b4a4bf4b94ab0f834feec56bfa
+  target: decision/text-scales-inside-a-band
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/text-scales-inside-a-band: 57774e302e0413e9649e6079dc97dfed64db158f1bef0581f73b8e29dd0c8a7b
+after:
+  decision/text-scales-inside-a-band:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:14:03.433575+00:00'

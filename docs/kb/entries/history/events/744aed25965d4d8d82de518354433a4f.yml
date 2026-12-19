@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 4c7ce8442f114180be0d0d665c3244cf
+  target: decision/inspection-steps-are-modelled
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/inspection-steps-are-modelled: 15f0b3f5cc31fafe303c944c111d1985ee00496d5c6e509f0b555eaaf35cc0e0
+after:
+  decision/inspection-steps-are-modelled:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:01:48.433160+00:00'
