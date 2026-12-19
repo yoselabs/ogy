@@ -1,0 +1,370 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 9
+by: owner
+before:
+  decision/lane-own-scratch: 4c822c13f3f2bce608ec2e5737b1878cc5545fb013012208d63bb3fb77d0dbb2
+after:
+  decision/lane-own-scratch: 4c822c13f3f2bce608ec2e5737b1878cc5545fb013012208d63bb3fb77d0dbb2
+choice:
+  decision: decision/lane-own-scratch
+  option: scratch-recipe
+said: Add a just scratch recipe giving each lane its own folder.
+receipt:
+  cards:
+  - decision/stale-pick-guard
+  - decision/label-matches-effect
+  - decision/claims-name-their-proof
+  - decision/reason-at-write
+  - decision/drop-lists-dependents
+  - decision/same-sets-pairs-flagged
+  - decision/gate-reads-committed-tree
+  - decision/lane-own-scratch
+  - decision/one-load-per-process
+  - decision/readback-line-matches-rule
+  targets: {}
+  effects:
+    decision/stale-pick-guard#refuse-stale-chose: b184a8767d1fff6dfe8309c7a6b1428ba9d4edee41665c8f2cc2820890d18508
+    decision/stale-pick-guard#answer-clears-chose: c7e917e68771e6296e91bded5bfe15c19c72a50d050ea3f1dfc85711fb0a84d5
+    decision/stale-pick-guard#reopen-ignores-chose: 24000ee88cac1150450a8b2dbf81ee6d3629d2b2ed869bfa48caf2b217e9a88d
+    decision/stale-pick-guard#unguardable: c4a966e61bf3d567e147371debf5c5b1694165aa87e8c1e11f8624ba5626ceb7
+    decision/stale-pick-guard#not-now: 309c18a1a84bc44bbfa7820a67a09f03ebe7993c29450db5c36da035e83cc35b
+    decision/label-matches-effect#null-names-address: 1633f5cc1405da8f9f4ad384af9c6b99eb9426f4bde0fe74a9f4dd1c2c472405
+    decision/label-matches-effect#verb-vs-effect: 53e0483ef43814d8d51a325066b240bd036a8d26cec5b42a4b7482e903995098
+    decision/label-matches-effect#both: a6c7c8643556d1ded7ff8eba776569627fc2113d868cad4e31f9db37f6db1965
+    decision/label-matches-effect#unguardable: 0fc7a2f2ab425804176d05886722ab27ea32bd87bbde2a756d6b719f7a0de0f0
+    decision/label-matches-effect#not-now: 309c18a1a84bc44bbfa7820a67a09f03ebe7993c29450db5c36da035e83cc35b
+    decision/claims-name-their-proof#src-resolves: c9ebbd5f96bbc0777f2050bb1e8d646b4da35d508ca20fa0ca63f9a0c0bb3552
+    decision/claims-name-their-proof#rule-needs-proof: 756e7b5caeb611180cb7f2de9e9108baea3032a4c6509c775b12d37e888bf215
+    decision/claims-name-their-proof#both: e61743f8052706e0ba1600f12ff3bb1ca80104f1bd08081169238bded828e315
+    decision/claims-name-their-proof#unguardable: 611f1cc5455ce425d77b4a7752e366c554cb732cb490856a5f2f70031dd4e374
+    decision/claims-name-their-proof#not-now: 309c18a1a84bc44bbfa7820a67a09f03ebe7993c29450db5c36da035e83cc35b
+    decision/reason-at-write#refuse-create: 47c5c06c136351ca0bef38d124be079a25bd6972dbd62ccf889a678f8ce0cec1
+    decision/reason-at-write#hole-only: f10a482345dd067cfb5563910468704411463a8aa5e5dfbd3168c8e0d36a7257
+    decision/reason-at-write#unguardable: 770b047a1d19ee397ec13e77558a7bda49b783a45942e4a1761d1f948c033122
+    decision/reason-at-write#not-now: 309c18a1a84bc44bbfa7820a67a09f03ebe7993c29450db5c36da035e83cc35b
+    decision/drop-lists-dependents#check-orphans: f93a00f702f8e19a965baee3560a9efb0ce8c9053d0adf6db9253f64d0c9fd93
+    decision/drop-lists-dependents#answer-lists: 19e54ffb6bdf9e5e5a13ec67bb8f3c01ad3cd4d56a390e20f6cd16c8ff3b23b3
+    decision/drop-lists-dependents#both: 5f3d1c855821c66bb422d3da3b33f3a4d1170ddb0b75310b19a80ecbcd6e944a
+    decision/drop-lists-dependents#unguardable: e4ead4e749553a94d4691d2a3fa55e82888c55bc8e303b80e5e456e2f90cca9e
+    decision/drop-lists-dependents#not-now: 309c18a1a84bc44bbfa7820a67a09f03ebe7993c29450db5c36da035e83cc35b
+    decision/same-sets-pairs-flagged#build-shown-on-put: 707de21fe72a47e2e2b1f48df82157a4fb8425f16d0c8c3ef6efae453b5bad5a
+    decision/same-sets-pairs-flagged#pairs-check: fca0de246188507006d5d598234e584b07b8e78eae54bfd3ba7130ca2eeff5c5
+    decision/same-sets-pairs-flagged#both: 00d1dda4d955b459bf859ebde93d251a15e3dd4b79852e7659a46b0075ccacbd
+    decision/same-sets-pairs-flagged#unguardable: c058558b2dd7b3c0543a2b28e04ab93d8f25839d2987ea093c02a5a799c1af26
+    decision/same-sets-pairs-flagged#not-now: 309c18a1a84bc44bbfa7820a67a09f03ebe7993c29450db5c36da035e83cc35b
+    decision/gate-reads-committed-tree#tracked-only: 082c46c819f02499a6619f70a35344d8039b7db7be5b72b144f725b46cf776b5
+    decision/gate-reads-committed-tree#refuse-untracked: cd453c9a922aa4595f7dd2efc799e006a1859c16f718213c2eb83c1ddd318a0f
+    decision/gate-reads-committed-tree#ignore-ui: 89153acb718cd34c64502c82b84e916b5a9e5b160be667d7e617fd4cc3a93b7c
+    decision/gate-reads-committed-tree#unguardable: aa51521e35b0ce900709ca3d37b53710aef834dfe7ce688f9895fe40a51ee023
+    decision/gate-reads-committed-tree#not-now: 309c18a1a84bc44bbfa7820a67a09f03ebe7993c29450db5c36da035e83cc35b
+    decision/lane-own-scratch#scratch-recipe: 73a0ec910c161b350fefd5824633ff66c8d4f5d284a6d036afde08d5d63a0faa
+    decision/lane-own-scratch#no-fixed-tmp: 8d75e5e64a22aeee7d1a872fb8f93acd046dc71f9bbf2f01c45e8654b086f7d7
+    decision/lane-own-scratch#brief-line: 5ec80b37621ff0f7f48bf6bbdf2ac9d393bbcb275bc27ab9c4895071dc518cbf
+    decision/lane-own-scratch#unguardable: e42d82b4c6d00cf108f1cd70d5493344d93ecdae387523c13aac639a83be6dad
+    decision/lane-own-scratch#not-now: 309c18a1a84bc44bbfa7820a67a09f03ebe7993c29450db5c36da035e83cc35b
+    decision/one-load-per-process#load-count-test: 1c1e8e2ffce695d85d748518f6fa060ff9c515c10f9a23b818ad7bbc7c51bd09
+    decision/one-load-per-process#time-budget: 8683bddd4ad3cb362828b0c7fd1f6835a49482297adb72b5e55a6df253766e2c
+    decision/one-load-per-process#disk-cache: d4b9eb380b803f04fc0bf70989f2c9dfb1776ee2811fde25c311e4c336416323
+    decision/one-load-per-process#unguardable: 453443027ee6945d266927422476b50fada5d57d57678201aabdee0ce02cef3b
+    decision/one-load-per-process#not-now: 309c18a1a84bc44bbfa7820a67a09f03ebe7993c29450db5c36da035e83cc35b
+    decision/readback-line-matches-rule#print-today: 707ee033fc4184231c0454c3e849e78467c1ed2f8982e10ba04cf115b6ca687b
+    decision/readback-line-matches-rule#test-agrees: 0f1c2af6ac46c2b4c0cb189c485e989afb987f49b82c23ba4c184a00d2bb28de
+    decision/readback-line-matches-rule#reword-rule: 2f650cf35fa765a013bbcfd3b799c192514a028d1615434956ed1637731c6814
+    decision/readback-line-matches-rule#unguardable: d2aa210f006937291d9a92f5310354c262993ccdcb6d94795c56c27d244624d9
+    decision/readback-line-matches-rule#not-now: 309c18a1a84bc44bbfa7820a67a09f03ebe7993c29450db5c36da035e83cc35b
+  authority:
+    decision/stale-pick-guard:
+      owner: owner
+      grants: {}
+    decision/label-matches-effect:
+      owner: owner
+      grants: {}
+    decision/claims-name-their-proof:
+      owner: owner
+      grants: {}
+    decision/reason-at-write:
+      owner: owner
+      grants: {}
+    decision/drop-lists-dependents:
+      owner: owner
+      grants: {}
+    decision/same-sets-pairs-flagged:
+      owner: owner
+      grants: {}
+    decision/gate-reads-committed-tree:
+      owner: owner
+      grants: {}
+    decision/lane-own-scratch:
+      owner: owner
+      grants: {}
+    decision/one-load-per-process:
+      owner: owner
+      grants: {}
+    decision/readback-line-matches-rule:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/stale-pick-guard
+      lines:
+      - 'decision/stale-pick-guard: "What stops a proposal from naming a pick that differs from the answer in force, so its card reopens?"'
+      - '  Common effects: none'
+      - '  Option refuse-stale-chose: "`ogy put` refuses a batch that leaves `proposal.chose` of a decision naming an option other than the answer in force on it, unless the same batch also changes the options or says why it asks again (a refusal in the put validation of `src/ogy/mutations.py`, tested in `tests/test_v3_answers.py`)" [proposed]'
+      - "    Proposal: {\"chose\": \"refuse-stale-chose\", \"heard\": \"Cards reopened by themselves because a recorded answer and the proposal's pick disagreed; asks for a program that refuses it. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).\", \"why\": \"It catches the cause at the write that makes the card reopen, the earliest step (fix-the-class), and keeps a recommendation written by the agent only. Close second: reopen-ignores-chose, which removes the cause but hides a recommendation that really changed. Prior art not searched; recalled only, so no basis beyond the repo's own principles.\"}"
+      - '    Reviewed option: {"id": "refuse-stale-chose", "label": "`ogy put` refuses a batch that leaves `proposal.chose` of a decision naming an option other than the answer in force on it, unless the same batch also changes the options or says why it asks again (a refusal in the put validation of `src/ogy/mutations.py`, tested in `tests/test_v3_answers.py`)"}'
+      - '    Additional effects: none'
+      - "  Option answer-clears-chose: \"`ogy answer` rewrites `proposal.chose` to the answered option in the same write (`src/ogy/cli_answer.py`); the agent's recommendation is then replaced by a program, not by a person\""
+      - "    Reviewed option: {\"id\": \"answer-clears-chose\", \"label\": \"`ogy answer` rewrites `proposal.chose` to the answered option in the same write (`src/ogy/cli_answer.py`); the agent's recommendation is then replaced by a program, not by a person\"}"
+      - '    Additional effects: none'
+      - '  Option reopen-ignores-chose: "The reopen rule no longer reads `proposal.chose`; only a change of options, links or says reopens a card (`src/ogy/forks.py` or the review reopen test, with a test that a changed `chose` alone reopens nothing)"'
+      - '    Reviewed option: {"id": "reopen-ignores-chose", "label": "The reopen rule no longer reads `proposal.chose`; only a change of options, links or says reopens a card (`src/ogy/forks.py` or the review reopen test, with a test that a changed `chose` alone reopens nothing)"}'
+      - '    Additional effects: none'
+      - "  Option unguardable: \"Unguardable: the agent's pick and the owner's answer are two facts a reader would have to compare each time; if the owner prefers the reopen as a signal, nothing is built and a reader must check chose after each answer\""
+      - "    Reviewed option: {\"id\": \"unguardable\", \"label\": \"Unguardable: the agent's pick and the owner's answer are two facts a reader would have to compare each time; if the owner prefers the reopen as a signal, nothing is built and a reader must check chose after each answer\"}"
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the problem is only written down; no guard is built"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the problem is only written down; no guard is built"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review", "because": ["pain/chose-lags-the-answer", "decision/fix-the-class", "decision/deterministic-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/label-matches-effect
+      lines:
+      - 'decision/label-matches-effect: "What stops an option label from saying one thing while its sets do another?"'
+      - '  Common effects: none'
+      - '  Option null-names-address: "`ogy put` refuses an option whose `sets` null an address unless its label contains that address id (a string match in the put validation of `src/ogy/mutations.py`, tested in `tests/test_v3_put_null_label.py`); the review card already prints what each option removes (decision/removal-cost-on-card)" [proposed]'
+      - "    Proposal: {\"chose\": \"null-names-address\", \"heard\": \"An option meant to remove one kind of entity nulled a glossary term; found only by reading the sets. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).\", \"why\": \"A string match is the one part a program can compute exactly; verbs in prose have no table that holds, so verb-vs-effect would pass wrong labels and refuse right ones. Close second: both. Prior art not searched; recalled only.\"}"
+      - '    Reviewed option: {"id": "null-names-address", "label": "`ogy put` refuses an option whose `sets` null an address unless its label contains that address id (a string match in the put validation of `src/ogy/mutations.py`, tested in `tests/test_v3_put_null_label.py`); the review card already prints what each option removes (decision/removal-cost-on-card)"}'
+      - '    Additional effects: none'
+      - '  Option verb-vs-effect: "A check refuses a label whose verb (remove, drop, add, rename) contradicts the computed effect of its `sets` (`src/ogy/checks.py`, one verb table, `tests/test_v3_label_verbs.py`)"'
+      - '    Reviewed option: {"id": "verb-vs-effect", "label": "A check refuses a label whose verb (remove, drop, add, rename) contradicts the computed effect of its `sets` (`src/ogy/checks.py`, one verb table, `tests/test_v3_label_verbs.py`)"}'
+      - '    Additional effects: none'
+      - '  Option both: "Both guards: the address must be named, and the verb must agree with the effect"'
+      - '    Reviewed option: {"id": "both", "label": "Both guards: the address must be named, and the verb must agree with the effect"}'
+      - '    Additional effects: none'
+      - '  Option unguardable: "Unguardable: what a sentence means cannot be compared with a patch by a program; a reader must read the sets under each option"'
+      - '    Reviewed option: {"id": "unguardable", "label": "Unguardable: what a sentence means cannot be compared with a patch by a program; a reader must read the sets under each option"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the problem is only written down; no guard is built"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the problem is only written down; no guard is built"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review", "because": ["pain/option-label-hides-effect", "decision/fix-the-class", "decision/deterministic-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/claims-name-their-proof
+      lines:
+      - 'decision/claims-name-their-proof: "What stops a citation, a kept rule or an answered build from claiming code that is missing or does something else?"'
+      - '  Common effects: none'
+      - '  Option src-resolves: "Build the source inspection (C1c): every `src` location must resolve to a file and symbol at the revision; an unresolved one is a repair finding in `ogy check` (`src/ogy/inspections.py`, `tests/test_v3_src_resolves.py`)"'
+      - '    Reviewed option: {"id": "src-resolves", "label": "Build the source inspection (C1c): every `src` location must resolve to a file and symbol at the revision; an unresolved one is a repair finding in `ogy check` (`src/ogy/inspections.py`, `tests/test_v3_src_resolves.py`)"}'
+      - '    Additional effects: none'
+      - "  Option rule-needs-proof: \"A rule or an answered 'build X' decision whose text says refuse, compute or print must carry a `proof` or reach link to a test or checker; without one its status computes as unbuilt and shows in `ogy check` (`src/ogy/rules.py`, `tests/test_v3_rules_need_proof.py`)\""
+      - "    Reviewed option: {\"id\": \"rule-needs-proof\", \"label\": \"A rule or an answered 'build X' decision whose text says refuse, compute or print must carry a `proof` or reach link to a test or checker; without one its status computes as unbuilt and shows in `ogy check` (`src/ogy/rules.py`, `tests/test_v3_rules_need_proof.py`)\"}"
+      - '    Additional effects: none'
+      - '  Option both: "Both, as one family of checks: a `src` must resolve, and a behaviour claim must name its proof; one rule, one place, no second copy of either" [proposed]'
+      - "    Proposal: {\"chose\": \"both\", \"heard\": \"Citations point at deleted code and kept rules claim behaviour that does not exist; the check for it was never built. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).\", \"why\": \"About 110 citations point at deleted v1 code and about 18 kept rules claim behaviour the code lacks; both are one class (a claim with no proof), so one check family closes it and an answered build that nothing proves (the id rename that three decisions required) shows as unbuilt too. Close second: rule-needs-proof alone, which leaves dead citations. Prior art not searched; recalled only.\"}"
+      - '    Reviewed option: {"id": "both", "label": "Both, as one family of checks: a `src` must resolve, and a behaviour claim must name its proof; one rule, one place, no second copy of either"}'
+      - '    Additional effects: none'
+      - '  Option unguardable: "Unguardable: whether prose says what the code does cannot be computed; a reader must judge the claim, a program only checks that a proof is named and resolves"'
+      - '    Reviewed option: {"id": "unguardable", "label": "Unguardable: whether prose says what the code does cannot be computed; a reader must judge the claim, a program only checks that a proof is named and resolves"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the problem is only written down; no guard is built"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the problem is only written down; no guard is built"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "checks", "because": ["pain/claims-outrun-code", "decision/fix-the-class", "decision/deterministic-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/reason-at-write
+      lines:
+      - 'decision/reason-at-write: "Should `ogy put` refuse to create a decision or rule that has no reason?"'
+      - '  Common effects: none'
+      - '  Option refuse-create: "`ogy put` refuses a create of a decision or rule with no `because` and no chain to a pain or principle; patches of existing entries stay allowed so the legacy ones are not blocked (`src/ogy/mutations.py`, `tests/test_v3_create_needs_reason.py`)" [proposed]'
+      - "    Proposal: {\"chose\": \"refuse-create\", \"heard\": \"Entries were created over months with no traceable reason; asks that creation, not only the check, notice it. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).\", \"why\": \"The hole shows work after months; the refusal shows it at the write, the earliest step. The owner's rule that nothing stands without a recorded reason (pain/silent-drops) fits. It does not touch decision/reason-is-owed, which derives a chain's reason from its goal. Close second: hole-only. Prior art not searched; recalled only.\"}"
+      - '    Reviewed option: {"id": "refuse-create", "label": "`ogy put` refuses a create of a decision or rule with no `because` and no chain to a pain or principle; patches of existing entries stay allowed so the legacy ones are not blocked (`src/ogy/mutations.py`, `tests/test_v3_create_needs_reason.py`)"}'
+      - '    Additional effects: none'
+      - '  Option hole-only: "As today: a missing reason is the hole C4a at check time; creation is not refused"'
+      - '    Reviewed option: {"id": "hole-only", "label": "As today: a missing reason is the hole C4a at check time; creation is not refused"}'
+      - '    Additional effects: none'
+      - '  Option unguardable: "Unguardable: whether a `because` is a true reason cannot be computed; a reader judges it, a program only checks that one resolves"'
+      - '    Reviewed option: {"id": "unguardable", "label": "Unguardable: whether a `because` is a true reason cannot be computed; a reader judges it, a program only checks that one resolves"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the problem is only written down; no guard is built"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the problem is only written down; no guard is built"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["pain/entries-without-a-reason", "pain/silent-drops", "decision/fix-the-class", "decision/deterministic-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/drop-lists-dependents
+      lines:
+      - 'decision/drop-lists-dependents: "What stops entries that existed only for a dropped decision from staying live?"'
+      - '  Common effects: none'
+      - '  Option check-orphans: "`ogy check` flags a live entry whose every `because` points at a dropped, retired or withdrawn decision, as work with the dropped decision named (`src/ogy/checks.py`, `tests/test_v3_orphaned_entries.py`); it fires after any drop, not only at the answer" [proposed]'
+      - "    Proposal: {\"chose\": \"check-orphans\", \"heard\": \"Dropped board and tracker decisions left about 50 entries live with no reason. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).\", \"why\": \"The check needs no new write path and catches drops made by any route, including old ones; the answer-time list is the same fact printed once more (one version of everything). Close second: both. Prior art not searched; recalled only. Related: decision/removal-cost-on-card prints links before the answer.\"}"
+      - '    Reviewed option: {"id": "check-orphans", "label": "`ogy check` flags a live entry whose every `because` points at a dropped, retired or withdrawn decision, as work with the dropped decision named (`src/ogy/checks.py`, `tests/test_v3_orphaned_entries.py`); it fires after any drop, not only at the answer"}'
+      - '    Additional effects: none'
+      - '  Option answer-lists: "Answering a decision with a drop or retire option lists the entries that only existed for it and withdraws or flags them in the same batch (`src/ogy/cli_answer.py`); the owner then sees a longer answer"'
+      - '    Reviewed option: {"id": "answer-lists", "label": "Answering a decision with a drop or retire option lists the entries that only existed for it and withdraws or flags them in the same batch (`src/ogy/cli_answer.py`); the owner then sees a longer answer"}'
+      - '    Additional effects: none'
+      - '  Option both: "Both: the answer lists them, and the check catches any left"'
+      - '    Reviewed option: {"id": "both", "label": "Both: the answer lists them, and the check catches any left"}'
+      - '    Additional effects: none'
+      - '  Option unguardable: "Unguardable: whether an entry still has a reason after its decision is dropped can be a judgement; the check only lists them, a reader decides keep or withdraw"'
+      - '    Reviewed option: {"id": "unguardable", "label": "Unguardable: whether an entry still has a reason after its decision is dropped can be a judgement; the check only lists them, a reader decides keep or withdraw"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the problem is only written down; no guard is built"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the problem is only written down; no guard is built"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "removal", "because": ["pain/dropped-leaves-orphans", "decision/fix-the-class", "decision/deterministic-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/same-sets-pairs-flagged
+      lines:
+      - 'decision/same-sets-pairs-flagged: "What stops two decisions that ask or set the same thing from standing side by side?"'
+      - '  Common effects: none'
+      - '  Option build-shown-on-put: "Build what decision/duplicate-decisions already answered: `ogy put` printing, for a created decision, those that name the same addresses or share the main words of its question, with a test (`src/ogy/cli_put.py`, `tests/test_v3_put_shows_similar.py`)"'
+      - '    Reviewed option: {"id": "build-shown-on-put", "label": "Build what decision/duplicate-decisions already answered: `ogy put` printing, for a created decision, those that name the same addresses or share the main words of its question, with a test (`src/ogy/cli_put.py`, `tests/test_v3_put_shows_similar.py`)"}'
+      - '    Additional effects: none'
+      - '  Option pairs-check: "`ogy check` flags two decisions with options that set the same addresses to the same values, as work to merge or tell apart (`src/ogy/checks.py`, `tests/test_v3_same_sets_pairs.py`)"'
+      - '    Reviewed option: {"id": "pairs-check", "label": "`ogy check` flags two decisions with options that set the same addresses to the same values, as work to merge or tell apart (`src/ogy/checks.py`, `tests/test_v3_same_sets_pairs.py`)"}'
+      - '    Additional effects: none'
+      - '  Option both: "Both: shown at the put, and flagged at the check for the ones already there" [proposed]'
+      - "    Proposal: {\"chose\": \"both\", \"heard\": \"Near-duplicate decisions on plugin system, glossary home, ontology ships and ids were found only by reading. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).\", \"why\": \"Shown-on-put was answered but never built (see decision/claims-name-their-proof); it only sees new entries, so the pairs already standing need the check. Close second: build-shown-on-put alone. This leaves duplicate-decisions' own answer untouched. Prior art not searched; recalled only.\"}"
+      - '    Reviewed option: {"id": "both", "label": "Both: shown at the put, and flagged at the check for the ones already there"}'
+      - '    Additional effects: none'
+      - '  Option unguardable: "Unguardable: whether two questions mean the same cannot be computed; the program lists candidates, a reader says for each whether it is the same"'
+      - '    Reviewed option: {"id": "unguardable", "label": "Unguardable: whether two questions mean the same cannot be computed; the program lists candidates, a reader says for each whether it is the same"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the problem is only written down; no guard is built"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the problem is only written down; no guard is built"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["pain/duplicate-decisions-by-reading", "decision/duplicate-decisions", "decision/fix-the-class", "decision/deterministic-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/gate-reads-committed-tree
+      lines:
+      - 'decision/gate-reads-committed-tree: "What makes the gate and the commit hook read the committed tree, not whatever else lies in the worktree?"'
+      - '  Common effects: none'
+      - "  Option tracked-only: \"The spell lint and every gate step take their file list from the tracked files, and the hook's `ogy check` reads the staged tree; a test runs the gate recipes with a stray untracked file present and expects the same result (`justfile`, `.config/pre-commit-config.yaml`, `tests/shell/test_gate_tracked_only.py`)\" [proposed]"
+      - "    Proposal: {\"chose\": \"tracked-only\", \"heard\": \"Gate and hook disagreed about untracked files; asks that both look at the committed tree only. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).\", \"why\": \"Two readers of different trees is the class; ignore-ui covers one folder, refuse-untracked blocks lanes that legitimately have scratch files. Close second: refuse-untracked. Prior art not searched; recalled only.\"}"
+      - "    Reviewed option: {\"id\": \"tracked-only\", \"label\": \"The spell lint and every gate step take their file list from the tracked files, and the hook's `ogy check` reads the staged tree; a test runs the gate recipes with a stray untracked file present and expects the same result (`justfile`, `.config/pre-commit-config.yaml`, `tests/shell/test_gate_tracked_only.py`)\"}"
+      - '    Additional effects: none'
+      - '  Option refuse-untracked: "The first gate step fails with one line naming untracked files that the later steps would read, before any step runs (`justfile`)"'
+      - '    Reviewed option: {"id": "refuse-untracked", "label": "The first gate step fails with one line naming untracked files that the later steps would read, before any step runs (`justfile`)"}'
+      - '    Additional effects: none'
+      - '  Option ignore-ui: "Add the `ui/` folder to `.gitignore`; only that folder is covered"'
+      - '    Reviewed option: {"id": "ignore-ui", "label": "Add the `ui/` folder to `.gitignore`; only that folder is covered"}'
+      - '    Additional effects: none'
+      - "  Option unguardable: \"Unguardable: a person's stray file in the worktree is not known to a program until it runs; the lane brief must say to keep the worktree clean\""
+      - "    Reviewed option: {\"id\": \"unguardable\", \"label\": \"Unguardable: a person's stray file in the worktree is not known to a program until it runs; the lane brief must say to keep the worktree clean\"}"
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the problem is only written down; no guard is built"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the problem is only written down; no guard is built"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "work-flow", "because": ["pain/gate-reads-untracked-files", "decision/fix-the-class", "decision/deterministic-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/lane-own-scratch
+      lines:
+      - 'decision/lane-own-scratch: "What gives every lane its own scratch folder so parallel lanes cannot overwrite each other?"'
+      - '  Common effects: none'
+      - '  Option scratch-recipe: "A `just scratch <lane>` recipe creates a unique folder and prints its path; the lane brief template names it and nothing else (`justfile`, `docs/agents/working-with-agents.md`), with a test that two calls give two folders (`tests/shell/test_scratch.py`)" [proposed]'
+      - "    Proposal: {\"chose\": \"scratch-recipe\", \"heard\": \"Parallel lanes overwrote each other's files in the shared temp folder. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).\", \"why\": \"The collisions came from hand-typed paths in briefs, which the second option cannot see; a helper makes the right path the easy one. Close second: no-fixed-tmp, which guards code only. Prior art not searched; recalled only.\"}"
+      - '    Reviewed option: {"id": "scratch-recipe", "label": "A `just scratch <lane>` recipe creates a unique folder and prints its path; the lane brief template names it and nothing else (`justfile`, `docs/agents/working-with-agents.md`), with a test that two calls give two folders (`tests/shell/test_scratch.py`)"}'
+      - '    Additional effects: none'
+      - '  Option no-fixed-tmp: "A test fails on any fixed path under the shared temp folder in `src/`, `tests/` or scripts, extending `tests/test_temp_leftovers.py`; it cannot see paths agents type by hand"'
+      - '    Reviewed option: {"id": "no-fixed-tmp", "label": "A test fails on any fixed path under the shared temp folder in `src/`, `tests/` or scripts, extending `tests/test_temp_leftovers.py`; it cannot see paths agents type by hand"}'
+      - '    Additional effects: none'
+      - '  Option brief-line: "One line in the lane brief says to use its own folder; nothing checks it"'
+      - '    Reviewed option: {"id": "brief-line", "label": "One line in the lane brief says to use its own folder; nothing checks it"}'
+      - '    Additional effects: none'
+      - '  Option unguardable: "Unguardable: what an agent types in a shell command is not seen by any program; only the brief and a helper make the right path the easy one"'
+      - '    Reviewed option: {"id": "unguardable", "label": "Unguardable: what an agent types in a shell command is not seen by any program; only the brief and a helper make the right path the easy one"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the problem is only written down; no guard is built"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the problem is only written down; no guard is built"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "work-flow", "because": ["pain/lanes-share-tmp", "decision/fix-the-class", "decision/deterministic-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/one-load-per-process
+      lines:
+      - 'decision/one-load-per-process: "What keeps a command from loading the base more than once?"'
+      - '  Common effects: none'
+      - '  Option load-count-test: "A test counts base loads in each of `show`, `check`, `answer` and `put` on the fixture base and expects exactly one per process (`src/ogy/snapshot.py`, `tests/test_v3_one_load.py`)" [proposed]'
+      - "    Proposal: {\"chose\": \"load-count-test\", \"heard\": \"Show, check and answer take minutes because every call reloads the base. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).\", \"why\": \"A count does not depend on the machine, a time budget does; the disk cache adds a copy that can drift (one-owner-per-fact). Close second: time-budget. Prior art not searched; recalled only.\"}"
+      - '    Reviewed option: {"id": "load-count-test", "label": "A test counts base loads in each of `show`, `check`, `answer` and `put` on the fixture base and expects exactly one per process (`src/ogy/snapshot.py`, `tests/test_v3_one_load.py`)"}'
+      - '    Additional effects: none'
+      - '  Option time-budget: "A test runs each command on a generated base of fixed size and fails above a time budget, as `tests/test_gate_times.py` does for the gate"'
+      - '    Reviewed option: {"id": "time-budget", "label": "A test runs each command on a generated base of fixed size and fails above a time budget, as `tests/test_gate_times.py` does for the gate"}'
+      - '    Additional effects: none'
+      - '  Option disk-cache: "Reads use a cache on disk keyed by the commit; faster, but a second copy of the base to keep in step"'
+      - '    Reviewed option: {"id": "disk-cache", "label": "Reads use a cache on disk keyed by the commit; faster, but a second copy of the base to keep in step"}'
+      - '    Additional effects: none'
+      - '  Option unguardable: "Unguardable: a base that is simply large will be slow; a program can count loads but cannot say how fast is fast enough"'
+      - '    Reviewed option: {"id": "unguardable", "label": "Unguardable: a base that is simply large will be slow; a program can count loads but cannot say how fast is fast enough"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the problem is only written down; no guard is built"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the problem is only written down; no guard is built"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "cli", "because": ["pain/reads-take-minutes", "decision/fix-the-class", "decision/deterministic-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/readback-line-matches-rule
+      lines:
+      - "decision/readback-line-matches-rule: \"How do the read-back's first line and the session-end rule that promises it stay the same?\""
+      - '  Common effects: none'
+      - '  Option print-today: "The read-back prints `Recorded today: N answers, M with a note` counting only the answers of the day it runs, with the date given to the function so a test can fix it (`src/ogy/show_readback.py`, `tests/test_v3_readback_today.py`)" [proposed]'
+      - "    Proposal: {\"chose\": \"print-today\", \"heard\": \"The read-back counts all answers while AGENTS.md says recorded today. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).\", \"why\": \"The rule asks for a day's answers so the owner can veto them while fresh; a total hides them among older ones. The agreement test is the cheaper second guard but leaves the wrong number if both change together. Close second: test-agrees. Prior art not searched; recalled only.\"}"
+      - '    Reviewed option: {"id": "print-today", "label": "The read-back prints `Recorded today: N answers, M with a note` counting only the answers of the day it runs, with the date given to the function so a test can fix it (`src/ogy/show_readback.py`, `tests/test_v3_readback_today.py`)"}'
+      - '    Additional effects: none'
+      - "  Option test-agrees: \"A test reads the session-end line in AGENTS.md and the first line the read-back prints and fails when their prefixes differ; the wording stays the owner's to set\""
+      - "    Reviewed option: {\"id\": \"test-agrees\", \"label\": \"A test reads the session-end line in AGENTS.md and the first line the read-back prints and fails when their prefixes differ; the wording stays the owner's to set\"}"
+      - '    Additional effects: none'
+      - '  Option reword-rule: "Change AGENTS.md to promise the total, and keep the print as it is"'
+      - '    Reviewed option: {"id": "reword-rule", "label": "Change AGENTS.md to promise the total, and keep the print as it is"}'
+      - '    Additional effects: none'
+      - "  Option unguardable: \"Unguardable: which of the print and the rule is right is the owner's to say; a program can only keep the two equal\""
+      - "    Reviewed option: {\"id\": \"unguardable\", \"label\": \"Unguardable: which of the print and the rule is right is the owner's to say; a program can only keep the two equal\"}"
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the problem is only written down; no guard is built"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the problem is only written down; no guard is built"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review", "because": ["pain/readback-line-says-not-today", "decision/fix-the-class", "decision/deterministic-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 3cf040c8b6071db1b23515e7c0465493879a4d496558214efb1c50b15f25bcda
+at: '2026-12-19T09:49:17.090029+00:00'
+binding: e2a01b5cb3265ad42b4abc17da5c5051cece8cdd1c91b22fab0c3f5096347b87
