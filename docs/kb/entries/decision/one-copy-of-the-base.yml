@@ -1,0 +1,24 @@
+kind: decision
+id: one-copy-of-the-base
+area: mcp
+says: What keeps every program that shows or changes the knowledge base on the same single copy, so two surfaces never show different things?
+because:
+- pain/copies-disagree
+- decision/fix-the-class
+- decision/deterministic-first
+- decision/one-owner-per-fact
+options:
+- id: single-reader
+  label: An import-linter contract (`pyproject.toml`, `just arch`) forbids every module except the storage and snapshot modules (`src/ogy/storage.py`, `src/ogy/snapshot.py`) from opening files under the base; the MCP adapter and the verbs get a snapshot, never a path
+- id: parity-test
+  label: A test runs the same read through the CLI and the MCP tool on one fixture before and after a write and fails when the two outputs differ, and fails when `ogy check` finds a file in the base that is not an entry, `base.yml`, history or built record, such as a cache (`tests/contracts/`)
+- id: both
+  label: 'Both, as one check family: one module reads, a parity test proves the surfaces agree; a stale write is already refused through `seen` and stays the only merge rule, no lock-and-merge layer'
+- id: unguardable
+  label: 'Unguardable: a copy held by a program outside this repository cannot be seen by ogy; only a reader of that program can find it'
+- id: not-now
+  label: 'Not now: the problem is only written down; no guard is built'
+proposal:
+  chose: both
+  why: 'The board that held its own copy is deleted in v3 (decision/mcp-starts-the-board retired), so what remains is keeping the class closed: one reader, proved by a contract, and surfaces proved equal by a test. The linter contract and the parity test are computed; the outside-the-repository case is the only unguardable part and is kept as the last line. Close second: single-reader alone, which does not catch a second copy built inside the allowed modules. Prior art not searched; recalled only, no new mechanism.'
+  heard: When the board, the agent and other programs each hold their own copy they must lock and merge and they show different things; found by the coordinator (checker C7b), not said by the owner as a task.
