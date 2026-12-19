@@ -1,0 +1,52 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 9
+by: owner
+before:
+  decision/retired-entries-withdrawn: 45712798c4f74cb2e1e4fe6d23ecfd50fdb53f5451d3e517750fd71d936f9e6e
+after:
+  decision/retired-entries-withdrawn: 45712798c4f74cb2e1e4fe6d23ecfd50fdb53f5451d3e517750fd71d936f9e6e
+choice:
+  decision: decision/retired-entries-withdrawn
+  option: withdraw-all
+  fills: {}
+said: Withdraw all the retired board, view, map and tracker entries so one version remains.
+receipt:
+  cards:
+  - decision/retired-entries-withdrawn
+  targets: {}
+  effects:
+    decision/retired-entries-withdrawn#withdraw-all: 73655e6223c5f68310406b78e84940685eeb62511794a846927e9a7e3ca0aeec
+    decision/retired-entries-withdrawn#withdraw-by-group: b54df1af5f1d566adc2ed993539f74121632d32b21fb8fbd47dd455471e5bd28
+    decision/retired-entries-withdrawn#keep: 01e20bba038815fae203d667dcf450d7747142c8c8e7ff00bba702672255886a
+  authority:
+    decision/retired-entries-withdrawn:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/retired-entries-withdrawn
+      lines:
+      - 'decision/retired-entries-withdrawn: "About 60 decisions and one parameter about the retired board, view server, map and tracker sync stay live although the owner already answered dropped or retired (or the whole feature is gone in v3). Are they withdrawn, each with a reason, so one version of the truth remains?"'
+      - '  Common effects: none'
+      - '  Option withdraw-all: "Withdraw every listed entry whose owner answer is dropped or retired, or whose whole feature is gone, in batches, each with the reason dropped by the owner; an entry still cited by a live entry that is not withdrawn stays and is listed with its reason" [proposed]'
+      - '    Proposal: {"chose": "withdraw-all", "heard": "The owner said about 70 retired or dropped board, view, tracker and map decisions have no reason because he already answered dropped or retired, and asked to withdraw them all so only one version of the truth remains; he may veto the list.", "why": "The owner already answered dropped or retired on these questions, and the rule is one version of everything: a dropped decision left live is a second, wrong copy of the truth (one-owner-per-fact, v3-retire-sync-board). Close second: withdraw-by-group."}'
+      - '    Reviewed option: {"id": "withdraw-all", "label": "Withdraw every listed entry whose owner answer is dropped or retired, or whose whole feature is gone, in batches, each with the reason dropped by the owner; an entry still cited by a live entry that is not withdrawn stays and is listed with its reason"}'
+      - '    Additional effects: none'
+      - '  Option withdraw-by-group: "Withdraw them one group at a time (board, view server, map, tracker sync), the owner confirming each group before it is written"'
+      - '    Reviewed option: {"id": "withdraw-by-group", "label": "Withdraw them one group at a time (board, view server, map, tracker sync), the owner confirming each group before it is written"}'
+      - '    Additional effects: none'
+      - '  Option keep: "Keep them live as they are; they stay with no reason until each is judged one by one"'
+      - '    Reviewed option: {"id": "keep", "label": "Keep them live as they are; they stay with no reason until each is judged one by one"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "removal", "because": ["decision/v3-retire-sync-board", "decision/one-owner-per-fact", "decision/drop-lists-dependents"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 6385b77d46bec7ee8bb3decc4f6e82d6b3eadeff69109f7c62558b79c06d7ac9
+at: '2026-12-19T10:32:42.391604+00:00'
+binding: e7beb9065f623abceb215181228c2efeba47fb51a818c3e305f5d183c41dcb6e
