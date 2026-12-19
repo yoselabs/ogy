@@ -1,4 +1,4 @@
-id: vertical-slices
+id: code-by-area
 kind: decision
 area: structure
 says: Does ogy organise its code by feature, in one folder per area, rather than by layer?

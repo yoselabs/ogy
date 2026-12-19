@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ogy.history_events import references
+from ogy.history_moves import move_aliases
 from ogy.qualified_ids import retired_keys
 
 if TYPE_CHECKING:
@@ -41,4 +42,7 @@ def retirements(history: History, entries: dict[str, Record]) -> Iterator[tuple[
 
 def removed_identities(history: History, entries: dict[str, Record]) -> tuple[frozenset[str], frozenset[tuple[str, str]]]:
     keys = {key for _, _, _, retired in retirements(history, entries) for key in retired}
-    return frozenset(identity for scope, identity in keys if scope == "entries"), frozenset(key for key in keys if key[0] != "entries")
+    moved = {origin.partition("/")[2] for origin in move_aliases(history.stored_events)}  # a moved-from id is never given out again
+    return frozenset({identity for scope, identity in keys if scope == "entries"} | moved), frozenset(
+        key for key in keys if key[0] != "entries"
+    )

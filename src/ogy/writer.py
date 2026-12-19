@@ -119,11 +119,15 @@ def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Va
         if not result.can_save or result.snapshot is None:
             return result
         candidate = result.snapshot
-        generated = operation_events(
-            transition_projection(current, authority),
-            candidate,
-            result.members,
-            imported=frozenset(events.keys() - current.history.events.keys()),
+        generated = (
+            {}
+            if result.moved  # the move events are already in the candidate's history
+            else operation_events(
+                transition_projection(current, authority),
+                candidate,
+                result.members,
+                imported=frozenset(events.keys() - current.history.events.keys()),
+            )
         )
         if generated.keys() & events.keys():
             shape_error("generated event identity collides with import")

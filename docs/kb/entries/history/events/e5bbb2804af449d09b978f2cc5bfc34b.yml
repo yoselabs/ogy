@@ -1,0 +1,46 @@
+condition: effective
+supersedes: []
+operation: move
+where: unknown
+by: agent
+from: decision/slice-owns-its-interfaces
+before:
+  decision/area-owns-its-interfaces: 53b14326c56614133f409859b11c145851ce201c129285271ca0bc198bf1c52a
+after:
+  decision/area-owns-its-interfaces: 53b14326c56614133f409859b11c145851ce201c129285271ca0bc198bf1c52a
+content:
+  99c621adf30a737f14b4129213956bf58841e4db4adbb8bd52ce3207984f8fcd: d36bbb38ecc788507101155d84daf752a711baed5e92d743aebf8c80d29031a2
+  8878847bc6da4010090ad434ba48f452f5649cd2aa397ca4f808c3f18a1b8ca1: 9300f7c8f57ce3f3826bd0fb8f7aea3991b4db63e12ae16908906247f253fbb9
+  6674c9a77afa48248f7ca4c17a790270b1f0078cbaac2fb96a003933d15a89a0: 4040f15b2a5556d7ef1c9616a1ab2effcd1088ebd229a76ccba330c0d291b470
+  f353acff19959024c8e19c0133e42b1a8fb96eef83f149082b735e28d0f10e93: 25d19352168e1f0bce82058d76cdd45235f5e3de4ddd9b2a944d0a07c7dd7331
+  5d14347ba4d6d536b63bd334c983a787937cf862551fc6c078ecde1cee7768b8: ea9ae830d6ed3736f5aa81f9386fb1a39b1608640d91a40cbc1222e374bc4152
+  6025fa9037d58a93ab8637ba7cfe1025ede292c562cae29cb36e4b62f87bf303: 53b14326c56614133f409859b11c145851ce201c129285271ca0bc198bf1c52a
+  307bfdf9d69a66d3f3decba14033350afe72396622f07f8309a9b358c03443fa: 1f7eae05ba12ed46794f243f28bd7fb4405243197def3e0ae9c9e5eb43dfb980
+  647b8257b15bceefad4eeaf5f940138405f1ee8f0b4c600efe9157fc8f8ad35e: 86a56a72847c8857ab8d35e898c0510541e9903558578ae82b78054bddbeb969
+at: '2026-12-19T07:33:30.601631+00:00'
+base:
+  decision/area-owns-its-interfaces:
+    id: area-owns-its-interfaces
+    kind: decision
+    area: structure
+    says: "Where do the commands, routes and pages of an area live in code: in the area's code folder and joined by one composition root, or in one folder per delivery form above the areas?"
+    because:
+    - pain/agents-collide
+    - pain/code-speaks-another-language
+    - decision/area-projection
+    - decision/interface-area
+    - decision/code-by-area
+    options:
+    - id: in-the-slice
+      label: "In the area's code folder: each area offers its own commands, routes and pages, and one composition root per delivery form only joins them"
+    - id: shell-per-form
+      label: 'Above the areas: one folder per delivery form holds every command, route or page and calls into the areas'
+    - id: not-now
+      label: 'Not now: commands, routes and pages stay where they are'
+    proposal:
+      chose: in-the-slice
+      why: A new command or page then changes one area and one line of a root, and the root becomes the list a test reads to find a command, route or page no interface entry names.
+      heard: Each area defined the routes it exposes and a global router joined them; an area is a mini-product that exposes and consumes interfaces.
+follows:
+- event: 9c5d1aec75054d49b98017d935a016bc
+  target: decision/area-owns-its-interfaces

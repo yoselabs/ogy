@@ -1,0 +1,24 @@
+id: code-folder-words
+kind: decision
+area: structure
+says: "Whose words name the code folder of an area: the product area it builds, a software area as cut today, the code's own choice, or the groups that change history shows?"
+because:
+- decision/change-scatter
+- pain/code-speaks-another-language
+- decision/area-projection
+- decision/code-by-area
+options:
+- id: same-area
+  label: "The product area's words: the code folder of one product area, and the software area that builds it carries the same name"
+- id: software-area
+  label: The software areas' words as they are cut today, mechanisms and tiers included
+- id: code-only
+  label: The code's own words; the knowledge base need not match
+- id: stay-layered-trace-by-links
+  label: "Nobody's: no per-area code folders; the layers stay and links trace product to code"
+- id: slice-from-change-data
+  label: The groups that change history shows; areas are cut again to those names
+proposal:
+  chose: same-area
+  why: The owner's goal is code found by product words, and the measured history offers no cut that does better, so the product area's name is the only one with a reason behind it.
+  heard: A code folder is an area on every layer; the software area carries the product area's name, and that should be built.

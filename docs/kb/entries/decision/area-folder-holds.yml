@@ -1,0 +1,24 @@
+id: area-folder-holds
+kind: decision
+area: structure
+says: "Where do an area's tests and skill text live: tests where the stack's idiom puts them under the area's name, everything inside the area's code folder, or as today?"
+because:
+- pain/scatter-loses-context
+- pain/agents-collide
+- decision/code-by-area
+- decision/code-folder-words
+options:
+- id: code-tests-skill
+  label: Code, tests and skill text in one folder per area, in each build stack
+- id: code-and-tests
+  label: Tests inside the area's code folder in every stack, whatever its idiom; skill text stays in the one skills folder
+- id: code-alone
+  label: Code alone; tests stay in one folder that is not grouped by area, and skill text in the skills folder
+- id: not-now
+  label: 'Not now: folders stay as they are'
+- id: tests-by-stack-idiom
+  label: The stack's layout wins; inside every stack folder the area gets its own subfolder or name; a skill takes an area's name only when one area owns it
+proposal:
+  chose: tests-by-stack-idiom
+  why: Stack layouts are outside contracts, so the stack wins; splitting each stack folder by the area's name keeps an area's files together and apart from others, and a skill takes an area's name only when one area owns it.
+  heard: The prefix folder is a dimension; the stack's contract decides the layout, and an area splits it by name.

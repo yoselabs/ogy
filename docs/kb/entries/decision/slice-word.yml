@@ -3,7 +3,7 @@ kind: decision
 area: structure
 says: Is the code folder of an area called a slice, with the word kept until a real confusion shows, or is it called an area too?
 because:
-- decision/slice-is-an-area
+- decision/code-folder-words
 - pain/code-speaks-another-language
 options:
 - id: keep-slice

@@ -1,0 +1,23 @@
+id: area-border-held
+kind: decision
+area: structure
+says: "How is an area's border held when one capability is reached through several forms at once: one form-neutral public surface that every form calls, checked on imports, separate packages now, or nothing yet?"
+because:
+- pain/agents-decide-apart
+- pain/agents-collide
+- decision/vertical-slices
+- decision/slice-is-an-area
+- decision/interface-area
+- decision/own-part-contracts
+- decision/earned-on-a-real-case
+options:
+- id: public-surface-checked
+  label: Each area names one form-neutral public surface at the service level; each form's adapter calls it and keeps what only that form can do; the import check refuses imports past the surface or between adapters
+- id: separate-packages
+  label: Each area becomes its own package with its own build now, and each form its own package beside it
+- id: not-now
+  label: 'Not now: areas are folders and any module may import any other'
+proposal:
+  chose: public-surface-checked
+  why: 'Tested on one capability with several forms: answering already meets at one typed operation behind its command, tool, route and page, so the surface exists and only its border is unchecked; a feature of one form stays in its adapter, so the surface stays neutral; one more contract in a check that already runs holds it.'
+  heard: One form-neutral public surface per area, checked on imports, yet surface-specific features such as an elicitation flow over MCP must be allowed.

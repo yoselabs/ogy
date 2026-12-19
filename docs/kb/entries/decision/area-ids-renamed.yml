@@ -1,0 +1,16 @@
+id: area-ids-renamed
+kind: decision
+area: structure
+says: Do the decisions and the rule of `software/structure` whose ids hold the word slice get ids in area words through `ogy move`?
+because:
+- decision/area-word
+- decision/intuitive-for-ai
+options:
+- id: rename-all-but-slice-word
+  label: Rename them to area words with `ogy move`; the decision on the word itself keeps its id
+- id: keep-ids
+  label: Keep the ids as they are
+proposal:
+  chose: rename-all-but-slice-word
+  why: '`ogy find slice` is how the dropped word reaches a reader; ids in area words keep it to the one decision that names it.'
+  heard: A decision that only records history stays findable for why it is called area, out of build context.

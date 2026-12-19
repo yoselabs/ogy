@@ -19,6 +19,7 @@ SPECIFIC = {
     "answer": frozenset({"receipt", "choice", "said", "delegated", "binding", "area_members"}),
     "remove": frozenset({"reason"}),
     "convert": frozenset({"reason"}),
+    "move": frozenset({"from", "content"}),
 }
 DEFAULTS: dict[str, Value] = {"condition": "effective", "supersedes": []}
 
@@ -144,13 +145,27 @@ def read_base(value: dict[str, Value], before: dict[str, Value]) -> None:
             targets.add((key, target))
 
 
+def read_move(value: dict[str, Value], before: dict[str, Value], after: dict[str, Value]) -> None:
+    """A move names the entry's new address, once, and the old address it came from; its content is the same on both sides."""
+    target = next(iter(before), "")
+    origin = value.get("from")
+    require(len(before) == 1 and isinstance(before[target], str) and before == after, "a move names one entry, unchanged by the move")
+    require(isinstance(origin, str) and address_key(origin) and "#" not in origin, "move requires the old address in from")
+    require(isinstance(origin, str) and origin != target and origin.partition("/")[0] == target.partition("/")[0], "a move keeps the kind")
+    rewritten = value.get("content", {})
+    require(
+        isinstance(rewritten, dict) and all(content_key(old) and content_key(new) for old, new in rewritten.items()),
+        "move content maps each rewritten entry's fingerprint to its new one",
+    )
+
+
 def read_event(identity: str, value: Value) -> Record:
     require(event_key(identity), "invalid event file identity")
     require(isinstance(value, dict), "event must be a mapping")
     if not isinstance(value, dict):
         return Record({})
     operation = value.get("operation")
-    require(isinstance(operation, str) and operation in SPECIFIC, "event operation must be put, answer, remove or convert")
+    require(isinstance(operation, str) and operation in SPECIFIC, "event operation must be put, answer, remove, convert or move")
     if not isinstance(operation, str):
         return Record({})
     require(set(value) <= COMMON | SPECIFIC[operation], "unknown or inapplicable event member (id belongs only in the filename)")
@@ -178,6 +193,8 @@ def read_event(identity: str, value: Value) -> Record:
         read_answer(identity, value)
     if operation in {"remove", "convert"}:
         require(nonempty(value.get("reason")), "removal or conversion requires reason")
+    if operation == "move":
+        read_move(value, before, after)
     if operation == "put":
         require(all(ref is not None for ref in after.values()), "put cannot encode a whole-entry removal; use remove, answer or convert")
     if operation == "remove":

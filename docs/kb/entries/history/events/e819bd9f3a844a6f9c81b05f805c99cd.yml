@@ -1,0 +1,48 @@
+condition: effective
+supersedes: []
+operation: move
+where: unknown
+by: agent
+from: decision/slice-folder-holds
+before:
+  decision/area-folder-holds: 6674c9a77afa48248f7ca4c17a790270b1f0078cbaac2fb96a003933d15a89a0
+after:
+  decision/area-folder-holds: 6674c9a77afa48248f7ca4c17a790270b1f0078cbaac2fb96a003933d15a89a0
+content:
+  e9a1b38481b2127a929389fdf61773c686661874e0de0ca64ac020736cdc47c8: c657c463fa92f6c462e18b101acc5ededfe13da27d547deee25cfeb4e1088f11
+  2a84ec1684748f307e0ccd25c286d3746331f9db062136a2ebddc5d82e46de8a: 99c621adf30a737f14b4129213956bf58841e4db4adbb8bd52ce3207984f8fcd
+  897d220447ae444ae8e93cf5cbdbce03c57d994e83206cee792608151fad0ce9: a26618efe721c740a8ebf37f82bdacfbe0746459eb53d56ba5d9a733065014fb
+  feb9e758b52a6ded5fc992ec3fca8313cc2decb7c737c27cc30059e1d8b28838: 8878847bc6da4010090ad434ba48f452f5649cd2aa397ca4f808c3f18a1b8ca1
+  fae7501510097cac6639770bd1435273c7089ab06bdf43c91e352b93188578f0: 6674c9a77afa48248f7ca4c17a790270b1f0078cbaac2fb96a003933d15a89a0
+  09a0a6f92505b2a19e9fede8907c39aa1d0be4a2557105d1e3c18b4da897ea66: 7512677ffb93bd6a3ea2544cce383fb793a70d7f15e0a850944e3ab7cfed8e3d
+  49852dc2249ea066d05e8c31f91dad315d9365265306b78f75f459376da8951f: d335b445883264552090acc4e5753fffc38e2c0ed90024388fca19c0c044c797
+at: '2026-12-19T07:30:36.156666+00:00'
+base:
+  decision/area-folder-holds:
+    id: area-folder-holds
+    kind: decision
+    area: structure
+    says: "Where do an area's tests and skill text live: tests where the stack's idiom puts them under the area's name, everything inside the area's code folder, or as today?"
+    because:
+    - pain/scatter-loses-context
+    - pain/agents-collide
+    - decision/vertical-slices
+    - decision/slice-is-an-area
+    options:
+    - id: code-tests-skill
+      label: Code, tests and skill text in one folder per area, in each build stack
+    - id: code-and-tests
+      label: Tests inside the area's code folder in every stack, whatever its idiom; skill text stays in the one skills folder
+    - id: code-alone
+      label: Code alone; tests stay in one folder that is not grouped by area, and skill text in the skills folder
+    - id: not-now
+      label: 'Not now: folders stay as they are'
+    - id: tests-by-stack-idiom
+      label: The stack's layout wins; inside every stack folder the area gets its own subfolder or name; a skill takes an area's name only when one area owns it
+    proposal:
+      chose: tests-by-stack-idiom
+      why: Stack layouts are outside contracts, so the stack wins; splitting each stack folder by the area's name keeps an area's files together and apart from others, and a skill takes an area's name only when one area owns it.
+      heard: The prefix folder is a dimension; the stack's contract decides the layout, and an area splits it by name.
+follows:
+- event: ff0ffa281c804b7e8e3e3f30b6b469ba
+  target: decision/area-folder-holds

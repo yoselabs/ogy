@@ -143,7 +143,7 @@ def test_malformed_import_refuses_the_entire_save(tmp_path, fault):
         "orphan": "orphan history content file",
         "unknown-member": "unknown or inapplicable event member",
         "missing-said": "answer requires a live paraphrase in said",
-        "bad-operation": "event operation must be put, answer, remove or convert",
+        "bad-operation": "event operation must be put, answer, remove, convert or move",
     }
     assert any(expected[fault] in error.text for error in baseline.snapshot.errors), baseline.snapshot.errors
     before = contents(tmp_path)

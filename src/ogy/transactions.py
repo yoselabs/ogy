@@ -28,6 +28,7 @@ from ogy.model import (
 from ogy.mutations import lost_keys, operation_patch, require_placement_only, reserve_losses
 from ogy.part_ids import normalize_allocations, reuses_retired
 from ogy.protection import check_removed, protect_batch, validate_import_application
+from ogy.renames import rename_requests, renamed_snapshot
 from ogy.reservations import removed_identities
 from ogy.rules import Rule
 from ogy.transitions import transition_projection
@@ -44,6 +45,7 @@ class BatchPreview:
     preview_only: bool = True
     members: tuple[BatchMember, ...] = ()
     allocated: bool = False
+    moved: bool = False  # the batch renamed ids: the candidate already carries its move events
 
     @property
     def can_save(self) -> bool:
@@ -142,6 +144,36 @@ def member_finding(snapshot: Snapshot, error: ValueError | TypeError, subject: s
     return Finding(Rule.BATCH_SHAPE, subject, str(error), field_path=path, occurrence=(*occurrence, path), snapshot=snapshot.context)
 
 
+def member_list(batch: Value) -> list[Value]:
+    if not isinstance(batch, list):
+        shape_error("expected a list of batch members", "batch")
+    return batch
+
+
+def preview_renames(
+    snapshot: Snapshot,
+    members: list[Value],
+    inspection: Inspection,
+    renames: dict[str, str],
+    *,
+    saving: bool,
+    preview_only: bool,
+    base_findings: tuple[Finding, ...],
+) -> BatchPreview:
+    """A batch of id moves: inspected like any batch, then one renamed base checked as a candidate (and as storage when saving)."""
+    stale = (*check_inspection(snapshot, inspection), *(check_coverage(snapshot, members, inspection) if saving else ()))
+    if stale or base_findings:
+        return BatchPreview(None, (*stale, *base_findings))
+    candidate = renamed_snapshot(snapshot, renames)
+    checked = check(candidate, mode="candidate", inherited=snapshot)
+    if saving:
+        checked.extend(finding for finding in check(candidate, mode="storage") if finding.check == "R1")
+    findings = tuple(sorted(set(checked)))
+    if any(finding.check == "R1" for finding in findings):
+        return BatchPreview(None, findings)
+    return BatchPreview(candidate, findings, preview_only, moved=True)
+
+
 def preview_batch(
     snapshot: Snapshot,
     batch: Value,
@@ -162,8 +194,11 @@ def preview_batch(
         base_findings = check_base(snapshot) if saving else ()
         preview_only = not saving or not isinstance(batch, dict)
         batch, inspection = unpack_batch(batch)
-        if not isinstance(batch, list):
-            shape_error("expected a list of batch members", "batch")
+        batch = member_list(batch)
+        if (renames := rename_requests(batch)) is not None:
+            return preview_renames(
+                snapshot, batch, inspection, renames, saving=saving, preview_only=preview_only, base_findings=base_findings
+            )
         prepared = []
         for index, member in enumerate(batch):
             occurrence = ("batch", index)
