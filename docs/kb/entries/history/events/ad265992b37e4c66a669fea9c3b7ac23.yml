@@ -1,0 +1,87 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 9
+by: owner
+before:
+  decision/consumers-log-problems-too: b7f4a325e1bb964347867944d49ae8ca9000a011c5e777719f6420a0cfbd71a0
+after:
+  decision/consumers-log-problems-too: b7f4a325e1bb964347867944d49ae8ca9000a011c5e777719f6420a0cfbd71a0
+choice:
+  decision: decision/consumers-log-problems-too
+  option: skill-line
+said: Consumers get one line in the capture skill to record each problem they find.
+receipt:
+  cards:
+  - decision/problems-found-get-a-guard
+  - decision/consumers-log-problems-too
+  targets: {}
+  effects:
+    decision/problems-found-get-a-guard#pain-and-guard: a68b79f0ed5d145c8ba333a10d444a9ad5934cef34410435229fbe36ea0a260c
+    decision/problems-found-get-a-guard#friction-kind: 45b261a5dc58529025b7bbe1ffb3fb163190a371a01365170eb93ea78663da1f
+    decision/problems-found-get-a-guard#log-verb: f67c4529b49660e75553cc1f2d30d48026fb6ede3a67b5a2b3ed866934910570
+    decision/problems-found-get-a-guard#not-now: ada965d6e4241caa00e0c496e3f0ce0411c9f3ace6dc455edd9903cbc8df98e9
+    decision/consumers-log-problems-too#skill-line: 79dc3138e6336ff2abdb77018413d5587dc3931c227f67dba1696c9422771c41
+    decision/consumers-log-problems-too#seed-principle: f80b8f4f7cad14d8da619c3130b5c53b3e0d4a6c1afc3754003165830018b00c
+    decision/consumers-log-problems-too#own-agents-md: e0a1ab9a4d75c96354979c77473700b6f29ba2f376e0e3d9caaad5f164c9fd32
+    decision/consumers-log-problems-too#not-now: 3225f08147d36ee3e0500b5db6e52ee2a61372e163e2dd56553e70e76782f69e
+  authority:
+    decision/problems-found-get-a-guard:
+      owner: owner
+      grants: {}
+    decision/consumers-log-problems-too:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/problems-found-get-a-guard
+      lines:
+      - 'decision/problems-found-get-a-guard: "How does ogy keep the log of problems found while working, and make each one impossible to repeat by a program, not by a reader?"'
+      - '  Common effects: none'
+      - '  Option pain-and-guard: "No new kind: each problem found is a pain (one sentence, `find` first) and one decision citing it with because asks what prevents its class; its options are the candidate guards, each naming the refusal, check or test that would make it impossible, plus one option `unguardable` whose label gives the reason no program can see it and what a reader must then check; `not-now` is an option too. pain-owes-a-follower already lists a pain no decision cites as work" [proposed]'
+      - "    Proposal: {\"chose\": \"pain-and-guard\", \"heard\": \"He asked that every problem we find while fixing things be kept, and that each be assessed for a deterministic guard so the ontology itself would stop the same thing in future, since finding problems only by reading them with an LLM is a trap; and that ogy and its first consumers keep this log as part of how they work.\", \"why\": \"Fits fix-the-class (root cause named, prevented at the earliest step) and deterministic-first (a program checks what it can; a reader only the rest). It adds no kind, field, verb or file (earned-on-a-real-case, one-owner-per-fact): a pain already is the problem, a decision already holds options, a refused or unguardable option is recorded rather than dropped. Real cases, ledger rows 85-98: row 85 (card reopens: a stale chose) and 93 (answer-fork) name a refusal or property test; 88 and 94 (a kept rule or an answered build claims behaviour with no proof) name one check, a decision answered build
+        needs a proof; 89 (no reason at creation) names refusing at put; 95 and 96 (untracked ui, shared tmp) are about how work is done, guarded by the gate and the lane brief; 97 and 98 are plain bugs with a test. Rows found only by reading (86, 87, 91) show the cost of leaving them to a reader. Prior art opened: the poka-yoke article (error-proofing that prevents the mistake, warnings count too) and the Google SRE postmortem chapter (preventive actions tracked after an incident); neither gives a store, so this rests on the repo's own principles. The friction kind would copy a pain and a decision into one entry; the log verb would make a second store; the ledger file lives outside the repository.\"}"
+      - '    Reviewed option: {"id": "pain-and-guard", "label": "No new kind: each problem found is a pain (one sentence, `find` first) and one decision citing it with because asks what prevents its class; its options are the candidate guards, each naming the refusal, check or test that would make it impossible, plus one option `unguardable` whose label gives the reason no program can see it and what a reader must then check; `not-now` is an option too. pain-owes-a-follower already lists a pain no decision cites as work"}'
+      - '    Additional effects: none'
+      - '  Option friction-kind: "A new kind `friction` with the fields where, what, workaround, guard and status, one entry per problem"'
+      - '    Reviewed option: {"id": "friction-kind", "label": "A new kind `friction` with the fields where, what, workaround, guard and status, one entry per problem"}'
+      - '    Additional effects: none'
+      - '  Option log-verb: "A verb `ogy log` that appends a line (where, what, guard, status) to a log file kept in the repository"'
+      - '    Reviewed option: {"id": "log-verb", "label": "A verb `ogy log` that appends a line (where, what, guard, status) to a log file kept in the repository"}'
+      - '    Additional effects: none'
+      - "  Option not-now: \"Not now: the owner's ledger file stays the log and guards are raised ad hoc\""
+      - "    Reviewed option: {\"id\": \"not-now\", \"label\": \"Not now: the owner's ledger file stays the log and guards are raised ad hoc\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "checks", "because": ["decision/fix-the-class", "decision/deterministic-first", "pain/design-errors-pass-checks"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/consumers-log-problems-too
+      lines:
+      - 'decision/consumers-log-problems-too: "Do the first consumers of ogy, the ontology they start from and the ogy-capture skill, keep the same log of problems found, each with its guard question?"'
+      - '  Common effects: none'
+      - "  Option skill-line: \"The ogy-capture skill text says to write each problem found while capturing as a pain with its guard decision (the shape of decision/problems-found-get-a-guard), and the checker's work list shows it; `ogy init` seeds no principle, as decision/what-a-new-kb-starts-with chose\" [proposed]"
+      - "    Proposal: {\"chose\": \"skill-line\", \"heard\": \"He wants the first consumers, such as the AI factory capture, to keep the same log of problems as ogy does.\", \"why\": \"The skill is what every consumer already loads, so one text reaches all of them (one-owner-per-fact); a seeded principle would undo the answered choice that a product's constitution holds only that product's values. Depends on decision/problems-found-get-a-guard being answered pain-and-guard; if another option wins, this one is moot. Untested until an eval names it.\"}"
+      - "    Reviewed option: {\"id\": \"skill-line\", \"label\": \"The ogy-capture skill text says to write each problem found while capturing as a pain with its guard decision (the shape of decision/problems-found-get-a-guard), and the checker's work list shows it; `ogy init` seeds no principle, as decision/what-a-new-kb-starts-with chose\"}"
+      - '    Additional effects: none'
+      - "  Option seed-principle: \"`ogy init` also seeds the fix-the-class principle into every new product, so each consumer's constitution holds the rule; this replaces the part of decision/what-a-new-kb-starts-with that seeds no principle\""
+      - "    Reviewed option: {\"id\": \"seed-principle\", \"label\": \"`ogy init` also seeds the fix-the-class principle into every new product, so each consumer's constitution holds the rule; this replaces the part of decision/what-a-new-kb-starts-with that seeds no principle\"}"
+      - '    Additional effects: none'
+      - '  Option own-agents-md: "Each consumer writes the rule into its own AGENTS.md; ogy ships nothing"'
+      - '    Reviewed option: {"id": "own-agents-md", "label": "Each consumer writes the rule into its own AGENTS.md; ogy ships nothing"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: ogy keeps the log for itself and consumers decide alone"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: ogy keeps the log for itself and consumers decide alone"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "capture", "because": ["decision/fix-the-class", "decision/what-a-new-kb-starts-with"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: e22270ed075358159b95d114f1a60ae3611b9a883eac695409088eb06d6ebab6
+at: '2026-12-19T08:35:04.743671+00:00'
+binding: d8e964690a3aed6d7fe893a59b03318eee44b354d3d54e7158c8337ef21121f0
