@@ -1,0 +1,23 @@
+kind: decision
+id: claims-name-their-proof
+area: checks
+says: What stops a citation, a kept rule or an answered build from claiming code that is missing or does something else?
+because:
+- pain/claims-outrun-code
+- decision/fix-the-class
+- decision/deterministic-first
+options:
+- id: src-resolves
+  label: 'Build the source inspection (C1c): every `src` location must resolve to a file and symbol at the revision; an unresolved one is a repair finding in `ogy check` (`src/ogy/inspections.py`, `tests/test_v3_src_resolves.py`)'
+- id: rule-needs-proof
+  label: A rule or an answered 'build X' decision whose text says refuse, compute or print must carry a `proof` or reach link to a test or checker; without one its status computes as unbuilt and shows in `ogy check` (`src/ogy/rules.py`, `tests/test_v3_rules_need_proof.py`)
+- id: both
+  label: 'Both, as one family of checks: a `src` must resolve, and a behaviour claim must name its proof; one rule, one place, no second copy of either'
+- id: unguardable
+  label: 'Unguardable: whether prose says what the code does cannot be computed; a reader must judge the claim, a program only checks that a proof is named and resolves'
+- id: not-now
+  label: 'Not now: the problem is only written down; no guard is built'
+proposal:
+  chose: both
+  why: 'About 110 citations point at deleted v1 code and about 18 kept rules claim behaviour the code lacks; both are one class (a claim with no proof), so one check family closes it and an answered build that nothing proves (the id rename that three decisions required) shows as unbuilt too. Close second: rule-needs-proof alone, which leaves dead citations. Prior art not searched; recalled only.'
+  heard: Citations point at deleted code and kept rules claim behaviour that does not exist; the check for it was never built. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).
