@@ -1,0 +1,5 @@
+kind: pain
+id: gate-reads-untracked-files
+area: work-flow
+says: The gate failed on an untracked ui folder, while the commit hook's check ignored untracked files, so the two saw different trees.
+wanted: 'The gate and the hook read the same thing: the tree being committed.'

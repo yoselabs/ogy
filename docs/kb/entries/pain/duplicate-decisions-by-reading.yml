@@ -1,0 +1,5 @@
+kind: pain
+id: duplicate-decisions-by-reading
+area: kind-model
+says: Several decisions asking the same question were found only by a person reading them.
+wanted: Two decisions that set the same values or ask the same thing are shown before or after the write, not found by reading.

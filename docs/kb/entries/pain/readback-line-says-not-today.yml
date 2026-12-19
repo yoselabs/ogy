@@ -1,0 +1,5 @@
+kind: pain
+id: readback-line-says-not-today
+area: review
+says: The read-back prints a running total of recorded answers where the rule promises the answers recorded today.
+wanted: What the read-back prints is what the rule promises.

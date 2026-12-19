@@ -1,0 +1,24 @@
+kind: decision
+id: same-sets-pairs-flagged
+area: kind-model
+says: What stops two decisions that ask or set the same thing from standing side by side?
+because:
+- pain/duplicate-decisions-by-reading
+- decision/duplicate-decisions
+- decision/fix-the-class
+- decision/deterministic-first
+options:
+- id: build-shown-on-put
+  label: 'Build what decision/duplicate-decisions already answered: `ogy put` printing, for a created decision, those that name the same addresses or share the main words of its question, with a test (`src/ogy/cli_put.py`, `tests/test_v3_put_shows_similar.py`)'
+- id: pairs-check
+  label: '`ogy check` flags two decisions with options that set the same addresses to the same values, as work to merge or tell apart (`src/ogy/checks.py`, `tests/test_v3_same_sets_pairs.py`)'
+- id: both
+  label: 'Both: shown at the put, and flagged at the check for the ones already there'
+- id: unguardable
+  label: 'Unguardable: whether two questions mean the same cannot be computed; the program lists candidates, a reader says for each whether it is the same'
+- id: not-now
+  label: 'Not now: the problem is only written down; no guard is built'
+proposal:
+  chose: both
+  why: "Shown-on-put was answered but never built (see decision/claims-name-their-proof); it only sees new entries, so the pairs already standing need the check. Close second: build-shown-on-put alone. This leaves duplicate-decisions' own answer untouched. Prior art not searched; recalled only."
+  heard: Near-duplicate decisions on plugin system, glossary home, ontology ships and ids were found only by reading. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).
