@@ -13,6 +13,7 @@ from ogy.choices import check_choices
 from ogy.data import check_data
 from ogy.flows import FlowAnalysis, check_flow
 from ogy.forks import implicated
+from ogy.guards import check_guards
 from ogy.links import Finding, check_links, entry_findings, once_per_snapshot
 from ogy.reasons import check_reasons
 from ogy.rules import Rule
@@ -76,6 +77,7 @@ def plain_check(
     findings.extend(check_reasons(snapshot, analysis.flows))
     findings.extend(check_data(snapshot))
     findings.extend(check_choices(snapshot))
+    findings.extend(check_guards(snapshot))
     findings.extend(check_assignments(snapshot))
     findings.extend(check_approvals(snapshot))
     return sorted(set(findings))

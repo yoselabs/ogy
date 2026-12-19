@@ -32,7 +32,7 @@ SOL = Path("evals/T1-capture/sol/entries")
 
 def test_hint_registry_governs_every_built_variant():
     """Every remaining hint variant is nonblocking without an emit-site severity argument."""
-    families = {"C6b", "C7a", "C8a"}
+    families = {"C6b", "C7a", "C7b", "C8a"}
     for rule in Rule:
         finding = Finding(rule, "flow/launch", "Arbitrary text.", snapshot=Context())
         assert finding.hint == (rule.check in families)

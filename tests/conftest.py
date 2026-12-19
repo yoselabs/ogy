@@ -22,6 +22,13 @@ if TYPE_CHECKING:
 pytest_plugins = ["tests.v3_protection", "tests.session_timing", "tests.xdist_groups"]
 
 
+@pytest.fixture(autouse=True)
+def pains_need_no_guard_here(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The fixtures' pains are not about guards (C7b): the check is silent everywhere but in `tests/test_v3_guards.py`."""
+    if request.module.__name__.rsplit(".", 1)[-1] != "test_v3_guards":
+        monkeypatch.setattr("ogy.checks.check_guards", lambda _snapshot: [])
+
+
 @pytest.fixture
 def v3_root(tmp_path: Path) -> Path:
     root = tmp_path / "entries"
