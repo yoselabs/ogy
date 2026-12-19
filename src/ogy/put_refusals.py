@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 from ogy.assignments import effective_answers
 from ogy.links import Finding
+from ogy.proposed_words import refuse_proposed_words
 from ogy.reasons import foundational, grounded
 from ogy.rules import Rule
 
@@ -26,7 +27,7 @@ def refuse_slips(source: Snapshot, candidate: Snapshot, members: tuple[BatchMemb
         findings += reasonless_creations(candidate, [member for member in decisions if member.operation == "create"])
     if decisions:
         findings += stale_picks(source, candidate, decisions)
-    return findings
+    return [*findings, *refuse_proposed_words(source, candidate, tuple(touched))]
 
 
 def names(address: str, text: str) -> bool:
