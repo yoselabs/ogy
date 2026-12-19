@@ -8,6 +8,6 @@ options:
 - id: no
   label: No principle
 proposal:
-  chose: add
-  why: 'The owner asked for it in these words; it also answers why structure: true is dropped.'
+  chose: no
+  why: The owner chose no separate principle (2026-12-18).
   heard: Do not provide flexibility until it is proven to be really needed; put that principle in the knowledge base.
