@@ -1,0 +1,35 @@
+condition: effective
+supersedes: []
+operation: move
+where: unknown
+by: agent
+from: decision/slice-cut-is-measured
+before:
+  decision/area-cut-is-measured: a26618efe721c740a8ebf37f82bdacfbe0746459eb53d56ba5d9a733065014fb
+after:
+  decision/area-cut-is-measured: a26618efe721c740a8ebf37f82bdacfbe0746459eb53d56ba5d9a733065014fb
+content:
+  e9a1b38481b2127a929389fdf61773c686661874e0de0ca64ac020736cdc47c8: c657c463fa92f6c462e18b101acc5ededfe13da27d547deee25cfeb4e1088f11
+  2a84ec1684748f307e0ccd25c286d3746331f9db062136a2ebddc5d82e46de8a: 99c621adf30a737f14b4129213956bf58841e4db4adbb8bd52ce3207984f8fcd
+  897d220447ae444ae8e93cf5cbdbce03c57d994e83206cee792608151fad0ce9: a26618efe721c740a8ebf37f82bdacfbe0746459eb53d56ba5d9a733065014fb
+  feb9e758b52a6ded5fc992ec3fca8313cc2decb7c737c27cc30059e1d8b28838: 8878847bc6da4010090ad434ba48f452f5649cd2aa397ca4f808c3f18a1b8ca1
+  fae7501510097cac6639770bd1435273c7089ab06bdf43c91e352b93188578f0: 6674c9a77afa48248f7ca4c17a790270b1f0078cbaac2fb96a003933d15a89a0
+  09a0a6f92505b2a19e9fede8907c39aa1d0be4a2557105d1e3c18b4da897ea66: 7512677ffb93bd6a3ea2544cce383fb793a70d7f15e0a850944e3ab7cfed8e3d
+  49852dc2249ea066d05e8c31f91dad315d9365265306b78f75f459376da8951f: d335b445883264552090acc4e5753fffc38e2c0ed90024388fca19c0c044c797
+at: '2026-12-19T07:30:36.156526+00:00'
+base:
+  decision/area-cut-is-measured:
+    id: area-cut-is-measured
+    kind: decision
+    area: structure
+    says: One area is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one area, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it.
+    applies_to:
+    - parameter/pilot-commits
+    options:
+    - id: keep
+      label: 'Keep the rule: One area is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one area, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it.'
+    - id: drop
+      label: No such rule.
+follows:
+- event: 47bfe5130e514f8280dc4ba21637ca2e
+  target: decision/area-cut-is-measured

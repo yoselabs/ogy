@@ -1,0 +1,21 @@
+id: area-owns-its-interfaces
+kind: decision
+area: structure
+says: "Where do the commands, routes and pages of an area live in code: in the area's code folder and joined by one composition root, or in one folder per delivery form above the areas?"
+because:
+- pain/agents-collide
+- pain/code-speaks-another-language
+- decision/area-projection
+- decision/interface-area
+- decision/code-by-area
+options:
+- id: in-the-slice
+  label: "In the area's code folder: each area offers its own commands, routes and pages, and one composition root per delivery form only joins them"
+- id: shell-per-form
+  label: 'Above the areas: one folder per delivery form holds every command, route or page and calls into the areas'
+- id: not-now
+  label: 'Not now: commands, routes and pages stay where they are'
+proposal:
+  chose: in-the-slice
+  why: A new command or page then changes one area and one line of a root, and the root becomes the list a test reads to find a command, route or page no interface entry names.
+  heard: Each area defined the routes it exposes and a global router joined them; an area is a mini-product that exposes and consumes interfaces.

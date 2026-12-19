@@ -3,7 +3,7 @@ kind: decision
 area: structure
 says: Is an area's public surface one surface for every form, or are the changes shared and each form builds its own reads?
 because:
-- decision/slice-border-held
+- decision/area-border-held
 - pain/agents-decide-apart
 - decision/earned-on-a-real-case
 options:

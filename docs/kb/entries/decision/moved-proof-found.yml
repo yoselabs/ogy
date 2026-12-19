@@ -4,7 +4,7 @@ area: checks
 says: 'When a test that a proof names is moved or renamed, how is it found again: re-pointed by its stored hash as a code citation is, proposed only, or repaired by hand as today? — Merged rule: A proof item that names a test which is gone is looked for as a code citation is (`software/checks/rule/moved-citation-found`): the one test with the stored hash, new where it is found, is re-pointed by ogy and printed; a test of the same name with another body is a proposed place, a work row; several places or none are a work row. A proof that names no test is a check error only when the search finds no place.'
 because:
 - decision/moved-citation-found
-- decision/slice-folder-holds
+- decision/area-folder-holds
 - decision/fix-the-class
 - decision/error-first
 options:
