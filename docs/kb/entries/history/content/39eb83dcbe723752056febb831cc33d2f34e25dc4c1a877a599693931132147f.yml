@@ -1,0 +1,17 @@
+id: v3-switch-slices
+kind: decision
+area: kind-model
+says: Which phase 3 slices must be built before v3 replaces v1, and which wait until after the switch?
+because:
+- decision/v3-proposed-sections
+- decision/v3-answer-speaker
+options:
+- id: narrow
+  label: 'Before the switch: 22, 23 full, 24 to 26 narrowed, 28b read-back only, 30 as the switch gate; 27 and 29b after'
+- id: all
+  label: 'Keep the approved list: every slice 22 to 30 in full before the switch'
+- id: start-after-answer
+  label: Start the AI factory on a fresh v3 base after 22, 23, 28b read-back and a short 30; ogy itself switches after also a bounded 26 and the conversion; 24, 25, 27, 29b follow
+proposal:
+  chose: narrow
+  why: 'Nothing is lost: without slice 27 an agent answer without a grant waits for you; history keeps what 29b would search. Narrowed 24 to 26 keep pending notes, switches that name what they replace, and one authority rule.'

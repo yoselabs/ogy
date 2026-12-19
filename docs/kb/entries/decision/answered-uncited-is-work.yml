@@ -14,6 +14,6 @@ options:
 - id: decision-citation-does-not-clear
   label: 'Computed as today; a `because` from another decision does not clear it: only an entry it sets, a kind file, an entry that is no decision, or code'
 proposal:
-  chose: decision-citation-does-not-clear
-  why: Five answered decisions in software/structure hold facts no build read prints; a citation from another decision hides them.
+  chose: computed
+  why: The owner answered this card with computed.
   heard: Decisions are first-class; context holds only what a use case or stage needs.

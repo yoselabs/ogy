@@ -1,0 +1,17 @@
+id: smaller-next-step
+kind: decision
+area: kind-model
+says: Does the ontology get new kinds for environments, permissions or SLOs, or data fields, now, or first prove the existing kinds on real examples?
+options:
+- id: examples-first
+  label: 'No new kinds or data fields yet: one real SLO and one real permission with value, rule and guard; a Postgres to DynamoDB store change as a diff test on a small example kb; two text guards'
+- id: new-kinds
+  label: Add kinds for environments, permissions and SLOs, and data fields, now
+- id: no-rule
+  label: No new kinds or data fields yet; the existing kinds are proved on real examples first; this answer keeps it, no rule
+proposal:
+  chose: examples-first
+  why: Under rigid-where-checked a new kind must name the check that reads it; real examples show which checks fail to read what they need.
+  heard: Roll with the proposed smaller next step.
+because:
+- decision/rigid-where-checked

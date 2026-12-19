@@ -14,5 +14,5 @@ options:
 - id: entry-or-declared-file
   label: An answer that changes what an actor sees or what ogy depends on is stated by an entry that cites it with `because`; any other is cited by the text "decision <address>" in a file the repository lists in ogy.yml, read as plain text whatever its language
 proposal:
-  chose: any-tracked-file
-  why: The citation sits beside what was built, whatever the language; the Rust and TypeScript products ogy will prove need it too.
+  chose: entry-or-declared-file
+  why: The owner answered this card with entry-or-declared-file.

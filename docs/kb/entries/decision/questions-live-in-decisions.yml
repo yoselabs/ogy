@@ -10,5 +10,5 @@ options:
 - id: no-rule
   label: In the decision entry; a bead only mirrors; this answer keeps it, no rule
 proposal:
-  chose: in-decision
-  why: One home for each fact.
+  chose: no-rule
+  why: The owner answered this card with no-rule.

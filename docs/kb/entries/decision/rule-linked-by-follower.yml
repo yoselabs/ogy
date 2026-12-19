@@ -18,6 +18,6 @@ options:
 - id: no-rule
   label: Behaviour entries name their rules with `satisfies`, a rule names the data it constrains; the kind files say which kinds take each; this answer keeps it, no rule
 proposal:
-  chose: follower
-  why: One owner per link; show computes the other direction.
+  chose: no-rule
+  why: The owner answered this card with no-rule.
   heard: Probably A

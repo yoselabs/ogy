@@ -1,0 +1,15 @@
+id: area-word
+kind: decision
+area: language
+says: Is the folder under a layer still called an area, or domain, slice, module or context?
+options:
+- id: area
+  label: Keep area; avoid domain, slice, module and context
+- id: other
+  label: Rename it (domain, slice, module or context)
+- id: no-rule
+  label: Keep area; avoid domain, slice, module and context; this answer keeps it, no rule
+proposal:
+  chose: area
+  why: Area is plain, already in every address and command, and carries none of the meanings domain, module or context have in software.
+  heard: Fine with it

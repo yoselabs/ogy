@@ -23,6 +23,6 @@ options:
     decision/technology-agnostic:
       says: No part of the ontology names a programming language or a tool of one stack; a repository declares its own.
 proposal:
-  chose: technology
-  why: Your words name technology first and language as the least; the wider one also covers pytest and the .py file types.
+  chose: stack
+  why: The owner answered this card with stack.
   heard: No part of the ontology should be specific to Python or any other technology; at least it is language-agnostic

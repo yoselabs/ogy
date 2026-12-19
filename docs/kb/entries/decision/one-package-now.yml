@@ -10,5 +10,5 @@ options:
 - id: no-rule
   label: One package for now; revisit the split later; this answer keeps it, no rule
 proposal:
-  chose: one-package
-  why: No part of the engine has needed to stay free of the ontology so far.
+  chose: no-rule
+  why: The owner answered this card with no-rule.

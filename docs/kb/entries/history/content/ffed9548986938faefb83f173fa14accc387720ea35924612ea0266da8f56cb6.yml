@@ -1,0 +1,19 @@
+id: reference-cases
+kind: decision
+area: kind-model
+says: Does the repository keep one knowledge base per product ogy must describe, written before ogy is adopted there, and where?
+options:
+- id: examples-dir
+  label: A top-level folder examples/ with one knowledge base per case (task-loop, a2kay, healthcare as a sketch), written through ogy, and ogy's own docs/kb counted as the fourth. Each case lists what the ontology could not hold. One fixed list of competency questions sits beside them; every design pass answers each question per case. A sketch raises a question but proves no need alone
+- id: fixtures
+  label: Grow tests/fixtures/taskloop-fit and add fixtures for the other products
+- id: in-target-repos
+  label: 'No copies: adopt ogy in each product first and read its docs/kb'
+- id: no
+  label: No reference cases; ogy's own knowledge base stays the only case
+- id: start-small
+  label: 'examples/ as chosen, started small: the task loop first, and a simple pet shop storefront to find structural issues early; a2kay and the healthcare sketch later'
+proposal:
+  chose: examples-dir
+  why: A fixture pins what the checker does and must not move; a reference case is design input and must show misfits. Adopting first lets an unproved ontology shape three products.
+  heard: Try an examples directory that describes those projects before ogy is adopted in them.
