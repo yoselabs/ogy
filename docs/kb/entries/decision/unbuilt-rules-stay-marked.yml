@@ -1,0 +1,18 @@
+kind: decision
+id: unbuilt-rules-stay-marked
+area: removal
+says: About 18 kept rules claim behaviour the code does not do. Do they stay live, shown as unproven claims, as candidates to build later?
+because:
+- decision/deterministic-first
+- decision/one-owner-per-fact
+options:
+- id: mark-unbuilt
+  label: Keep them live; the checker (C7c) shows each as an unproven claim, and each is a candidate to build later
+- id: build-each
+  label: Build the missing behaviour for each now
+- id: withdraw
+  label: Withdraw them all
+proposal:
+  chose: mark-unbuilt
+  why: 'The program already computes which rules lack code (deterministic-first), and the owner still wants these rules, so showing the gap loses nothing. Close second: build-each.'
+  heard: The owner said about 18 kept rules claim behaviour the code does not do, and ruled they stay live, shown as unproven claims and candidates to build later.

@@ -1,0 +1,16 @@
+kind: decision
+id: twins-keep-one
+area: removal
+says: Seven sets of a rule and its question (or of two questions) say the same thing twice. Is one of each set kept, carrying the owner's answer and the citations, and the twin withdrawn?
+because:
+- decision/one-owner-per-fact
+- decision/fix-the-class
+options:
+- id: keep-one
+  label: "Keep one entry of each set, the one carrying the owner's answer and the citations, and withdraw the twin(s) with a reason, losing no answer and no citation. The sets: ogy-has-no-plugin-system + no-plugin-system; ogy-holds-business-logic-only + technical-code-in-shelf; workflow-start-is-computed + trigger-computed; software-ontology-ships-with-ogy + ontology-shipped-with-ogy; removed-id-is-recorded + removed-ledger-store; glossary-yaml-only + glossary-per-layer (glossary-is-in-the-ontology asks a different question, ontology membership, and stays); rename-is-a-move + permanent-ids + move-keeps-history + moving-entries"
+- id: keep-both
+  label: Keep every entry of every set as it is
+proposal:
+  chose: keep-one
+  why: 'One fact has one owner (one-owner-per-fact) and the owner wants one version of everything; a rule and the question that set it are two copies. Close second: keep-both.'
+  heard: The owner said seven rule-and-question pairs say the same thing twice, and ruled to keep one of each and withdraw the twin, losing no answer or citation (19 December 2026 round).

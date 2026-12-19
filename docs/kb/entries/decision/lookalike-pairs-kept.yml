@@ -1,0 +1,16 @@
+kind: decision
+id: lookalike-pairs-kept
+area: removal
+says: Eight pairs the similarity check flags ask different questions. Do they all stay as they are?
+because:
+- decision/one-owner-per-fact
+- decision/fix-the-class
+options:
+- id: keep-all
+  label: 'Keep all eight pairs: answer-that-builds-nothing/where-a-code-answer-lands; capability-realized-by-workflow/goal-realized-by-capability; capability-realizes-goal/workflow-realizes-many; fable-decides-citations/fable-decides-minds; fable-decides-citations/performer-of-ogy-steps-delegated; fable-decides-minds/performer-of-ogy-steps-delegated; interface-allows/interface-form; removal-end-line/what-a-removal-records'
+- id: merge-overlaps
+  label: Read each pair again and merge the parts that overlap into one entry
+proposal:
+  chose: keep-all
+  why: 'Each pair asks a different question, so no fact has two owners (one-owner-per-fact); merging would cost answers for no gain. Close second: merge-overlaps.'
+  heard: The owner said the eight pairs the similarity check flags ask different questions and ruled that they stay.
