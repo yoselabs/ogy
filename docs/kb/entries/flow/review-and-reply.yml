@@ -2,9 +2,6 @@ id: review-and-reply
 kind: flow
 area: review
 says: The agent shows the owner a review round of review cards and applies the owner's reply to it.
-src:
-- location: src/ogy/reply.py#reply
-  revision: unknown
 steps:
 - id: show
   who: actor/agent

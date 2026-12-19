@@ -1,0 +1,66 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  flow/call-a-tool: e612e71473cbd24f6f222c9977d69b2f315bedfec098a03ac777a3e2315c4a4b
+after:
+  flow/call-a-tool: a041599d3bb3d0751b0551206e83afc6f84d39cd0f61d7982bb9805e9189ce57
+base:
+  flow/call-a-tool:
+    id: call-a-tool
+    kind: flow
+    area: mcp
+    says: An MCP client calls an ogy tool and gets what the same CLI command returns.
+    src:
+    - location: src/ogy/mcp_server.py#_run_v3
+      revision: unknown
+    steps:
+    - id: call
+      who: actor/mcp-client
+      does: The client calls a tool with the command's arguments, and every tool also takes --repo, --rev and --ontology.
+      outcomes:
+      - id: call
+        label: Call the tool
+        to:
+          step: flow/call-a-tool#steps/run
+      mode: choice
+    - id: run
+      does: ogy runs the CLI command inside the MCP server's process and returns tables and records for an agent.
+      outcomes:
+      - id: unnamed-round
+        label: unnamed-round
+        to:
+          complete: The client gets a tool error with the reason.
+        when:
+          text: the tool is reply and names no round with --round
+      - id: error
+        label: error
+        to:
+          complete: The client gets a tool error with the reason.
+        when:
+          text: the command ends with a usage error, a refusal or not found (exit 2 to 4)
+          uses:
+          - parameter/exit-codes
+      - id: otherwise
+        label: otherwise
+        to:
+          complete: The client gets the exit code and the output.
+      mode: automatic
+    entries:
+    - id: start
+      kind: start
+      source: actor/mcp-client
+      to: flow/call-a-tool#steps/call
+    - id: mcp
+      kind: interaction
+      source: actor/mcp-client
+      to: flow/call-a-tool#steps/call
+      via: ogy mcp
+    because:
+    - pain/hand-edits-break-the-kb
+follows:
+- event: 079ef6a646e049fc9aad64353fad9349
+  target: flow/call-a-tool
+at: '2026-12-19T10:53:26.016229+00:00'

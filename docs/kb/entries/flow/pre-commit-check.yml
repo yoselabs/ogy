@@ -2,9 +2,6 @@ id: pre-commit-check
 kind: flow
 area: checks
 says: 'Every commit is made only when ogy check passes on the staged tree: a code rename can break a code: source without a knowledge-base change.'
-src:
-- location: src/ogy/init.py#HOOK
-  revision: unknown
 because:
 - decision/pre-commit-realizes
 steps:

@@ -2,9 +2,6 @@ id: check-a-land
 kind: flow
 area: checks
 says: 'With --landing, ogy also reports what blocks a land only: the terms the owner has not agreed to, an end no step reaches and a workflow nothing starts; with a base commit, also what that commit forbids changing.'
-src:
-- location: src/ogy/check.py#LANDING
-  revision: unknown
 because:
 - pain/kb-drifts-from-code
 steps:

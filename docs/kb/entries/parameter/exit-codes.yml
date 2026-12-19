@@ -3,7 +3,9 @@ kind: parameter
 area: mcp
 says: How a command ends; over MCP the codes 2 to 4 are tool errors.
 src:
-- location: src/ogy/verdict.py#Verdict
+- location: src/ogy/cli.py#run
+  revision: unknown
+- location: src/ogy/mcp_server.py#_run_v3
   revision: unknown
 value:
 - 0 ok

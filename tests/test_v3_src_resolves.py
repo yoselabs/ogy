@@ -7,8 +7,10 @@ import pytest
 from ogy.checks import check
 from ogy.model import EffectiveAnswer, Record
 from ogy.rules import Rule
-from ogy.snapshot import Snapshot
+from ogy.snapshot import Snapshot, load
 from ogy.src_inspection import markdown_anchors, python_symbols
+from ogy.storage import read_baseline
+from ogy.writer import save_batch
 
 if TYPE_CHECKING:
     from ogy.values import Value
@@ -144,3 +146,23 @@ def test_behaviour_claim_names_its_proof(tree, label, kwargs, expected):
 def test_unbuilt_is_a_hint_not_a_blocker(tree):
     finding = next(f for f in check(claim(tree, "put refuses")) if f.variant == Rule.UNPROVEN_CLAIM)
     assert finding.hint
+
+
+def test_a_write_saves_while_a_dead_src_stands(tree):
+    """The staged reload sits outside the work tree: it must read the candidate's sources, or every write is refused (R1)."""
+    (tree / ".git").mkdir()
+    root = tree / "kb"
+    seeded: Value = {
+        "members": [{"address": "actor/clerk", "create": {"area": "shop", "src": [{"location": "src/shop.py#top"}], "nature": "human"}}],
+        "inspection": {"absent": ["actor/clerk"]},
+    }
+    first = save_batch(root, read_baseline(root, bootstrap=True), seeded)
+    assert first.can_save, [(f.variant, f.text) for f in first.findings]
+    (tree / "src" / "shop.py").unlink()  # the code moved on: the citation is dead now
+    more: Value = {
+        "members": [{"address": "actor/cook", "create": {"area": "shop", "nature": "human"}}],
+        "inspection": {"absent": ["actor/cook"]},
+    }
+    result = save_batch(root, read_baseline(root), more)
+    assert result.can_save
+    assert load(root).entries["actor/cook"]

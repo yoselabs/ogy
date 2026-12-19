@@ -1,0 +1,7 @@
+id: entry
+kind: term
+area: capture
+says: 'What the product keeps of an entry: its sentence, its sources and whether the owner agreed to the sentence now on it, computed. — Merged term: One item of a kind with a permanent id; one file may hold many.'
+src:
+- location: src/ogy/status.py#Status
+  revision: unknown

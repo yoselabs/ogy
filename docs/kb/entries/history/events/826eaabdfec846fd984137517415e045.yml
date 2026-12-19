@@ -1,0 +1,41 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/claim-names-what-was-shown: 7b4efd4e92c26a3ca56a31354206aacfb2e780bbb7e959a35b49572472249890
+after:
+  decision/claim-names-what-was-shown: cb3ba6d899ff9509e183a32c765c8c5495e32878cfe6ef3ee0eeeda216cb3bfd
+base:
+  decision/claim-names-what-was-shown:
+    id: claim-names-what-was-shown
+    kind: decision
+    area: kind-model
+    says: An answer, a reply or an update of an entry names the fingerprint of what its writer was shown, options and their sets included; ogy refuses it when that changed.
+    src:
+    - location: src/ogy/seen.py#shown_print
+      revision: unknown
+    - location: src/ogy/seen.py#stale
+      revision: unknown
+    - location: src/ogy/put.py#unseen
+      revision: unknown
+    - location: src/ogy/writes.py#answer
+      revision: unknown
+    - location: src/ogy/reply.py#_stale
+      revision: unknown
+    applies_to:
+    - term/decision
+    options:
+    - id: keep
+      label: 'Keep the rule: An answer, a reply or an update of an entry names the fingerprint of what its writer was shown, options and their sets included; ogy refuses it when that changed.'
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: keep
+      heard: He said yes to all eight recommendations on write safety, this rule among them
+      why: A write made against what the writer was not shown could overwrite a change unseen.
+follows:
+- event: a1f0d5febc8d43878d60fe1bf84b390e
+  target: decision/claim-names-what-was-shown
+at: '2026-12-19T11:07:40.684637+00:00'

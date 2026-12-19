@@ -2,9 +2,6 @@ id: remove-entry
 kind: flow
 area: removal
 says: An agent removes an entry with a reason; ogy records it in the removed ledger when the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one, then deletes it.
-src:
-- location: src/ogy/removal.py#remove
-  revision: unknown
 steps:
 - id: ask
   who: actor/agent
@@ -65,3 +62,6 @@ entries:
   via: ogy remove <address> --why <why> [--to <replacement>]
 because:
 - pain/silent-drops
+src:
+- location: src/ogy/removal.py#remove
+  revision: unknown
