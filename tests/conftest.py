@@ -30,6 +30,13 @@ def pains_need_no_guard_here(request: pytest.FixtureRequest, monkeypatch: pytest
 
 
 @pytest.fixture(autouse=True)
+def fixtures_cite_no_real_source(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The fixtures' `src` places are invented (C1c): the inspection is silent everywhere but in `tests/test_v3_src_resolves.py`."""
+    if request.module.__name__.rsplit(".", 1)[-1] != "test_v3_src_resolves":
+        monkeypatch.setattr("ogy.checks.check_sources", lambda _snapshot: [])
+
+
+@pytest.fixture(autouse=True)
 def fixtures_ignore_put_refusals(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
     """The fixtures create reasonless decisions, null unnamed addresses and set an independent `chose` on purpose: the three put refusals
     are silent everywhere but in `tests/test_v3_put_refusals.py`."""

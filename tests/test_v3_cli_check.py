@@ -42,7 +42,7 @@ def test_check_help_changes_nothing(capsys):
     assert "--ready" in capsys.readouterr().out
 
 
-UNBUILT = "not checked: C1c source inspection (not built)"
+UNBUILT = "not checked: V1a evidence freshness (not built)"
 
 
 def test_ready_discloses_unbuilt_checks_when_the_repository_is_refused(tmp_path, capsys):
