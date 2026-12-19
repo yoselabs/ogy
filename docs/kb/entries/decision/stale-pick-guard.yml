@@ -1,0 +1,23 @@
+kind: decision
+id: stale-pick-guard
+area: review
+says: What stops a proposal from naming a pick that differs from the answer in force, so its card reopens?
+because:
+- pain/chose-lags-the-answer
+- decision/fix-the-class
+- decision/deterministic-first
+options:
+- id: refuse-stale-chose
+  label: '`ogy put` refuses a batch that leaves `proposal.chose` of a decision naming an option other than the answer in force on it, unless the same batch also changes the options or says why it asks again (a refusal in the put validation of `src/ogy/mutations.py`, tested in `tests/test_v3_answers.py`)'
+- id: answer-clears-chose
+  label: "`ogy answer` rewrites `proposal.chose` to the answered option in the same write (`src/ogy/cli_answer.py`); the agent's recommendation is then replaced by a program, not by a person"
+- id: reopen-ignores-chose
+  label: The reopen rule no longer reads `proposal.chose`; only a change of options, links or says reopens a card (`src/ogy/forks.py` or the review reopen test, with a test that a changed `chose` alone reopens nothing)
+- id: unguardable
+  label: "Unguardable: the agent's pick and the owner's answer are two facts a reader would have to compare each time; if the owner prefers the reopen as a signal, nothing is built and a reader must check chose after each answer"
+- id: not-now
+  label: 'Not now: the problem is only written down; no guard is built'
+proposal:
+  chose: refuse-stale-chose
+  why: "It catches the cause at the write that makes the card reopen, the earliest step (fix-the-class), and keeps a recommendation written by the agent only. Close second: reopen-ignores-chose, which removes the cause but hides a recommendation that really changed. Prior art not searched; recalled only, so no basis beyond the repo's own principles."
+  heard: Cards reopened by themselves because a recorded answer and the proposal's pick disagreed; asks for a program that refuses it. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).

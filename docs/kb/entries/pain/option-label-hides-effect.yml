@@ -1,0 +1,5 @@
+kind: pain
+id: option-label-hides-effect
+area: review
+says: An option labelled as removing one kind of entry actually set a glossary term to nothing, and only reading its sets showed it.
+wanted: What an option says it does is what its sets do, and the review card shows the difference before the answer.

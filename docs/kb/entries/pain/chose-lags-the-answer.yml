@@ -1,0 +1,5 @@
+kind: pain
+id: chose-lags-the-answer
+area: review
+says: A decision was answered but its proposal still named the old pick, and its card reopened itself 53 times.
+wanted: A recorded answer never leaves a card that asks again because of a stale recommendation.

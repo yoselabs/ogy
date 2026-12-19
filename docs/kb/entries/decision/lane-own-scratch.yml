@@ -1,0 +1,23 @@
+kind: decision
+id: lane-own-scratch
+area: work-flow
+says: What gives every lane its own scratch folder so parallel lanes cannot overwrite each other?
+because:
+- pain/lanes-share-tmp
+- decision/fix-the-class
+- decision/deterministic-first
+options:
+- id: scratch-recipe
+  label: A `just scratch <lane>` recipe creates a unique folder and prints its path; the lane brief template names it and nothing else (`justfile`, `docs/agents/working-with-agents.md`), with a test that two calls give two folders (`tests/shell/test_scratch.py`)
+- id: no-fixed-tmp
+  label: A test fails on any fixed path under the shared temp folder in `src/`, `tests/` or scripts, extending `tests/test_temp_leftovers.py`; it cannot see paths agents type by hand
+- id: brief-line
+  label: One line in the lane brief says to use its own folder; nothing checks it
+- id: unguardable
+  label: 'Unguardable: what an agent types in a shell command is not seen by any program; only the brief and a helper make the right path the easy one'
+- id: not-now
+  label: 'Not now: the problem is only written down; no guard is built'
+proposal:
+  chose: scratch-recipe
+  why: 'The collisions came from hand-typed paths in briefs, which the second option cannot see; a helper makes the right path the easy one. Close second: no-fixed-tmp, which guards code only. Prior art not searched; recalled only.'
+  heard: Parallel lanes overwrote each other's files in the shared temp folder. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).

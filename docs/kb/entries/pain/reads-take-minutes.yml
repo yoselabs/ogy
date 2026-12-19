@@ -1,0 +1,5 @@
+kind: pain
+id: reads-take-minutes
+area: cli
+says: '`ogy show`, `ogy check` and `ogy answer` take minutes because each call reloads the whole base, which makes every owner interaction slow (bead ogy-gdoa6).'
+wanted: A read or an answer takes seconds, however large the base.
