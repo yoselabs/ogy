@@ -1,0 +1,20 @@
+kind: decision
+id: consumers-log-problems-too
+area: capture
+says: Do the first consumers of ogy, the ontology they start from and the ogy-capture skill, keep the same log of problems found, each with its guard question?
+because:
+- decision/fix-the-class
+- decision/what-a-new-kb-starts-with
+options:
+- id: skill-line
+  label: The ogy-capture skill text says to write each problem found while capturing as a pain with its guard decision (the shape of decision/problems-found-get-a-guard), and the checker's work list shows it; `ogy init` seeds no principle, as decision/what-a-new-kb-starts-with chose
+- id: seed-principle
+  label: "`ogy init` also seeds the fix-the-class principle into every new product, so each consumer's constitution holds the rule; this replaces the part of decision/what-a-new-kb-starts-with that seeds no principle"
+- id: own-agents-md
+  label: Each consumer writes the rule into its own AGENTS.md; ogy ships nothing
+- id: not-now
+  label: 'Not now: ogy keeps the log for itself and consumers decide alone'
+proposal:
+  chose: skill-line
+  heard: He wants the first consumers, such as the AI factory capture, to keep the same log of problems as ogy does.
+  why: The skill is what every consumer already loads, so one text reaches all of them (one-owner-per-fact); a seeded principle would undo the answered choice that a product's constitution holds only that product's values. Depends on decision/problems-found-get-a-guard being answered pain-and-guard; if another option wins, this one is moot. Untested until an eval names it.

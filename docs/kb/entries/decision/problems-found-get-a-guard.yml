@@ -1,0 +1,22 @@
+kind: decision
+id: problems-found-get-a-guard
+area: checks
+says: How does ogy keep the log of problems found while working, and make each one impossible to repeat by a program, not by a reader?
+because:
+- decision/fix-the-class
+- decision/deterministic-first
+- pain/design-errors-pass-checks
+options:
+- id: pain-and-guard
+  label: 'No new kind: each problem found is a pain (one sentence, `find` first) and one decision citing it with because asks what prevents its class; its options are the candidate guards, each naming the refusal, check or test that would make it impossible, plus one option `unguardable` whose label gives the reason no program can see it and what a reader must then check; `not-now` is an option too. pain-owes-a-follower already lists a pain no decision cites as work'
+- id: friction-kind
+  label: A new kind `friction` with the fields where, what, workaround, guard and status, one entry per problem
+- id: log-verb
+  label: A verb `ogy log` that appends a line (where, what, guard, status) to a log file kept in the repository
+- id: not-now
+  label: "Not now: the owner's ledger file stays the log and guards are raised ad hoc"
+proposal:
+  chose: pain-and-guard
+  heard: He asked that every problem we find while fixing things be kept, and that each be assessed for a deterministic guard so the ontology itself would stop the same thing in future, since finding problems only by reading them with an LLM is a trap; and that ogy and its first consumers keep this log as part of how they work.
+  why: "Fits fix-the-class (root cause named, prevented at the earliest step) and deterministic-first (a program checks what it can; a reader only the rest). It adds no kind, field, verb or file (earned-on-a-real-case, one-owner-per-fact): a pain already is the problem, a decision already holds options, a refused or unguardable option is recorded rather than dropped. Real cases, ledger rows 85-98: row 85 (card reopens: a stale chose) and 93 (answer-fork) name a refusal or property test; 88 and 94 (a kept rule or an answered build claims behaviour with no proof) name one check, a decision answered build needs a proof; 89 (no reason at creation) names refusing at put; 95 and 96 (untracked ui, shared tmp) are about how work is done, guarded by the gate and the lane brief; 97 and 98 are plain bugs with a test. Rows found only by reading (86, 87, 91) show the cost of leaving them to a reader. Prior art opened: the poka-yoke article (error-proofing that prevents the mistake, warnings count too)
+    and the Google SRE postmortem chapter (preventive actions tracked after an incident); neither gives a store, so this rests on the repo's own principles. The friction kind would copy a pain and a decision into one entry; the log verb would make a second store; the ledger file lives outside the repository."
