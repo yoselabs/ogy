@@ -2,9 +2,6 @@ id: inspect
 kind: flow
 area: inspection
 says: An agent reads one entry, what a change reaches, the flow of a workflow, what changed between two commits, the work left and the anchors of a document.
-src:
-- location: src/ogy/ops.py#run_impact
-  revision: unknown
 because:
 - pain/decisions-go-back-and-forth
 steps:

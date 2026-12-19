@@ -2,9 +2,6 @@ id: decision
 kind: term
 area: review
 says: 'A decision as the product follows it, from a waiting question to an answered one. — Merged term: One question with its options, proposal and answers; a tracker only mirrors it.'
-src:
-- location: src/ogy/settle.py#Decision
-  revision: unknown
 states:
   question-waiting:
     says: No answer yet; the proposal's additions are built, its removals wait.
@@ -14,3 +11,6 @@ states:
 avoid:
 - settles
 - ?open
+src:
+- location: src/ogy/settle.py#Decision
+  revision: unknown

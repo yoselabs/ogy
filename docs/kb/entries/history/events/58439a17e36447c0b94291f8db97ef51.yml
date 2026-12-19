@@ -1,0 +1,26 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  term/review-round: 2c510a2b813029d30bc1b16bd041b6d2a999d05403b21583d97fef86f61e0e11
+after:
+  term/review-round: 9cbcb6de96add2f4a36c29e2eb78aaa2ee78e7f163623f9179c26a0412ec802e
+base:
+  term/review-round:
+    id: review-round
+    kind: term
+    area: review
+    says: 'Saved by id in the Git directory, where a reply finds it. — Merged term: The review cards one ogy review showed, kept so ogy reply answers exactly them.'
+    facts:
+      id:
+        says: The short id that ogy review prints and a reply names.
+      everything:
+        says: The round was shown with --all, so a bare yes is refused.
+      cards:
+        says: 'Each review card as shown: its label, the address, the sentence and its fingerprint.'
+follows:
+- event: 2982a72d299f43b0a17d1eee1e507131
+  target: term/review-round
+at: '2026-12-19T10:53:26.072706+00:00'

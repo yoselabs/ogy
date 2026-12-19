@@ -31,6 +31,7 @@ from ogy.publication_recovery import (
     validate_destinations,
 )
 from ogy.snapshot import Snapshot, base_path, entry_path, load_locked, working_paths
+from ogy.src_inspection import work_tree
 from ogy.storage_lock import lock_path, working_root
 lazy from ogy.links import Finding
 
@@ -79,6 +80,8 @@ def finding_meanings(findings: tuple[Finding, ...]) -> list[tuple[object, ...]]:
 def reload_candidate(root: Path, candidate: Snapshot, findings: tuple[Finding, ...], *, repository: Path | None = None) -> Snapshot:
     reloaded = load_locked(root, repository=repository, recover=False)
     reloaded.approval_claims = candidate.approval_claims
+    if reloaded.repository is None:  # a staged copy sits outside the work tree; its source checks read the candidate's
+        reloaded.repository = candidate.repository or work_tree(candidate.storage_root)
     if reloaded.errors:
         message = "serialized candidate cannot reload: " + "; ".join(error.text for error in reloaded.errors)
         raise ReloadRefusedError(message)

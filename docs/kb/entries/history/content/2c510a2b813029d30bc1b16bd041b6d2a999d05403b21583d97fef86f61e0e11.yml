@@ -1,0 +1,14 @@
+id: review-round
+kind: term
+area: review
+says: 'Saved by id in the Git directory, where a reply finds it. — Merged term: The review cards one ogy review showed, kept so ogy reply answers exactly them.'
+src:
+- location: src/ogy/rounds.py#Round
+  revision: unknown
+facts:
+  id:
+    says: The short id that ogy review prints and a reply names.
+  everything:
+    says: The round was shown with --all, so a bare yes is refused.
+  cards:
+    says: 'Each review card as shown: its label, the address, the sentence and its fingerprint.'
