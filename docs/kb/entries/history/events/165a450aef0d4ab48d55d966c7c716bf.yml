@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: f90f5c19d1be452b9b13495a5c624c0e
+  target: decision/code-facts-are-read-by-area
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/code-facts-are-read-by-area: daef1d43fe4966185d3b66fb8367ef0d0e90e008755e4243093027c2a9275cdb
+after:
+  decision/code-facts-are-read-by-area:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:12:27.192284+00:00'

@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: e6986f37b9da41dfb047dce17f8a80ee
+  target: decision/work-by-cause
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/work-by-cause: 941d8959bbcf888cedc55e9752d08f0514347a5aeaffadbc8d0f7a7e4ed047e4
+after:
+  decision/work-by-cause:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:12:27.286187+00:00'

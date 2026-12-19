@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 36274511a69f40aca337e304accd193d
+  target: decision/do-now-layer
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/do-now-layer: 30ff45b42484cd3b5f4fff1090d39562832945151fdfe0d9ceb2a0c1a2408fd8
+after:
+  decision/do-now-layer:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:12:27.200024+00:00'

@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 736e74d5df994207b5e50fffb07d766f
+  target: decision/trace-print
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/trace-print: 598655bb3a3e60028aef2dc8c97fbcd4a63e24c669b42844f4480829ac5f1aca
+after:
+  decision/trace-print:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:12:27.273703+00:00'

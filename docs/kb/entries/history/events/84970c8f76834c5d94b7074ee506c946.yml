@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 7285cdb0c75c4764b0a0ae53b4894653
+  target: decision/work-status-unserved
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/work-status-unserved: 3cbe3184df6fe8be0007cf473cb9e15a65c61e3a506313074e2f070e9e9a0fdc
+after:
+  decision/work-status-unserved:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:12:27.305364+00:00'

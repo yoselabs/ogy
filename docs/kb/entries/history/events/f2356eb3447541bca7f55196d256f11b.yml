@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: b3f28ce3c9ee4eaea82d406d05dba59a
+  target: decision/accept-all-skips-new-ai-entries
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/accept-all-skips-new-ai-entries: 76eb621add2b650188b6b23b64da02a9c1701fe620e1917e40873e82b8e388d8
+after:
+  decision/accept-all-skips-new-ai-entries:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:17:07.924623+00:00'

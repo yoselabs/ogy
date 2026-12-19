@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 8c442252cb5d4e92a912d7a75a5bf0b5
+  target: decision/area-named-like-the-product-is-an-error
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/area-named-like-the-product-is-an-error: 927296fb258fffd0c54234d37e8d8cd978821b00a2fe4e5173b83a8e3e01e853
+after:
+  decision/area-named-like-the-product-is-an-error:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:12:27.185310+00:00'

@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 932a4a2caa034405951abeefc9d5fda4
+  target: decision/no-n-keeps-the-sentence-built
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/no-n-keeps-the-sentence-built: aef91c944842af23f0592f4ce4ade85e9c41236c7527815fe19e480a586bb9f3
+after:
+  decision/no-n-keeps-the-sentence-built:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:12:27.232834+00:00'

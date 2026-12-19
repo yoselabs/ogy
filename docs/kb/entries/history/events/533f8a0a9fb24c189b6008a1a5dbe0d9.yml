@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: b7db9ab187134cbb842ba9a76fa43eed
+  target: decision/init-hook-owner
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/init-hook-owner: dcd20cc0d5e65ea2bdd8b898ba253fa14423a27bc735ef3b16e0e12e6dd688ac
+after:
+  decision/init-hook-owner:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:17:07.982999+00:00'

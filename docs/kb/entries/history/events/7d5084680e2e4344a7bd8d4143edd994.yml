@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 08b54e76b16e455896d2601a7ad5518f
+  target: decision/split-the-ontology-area
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/split-the-ontology-area: e6de4e14c4d16414186fae91817851521b2527b07fe27035e226779a2e8a0ff2
+after:
+  decision/split-the-ontology-area:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:17:08.020529+00:00'

@@ -1,0 +1,17 @@
+condition: effective
+supersedes:
+- event: 37087cd2486e4e08953872185bc45cbd
+  target: decision/re-ask-cites-a-later-answer
+  fields: []
+- event: 0fb842a4060f4e49928b1eb7f5db236a
+  target: decision/re-ask-cites-a-later-answer
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/re-ask-cites-a-later-answer: 4890c7bb0b577a93a79b21e72026d1cd47ad55b0ed7b5eb8b5056897d20722db
+after:
+  decision/re-ask-cites-a-later-answer:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:12:27.265582+00:00'

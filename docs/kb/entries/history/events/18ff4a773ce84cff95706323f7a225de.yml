@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 7bb5093c4e24422299868357e684f511
+  target: decision/unused-values
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/unused-values: d721c98c1b7ff75db915a765728962fddf062f4fb9f9166697af442c4492ef36
+after:
+  decision/unused-values:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:17:08.033373+00:00'

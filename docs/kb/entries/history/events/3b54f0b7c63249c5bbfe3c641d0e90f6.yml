@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 7a2038d6220944dca701e4b72332244c
+  target: decision/glossary-agreed-by-page
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/glossary-agreed-by-page: 86271f8798f89f5cfac6239c2885e2ebf238b3515726d0692dd43040550f2962
+after:
+  decision/glossary-agreed-by-page:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:12:27.206460+00:00'

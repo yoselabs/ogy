@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 198a2d72678e4c7bac880d3908a6b123
+  target: decision/ai-sentence-yes
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/ai-sentence-yes: b881ffab678ce2381c69d63ee55b528369784df0cc72e9868cfc3af2fd40a7ee
+after:
+  decision/ai-sentence-yes:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:17:07.930147+00:00'

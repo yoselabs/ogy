@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 3ad701da7a8a47efb438e2aee4e1b046
+  target: decision/answered-uncited-is-work
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/answered-uncited-is-work: 56725a00715ed20a7aee4e95b0ca09dcaf714ed42b29a256302def190fa2d731
+after:
+  decision/answered-uncited-is-work:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:17:07.938032+00:00'

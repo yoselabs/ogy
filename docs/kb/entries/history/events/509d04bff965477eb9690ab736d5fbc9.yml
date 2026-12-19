@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: e7a5e2a428a44099b9cc5dede49a9e2b
+  target: decision/note-follow-up
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/note-follow-up: 9ab66c062aaacdf0e5c6fab4da6755e9a34e286d57c3082b86711ab5bc2873e8
+after:
+  decision/note-follow-up:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:17:07.996633+00:00'

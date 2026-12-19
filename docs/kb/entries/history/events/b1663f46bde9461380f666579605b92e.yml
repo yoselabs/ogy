@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: c27e1e50513048bf94070279bbcf1eb1
+  target: decision/why-own-letter
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/why-own-letter: 18d813888294a6f5f73036ca0d54a84e538535d9ccd4b7b562fb98dd78bf5082
+after:
+  decision/why-own-letter:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:17:08.040673+00:00'

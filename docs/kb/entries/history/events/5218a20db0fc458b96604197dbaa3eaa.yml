@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: a4a769b1d47e46c3b8ccb05e417ff24d
+  target: decision/a-reading-needs-its-own-yes
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/a-reading-needs-its-own-yes: 709eaf7dc0f610ac306465ed16235265f5c3c9d8e300eb0f2d3551f6225d0587
+after:
+  decision/a-reading-needs-its-own-yes:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:17:07.918724+00:00'

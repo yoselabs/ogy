@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 33a903268d6849b988e8a41aa2b4d625
+  target: decision/first-lines-are-baseline
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/first-lines-are-baseline: 0a569b46a8ce25046526f57e165fe684ebaefe912a713f67bcb2fcbeac1ba6b2
+after:
+  decision/first-lines-are-baseline:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:17:07.962329+00:00'

@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 94b62a187ba142399a1d4e95304f0aef
+  target: decision/kind-guidance
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/kind-guidance: 0bda34cc75dd4669be6f7d030dd5d3f1a9e6e31c3fb6f1157714f0ec3109831b
+after:
+  decision/kind-guidance:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:17:07.989775+00:00'

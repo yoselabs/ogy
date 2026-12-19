@@ -1,0 +1,17 @@
+condition: effective
+supersedes:
+- event: 2f1f01e956de43f5b1526021f6928e24
+  target: decision/owner-words-logged-first
+  fields: []
+- event: bd4e0d20d8594321b320eed73a9c0fb0
+  target: decision/owner-words-logged-first
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/owner-words-logged-first: be052249e7a1f2445712df4d550157a71ef061e882e958751abe0e5c7a8d5630
+after:
+  decision/owner-words-logged-first:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:17:08.002858+00:00'
