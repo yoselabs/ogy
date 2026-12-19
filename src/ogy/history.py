@@ -15,7 +15,7 @@ from ogy.field_fills import bind_options
 from ogy.fingerprints import fingerprint
 from ogy.history_chain import validate_chains
 from ogy.history_events import content_key, read_event, references, require
-from ogy.history_moves import followed
+from ogy.history_moves import followed, rewritten_content
 from ogy.identities import collision_key, validate_identity
 from ogy.model import Record, Value, record_data, same_literal, validate_entry
 from ogy.path_inspection import HISTORY_GROUPS
@@ -273,7 +273,7 @@ def validate_history(history: History, entries: dict[str, Record], *, forks: dic
             validate_area_members(raw.events[event_id], option, raw, entries)
     for key, entry in history.content.items():
         read_content(key, record_data(entry))
-    require(history.content.keys() <= used, "orphan history content file")
+    require(history.content.keys() <= used | set(rewritten_content(history.stored_events).values()), "orphan history content file")
     edges = precedence(index)
     require(not cyclic_components(edges), "history conflict: ambiguous before/after fork cycle")
     closure = {key: reachable({key}, edges) for key in edges}

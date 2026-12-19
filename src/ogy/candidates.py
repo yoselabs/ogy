@@ -116,7 +116,8 @@ def creations(history: History, *, excluded: set[str] | frozenset[str] = frozens
         (item.text("event"), item.text("target"))
         for key, event in history.events.items()
         if key not in excluded
-        if event.text("operation") == "answer" and event.text("condition") != "pending"
+        if (event.text("operation") == "answer" and event.text("condition") != "pending")
+        or (event.text("operation") == "remove" and event.child("content").data)  # a withdrawal that names its question
         for item in event.records("supersedes")
         if item.value("fields") in ([], [[]])
     }
@@ -214,3 +215,20 @@ def option_snapshot(
         history=history,
         hypothetical=True,
     )
+
+
+def without_set(data: dict[str, Value], rule: str) -> dict[str, Value]:
+    """An entry's data with `rule` out of every option's `sets`; an option left setting nothing loses the field."""
+    result = dict(data)
+    options = data.get("options")
+    if isinstance(options, list):
+        kept: list[Value] = []
+        for option in options:
+            sets = option.get("sets") if isinstance(option, dict) else None
+            if isinstance(option, dict) and isinstance(sets, dict) and rule in sets:
+                rest = {key: value for key, value in sets.items() if key != rule}
+                kept.append({key: value for key, value in option.items() if key != "sets"} | ({"sets": rest} if rest else {}))
+            else:
+                kept.append(option)
+        result["options"] = kept
+    return result

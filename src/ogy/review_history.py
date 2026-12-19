@@ -10,7 +10,7 @@ from ogy.assignments import answer_states, effective_answers, effective_snapshot
 from ogy.candidates import decision_body
 from ogy.field_fills import bind_options
 from ogy.fingerprints import fingerprint
-from ogy.history_moves import rewritten_content
+from ogy.history_moves import rewritten_content, withdrawn_with_content
 from ogy.inspections import binding_value
 from ogy.model import Record, ShapeError, Value, record_data, same_literal
 from ogy.readiness import exact
@@ -106,13 +106,18 @@ def dependency_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAn
     reasons: set[str] = set()
     previous = retained_targets(event, address)
     current_targets = question_targets(active, entry)
+    rewritten = rewritten_content(snapshot.history.stored_events)
+    withdrawn = withdrawn_with_content(snapshot.history.stored_events) - snapshot.entries.keys()
+    previous, current_targets = previous - withdrawn, current_targets - withdrawn
+    reviewed = previous
+    if fingerprint(record_data(entry)) in rewritten.values():
+        previous = previous | current_targets  # the question took over what a withdrawn rule applied to
     if current_targets != previous:
         old_members: list[Value] = [*sorted(previous)]
         new_members: list[Value] = [*sorted(current_targets)]
         reasons.add(f"dependency membership changed since {answer.id}: {exact(old_members)} -> {exact(new_members)}")
     written = set(event.child("after").data) - {address}
-    rewritten = rewritten_content(snapshot.history.stored_events)
-    for target in sorted(previous):
+    for target in sorted(reviewed):
         if target == address:
             continue
         expected_ref = event.child("receipt").child("targets").value(target)

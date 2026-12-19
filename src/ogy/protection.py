@@ -75,12 +75,18 @@ def check_history(
                     item.target,
                     f"imported answer would replace live content outside its recorded transition: {item.target}"
                     if restores_live and unchanged
-                    else "direct replacement of approved meaning",
+                    else replacement_text(item.decision, item.target, candidate),
                     decision=item.decision,
                     path=".".join(item.path),
                 )
             )
     return findings
+
+
+def replacement_text(decision: str, target: str, candidate: Snapshot) -> str:
+    """A withdrawn target an answer prescribes is refused as replacing approved meaning; say how its question is named."""
+    text = "direct replacement of approved meaning"
+    return text if target in candidate.entries else f"{text}; withdraw {target} with set_by: {decision} to keep that answer in force"
 
 
 def check_removed(snapshot: Snapshot, members: list[Value]) -> tuple[Finding, ...]:
