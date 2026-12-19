@@ -1,0 +1,23 @@
+kind: decision
+id: project-opens-ready
+area: setup
+says: What proves that a freshly cloned project has ogy at hand with no setup step before an agent can use the knowledge base?
+because:
+- pain/setup-before-use
+- decision/fix-the-class
+- decision/deterministic-first
+options:
+- id: fresh-clone-test
+  label: A test copies a fixture repository holding only tracked files into an empty directory, runs the command its `.mcp.json` names for the ogy server, and fails unless the tool list answers with no install step (`tests/contracts/test_v3_tool_list.py` extended)
+- id: init-check
+  label: '`ogy check` reports a repair when a base has no `.mcp.json` entry that starts ogy the way `ogy init` writes it, so a project that lost the entry is told at once (`src/ogy/checks.py`)'
+- id: both
+  label: 'Both, as one family: the check tells a project it lost its entry, the test proves the entry works from a clone; one rule, one place'
+- id: unguardable
+  label: "Unguardable: a person's machine may lack the tool the entry starts (uv); a program in the repository cannot see it, so the README must name the one prerequisite and a reader must check it"
+- id: not-now
+  label: 'Not now: the problem is only written down; no guard is built'
+proposal:
+  chose: both
+  why: 'The ontology already ships with ogy and `.mcp.json` is committed, so the pain is held today by habit, not by a check; a clone that loses the entry would fail only when an agent tries. Test and check are computed from tracked files. The machine prerequisite stays unguardable and is named, not hidden. Close second: init-check alone, which does not prove the entry runs. Prior art not searched; recalled only, no new mechanism.'
+  heard: After cloning a project a person must set tools up before an agent can use the knowledge base; found by the coordinator (checker C7b), not said by the owner as a task.

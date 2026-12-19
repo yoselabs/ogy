@@ -152,14 +152,17 @@ def test_a_write_saves_while_a_dead_src_stands(tree):
     """The staged reload sits outside the work tree: it must read the candidate's sources, or every write is refused (R1)."""
     (tree / ".git").mkdir()
     root = tree / "kb"
-    seeded = {
+    seeded: Value = {
         "members": [{"address": "actor/clerk", "create": {"area": "shop", "src": [{"location": "src/shop.py#top"}], "nature": "human"}}],
         "inspection": {"absent": ["actor/clerk"]},
     }
     first = save_batch(root, read_baseline(root, bootstrap=True), seeded)
     assert first.can_save, [(f.variant, f.text) for f in first.findings]
     (tree / "src" / "shop.py").unlink()  # the code moved on: the citation is dead now
-    more = {"members": [{"address": "actor/cook", "create": {"area": "shop", "nature": "human"}}], "inspection": {"absent": ["actor/cook"]}}
+    more: Value = {
+        "members": [{"address": "actor/cook", "create": {"area": "shop", "nature": "human"}}],
+        "inspection": {"absent": ["actor/cook"]},
+    }
     result = save_batch(root, read_baseline(root), more)
     assert result.can_save
     assert load(root).entries["actor/cook"]

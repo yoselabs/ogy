@@ -4,6 +4,7 @@ area: checks
 says: What stops a citation, a kept rule or an answered build from claiming code that is missing or does something else?
 because:
 - pain/claims-outrun-code
+- pain/built-is-unknown
 - decision/fix-the-class
 - decision/deterministic-first
 options:

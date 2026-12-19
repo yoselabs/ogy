@@ -130,9 +130,25 @@ def dependency_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAn
         current_ref = None if is_missing(value) else fingerprint(value)
         if isinstance(expected_ref, str):  # a move rewrote the citation only: the reviewed content is its rewritten form
             expected_ref = rewritten.get(expected_ref, expected_ref)
-        if current_ref != expected_ref:
+        if current_ref != expected_ref and not reason_only_change(snapshot, event, target, expected_ref, value):
             reasons.add(f"{target} changed since {answer.id}")
     return reasons
+
+
+def reason_only_change(snapshot: Snapshot, event: Record, target: str, expected_ref: Value, current: Value) -> bool:
+    """A cited whole entry whose only difference from its stored image is `because` is the same thing cited."""
+    root = target.partition("#")[0]
+    image = event.child("before").value(root)  # the stored record's own fingerprint; the receipt's covers its effective view
+    if target != root or not isinstance(image, str) or not isinstance(expected_ref, str) or not isinstance(current, dict):
+        return False
+    try:
+        stored = snapshot.history.resolve(root, image, snapshot.entries)
+    except ValueError:
+        return False
+    restored = {key: value for key, value in current.items() if key != "because"}
+    if "because" in stored:
+        restored["because"] = stored["because"]
+    return fingerprint(restored) == expected_ref
 
 
 def review_selection(snapshot: Snapshot) -> tuple[str, ...]:
