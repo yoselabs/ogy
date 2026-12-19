@@ -1,6 +1,7 @@
 """Mutable fixture patches use the typed effects accessor, preserving deletion null."""
 
 import json
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from shutil import copy2, copytree
@@ -85,9 +86,11 @@ def synthetic_answer(snapshot, address, chose, *, identity, pending):
             result_ref = fingerprint(record_data(result))
             after[target] = result_ref
             retained[result_ref] = Record(record_data(result), readonly=True)
+    # A rewritten fixture event must not follow its own earlier version.
+    others = History({key: value for key, value in snapshot.history.events.items() if key != identity}, snapshot.history.content)
     event = fixture_event(
         event_bases(
-            snapshot,
+            replace(snapshot, history=others),
             {
                 "operation": "answer",
                 "where": "unknown",

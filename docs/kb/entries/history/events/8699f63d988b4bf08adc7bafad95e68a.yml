@@ -1,0 +1,104 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/every-reply-is-a-message: 0261fe03becff9830e7ad92295aa6499a73de8ea422f2775af8df501e12f8fb4
+after:
+  decision/every-reply-is-a-message: 0261fe03becff9830e7ad92295aa6499a73de8ea422f2775af8df501e12f8fb4
+choice:
+  decision: decision/every-reply-is-a-message
+  option: settled
+  fills: {}
+said: settled by no-stored-words, which he kept
+receipt:
+  cards:
+  - decision/every-reply-is-a-message
+  targets:
+    decision/agreement-lives-on-the-entry: 777e118a74845769274202177150bce2b3cfce4bf67cf277e60395113ee274a5
+    decision/no-stored-words: 67a52211ce5dc5cf901398bd36003d98c96a258a4cb4559208ad90d506ed4d78
+    flow/store-words: f837c8364787375d87dde84e5d18c235b0814710ed40cd5f843b5086e3e15375
+  effects:
+    decision/every-reply-is-a-message#messages: 2124c714e18f7e40c3a2fc3e428710261c2e0507a870b5f0bee1e46890b0809f
+    decision/every-reply-is-a-message#paraphrase: 30ab77de93897f9d7f419b57c29bed06d42780a0585dc5847dda85a08cd2ce13
+    decision/every-reply-is-a-message#settled: 4d2453dc564ca61e17c3c497169a30047f7c14c335bbd08dc9e3b492ef2ce2bf
+  authority:
+    decision/every-reply-is-a-message:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/every-reply-is-a-message
+      lines:
+      - 'decision/every-reply-is-a-message: "How does ogy keep what the owner said?"'
+      - '  Common effects: none'
+      - '  Option messages: "Every reply is stored whole and once as a message, never edited, and cited by answers and agreements"'
+      - "    Reviewed option: {\"id\": \"messages\", \"label\": \"Every reply is stored whole and once as a message, never edited, and cited by answers and agreements\", \"sets\": {\"decision/agreement-lives-on-the-entry\": null, \"decision/no-stored-words\": null, \"flow/store-words\": {\"says\": \"The owner's words are stored verbatim as a message when they are said, and answers and agreements cite that message.\", \"src\": [{\"location\": \"src/ogy/writes.py#message\", \"revision\": \"unknown\"}]}}}"
+      - "    decision/agreement-lives-on-the-entry: {\"area\": \"writes\", \"id\": \"agreement-lives-on-the-entry\", \"kind\": \"decision\", \"options\": [{\"id\": \"keep\", \"label\": \"Keep the rule: A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it.\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}], \"says\": \"A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it.\"} -> remove entry"
+      - "    decision/no-stored-words: {\"area\": \"capture\", \"id\": \"no-stored-words\", \"kind\": \"decision\", \"options\": [{\"id\": \"keep\", \"label\": \"Keep the rule: ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated).\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}], \"says\": \"ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated).\"} -> remove entry"
+      - "    flow/store-words.says: \"When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.\" -> \"The owner's words are stored verbatim as a message when they are said, and answers and agreements cite that message.\""
+      - '    flow/store-words.src: [{"location": "src/ogy/writes.py#said", "revision": "unknown"}] -> [{"location": "src/ogy/writes.py#message", "revision": "unknown"}]'
+      - '  Option paraphrase: "No messages or quotes: an answer and an agreement keep a short paraphrase, who, when and where"'
+      - "    Reviewed option: {\"id\": \"paraphrase\", \"label\": \"No messages or quotes: an answer and an agreement keep a short paraphrase, who, when and where\", \"sets\": {\"decision/agreement-lives-on-the-entry\": {\"says\": \"A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it.\"}, \"decision/no-stored-words\": {\"says\": \"ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated).\"}, \"flow/store-words\": {\"says\": \"When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.\", \"src\": [{\"location\": \"src/ogy/writes.py#said\", \"revision\": \"unknown\"}]}}}"
+      - "    decision/agreement-lives-on-the-entry.says: unchanged \"A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it.\""
+      - "    decision/no-stored-words.says: unchanged \"ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated).\""
+      - '    flow/store-words.says: unchanged "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back."'
+      - '    flow/store-words.src: unchanged [{"location": "src/ogy/writes.py#said", "revision": "unknown"}]'
+      - '  Option settled: "Settled by decision/no-stored-words, which the owner kept; this question repeats it and nothing is set" [proposed]'
+      - '    Proposal: {"chose": "settled", "why": "Owner chose to drop this card: decision/no-stored-words already answers it and the owner kept that answer."}'
+      - '    Reviewed option: {"id": "settled", "label": "Settled by decision/no-stored-words, which the owner kept; this question repeats it and nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes"}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - "    decision/agreement-lives-on-the-entry: {\"area\": \"writes\", \"effective\": [], \"id\": \"agreement-lives-on-the-entry\", \"kind\": \"decision\", \"says\": \"A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it.\"}"
+      - "    decision/no-stored-words: {\"area\": \"capture\", \"effective\": [], \"id\": \"no-stored-words\", \"kind\": \"decision\", \"says\": \"ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated).\"}"
+      - '    flow/store-words: {"area": "capture", "because": ["pain/guesses-look-decided"], "entries": [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/store-words#steps/record"}], "id": "store-words", "kind": "flow", "says": "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.", "src": [{"location": "src/ogy/writes.py#said", "revision": "unknown"}], "steps": [{"does": "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said.", "id": "record", "mode": "choice", "outcomes": [{"id": "record", "label": "Record", "to": {"complete": "The paraphrase is shown to the owner in the read-back."}}], "who": "actor/agent"}]}'
+      targets:
+      - decision/agreement-lives-on-the-entry
+      - decision/no-stored-words
+      - flow/store-words
+  meaning: 745e257cab77c1af32aa5608ec0a4877df951d4c10d0f078a8e3ce402575f3cb
+base:
+  decision/every-reply-is-a-message:
+    id: every-reply-is-a-message
+    kind: decision
+    area: writes
+    says: How does ogy keep what the owner said?
+    options:
+    - id: messages
+      label: Every reply is stored whole and once as a message, never edited, and cited by answers and agreements
+      sets:
+        decision/no-stored-words:
+        decision/agreement-lives-on-the-entry:
+        flow/store-words:
+          says: The owner's words are stored verbatim as a message when they are said, and answers and agreements cite that message.
+          src:
+          - location: src/ogy/writes.py#message
+            revision: unknown
+    - id: paraphrase
+      label: 'No messages or quotes: an answer and an agreement keep a short paraphrase, who, when and where'
+      sets:
+        decision/no-stored-words:
+          says: "ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated)."
+        decision/agreement-lives-on-the-entry:
+          says: "A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it."
+        flow/store-words:
+          says: When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.
+          src:
+          - location: src/ogy/writes.py#said
+            revision: unknown
+    - id: settled
+      label: Settled by decision/no-stored-words, which the owner kept; this question repeats it and nothing is set
+    proposal:
+      chose: settled
+      why: 'Owner chose to drop this card: decision/no-stored-words already answers it and the owner kept that answer.'
+follows:
+- event: 03f604617ff4d68b06a0833cc317dad5
+  target: decision/every-reply-is-a-message
+at: '2026-12-19T03:37:35.799106+00:00'
+binding: ad4a2df29bd9c9685807556f86aea128b53a63e4003090e1b76da476a59c0e62
