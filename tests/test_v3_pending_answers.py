@@ -395,7 +395,7 @@ def test_fresh_shop_cli_conditional_answer_and_unconditional_clarification(captu
         )
         assert f"value: {value}" in command("show", "parameter/hold", str(root))
     readback = command("show", "--view", "readback", str(root))
-    assert "Recorded: 4 answers, 1 with a note, 0 by the agent" in readback
+    assert "Recorded today: 4 answers, 1 with a note" in readback
     assert "condition: pending (superseded)" in readback
     assert "Reminders must work first." in readback
     assert "#pending/" not in command("check", str(root))

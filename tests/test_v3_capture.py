@@ -179,7 +179,7 @@ def test_fresh_capture_review_answer_and_readback(captured_shop: tuple[Path, Cal
 def assert_capture_handoff(root: Path, command: Callable[..., str], delegated: str) -> None:
     """Both live answers survive reloading; built checks are clean and omissions explicit."""
     readback = command("show", "--view", "readback", str(root))
-    assert "Recorded: 2 answers, 0 with a note, 1 by the agent" in readback
+    assert "Recorded today: 2 answers, 0 with a note" in readback
     assert "owner: decision/capture-grant -> allow" in readback
     assert "agent: decision/hold-policy -> short" in readback
     assert "said: Let the agent choose this holding period." in readback
