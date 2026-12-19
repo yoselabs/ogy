@@ -1,0 +1,14 @@
+id: agent-decides-these
+kind: decision
+area: review
+says: Does the decision screen offer no yes-all shortcut and instead a button 'agent decides these', recorded as a named delegation and listed back to the owner with a veto?
+options:
+- id: delegate-button
+  label: No yes-all; a button hands the selected questions to the agent as a recorded delegation
+- id: yes-all
+  label: A yes-all shortcut agrees to every pick shown
+- id: neither
+  label: 'Neither: every question is answered one by one'
+proposal:
+  chose: delegate-button
+  why: It keeps what the owner already does, with his veto and a record, and removes a bulk yes that agrees to picks he has not read.

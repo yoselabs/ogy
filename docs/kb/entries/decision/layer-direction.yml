@@ -12,3 +12,5 @@ options:
 proposal:
   chose: never
   why: It is what the layer principle says.
+because:
+- decision/layers-split-business-from-technical

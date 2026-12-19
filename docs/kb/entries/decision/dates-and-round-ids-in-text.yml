@@ -20,3 +20,5 @@ proposal:
   chose: keep
   why: A date typed beside an answer would duplicate the recorded one and go stale.
   heard: He wanted dates refused only beside a named entry whose record holds them, round ids always refused, other numbers as text
+because:
+- decision/one-owner-per-fact

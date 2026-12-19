@@ -13,3 +13,5 @@ proposal:
   chose: links-decide
   why: The first two rules exist; the third makes the common case computable and names the few entries a person must place. One layer per kind would need new kinds for a software rule, enum, quantity and entity, with no fact of their own.
   heard: If a kind sits on both layers there must be a deterministic way to tell what goes where and to see a wrong placement.
+because:
+- decision/deterministic-first

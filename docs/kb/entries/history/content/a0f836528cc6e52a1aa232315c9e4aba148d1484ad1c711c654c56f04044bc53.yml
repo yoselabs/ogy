@@ -1,0 +1,12 @@
+id: mainstream-kind-names
+kind: decision
+area: kind-model
+says: Do the kinds take the names mainstream modelling uses (UML and SysML, ISO 80000, ADR), so an agent's prior knowledge points the right way?
+options:
+- id: rename
+  label: Rename all eight kinds to the mainstream names; the glossary word guess becomes proposal
+- id: keep
+  label: Keep the current kind names
+proposal:
+  chose: rename
+  why: An agent reads a kind by the word it already knows; value, set and external meant other things to it.

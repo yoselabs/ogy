@@ -10,3 +10,5 @@ options:
 proposal:
   chose: rename
   why: serves meant two things (a capability's goal and a view's step); by read as a preposition.
+because:
+- decision/words-from-known-tools

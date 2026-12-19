@@ -10,3 +10,5 @@ options:
 proposal:
   chose: no-step-only
   why: One home per fact; a served step already names its actor.
+because:
+- decision/one-owner-per-fact

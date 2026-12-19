@@ -10,3 +10,5 @@ options:
 proposal:
   chose: decisions-only
   why: One case; the planned parts are already told apart by their decisions. A foreign built record is a new kind of evidence that no product needs yet.
+because:
+- decision/earned-on-a-real-case

@@ -30,3 +30,5 @@ options:
 proposal:
   chose: settled
   why: 'Owner chose to drop this card: decision/no-stored-words already answers it and the owner kept that answer.'
+because:
+- decision/no-stored-words

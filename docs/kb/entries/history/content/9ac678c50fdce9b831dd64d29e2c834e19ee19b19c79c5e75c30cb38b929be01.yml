@@ -1,0 +1,12 @@
+id: agents-edit-only-through-ogy
+kind: decision
+area: writes
+says: An agent changes the knowledge base only through ogy (CLI or MCP) and reads it through ogy.
+src:
+- location: src/ogy/init.py#_deny
+  revision: unknown
+options:
+- id: keep
+  label: 'Keep the rule: An agent changes the knowledge base only through ogy (CLI or MCP) and reads it through ogy.'
+- id: drop
+  label: No such rule.

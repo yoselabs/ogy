@@ -1,0 +1,49 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/every-reply-is-a-message: 0261fe03becff9830e7ad92295aa6499a73de8ea422f2775af8df501e12f8fb4
+after:
+  decision/every-reply-is-a-message: 14c8951780b42b120e21a7b1c2b666158fff33b871fb15b63587a8dc3f9e3481
+base:
+  decision/every-reply-is-a-message:
+    id: every-reply-is-a-message
+    kind: decision
+    area: writes
+    says: How does ogy keep what the owner said?
+    options:
+    - id: messages
+      label: Every reply is stored whole and once as a message, never edited, and cited by answers and agreements
+      sets:
+        decision/no-stored-words:
+        decision/agreement-lives-on-the-entry:
+        flow/store-words:
+          says: The owner's words are stored verbatim as a message when they are said, and answers and agreements cite that message.
+          src:
+          - location: src/ogy/writes.py#message
+            revision: unknown
+    - id: paraphrase
+      label: 'No messages or quotes: an answer and an agreement keep a short paraphrase, who, when and where'
+      sets:
+        decision/no-stored-words:
+          says: "ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated)."
+        decision/agreement-lives-on-the-entry:
+          says: "A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it."
+        flow/store-words:
+          says: When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.
+          src:
+          - location: src/ogy/writes.py#said
+            revision: unknown
+    - id: settled
+      label: Settled by decision/no-stored-words, which the owner kept; this question repeats it and nothing is set
+    proposal:
+      chose: settled
+      why: 'Owner chose to drop this card: decision/no-stored-words already answers it and the owner kept that answer.'
+    because:
+    - decision/no-stored-words
+follows:
+- event: 8699f63d988b4bf08adc7bafad95e68a
+  target: decision/every-reply-is-a-message
+at: '2026-12-19T06:36:02.724763+00:00'

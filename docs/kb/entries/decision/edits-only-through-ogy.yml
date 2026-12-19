@@ -16,3 +16,5 @@ options:
 proposal:
   chose: through-ogy
   why: Every write is checked and put back on failure.
+because:
+- pain/hand-edits-break-the-kb

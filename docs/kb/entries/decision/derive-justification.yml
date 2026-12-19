@@ -13,3 +13,5 @@ proposal:
   chose: derived-chain
   why: No duplicated reasons; gaps show as work, like unused and unrealized do today; the board can draw the chain on hover.
   heard: Someone could ask why we have this status or transition; the ontology should answer without a stored answer everywhere.
+because:
+- decision/one-owner-per-fact

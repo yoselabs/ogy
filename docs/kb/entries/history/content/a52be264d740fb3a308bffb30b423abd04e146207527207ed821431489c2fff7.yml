@@ -1,0 +1,12 @@
+id: mainstream-field-names
+kind: decision
+area: kind-model
+says: Do the fields take mainstream names too?
+options:
+- id: rename
+  label: Rename by, capability.serves, setting.binds and area.distinct
+- id: keep
+  label: Keep the current field names
+proposal:
+  chose: rename
+  why: serves meant two things (a capability's goal and a view's step); by read as a preposition.

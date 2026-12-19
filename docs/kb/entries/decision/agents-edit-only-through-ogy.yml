@@ -10,3 +10,5 @@ options:
   label: 'Keep the rule: An agent changes the knowledge base only through ogy (CLI or MCP) and reads it through ogy.'
 - id: drop
   label: No such rule.
+because:
+- pain/hand-edits-break-the-kb

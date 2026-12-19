@@ -12,3 +12,5 @@ options:
 proposal:
   chose: not-now
   why: No real frame exists to reference; when one does, src already means where an entry comes from and covers workflow, step and interface alike.
+because:
+- decision/earned-on-a-real-case
