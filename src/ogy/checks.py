@@ -16,6 +16,7 @@ from ogy.forks import implicated
 from ogy.guards import check_guards
 from ogy.links import Finding, check_links, entry_findings, once_per_snapshot
 from ogy.orphans import check_orphans
+from ogy.proposed_words import check_proposed_words
 from ogy.reasons import check_reasons
 from ogy.rules import Rule
 from ogy.similar import check_same_sets
@@ -123,6 +124,7 @@ def check(
         findings += check_sources(indexed)
         if any(error.subject_collision for error in indexed.errors) or duplicate_answer_ids(indexed.answers or ()):
             return findings
+        findings += check_proposed_words(indexed)
         chosen = {(answer.decision, answer.option.text("id")) for answer in effective_answers(indexed)}
 
         def unpicked(item: OptionProjection) -> bool:

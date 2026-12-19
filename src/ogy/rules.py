@@ -58,6 +58,7 @@ class Rule(StrEnum):
     UNANSWERED_PAIN = "C7a.unanswered-pain"
     GUARDLESS_PAIN = "C7b.guardless-pain"
     UNPROVEN_CLAIM = "C7c.unproven-claim"
+    PROPOSED_WORD_IN_USE = "C11a.proposed-word-in-use"
     MISSING_ALTERNATIVES = "C8a.missing-alternatives"
     SAME_SETS_PAIR = "C8b.same-sets-pair"
     ASSIGNMENT_CONFLICT = "C9d.assignment-conflict"
@@ -73,6 +74,7 @@ class Rule(StrEnum):
     PATCH_TARGET = "R1.patch-target"
     STALE_PICK = "R1.stale-pick"
     UNNAMED_REMOVAL = "R1.unnamed-removal"
+    PROPOSED_WORD_USE = "R1.proposed-word-use"
     CREATE_NEEDS_REASON = "R1.create-needs-reason"
     SUBJECT_ID = "R1.subject-id"
     INSPECTED_TARGET = "R2.inspected-target"
@@ -136,5 +138,6 @@ POLICIES = {
     "C8a": DiagnosticPolicy("hint", "owner", "Provide distinct alternatives or a typed fill-in."),
     "C8b": DiagnosticPolicy("hint", "owner", "Merge the two decisions into one, or tell their questions apart."),
     "C9d": DiagnosticPolicy("approval", "owner", "Resolve overlapping assignments with explicit supersession."),
+    "C11a": DiagnosticPolicy("hint", "owner", "Answer the decision that proposes the word, or stop using it until then."),
     "C10a": DiagnosticPolicy("approval", "owner", "Compare the claimed meaning with the effective answer."),
 }
