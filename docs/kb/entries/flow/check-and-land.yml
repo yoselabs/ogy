@@ -3,7 +3,7 @@ kind: flow
 area: checks
 says: An agent or CI checks the knowledge base before it hands over or lands.
 src:
-- location: src/ogy/ops.py#run_check
+- location: src/ogy/cli_check.py#invoke
   revision: unknown
 steps:
 - id: run

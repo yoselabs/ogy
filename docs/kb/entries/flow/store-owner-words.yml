@@ -3,7 +3,7 @@ kind: flow
 area: capture
 says: The agent records the owner's choice as an answer on its decision, with a short paraphrase of what the owner said.
 src:
-- location: src/ogy/writes.py#answer
+- location: src/ogy/cli_answer.py#invoke
   revision: unknown
 steps:
 - id: store

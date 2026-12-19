@@ -3,6 +3,6 @@ kind: actor
 area: shared
 says: The person who decides the product's business questions, in natural language; never writes entries.
 src:
-- location: src/ogy/writes.py#answer
+- location: src/ogy/cli_answer.py#invoke
   revision: unknown
 nature: human
