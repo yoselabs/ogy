@@ -66,13 +66,15 @@ def event_bases(snapshot: Snapshot, data: dict[str, Value], *, initializes: froz
         return data
     bases: dict[str, Value] = {}
     follows: list[Value] = []
+    effective_answer = data.get("operation") == "answer" and data.get("condition") == "effective"
     for target in before:
         previous = head(snapshot.history.events, target)
         if previous is not None:
             key, base = previous
             bases[target] = base
             follows.append({"event": key, "target": target})
-        elif target in initializes:
+        elif target in initializes or (effective_answer and unbased_follows(snapshot, target)):
+            # A no-effect answer after unbased history still orders after it; an edge needs a base to carry it.
             value = independent(snapshot, target)
             bases[target] = None if is_missing(value) else value
             follows.extend(unbased_follows(snapshot, target))
