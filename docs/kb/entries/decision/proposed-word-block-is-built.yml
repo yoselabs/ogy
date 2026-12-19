@@ -1,0 +1,16 @@
+kind: decision
+id: proposed-word-block-is-built
+area: checks
+says: Does a change that uses a still-proposed word get refused until the owner answers it, or does a proposed word only wait? Re-asks decision/proposed-word-blocks-its-change, whose block v3 does not build.
+because:
+- decision/proposed-word-blocks-its-change
+- decision/error-first
+options:
+- id: build-the-block
+  label: A change that uses a still-proposed word is refused until the owner answers that word
+- id: accept-v3
+  label: A proposed word only waits like any question and blocks no change
+proposal:
+  chose: build-the-block
+  why: The old answer says a proposed word blocks the change that adds it; v3 blocks nothing, so a word can land in use before the owner has said yes, and error-first says refuse it.
+  heard: 'Build the block: a change that uses a word still proposed is refused until the owner answers.'

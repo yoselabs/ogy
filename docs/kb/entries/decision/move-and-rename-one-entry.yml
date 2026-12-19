@@ -1,0 +1,16 @@
+kind: decision
+id: move-and-rename-one-entry
+area: storage
+says: Does one entry say that a move keeps the id while a rename changes it with a move event, or do two questions stay? Re-asks decision/moving-entries, whose 'keeps the id, records nothing' v3 (PR 264) no longer matches.
+because:
+- decision/moving-entries
+- decision/one-owner-per-fact
+options:
+- id: reword-covering-both
+  label: One entry says a move keeps the id, and a rename changes it with a move event; permanent-ids, id-is-permanent, move-keeps-history and rename-is-a-move are then withdrawn
+- id: keep-two-questions
+  label: Keep moving-entries as it is and the id question beside it, as two questions
+proposal:
+  chose: reword-covering-both
+  why: v3 renames an id through put move and writes a move event with a content map, so the old answer is half wrong; five overlapping entries state one fact, and one-owner-per-fact says one entry.
+  heard: Reword moving-entries to cover both facts; the four overlapping entries go afterwards.
