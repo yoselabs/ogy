@@ -53,6 +53,7 @@ class Rule(StrEnum):
     PARAMETER_CONSUMER = "C6b.parameter-consumer"
     FACT_SUPPLY = "C6c.fact-supply"
     UNANSWERED_PAIN = "C7a.unanswered-pain"
+    GUARDLESS_PAIN = "C7b.guardless-pain"
     MISSING_ALTERNATIVES = "C8a.missing-alternatives"
     ASSIGNMENT_CONFLICT = "C9d.assignment-conflict"
     SUPERSESSION_CYCLE = "C9d.supersession-cycle"
@@ -120,6 +121,7 @@ POLICIES = {
     "C6b": DiagnosticPolicy("hint", "owner", "Identify the parameter's consumer."),
     "C6c": DiagnosticPolicy("structure", "owner", "Identify a writer, provider or grounded derivation."),
     "C7a": DiagnosticPolicy("hint", "owner", "Link a response, proposal or deferral to the pain."),
+    "C7b": DiagnosticPolicy("hint", "owner", "Cite the pain from a decision naming a guard or why none can exist."),
     "C8a": DiagnosticPolicy("hint", "owner", "Provide distinct alternatives or a typed fill-in."),
     "C9d": DiagnosticPolicy("approval", "owner", "Resolve overlapping assignments with explicit supersession."),
     "C10a": DiagnosticPolicy("approval", "owner", "Compare the claimed meaning with the effective answer."),
