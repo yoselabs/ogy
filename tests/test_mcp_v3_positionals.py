@@ -46,7 +46,7 @@ def test_directory_view_address_usage_is_actionable_when_pinned(
             assert addressed.structured_content is not None and addressed.structured_content["exit_code"] == 0
         corrected = await server.call_tool("show", {**arguments, "address": None, "directory": "kb"})
         assert corrected.structured_content is not None and corrected.structured_content["exit_code"] == 0
-        expected = {"context": "glossary:", "readback": "Recorded: 0 answers", "diff": "no differences"}[view]
+        expected = {"context": "glossary:", "readback": "Recorded today: 0 answers", "diff": "no differences"}[view]
         assert expected in corrected.structured_content["output"]
 
     asyncio.run(scenario())
