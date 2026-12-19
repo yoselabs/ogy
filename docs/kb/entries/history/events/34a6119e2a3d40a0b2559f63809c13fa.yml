@@ -1,0 +1,608 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 9b
+by: owner
+before:
+  decision/project-opens-ready: 798bcb5d342fc0839491b3b81a3ecfe5f6c06c90960572f5a4173a53d78ae97e
+after:
+  decision/project-opens-ready: 798bcb5d342fc0839491b3b81a3ecfe5f6c06c90960572f5a4173a53d78ae97e
+choice:
+  decision: decision/project-opens-ready
+  option: both
+said: "Both: a fresh-clone test and a check that the project's tool entry exists."
+receipt:
+  cards:
+  - decision/agreement-is-computed
+  - decision/change-names-its-eval
+  - decision/context-reading-is-bounded
+  - decision/one-copy-of-the-base
+  - decision/project-opens-ready
+  - decision/capabilities-realize-goals
+  - decision/every-reply-is-a-message
+  - decision/live-answer-is-in-force
+  - decision/call-failures-refuse
+  targets:
+    flow/answer-under-delegation: 263b1210747b766645dd63740b1d8a4b7949667e074fee51073c1a02bdae1808
+    flow/see-what-limits-the-product:
+    flow/store-words: a0fa6c55097528c7766ffe666234971aa2f3b9a83b8fe831f8ba06db83f5bef9
+    decision/agreement-lives-on-the-entry: 777e118a74845769274202177150bce2b3cfce4bf67cf277e60395113ee274a5
+    decision/no-stored-words: 67a52211ce5dc5cf901398bd36003d98c96a258a4cb4559208ad90d506ed4d78
+    flow/check#outcomes/judge/findings: 053049aaf2a858bc7c5248f2bceaabf2239325ecc6435b063b5d28eef8d5914d
+    flow/check#outcomes/judge/otherwise: cc5598d4e02854dcffe7d87eea5436f0ae3ae945232d79032e82d4969ff355ac
+    flow/check-and-land: 9fcb032b66cc825fbbe9af7870cf3e0d613628e61e89f1f5fc3ef5e786a82628
+    flow/check-and-land#steps/judge: 29a2e255d7df6e711e0487d6989316d275b9fb53f10ac14c876d9f481b9f4742
+    flow/check-and-land#steps/proceed: 55635bf57577dcc195c2d4212bc8107d06e4617b7123d4b11278a4e7c859460f
+    flow/check-and-land#steps/refuse: 42e4e9fae13fbd8b1377efdc4376f0b0309dca536aa8d45d72c72c02eb928c16
+    flow/pre-commit-check: ee9318c71b45915bcba164fef58c3df80e37b884f228315e774e73000b721a8e
+    flow/pre-commit-check#steps/check: 330ae3bf17d40b102aff7e7df7bf7317c6c882731081a71b2275b5416ec2db10
+    flow/pre-commit-check#steps/commit-made: dbcae5d92711efa0ce927230a4bdbb3fb5f2852fca7e09bcb472724585a01f9a
+    flow/pre-commit-check#steps/commit-refused: 6fd41f51016fa24335a0de81b9a3aef1338a50cec7f9debe5105dfa9a63d03b1
+    flow/write-entries: a3cb037c5f717c740919477718201fd781c51091b08196f5b0d636b8c5e80946
+    flow/write-entries#steps/retry: 7f57664a22769e5aff404a23e26b681a32dbf6b2c8216f15b3e8ebd5ba853048
+    flow/write-entries#steps/write: b2134823b2dddf806a046fe851464b5d5ec5300d3688030ca47887d42614f968
+    flow/write-entries#steps/wrote: f013c8f902903099010d9027d8cee08c8fbfdb61f89fd822b3d4c1c68ffbd674
+    flow/write-under-the-lock#outcomes/lock/locked: 0dc753ad988f350bcd577a302aad45ea3ea0e5e6681b04cedf5473109486844b
+    flow/write-under-the-lock#outcomes/lock/otherwise: 38696476e42d7c429109bb777a42ce884314e4830bfa009d89845bc08e95f140
+  effects:
+    decision/agreement-is-computed#agreed-by-line: 0ec37330525cacfb9d2413f46207530b5ab4e4a9dddf29b3d3cf8b8ed896b73e
+    decision/agreement-is-computed#answer-refusals: 0f6078291e2c66ef6aa449373bec8f5befb9b783015ddd556232a2fb84c71751
+    decision/agreement-is-computed#both: d2edaeb9685617866608328eba832c45254207f121fa72ffc5635847478ed71b
+    decision/agreement-is-computed#unguardable: 04e54b93ef8afa2452cd30613266a4c6c81f118bce7917e16d2cb2a620bb6608
+    decision/agreement-is-computed#not-now: 309c18a1a84bc44bbfa7820a67a09f03ebe7993c29450db5c36da035e83cc35b
+    decision/change-names-its-eval#commit-refusal: 475b72ee359a8f12f7ca4dd209b7513228b5ae8b71965d27646ef3d3b85a187d
+    decision/change-names-its-eval#record-resolves: 6d3db583fa28c307529ea7028f7469a99025be14e6218ada7f33ef97d8b51fda
+    decision/change-names-its-eval#both: 5141027012338ea759c78ab38d83471d7c162347a6e912014f744d577a167258
+    decision/change-names-its-eval#unguardable: 6b26e457d8c2770be8d365b0bdfcbd4d6024d402be0e1265f61114457f88ac6c
+    decision/change-names-its-eval#not-now: 309c18a1a84bc44bbfa7820a67a09f03ebe7993c29450db5c36da035e83cc35b
+    decision/context-reading-is-bounded#constitution-check: a967eb520855c2dd4c2882d9c4e9a47bda763e0ddb62a4ca93ee1f6a64dedab0
+    decision/context-reading-is-bounded#whole-context-check: 1921a58d73989b18bb8fa000cdf9eb821dd94ce5887d790173fa059304a89a71
+    decision/context-reading-is-bounded#unguardable: ed100b4ffc7ae96c90e7f53a7c3b2a08dc544c69de243a2b1cfca452d1b144d2
+    decision/context-reading-is-bounded#not-now: 309c18a1a84bc44bbfa7820a67a09f03ebe7993c29450db5c36da035e83cc35b
+    decision/one-copy-of-the-base#single-reader: f91be0fab34e67f6225697fede65f3d6b87b1464565a48416931bc77fdf0eb94
+    decision/one-copy-of-the-base#parity-test: 299c1652b392296530f8976a15c465601d11ed8e90606db6548ab37facefc83d
+    decision/one-copy-of-the-base#both: 18079c6454e5b513e525cbead7182a9f76050a811960d62efab6698cdeddf12b
+    decision/one-copy-of-the-base#unguardable: fc11934698dd003a1868f1126a633cf7f7c36a6aa17d98c874c3f40b9bcbeb44
+    decision/one-copy-of-the-base#not-now: 309c18a1a84bc44bbfa7820a67a09f03ebe7993c29450db5c36da035e83cc35b
+    decision/project-opens-ready#fresh-clone-test: 6726dee9a330b97c37c4419a3246fc17bc1b92945629309b4a51e0572a7e8f29
+    decision/project-opens-ready#init-check: 739d3d921ec564b85d0ac91185e228d5a65205c12314a3ac63bc12ccc5493574
+    decision/project-opens-ready#both: d953bec2065a6e005d2558a0b3f90730c89563e39feb14a89b25b7eb5643b6a0
+    decision/project-opens-ready#unguardable: cef7a6cc8a686ad814abb424776dbaffa2f6df5f0d92d5e4e3f9ac1239ecb459
+    decision/project-opens-ready#not-now: 309c18a1a84bc44bbfa7820a67a09f03ebe7993c29450db5c36da035e83cc35b
+    decision/capabilities-realize-goals#named-goals: cda5442fbd4e1ef3a724c3c67c563fb443e2f47629a5bfcb34e667db84552ad8
+    decision/capabilities-realize-goals#capture-and-guidance: deba6458ca80ad3809da3d544a00b6b77404783c5ab21a5c867507a24ff5ddf3
+    decision/capabilities-realize-goals#two-only: 5ce1770071ba73522dc936d45ed63135315dc3d128262cebcdb29954a3e154db
+    decision/every-reply-is-a-message#messages: 2124c714e18f7e40c3a2fc3e428710261c2e0507a870b5f0bee1e46890b0809f
+    decision/every-reply-is-a-message#paraphrase: 30ab77de93897f9d7f419b57c29bed06d42780a0585dc5847dda85a08cd2ce13
+    decision/every-reply-is-a-message#settled: 4d2453dc564ca61e17c3c497169a30047f7c14c335bbd08dc9e3b492ef2ce2bf
+    decision/live-answer-is-in-force#in-force-listed: 602590596ce3fc3541d3cab166c3925dad62f6d1c3f820d546fb97f99d214421
+    decision/live-answer-is-in-force#waits: aa169031c7d4685ed23d2d7e042599f30e2037aa12779c5f111412d7f7b4dd2e
+    decision/call-failures-refuse#refuse-and-wait: ad06696341358d416abeac3ad0c4fd03d243ffefde111f149dadf9ccb2cdd9ae
+    decision/call-failures-refuse#not-now: f2316bd361bcd62044601ddaa224b38c44eb9acc3678b2834afc668ebaf6d0c3
+  authority:
+    decision/agreement-is-computed:
+      owner: owner
+      grants: {}
+    decision/change-names-its-eval:
+      owner: owner
+      grants: {}
+    decision/context-reading-is-bounded:
+      owner: owner
+      grants: {}
+    decision/one-copy-of-the-base:
+      owner: owner
+      grants: {}
+    decision/project-opens-ready:
+      owner: owner
+      grants: {}
+    decision/capabilities-realize-goals:
+      owner: owner
+      grants: {}
+    decision/every-reply-is-a-message:
+      owner: owner
+      grants: {}
+    decision/live-answer-is-in-force:
+      owner: owner
+      grants: {}
+    decision/call-failures-refuse:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/agreement-is-computed
+      lines:
+      - 'decision/agreement-is-computed: "What makes an entry an AI wrote read as undecided until the owner agrees, so a guess never looks decided?"'
+      - '  Common effects: none'
+      - '  Option agreed-by-line: "A test walks every view that prints an entry or card sentence (`show`, `review`, `work`, read-back) and fails when one prints it without the computed agreement line (came from, rests on, agreed by) that decision/card-says-what-it-rests-on defines (`tests/test_v3_agreement_line.py`)"'
+      - '    Reviewed option: {"id": "agreed-by-line", "label": "A test walks every view that prints an entry or card sentence (`show`, `review`, `work`, read-back) and fails when one prints it without the computed agreement line (came from, rests on, agreed by) that decision/card-says-what-it-rests-on defines (`tests/test_v3_agreement_line.py`)"}'
+      - '    Additional effects: none'
+      - '  Option answer-refusals: "`ogy answer` refuses an owner answer without a `--seen` that matches the displayed card, and refuses a delegated answer without a granting event; a test per refusal (`src/ogy/cli_answer.py`, `tests/test_v3_answers.py`)"'
+      - '    Reviewed option: {"id": "answer-refusals", "label": "`ogy answer` refuses an owner answer without a `--seen` that matches the displayed card, and refuses a delegated answer without a granting event; a test per refusal (`src/ogy/cli_answer.py`, `tests/test_v3_answers.py`)"}'
+      - '    Additional effects: none'
+      - "  Option both: \"Both, as one family: nothing prints without who agreed, and nothing is recorded as agreed without the owner's seen card or a named grant\" [proposed]"
+      - '    Proposal: {"chose": "both", "heard": "Requirements written by AI looked decided though no person had agreed to them, so nobody could tell a choice from a guess; found by the coordinator (checker C7b), not said by the owner as a task.", "why": "Many earlier decisions each guard one path to this pain (bare yes, yes all, delegation); this one names the class once so the guard is computed, not recalled. Both is one family: the line shows the state, the refusals keep the state true. The understanding of the owner stays unguardable and is named. Close second: answer-refusals alone, which does not stop a view hiding the state. Prior art not searched; recalled only, no new mechanism."}'
+      - "    Reviewed option: {\"id\": \"both\", \"label\": \"Both, as one family: nothing prints without who agreed, and nothing is recorded as agreed without the owner's seen card or a named grant\"}"
+      - '    Additional effects: none'
+      - '  Option unguardable: "Unguardable: whether the owner understood what he agreed to cannot be computed; a reader of the read-back must catch it, a program only proves a person answered the card shown"'
+      - '    Reviewed option: {"id": "unguardable", "label": "Unguardable: whether the owner understood what he agreed to cannot be computed; a reader of the read-back must catch it, a program only proves a person answered the card shown"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the problem is only written down; no guard is built"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the problem is only written down; no guard is built"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review", "because": ["pain/guesses-look-decided", "decision/fix-the-class", "decision/deterministic-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/change-names-its-eval
+      lines:
+      - 'decision/change-names-its-eval: "What stops a change to the ontology, a skill or the checker from landing with no eval named and no word that it is untested?"'
+      - '  Common effects: none'
+      - '  Option commit-refusal: "A commit-message check refuses a commit that touches `ontologies/`, `skills/` or the checker (`src/ogy/rules.py`, `src/ogy/guards.py`) unless its subject ends `(evals: <ledger record>)` or `(evals: untested)`; the staged paths come from Git through git-porcelain (`tools/`, run by the commit hook and `just check`)"'
+      - '    Reviewed option: {"id": "commit-refusal", "label": "A commit-message check refuses a commit that touches `ontologies/`, `skills/` or the checker (`src/ogy/rules.py`, `src/ogy/guards.py`) unless its subject ends `(evals: <ledger record>)` or `(evals: untested)`; the staged paths come from Git through git-porcelain (`tools/`, run by the commit hook and `just check`)"}'
+      - '    Additional effects: none'
+      - '  Option record-resolves: "A test reads every `(evals: <record>)` in the commit log since the last tag and fails when no file `evals/records/ledger/<record>*.md` exists (`tests/test_eval_named.py`)"'
+      - '    Reviewed option: {"id": "record-resolves", "label": "A test reads every `(evals: <record>)` in the commit log since the last tag and fails when no file `evals/records/ledger/<record>*.md` exists (`tests/test_eval_named.py`)"}'
+      - '    Additional effects: none'
+      - '  Option both: "Both, as one check family: the commit must name an eval or say untested, and a named record must exist; one rule, one place, no second copy of either" [proposed]'
+      - '    Proposal: {"chose": "both", "heard": "A change to the ontology, a skill or the checker names the eval that tests it, or says it is untested; found by the coordinator (checker C7b), not said by the owner as a task.", "why": "The pain is the class (a change with no named eval), and the rule exists only as prose in AGENTS.md. Each piece is a refusal or check over data already in Git and in the ledger folder, so a program, not a reader, holds it (deterministic-first); both closes the hole where a name points at nothing. Close second: commit-refusal alone. Prior art not searched; recalled only, no new mechanism: it reuses the commit hook and the ledger folder."}'
+      - '    Reviewed option: {"id": "both", "label": "Both, as one check family: the commit must name an eval or say untested, and a named record must exist; one rule, one place, no second copy of either"}'
+      - '    Additional effects: none'
+      - '  Option unguardable: "Unguardable: whether a named eval really shows a change helped agents cannot be computed; a reader must judge the record, a program only checks that one is named and exists"'
+      - '    Reviewed option: {"id": "unguardable", "label": "Unguardable: whether a named eval really shows a change helped agents cannot be computed; a reader must judge the record, a program only checks that one is named and exists"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the problem is only written down; no guard is built"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the problem is only written down; no guard is built"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "evals", "because": ["pain/changes-made-on-feel", "decision/fix-the-class", "decision/deterministic-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/context-reading-is-bounded
+      lines:
+      - 'decision/context-reading-is-bounded: "What keeps the constitution and the glossary an agent reads first from growing with every addition?"'
+      - '  Common effects: none'
+      - '  Option constitution-check: "A check computes the word count of the constitution sentences as `show --view context` prints them and reports a repair above the budget kept by decision/constitution-fits-its-budget (`src/ogy/checks.py`, `tests/test_v3_context_budget.py`)"'
+      - '    Reviewed option: {"id": "constitution-check", "label": "A check computes the word count of the constitution sentences as `show --view context` prints them and reports a repair above the budget kept by decision/constitution-fits-its-budget (`src/ogy/checks.py`, `tests/test_v3_context_budget.py`)"}'
+      - '    Additional effects: none'
+      - '  Option whole-context-check: "One check computes the words of the whole `show --view context` output (constitution, glossary, counts) on the base and reports a repair above one budget; the constitution share is the one decision/constitution-fits-its-budget sets, no second count (`src/ogy/checks.py`, `tests/test_v3_context_budget.py`)" [proposed]'
+      - "    Proposal: {\"chose\": \"whole-context-check\", \"heard\": \"Every agent reads the whole constitution and glossary first, so each addition makes every session slower and less exact; found by the coordinator (checker C7b), not said by the owner as a task.\", \"why\": \"The kept rule decision/constitution-fits-its-budget has no check behind it, and the glossary grows too; a single count of the printed context closes both and reuses the same budget instead of a second one. Close second: constitution-check, which leaves the glossary unbounded. The budget number is the owner's to set when he answers. Prior art not searched; recalled only, no new mechanism.\"}"
+      - '    Reviewed option: {"id": "whole-context-check", "label": "One check computes the words of the whole `show --view context` output (constitution, glossary, counts) on the base and reports a repair above one budget; the constitution share is the one decision/constitution-fits-its-budget sets, no second count (`src/ogy/checks.py`, `tests/test_v3_context_budget.py`)"}'
+      - '    Additional effects: none'
+      - '  Option unguardable: "Unguardable: whether the words printed are the right ones for a session cannot be computed; a program only bounds their number"'
+      - '    Reviewed option: {"id": "unguardable", "label": "Unguardable: whether the words printed are the right ones for a session cannot be computed; a program only bounds their number"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the problem is only written down; no guard is built"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the problem is only written down; no guard is built"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "capture", "because": ["pain/too-much-to-read-first", "decision/fix-the-class", "decision/deterministic-first", "decision/constitution-fits-its-budget"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/one-copy-of-the-base
+      lines:
+      - 'decision/one-copy-of-the-base: "What keeps every program that shows or changes the knowledge base on the same single copy, so two surfaces never show different things?"'
+      - '  Common effects: none'
+      - '  Option single-reader: "An import-linter contract (`pyproject.toml`, `just arch`) forbids every module except the storage and snapshot modules (`src/ogy/storage.py`, `src/ogy/snapshot.py`) from opening files under the base; the MCP adapter and the verbs get a snapshot, never a path"'
+      - '    Reviewed option: {"id": "single-reader", "label": "An import-linter contract (`pyproject.toml`, `just arch`) forbids every module except the storage and snapshot modules (`src/ogy/storage.py`, `src/ogy/snapshot.py`) from opening files under the base; the MCP adapter and the verbs get a snapshot, never a path"}'
+      - '    Additional effects: none'
+      - '  Option parity-test: "A test runs the same read through the CLI and the MCP tool on one fixture before and after a write and fails when the two outputs differ, and fails when `ogy check` finds a file in the base that is not an entry, `base.yml`, history or built record, such as a cache (`tests/contracts/`)"'
+      - '    Reviewed option: {"id": "parity-test", "label": "A test runs the same read through the CLI and the MCP tool on one fixture before and after a write and fails when the two outputs differ, and fails when `ogy check` finds a file in the base that is not an entry, `base.yml`, history or built record, such as a cache (`tests/contracts/`)"}'
+      - '    Additional effects: none'
+      - '  Option both: "Both, as one check family: one module reads, a parity test proves the surfaces agree; a stale write is already refused through `seen` and stays the only merge rule, no lock-and-merge layer" [proposed]'
+      - '    Proposal: {"chose": "both", "heard": "When the board, the agent and other programs each hold their own copy they must lock and merge and they show different things; found by the coordinator (checker C7b), not said by the owner as a task.", "why": "The board that held its own copy is deleted in v3 (decision/mcp-starts-the-board retired), so what remains is keeping the class closed: one reader, proved by a contract, and surfaces proved equal by a test. The linter contract and the parity test are computed; the outside-the-repository case is the only unguardable part and is kept as the last line. Close second: single-reader alone, which does not catch a second copy built inside the allowed modules. Prior art not searched; recalled only, no new mechanism."}'
+      - '    Reviewed option: {"id": "both", "label": "Both, as one check family: one module reads, a parity test proves the surfaces agree; a stale write is already refused through `seen` and stays the only merge rule, no lock-and-merge layer"}'
+      - '    Additional effects: none'
+      - '  Option unguardable: "Unguardable: a copy held by a program outside this repository cannot be seen by ogy; only a reader of that program can find it"'
+      - '    Reviewed option: {"id": "unguardable", "label": "Unguardable: a copy held by a program outside this repository cannot be seen by ogy; only a reader of that program can find it"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the problem is only written down; no guard is built"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the problem is only written down; no guard is built"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "mcp", "because": ["pain/copies-disagree", "decision/fix-the-class", "decision/deterministic-first", "decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/project-opens-ready
+      lines:
+      - 'decision/project-opens-ready: "What proves that a freshly cloned project has ogy at hand with no setup step before an agent can use the knowledge base?"'
+      - '  Common effects: none'
+      - '  Option fresh-clone-test: "A test copies a fixture repository holding only tracked files into an empty directory, runs the command its `.mcp.json` names for the ogy server, and fails unless the tool list answers with no install step (`tests/contracts/test_v3_tool_list.py` extended)"'
+      - '    Reviewed option: {"id": "fresh-clone-test", "label": "A test copies a fixture repository holding only tracked files into an empty directory, runs the command its `.mcp.json` names for the ogy server, and fails unless the tool list answers with no install step (`tests/contracts/test_v3_tool_list.py` extended)"}'
+      - '    Additional effects: none'
+      - '  Option init-check: "`ogy check` reports a repair when a base has no `.mcp.json` entry that starts ogy the way `ogy init` writes it, so a project that lost the entry is told at once (`src/ogy/checks.py`)"'
+      - '    Reviewed option: {"id": "init-check", "label": "`ogy check` reports a repair when a base has no `.mcp.json` entry that starts ogy the way `ogy init` writes it, so a project that lost the entry is told at once (`src/ogy/checks.py`)"}'
+      - '    Additional effects: none'
+      - '  Option both: "Both, as one family: the check tells a project it lost its entry, the test proves the entry works from a clone; one rule, one place" [proposed]'
+      - '    Proposal: {"chose": "both", "heard": "After cloning a project a person must set tools up before an agent can use the knowledge base; found by the coordinator (checker C7b), not said by the owner as a task.", "why": "The ontology already ships with ogy and `.mcp.json` is committed, so the pain is held today by habit, not by a check; a clone that loses the entry would fail only when an agent tries. Test and check are computed from tracked files. The machine prerequisite stays unguardable and is named, not hidden. Close second: init-check alone, which does not prove the entry runs. Prior art not searched; recalled only, no new mechanism."}'
+      - '    Reviewed option: {"id": "both", "label": "Both, as one family: the check tells a project it lost its entry, the test proves the entry works from a clone; one rule, one place"}'
+      - '    Additional effects: none'
+      - "  Option unguardable: \"Unguardable: a person's machine may lack the tool the entry starts (uv); a program in the repository cannot see it, so the README must name the one prerequisite and a reader must check it\""
+      - "    Reviewed option: {\"id\": \"unguardable\", \"label\": \"Unguardable: a person's machine may lack the tool the entry starts (uv); a program in the repository cannot see it, so the README must name the one prerequisite and a reader must check it\"}"
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the problem is only written down; no guard is built"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the problem is only written down; no guard is built"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "setup", "because": ["pain/setup-before-use", "decision/fix-the-class", "decision/deterministic-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/capabilities-realize-goals
+      lines:
+      - 'decision/capabilities-realize-goals: "Which goal does each of the three capabilities that realize none realize?"'
+      - '  Reopened:'
+      - '    "flow/store-words changed since d726735c842f453e9e81c1ccc8bf44ec"'
+      - '  Common effects:'
+      - "    flow/answer-under-delegation: unchanged {\"area\": \"capture\", \"because\": [\"pain/guesses-look-decided\"], \"entries\": [{\"id\": \"start\", \"kind\": \"start\", \"source\": \"actor/agent\", \"to\": \"flow/answer-under-delegation#steps/answer\"}], \"id\": \"answer-under-delegation\", \"kind\": \"flow\", \"says\": \"An agent answers a decision for the owner only under a decision whose answer, the owner's, let it decide; such answers are in force at once and listed for the owner's veto.\", \"src\": [{\"location\": \"src/ogy/cli_answer.py#invoke\", \"revision\": \"unknown\"}], \"steps\": [{\"does\": \"The agent answers a decision for the owner, under a decision whose answer let it decide.\", \"id\": \"answer\", \"mode\": \"choice\", \"outcomes\": [{\"id\": \"answer\", \"label\": \"Answer\", \"to\": {\"complete\": \"The answer is in force at once and is listed in the read-back for the owner's veto.\"}}], \"who\": \"actor/agent\"}]}"
+      - '    flow/store-words: unchanged {"area": "capture", "because": ["pain/guesses-look-decided"], "entries": [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/store-words#steps/record"}], "id": "store-words", "kind": "flow", "says": "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.", "src": [{"location": "src/ogy/cli_answer.py#invoke", "revision": "unknown"}], "steps": [{"does": "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said.", "id": "record", "mode": "choice", "outcomes": [{"id": "record", "label": "Record", "to": {"complete": "The paraphrase is shown to the owner in the read-back."}}], "who": "actor/agent"}]}'
+      - '  Option named-goals: "Storing words and answering under a delegation realize `product/review/goal/requirements-agreed`; seeing what limits the product realizes `product/inspection/goal/understand-recorded-product`"'
+      - '    Reviewed option: {"id": "named-goals", "label": "Storing words and answering under a delegation realize `product/review/goal/requirements-agreed`; seeing what limits the product realizes `product/inspection/goal/understand-recorded-product`", "sets": {"flow/answer-under-delegation": {}, "flow/see-what-limits-the-product": {}, "flow/store-words": {}}}'
+      - '    flow/see-what-limits-the-product: unchanged absent'
+      - '    Switch unavailable: restoring a retired identity: decision/capabilities-realize-goals'
+      - '  Option capture-and-guidance: "Storing words and answering under a delegation realize `product/capture/goal/one-checked-door`; seeing what limits the product realizes `product/inspection/goal/guided-at-every-step`"'
+      - '    Reviewed option: {"id": "capture-and-guidance", "label": "Storing words and answering under a delegation realize `product/capture/goal/one-checked-door`; seeing what limits the product realizes `product/inspection/goal/guided-at-every-step`", "sets": {"flow/answer-under-delegation": {}, "flow/see-what-limits-the-product": {}, "flow/store-words": {}}}'
+      - '    flow/see-what-limits-the-product: unchanged absent'
+      - '    Switch unavailable: restoring a retired identity: decision/capabilities-realize-goals'
+      - '  Option two-only: "Storing words and answering under a delegation realize `product/review/goal/requirements-agreed`; seeing what limits the product realizes nothing, its flow is dropped" [proposed]'
+      - '    Proposal: {"chose": "two-only", "why": "Owner keeps the first two realizations and drops the third (seeing what limits the product), as that flow is retired."}'
+      - '    Reviewed option: {"id": "two-only", "label": "Storing words and answering under a delegation realize `product/review/goal/requirements-agreed`; seeing what limits the product realizes nothing, its flow is dropped", "sets": {"flow/answer-under-delegation": {}, "flow/store-words": {}}}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "capture"}'
+      - '  Current effective answers:'
+      - '    d726735c842f453e9e81c1ccc8bf44ec: {"id": "two-only", "label": "Storing words and answering under a delegation realize `product/review/goal/requirements-agreed`; seeing what limits the product realizes nothing, its flow is dropped", "sets": {"flow/answer-under-delegation": {}, "flow/store-words": {}}}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-19T04:43:44.032751+00:00"'
+      - "        base: {\"decision/capabilities-realize-goals\": {\"area\": \"capture\", \"id\": \"capabilities-realize-goals\", \"kind\": \"decision\", \"options\": [{\"id\": \"named-goals\", \"label\": \"Storing words and answering under a delegation realize `product/review/goal/requirements-agreed`; seeing what limits the product realizes `product/inspection/goal/understand-recorded-product`\", \"sets\": {\"flow/answer-under-delegation\": {}, \"flow/see-what-limits-the-product\": {}, \"flow/store-words\": {}}}, {\"id\": \"capture-and-guidance\", \"label\": \"Storing words and answering under a delegation realize `product/capture/goal/one-checked-door`; seeing what limits the product realizes `product/inspection/goal/guided-at-every-step`\", \"sets\": {\"flow/answer-under-delegation\": {}, \"flow/see-what-limits-the-product\": {}, \"flow/store-words\": {}}}, {\"id\": \"two-only\", \"label\": \"Storing words and answering under a delegation realize `product/review/goal/requirements-agreed`;
+        seeing what limits the product realizes nothing, its flow is dropped\", \"sets\": {\"flow/answer-under-delegation\": {}, \"flow/store-words\": {}}}], \"proposal\": {\"chose\": \"two-only\", \"why\": \"Owner keeps the first two realizations and drops the third (seeing what limits the product), as that flow is retired.\"}, \"says\": \"Which goal does each of the three capabilities that realize none realize?\"}, \"flow/answer-under-delegation\": {\"area\": \"capture\", \"because\": [\"pain/guesses-look-decided\"], \"entries\": [{\"id\": \"start\", \"kind\": \"start\", \"source\": \"actor/agent\", \"to\": \"flow/answer-under-delegation#steps/answer\"}], \"id\": \"answer-under-delegation\", \"kind\": \"flow\", \"says\": \"An agent answers a decision for the owner only under a decision whose answer, the owner's, let it decide; such answers are in force at once and listed for the owner's veto.\", \"src\": [{\"location\": \"src/ogy/cli_answer.py#invoke\", \"revision\": \"unknown\"}], \"\
+        steps\": [{\"does\": \"The agent answers a decision for the owner, under a decision whose answer let it decide.\", \"id\": \"answer\", \"mode\": \"choice\", \"outcomes\": [{\"id\": \"answer\", \"label\": \"Answer\", \"to\": {\"complete\": \"The answer is in force at once and is listed in the read-back for the owner's veto.\"}}], \"who\": \"actor/agent\"}]}, \"flow/store-words\": {\"area\": \"capture\", \"because\": [\"pain/guesses-look-decided\"], \"entries\": [{\"id\": \"start\", \"kind\": \"start\", \"source\": \"actor/agent\", \"to\": \"flow/store-words#steps/record\"}], \"id\": \"store-words\", \"kind\": \"flow\", \"says\": \"When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.\", \"src\": [{\"location\": \"src/ogy/writes.py#said\", \"revision\": \"unknown\"}], \"steps\": [{\"does\": \"When the owner speaks, the agent records the answer at once with a short paraphrase of
+        what they said.\", \"id\": \"record\", \"mode\": \"choice\", \"outcomes\": [{\"id\": \"record\", \"label\": \"Record\", \"to\": {\"complete\": \"The paraphrase is shown to the owner in the read-back.\"}}], \"who\": \"actor/agent\"}]}}"
+      - '        binding: "38bb76b3f633c6874703d9794082d13a10ad61ab316df7932616232ba42c69f2"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/capabilities-realize-goals", "fills": {}, "option": "two-only"}'
+      - '        condition: "effective"'
+      - '        follows: [{"event": "fc3406ea90d84df39c81c40a3c278458", "target": "flow/store-words"}, {"event": "a89091b706a74afdb5fd1f9ff7059656", "target": "flow/answer-under-delegation"}, {"event": "d41f2db61b03412da87bae02c1c5cbfb", "target": "decision/capabilities-realize-goals"}, {"event": "fc3406ea90d84df39c81c40a3c278458", "target": "decision/capabilities-realize-goals"}]'
+      - '        operation: "answer"'
+      - '        said: "re-confirmed: two realizations, no third, after the flows changed"'
+      - '        supersedes: [{"event": "fc3406ea90d84df39c81c40a3c278458", "fields": [["options", "two-only"]], "target": "decision/capabilities-realize-goals"}, {"event": "fc3406ea90d84df39c81c40a3c278458", "fields": [], "target": "flow/answer-under-delegation"}, {"event": "fc3406ea90d84df39c81c40a3c278458", "fields": [], "target": "flow/store-words"}]'
+      - '        where: "coordinator-742f2ac6 guided round 8"'
+      - '      Receipt fingerprint: 86aaba71b6e8b22c0bda7229af55138b31f67eb9ba5637ca02bdb42e2d197baf'
+      - '  Pending answers: none'
+      - '  Earlier recorded choice d41f2db61b03412da87bae02c1c5cbfb: {"id": "named-goals", "label": "Storing words and answering under a delegation realize `product/review/goal/requirements-agreed`; seeing what limits the product realizes `product/inspection/goal/understand-recorded-product`"}'
+      - '    sets: {"flow/answer-under-delegation": {}, "flow/see-what-limits-the-product": {}, "flow/store-words": {}}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-03T01:47:01+01:00"'
+      - "        base: {\"flow/answer-under-delegation\": {\"area\": \"capture\", \"because\": [\"pain/guesses-look-decided\"], \"id\": \"answer-under-delegation\", \"kind\": \"flow\", \"says\": \"An agent answers a decision for the owner only under a decision whose answer, the owner's, let it decide; such answers are in force at once and listed for the owner's veto.\", \"src\": [{\"location\": \"src/ogy/settle.py#_delegation\", \"revision\": \"unknown\"}]}, \"flow/see-what-limits-the-product\": {\"area\": \"inspection\", \"because\": [\"pain/decisions-go-back-and-forth\"], \"id\": \"see-what-limits-the-product\", \"kind\": \"flow\", \"says\": \"ogy shows each product step the software cannot yet carry, and for each software limit the product steps it holds back.\"}, \"flow/store-words\": {\"area\": \"capture\", \"because\": [\"pain/guesses-look-decided\"], \"id\": \"store-words\", \"kind\": \"flow\", \"says\": \"When the owner speaks, the agent records the answer at once with a short paraphrase
+        of what they said, and shows that paraphrase to the owner in the read-back.\", \"src\": [{\"location\": \"src/ogy/writes.py#said\", \"revision\": \"unknown\"}]}}"
+      - '        binding: "7848347f01ab130d25fa3e5388565e6fbdd306c8a7295d0c4280266ea0493233"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/capabilities-realize-goals", "option": "named-goals"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Takes the recommended option A on all 39 cards Fable cleared"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: 1af7433b35eb2f3bc9bc7cbb31375bacf4fa5065d4b3103dfeaada17d355df93'
+      - '  Earlier recorded choice fc3406ea90d84df39c81c40a3c278458: {"id": "two-only", "label": "Storing words and answering under a delegation realize `product/review/goal/requirements-agreed`; seeing what limits the product realizes nothing, its flow is dropped"}'
+      - '    sets: {"flow/answer-under-delegation": {}, "flow/store-words": {}}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T06:26:32.886448+00:00"'
+      - "        base: {\"flow/answer-under-delegation\": {\"area\": \"capture\", \"because\": [\"pain/guesses-look-decided\"], \"entries\": [{\"id\": \"start\", \"kind\": \"start\", \"source\": \"actor/agent\", \"to\": \"flow/answer-under-delegation#steps/answer\"}], \"id\": \"answer-under-delegation\", \"kind\": \"flow\", \"says\": \"An agent answers a decision for the owner only under a decision whose answer, the owner's, let it decide; such answers are in force at once and listed for the owner's veto.\", \"src\": [{\"location\": \"src/ogy/settle.py#_delegation\", \"revision\": \"unknown\"}], \"steps\": [{\"does\": \"The agent answers a decision for the owner, under a decision whose answer let it decide.\", \"id\": \"answer\", \"mode\": \"choice\", \"outcomes\": [{\"id\": \"answer\", \"label\": \"Answer\", \"to\": {\"complete\": \"The answer is in force at once and is listed in the read-back for the owner's veto.\"}}], \"who\": \"actor/agent\"}]}, \"flow/see-what-limits-the-product\"\
+        : {\"area\": \"inspection\", \"because\": [\"pain/decisions-go-back-and-forth\"], \"id\": \"see-what-limits-the-product\", \"kind\": \"flow\", \"says\": \"ogy shows each product step the software cannot yet carry, and for each software limit the product steps it holds back.\"}, \"flow/store-words\": {\"area\": \"capture\", \"because\": [\"pain/guesses-look-decided\"], \"entries\": [{\"id\": \"start\", \"kind\": \"start\", \"source\": \"actor/agent\", \"to\": \"flow/store-words#steps/record\"}], \"id\": \"store-words\", \"kind\": \"flow\", \"says\": \"When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.\", \"src\": [{\"location\": \"src/ogy/writes.py#said\", \"revision\": \"unknown\"}], \"steps\": [{\"does\": \"When the owner speaks, the agent records the answer at once with a short paraphrase of what they said.\", \"id\": \"record\", \"mode\": \"choice\", \"outcomes\": [{\"\
+        id\": \"record\", \"label\": \"Record\", \"to\": {\"complete\": \"The paraphrase is shown to the owner in the read-back.\"}}], \"who\": \"actor/agent\"}]}}"
+      - '        binding: "7bfda485b5f260e0913df2ed6d08d49b98a529fb89bef7c38f9b4f5dfeaad4c3"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/capabilities-realize-goals", "option": "two-only"}'
+      - '        condition: "effective"'
+      - '        follows: [{"event": "af2bb0ad68984e358998be7d7fd03bad", "target": "flow/store-words"}, {"event": "6f2e5b261b4c4206bf689f27f2640c6a", "target": "flow/answer-under-delegation"}, {"event": "d41f2db61b03412da87bae02c1c5cbfb", "target": "flow/see-what-limits-the-product"}]'
+      - '        operation: "answer"'
+      - '        said: "Owner keeps the first two realizations and drops the third (seeing what limits the product), as that flow is retired (guided round 4, 2026-12-18)."'
+      - '        supersedes: [{"event": "d41f2db61b03412da87bae02c1c5cbfb", "fields": [["options", "named-goals"]], "target": "decision/capabilities-realize-goals"}, {"event": "d41f2db61b03412da87bae02c1c5cbfb", "fields": [], "target": "flow/answer-under-delegation"}, {"event": "d41f2db61b03412da87bae02c1c5cbfb", "fields": [], "target": "flow/see-what-limits-the-product"}, {"event": "d41f2db61b03412da87bae02c1c5cbfb", "fields": [], "target": "flow/store-words"}]'
+      - '        where: "coordinator-742f2ac6 guided round 4"'
+      - '      Receipt fingerprint: 7ce7be0d7f8e50810f0481ad8ae6dd6b28bb968c5ecd278fd281226744cadd98'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - "    flow/answer-under-delegation: {\"area\": \"capture\", \"because\": [\"pain/guesses-look-decided\"], \"entries\": [{\"id\": \"start\", \"kind\": \"start\", \"source\": \"actor/agent\", \"to\": \"flow/answer-under-delegation#steps/answer\"}], \"id\": \"answer-under-delegation\", \"kind\": \"flow\", \"says\": \"An agent answers a decision for the owner only under a decision whose answer, the owner's, let it decide; such answers are in force at once and listed for the owner's veto.\", \"src\": [{\"location\": \"src/ogy/cli_answer.py#invoke\", \"revision\": \"unknown\"}], \"steps\": [{\"does\": \"The agent answers a decision for the owner, under a decision whose answer let it decide.\", \"id\": \"answer\", \"mode\": \"choice\", \"outcomes\": [{\"id\": \"answer\", \"label\": \"Answer\", \"to\": {\"complete\": \"The answer is in force at once and is listed in the read-back for the owner's veto.\"}}], \"who\": \"actor/agent\"}]}"
+      - '    flow/see-what-limits-the-product: absent'
+      - '    flow/store-words: {"area": "capture", "because": ["pain/guesses-look-decided"], "entries": [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/store-words#steps/record"}], "id": "store-words", "kind": "flow", "says": "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.", "src": [{"location": "src/ogy/cli_answer.py#invoke", "revision": "unknown"}], "steps": [{"does": "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said.", "id": "record", "mode": "choice", "outcomes": [{"id": "record", "label": "Record", "to": {"complete": "The paraphrase is shown to the owner in the read-back."}}], "who": "actor/agent"}]}'
+      targets:
+      - flow/answer-under-delegation
+      - flow/see-what-limits-the-product
+      - flow/store-words
+    - id: decision/every-reply-is-a-message
+      lines:
+      - 'decision/every-reply-is-a-message: "How does ogy keep what the owner said?"'
+      - '  Reopened:'
+      - '    "flow/store-words changed since 8699f63d988b4bf08adc7bafad95e68a"'
+      - '  Common effects: none'
+      - '  Option messages: "Every reply is stored whole and once as a message, never edited, and cited by answers and agreements"'
+      - "    Reviewed option: {\"id\": \"messages\", \"label\": \"Every reply is stored whole and once as a message, never edited, and cited by answers and agreements\", \"sets\": {\"decision/agreement-lives-on-the-entry\": null, \"decision/no-stored-words\": null, \"flow/store-words\": {\"says\": \"The owner's words are stored verbatim as a message when they are said, and answers and agreements cite that message.\", \"src\": [{\"location\": \"src/ogy/writes.py#message\", \"revision\": \"unknown\"}]}}}"
+      - "    decision/agreement-lives-on-the-entry: {\"area\": \"writes\", \"id\": \"agreement-lives-on-the-entry\", \"kind\": \"decision\", \"options\": [{\"id\": \"keep\", \"label\": \"Keep the rule: A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it.\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}], \"says\": \"A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it.\"} -> remove entry"
+      - "    decision/no-stored-words: {\"area\": \"capture\", \"id\": \"no-stored-words\", \"kind\": \"decision\", \"options\": [{\"id\": \"keep\", \"label\": \"Keep the rule: ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated).\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}], \"says\": \"ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated).\"} -> remove entry"
+      - "    flow/store-words.says: \"When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.\" -> \"The owner's words are stored verbatim as a message when they are said, and answers and agreements cite that message.\""
+      - '    flow/store-words.src: [{"location": "src/ogy/cli_answer.py#invoke", "revision": "unknown"}] -> [{"location": "src/ogy/writes.py#message", "revision": "unknown"}]'
+      - '    Displaces 8699f63d988b4bf08adc7bafad95e68a option settled:'
+      - '      Displaced paths: {}'
+      - "      replaced: decision/agreement-lives-on-the-entry: {\"area\": \"writes\", \"id\": \"agreement-lives-on-the-entry\", \"kind\": \"decision\", \"options\": [{\"id\": \"keep\", \"label\": \"Keep the rule: A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it.\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}], \"says\": \"A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it.\"} -> absent"
+      - '      replaced: decision/agreement-lives-on-the-entry.area: "writes" -> absent'
+      - "      replaced: decision/agreement-lives-on-the-entry.options: [{\"id\": \"keep\", \"label\": \"Keep the rule: A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it.\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}] -> absent"
+      - "      replaced: decision/agreement-lives-on-the-entry.says: \"A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it.\" -> absent"
+      - "      replaced: decision/no-stored-words: {\"area\": \"capture\", \"id\": \"no-stored-words\", \"kind\": \"decision\", \"options\": [{\"id\": \"keep\", \"label\": \"Keep the rule: ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated).\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}], \"says\": \"ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated).\"} -> absent"
+      - '      replaced: decision/no-stored-words.area: "capture" -> absent'
+      - "      replaced: decision/no-stored-words.options: [{\"id\": \"keep\", \"label\": \"Keep the rule: ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated).\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}] -> absent"
+      - "      replaced: decision/no-stored-words.says: \"ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated).\" -> absent"
+      - '      retained: flow/store-words.area: "capture" -> "capture"'
+      - '      retained: flow/store-words.because: ["pain/guesses-look-decided"] -> ["pain/guesses-look-decided"]'
+      - '      retained: flow/store-words.entries: [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/store-words#steps/record"}] -> [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/store-words#steps/record"}]'
+      - "      replaced: flow/store-words.says: \"When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.\" -> \"The owner's words are stored verbatim as a message when they are said, and answers and agreements cite that message.\""
+      - '      replaced: flow/store-words.src: [{"location": "src/ogy/cli_answer.py#invoke", "revision": "unknown"}] -> [{"location": "src/ogy/writes.py#message", "revision": "unknown"}]'
+      - '      retained: flow/store-words.steps: [{"does": "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said.", "id": "record", "mode": "choice", "outcomes": [{"id": "record", "label": "Record", "to": {"complete": "The paraphrase is shown to the owner in the read-back."}}], "who": "actor/agent"}] -> [{"does": "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said.", "id": "record", "mode": "choice", "outcomes": [{"id": "record", "label": "Record", "to": {"complete": "The paraphrase is shown to the owner in the read-back."}}], "who": "actor/agent"}]'
+      - '  Option paraphrase: "No messages or quotes: an answer and an agreement keep a short paraphrase, who, when and where"'
+      - "    Reviewed option: {\"id\": \"paraphrase\", \"label\": \"No messages or quotes: an answer and an agreement keep a short paraphrase, who, when and where\", \"sets\": {\"decision/agreement-lives-on-the-entry\": {\"says\": \"A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it.\"}, \"decision/no-stored-words\": {\"says\": \"ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated).\"}, \"flow/store-words\": {\"says\": \"When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.\", \"src\": [{\"location\": \"src/ogy/writes.py#said\", \"revision\": \"unknown\"}]}}}"
+      - "    decision/agreement-lives-on-the-entry.says: unchanged \"A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it.\""
+      - "    decision/no-stored-words.says: unchanged \"ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated).\""
+      - '    flow/store-words.says: unchanged "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back."'
+      - '    flow/store-words.src: [{"location": "src/ogy/cli_answer.py#invoke", "revision": "unknown"}] -> [{"location": "src/ogy/writes.py#said", "revision": "unknown"}]'
+      - '    Displaces 8699f63d988b4bf08adc7bafad95e68a option settled:'
+      - '      Displaced paths: {}'
+      - '      retained: decision/agreement-lives-on-the-entry.area: "writes" -> "writes"'
+      - "      retained: decision/agreement-lives-on-the-entry.options: [{\"id\": \"keep\", \"label\": \"Keep the rule: A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it.\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}] -> [{\"id\": \"keep\", \"label\": \"Keep the rule: A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it.\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}]"
+      - "      retained: decision/agreement-lives-on-the-entry.says: \"A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it.\" -> \"A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it.\""
+      - '      retained: decision/no-stored-words.area: "capture" -> "capture"'
+      - "      retained: decision/no-stored-words.options: [{\"id\": \"keep\", \"label\": \"Keep the rule: ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated).\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}] -> [{\"id\": \"keep\", \"label\": \"Keep the rule: ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated).\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}]"
+      - "      retained: decision/no-stored-words.says: \"ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated).\" -> \"ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated).\""
+      - '      retained: flow/store-words.area: "capture" -> "capture"'
+      - '      retained: flow/store-words.because: ["pain/guesses-look-decided"] -> ["pain/guesses-look-decided"]'
+      - '      retained: flow/store-words.entries: [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/store-words#steps/record"}] -> [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/store-words#steps/record"}]'
+      - '      retained: flow/store-words.says: "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back." -> "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back."'
+      - '      replaced: flow/store-words.src: [{"location": "src/ogy/cli_answer.py#invoke", "revision": "unknown"}] -> [{"location": "src/ogy/writes.py#said", "revision": "unknown"}]'
+      - '      retained: flow/store-words.steps: [{"does": "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said.", "id": "record", "mode": "choice", "outcomes": [{"id": "record", "label": "Record", "to": {"complete": "The paraphrase is shown to the owner in the read-back."}}], "who": "actor/agent"}] -> [{"does": "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said.", "id": "record", "mode": "choice", "outcomes": [{"id": "record", "label": "Record", "to": {"complete": "The paraphrase is shown to the owner in the read-back."}}], "who": "actor/agent"}]'
+      - '  Option settled: "Settled by decision/no-stored-words, which the owner kept; this question repeats it and nothing is set" [proposed]'
+      - '    Proposal: {"chose": "settled", "why": "Owner chose to drop this card: decision/no-stored-words already answers it and the owner kept that answer."}'
+      - '    Reviewed option: {"id": "settled", "label": "Settled by decision/no-stored-words, which the owner kept; this question repeats it and nothing is set"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/no-stored-words"]}'
+      - '  Current effective answers:'
+      - '    8699f63d988b4bf08adc7bafad95e68a: {"id": "settled", "label": "Settled by decision/no-stored-words, which the owner kept; this question repeats it and nothing is set"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-19T03:37:35.799106+00:00"'
+      - "        base: {\"decision/every-reply-is-a-message\": {\"area\": \"writes\", \"id\": \"every-reply-is-a-message\", \"kind\": \"decision\", \"options\": [{\"id\": \"messages\", \"label\": \"Every reply is stored whole and once as a message, never edited, and cited by answers and agreements\", \"sets\": {\"decision/agreement-lives-on-the-entry\": null, \"decision/no-stored-words\": null, \"flow/store-words\": {\"says\": \"The owner's words are stored verbatim as a message when they are said, and answers and agreements cite that message.\", \"src\": [{\"location\": \"src/ogy/writes.py#message\", \"revision\": \"unknown\"}]}}}, {\"id\": \"paraphrase\", \"label\": \"No messages or quotes: an answer and an agreement keep a short paraphrase, who, when and where\", \"sets\": {\"decision/agreement-lives-on-the-entry\": {\"says\": \"A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply
+        writes it.\"}, \"decision/no-stored-words\": {\"says\": \"ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated).\"}, \"flow/store-words\": {\"says\": \"When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.\", \"src\": [{\"location\": \"src/ogy/writes.py#said\", \"revision\": \"unknown\"}]}}}, {\"id\": \"settled\", \"label\": \"Settled by decision/no-stored-words, which the owner kept; this question repeats it and nothing is set\"}], \"proposal\": {\"chose\": \"settled\", \"why\": \"Owner chose to drop this card: decision/no-stored-words already answers it and the owner kept that answer.\"}, \"says\": \"How does ogy keep what the owner said?\"}}"
+      - '        binding: "ad4a2df29bd9c9685807556f86aea128b53a63e4003090e1b76da476a59c0e62"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/every-reply-is-a-message", "fills": {}, "option": "settled"}'
+      - '        condition: "effective"'
+      - '        follows: [{"event": "03f604617ff4d68b06a0833cc317dad5", "target": "decision/every-reply-is-a-message"}]'
+      - '        operation: "answer"'
+      - '        said: "settled by no-stored-words, which he kept"'
+      - '        supersedes: []'
+      - '        where: "coordinator-742f2ac6 guided round 8"'
+      - '      Receipt fingerprint: 745e257cab77c1af32aa5608ec0a4877df951d4c10d0f078a8e3ce402575f3cb'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - "    decision/agreement-lives-on-the-entry: {\"area\": \"writes\", \"effective\": [], \"id\": \"agreement-lives-on-the-entry\", \"kind\": \"decision\", \"says\": \"A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it.\"}"
+      - "    decision/no-stored-words: {\"area\": \"capture\", \"effective\": [], \"id\": \"no-stored-words\", \"kind\": \"decision\", \"says\": \"ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated).\"}"
+      - '    flow/store-words: {"area": "capture", "because": ["pain/guesses-look-decided"], "entries": [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/store-words#steps/record"}], "id": "store-words", "kind": "flow", "says": "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.", "src": [{"location": "src/ogy/cli_answer.py#invoke", "revision": "unknown"}], "steps": [{"does": "When the owner speaks, the agent records the answer at once with a short paraphrase of what they said.", "id": "record", "mode": "choice", "outcomes": [{"id": "record", "label": "Record", "to": {"complete": "The paraphrase is shown to the owner in the read-back."}}], "who": "actor/agent"}]}'
+      targets:
+      - decision/agreement-lives-on-the-entry
+      - decision/no-stored-words
+      - flow/store-words
+    - id: decision/live-answer-is-in-force
+      lines:
+      - "decision/live-answer-is-in-force: \"Is an answer recorded while the owner speaks in force at once? — Merged rule: An answer recorded live is in force at once and listed at the session end for the owner's veto.\""
+      - '  Reopened:'
+      - '    "question meaning differs from f8f7be408c83410cb3f263c2fee57bb3"'
+      - '  Common effects: none'
+      - "  Option in-force-listed: \"In force at once, listed at the session end for the owner's veto\" [proposed]"
+      - '    Proposal: {"chose": "in-force-listed", "why": "The sentences it sets still need a yes; asking twice is the cost of the other option."}'
+      - "    Reviewed option: {\"id\": \"in-force-listed\", \"label\": \"In force at once, listed at the session end for the owner's veto\"}"
+      - '    Additional effects: none'
+      - "  Option waits: \"It waits for the owner's yes\""
+      - "    Reviewed option: {\"id\": \"waits\", \"label\": \"It waits for the owner's yes\"}"
+      - '    Additional effects: none'
+      - '    Displaces f8f7be408c83410cb3f263c2fee57bb3 option in-force-listed:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"area": "capture", "src": [{"location": "src/ogy/cli_answer.py#invoke", "revision": "unknown"}]}'
+      - '  Current effective answers:'
+      - "    f8f7be408c83410cb3f263c2fee57bb3: {\"id\": \"in-force-listed\", \"label\": \"In force at once, listed at the session end for the owner's veto\"}"
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T15:52:02.913323+00:00"'
+      - '        binding: "3a1a3f64a2f2ebef9a75fb2a2aa2bc9e05927778a1bea9c419957eae2838bc4a"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/live-answer-is-in-force", "option": "in-force-listed"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - "        said: \"re-confirmed: Yes, listed at session end for the owner's veto\""
+      - '        supersedes: []'
+      - '        where: "coordinator-742f2ac6 guided round 8"'
+      - '      Receipt fingerprint: 501e48d9613c80607d0db9865057b375941b8b627b1afc335f49827633f93cc2'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+    - id: decision/call-failures-refuse
+      lines:
+      - 'decision/call-failures-refuse: "When a shared check or a write under the lock finds a problem or crashes, what happens to the commit, the land or the write, and how long does ogy wait on a silent caller?"'
+      - '  Reopened:'
+      - '    "flow/check-and-land changed since 6524659a05ae4279abb3cc80c9d2b6fb"'
+      - '    "flow/pre-commit-check changed since 6524659a05ae4279abb3cc80c9d2b6fb"'
+      - '  Common effects: none'
+      - '  Option refuse-and-wait: "A check that finds a problem or crashes refuses the commit or the land; a write that finds the lock held is refused, nothing written or queued, and the caller retries; ogy puts no timer on a silent caller, the caller waits" [proposed]'
+      - '    Proposal: {"chose": "refuse-and-wait", "heard": "Check finds problems or crashes: refuse the commit or land; write finds the lock held: refuse and the caller retries; caller silent: nothing, the caller waits.", "why": "Matches flow/write-under-the-lock (a second write is refused, not queued) and the existing blocked outcomes; ogy runs no timer on a caller, so silence is accepted with no deadline."}'
+      - '    Reviewed option: {"id": "refuse-and-wait", "label": "A check that finds a problem or crashes refuses the commit or the land; a write that finds the lock held is refused, nothing written or queued, and the caller retries; ogy puts no timer on a silent caller, the caller waits", "sets": {"flow/check-and-land": {"steps": [{"does": "The agent runs ogy check, CI runs ogy check --base against main, and --landing is added before a land.", "id": "run", "mode": "choice", "outcomes": [{"id": "run", "label": "Check", "to": {"step": "flow/check-and-land#steps/judge"}}], "who": "actor/agent"}, {"does": "ogy runs the shared check.", "id": "judge", "mode": "call", "outcomes": [{"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean", "to": {"step": "flow/check-and-land#steps/proceed"}}, {"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked", "to": {"step": "flow/check-and-land#steps/refuse"}}], "to": "flow/check", "waits":
+        true}, {"does": "The agent hands the knowledge base over or lands it.", "id": "proceed", "mode": "automatic", "outcomes": [{"id": "done", "label": "Handed over", "to": {"complete": "No finding; the knowledge base may be handed over or landed."}}], "who": "actor/agent"}, {"does": "The agent holds the hand-over or land: the findings are printed and the exit code is 1; a check that crashed refuses the same way.", "id": "refuse", "mode": "automatic", "outcomes": [{"id": "done", "label": "Refused", "to": {"complete": "The land or hand-over is refused; nothing passes until the check is clean."}}], "who": "actor/agent"}]}, "flow/pre-commit-check": {"steps": [{"does": "Git starts a commit of a person or an agent and runs the hook.", "id": "commit", "mode": "choice", "outcomes": [{"id": "commit", "label": "Commit", "to": {"step": "flow/pre-commit-check#steps/check"}}], "who": "actor/committer"}, {"does": "The hook writes the staged tree as a commit and runs the shared check on it.", "id":
+        "check", "mode": "call", "outcomes": [{"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean", "to": {"step": "flow/pre-commit-check#steps/commit-made"}}, {"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked", "to": {"step": "flow/pre-commit-check#steps/commit-refused"}}], "to": "flow/check", "waits": true}, {"does": "Git makes the commit.", "id": "commit-made", "mode": "automatic", "outcomes": [{"id": "done", "label": "Made", "to": {"complete": "The commit is made."}}], "who": "actor/git"}, {"does": "Git refuses the commit and prints the findings; a check that crashed refuses it the same way.", "id": "commit-refused", "mode": "automatic", "outcomes": [{"id": "done", "label": "Refused", "to": {"complete": "The commit is refused and the findings are printed."}}], "who": "actor/git"}]}, "flow/write-entries": {"steps": [{"does": "The agent sends a batch of entries to add or change.", "id": "put", "mode": "choice",
+        "outcomes": [{"id": "put", "label": "Put", "to": {"step": "flow/write-entries#steps/write"}}], "who": "actor/agent"}, {"does": "ogy checks the batch and writes it whole or not at all.", "id": "write", "mode": "call", "outcomes": [{"covers": ["flow/write-under-the-lock#outcomes/lock/otherwise"], "id": "written", "label": "Written", "to": {"step": "flow/write-entries#steps/wrote"}}, {"covers": ["flow/write-under-the-lock#outcomes/lock/locked", "failure"], "id": "refused", "label": "Refused", "to": {"step": "flow/write-entries#steps/retry"}}], "to": "flow/write-under-the-lock", "waits": true}, {"does": "The agent has its entries written.", "id": "wrote", "mode": "automatic", "outcomes": [{"id": "done", "label": "Written", "to": {"complete": "Every entry of the batch is added or changed, or none is."}}], "who": "actor/agent"}, {"does": "The agent sees the write refused (the lock was held, or the write failed), nothing written and nothing queued, and tries again later.", "id": "retry",
+        "mode": "automatic", "outcomes": [{"id": "done", "label": "Retry", "to": {"complete": "The write is refused; the caller retries."}}], "who": "actor/agent"}]}}}'
+      - '    flow/check-and-land.steps: unchanged [{"does": "The agent runs ogy check, CI runs ogy check --base against main, and --landing is added before a land.", "id": "run", "mode": "choice", "outcomes": [{"id": "run", "label": "Check", "to": {"step": "flow/check-and-land#steps/judge"}}], "who": "actor/agent"}, {"does": "ogy runs the shared check.", "id": "judge", "mode": "call", "outcomes": [{"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean", "to": {"step": "flow/check-and-land#steps/proceed"}}, {"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked", "to": {"step": "flow/check-and-land#steps/refuse"}}], "to": "flow/check", "waits": true}, {"does": "The agent hands the knowledge base over or lands it.", "id": "proceed", "mode": "automatic", "outcomes": [{"id": "done", "label": "Handed over", "to": {"complete": "No finding; the knowledge base may be handed over or landed."}}], "who": "actor/agent"}, {"does":
+        "The agent holds the hand-over or land: the findings are printed and the exit code is 1; a check that crashed refuses the same way.", "id": "refuse", "mode": "automatic", "outcomes": [{"id": "done", "label": "Refused", "to": {"complete": "The land or hand-over is refused; nothing passes until the check is clean."}}], "who": "actor/agent"}]'
+      - '    flow/pre-commit-check.steps: unchanged [{"does": "Git starts a commit of a person or an agent and runs the hook.", "id": "commit", "mode": "choice", "outcomes": [{"id": "commit", "label": "Commit", "to": {"step": "flow/pre-commit-check#steps/check"}}], "who": "actor/committer"}, {"does": "The hook writes the staged tree as a commit and runs the shared check on it.", "id": "check", "mode": "call", "outcomes": [{"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean", "to": {"step": "flow/pre-commit-check#steps/commit-made"}}, {"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked", "to": {"step": "flow/pre-commit-check#steps/commit-refused"}}], "to": "flow/check", "waits": true}, {"does": "Git makes the commit.", "id": "commit-made", "mode": "automatic", "outcomes": [{"id": "done", "label": "Made", "to": {"complete": "The commit is made."}}], "who": "actor/git"}, {"does": "Git refuses the commit and prints the
+        findings; a check that crashed refuses it the same way.", "id": "commit-refused", "mode": "automatic", "outcomes": [{"id": "done", "label": "Refused", "to": {"complete": "The commit is refused and the findings are printed."}}], "who": "actor/git"}]'
+      - '    flow/write-entries.steps: unchanged [{"does": "The agent sends a batch of entries to add or change.", "id": "put", "mode": "choice", "outcomes": [{"id": "put", "label": "Put", "to": {"step": "flow/write-entries#steps/write"}}], "who": "actor/agent"}, {"does": "ogy checks the batch and writes it whole or not at all.", "id": "write", "mode": "call", "outcomes": [{"covers": ["flow/write-under-the-lock#outcomes/lock/otherwise"], "id": "written", "label": "Written", "to": {"step": "flow/write-entries#steps/wrote"}}, {"covers": ["flow/write-under-the-lock#outcomes/lock/locked", "failure"], "id": "refused", "label": "Refused", "to": {"step": "flow/write-entries#steps/retry"}}], "to": "flow/write-under-the-lock", "waits": true}, {"does": "The agent has its entries written.", "id": "wrote", "mode": "automatic", "outcomes": [{"id": "done", "label": "Written", "to": {"complete": "Every entry of the batch is added or changed, or none is."}}], "who": "actor/agent"}, {"does": "The agent sees
+        the write refused (the lock was held, or the write failed), nothing written and nothing queued, and tries again later.", "id": "retry", "mode": "automatic", "outcomes": [{"id": "done", "label": "Retry", "to": {"complete": "The write is refused; the caller retries."}}], "who": "actor/agent"}]'
+      - '    accepts:'
+      - '      acceptance: {"call": "flow/check-and-land#steps/judge", "reviewed": {"does": "ogy runs the shared check.", "id": "judge", "mode": "call", "outcomes": [{"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean", "to": {"step": "flow/check-and-land#steps/proceed"}}, {"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked", "to": {"step": "flow/check-and-land#steps/refuse"}}], "to": "flow/check", "waits": true}}'
+      - '        obligation: {"kind": "handling", "result": "silence"}'
+      - '        obligation: {"kind": "timing", "result": "silence"}'
+      - '      acceptance: {"call": "flow/pre-commit-check#steps/check", "reviewed": {"does": "The hook writes the staged tree as a commit and runs the shared check on it.", "id": "check", "mode": "call", "outcomes": [{"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean", "to": {"step": "flow/pre-commit-check#steps/commit-made"}}, {"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked", "to": {"step": "flow/pre-commit-check#steps/commit-refused"}}], "to": "flow/check", "waits": true}}'
+      - '        obligation: {"kind": "handling", "result": "silence"}'
+      - '        obligation: {"kind": "timing", "result": "silence"}'
+      - '      acceptance: {"call": "flow/write-entries#steps/write", "reviewed": {"does": "ogy checks the batch and writes it whole or not at all.", "id": "write", "mode": "call", "outcomes": [{"covers": ["flow/write-under-the-lock#outcomes/lock/otherwise"], "id": "written", "label": "Written", "to": {"step": "flow/write-entries#steps/wrote"}}, {"covers": ["flow/write-under-the-lock#outcomes/lock/locked", "failure"], "id": "refused", "label": "Refused", "to": {"step": "flow/write-entries#steps/retry"}}], "to": "flow/write-under-the-lock", "waits": true}}'
+      - '        obligation: {"kind": "handling", "result": "silence"}'
+      - '        obligation: {"kind": "timing", "result": "silence"}'
+      - '  Option not-now: "Not now: the failure and silence of these three calls stay undeclared"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the failure and silence of these three calls stay undeclared"}'
+      - '    Additional effects: none'
+      - '    Displaces 6524659a05ae4279abb3cc80c9d2b6fb option refuse-and-wait:'
+      - '      Displaced paths: {"flow/check-and-land": [[], ["steps"]], "flow/pre-commit-check": [[], ["steps"]], "flow/write-entries": [[], ["steps"]]}'
+      - '      retained: flow/check-and-land.area: "checks" -> "checks"'
+      - '      retained: flow/check-and-land.because: ["pain/kb-drifts-from-code"] -> ["pain/kb-drifts-from-code"]'
+      - '      retained: flow/check-and-land.entries: [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/check-and-land#steps/run"}, {"id": "check-landing", "kind": "interaction", "source": "actor/agent", "to": "flow/check-and-land#steps/run", "via": "ogy check --landing [--base <commit>]"}, {"id": "check", "kind": "interaction", "source": "actor/agent", "to": "flow/check-and-land#steps/run", "via": "ogy check [area] [--base <commit>] [--landing]"}] -> [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/check-and-land#steps/run"}, {"id": "check-landing", "kind": "interaction", "source": "actor/agent", "to": "flow/check-and-land#steps/run", "via": "ogy check --landing [--base <commit>]"}, {"id": "check", "kind": "interaction", "source": "actor/agent", "to": "flow/check-and-land#steps/run", "via": "ogy check [area] [--base <commit>] [--landing]"}]'
+      - '      retained: flow/check-and-land.says: "An agent or CI checks the knowledge base before it hands over or lands." -> "An agent or CI checks the knowledge base before it hands over or lands."'
+      - '      retained: flow/check-and-land.src: [{"location": "src/ogy/cli_check.py#invoke", "revision": "unknown"}] -> [{"location": "src/ogy/cli_check.py#invoke", "revision": "unknown"}]'
+      - '      reverted: flow/check-and-land.steps: [{"does": "The agent runs ogy check, CI runs ogy check --base against main, and --landing is added before a land.", "id": "run", "mode": "choice", "outcomes": [{"id": "run", "label": "Check", "to": {"step": "flow/check-and-land#steps/judge"}}], "who": "actor/agent"}, {"does": "ogy runs the shared check.", "id": "judge", "mode": "call", "outcomes": [{"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean", "to": {"step": "flow/check-and-land#steps/proceed"}}, {"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked", "to": {"step": "flow/check-and-land#steps/refuse"}}], "to": "flow/check", "waits": true}, {"does": "The agent hands the knowledge base over or lands it.", "id": "proceed", "mode": "automatic", "outcomes": [{"id": "done", "label": "Handed over", "to": {"complete": "No finding; the knowledge base may be handed over or landed."}}], "who": "actor/agent"}, {"does":
+        "The agent holds the hand-over or land: the findings are printed and the exit code is 1; a check that crashed refuses the same way.", "id": "refuse", "mode": "automatic", "outcomes": [{"id": "done", "label": "Refused", "to": {"complete": "The land or hand-over is refused; nothing passes until the check is clean."}}], "who": "actor/agent"}] -> [{"does": "The agent runs ogy check, CI runs ogy check --base against main, and --landing is added before a land.", "id": "run", "mode": "choice", "outcomes": [{"id": "run", "label": "Check", "to": {"step": "flow/check-and-land#steps/judge"}}], "who": "actor/agent"}, {"does": "ogy runs the shared check.", "id": "judge", "mode": "call", "outcomes": [{"id": "clean", "label": "clean", "to": {"complete": "No finding; the knowledge base may be handed over or landed."}}, {"id": "blocked", "label": "blocked", "to": {"complete": "The findings are printed and the exit code is 1."}}], "to": "flow/check", "who": "unknown"}]'
+      - '      retained: flow/pre-commit-check.area: "checks" -> "checks"'
+      - '      retained: flow/pre-commit-check.because: ["decision/pre-commit-realizes"] -> ["decision/pre-commit-realizes"]'
+      - '      retained: flow/pre-commit-check.entries: [{"id": "start", "kind": "start", "source": "actor/committer", "to": "flow/pre-commit-check#steps/commit"}, {"id": "pre-commit-hook", "kind": "interaction", "source": "actor/committer", "to": "flow/pre-commit-check#steps/commit", "via": "git commit (runs the prek entry `ogy hook pre-commit` when the repo has a prek config, else .githooks/pre-commit)"}] -> [{"id": "start", "kind": "start", "source": "actor/committer", "to": "flow/pre-commit-check#steps/commit"}, {"id": "pre-commit-hook", "kind": "interaction", "source": "actor/committer", "to": "flow/pre-commit-check#steps/commit", "via": "git commit (runs the prek entry `ogy hook pre-commit` when the repo has a prek config, else .githooks/pre-commit)"}]'
+      - '      retained: flow/pre-commit-check.says: "Every commit is made only when ogy check passes on the staged tree: a code rename can break a code: source without a knowledge-base change." -> "Every commit is made only when ogy check passes on the staged tree: a code rename can break a code: source without a knowledge-base change."'
+      - '      reverted: flow/pre-commit-check.steps: [{"does": "Git starts a commit of a person or an agent and runs the hook.", "id": "commit", "mode": "choice", "outcomes": [{"id": "commit", "label": "Commit", "to": {"step": "flow/pre-commit-check#steps/check"}}], "who": "actor/committer"}, {"does": "The hook writes the staged tree as a commit and runs the shared check on it.", "id": "check", "mode": "call", "outcomes": [{"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean", "to": {"step": "flow/pre-commit-check#steps/commit-made"}}, {"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked", "to": {"step": "flow/pre-commit-check#steps/commit-refused"}}], "to": "flow/check", "waits": true}, {"does": "Git makes the commit.", "id": "commit-made", "mode": "automatic", "outcomes": [{"id": "done", "label": "Made", "to": {"complete": "The commit is made."}}], "who": "actor/git"}, {"does": "Git refuses the commit and prints
+        the findings; a check that crashed refuses it the same way.", "id": "commit-refused", "mode": "automatic", "outcomes": [{"id": "done", "label": "Refused", "to": {"complete": "The commit is refused and the findings are printed."}}], "who": "actor/git"}] -> [{"does": "Git starts a commit of a person or an agent and runs the hook.", "id": "commit", "mode": "choice", "outcomes": [{"id": "commit", "label": "Commit", "to": {"step": "flow/pre-commit-check#steps/check"}}], "who": "actor/committer"}, {"does": "The hook writes the staged tree as a commit and runs the shared check on it.", "id": "check", "mode": "call", "outcomes": [{"id": "clean", "label": "clean", "to": {"complete": "The commit is made."}}, {"id": "blocked", "label": "blocked", "to": {"complete": "The commit is refused and the findings are printed."}}], "to": "flow/check", "who": "unknown"}]'
+      - '      retained: flow/write-entries.area: "capture" -> "capture"'
+      - '      retained: flow/write-entries.because: ["pain/hand-edits-break-the-kb"] -> ["pain/hand-edits-break-the-kb"]'
+      - '      retained: flow/write-entries.entries: [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/write-entries#steps/put"}] -> [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/write-entries#steps/put"}]'
+      - '      retained: flow/write-entries.says: "An agent adds and changes entries in one checked write that is made whole or not at all." -> "An agent adds and changes entries in one checked write that is made whole or not at all."'
+      - '      retained: flow/write-entries.src: [{"location": "src/ogy/cli_put.py#invoke", "revision": "unknown"}] -> [{"location": "src/ogy/cli_put.py#invoke", "revision": "unknown"}]'
+      - '      reverted: flow/write-entries.steps: [{"does": "The agent sends a batch of entries to add or change.", "id": "put", "mode": "choice", "outcomes": [{"id": "put", "label": "Put", "to": {"step": "flow/write-entries#steps/write"}}], "who": "actor/agent"}, {"does": "ogy checks the batch and writes it whole or not at all.", "id": "write", "mode": "call", "outcomes": [{"covers": ["flow/write-under-the-lock#outcomes/lock/otherwise"], "id": "written", "label": "Written", "to": {"step": "flow/write-entries#steps/wrote"}}, {"covers": ["flow/write-under-the-lock#outcomes/lock/locked", "failure"], "id": "refused", "label": "Refused", "to": {"step": "flow/write-entries#steps/retry"}}], "to": "flow/write-under-the-lock", "waits": true}, {"does": "The agent has its entries written.", "id": "wrote", "mode": "automatic", "outcomes": [{"id": "done", "label": "Written", "to": {"complete": "Every entry of the batch is added or changed, or none is."}}], "who": "actor/agent"}, {"does": "The agent
+        sees the write refused (the lock was held, or the write failed), nothing written and nothing queued, and tries again later.", "id": "retry", "mode": "automatic", "outcomes": [{"id": "done", "label": "Retry", "to": {"complete": "The write is refused; the caller retries."}}], "who": "actor/agent"}] -> [{"does": "The agent sends a batch of entries to add or change.", "id": "put", "mode": "choice", "outcomes": [{"id": "put", "label": "Put", "to": {"step": "flow/write-entries#steps/write"}}], "who": "actor/agent"}, {"does": "ogy checks the batch and writes it whole or not at all.", "id": "write", "mode": "call", "outcomes": [{"id": "written", "label": "Written", "to": {"complete": "Every entry of the batch is added or changed, or none is."}}], "to": "flow/write-under-the-lock", "who": "unknown"}]'
+      - '      lost accepts:'
+      - '        accepts:'
+      - '          acceptance: {"call": "flow/check-and-land#steps/judge", "reviewed": {"does": "ogy runs the shared check.", "id": "judge", "mode": "call", "outcomes": [{"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean", "to": {"step": "flow/check-and-land#steps/proceed"}}, {"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked", "to": {"step": "flow/check-and-land#steps/refuse"}}], "to": "flow/check", "waits": true}}'
+      - '            obligation: {"kind": "handling", "result": "silence"}'
+      - '            obligation: {"kind": "timing", "result": "silence"}'
+      - '          acceptance: {"call": "flow/pre-commit-check#steps/check", "reviewed": {"does": "The hook writes the staged tree as a commit and runs the shared check on it.", "id": "check", "mode": "call", "outcomes": [{"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean", "to": {"step": "flow/pre-commit-check#steps/commit-made"}}, {"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked", "to": {"step": "flow/pre-commit-check#steps/commit-refused"}}], "to": "flow/check", "waits": true}}'
+      - '            obligation: {"kind": "handling", "result": "silence"}'
+      - '            obligation: {"kind": "timing", "result": "silence"}'
+      - '          acceptance: {"call": "flow/write-entries#steps/write", "reviewed": {"does": "ogy checks the batch and writes it whole or not at all.", "id": "write", "mode": "call", "outcomes": [{"covers": ["flow/write-under-the-lock#outcomes/lock/otherwise"], "id": "written", "label": "Written", "to": {"step": "flow/write-entries#steps/wrote"}}, {"covers": ["flow/write-under-the-lock#outcomes/lock/locked", "failure"], "id": "refused", "label": "Refused", "to": {"step": "flow/write-entries#steps/retry"}}], "to": "flow/write-under-the-lock", "waits": true}}'
+      - '            obligation: {"kind": "handling", "result": "silence"}'
+      - '            obligation: {"kind": "timing", "result": "silence"}'
+      - '    Calls after choice:'
+      - '      flow/check-and-land#steps/judge: call -> flow/check; waits=absent'
+      - '      Call or transfer?'
+      - '      Call context: {"does": "ogy runs the shared check.", "id": "judge", "mode": "call", "who": "unknown"}'
+      - '      Immediate: flow/check-and-land#outcomes/judge/clean -> {"complete": "No finding; the knowledge base may be handed over or landed."}; details={"id": "clean", "label": "clean"}'
+      - '      Immediate: flow/check-and-land#outcomes/judge/blocked -> {"complete": "The findings are printed and the exit code is 1."}; details={"id": "blocked", "label": "blocked"}'
+      - '      Eventual: flow/check#outcomes/judge/findings -> {"complete": "The findings are printed and the exit code is 1."}; details={"id": "findings", "label": "findings", "when": {"text": "the check reports a finding"}}'
+      - '      Eventual: flow/check#outcomes/judge/otherwise -> {"complete": "No finding."}; details={"id": "otherwise", "label": "otherwise"}'
+      - '      flow/pre-commit-check#steps/check: call -> flow/check; waits=absent'
+      - '      Call or transfer?'
+      - '      Call context: {"does": "The hook writes the staged tree as a commit and runs the shared check on it.", "id": "check", "mode": "call", "who": "unknown"}'
+      - '      Immediate: flow/pre-commit-check#outcomes/check/clean -> {"complete": "The commit is made."}; details={"id": "clean", "label": "clean"}'
+      - '      Immediate: flow/pre-commit-check#outcomes/check/blocked -> {"complete": "The commit is refused and the findings are printed."}; details={"id": "blocked", "label": "blocked"}'
+      - '      Eventual: flow/check#outcomes/judge/findings -> {"complete": "The findings are printed and the exit code is 1."}; details={"id": "findings", "label": "findings", "when": {"text": "the check reports a finding"}}'
+      - '      Eventual: flow/check#outcomes/judge/otherwise -> {"complete": "No finding."}; details={"id": "otherwise", "label": "otherwise"}'
+      - '      flow/write-entries#steps/write: call -> flow/write-under-the-lock; waits=absent'
+      - '      Call or transfer?'
+      - '      Call context: {"does": "ogy checks the batch and writes it whole or not at all.", "id": "write", "mode": "call", "who": "unknown"}'
+      - '      Immediate: flow/write-entries#outcomes/write/written -> {"complete": "Every entry of the batch is added or changed, or none is."}; details={"id": "written", "label": "Written"}'
+      - '      Eventual: flow/write-under-the-lock#outcomes/lock/locked -> {"complete": "Nothing is written; a second write is refused, not queued."}; details={"id": "locked", "label": "locked", "when": {"text": "another ogy write holds the write lock"}}'
+      - '      Eventual: flow/write-under-the-lock#outcomes/lock/otherwise -> {"complete": "The write holds the lock until it ends."}; details={"id": "otherwise", "label": "otherwise"}'
+      - '  Question details: {"applies_to": ["flow/check-and-land#steps/judge", "flow/pre-commit-check#steps/check", "flow/write-entries#steps/write"], "area": "checks", "because": ["pain/design-errors-pass-checks", "pain/agents-collide"]}'
+      - '  Current effective answers:'
+      - '    6524659a05ae4279abb3cc80c9d2b6fb: {"id": "refuse-and-wait", "label": "A check that finds a problem or crashes refuses the commit or the land; a write that finds the lock held is refused, nothing written or queued, and the caller retries; ogy puts no timer on a silent caller, the caller waits", "sets": {"flow/check-and-land": {"steps": [{"does": "The agent runs ogy check, CI runs ogy check --base against main, and --landing is added before a land.", "id": "run", "mode": "choice", "outcomes": [{"id": "run", "label": "Check", "to": {"step": "flow/check-and-land#steps/judge"}}], "who": "actor/agent"}, {"does": "ogy runs the shared check.", "id": "judge", "mode": "call", "outcomes": [{"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean", "to": {"step": "flow/check-and-land#steps/proceed"}}, {"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked", "to": {"step": "flow/check-and-land#steps/refuse"}}], "to": "flow/check",
+        "waits": true}, {"does": "The agent hands the knowledge base over or lands it.", "id": "proceed", "mode": "automatic", "outcomes": [{"id": "done", "label": "Handed over", "to": {"complete": "No finding; the knowledge base may be handed over or landed."}}], "who": "actor/agent"}, {"does": "The agent holds the hand-over or land: the findings are printed and the exit code is 1; a check that crashed refuses the same way.", "id": "refuse", "mode": "automatic", "outcomes": [{"id": "done", "label": "Refused", "to": {"complete": "The land or hand-over is refused; nothing passes until the check is clean."}}], "who": "actor/agent"}]}, "flow/pre-commit-check": {"steps": [{"does": "Git starts a commit of a person or an agent and runs the hook.", "id": "commit", "mode": "choice", "outcomes": [{"id": "commit", "label": "Commit", "to": {"step": "flow/pre-commit-check#steps/check"}}], "who": "actor/committer"}, {"does": "The hook writes the staged tree as a commit and runs the shared check on it.",
+        "id": "check", "mode": "call", "outcomes": [{"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean", "to": {"step": "flow/pre-commit-check#steps/commit-made"}}, {"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked", "to": {"step": "flow/pre-commit-check#steps/commit-refused"}}], "to": "flow/check", "waits": true}, {"does": "Git makes the commit.", "id": "commit-made", "mode": "automatic", "outcomes": [{"id": "done", "label": "Made", "to": {"complete": "The commit is made."}}], "who": "actor/git"}, {"does": "Git refuses the commit and prints the findings; a check that crashed refuses it the same way.", "id": "commit-refused", "mode": "automatic", "outcomes": [{"id": "done", "label": "Refused", "to": {"complete": "The commit is refused and the findings are printed."}}], "who": "actor/git"}]}, "flow/write-entries": {"steps": [{"does": "The agent sends a batch of entries to add or change.", "id": "put", "mode": "choice",
+        "outcomes": [{"id": "put", "label": "Put", "to": {"step": "flow/write-entries#steps/write"}}], "who": "actor/agent"}, {"does": "ogy checks the batch and writes it whole or not at all.", "id": "write", "mode": "call", "outcomes": [{"covers": ["flow/write-under-the-lock#outcomes/lock/otherwise"], "id": "written", "label": "Written", "to": {"step": "flow/write-entries#steps/wrote"}}, {"covers": ["flow/write-under-the-lock#outcomes/lock/locked", "failure"], "id": "refused", "label": "Refused", "to": {"step": "flow/write-entries#steps/retry"}}], "to": "flow/write-under-the-lock", "waits": true}, {"does": "The agent has its entries written.", "id": "wrote", "mode": "automatic", "outcomes": [{"id": "done", "label": "Written", "to": {"complete": "Every entry of the batch is added or changed, or none is."}}], "who": "actor/agent"}, {"does": "The agent sees the write refused (the lock was held, or the write failed), nothing written and nothing queued, and tries again later.", "id": "retry",
+        "mode": "automatic", "outcomes": [{"id": "done", "label": "Retry", "to": {"complete": "The write is refused; the caller retries."}}], "who": "actor/agent"}]}}}'
+      - '      accepts:'
+      - '        acceptance: {"call": "flow/check-and-land#steps/judge", "reviewed": {"does": "ogy runs the shared check.", "id": "judge", "mode": "call", "outcomes": [{"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean", "to": {"step": "flow/check-and-land#steps/proceed"}}, {"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked", "to": {"step": "flow/check-and-land#steps/refuse"}}], "to": "flow/check", "waits": true}}'
+      - '          obligation: {"kind": "handling", "result": "silence"}'
+      - '          obligation: {"kind": "timing", "result": "silence"}'
+      - '        acceptance: {"call": "flow/pre-commit-check#steps/check", "reviewed": {"does": "The hook writes the staged tree as a commit and runs the shared check on it.", "id": "check", "mode": "call", "outcomes": [{"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean", "to": {"step": "flow/pre-commit-check#steps/commit-made"}}, {"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked", "to": {"step": "flow/pre-commit-check#steps/commit-refused"}}], "to": "flow/check", "waits": true}}'
+      - '          obligation: {"kind": "handling", "result": "silence"}'
+      - '          obligation: {"kind": "timing", "result": "silence"}'
+      - '        acceptance: {"call": "flow/write-entries#steps/write", "reviewed": {"does": "ogy checks the batch and writes it whole or not at all.", "id": "write", "mode": "call", "outcomes": [{"covers": ["flow/write-under-the-lock#outcomes/lock/otherwise"], "id": "written", "label": "Written", "to": {"step": "flow/write-entries#steps/wrote"}}, {"covers": ["flow/write-under-the-lock#outcomes/lock/locked", "failure"], "id": "refused", "label": "Refused", "to": {"step": "flow/write-entries#steps/retry"}}], "to": "flow/write-under-the-lock", "waits": true}}'
+      - '          obligation: {"kind": "handling", "result": "silence"}'
+      - '          obligation: {"kind": "timing", "result": "silence"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T10:56:12.866484+00:00"'
+      - '        base: {"flow/check-and-land": {"area": "checks", "entries": [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/check-and-land#steps/run"}, {"id": "check-landing", "kind": "interaction", "source": "actor/agent", "to": "flow/check-and-land#steps/run", "via": "ogy check --landing [--base <commit>]"}, {"id": "check", "kind": "interaction", "source": "actor/agent", "to": "flow/check-and-land#steps/run", "via": "ogy check [area] [--base <commit>] [--landing]"}], "id": "check-and-land", "kind": "flow", "says": "An agent or CI checks the knowledge base before it hands over or lands.", "src": [{"location": "src/ogy/ops.py#run_check", "revision": "unknown"}], "steps": [{"does": "The agent runs ogy check, CI runs ogy check --base against main, and --landing is added before a land.", "id": "run", "mode": "choice", "outcomes": [{"id": "run", "label": "Check", "to": {"step": "flow/check-and-land#steps/judge"}}], "who": "actor/agent"}, {"does": "ogy runs the shared
+        check.", "id": "judge", "mode": "call", "outcomes": [{"id": "clean", "label": "clean", "to": {"complete": "No finding; the knowledge base may be handed over or landed."}}, {"id": "blocked", "label": "blocked", "to": {"complete": "The findings are printed and the exit code is 1."}}], "to": "flow/check", "who": "unknown"}]}, "flow/pre-commit-check": {"area": "checks", "because": ["decision/pre-commit-realizes"], "entries": [{"id": "start", "kind": "start", "source": "actor/committer", "to": "flow/pre-commit-check#steps/commit"}, {"id": "pre-commit-hook", "kind": "interaction", "source": "actor/committer", "to": "flow/pre-commit-check#steps/commit", "via": "git commit (runs the prek entry `ogy hook pre-commit` when the repo has a prek config, else .githooks/pre-commit)"}], "id": "pre-commit-check", "kind": "flow", "says": "Every commit is made only when ogy check passes on the staged tree: a code rename can break a code: source without a knowledge-base change.", "src": [{"location":
+        "src/ogy/init.py#HOOK", "revision": "unknown"}], "steps": [{"does": "Git starts a commit of a person or an agent and runs the hook.", "id": "commit", "mode": "choice", "outcomes": [{"id": "commit", "label": "Commit", "to": {"step": "flow/pre-commit-check#steps/check"}}], "who": "actor/committer"}, {"does": "The hook writes the staged tree as a commit and runs the shared check on it.", "id": "check", "mode": "call", "outcomes": [{"id": "clean", "label": "clean", "to": {"complete": "The commit is made."}}, {"id": "blocked", "label": "blocked", "to": {"complete": "The commit is refused and the findings are printed."}}], "to": "flow/check", "who": "unknown"}]}, "flow/write-entries": {"area": "capture", "because": ["pain/hand-edits-break-the-kb"], "entries": [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/write-entries#steps/put"}], "id": "write-entries", "kind": "flow", "says": "An agent adds and changes entries in one checked write that is made whole or not at
+        all.", "src": [{"location": "src/ogy/cli_put.py#invoke", "revision": "unknown"}], "steps": [{"does": "The agent sends a batch of entries to add or change.", "id": "put", "mode": "choice", "outcomes": [{"id": "put", "label": "Put", "to": {"step": "flow/write-entries#steps/write"}}], "who": "actor/agent"}, {"does": "ogy checks the batch and writes it whole or not at all.", "id": "write", "mode": "call", "outcomes": [{"id": "written", "label": "Written", "to": {"complete": "Every entry of the batch is added or changed, or none is."}}], "to": "flow/write-under-the-lock", "who": "unknown"}]}}'
+      - '        binding: "c13bfd934c6e3d8b6ec6408b719fc2e48fc37eecd06c63e85508c97fac1b76cc"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/call-failures-refuse", "fills": {}, "option": "refuse-and-wait"}'
+      - '        condition: "effective"'
+      - '        follows: [{"event": "edffd12dfab14455099092e83ced1e7d", "target": "flow/check-and-land"}, {"event": "b91bf6d5ec8a408c5223eba8eb0fe791", "target": "flow/pre-commit-check"}, {"event": "b055f8f98e29a85d121ff5f52ded1806", "target": "flow/pre-commit-check"}]'
+      - '        operation: "answer"'
+      - '        said: "Check problems or a check crash refuse the commit or land; a held write lock refuses the write and the caller retries; a silent caller gets nothing, the caller waits."'
+      - '        supersedes: []'
+      - '        where: "coordinator-742f2ac6 guided round 7"'
+      - '      Receipt fingerprint: 5ae2869934efeabf6b01d5b18757426e555f6a1bc19fc6c96501bc53bcecf0a7'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - '    flow/check-and-land#steps/judge: call -> flow/check; waits=true'
+      - '    Call or transfer?'
+      - '    Call context: {"does": "ogy runs the shared check.", "id": "judge", "mode": "call"}'
+      - '    Handling: flow/check-and-land#outcomes/judge/clean -> {"step": "flow/check-and-land#steps/proceed"}; details={"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean"}'
+      - '    Handling: flow/check-and-land#outcomes/judge/blocked -> {"step": "flow/check-and-land#steps/refuse"}; details={"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked"}'
+      - '    Eventual: flow/check#outcomes/judge/findings -> {"complete": "The findings are printed and the exit code is 1."}; details={"id": "findings", "label": "findings", "when": {"text": "the check reports a finding"}}'
+      - '    Eventual: flow/check#outcomes/judge/otherwise -> {"complete": "No finding."}; details={"id": "otherwise", "label": "otherwise"}'
+      - '    flow/pre-commit-check#steps/check: call -> flow/check; waits=true'
+      - '    Call or transfer?'
+      - '    Call context: {"does": "The hook writes the staged tree as a commit and runs the shared check on it.", "id": "check", "mode": "call"}'
+      - '    Handling: flow/pre-commit-check#outcomes/check/clean -> {"step": "flow/pre-commit-check#steps/commit-made"}; details={"covers": ["flow/check#outcomes/judge/otherwise"], "id": "clean", "label": "clean"}'
+      - '    Handling: flow/pre-commit-check#outcomes/check/blocked -> {"step": "flow/pre-commit-check#steps/commit-refused"}; details={"covers": ["flow/check#outcomes/judge/findings", "failure"], "id": "blocked", "label": "blocked"}'
+      - '    Eventual: flow/check#outcomes/judge/findings -> {"complete": "The findings are printed and the exit code is 1."}; details={"id": "findings", "label": "findings", "when": {"text": "the check reports a finding"}}'
+      - '    Eventual: flow/check#outcomes/judge/otherwise -> {"complete": "No finding."}; details={"id": "otherwise", "label": "otherwise"}'
+      - '    flow/write-entries#steps/write: call -> flow/write-under-the-lock; waits=true'
+      - '    Call or transfer?'
+      - '    Call context: {"does": "ogy checks the batch and writes it whole or not at all.", "id": "write", "mode": "call"}'
+      - '    Handling: flow/write-entries#outcomes/write/written -> {"step": "flow/write-entries#steps/wrote"}; details={"covers": ["flow/write-under-the-lock#outcomes/lock/otherwise"], "id": "written", "label": "Written"}'
+      - '    Handling: flow/write-entries#outcomes/write/refused -> {"step": "flow/write-entries#steps/retry"}; details={"covers": ["flow/write-under-the-lock#outcomes/lock/locked", "failure"], "id": "refused", "label": "Refused"}'
+      - '    Eventual: flow/write-under-the-lock#outcomes/lock/locked -> {"complete": "Nothing is written; a second write is refused, not queued."}; details={"id": "locked", "label": "locked", "when": {"text": "another ogy write holds the write lock"}}'
+      - '    Eventual: flow/write-under-the-lock#outcomes/lock/otherwise -> {"complete": "The write holds the lock until it ends."}; details={"id": "otherwise", "label": "otherwise"}'
+      - '    Step order of flow/check-and-land: ["run", "judge", "proceed", "refuse"]'
+      - '    Outcome order of flow/check-and-land#steps/judge: ["clean", "blocked"]'
+      - '    Remaining fields of flow/check-and-land: {"area": "checks", "because": ["pain/kb-drifts-from-code"], "entries": [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/check-and-land#steps/run"}, {"id": "check-landing", "kind": "interaction", "source": "actor/agent", "to": "flow/check-and-land#steps/run", "via": "ogy check --landing [--base <commit>]"}, {"id": "check", "kind": "interaction", "source": "actor/agent", "to": "flow/check-and-land#steps/run", "via": "ogy check [area] [--base <commit>] [--landing]"}], "id": "check-and-land", "kind": "flow", "says": "An agent or CI checks the knowledge base before it hands over or lands.", "src": [{"location": "src/ogy/cli_check.py#invoke", "revision": "unknown"}], "steps": [{"does": "The agent runs ogy check, CI runs ogy check --base against main, and --landing is added before a land.", "id": "run", "mode": "choice", "outcomes": [{"id": "run", "label": "Check", "to": {"step": "flow/check-and-land#steps/judge"}}], "who":
+        "actor/agent"}, {"does": "The agent hands the knowledge base over or lands it.", "id": "proceed", "mode": "automatic", "outcomes": [{"id": "done", "label": "Handed over", "to": {"complete": "No finding; the knowledge base may be handed over or landed."}}], "who": "actor/agent"}, {"does": "The agent holds the hand-over or land: the findings are printed and the exit code is 1; a check that crashed refuses the same way.", "id": "refuse", "mode": "automatic", "outcomes": [{"id": "done", "label": "Refused", "to": {"complete": "The land or hand-over is refused; nothing passes until the check is clean."}}], "who": "actor/agent"}]}'
+      - '    Step order of flow/pre-commit-check: ["commit", "check", "commit-made", "commit-refused"]'
+      - '    Outcome order of flow/pre-commit-check#steps/check: ["clean", "blocked"]'
+      - '    Remaining fields of flow/pre-commit-check: {"area": "checks", "because": ["decision/pre-commit-realizes"], "entries": [{"id": "start", "kind": "start", "source": "actor/committer", "to": "flow/pre-commit-check#steps/commit"}, {"id": "pre-commit-hook", "kind": "interaction", "source": "actor/committer", "to": "flow/pre-commit-check#steps/commit", "via": "git commit (runs the prek entry `ogy hook pre-commit` when the repo has a prek config, else .githooks/pre-commit)"}], "id": "pre-commit-check", "kind": "flow", "says": "Every commit is made only when ogy check passes on the staged tree: a code rename can break a code: source without a knowledge-base change.", "steps": [{"does": "Git starts a commit of a person or an agent and runs the hook.", "id": "commit", "mode": "choice", "outcomes": [{"id": "commit", "label": "Commit", "to": {"step": "flow/pre-commit-check#steps/check"}}], "who": "actor/committer"}, {"does": "Git makes the commit.", "id": "commit-made", "mode": "automatic",
+        "outcomes": [{"id": "done", "label": "Made", "to": {"complete": "The commit is made."}}], "who": "actor/git"}, {"does": "Git refuses the commit and prints the findings; a check that crashed refuses it the same way.", "id": "commit-refused", "mode": "automatic", "outcomes": [{"id": "done", "label": "Refused", "to": {"complete": "The commit is refused and the findings are printed."}}], "who": "actor/git"}]}'
+      - '    Step order of flow/write-entries: ["put", "write", "wrote", "retry"]'
+      - '    Outcome order of flow/write-entries#steps/write: ["written", "refused"]'
+      - '    Remaining fields of flow/write-entries: {"area": "capture", "because": ["pain/hand-edits-break-the-kb"], "entries": [{"id": "start", "kind": "start", "source": "actor/agent", "to": "flow/write-entries#steps/put"}], "id": "write-entries", "kind": "flow", "says": "An agent adds and changes entries in one checked write that is made whole or not at all.", "src": [{"location": "src/ogy/cli_put.py#invoke", "revision": "unknown"}], "steps": [{"does": "The agent sends a batch of entries to add or change.", "id": "put", "mode": "choice", "outcomes": [{"id": "put", "label": "Put", "to": {"step": "flow/write-entries#steps/write"}}], "who": "actor/agent"}, {"does": "The agent has its entries written.", "id": "wrote", "mode": "automatic", "outcomes": [{"id": "done", "label": "Written", "to": {"complete": "Every entry of the batch is added or changed, or none is."}}], "who": "actor/agent"}, {"does": "The agent sees the write refused (the lock was held, or the write failed), nothing written
+        and nothing queued, and tries again later.", "id": "retry", "mode": "automatic", "outcomes": [{"id": "done", "label": "Retry", "to": {"complete": "The write is refused; the caller retries."}}], "who": "actor/agent"}]}'
+      targets:
+      - flow/check#outcomes/judge/findings
+      - flow/check#outcomes/judge/otherwise
+      - flow/check-and-land
+      - flow/check-and-land#steps/judge
+      - flow/check-and-land#steps/proceed
+      - flow/check-and-land#steps/refuse
+      - flow/pre-commit-check
+      - flow/pre-commit-check#steps/check
+      - flow/pre-commit-check#steps/commit-made
+      - flow/pre-commit-check#steps/commit-refused
+      - flow/write-entries
+      - flow/write-entries#steps/retry
+      - flow/write-entries#steps/write
+      - flow/write-entries#steps/wrote
+      - flow/write-under-the-lock#outcomes/lock/locked
+      - flow/write-under-the-lock#outcomes/lock/otherwise
+  meaning: 21e6d80c2bb4dc14f824a3c248c30322ec4c0efddbe6311248d70ef046c51b9e
+at: '2026-12-19T12:53:01.272725+00:00'
+binding: 9080091a3b6dfde44bd19b412d77b277af5fb850c081ed6b4a25a8bb02b20ed1
