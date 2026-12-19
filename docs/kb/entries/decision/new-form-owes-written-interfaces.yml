@@ -3,7 +3,6 @@ kind: decision
 area: kind-model
 says: 'When the owner asks for a new delivery form such as a web page, what is owed: an interface of that form for every actor step, or only the interface entries written for the flows that need it?'
 because:
-- decision/viewer-is-an-interface
 - decision/interface-area
 - decision/unserved-step-is-work
 - decision/earned-on-a-real-case

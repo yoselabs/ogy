@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: a3fbd9ca639a4d8b9cccf4bbe3fa19d0
+  target: decision/viewer-is-an-interface
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/viewer-is-an-interface: 640f4124470dc427b4571503a74f9815057f7f4c7fe3d1a2e3b8d20815af426d
+after:
+  decision/viewer-is-an-interface:
+reason: Dropped by the owner, answered dropped with the retired v1 board (guided rounds, 2026-12-18).
+at: '2026-12-19T10:16:23.278594+00:00'

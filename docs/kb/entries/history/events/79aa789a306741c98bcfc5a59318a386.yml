@@ -1,0 +1,31 @@
+condition: effective
+supersedes:
+- event: 12b320f09be949b0bccb48387a711c98
+  target: decision/task-label-is-a-value
+  fields: []
+- event: 5b1caa4c95784583800de2823508fd35
+  target: decision/task-label-is-a-value
+  fields: []
+- event: 6612521c460341f4a708688ac02c68e0
+  target: decision/task-label-is-a-value
+  fields: []
+- event: aced6fd9be7d49dab0fe42ce8acb1528
+  target: decision/task-label-is-a-value
+  fields: []
+- event: f7b749845c934589be807ed6c19dba64
+  target: decision/task-label-is-a-value
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/task-label-is-a-value: 44ce30527b7091d2f7c5e9945011f5146f69cc294d0dffb5175206f19a8c5d04
+after:
+  decision/task-label-is-a-value:
+reason: Dropped by the owner, answered drop with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+base:
+  decision/task-label-is-a-value:
+follows:
+- event: 6612521c460341f4a708688ac02c68e0
+  target: decision/task-label-is-a-value
+at: '2026-12-19T10:14:03.416287+00:00'

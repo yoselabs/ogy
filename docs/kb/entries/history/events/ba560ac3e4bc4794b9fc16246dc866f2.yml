@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 15c98b0173fc45e993708fd1fa68c167
+  target: decision/hover-lights-click-dims
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/hover-lights-click-dims: 9ada2d8384b5be464a84c8aac10cda7372b5fa382468f85f5e22ce805fcf77c2
+after:
+  decision/hover-lights-click-dims:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:01:48.420585+00:00'

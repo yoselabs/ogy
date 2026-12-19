@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 535689a2afed424f91e193142ba6133f
+  target: decision/ai-pick-on-business-questions
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/ai-pick-on-business-questions: d1b20e93e07e73aa89299f8af1450dcaa1cf6b0a43b5d261064b2edcf076f18f
+after:
+  decision/ai-pick-on-business-questions:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T09:58:50.498706+00:00'

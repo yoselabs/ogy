@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 2dc7befea5a748f795743837ac7ec062
+  target: decision/view-state-store
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/view-state-store: e5518d1b8baadcca24ce63392fcc66c54dd0933d37b8e7777d62b7111a2fbd3e
+after:
+  decision/view-state-store:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:16:23.267450+00:00'

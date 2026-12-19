@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: c51b0902b4354c2bab64be0a0d26bf21
+  target: decision/frontend-vendored-libraries
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/frontend-vendored-libraries: 4fd8eb97148319ad74012044e2d70dc92d27c1fd27ea1913cdd06ffe1d655373
+after:
+  decision/frontend-vendored-libraries:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:01:48.414297+00:00'

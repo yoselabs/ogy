@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 74e1bcd9a15a489699ac16e749de641c
+  target: decision/view-contract
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/view-contract: d6baaf0609c633acdb37ad2b94ebd61dec84f170f47376f1682491db08120c3b
+after:
+  decision/view-contract:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:14:03.451522+00:00'

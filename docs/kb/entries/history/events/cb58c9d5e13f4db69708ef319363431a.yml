@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 3e68af1c0ed6497b8bee5a48e5a9de6c
+  target: decision/one-decision-screen
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/one-decision-screen: 58728d4151483015945bb784026470f19c1c91a71f32ab946cdcf8d097b20ed1
+after:
+  decision/one-decision-screen:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:06:25.686485+00:00'

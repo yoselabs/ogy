@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: a368663bd11c480380b8bee0c3dcad27
+  target: decision/product-map-command
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/product-map-command: f788ca454bcd588be5ce949c1ddf746b77835c976778a0215a13c6df5bb2e696
+after:
+  decision/product-map-command:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:06:25.697286+00:00'

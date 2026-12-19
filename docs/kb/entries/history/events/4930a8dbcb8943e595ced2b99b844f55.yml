@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 5699fdfa31db4fc9a9e508c665f1b3fc
+  target: decision/agent-session-view
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/agent-session-view: bc6af8b0249e2f2e8dc23789ea6c36dd2be8688d805230126f3a4331d7bad0cc
+after:
+  decision/agent-session-view:
+reason: 'Dropped by the owner with its subject: the board, view server or tracker sync were retired with v1 (board-is-product answered dropped, v3-retire-sync-board retire, 2026-12-18).'
+at: '2026-12-19T09:58:50.487597+00:00'

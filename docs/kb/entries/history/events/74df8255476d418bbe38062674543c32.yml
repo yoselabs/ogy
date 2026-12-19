@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 4c155cacfc72413680000accdd512ef3
+  target: decision/click-is-an-answer
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/click-is-an-answer: f6d0a34ffaaee245c94bd88585dae1d604bef614e3d01cbe717895ecc412f821
+after:
+  decision/click-is-an-answer:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:01:48.379585+00:00'

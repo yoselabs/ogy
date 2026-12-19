@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: d5e54a4b432548dd8dd7786d5bc64501
+  target: decision/two-layouts-hats-and-lenses
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/two-layouts-hats-and-lenses: 86ce47a580333efb13242aaf127c8fd61039dbd1b00391e4948a5901b0123d14
+after:
+  decision/two-layouts-hats-and-lenses:
+reason: 'Dropped by the owner with its subject: the board, view server or tracker sync were retired with v1 (board-is-product answered dropped, v3-retire-sync-board retire, 2026-12-18).'
+at: '2026-12-19T10:14:03.445375+00:00'

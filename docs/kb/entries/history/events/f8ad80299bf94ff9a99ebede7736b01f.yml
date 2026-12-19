@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 10e0792012cf4b96885a4cab1125d127
+  target: decision/arrows-attach-to-parts
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/arrows-attach-to-parts: f50a7c7bcb778fb265c97581ddc2a94a107e2a129b5525a89537461907c3c598
+after:
+  decision/arrows-attach-to-parts:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T09:58:50.510192+00:00'

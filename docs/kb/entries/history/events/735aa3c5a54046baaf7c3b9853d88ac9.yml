@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: a320a107aa02467cbe1d118d4a026aba
+  target: decision/map-layers
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/map-layers: 0bdca5a5508aa8abdaf9863e6c05630ab652d839e2a771431577fd32dbc5f522
+after:
+  decision/map-layers:
+reason: Dropped by the owner, answered retired with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:01:48.440019+00:00'

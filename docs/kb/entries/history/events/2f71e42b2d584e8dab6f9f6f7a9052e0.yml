@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: f93ec5ad836740948ac963196a71cb55
+  target: decision/zoom-bands
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/zoom-bands: 5639bb00b96919862b023f9abc87ec33ab4384e7dc4aa1b49afaa5a9b3be23aa
+after:
+  decision/zoom-bands:
+reason: Dropped by the owner, answered retired with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:16:23.283972+00:00'

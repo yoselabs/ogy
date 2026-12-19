@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: d3961432acea4b87b72906d2a54d69dd
+  target: decision/card-keeps-one-rectangle
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/card-keeps-one-rectangle: 0fb2cd5c39f4d2fb2ec1b55f55b26708c216fac7a7f89254ad9e5f32ab3bbfe5
+after:
+  decision/card-keeps-one-rectangle:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:01:48.372900+00:00'

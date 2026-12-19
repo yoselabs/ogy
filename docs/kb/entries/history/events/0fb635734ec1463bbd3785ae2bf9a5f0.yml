@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 6e9aef630224408b89322a3d8a299b3d
+  target: decision/context-composition
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/context-composition: ec2e3f844e5bf7c2119c251219d533909f0ff91faa1ba9bfa4072e96b6c524fa
+after:
+  decision/context-composition:
+reason: Dropped by the owner, answered drop with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:01:48.393565+00:00'

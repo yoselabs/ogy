@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 8b7526fdff88429a9d8b2d2c570946b7
+  target: decision/task-and-work-disagree
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/task-and-work-disagree: 8259a362335f21885bcf4deedde48f9d6867c78b062941770171e4f0278b3b61
+after:
+  decision/task-and-work-disagree:
+reason: 'Dropped by the owner with its subject: the board, view server or tracker sync were retired with v1 (board-is-product answered dropped, v3-retire-sync-board retire, 2026-12-18).'
+at: '2026-12-19T10:09:56.704720+00:00'

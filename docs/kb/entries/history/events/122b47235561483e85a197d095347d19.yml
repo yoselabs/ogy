@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 7cd370278e1746c385e516b2ead1f7a3
+  target: decision/code-constants
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/code-constants: 878793a16e053199a161dd2cd9983ac4091be613ac10e64bdc7ad80cfd467df0
+after:
+  decision/code-constants:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:01:48.387884+00:00'
