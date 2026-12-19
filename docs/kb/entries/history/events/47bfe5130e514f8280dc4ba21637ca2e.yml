@@ -1,0 +1,241 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  parameter/pilot-commits: 49852dc2249ea066d05e8c31f91dad315d9365265306b78f75f459376da8951f
+  decision/slice-cut-proof: feb9e758b52a6ded5fc992ec3fca8313cc2decb7c737c27cc30059e1d8b28838
+  decision/slice-cut-is-measured: 897d220447ae444ae8e93cf5cbdbce03c57d994e83206cee792608151fad0ce9
+after:
+  parameter/pilot-commits: 49852dc2249ea066d05e8c31f91dad315d9365265306b78f75f459376da8951f
+  decision/slice-cut-proof: feb9e758b52a6ded5fc992ec3fca8313cc2decb7c737c27cc30059e1d8b28838
+  decision/slice-cut-is-measured: 897d220447ae444ae8e93cf5cbdbce03c57d994e83206cee792608151fad0ce9
+choice:
+  decision: decision/slice-cut-proof
+  option: pilot-then-measure
+said: 'Owner accepts the proposal: move one area first, then measure against a shuffled baseline.'
+receipt:
+  cards:
+  - decision/slice-cut-proof
+  - decision/slice-owns-its-interfaces
+  - decision/surface-shares-changes-or-all
+  - decision/shared-files-merge-apart
+  - decision/product-area-cut
+  - decision/slice-ids-renamed
+  targets:
+    decision/slice-cut-is-measured: a25b673d3d3589894bcada24ef2a1c8c4ef2c2f00dedde06270d823d730b2aa2
+    parameter/pilot-commits: 49852dc2249ea066d05e8c31f91dad315d9365265306b78f75f459376da8951f
+  effects:
+    decision/slice-cut-proof#pilot-then-measure: 6b875b9fa929de0e8980c0484ff700f173dd2fe537adc0386866826c69f20407
+    decision/slice-cut-proof#history-only: dcf2f872207d587970f85bda51c1037dc01e7e3b0a8b5d4f7dd45ca0df11a400
+    decision/slice-cut-proof#no-proof: 6c961adf90470550d47de6e9d3b6d874f0b094c4f961d331ec666f1bfdae71fe
+    decision/slice-cut-proof#not-now: beaf00b3c3763c6afcf15723fa63521a663c2b5a60cb4c67b1c7c8ef96cab8c6
+    decision/slice-owns-its-interfaces#in-the-slice: 661f7fbc3a2cfeb3755ab1e8bbb36c0b91600e17968703a5235cdb0d15eb0e75
+    decision/slice-owns-its-interfaces#shell-per-form: d040422480e4fdc26168b8456e9636ce2080a264db5df3da611054717bfcce21
+    decision/slice-owns-its-interfaces#not-now: 17d12a7e9882dd1e74a282d506e5ea45b0c793035a16bb7261ca7d8270c9902a
+    decision/surface-shares-changes-or-all#one-surface-for-all-forms: bcda633ef729713c400b6b6f52c8109a3e1c76331144b294bfb8ba96725ee5cc
+    decision/surface-shares-changes-or-all#shared-changes-own-reads: e16fbd3b01dfd4d684a4897eee0754638a27f4d1f6e88381fe0be58f1f3b41fe
+    decision/surface-shares-changes-or-all#primary-form-plus-derived: af7457df71af84059c7743e04f8a60c1632426c844deaa858dbac619e679aa63
+    decision/surface-shares-changes-or-all#not-now: 8ff54cfd360eccfa47483e476bc48535334e295f7bc8f6faf6247ce99e73d96c
+    decision/shared-files-merge-apart#by-file-class: e08038f2d1dc4a1866babbeb52e51f83887ac71a1bc2a7f9388c1db787c8a2de
+    decision/shared-files-merge-apart#union-only: 176dcee50fb54635f767456f88972ef1abb01fc2b2d21732acb6b385577f7269
+    decision/shared-files-merge-apart#one-file-per-line: 5717c8403797ef15700a2010516c0e3ff10d724313e09fa10bf6c10cb32ec527
+    decision/shared-files-merge-apart#leave: 3d83c6bba7dbae4ed88964b47d436056b117b4d394414c0697963f89b0b22c9c
+    decision/product-area-cut#actors-job: 8a9d403c85de8b1e595b167ea49ace3656fcdff4d0e5af8ed86e7eb8067c5829
+    decision/product-area-cut#per-capability: 0f40fe26cff53af427ccf061cef464cb2921d4aee0e5a0eb6796ea0cacabe310
+    decision/product-area-cut#per-workflow: 02c137501354c55c5b8f24a869281209150783af85d8c444c62b6ce8ab434b33
+    decision/product-area-cut#not-now: baa5669b62ce7f280cadc84a574c85a61c04910ffaee7f6ec4b9d403eae2b9ef
+    decision/slice-ids-renamed#rename-all-but-slice-word: 5e5b43d699c7dac9dc71cb39f1a6ae374d86842ffacd26df1cab5047a51a4679
+    decision/slice-ids-renamed#keep-ids: 5794e265eab59d2294e97a09741d67225e59696fcc5f9accac6abd8ccd654108
+  authority:
+    decision/slice-cut-proof:
+      owner: owner
+      grants: {}
+    decision/slice-owns-its-interfaces:
+      owner: owner
+      grants: {}
+    decision/surface-shares-changes-or-all:
+      owner: owner
+      grants: {}
+    decision/shared-files-merge-apart:
+      owner: owner
+      grants: {}
+    decision/product-area-cut:
+      owner: owner
+      grants: {}
+    decision/slice-ids-renamed:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/slice-cut-proof
+      lines:
+      - 'decision/slice-cut-proof: "What shows that the cut into areas works before every area is moved: one pilot area measured against a shuffled baseline, a measure on past history alone, or no proof?"'
+      - '  Common effects: none'
+      - '  Option pilot-then-measure: "Move one area first, then measure new commits against a shuffled baseline before moving the rest" [proposed]'
+      - '    Proposal: {"chose": "pilot-then-measure", "heard": "Give the pilot of one area a try.", "why": "Past history cannot show what a folder changes; one moved area can, at the cost of that one area, and a shuffled baseline keeps the result from being read into noise."}'
+      - "    Reviewed option: {\"id\": \"pilot-then-measure\", \"label\": \"Move one area first, then measure new commits against a shuffled baseline before moving the rest\", \"sets\": {\"decision/slice-cut-is-measured\": {\"says\": \"One area is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one area, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it.\"}, \"parameter/pilot-commits\": {\"says\": \"How many code commits follow the pilot area's move before the cut is measured.\", \"unit\": \"commits\", \"value\": 30}}}"
+      - '    decision/slice-cut-is-measured.says: unchanged "One area is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one area, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it."'
+      - "    parameter/pilot-commits.says: unchanged \"How many code commits follow the pilot area's move before the cut is measured.\""
+      - '    parameter/pilot-commits.unit: unchanged "commits"'
+      - '    parameter/pilot-commits.value: unchanged 30'
+      - '  Option history-only: "Measure on past history alone, then move every area at once"'
+      - '    Reviewed option: {"id": "history-only", "label": "Measure on past history alone, then move every area at once", "sets": {"decision/slice-cut-is-measured": null, "parameter/pilot-commits": null}}'
+      - '    decision/slice-cut-is-measured: {"applies_to": ["parameter/pilot-commits"], "area": "structure", "id": "slice-cut-is-measured", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: One area is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one area, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it."}, {"id": "drop", "label": "No such rule."}], "says": "One area is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one area, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it."} -> remove entry'
+      - "    parameter/pilot-commits: {\"area\": \"structure\", \"because\": [\"decision/slice-cut-proof\"], \"id\": \"pilot-commits\", \"kind\": \"parameter\", \"says\": \"How many code commits follow the pilot area's move before the cut is measured.\", \"unit\": \"commits\", \"value\": 30} -> remove entry"
+      - '  Option no-proof: "No proof: move every area and judge by reading"'
+      - '    Reviewed option: {"id": "no-proof", "label": "No proof: move every area and judge by reading", "sets": {"decision/slice-cut-is-measured": null, "parameter/pilot-commits": null}}'
+      - '    decision/slice-cut-is-measured: {"applies_to": ["parameter/pilot-commits"], "area": "structure", "id": "slice-cut-is-measured", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: One area is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one area, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it."}, {"id": "drop", "label": "No such rule."}], "says": "One area is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one area, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it."} -> remove entry'
+      - "    parameter/pilot-commits: {\"area\": \"structure\", \"because\": [\"decision/slice-cut-proof\"], \"id\": \"pilot-commits\", \"kind\": \"parameter\", \"says\": \"How many code commits follow the pilot area's move before the cut is measured.\", \"unit\": \"commits\", \"value\": 30} -> remove entry"
+      - '  Option not-now: "Not now: nothing moves"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: nothing moves", "sets": {"decision/slice-cut-is-measured": null, "parameter/pilot-commits": null}}'
+      - '    decision/slice-cut-is-measured: {"applies_to": ["parameter/pilot-commits"], "area": "structure", "id": "slice-cut-is-measured", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: One area is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one area, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it."}, {"id": "drop", "label": "No such rule."}], "says": "One area is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one area, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it."} -> remove entry'
+      - "    parameter/pilot-commits: {\"area\": \"structure\", \"because\": [\"decision/slice-cut-proof\"], \"id\": \"pilot-commits\", \"kind\": \"parameter\", \"says\": \"How many code commits follow the pilot area's move before the cut is measured.\", \"unit\": \"commits\", \"value\": 30} -> remove entry"
+      - '  Question details: {"area": "structure", "because": ["pain/scatter-loses-context", "pain/agents-collide", "decision/vertical-slices", "decision/earned-on-a-real-case"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/slice-cut-is-measured: {"applies_to": ["parameter/pilot-commits"], "area": "structure", "effective": [], "id": "slice-cut-is-measured", "kind": "decision", "says": "One area is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one area, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it."}'
+      - "    parameter/pilot-commits: {\"area\": \"structure\", \"because\": [\"decision/slice-cut-proof\"], \"id\": \"pilot-commits\", \"kind\": \"parameter\", \"says\": \"How many code commits follow the pilot area's move before the cut is measured.\", \"unit\": \"commits\", \"value\": 30}"
+      targets:
+      - decision/slice-cut-is-measured
+      - parameter/pilot-commits
+    - id: decision/slice-owns-its-interfaces
+      lines:
+      - "decision/slice-owns-its-interfaces: \"Where do the commands, routes and pages of an area live in code: in the area's code folder and joined by one composition root, or in one folder per delivery form above the areas?\""
+      - '  Common effects: none'
+      - "  Option in-the-slice: \"In the area's code folder: each area offers its own commands, routes and pages, and one composition root per delivery form only joins them\" [proposed]"
+      - '    Proposal: {"chose": "in-the-slice", "heard": "Each area defined the routes it exposes and a global router joined them; an area is a mini-product that exposes and consumes interfaces.", "why": "A new command or page then changes one area and one line of a root, and the root becomes the list a test reads to find a command, route or page no interface entry names."}'
+      - "    Reviewed option: {\"id\": \"in-the-slice\", \"label\": \"In the area's code folder: each area offers its own commands, routes and pages, and one composition root per delivery form only joins them\"}"
+      - '    Additional effects: none'
+      - '  Option shell-per-form: "Above the areas: one folder per delivery form holds every command, route or page and calls into the areas"'
+      - '    Reviewed option: {"id": "shell-per-form", "label": "Above the areas: one folder per delivery form holds every command, route or page and calls into the areas"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: commands, routes and pages stay where they are"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: commands, routes and pages stay where they are"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "structure", "because": ["pain/agents-collide", "pain/code-speaks-another-language", "decision/area-projection", "decision/interface-area", "decision/vertical-slices"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/surface-shares-changes-or-all
+      lines:
+      - "decision/surface-shares-changes-or-all: \"Is an area's public surface one surface for every form, or are the changes shared and each form builds its own reads?\""
+      - '  Common effects: none'
+      - '  Option one-surface-for-all-forms: "One surface for every form, reads included"'
+      - '    Reviewed option: {"id": "one-surface-for-all-forms", "label": "One surface for every form, reads included"}'
+      - '    Additional effects: none'
+      - '  Option shared-changes-own-reads: "Changes shared; each form builds its own reads"'
+      - '    Reviewed option: {"id": "shared-changes-own-reads", "label": "Changes shared; each form builds its own reads"}'
+      - '    Additional effects: none'
+      - '  Option primary-form-plus-derived: "One primary form; the others are derived from it"'
+      - '    Reviewed option: {"id": "primary-form-plus-derived", "label": "One primary form; the others are derived from it"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: wait for the pilot area" [proposed]'
+      - '    Proposal: {"chose": "not-now", "heard": "Making it neutral feels like a universal API that fits no one; most people build an app, web or mobile.", "why": "The cheapest test is the import contract written on the read-heavy pilot area, counting what breaks; deciding before it repeats the mistake of testing on the most favourable case."}'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: wait for the pilot area"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "structure", "because": ["decision/slice-border-held", "pain/agents-decide-apart", "decision/earned-on-a-real-case"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/shared-files-merge-apart
+      lines:
+      - 'decision/shared-files-merge-apart: "How do files that every change touches stop colliding when agents work in parallel: each by its class, one file per ledger line, or left as they are?"'
+      - '  Common effects: none'
+      - "  Option by-file-class: \"Each by its class: appended files keep both sides' lines, files a command writes are written again after the merge\" [proposed]"
+      - '    Proposal: {"chose": "by-file-class", "heard": "Yes, shared-file collisions get their own decision.", "why": "It removes the two largest classes of conflict found in the replayed merges and changes no file that people read; one file per ledger line makes the ledgers hard to read for a gain not measured."}'
+      - "    Reviewed option: {\"id\": \"by-file-class\", \"label\": \"Each by its class: appended files keep both sides' lines, files a command writes are written again after the merge\"}"
+      - '    Additional effects: none'
+      - "  Option union-only: \"Appended files keep both sides' lines; files a command writes are still merged by hand\""
+      - "    Reviewed option: {\"id\": \"union-only\", \"label\": \"Appended files keep both sides' lines; files a command writes are still merged by hand\"}"
+      - '    Additional effects: none'
+      - '  Option one-file-per-line: "One file per ledger line, so two changes seldom meet in one file"'
+      - '    Reviewed option: {"id": "one-file-per-line", "label": "One file per ledger line, so two changes seldom meet in one file"}'
+      - '    Additional effects: none'
+      - '  Option leave: "Leave them: conflicts in shared files are resolved by hand"'
+      - '    Reviewed option: {"id": "leave", "label": "Leave them: conflicts in shared files are resolved by hand"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "structure", "because": ["pain/agents-collide", "decision/change-scatter", "decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/product-area-cut
+      lines:
+      - 'decision/product-area-cut: "What is one product area: everything one thing an actor comes to do needs, one capability, or one workflow like a use case?"'
+      - '  Common effects: none'
+      - '  Option actors-job: "What an actor comes to the product to do: its goals with every capability and workflow that answers them" [proposed]'
+      - '    Proposal: {"chose": "actors-job", "heard": "An area is not a use case: an app has a ton of those, so a higher grouping is needed.", "why": "It is how the areas are already cut, it keeps the count of areas small as workflows grow, and it gives a writer one question to ask of a new entry."}'
+      - '    Reviewed option: {"id": "actors-job", "label": "What an actor comes to the product to do: its goals with every capability and workflow that answers them"}'
+      - '    Additional effects: none'
+      - '  Option per-capability: "One capability with its workflows"'
+      - '    Reviewed option: {"id": "per-capability", "label": "One capability with its workflows"}'
+      - '    Additional effects: none'
+      - '  Option per-workflow: "One workflow, like a use case"'
+      - '    Reviewed option: {"id": "per-workflow", "label": "One workflow, like a use case"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: an area stays one topic with no cutting rule"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: an area stays one topic with no cutting rule"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["pain/code-speaks-another-language", "pain/scatter-loses-context", "decision/area-projection", "decision/intuitive-for-ai"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/slice-ids-renamed
+      lines:
+      - 'decision/slice-ids-renamed: "Do the decisions and the rule of `software/structure` whose ids hold the word slice get ids in area words through `ogy move`?"'
+      - '  Common effects: none'
+      - '  Option rename-all-but-slice-word: "Rename them to area words with `ogy move`; the decision on the word itself keeps its id" [proposed]'
+      - '    Proposal: {"chose": "rename-all-but-slice-word", "heard": "A decision that only records history stays findable for why it is called area, out of build context.", "why": "`ogy find slice` is how the dropped word reaches a reader; ids in area words keep it to the one decision that names it."}'
+      - '    Reviewed option: {"id": "rename-all-but-slice-word", "label": "Rename them to area words with `ogy move`; the decision on the word itself keeps its id"}'
+      - '    Additional effects: none'
+      - '  Option keep-ids: "Keep the ids as they are"'
+      - '    Reviewed option: {"id": "keep-ids", "label": "Keep the ids as they are"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "structure", "because": ["decision/area-word", "decision/intuitive-for-ai"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 62256d49cb4c4db392ebde2698c37694755b43a3b3476a34504bba3cfcab0aef
+base:
+  parameter/pilot-commits:
+    id: pilot-commits
+    kind: parameter
+    area: structure
+    says: How many code commits follow the pilot area's move before the cut is measured.
+    value: 30
+    unit: commits
+    because:
+    - decision/slice-cut-proof
+  decision/slice-cut-is-measured:
+    id: slice-cut-is-measured
+    kind: decision
+    area: structure
+    says: One area is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one area, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it.
+    applies_to:
+    - parameter/pilot-commits
+    options:
+    - id: keep
+      label: 'Keep the rule: One area is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one area, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it.'
+    - id: drop
+      label: No such rule.
+follows:
+- event: 8c8874b413804ea9ad4d779d9c97be87
+  target: parameter/pilot-commits
+- event: 16136f13fa8044a2ad18bfeb269494a4
+  target: decision/slice-cut-is-measured
+at: '2026-12-19T02:40:41.382925+00:00'
+binding: c02fa86d31a76040b00f8b195dea8ec22a4f3e87a72f47c493b01e6d098fd876

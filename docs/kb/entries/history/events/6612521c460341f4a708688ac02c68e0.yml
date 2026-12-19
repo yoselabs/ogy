@@ -1,0 +1,310 @@
+condition: effective
+supersedes:
+- event: 12b320f09be949b0bccb48387a711c98
+  target: decision/task-is-labelled
+  fields: []
+- event: 12b320f09be949b0bccb48387a711c98
+  target: decision/task-label-is-a-value
+  fields: []
+- event: 12b320f09be949b0bccb48387a711c98
+  target: decision/task-labelled
+  fields:
+  - - options
+    - label-kb
+- event: 12b320f09be949b0bccb48387a711c98
+  target: parameter/task-label
+  fields: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/task-labelled: cb88bd5a5a54554db2c717e51e43a33ff0517939992bb838b7a63bb93a33823d
+  parameter/task-label: 7df2c6be059e44f692cde423235882c7be344627a989479e509d9355936beb60
+  decision/task-label-is-a-value: 44ce30527b7091d2f7c5e9945011f5146f69cc294d0dffb5175206f19a8c5d04
+  decision/task-is-labelled: 795407dcaaad3daf08fbd34d5380cf68a3bf148c69f50c5c8c638358c822a01c
+after:
+  decision/task-labelled: cb88bd5a5a54554db2c717e51e43a33ff0517939992bb838b7a63bb93a33823d
+  parameter/task-label: 7df2c6be059e44f692cde423235882c7be344627a989479e509d9355936beb60
+  decision/task-label-is-a-value: 44ce30527b7091d2f7c5e9945011f5146f69cc294d0dffb5175206f19a8c5d04
+  decision/task-is-labelled: 795407dcaaad3daf08fbd34d5380cf68a3bf148c69f50c5c8c638358c822a01c
+choice:
+  decision: decision/task-labelled
+  option: dropped
+said: Owner drops the task-label question; nothing is set.
+receipt:
+  cards:
+  - decision/task-labelled
+  targets:
+    decision/task-is-labelled: 1b009a2dc277adf142fbb79021091806d9dfc4871b3d4e5c55bc990d56a075da
+    decision/task-label-is-a-value: d26aae62da7fa4d4e58d5a72384e206b1553cb1f683f11b9cdfccb6ba5062f15
+    parameter/task-label: 7df2c6be059e44f692cde423235882c7be344627a989479e509d9355936beb60
+  effects:
+    decision/task-labelled#anything: 935d03b3b3b727c666d5d5ddbfa4dfd2dce6d80f897f9c1c8cdf7d43bef38e3a
+    decision/task-labelled#linked-or-manual: e348e3fea6efe6d92be9dd472f19697d80af1a22462f82b7beb010a59a15cd34
+    decision/task-labelled#ogy-linked-only: 041c02274f2074c6d908f983649c3158f450f6031b2e57df39b044069d27bf35
+    decision/task-labelled#label-kb: 3fab0f2ad4eec756cab412a1e0cfb5f67b43db264859e763657c70a07f4402bd
+    decision/task-labelled#label-spec: a9f908b6dd286b2aa944d7fec107e2befd341b01ce6463802cca3bb64731d38a
+    decision/task-labelled#label-derived: ff88d42e500da0ff23fa17c9cccded5caa776c3ba01e3bb4586d445005ad2720
+    decision/task-labelled#dropped: 1520220268bb90dec47d8d0427516f23de60899d64d6ba975f46fa1508ec6544
+  authority:
+    decision/task-labelled:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/task-labelled
+      lines:
+      - 'decision/task-labelled: "Which tasks carry a label, and which tasks does the tracker sync read, close or warn about?"'
+      - '  Reopened:'
+      - '    "parameter/task-label changed since 12b320f09be949b0bccb48387a711c98"'
+      - '    "proposal/dropped"'
+      - '    "question meaning differs from 12b320f09be949b0bccb48387a711c98"'
+      - '  Common effects: none'
+      - '  Option anything: "As today: a task may be anything; the sync touches only tasks labelled ogy-work or ogy-decision"'
+      - '    Reviewed option: {"id": "anything", "label": "As today: a task may be anything; the sync touches only tasks labelled ogy-work or ogy-decision", "sets": {"decision/task-is-labelled": null, "decision/task-label-is-a-value": null, "parameter/task-label": null}}'
+      - "    decision/task-is-labelled: {\"area\": \"inspection\", \"id\": \"task-is-labelled\", \"kind\": \"decision\", \"options\": [{\"id\": \"keep\", \"label\": \"Keep the rule: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}], \"proposal\": {\"chose\": \"drop\", \"heard\": \"He said yes: tasks the sync creates or holds by key carry the label kb\", \"why\": \"The owner answered drop (2026-12-18), so the earlier pick keep no longer stands.\"}, \"says\": \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of
+        `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\"} -> remove entry"
+      - '    decision/task-label-is-a-value: {"applies_to": ["parameter/task-label"], "area": "inspection", "id": "task-label-is-a-value", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."}, {"id": "drop", "label": "No such rule."}], "proposal": {"chose": "drop", "heard": "He said yes: tasks the sync creates or holds by key carry the label kb", "why": "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands."}, "says": "The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."} -> remove entry'
+      - '    parameter/task-label: {"area": "inspection", "because": ["decision/task-labelled"], "id": "task-label", "kind": "parameter", "says": "The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work.", "unit": "one of", "value": ["kb"]} -> remove entry'
+      - '    Displaces 12b320f09be949b0bccb48387a711c98 option label-kb:'
+      - '      Displaced paths: {"decision/task-is-labelled": [[], ["says"]], "decision/task-label-is-a-value": [[], ["says"]], "parameter/task-label": [[], ["says"], ["value"]]}'
+      - "      replaced: decision/task-is-labelled: {\"area\": \"inspection\", \"id\": \"task-is-labelled\", \"kind\": \"decision\", \"options\": [{\"id\": \"keep\", \"label\": \"Keep the rule: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}], \"proposal\": {\"chose\": \"drop\", \"heard\": \"He said yes: tasks the sync creates or holds by key carry the label kb\", \"why\": \"The owner answered drop (2026-12-18), so the earlier pick keep no longer stands.\"}, \"says\": \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label,
+        the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\"} -> absent"
+      - '      replaced: decision/task-is-labelled.area: "inspection" -> absent'
+      - "      replaced: decision/task-is-labelled.options: [{\"id\": \"keep\", \"label\": \"Keep the rule: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}] -> absent"
+      - '      replaced: decision/task-is-labelled.proposal.chose: "drop" -> absent'
+      - '      replaced: decision/task-is-labelled.proposal.heard: "He said yes: tasks the sync creates or holds by key carry the label kb" -> absent'
+      - '      replaced: decision/task-is-labelled.proposal.why: "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands." -> absent'
+      - "      replaced: decision/task-is-labelled.says: \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\" -> absent"
+      - '      replaced: decision/task-label-is-a-value: {"applies_to": ["parameter/task-label"], "area": "inspection", "id": "task-label-is-a-value", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."}, {"id": "drop", "label": "No such rule."}], "proposal": {"chose": "drop", "heard": "He said yes: tasks the sync creates or holds by key carry the label kb", "why": "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands."}, "says": "The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."} -> absent'
+      - '      replaced: decision/task-label-is-a-value.applies_to: ["parameter/task-label"] -> absent'
+      - '      replaced: decision/task-label-is-a-value.area: "inspection" -> absent'
+      - '      replaced: decision/task-label-is-a-value.options: [{"id": "keep", "label": "Keep the rule: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."}, {"id": "drop", "label": "No such rule."}] -> absent'
+      - '      replaced: decision/task-label-is-a-value.proposal.chose: "drop" -> absent'
+      - '      replaced: decision/task-label-is-a-value.proposal.heard: "He said yes: tasks the sync creates or holds by key carry the label kb" -> absent'
+      - '      replaced: decision/task-label-is-a-value.proposal.why: "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands." -> absent'
+      - '      replaced: decision/task-label-is-a-value.says: "The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds." -> absent'
+      - '      replaced: parameter/task-label: {"area": "inspection", "because": ["decision/task-labelled"], "id": "task-label", "kind": "parameter", "says": "The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work.", "unit": "one of", "value": ["kb"]} -> absent'
+      - '      replaced: parameter/task-label.area: "inspection" -> absent'
+      - '      replaced: parameter/task-label.because: ["decision/task-labelled"] -> absent'
+      - '      replaced: parameter/task-label.says: "The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work." -> absent'
+      - '      replaced: parameter/task-label.unit: "one of" -> absent'
+      - '      replaced: parameter/task-label.value: ["kb"] -> absent'
+      - "  Option linked-or-manual: \"An unclosed task names an ogy entry or decision, or carries the label manual (the owner's own tasks); after one triage `just tasks` lists the rest as unlinked, never closing or warning about them\""
+      - "    Reviewed option: {\"id\": \"linked-or-manual\", \"label\": \"An unclosed task names an ogy entry or decision, or carries the label manual (the owner's own tasks); after one triage `just tasks` lists the rest as unlinked, never closing or warning about them\", \"sets\": {\"decision/task-is-labelled\": {\"says\": \"Every unclosed task names an ogy entry or decision, or carries the label manual, as the owner's own ideas and refactors do; `just tasks` lists every other unclosed task as unlinked; ogy never closes, rewrites or warns about a task it is not linked to.\"}, \"decision/task-label-is-a-value\": null, \"parameter/task-label\": null}}"
+      - "    decision/task-is-labelled.says: \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\" -> \"Every unclosed task names an ogy entry or decision, or carries the label manual, as the owner's own ideas and refactors do; `just tasks` lists every other unclosed task as unlinked; ogy never closes, rewrites or warns about a task it is not linked to.\""
+      - '    decision/task-label-is-a-value: {"applies_to": ["parameter/task-label"], "area": "inspection", "id": "task-label-is-a-value", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."}, {"id": "drop", "label": "No such rule."}], "proposal": {"chose": "drop", "heard": "He said yes: tasks the sync creates or holds by key carry the label kb", "why": "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands."}, "says": "The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."} -> remove entry'
+      - '    parameter/task-label: {"area": "inspection", "because": ["decision/task-labelled"], "id": "task-label", "kind": "parameter", "says": "The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work.", "unit": "one of", "value": ["kb"]} -> remove entry'
+      - '    Displaces 12b320f09be949b0bccb48387a711c98 option label-kb:'
+      - '      Displaced paths: {"decision/task-is-labelled": [[], ["says"]], "decision/task-label-is-a-value": [[], ["says"]], "parameter/task-label": [[], ["says"], ["value"]]}'
+      - '      retained: decision/task-is-labelled.area: "inspection" -> "inspection"'
+      - "      retained: decision/task-is-labelled.options: [{\"id\": \"keep\", \"label\": \"Keep the rule: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}] -> [{\"id\": \"keep\", \"label\": \"Keep the rule: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}]"
+      - '      retained: decision/task-is-labelled.proposal.chose: "drop" -> "drop"'
+      - '      retained: decision/task-is-labelled.proposal.heard: "He said yes: tasks the sync creates or holds by key carry the label kb" -> "He said yes: tasks the sync creates or holds by key carry the label kb"'
+      - '      retained: decision/task-is-labelled.proposal.why: "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands." -> "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands."'
+      - "      replaced: decision/task-is-labelled.says: \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\" -> \"Every unclosed task names an ogy entry or decision, or carries the label manual, as the owner's own ideas and refactors do; `just tasks` lists every other unclosed task as unlinked; ogy never closes, rewrites or warns about a task it is not linked to.\""
+      - '      replaced: decision/task-label-is-a-value: {"applies_to": ["parameter/task-label"], "area": "inspection", "id": "task-label-is-a-value", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."}, {"id": "drop", "label": "No such rule."}], "proposal": {"chose": "drop", "heard": "He said yes: tasks the sync creates or holds by key carry the label kb", "why": "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands."}, "says": "The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."} -> absent'
+      - '      replaced: decision/task-label-is-a-value.applies_to: ["parameter/task-label"] -> absent'
+      - '      replaced: decision/task-label-is-a-value.area: "inspection" -> absent'
+      - '      replaced: decision/task-label-is-a-value.options: [{"id": "keep", "label": "Keep the rule: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."}, {"id": "drop", "label": "No such rule."}] -> absent'
+      - '      replaced: decision/task-label-is-a-value.proposal.chose: "drop" -> absent'
+      - '      replaced: decision/task-label-is-a-value.proposal.heard: "He said yes: tasks the sync creates or holds by key carry the label kb" -> absent'
+      - '      replaced: decision/task-label-is-a-value.proposal.why: "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands." -> absent'
+      - '      replaced: decision/task-label-is-a-value.says: "The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds." -> absent'
+      - '      replaced: parameter/task-label: {"area": "inspection", "because": ["decision/task-labelled"], "id": "task-label", "kind": "parameter", "says": "The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work.", "unit": "one of", "value": ["kb"]} -> absent'
+      - '      replaced: parameter/task-label.area: "inspection" -> absent'
+      - '      replaced: parameter/task-label.because: ["decision/task-labelled"] -> absent'
+      - '      replaced: parameter/task-label.says: "The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work." -> absent'
+      - '      replaced: parameter/task-label.unit: "one of" -> absent'
+      - '      replaced: parameter/task-label.value: ["kb"] -> absent'
+      - "  Option ogy-linked-only: \"Every unclosed task must name an ogy entry or decision; the owner's own tasks are listed as unlinked every run\""
+      - "    Reviewed option: {\"id\": \"ogy-linked-only\", \"label\": \"Every unclosed task must name an ogy entry or decision; the owner's own tasks are listed as unlinked every run\", \"sets\": {\"decision/task-is-labelled\": {\"says\": \"Every unclosed task names an ogy entry or decision; `just tasks` lists every other unclosed task as unlinked and never closes it.\"}, \"decision/task-label-is-a-value\": null, \"parameter/task-label\": null}}"
+      - "    decision/task-is-labelled.says: \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\" -> \"Every unclosed task names an ogy entry or decision; `just tasks` lists every other unclosed task as unlinked and never closes it.\""
+      - '    decision/task-label-is-a-value: {"applies_to": ["parameter/task-label"], "area": "inspection", "id": "task-label-is-a-value", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."}, {"id": "drop", "label": "No such rule."}], "proposal": {"chose": "drop", "heard": "He said yes: tasks the sync creates or holds by key carry the label kb", "why": "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands."}, "says": "The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."} -> remove entry'
+      - '    parameter/task-label: {"area": "inspection", "because": ["decision/task-labelled"], "id": "task-label", "kind": "parameter", "says": "The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work.", "unit": "one of", "value": ["kb"]} -> remove entry'
+      - '    Displaces 12b320f09be949b0bccb48387a711c98 option label-kb:'
+      - '      Displaced paths: {"decision/task-is-labelled": [[], ["says"]], "decision/task-label-is-a-value": [[], ["says"]], "parameter/task-label": [[], ["says"], ["value"]]}'
+      - '      retained: decision/task-is-labelled.area: "inspection" -> "inspection"'
+      - "      retained: decision/task-is-labelled.options: [{\"id\": \"keep\", \"label\": \"Keep the rule: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}] -> [{\"id\": \"keep\", \"label\": \"Keep the rule: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}]"
+      - '      retained: decision/task-is-labelled.proposal.chose: "drop" -> "drop"'
+      - '      retained: decision/task-is-labelled.proposal.heard: "He said yes: tasks the sync creates or holds by key carry the label kb" -> "He said yes: tasks the sync creates or holds by key carry the label kb"'
+      - '      retained: decision/task-is-labelled.proposal.why: "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands." -> "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands."'
+      - "      replaced: decision/task-is-labelled.says: \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\" -> \"Every unclosed task names an ogy entry or decision; `just tasks` lists every other unclosed task as unlinked and never closes it.\""
+      - '      replaced: decision/task-label-is-a-value: {"applies_to": ["parameter/task-label"], "area": "inspection", "id": "task-label-is-a-value", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."}, {"id": "drop", "label": "No such rule."}], "proposal": {"chose": "drop", "heard": "He said yes: tasks the sync creates or holds by key carry the label kb", "why": "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands."}, "says": "The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."} -> absent'
+      - '      replaced: decision/task-label-is-a-value.applies_to: ["parameter/task-label"] -> absent'
+      - '      replaced: decision/task-label-is-a-value.area: "inspection" -> absent'
+      - '      replaced: decision/task-label-is-a-value.options: [{"id": "keep", "label": "Keep the rule: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."}, {"id": "drop", "label": "No such rule."}] -> absent'
+      - '      replaced: decision/task-label-is-a-value.proposal.chose: "drop" -> absent'
+      - '      replaced: decision/task-label-is-a-value.proposal.heard: "He said yes: tasks the sync creates or holds by key carry the label kb" -> absent'
+      - '      replaced: decision/task-label-is-a-value.proposal.why: "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands." -> absent'
+      - '      replaced: decision/task-label-is-a-value.says: "The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds." -> absent'
+      - '      replaced: parameter/task-label: {"area": "inspection", "because": ["decision/task-labelled"], "id": "task-label", "kind": "parameter", "says": "The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work.", "unit": "one of", "value": ["kb"]} -> absent'
+      - '      replaced: parameter/task-label.area: "inspection" -> absent'
+      - '      replaced: parameter/task-label.because: ["decision/task-labelled"] -> absent'
+      - '      replaced: parameter/task-label.says: "The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work." -> absent'
+      - '      replaced: parameter/task-label.unit: "one of" -> absent'
+      - '      replaced: parameter/task-label.value: ["kb"] -> absent'
+      - '  Option label-kb: "Every task the sync creates keeps its link and carries the one label kb, a value kept in an enum; other tasks do not carry it, and the sync never reads, closes or warns about them"'
+      - "    Reviewed option: {\"id\": \"label-kb\", \"label\": \"Every task the sync creates keeps its link and carries the one label kb, a value kept in an enum; other tasks do not carry it, and the sync never reads, closes or warns about them\", \"sets\": {\"decision/task-is-labelled\": {\"says\": \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\"}, \"decision/task-label-is-a-value\": {\"says\": \"The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.\"}, \"parameter/task-label\": {\"says\": \"The label the tracker sync puts on
+        every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work.\", \"value\": [\"kb\"]}}}"
+      - "    decision/task-is-labelled.says: unchanged \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\""
+      - '    decision/task-label-is-a-value.says: unchanged "The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."'
+      - '    parameter/task-label.says: unchanged "The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work."'
+      - '    parameter/task-label.value: unchanged ["kb"]'
+      - '  Option label-spec: "Every task the sync creates keeps its link and carries the one label spec, a value kept in an enum; other tasks do not carry it, and the sync never reads, closes or warns about them"'
+      - "    Reviewed option: {\"id\": \"label-spec\", \"label\": \"Every task the sync creates keeps its link and carries the one label spec, a value kept in an enum; other tasks do not carry it, and the sync never reads, closes or warns about them\", \"sets\": {\"decision/task-is-labelled\": {\"says\": \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (spec), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\"}, \"decision/task-label-is-a-value\": {\"says\": \"The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.\"}, \"parameter/task-label\": {\"says\": \"The label the tracker sync
+        puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work.\", \"value\": [\"spec\"]}}}"
+      - "    decision/task-is-labelled.says: \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\" -> \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (spec), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\""
+      - '    decision/task-label-is-a-value.says: unchanged "The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."'
+      - '    parameter/task-label.says: unchanged "The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work."'
+      - '    parameter/task-label.value: ["kb"] -> ["spec"]'
+      - '    Displaces 12b320f09be949b0bccb48387a711c98 option label-kb:'
+      - '      Displaced paths: {"decision/task-is-labelled": [[], ["says"]], "decision/task-label-is-a-value": [[], ["says"]], "parameter/task-label": [[], ["says"], ["value"]]}'
+      - '      retained: decision/task-is-labelled.area: "inspection" -> "inspection"'
+      - "      retained: decision/task-is-labelled.options: [{\"id\": \"keep\", \"label\": \"Keep the rule: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}] -> [{\"id\": \"keep\", \"label\": \"Keep the rule: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}]"
+      - '      retained: decision/task-is-labelled.proposal.chose: "drop" -> "drop"'
+      - '      retained: decision/task-is-labelled.proposal.heard: "He said yes: tasks the sync creates or holds by key carry the label kb" -> "He said yes: tasks the sync creates or holds by key carry the label kb"'
+      - '      retained: decision/task-is-labelled.proposal.why: "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands." -> "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands."'
+      - "      replaced: decision/task-is-labelled.says: \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\" -> \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (spec), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\""
+      - '      retained: decision/task-label-is-a-value.applies_to: ["parameter/task-label"] -> ["parameter/task-label"]'
+      - '      retained: decision/task-label-is-a-value.area: "inspection" -> "inspection"'
+      - '      retained: decision/task-label-is-a-value.options: [{"id": "keep", "label": "Keep the rule: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."}, {"id": "drop", "label": "No such rule."}] -> [{"id": "keep", "label": "Keep the rule: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."}, {"id": "drop", "label": "No such rule."}]'
+      - '      retained: decision/task-label-is-a-value.proposal.chose: "drop" -> "drop"'
+      - '      retained: decision/task-label-is-a-value.proposal.heard: "He said yes: tasks the sync creates or holds by key carry the label kb" -> "He said yes: tasks the sync creates or holds by key carry the label kb"'
+      - '      retained: decision/task-label-is-a-value.proposal.why: "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands." -> "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands."'
+      - '      retained: decision/task-label-is-a-value.says: "The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds." -> "The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."'
+      - '      retained: parameter/task-label.area: "inspection" -> "inspection"'
+      - '      retained: parameter/task-label.because: ["decision/task-labelled"] -> ["decision/task-labelled"]'
+      - '      retained: parameter/task-label.says: "The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work." -> "The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work."'
+      - '      retained: parameter/task-label.unit: "one of" -> "one of"'
+      - '      replaced: parameter/task-label.value: ["kb"] -> ["spec"]'
+      - '  Option label-derived: "Every task the sync creates keeps its link and carries the one label derived, a value kept in an enum; other tasks do not carry it, and the sync never reads, closes or warns about them"'
+      - "    Reviewed option: {\"id\": \"label-derived\", \"label\": \"Every task the sync creates keeps its link and carries the one label derived, a value kept in an enum; other tasks do not carry it, and the sync never reads, closes or warns about them\", \"sets\": {\"decision/task-is-labelled\": {\"says\": \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (derived), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\"}, \"decision/task-label-is-a-value\": {\"says\": \"The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.\"}, \"parameter/task-label\": {\"says\": \"The label the tracker
+        sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work.\", \"value\": [\"derived\"]}}}"
+      - "    decision/task-is-labelled.says: \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\" -> \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (derived), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\""
+      - '    decision/task-label-is-a-value.says: unchanged "The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."'
+      - '    parameter/task-label.says: unchanged "The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work."'
+      - '    parameter/task-label.value: ["kb"] -> ["derived"]'
+      - '    Displaces 12b320f09be949b0bccb48387a711c98 option label-kb:'
+      - '      Displaced paths: {"decision/task-is-labelled": [[], ["says"]], "decision/task-label-is-a-value": [[], ["says"]], "parameter/task-label": [[], ["says"], ["value"]]}'
+      - '      retained: decision/task-is-labelled.area: "inspection" -> "inspection"'
+      - "      retained: decision/task-is-labelled.options: [{\"id\": \"keep\", \"label\": \"Keep the rule: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}] -> [{\"id\": \"keep\", \"label\": \"Keep the rule: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}]"
+      - '      retained: decision/task-is-labelled.proposal.chose: "drop" -> "drop"'
+      - '      retained: decision/task-is-labelled.proposal.heard: "He said yes: tasks the sync creates or holds by key carry the label kb" -> "He said yes: tasks the sync creates or holds by key carry the label kb"'
+      - '      retained: decision/task-is-labelled.proposal.why: "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands." -> "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands."'
+      - "      replaced: decision/task-is-labelled.says: \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\" -> \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (derived), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\""
+      - '      retained: decision/task-label-is-a-value.applies_to: ["parameter/task-label"] -> ["parameter/task-label"]'
+      - '      retained: decision/task-label-is-a-value.area: "inspection" -> "inspection"'
+      - '      retained: decision/task-label-is-a-value.options: [{"id": "keep", "label": "Keep the rule: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."}, {"id": "drop", "label": "No such rule."}] -> [{"id": "keep", "label": "Keep the rule: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."}, {"id": "drop", "label": "No such rule."}]'
+      - '      retained: decision/task-label-is-a-value.proposal.chose: "drop" -> "drop"'
+      - '      retained: decision/task-label-is-a-value.proposal.heard: "He said yes: tasks the sync creates or holds by key carry the label kb" -> "He said yes: tasks the sync creates or holds by key carry the label kb"'
+      - '      retained: decision/task-label-is-a-value.proposal.why: "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands." -> "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands."'
+      - '      retained: decision/task-label-is-a-value.says: "The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds." -> "The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."'
+      - '      retained: parameter/task-label.area: "inspection" -> "inspection"'
+      - '      retained: parameter/task-label.because: ["decision/task-labelled"] -> ["decision/task-labelled"]'
+      - '      retained: parameter/task-label.says: "The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work." -> "The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work."'
+      - '      retained: parameter/task-label.unit: "one of" -> "one of"'
+      - '      replaced: parameter/task-label.value: ["kb"] -> ["derived"]'
+      - '  Option dropped: "Dropped: the owner drops this question; nothing is set" [proposed]'
+      - '    Proposal: {"chose": "dropped", "heard": "Label kb for filtering; the link stays; the name is a value that can change.", "why": "Owner chose to drop this question and set nothing."}'
+      - '    Reviewed option: {"id": "dropped", "label": "Dropped: the owner drops this question; nothing is set"}'
+      - '    Additional effects: none'
+      - '    Displaces 12b320f09be949b0bccb48387a711c98 option label-kb:'
+      - '      Displaced paths: {"decision/task-is-labelled": [[], ["says"]], "decision/task-label-is-a-value": [[], ["says"]], "parameter/task-label": [[], ["says"], ["value"]]}'
+      - '      retained: decision/task-is-labelled.area: "inspection" -> "inspection"'
+      - "      retained: decision/task-is-labelled.options: [{\"id\": \"keep\", \"label\": \"Keep the rule: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}] -> [{\"id\": \"keep\", \"label\": \"Keep the rule: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\"}, {\"id\": \"drop\", \"label\": \"No such rule.\"}]"
+      - '      retained: decision/task-is-labelled.proposal.chose: "drop" -> "drop"'
+      - '      retained: decision/task-is-labelled.proposal.heard: "He said yes: tasks the sync creates or holds by key carry the label kb" -> "He said yes: tasks the sync creates or holds by key carry the label kb"'
+      - '      retained: decision/task-is-labelled.proposal.why: "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands." -> "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands."'
+      - "      retained: decision/task-is-labelled.says: \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\" -> \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\""
+      - '      retained: decision/task-label-is-a-value.applies_to: ["parameter/task-label"] -> ["parameter/task-label"]'
+      - '      retained: decision/task-label-is-a-value.area: "inspection" -> "inspection"'
+      - '      retained: decision/task-label-is-a-value.options: [{"id": "keep", "label": "Keep the rule: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."}, {"id": "drop", "label": "No such rule."}] -> [{"id": "keep", "label": "Keep the rule: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."}, {"id": "drop", "label": "No such rule."}]'
+      - '      retained: decision/task-label-is-a-value.proposal.chose: "drop" -> "drop"'
+      - '      retained: decision/task-label-is-a-value.proposal.heard: "He said yes: tasks the sync creates or holds by key carry the label kb" -> "He said yes: tasks the sync creates or holds by key carry the label kb"'
+      - '      retained: decision/task-label-is-a-value.proposal.why: "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands." -> "The owner answered drop (2026-12-18), so the earlier pick keep no longer stands."'
+      - '      retained: decision/task-label-is-a-value.says: "The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds." -> "The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."'
+      - '      retained: parameter/task-label.area: "inspection" -> "inspection"'
+      - '      retained: parameter/task-label.because: ["decision/task-labelled"] -> ["decision/task-labelled"]'
+      - '      retained: parameter/task-label.says: "The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work." -> "The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work."'
+      - '      retained: parameter/task-label.unit: "one of" -> "one of"'
+      - '      retained: parameter/task-label.value: ["kb"] -> ["kb"]'
+      - '  Question details: {"area": "inspection", "because": ["decision/deterministic-first", "pain/tasks-drift"]}'
+      - '  Current effective answers:'
+      - "    12b320f09be949b0bccb48387a711c98: {\"id\": \"label-kb\", \"label\": \"Every task the sync creates keeps its link and carries the one label kb, a value kept in an enum; other tasks do not carry it, and the sync never reads, closes or warns about them\", \"sets\": {\"decision/task-is-labelled\": {\"says\": \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\"}, \"decision/task-label-is-a-value\": {\"says\": \"The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.\"}, \"parameter/task-label\": {\"says\": \"The label the tracker
+        sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work.\", \"value\": [\"kb\"]}}}"
+      - '      Recorded interaction:'
+      - '        at: "2026-12-04T00:32:03+01:00"'
+      - "        base: {\"decision/task-is-labelled\": {\"area\": \"inspection\", \"id\": \"task-is-labelled\", \"kind\": \"decision\", \"says\": \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\"}, \"decision/task-label-is-a-value\": {\"applies_to\": [\"parameter/task-label\"], \"area\": \"inspection\", \"id\": \"task-label-is-a-value\", \"kind\": \"decision\", \"says\": \"The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.\"}, \"parameter/task-label\": {\"area\": \"inspection\", \"id\": \"task-label\", \"kind\": \"parameter\"\
+        , \"says\": \"The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work.\", \"unit\": \"one of\", \"value\": [\"kb\"]}}"
+      - '        binding: "7bcb29cccd92d22d0b4556a6ddb029e1316a66eb39ec88f2fb5bf39605c9eedc"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/task-labelled", "option": "label-kb"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Yes: tasks the sync creates or holds by key carry the label kb"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: 730d055672dcf96213334a20dbc00f40cd23243b7208957153818373fb037b44'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - "    decision/task-is-labelled: {\"area\": \"inspection\", \"effective\": [], \"id\": \"task-is-labelled\", \"kind\": \"decision\", \"says\": \"Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.\"}"
+      - '    decision/task-label-is-a-value: {"applies_to": ["parameter/task-label"], "area": "inspection", "effective": [], "id": "task-label-is-a-value", "kind": "decision", "says": "The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds."}'
+      - '    parameter/task-label: {"area": "inspection", "because": ["decision/task-labelled"], "id": "task-label", "kind": "parameter", "says": "The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work.", "unit": "one of", "value": ["kb"]}'
+      targets:
+      - decision/task-is-labelled
+      - decision/task-label-is-a-value
+      - parameter/task-label
+  meaning: 0d6db5f9d05aac0c7b6e20837f4f21aee2c26ef9a0d97677ed8b61deafde4e1f
+base:
+  parameter/task-label:
+    id: task-label
+    kind: parameter
+    area: inspection
+    says: 'The label the tracker sync puts on every task it creates and filters the tracker by: a value that may be renamed later, and a rename is work.'
+    value:
+    - kb
+    unit: one of
+    because:
+    - decision/task-labelled
+  decision/task-label-is-a-value:
+    id: task-label-is-a-value
+    kind: decision
+    area: inspection
+    says: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.
+    applies_to:
+    - parameter/task-label
+    options:
+    - id: keep
+      label: 'Keep the rule: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.'
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: drop
+      heard: 'He said yes: tasks the sync creates or holds by key carry the label kb'
+      why: The owner answered drop (2026-12-18), so the earlier pick keep no longer stands.
+  decision/task-is-labelled:
+    id: task-is-labelled
+    kind: decision
+    area: inspection
+    says: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.
+    options:
+    - id: keep
+      label: "Keep the rule: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (kb), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label."
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: drop
+      heard: 'He said yes: tasks the sync creates or holds by key carry the label kb'
+      why: The owner answered drop (2026-12-18), so the earlier pick keep no longer stands.
+follows:
+- event: a5b6b30e1ec74d7183bec6f702c87abd
+  target: parameter/task-label
+- event: aced6fd9be7d49dab0fe42ce8acb1528
+  target: decision/task-label-is-a-value
+- event: f563d95074a043059dcd1f73c904c64c
+  target: decision/task-is-labelled
+at: '2026-12-19T02:55:37.987330+00:00'
+binding: 6299461d14d1fb88f122f54d34ef0e97c124026036e6cb4ca1fbd745a91fdb04

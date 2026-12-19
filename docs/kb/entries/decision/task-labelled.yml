@@ -59,7 +59,9 @@ options:
       says: The label the tracker sync puts on its tasks and filters by is the member of `product/inspection/enum/task-label`, never a name written in code; renaming the member is work for every task the sync holds.
     decision/task-is-labelled:
       says: Every task the tracker sync creates or holds by key in the external ref, a decision's task a session opened included, keeps that link and carries one label, the member of `product/inspection/enum/task-label` (derived), only to filter by; the sync reads, rewrites, closes and warns about only such tasks, never a task that holds no such key and does not carry the label.
+- id: dropped
+  label: 'Dropped: the owner drops this question; nothing is set'
 proposal:
-  chose: label-kb
-  why: kb names where the task comes from, the knowledge base, and outlives a rename of the product; spec reads as a document, derived says nothing of its source. One label marks the sync's own tasks, so every other task is left alone with no triage and no manual label; the name is a value in an enum, so a rename is work (`constitution/principle/deterministic-first`).
+  chose: dropped
+  why: Owner chose to drop this question and set nothing.
   heard: Label kb for filtering; the link stays; the name is a value that can change.

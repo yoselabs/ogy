@@ -1,0 +1,148 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 8
+by: owner
+before:
+  decision/slice-border-held: 2a84ec1684748f307e0ccd25c286d3746331f9db062136a2ebddc5d82e46de8a
+after:
+  decision/slice-border-held: 2a84ec1684748f307e0ccd25c286d3746331f9db062136a2ebddc5d82e46de8a
+choice:
+  decision: decision/slice-border-held
+  option: public-surface-checked
+said: 'Owner takes his earlier answer: one form-neutral public surface per area, checked on imports.'
+receipt:
+  cards:
+  - decision/vertical-slices
+  - decision/slice-is-an-area
+  - decision/slice-border-held
+  - decision/slice-folder-holds
+  targets: {}
+  effects:
+    decision/vertical-slices#adopt: f4c7cb3c99deb74fda61720e0a480cc9038e3220b86f57a189fb159b21098e90
+    decision/vertical-slices#stay: e8f96449bf4f979d1e80d15bc7aecd591c3baf40c1601d510d9dc6dfafe5b403
+    decision/vertical-slices#adopt-with-rule: 23d80f4b234ed3cd92c8b29aca2a7c2e4e5f9430a803d578edc0241978543a88
+    decision/slice-is-an-area#same-area: a7254552147141571316bca71a7a9fc9093826f42a848877bd6ebe4d4c076bbe
+    decision/slice-is-an-area#software-area: dccbf401be08f54858d9b2d5b82a83063c3397d958fdbb02ec75c9f343a92366
+    decision/slice-is-an-area#code-only: 4ca1eb632ff000408853f86c3c4a588e4c4ff67bf07c3e7c1449f1fe12c214e6
+    decision/slice-is-an-area#stay-layered-trace-by-links: d00022a88e1cb2140ed07717de36d5747376e601e8871c3eb5e66af176fba9cf
+    decision/slice-is-an-area#slice-from-change-data: 804132e763bb84e6cc3576b05a1d8c95fbbbd38033f01ca9ba835fb990600238
+    decision/slice-border-held#public-surface-checked: dc8d552c2e9169d2da1057132ffb1a9995d15a6e2077dd9291587c0bc0fa26d9
+    decision/slice-border-held#separate-packages: 8483ac8e9d94b350ffdb8804860c4c8d49b2f3c75fd884cc03027115cb00a7d9
+    decision/slice-border-held#not-now: 08cc001b3af25fea004d8bf018904ec461061bc3e9c3743514d1391297d882d4
+    decision/slice-folder-holds#code-tests-skill: 7eac2549fbe3a0d13c62dce5212d02d363d46c1a1e719765ea0c6462b58effac
+    decision/slice-folder-holds#code-and-tests: 666e44ae32a3a90a0e972eeeccb9fe04a80a2c2dc8b5233a17a446bc9cac4aa1
+    decision/slice-folder-holds#code-alone: db3539371a7481df13853d0d962656e8084d60a661bca2ecadf01d9e22d9795a
+    decision/slice-folder-holds#not-now: d5583110e435496b8b5480dcfb0426670a0346c9a2fa7d476eb7b32772d7250a
+    decision/slice-folder-holds#tests-by-stack-idiom: 4d065a58af299b8c30a4a949412fdf236da3471a7436021c4a2415f3aeb221c7
+  authority:
+    decision/vertical-slices:
+      owner: owner
+      grants: {}
+    decision/slice-is-an-area:
+      owner: owner
+      grants: {}
+    decision/slice-border-held:
+      owner: owner
+      grants: {}
+    decision/slice-folder-holds:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/vertical-slices
+      lines:
+      - 'decision/vertical-slices: "Does ogy organise its code by feature, in one folder per area, rather than by layer?"'
+      - '  Common effects: none'
+      - '  Option adopt: "Adopt it; the map of areas and its check come as the next decision"'
+      - '    Reviewed option: {"id": "adopt", "label": "Adopt it; the map of areas and its check come as the next decision"}'
+      - '    Additional effects: none'
+      - '  Option stay: "No, ogy stays layered"'
+      - '    Reviewed option: {"id": "stay", "label": "No, ogy stays layered"}'
+      - '    Additional effects: none'
+      - "  Option adopt-with-rule: \"Adopt it, held by a rule a test can catch: each area's code sits in one folder of its own\" [proposed]"
+      - '    Proposal: {"chose": "adopt-with-rule", "heard": "Organising code by feature is needed urgently, and ogy should adopt it.", "why": "The answer in force is a fact no build read prints; a rule a test can catch holds it where build and deliver read it."}'
+      - "    Reviewed option: {\"id\": \"adopt-with-rule\", \"label\": \"Adopt it, held by a rule a test can catch: each area's code sits in one folder of its own\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "structure", "because": ["pain/scatter-loses-context", "pain/agents-collide"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/slice-is-an-area
+      lines:
+      - "decision/slice-is-an-area: \"Whose words name the code folder of an area: the product area it builds, a software area as cut today, the code's own choice, or the groups that change history shows?\""
+      - '  Common effects: none'
+      - "  Option same-area: \"The product area's words: the code folder of one product area, and the software area that builds it carries the same name\" [proposed]"
+      - "    Proposal: {\"chose\": \"same-area\", \"heard\": \"A code folder is an area on every layer; the software area carries the product area's name, and that should be built.\", \"why\": \"The owner's goal is code found by product words, and the measured history offers no cut that does better, so the product area's name is the only one with a reason behind it.\"}"
+      - "    Reviewed option: {\"id\": \"same-area\", \"label\": \"The product area's words: the code folder of one product area, and the software area that builds it carries the same name\"}"
+      - '    Additional effects: none'
+      - "  Option software-area: \"The software areas' words as they are cut today, mechanisms and tiers included\""
+      - "    Reviewed option: {\"id\": \"software-area\", \"label\": \"The software areas' words as they are cut today, mechanisms and tiers included\"}"
+      - '    Additional effects: none'
+      - "  Option code-only: \"The code's own words; the knowledge base need not match\""
+      - "    Reviewed option: {\"id\": \"code-only\", \"label\": \"The code's own words; the knowledge base need not match\"}"
+      - '    Additional effects: none'
+      - "  Option stay-layered-trace-by-links: \"Nobody's: no per-area code folders; the layers stay and links trace product to code\""
+      - "    Reviewed option: {\"id\": \"stay-layered-trace-by-links\", \"label\": \"Nobody's: no per-area code folders; the layers stay and links trace product to code\"}"
+      - '    Additional effects: none'
+      - '  Option slice-from-change-data: "The groups that change history shows; areas are cut again to those names"'
+      - '    Reviewed option: {"id": "slice-from-change-data", "label": "The groups that change history shows; areas are cut again to those names"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "structure", "because": ["decision/change-scatter", "pain/code-speaks-another-language", "decision/area-projection", "decision/vertical-slices"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/slice-border-held
+      lines:
+      - "decision/slice-border-held: \"How is an area's border held when one capability is reached through several forms at once: one form-neutral public surface that every form calls, checked on imports, separate packages now, or nothing yet?\""
+      - '  Common effects: none'
+      - "  Option public-surface-checked: \"Each area names one form-neutral public surface at the service level; each form's adapter calls it and keeps what only that form can do; the import check refuses imports past the surface or between adapters\" [proposed]"
+      - '    Proposal: {"chose": "public-surface-checked", "heard": "One form-neutral public surface per area, checked on imports, yet surface-specific features such as an elicitation flow over MCP must be allowed.", "why": "Tested on one capability with several forms: answering already meets at one typed operation behind its command, tool, route and page, so the surface exists and only its border is unchecked; a feature of one form stays in its adapter, so the surface stays neutral; one more contract in a check that already runs holds it."}'
+      - "    Reviewed option: {\"id\": \"public-surface-checked\", \"label\": \"Each area names one form-neutral public surface at the service level; each form's adapter calls it and keeps what only that form can do; the import check refuses imports past the surface or between adapters\"}"
+      - '    Additional effects: none'
+      - '  Option separate-packages: "Each area becomes its own package with its own build now, and each form its own package beside it"'
+      - '    Reviewed option: {"id": "separate-packages", "label": "Each area becomes its own package with its own build now, and each form its own package beside it"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: areas are folders and any module may import any other"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: areas are folders and any module may import any other"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "structure", "because": ["pain/agents-decide-apart", "pain/agents-collide", "decision/vertical-slices", "decision/slice-is-an-area", "decision/interface-area", "decision/own-part-contracts", "decision/earned-on-a-real-case"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/slice-folder-holds
+      lines:
+      - "decision/slice-folder-holds: \"Where do an area's tests and skill text live: tests where the stack's idiom puts them under the area's name, everything inside the area's code folder, or as today?\""
+      - '  Common effects: none'
+      - '  Option code-tests-skill: "Code, tests and skill text in one folder per area, in each build stack"'
+      - '    Reviewed option: {"id": "code-tests-skill", "label": "Code, tests and skill text in one folder per area, in each build stack"}'
+      - '    Additional effects: none'
+      - "  Option code-and-tests: \"Tests inside the area's code folder in every stack, whatever its idiom; skill text stays in the one skills folder\""
+      - "    Reviewed option: {\"id\": \"code-and-tests\", \"label\": \"Tests inside the area's code folder in every stack, whatever its idiom; skill text stays in the one skills folder\"}"
+      - '    Additional effects: none'
+      - '  Option code-alone: "Code alone; tests stay in one folder that is not grouped by area, and skill text in the skills folder"'
+      - '    Reviewed option: {"id": "code-alone", "label": "Code alone; tests stay in one folder that is not grouped by area, and skill text in the skills folder"}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: folders stay as they are"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: folders stay as they are"}'
+      - '    Additional effects: none'
+      - "  Option tests-by-stack-idiom: \"The stack's layout wins; inside every stack folder the area gets its own subfolder or name; a skill takes an area's name only when one area owns it\" [proposed]"
+      - "    Proposal: {\"chose\": \"tests-by-stack-idiom\", \"heard\": \"The prefix folder is a dimension; the stack's contract decides the layout, and an area splits it by name.\", \"why\": \"Stack layouts are outside contracts, so the stack wins; splitting each stack folder by the area's name keeps an area's files together and apart from others, and a skill takes an area's name only when one area owns it.\"}"
+      - "    Reviewed option: {\"id\": \"tests-by-stack-idiom\", \"label\": \"The stack's layout wins; inside every stack folder the area gets its own subfolder or name; a skill takes an area's name only when one area owns it\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "structure", "because": ["pain/scatter-loses-context", "pain/agents-collide", "decision/vertical-slices", "decision/slice-is-an-area"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 195035a0fa1cc11c4c5382fdca43f5d48d4fed55209ee7d3c97ebc1a94542692
+at: '2026-12-19T02:35:29.438294+00:00'
+binding: 2ddb7e37ea5163f03ec8f96e81f5229ab1676e8ca5fc1dd2c78c9149b2a67cdb
