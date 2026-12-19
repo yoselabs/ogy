@@ -12,3 +12,5 @@ options:
 proposal:
   chose: swap-test
   why: 'One owner per fact: copies fall behind every supplier release; one line alone hides what we would still demand without it.'
+because:
+- decision/one-owner-per-fact

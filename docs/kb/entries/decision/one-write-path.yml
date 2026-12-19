@@ -13,3 +13,5 @@ proposal:
 src:
 - location: src/ogy/put.py#put
   revision: unknown
+because:
+- pain/hand-edits-break-the-kb

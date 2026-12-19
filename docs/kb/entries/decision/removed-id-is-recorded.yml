@@ -11,3 +11,5 @@ proposal:
   chose: drop
   why: It describes a v1 mechanism that no longer exists in the code.
   heard: In the 17 November round he settled the ontology and ledger shape, this rule among them
+because:
+- decision/removed-ledger-store

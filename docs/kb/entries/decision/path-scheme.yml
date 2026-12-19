@@ -10,3 +10,5 @@ options:
 proposal:
   chose: path
   why: The place is a repository path, not a file URL.
+because:
+- decision/intuitive-for-ai

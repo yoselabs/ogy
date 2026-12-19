@@ -12,3 +12,5 @@ options:
 proposal:
   chose: not-now
   why: One real case does not justify a field or a per-system principle set (rule of three); the constitution cannot differ per system without changing what every agent reads first.
+because:
+- decision/earned-on-a-real-case

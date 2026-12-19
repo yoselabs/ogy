@@ -31,3 +31,5 @@ options:
 proposal:
   chose: seen-and-said-so
   why: "The owner answered landed-or-seen on 2026-11-27, but `ogy remove` records only what the base had or ogy init starts with (src/ogy/removal.py), the end sentence agreed on 2026-11-28 says so, and the check step's otherwise case creates an item every time; the build that follows the answer splits that case (an effect cannot be set by an option). Codex cross-vendor reading 2026-12-02, finding 1.5. Before: landed-or-seen."
+because:
+- pain/silent-drops

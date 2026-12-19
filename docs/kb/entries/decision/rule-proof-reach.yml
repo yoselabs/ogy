@@ -13,3 +13,5 @@ proposal:
   chose: scans
   why: A test that reads all files covers new code by construction; reopening on a new file is restamped by the same passing run, so it adds nothing.
   heard: Afraid new code slips past a rule test that does not cover it
+because:
+- decision/deterministic-first

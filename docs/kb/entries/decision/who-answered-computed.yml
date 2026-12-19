@@ -10,3 +10,5 @@ options:
 proposal:
   chose: computed
   why: One fact, one field.
+because:
+- decision/one-owner-per-fact

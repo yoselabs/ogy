@@ -1,0 +1,12 @@
+id: one-card-per-parent
+kind: decision
+area: review
+says: 'Does the owner agree to a workflow or an entity once, on one review card that lists its steps, ends, states and attributes? — Merged rule: A workflow or an entity is one review card that lists its parts; one yes agrees to the parent and every part.'
+options:
+- id: parent
+  label: One review card per parent, its parts listed on it; one yes covers them
+- id: part
+  label: One review card per part
+proposal:
+  chose: parent
+  why: The owner's time is the scarce thing.

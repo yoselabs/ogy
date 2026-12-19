@@ -1,0 +1,14 @@
+id: term-use-is-computed
+kind: decision
+area: language
+says: A term keeps no sources. Where a term is used is computed from the sentences of the knowledge base, never from source code; a term that no area uses is an error.
+src:
+- location: src/ogy/termuse.py#all_users
+  revision: unknown
+- location: src/ogy/termuse.py#unused_terms
+  revision: unknown
+options:
+- id: keep
+  label: 'Keep the rule: A term keeps no sources. Where a term is used is computed from the sentences of the knowledge base, never from source code; a term that no area uses is an error.'
+- id: drop
+  label: No such rule.

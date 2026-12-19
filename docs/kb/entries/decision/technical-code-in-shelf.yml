@@ -16,3 +16,5 @@ options:
 proposal:
   chose: in-shelf
   why: The owner wants shelf packages adjusted or created when needed.
+because:
+- decision/layers-split-business-from-technical

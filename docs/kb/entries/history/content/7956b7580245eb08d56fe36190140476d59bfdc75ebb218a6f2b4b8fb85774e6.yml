@@ -1,0 +1,12 @@
+id: pain-kind
+kind: decision
+area: capture
+says: Is a pain its own kind now, or does it stay inside the decision it raised, with goals citing that decision?
+options:
+- id: not-yet
+  label: 'Not yet: a pain stays in its decision until a real case needs more'
+- id: now
+  label: "Now, minimal: a product kind pain, one sentence (what goes wrong for the people the product serves), no options and no other field; a goal or a decision cites it with because; a goal's reason may be a pain a person agreed to, each by its own review card, never yes all"
+proposal:
+  chose: now
+  why: 'Fable, second look: three real cases the decision cannot hold (two pains confirmed apart, one pain behind two entries, five sentences waiting for a yes); the kind stays one field, so no flexibility is added beyond them. Before: not-yet, from counting links instead of reading the words.'

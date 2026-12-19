@@ -13,3 +13,5 @@ proposal:
   chose: keep
   why: An agent reads every line, so repeated prose per item costs tokens for nothing.
   heard: He liked condensed output for agent readers and said yes
+because:
+- pain/decided-costs-tokens

@@ -21,3 +21,5 @@ options:
 proposal:
   chose: no-plugins
   why: Dynamic loading adds a failure mode with no job that data cannot do.
+because:
+- decision/earned-on-a-real-case

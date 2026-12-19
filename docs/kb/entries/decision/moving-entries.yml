@@ -26,3 +26,5 @@ proposal:
   chose: move-by-kind-and-id
   why: The owner answered this card with move-by-kind-and-id.
   heard: Migrations never cause removals
+because:
+- pain/silent-drops

@@ -10,3 +10,5 @@ options:
 proposal:
   chose: required
   why: An owner cannot weigh options by their labels alone; without the change, every option reads the same and the answer is a guess.
+because:
+- pain/decisions-go-back-and-forth

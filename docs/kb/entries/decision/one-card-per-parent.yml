@@ -10,3 +10,5 @@ options:
 proposal:
   chose: parent
   why: The owner's time is the scarce thing.
+because:
+- pain/flooded-with-questions

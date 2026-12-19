@@ -1,0 +1,30 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/ogy-holds-business-logic-only: 0849e3dcffd3aa3407cbbf03b26e4a5eb8b19a70fb0c0aced775e6d0df978263
+after:
+  decision/ogy-holds-business-logic-only: 1d474bc6dcb8402739294a367759e9d23b677b1e051fe0ff3952653d257b4d72
+base:
+  decision/ogy-holds-business-logic-only:
+    id: ogy-holds-business-logic-only
+    kind: decision
+    area: packaging
+    says: ogy holds business logic only; technical details (Git, YAML, hashes, locks, MCP, atomic writes) live in shelf packages.
+    options:
+    - id: keep
+      label: 'Keep the rule: ogy holds business logic only; technical details (Git, YAML, hashes, locks, MCP, atomic writes) live in shelf packages.'
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: keep
+      why: Technical details belong in shelf packages so ogy stays about its business.
+      heard: He said ogy keeps only business logic
+    because:
+    - decision/layers-split-business-from-technical
+follows:
+- event: 16f68aa9c7bd4316a7f81552bb2c7ffe
+  target: decision/ogy-holds-business-logic-only
+at: '2026-12-19T06:37:02.623214+00:00'

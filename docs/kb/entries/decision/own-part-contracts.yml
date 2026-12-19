@@ -14,3 +14,5 @@ options:
 proposal:
   chose: none-yet
   why: One real case, and it duplicates a handler; three cases before an abstraction.
+because:
+- decision/earned-on-a-real-case

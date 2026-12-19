@@ -1,0 +1,30 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/software-ontology-ships-with-ogy: b23fad0f0e8ca6dc71bd26af92269f53f34a84081a604332c56ec6392491145f
+after:
+  decision/software-ontology-ships-with-ogy: 44a65c008b50f72f169210534e02de909ea9607eaa19e78b1be62cefcad449b2
+base:
+  decision/software-ontology-ships-with-ogy:
+    id: software-ontology-ships-with-ogy
+    kind: decision
+    area: kind-model
+    says: The software ontology is shipped inside ogy under ontologies/software.
+    options:
+    - id: keep
+      label: 'Keep the rule: The software ontology is shipped inside ogy under ontologies/software.'
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: drop
+      why: It describes something ogy no longer has in code.
+      heard: He said one package, no plugins, and the ontology ships with ogy
+    because:
+    - decision/ontology-shipped-with-ogy
+follows:
+- event: c3fad82c427249a2bc149c1a2d35c6f5
+  target: decision/software-ontology-ships-with-ogy
+at: '2026-12-19T06:41:32.123693+00:00'

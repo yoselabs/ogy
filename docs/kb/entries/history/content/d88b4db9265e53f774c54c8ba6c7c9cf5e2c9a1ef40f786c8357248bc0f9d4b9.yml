@@ -1,0 +1,15 @@
+id: no-why-command
+kind: decision
+area: cli
+says: 'Does ogy have a `why` command that answers who decided something? — Merged rule: ogy has no `why` command; `find` and `show` answer who decided something.'
+options:
+- id: no
+  label: No, not now; revisit when the owner asks it in real use
+- id: yes
+  label: Add a `why <address>` command
+proposal:
+  chose: no
+  why: No real use has asked for it yet.
+src:
+- location: src/ogy/commands.py#HANDLERS
+  revision: unknown

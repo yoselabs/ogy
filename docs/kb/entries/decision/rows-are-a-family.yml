@@ -15,3 +15,5 @@ proposal:
   chose: set-in-flow
   why: 'The three are processed differently (which may sit on which step; each has its own required field), so they stay three kinds. The flow block already owns them; naming the set there once removes the triple from 9 kind files with one owner. A parent kind would give the set two owners. Before (2026-11-27, earlier today): family.'
   heard: 'Semantics is king: if choice, case and timeout are separate they are processed differently; keep the engine generic.'
+because:
+- decision/one-owner-per-fact

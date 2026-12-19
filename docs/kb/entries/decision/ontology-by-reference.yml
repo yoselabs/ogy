@@ -27,3 +27,5 @@ proposal:
   chose: by-name-or-folder
   why: 'Follows `software/ontology/decision/repository-kinds`: the rule said the kinds come only from the installed ogy, which the code contradicts; the reworded rule stays and is work until a test proves it.'
   heard: "Agrees with Fable's card: a repository may bring its own kinds, as the code does today."
+because:
+- decision/repository-kinds

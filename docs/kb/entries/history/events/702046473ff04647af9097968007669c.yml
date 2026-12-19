@@ -1,0 +1,26 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/removed-entry-is-restored-by-proposal: 4c94e88ca9851d6f203ca9d473a691e4e45ac89cf03f87458c48d8a9136b85ed
+after:
+  decision/removed-entry-is-restored-by-proposal: bf4d8f653b4970d33ada08b9a7251874009fa14f3ef90ccddfbf38a0f93deae0
+base:
+  decision/removed-entry-is-restored-by-proposal:
+    id: removed-entry-is-restored-by-proposal
+    kind: decision
+    area: writes
+    says: A removed entry is brought back only by an agent's proposal built from its snapshot and Git, and by the owner's decision under a new id.
+    options:
+    - id: keep
+      label: "Keep the rule: A removed entry is brought back only by an agent's proposal built from its snapshot and Git, and by the owner's decision under a new id."
+    - id: drop
+      label: No such rule.
+    because:
+    - decision/no-restore-command
+follows:
+- event: bf2758426d3343a792694d31b3a36f8e
+  target: decision/removed-entry-is-restored-by-proposal
+at: '2026-12-19T06:39:23.765445+00:00'

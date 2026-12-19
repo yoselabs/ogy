@@ -17,3 +17,5 @@ proposal:
   chose: computed
   why: The sentences already say where a word is used; stored sources are a second copy of that fact.
   heard: Probably
+because:
+- decision/one-owner-per-fact

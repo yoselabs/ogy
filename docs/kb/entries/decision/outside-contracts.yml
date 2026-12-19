@@ -12,3 +12,5 @@ options:
 proposal:
   chose: as-today
   why: One real case is held with what exists (a dependency with its pin, rules), so it needs no new link or shipped list yet; three cases before an abstraction, and the second real one decides between a link and a shipped list.
+because:
+- decision/earned-on-a-real-case

@@ -1,0 +1,58 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  flow/hand-over: 27943c231440da39603ba6c7868bfd11bf79158333a09904692a0f6536a58b3b
+after:
+  flow/hand-over: d0c79023fcfec7992d41bebc6d3c0e5e567ec46215b11cc6f4e24be0a06abaf5
+base:
+  flow/hand-over:
+    id: hand-over
+    kind: flow
+    area: review
+    says: At the end of a session the agent leaves no error it may fix and shows the owner what waits and what no person has seen.
+    src:
+    - location: skills/ogy-capture/SKILL.md#8-check-hand-over-end-the-session
+      revision: 61048d84cd375c433ec891246697eb413736ea29
+    steps:
+    - id: check
+      who: actor/agent
+      does: The agent runs ogy check and fixes every error that is its own to fix.
+      outcomes:
+      - id: clean
+        label: Check
+        to:
+          step: flow/hand-over#steps/list
+      mode: choice
+    - id: list
+      who: actor/agent
+      does: The agent runs ogy show --view readback and reads back the answers recorded today, those given under a delegation among them, beside the waiting count ogy check printed.
+      outcomes:
+      - id: read-back
+        label: Read back
+        to:
+          complete: The owner has the waiting count and the answers they may veto.
+      mode: choice
+    entries:
+    - id: start
+      kind: start
+      source: actor/agent
+      to: flow/hand-over#steps/check
+    - id: check
+      kind: interaction
+      source: actor/agent
+      to: flow/hand-over#steps/check
+      via: ogy check
+    - id: readback
+      kind: interaction
+      source: actor/agent
+      to: flow/hand-over#steps/list
+      via: ogy show --view readback
+    because:
+    - pain/silent-drops
+follows:
+- event: 6c9890c5092a4a05836358be2b389102
+  target: flow/hand-over
+at: '2026-12-19T06:43:41.828803+00:00'

@@ -21,3 +21,5 @@ options:
 proposal:
   chose: changed-only-by-move
   why: '`software/storage/rule/rename-is-a-move` (from code, with a test) lets `ogy move` give an entry a new id, against `software/storage/rule/id-is-permanent`. Every address follows in the same write, so what the answer protected still holds: links, answers and removed items keep naming the same entry.'
+because:
+- decision/rename-is-a-move

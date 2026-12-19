@@ -13,3 +13,5 @@ proposal:
   chose: replace
   why: Two copies of one product drift; a pinned count freezes design input.
   heard: The fixture may be removed and replaced with examples.
+because:
+- decision/one-owner-per-fact

@@ -11,3 +11,5 @@ proposal:
   chose: keep
   why: Built-in checks switched on by kind data need no plugin machinery.
   heard: He said one package, no plugins, and the ontology ships with ogy
+because:
+- decision/no-plugin-system

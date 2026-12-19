@@ -16,3 +16,5 @@ options:
 proposal:
   chose: proof-or-decision
   why: "61 of 74 rules are set by an answer in force; the re-asks run under one named delegation (decision named-delegation) and are listed for the owner's veto, so they do not flood the owner with cards. Before (2026-11-25): the same option, each re-ask a card of its own."
+because:
+- pain/flooded-with-questions

@@ -11,3 +11,5 @@ proposal:
   chose: computed-row
   why: It is what the owner asked for and stores nothing (principle missing-is-computed); it lists 0 rows today.
   heard: If the CLI is dropped, we should see which dependency choices to revisit.
+because:
+- pain/decisions-go-back-and-forth

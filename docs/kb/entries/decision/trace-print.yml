@@ -14,3 +14,5 @@ options:
 proposal:
   chose: covered-by-work-address
   why: 'The trace is the context needed to build the workflow, which ogy work <address> prints (work-brief, answered work-address): one print for one fact. A richer brief changes no fingerprint, so it can be built before the first tracker sync. Before: show-prints.'
+because:
+- decision/one-owner-per-fact

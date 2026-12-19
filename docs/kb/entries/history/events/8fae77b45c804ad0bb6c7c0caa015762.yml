@@ -1,0 +1,63 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  flow/check-and-land: 23a8d5a01467874df5af6cd9a8b02114434d79662ede7574da3bd6ae1be819f1
+after:
+  flow/check-and-land: ce99c56d01002f9a9543c26373d1203b6cba1b7c2fe8f6a6ccf555d343731d33
+base:
+  flow/check-and-land:
+    id: check-and-land
+    kind: flow
+    area: checks
+    says: An agent or CI checks the knowledge base before it hands over or lands.
+    src:
+    - location: src/ogy/ops.py#run_check
+      revision: unknown
+    steps:
+    - id: run
+      who: actor/agent
+      does: The agent runs ogy check, CI runs ogy check --base against main, and --landing is added before a land.
+      outcomes:
+      - id: run
+        label: Check
+        to:
+          step: flow/check-and-land#steps/judge
+      mode: choice
+    - id: judge
+      who: unknown
+      does: ogy runs the shared check.
+      to: flow/check
+      outcomes:
+      - id: clean
+        label: clean
+        to:
+          complete: No finding; the knowledge base may be handed over or landed.
+      - id: blocked
+        label: blocked
+        to:
+          complete: The findings are printed and the exit code is 1.
+      mode: call
+    entries:
+    - id: start
+      kind: start
+      source: actor/agent
+      to: flow/check-and-land#steps/run
+    - id: check-landing
+      kind: interaction
+      source: actor/agent
+      to: flow/check-and-land#steps/run
+      via: ogy check --landing [--base <commit>]
+    - id: check
+      kind: interaction
+      source: actor/agent
+      to: flow/check-and-land#steps/run
+      via: ogy check [area] [--base <commit>] [--landing]
+    because:
+    - pain/kb-drifts-from-code
+follows:
+- event: 6524659a05ae4279abb3cc80c9d2b6fb
+  target: flow/check-and-land
+at: '2026-12-19T06:43:41.823502+00:00'

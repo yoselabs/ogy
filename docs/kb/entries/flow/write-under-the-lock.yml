@@ -25,3 +25,5 @@ entries:
   kind: start
   source: unknown
   to: flow/write-under-the-lock#steps/lock
+because:
+- pain/agents-collide

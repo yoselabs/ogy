@@ -1,0 +1,15 @@
+id: output-is-condensed-for-agents
+kind: decision
+area: cli
+says: 'Every command and MCP tool prints for an agent reader: one line per item, short labels, a legend once, no prose repeated per item.'
+applies_to:
+- term/entry
+options:
+- id: keep
+  label: 'Keep the rule: Every command and MCP tool prints for an agent reader: one line per item, short labels, a legend once, no prose repeated per item.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: An agent reads every line, so repeated prose per item costs tokens for nothing.
+  heard: He liked condensed output for agent readers and said yes

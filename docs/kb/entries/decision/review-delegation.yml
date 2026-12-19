@@ -12,3 +12,5 @@ options:
 proposal:
   chose: fable-reviewed-named
   why: "`product/review/decision/delegation-is-checked` (answered checked) refuses an answer under a delegation whose chosen option names no `delegates`; four answers rest on this one. The option names exactly those four decisions, so nothing new is delegated; a wider delegation (an area) is the owner's to name. The `delegates` link then owns what `product/review/rule/review-delegation` says in prose, a rule nothing links to. Before: fable-reviews."
+because:
+- decision/named-delegation

@@ -16,3 +16,5 @@ options:
 proposal:
   chose: envelope-and-snapshot
   why: The snapshot lets a person or an agent find and place the entry again without Git.
+because:
+- pain/silent-drops

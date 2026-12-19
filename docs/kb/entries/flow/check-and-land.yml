@@ -67,3 +67,5 @@ entries:
   source: actor/agent
   to: flow/check-and-land#steps/run
   via: ogy check [area] [--base <commit>] [--landing]
+because:
+- pain/kb-drifts-from-code

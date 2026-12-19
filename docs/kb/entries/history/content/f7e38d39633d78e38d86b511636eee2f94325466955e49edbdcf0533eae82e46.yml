@@ -1,0 +1,17 @@
+id: proposed-word-blocks-its-change
+kind: decision
+area: checks
+says: 'Does a proposed new word block every landing, only the change that adds it, or none? — Merged rule: A proposed word blocks only the change that adds it.'
+options:
+- id: change-only
+  label: It blocks only the change that adds the word
+- id: every-landing
+  label: It blocks every landing
+- id: never
+  label: It never blocks; it waits like any question
+proposal:
+  chose: change-only
+  why: The owner left it to the agent; one agent's naming question then stops no parallel task and the word cannot land first.
+src:
+- location: src/ogy/terms.py#proposed_terms
+  revision: unknown

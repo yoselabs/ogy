@@ -19,3 +19,5 @@ proposal:
   chose: type-from-rule
   why: "Fable audit (2026-11-27): the heading 'the why is missing' is chosen by a hand list of kinds and 7 of its 13 rows in ogy are not about a missing why (no-workflow on a capability). The owner's split, upward and downward missing links, sorts them from the rule itself, as requirements traceability does (orphans upward, uncovered downward)."
   heard: There are upward and downward missing dependencies; everything missing should be calculated from the ontology data and its field rules.
+because:
+- decision/deterministic-first

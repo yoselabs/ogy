@@ -10,3 +10,5 @@ options:
 proposal:
   chose: link
   why: 'Closes two rows at once: the workflow gets its why and the capability its workflow.'
+because:
+- pain/kb-drifts-from-code

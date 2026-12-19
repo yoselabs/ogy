@@ -1,0 +1,37 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/notes-hold-measurements: 78228e87500ac4da836b149d86e4ee4c96d1a423744f1b0eec3752403e54402e
+after:
+  decision/notes-hold-measurements: ed87f9c73a0428201b59045e10bacd383f0423a266bf25bdd4a42f4f1d2366e4
+base:
+  decision/notes-hold-measurements:
+    id: notes-hold-measurements
+    kind: decision
+    area: kind-model
+    says: The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work.
+    src:
+    - location: src/ogy/prose.py#noted_fields
+      revision: unknown
+    - location: src/ogy/textwork.py#_numbers
+      revision: unknown
+    applies_to:
+    - term/decision
+    options:
+    - id: keep
+      label: 'Keep the rule: The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work.'
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: keep
+      why: A number in a context or a why is a measurement of its day, so it is not owed work.
+      heard: He wanted dates refused only beside a named entry whose record holds them, round ids always refused, other numbers as text
+    because:
+    - decision/one-owner-per-fact
+follows:
+- event: b05f19e9bab6413281eb924d23f4eff4
+  target: decision/notes-hold-measurements
+at: '2026-12-19T06:37:02.603846+00:00'

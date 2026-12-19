@@ -1,0 +1,35 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/new-decision-cites-what-it-changes: b4d33efa43677190d5c54e19ae7ac0e1a2910c8921c7a104bfeec602dec09886
+after:
+  decision/new-decision-cites-what-it-changes: 74c8bfddc5c342af03d866a6ba971ad2c354f0aa4a2d5c951c5ebc3a9cc7ec3b
+base:
+  decision/new-decision-cites-what-it-changes:
+    id: new-decision-cites-what-it-changes
+    kind: decision
+    area: kind-model
+    says: A decision that changes what an answered decision decided links it with `changes`, and the changed decision is asked again on its own review card.
+    src:
+    - location: src/ogy/changed.py#standing
+      revision: unknown
+    - location: src/ogy/changed.py#work
+      revision: unknown
+    options:
+    - id: keep
+      label: 'Keep the rule: A decision that changes what an answered decision decided links it with `changes`, and the changed decision is asked again on its own review card.'
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: keep
+      why: A decision that changes an answered one must say so, or the earlier answer stays in force unquestioned.
+      heard: He said yes to all eight recommendations on write safety, this rule among them
+    because:
+    - pain/decisions-go-back-and-forth
+follows:
+- event: f72614f20dbf4c15bd20ffd579b4b533
+  target: decision/new-decision-cites-what-it-changes
+at: '2026-12-19T06:37:02.594252+00:00'

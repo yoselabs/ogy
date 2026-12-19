@@ -10,3 +10,5 @@ options:
 proposal:
   chose: unrealized-work
   why: "Fixes the class: every break in the why chain becomes a row (3 in ogy, 0 in the examples), and reason-is-owed's own premise that an entry with no chain is already work becomes true."
+because:
+- decision/fix-the-class

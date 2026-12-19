@@ -15,3 +15,5 @@ proposal:
 src:
 - location: src/ogy/settle.py#_delegation
   revision: unknown
+because:
+- pain/guesses-look-decided

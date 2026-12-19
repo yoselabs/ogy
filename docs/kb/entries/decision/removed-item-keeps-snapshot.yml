@@ -11,3 +11,5 @@ proposal:
   chose: drop
   why: It describes a v1 mechanism that no longer exists in the code.
   heard: He agreed on a ledger snapshot and on restoring by proposal
+because:
+- decision/removed-ledger-content

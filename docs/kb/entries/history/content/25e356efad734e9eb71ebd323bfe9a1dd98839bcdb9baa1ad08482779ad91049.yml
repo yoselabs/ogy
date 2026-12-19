@@ -1,0 +1,12 @@
+id: work-status-unserved
+kind: decision
+area: kind-model
+says: What does ogy work call an unmet requirement that is work?
+options:
+- id: unserved
+  label: unserved
+- id: unmet
+  label: unmet requirement
+proposal:
+  chose: unserved
+  why: Its one use today is a step nothing serves; the word says what to build.

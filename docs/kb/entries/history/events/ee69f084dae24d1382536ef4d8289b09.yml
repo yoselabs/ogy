@@ -1,0 +1,29 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/workflow-start-is-computed: a9a8f8ab1a05bb62c7b85cd78c90fca3086709d37ab6c81c8de7aaaf1f07f7c2
+after:
+  decision/workflow-start-is-computed: 831cf546ce93eb4642b221aedb041740517f13aa31c4eb29ccd66f4d79e4fd57
+base:
+  decision/workflow-start-is-computed:
+    id: workflow-start-is-computed
+    kind: decision
+    area: kind-model
+    says: 'No workflow declares who starts it: an actor on its first step, a schedule, an event, or a then or calls from a started workflow starts it, and a workflow nothing starts is an error.'
+    src:
+    - location: src/ogy/flowcheck.py#orphans
+      revision: unknown
+    options:
+    - id: keep
+      label: 'Keep the rule: No workflow declares who starts it: an actor on its first step, a schedule, an event, or a then or calls from a started workflow starts it, and a workflow nothing starts is an error.'
+    - id: drop
+      label: No such rule.
+    because:
+    - decision/trigger-computed
+follows:
+- event: 05e2780539254289b3cccd7f4f864d08
+  target: decision/workflow-start-is-computed
+at: '2026-12-19T06:43:41.818424+00:00'

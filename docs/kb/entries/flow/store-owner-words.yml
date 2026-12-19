@@ -55,3 +55,5 @@ entries:
   source: actor/agent
   to: flow/store-owner-words#steps/store
   via: ogy reply <line> --said <paraphrase> --where <uri> [--at <iso>] [--round <id>] [--note <words>]
+because:
+- pain/guesses-look-decided

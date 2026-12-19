@@ -12,3 +12,5 @@ options:
 proposal:
   chose: software-home
   why: The owner answered this card with software-home.
+because:
+- decision/layers-split-business-from-technical

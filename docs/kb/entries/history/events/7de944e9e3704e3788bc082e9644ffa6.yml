@@ -1,0 +1,39 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/signal-card-needs-its-own-yes: 9ad3c03a78099405fdf6008a53124619287cd756389df2a47a9811d2c3629cf9
+after:
+  decision/signal-card-needs-its-own-yes: 2290b4bcb487fd5bc13ba15da7fae3378226c22716cb6bd22c2647606353a1c6
+base:
+  decision/signal-card-needs-its-own-yes:
+    id: signal-card-needs-its-own-yes
+    kind: decision
+    area: review
+    says: A review card where a structural signal fired shows the signal first and is taken only by its own yes, never by yes all.
+    src:
+    - location: src/ogy/levels.py#first_line
+      revision: unknown
+    - location: src/ogy/levels.py#why_not
+      revision: unknown
+    - location: src/ogy/levels.py#decision_signals
+      revision: unknown
+    applies_to:
+    - term/decision
+    options:
+    - id: keep
+      label: 'Keep the rule: A review card where a structural signal fired shows the signal first and is taken only by its own yes, never by yes all.'
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: keep
+      heard: He said yes to all eight recommendations on write safety, this rule among them
+      why: A card that raised a structural signal must not be taken by a bulk yes unseen.
+    because:
+    - pain/guesses-look-decided
+follows:
+- event: 1de604b32095494d9f543b047eeeef40
+  target: decision/signal-card-needs-its-own-yes
+at: '2026-12-19T06:41:32.118239+00:00'

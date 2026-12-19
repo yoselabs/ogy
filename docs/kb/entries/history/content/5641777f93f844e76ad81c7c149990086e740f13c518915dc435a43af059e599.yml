@@ -1,0 +1,13 @@
+id: ogy-has-no-plugin-system
+kind: decision
+area: checks
+says: ogy has no plugin system; checks are built in and switched on by kind data.
+options:
+- id: keep
+  label: 'Keep the rule: ogy has no plugin system; checks are built in and switched on by kind data.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: Built-in checks switched on by kind data need no plugin machinery.
+  heard: He said one package, no plugins, and the ontology ships with ogy
