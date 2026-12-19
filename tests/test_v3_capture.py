@@ -191,7 +191,6 @@ def assert_capture_handoff(root: Path, command: Callable[..., str], delegated: s
     assert "agent repairs:\n  none" in clean
     ready = command("check", str(root), "--ready", "flow/launch")
     for disclosure in (
-        "C1c source inspection",
         "V1a evidence freshness",
         "V1b selected execution",
         "C2b definition hints",

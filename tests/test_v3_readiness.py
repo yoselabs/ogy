@@ -129,7 +129,7 @@ def test_source_declaration_names_unbuilt_observation(monkeypatch, capsys):
     monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
     assert cli.run(["check", ".", "--ready", "flow/launch"]) == 0
     output = capsys.readouterr().out
-    assert "not checked: C1c source inspection (not built)" in output
+    assert "C1c source inspection" not in output
     assert_unbuilt_checks(output)
 
 
@@ -374,7 +374,6 @@ def test_independent_oracle_detects_broken_readiness(monkeypatch, mutation):
 
 def assert_unbuilt_checks(output):
     assert [line for line in output.splitlines() if line.startswith("not checked:")] == [
-        "not checked: C1c source inspection (not built)",
         "not checked: V1a evidence freshness (not built)",
         "not checked: V1b selected execution (not built)",
         "not checked: C2b definition hints (not built)",
@@ -414,7 +413,6 @@ def test_cli_early_readiness_refusals_disclose_all_unbuilt_checks(tmp_path, caps
     output = capsys.readouterr().out
     assert ("R1 " if malformed else "readiness claim must name a live flow") in output
     assert [line for line in output.splitlines() if line.startswith("not checked:")] == [
-        "not checked: C1c source inspection (not built)",
         "not checked: V1a evidence freshness (not built)",
         "not checked: V1b selected execution (not built)",
         "not checked: C2b definition hints (not built)",

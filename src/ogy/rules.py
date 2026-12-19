@@ -19,6 +19,8 @@ class Rule(StrEnum):
     FOREIGN_COVER = "C1.foreign-cover"
     MOVE_OWNER = "C1.move-owner"
     OPTION_LINK = "C1.option-link"
+    SOURCE_LOCATION = "C1.source-location"
+    SOURCE_NOT_INSPECTABLE = "C1c.not-inspectable"
     PROPOSAL_OPTION = "C1.proposal-option"
     READINESS_TARGET = "C1.readiness-target"
     KNOWN_REASON = "C4a.known-reason"
@@ -55,6 +57,7 @@ class Rule(StrEnum):
     FACT_SUPPLY = "C6c.fact-supply"
     UNANSWERED_PAIN = "C7a.unanswered-pain"
     GUARDLESS_PAIN = "C7b.guardless-pain"
+    UNPROVEN_CLAIM = "C7c.unproven-claim"
     MISSING_ALTERNATIVES = "C8a.missing-alternatives"
     SAME_SETS_PAIR = "C8b.same-sets-pair"
     ASSIGNMENT_CONFLICT = "C9d.assignment-conflict"
@@ -113,6 +116,7 @@ POLICIES = {
     "R3": DiagnosticPolicy("integrity", "owner", "Preserve approved meaning and obtain valid authority."),
     "C1": DiagnosticPolicy("structure", "agent", "Repair the typed reference or local selection."),
     "C1a": DiagnosticPolicy("structure", "agent", "Repair the typed reference or local selection."),
+    "C1c": DiagnosticPolicy("hint", "agent", "Nothing to repair: the file exists; its symbols are not read for this file type."),
     "C4a": DiagnosticPolicy("structure", "agent", "Recover the reason; propose any remaining choice."),
     "C4b": DiagnosticPolicy("structure", "agent", "Trace the reason to a pain or settled constitution decision."),
     "C4c": DiagnosticPolicy("structure", "agent", "Justify the modeled data through its consuming behavior."),
@@ -128,6 +132,7 @@ POLICIES = {
     "C6c": DiagnosticPolicy("structure", "owner", "Identify a writer, provider or grounded derivation."),
     "C7a": DiagnosticPolicy("hint", "owner", "Link a response, proposal or deferral to the pain."),
     "C7b": DiagnosticPolicy("hint", "owner", "Cite the pain from a decision naming a guard or why none can exist."),
+    "C7c": DiagnosticPolicy("hint", "agent", "Name a test, checker or resolving src for the claim; until then it is unbuilt."),
     "C8a": DiagnosticPolicy("hint", "owner", "Provide distinct alternatives or a typed fill-in."),
     "C8b": DiagnosticPolicy("hint", "owner", "Merge the two decisions into one, or tell their questions apart."),
     "C9d": DiagnosticPolicy("approval", "owner", "Resolve overlapping assignments with explicit supersession."),

@@ -20,6 +20,7 @@ from ogy.reasons import check_reasons
 from ogy.rules import Rule
 from ogy.similar import check_same_sets
 from ogy.snapshot import LoadError, validate_context
+from ogy.src_inspection import check_sources
 from ogy.states import check_states
 lazy from ogy.history import History
 lazy from ogy.snapshot import Snapshot
@@ -119,6 +120,7 @@ def check(
     inspect = partial(plain_check, creation_history=creation_history) if creation_history is not None else plain_check
     with snapshot.trusted_index() as indexed:  # its options are projected many times: each adds only what it changes (ogy-e9kc)
         findings = inspect(indexed, stored=mode != "projection", inherited=inherited)
+        findings += check_sources(indexed)
         if any(error.subject_collision for error in indexed.errors) or duplicate_answer_ids(indexed.answers or ()):
             return findings
         chosen = {(answer.decision, answer.option.text("id")) for answer in effective_answers(indexed)}
