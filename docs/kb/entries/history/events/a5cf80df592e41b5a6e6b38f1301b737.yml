@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: e8c5c96713f74a5c99f0a52ca0f65784
+  target: decision/decisions-off-the-canvas
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/decisions-off-the-canvas: 8f358b9d75a3195e4e2f1849010b9c971e9cea7a54d5611abb4df4fc9a62e39d
+after:
+  decision/decisions-off-the-canvas:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:01:48.400468+00:00'

@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 756884a965794af38823dafbc5d78761
+  target: decision/agent-view-projection
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/agent-view-projection: 3bc5d6ae85e3607e4ace68f22f63a0d84560542bcc74fb86ceac7f619af6679f
+after:
+  decision/agent-view-projection:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T09:58:50.493248+00:00'

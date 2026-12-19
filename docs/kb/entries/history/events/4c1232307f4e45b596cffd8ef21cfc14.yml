@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 98be050b690543ac8d7b34200ff2a813
+  target: decision/style-book-home
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/style-book-home: 04219fcbce542853917d34c62a5b9e9da34702793fc70b6ba3990d7615aa3887
+after:
+  decision/style-book-home:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:06:25.731551+00:00'

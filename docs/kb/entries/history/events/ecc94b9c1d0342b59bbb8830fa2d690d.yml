@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 13074bcca20d4403b9f979706cc0fabb
+  target: decision/every-band-shows-names
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/every-band-shows-names: 4e08fe7675f507118164e4c32c5f4b3f96efb5456a2f2dac8ba3c6d08827af28
+after:
+  decision/every-band-shows-names:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T10:01:48.405982+00:00'

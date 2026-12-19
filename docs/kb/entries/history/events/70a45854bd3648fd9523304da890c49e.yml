@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 882e54c33c574b50bbbb8fee524b503f
+  target: decision/board-for-laptop
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/board-for-laptop: 24b37fa7d1747ec85b7b9e8905fdab213925899da7f76de3fdb3d7134fd122c3
+after:
+  decision/board-for-laptop:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T09:58:50.541143+00:00'

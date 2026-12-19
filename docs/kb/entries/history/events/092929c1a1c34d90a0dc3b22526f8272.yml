@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: e8d66d60175b4177b1ac887ddcac4c6e
+  target: decision/agent-inspection-parity
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/agent-inspection-parity: 76b682e0bbb900481637d73ddb42068691d4e5755d6b4bf6535b787a7668d7ca
+after:
+  decision/agent-inspection-parity:
+reason: Dropped by the owner, answered drop with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T09:58:50.476381+00:00'

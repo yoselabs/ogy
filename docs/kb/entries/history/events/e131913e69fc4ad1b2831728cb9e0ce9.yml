@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 38986a6b814c42ce88b6adec72245df4
+  target: decision/view-frontend-build
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/view-frontend-build: c14d5bb3ccdf9220d31eb2b5ea96a964b4dc1bd9a2f4c17483c1f27fb6d036ca
+after:
+  decision/view-frontend-build:
+reason: 'Dropped by the owner with its subject: the board, view server or tracker sync were retired with v1 (board-is-product answered dropped, v3-retire-sync-board retire, 2026-12-18).'
+at: '2026-12-19T10:14:03.464079+00:00'

@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: ebf5170c4c8e420eb9dd34a2c280032b
+  target: decision/sync-log
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/sync-log: eb8383f7c4e6120067be5d9c0bbb50327caa7f21a70c715faa4707043487631e
+after:
+  decision/sync-log:
+reason: 'Dropped by the owner with its subject: the board, view server or tracker sync were retired with v1 (board-is-product answered dropped, v3-retire-sync-board retire, 2026-12-18).'
+at: '2026-12-19T10:06:25.736886+00:00'

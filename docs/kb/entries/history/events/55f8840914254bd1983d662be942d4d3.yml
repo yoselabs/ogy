@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 9101640409054f1fbfecca9bbb46ca29
+  target: decision/view-lock-model
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/view-lock-model: b0fd15bdf16fd6e282959e34940c38fa34ab12c1c029eebd63266956d2fcd908
+after:
+  decision/view-lock-model:
+reason: 'Dropped by the owner with its subject: the board, view server or tracker sync were retired with v1 (board-is-product answered dropped, v3-retire-sync-board retire, 2026-12-18).'
+at: '2026-12-19T10:16:23.256374+00:00'

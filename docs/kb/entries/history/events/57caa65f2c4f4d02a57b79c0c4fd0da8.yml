@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 1cdb46e636294f12bd25a4c8e6c648c3
+  target: decision/board-at-zero
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/board-at-zero: 4cf8d243966c15f11b3f4dcd6fd97f4213b5611eafd059ae9106d19be7a3bb19
+after:
+  decision/board-at-zero:
+reason: Dropped by the owner, answered dropped with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T09:58:50.528884+00:00'

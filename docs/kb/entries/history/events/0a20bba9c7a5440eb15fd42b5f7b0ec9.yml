@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 92c10e09ce714587a7456c81e7f17825
+  target: decision/band-thresholds
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/band-thresholds: 57e561d0bc80d7d51474528abbf2a6fc12c685970756b40d060a21746a145276
+after:
+  decision/band-thresholds:
+reason: Dropped by the owner, answered retired with the retired v1 board, view or tracker sync (guided rounds, 2026-12-18).
+at: '2026-12-19T09:58:50.515776+00:00'

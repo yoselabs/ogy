@@ -1,0 +1,20 @@
+id: new-form-owes-written-interfaces
+kind: decision
+area: kind-model
+says: 'When the owner asks for a new delivery form such as a web page, what is owed: an interface of that form for every actor step, or only the interface entries written for the flows that need it?'
+because:
+- decision/viewer-is-an-interface
+- decision/interface-area
+- decision/unserved-step-is-work
+- decision/earned-on-a-real-case
+options:
+- id: written-only
+  label: 'Only what is written: a form is owed for a step once an interface entry of that form names it; one interface may reach many flows'
+- id: every-step
+  label: 'As answered before: every actor step owes an interface of each form the product has'
+- id: not-now
+  label: 'Not now: the earlier answer stays and stays unbuilt'
+proposal:
+  chose: written-only
+  why: It is what ogy does today, it keeps a new form from opening a gap in every flow, and a wanted page still shows as work the moment its entry is written.
+  heard: When a product owner asks for a web UI, where does it go, and must every flow in every area get a gap?
