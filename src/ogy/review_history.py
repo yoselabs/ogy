@@ -10,6 +10,7 @@ from ogy.assignments import answer_states, effective_answers, effective_snapshot
 from ogy.candidates import decision_body
 from ogy.field_fills import bind_options
 from ogy.fingerprints import fingerprint
+from ogy.history_moves import rewritten_content
 from ogy.inspections import binding_value
 from ogy.model import Record, ShapeError, Value, record_data, same_literal
 from ogy.readiness import exact
@@ -107,6 +108,7 @@ def dependency_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAn
         new_members: list[Value] = [*sorted(current_targets)]
         reasons.add(f"dependency membership changed since {answer.id}: {exact(old_members)} -> {exact(new_members)}")
     written = set(event.child("after").data) - {address}
+    rewritten = rewritten_content(snapshot.history.stored_events)
     for target in sorted(previous):
         if target == address:
             continue
@@ -123,6 +125,8 @@ def dependency_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAn
             expected_ref = None if is_missing(reviewed_value) else fingerprint(reviewed_value)
         value = binding_value(active, target)
         current_ref = None if is_missing(value) else fingerprint(value)
+        if isinstance(expected_ref, str):  # a move rewrote the citation only: the reviewed content is its rewritten form
+            expected_ref = rewritten.get(expected_ref, expected_ref)
         if current_ref != expected_ref:
             reasons.add(f"{target} changed since {answer.id}")
     return reasons

@@ -63,10 +63,23 @@ def moved_entries(snapshot: Snapshot, renames: dict[str, str]) -> dict[str, Reco
 def move_events(snapshot: Snapshot, renames: dict[str, str], entries: dict[str, Record]) -> dict[str, Record]:
     """One move event per rename, joined to the entry's earlier events so its answers and bases carry on."""
     drafts = {}
+    rewritten: dict[str, Value] = {
+        fingerprint(record_data(entry)): fingerprint(record_data(entries[moved_address(address, renames)]))
+        for address, entry in snapshot.entries.items()
+        if entries[moved_address(address, renames)] is not entry
+    }
     for old, new in renames.items():
         ref = fingerprint(record_data(entries[new]))
         key, event = new_event(
-            {"operation": "move", "where": "unknown", "by": "agent", "from": old, "before": {new: ref}, "after": {new: ref}}
+            {
+                "operation": "move",
+                "where": "unknown",
+                "by": "agent",
+                "from": old,
+                "before": {new: ref},
+                "after": {new: ref},
+                "content": rewritten,
+            }
         )
         drafts[key] = event
     seen = History({**snapshot.history.stored_events, **drafts}, snapshot.history.stored_content).events

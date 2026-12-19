@@ -10,7 +10,7 @@ from ogy.model import Record, Value, record_data, same_literal
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-UNTOUCHED = frozenset({"receipt", "from", "binding"})  # what the owner was shown and sealed stays as it was
+UNTOUCHED = frozenset({"from", "binding"})  # the moved-from address and the seal stay as written; validation reads the stored form
 
 
 def move_aliases(events: Mapping[str, Record]) -> dict[str, str]:
@@ -24,6 +24,13 @@ def move_aliases(events: Mapping[str, Record]) -> dict[str, str]:
             target = direct[target]
         final[origin] = target
     return final
+
+
+def rewritten_content(events: Mapping[str, Record]) -> dict[str, str]:
+    """Fingerprints of entry contents a move rewrote (the renamed entries and their citers), old -> new."""
+    return {
+        old: str(new) for event in events.values() if event.text("operation") == "move" for old, new in event.child("content").data.items()
+    }
 
 
 def moved_address(text: str, aliases: Mapping[str, str]) -> str:
@@ -85,6 +92,7 @@ def followed(events: Mapping[str, Record], content: Mapping[str, Record]) -> tup
     if not aliases:
         return events, content
     seen_content, keys = followed_content(content, aliases)
+    keys = {**rewritten_content(events), **keys}
     seen_events = {}
     for key, event in events.items():
         data = record_data(event)

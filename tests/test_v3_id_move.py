@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from tests.v3_records import command_answer, files
 
-from ogy.assignments import effective_answers, prescriptions
+from ogy.assignments import effective_answers, effective_snapshot, prescriptions
 from ogy.checks import check
 from ogy.fingerprints import fingerprint
 from ogy.history_events import read_event
@@ -13,6 +13,7 @@ from ogy.model import Value, record_data
 from ogy.mutations import preview_losses
 from ogy.records import thaw_value
 from ogy.review_cards import review_cards
+from ogy.review_history import dependency_changes
 from ogy.snapshot import load
 from ogy.storage import read_baseline
 from ogy.transactions import preview_batch
@@ -99,6 +100,7 @@ def test_answers_follow_the_move_and_nothing_reopens(kb):
     after = load(kb)
     assert sorted(answer.decision for answer in effective_answers(after)) == ["decision/primary", "decision/second"]
     assert {item.target for item in prescriptions(after)} == {"decision/primary"}
+    assert [dependency_changes(after, effective_snapshot(after), answer) for answer in effective_answers(after)] == [set(), set()]
     assert lines(after) == sorted(findings_before)
     assert set(review_cards(after, ["decision/fourth"]).card_fingerprints) == open_before
     assert command_answer(kb, "decision/fourth", "y") == 0

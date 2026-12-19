@@ -19,7 +19,7 @@ SPECIFIC = {
     "answer": frozenset({"receipt", "choice", "said", "delegated", "binding", "area_members"}),
     "remove": frozenset({"reason"}),
     "convert": frozenset({"reason"}),
-    "move": frozenset({"from"}),
+    "move": frozenset({"from", "content"}),
 }
 DEFAULTS: dict[str, Value] = {"condition": "effective", "supersedes": []}
 
@@ -152,6 +152,11 @@ def read_move(value: dict[str, Value], before: dict[str, Value], after: dict[str
     require(len(before) == 1 and isinstance(before[target], str) and before == after, "a move names one entry, unchanged by the move")
     require(isinstance(origin, str) and address_key(origin) and "#" not in origin, "move requires the old address in from")
     require(isinstance(origin, str) and origin != target and origin.partition("/")[0] == target.partition("/")[0], "a move keeps the kind")
+    rewritten = value.get("content", {})
+    require(
+        isinstance(rewritten, dict) and all(content_key(old) and content_key(new) for old, new in rewritten.items()),
+        "move content maps each rewritten entry's fingerprint to its new one",
+    )
 
 
 def read_event(identity: str, value: Value) -> Record:
