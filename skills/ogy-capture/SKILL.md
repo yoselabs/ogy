@@ -39,6 +39,7 @@ Adapter rules:
 - Each entry has evidence: `src`, or `because` (a principle, decision or pain: the reason, never a source), or a decision that settles it, or the owner's yes in a review round.
   What the owner said becomes an entry through a decision they answer; if reading the sentence aloud would not make them say "yes, that is what I meant", ask.
 - A pain (what goes wrong for the people the product serves) is its own entry, one sentence, written once (`find` first), with `wanted`; a decision cites the pain that raised it. Several pains in one text are several entries. A pain guessed from code is written as a pain, never as a decision.
+- A problem you find in how the ontology is built or logged is written as a pain plus one decision citing it that asks what deterministic guard would prevent its class (options: the named guards, `unguardable` with the reason, `not-now`), per `decision/problems-found-get-a-guard`.
 - Never fill an optional field without evidence: leave it out and ask.
 - Keep operational facts (labels, commands, what a person sees), not only structure.
 - A batch member is `create`, `patch`, `move` (`{area}`, or `{id}` to rename: alone in its batch), `withdraw` (`reason` only) or `convert`. A member for an existing entry carries `inspection.targets: [{address, seen}]`, `seen` = the **Entry fingerprint** `show <address>` printed; a stale one is refused without saving: show again.
