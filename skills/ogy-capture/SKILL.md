@@ -41,7 +41,7 @@ Adapter rules:
 - A pain (what goes wrong for the people the product serves) is its own entry, one sentence, written once (`find` first), with `wanted`; a decision cites the pain that raised it. Several pains in one text are several entries. A pain guessed from code is written as a pain, never as a decision.
 - Never fill an optional field without evidence: leave it out and ask.
 - Keep operational facts (labels, commands, what a person sees), not only structure.
-- A batch member is `create`, `patch`, `move` (area only), `withdraw` (`reason` only) or `convert`. A member for an existing entry carries `inspection.targets: [{address, seen}]`, `seen` = the **Entry fingerprint** `show <address>` printed; a stale one is refused without saving: show again.
+- A batch member is `create`, `patch`, `move` (`{area}`, or `{id}` to rename: alone in its batch), `withdraw` (`reason` only) or `convert`. A member for an existing entry carries `inspection.targets: [{address, seen}]`, `seen` = the **Entry fingerprint** `show <address>` printed; a stale one is refused without saving: show again.
 - Derive before asking: what two sources entail, what is technical, what a stated rule already covers is held to it. Never ask the owner what the words already settle.
 
 ## 3. Hazard pass (untested as a skill step)
@@ -81,7 +81,7 @@ Then, before your next action:
 3. Deleting a mechanism or a field: list every job it did and, per job, the entry that now does it or the decision that drops it.
 4. Remove with a batch member `withdraw` and its `reason` (preview shows what goes); approval goes through `answer`. To bring something back, propose a decision under a new id.
 5. Never edit an answer. A reversal is a new answer; the old one stays.
-6. Move an entry to another area with a `move` member (area only); its id and meaning stay.
+6. Move an entry to another area with a `move` member (`{area}`); its id and meaning stay. Rename one with `move: {id: <new id>}`, alone in its batch: every citation follows in the same write, its answers stay in force, the old id is reserved for good.
 7. Structure (layout, areas, kinds) is the owner's. Read an area's entry before writing into it. Before recommending to remove or change structure, search the owner's earlier answers (`ogy find`) as `elicit`'s "Before you write a decision" says; a conflict goes into the proposal's `heard`.
 
 ## 7. Read back

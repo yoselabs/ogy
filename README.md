@@ -24,7 +24,7 @@ worktree) and a base directory.
 | `check <base>` | every finding and the work left (holes, waiting, repairs); exit 0 unless the base is malformed |
 | `show [--view entry\|context\|schema\|impact\|diff\|readback] [target] <base>` | one entry, the constitution and glossary with work counts, a kind's fields with a real example, reasons and reverse impact, a diff against a revision, or the owner's answers read back |
 | `find <base> <words>` | search live and removed entries; search before you propose |
-| `put <base> --file batch.json [--preview]` | create, patch, move and withdraw entries in one checked batch, written whole or not at all; a patch names the `seen` fingerprint it read |
+| `put <base> --file batch.json [--preview]` | create, patch, move (to another area, or to a new id) and withdraw entries in one checked batch, written whole or not at all; a patch names the `seen` fingerprint it read |
 | `review <base> [--cards decision/id ...]` | the open decision cards, each with its display fingerprint |
 | `answer <base> <decision> <option> --seen <fingerprint> --said <line> --where <session>` | record the owner's choice with a one-line paraphrase; `--delegated <event>` for an agent under a grant, `--pending` for a conditional answer, `--note` for a hedge |
 | `locks prune [--dry-run]` | remove old unheld lock files (default minimum age: one day; CLI only, no `--repo` or `--rev`) |

@@ -36,7 +36,7 @@ def edit(root, address, field, value, *, corrupt=False):
     entry = snapshot.entries[address]
     snapshot.history = replace(
         snapshot.history,
-        content={
+        stored_content={
             **snapshot.history.content,
             fingerprint(record_data(entry)): Record(record_data(entry)),
         },

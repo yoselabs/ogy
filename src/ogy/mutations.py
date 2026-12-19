@@ -11,6 +11,7 @@ from ogy.bases import operation_base
 from ogy.fingerprints import fingerprint
 from ogy.history_chain import head
 from ogy.history_events import new_event, references
+from ogy.history_moves import move_aliases
 from ogy.model import ShapeError, record_data, same_literal, shape_error
 from ogy.qualified_ids import retired_keys
 
@@ -35,7 +36,7 @@ def operation_patch(operation: str, value: dict[str, Value]) -> tuple[dict[str, 
             shape_error("withdraw requires only reason", "withdraw")
         return {}, reason
     if operation == "move" and set(patch) != {"area"}:
-        shape_error("move changes only area placement", "move")
+        shape_error("move changes only area placement (an id move stands alone in its batch)", "move")
     return patch, reason
 
 
@@ -75,7 +76,8 @@ def retained_targets(source: Snapshot, candidate: Snapshot, members: tuple[Batch
 
 
 def preview_losses(source: Snapshot, candidate: Snapshot, members: tuple[BatchMember, ...]) -> dict[str, Value]:
-    """List the exact displaced values before a withdrawal or conversion is saved."""
+    """List the exact displaced values before a withdrawal or conversion is saved; a moved entry is not displaced."""
+    moved = move_aliases(candidate.history.stored_events)
     return {
         address: {
             "operation": member.operation if member else "remove",
@@ -84,6 +86,7 @@ def preview_losses(source: Snapshot, candidate: Snapshot, members: tuple[BatchMe
             "after": record_data(candidate.entries[address]) if address in candidate.entries else None,
         }
         for address, member in retained_targets(source, candidate, members).items()
+        if address not in moved
     }
 
 

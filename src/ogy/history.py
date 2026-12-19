@@ -15,6 +15,7 @@ from ogy.field_fills import bind_options
 from ogy.fingerprints import fingerprint
 from ogy.history_chain import validate_chains
 from ogy.history_events import content_key, read_event, references, require
+from ogy.history_moves import followed
 from ogy.identities import collision_key, validate_identity
 from ogy.model import Record, Value, record_data, same_literal, validate_entry
 from ogy.path_inspection import HISTORY_GROUPS
@@ -28,9 +29,12 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class History:
-    events: Mapping[str, Record] = field(default_factory=dict)
-    content: Mapping[str, Record] = field(default_factory=dict)
+    """The stored event and content files. `events` and `content` are what readers see: the stored ones with moves applied."""
+
+    stored_events: Mapping[str, Record] = field(default_factory=dict)
+    stored_content: Mapping[str, Record] = field(default_factory=dict)
     baseline: Mapping[str, Record] = field(default_factory=dict, repr=False, compare=False)
+    follow: bool = True
     # Pure functions of the immutable events; a replaced History starts empty.
     memo: dict[object, object] = field(default_factory=dict, init=False, repr=False, compare=False)
 
@@ -40,6 +44,21 @@ class History:
 
     def __setstate__(self, state: dict[str, object]) -> None:
         self.__dict__.update(state, memo={})
+
+    def view(self) -> tuple[Mapping[str, Record], Mapping[str, Record]]:
+        found = self.memo.get("view")
+        if found is None:
+            stored = (self.stored_events, self.stored_content)
+            found = self.memo["view"] = followed(*stored) if self.follow else stored
+        return cast("tuple[Mapping[str, Record], Mapping[str, Record]]", found)
+
+    @property
+    def events(self) -> Mapping[str, Record]:
+        return self.view()[0]
+
+    @property
+    def content(self) -> Mapping[str, Record]:
+        return self.view()[1]
 
     def event_references(self, key: str) -> tuple[dict[str, Value], dict[str, Value]]:
         """The validated before and after address-to-fingerprint maps of one event, parsed once per History."""
@@ -64,7 +83,11 @@ class History:
         return cast("tuple[tuple[str, str], ...]", found)
 
     def __post_init__(self) -> None:
-        for name, records in (("events", self.events), ("content", self.content), ("baseline", self.baseline)):
+        for name, records in (
+            ("stored_events", self.stored_events),
+            ("stored_content", self.stored_content),
+            ("baseline", self.baseline),
+        ):
             object.__setattr__(
                 self,
                 name,
@@ -103,8 +126,8 @@ class History:
 
     def data(self) -> Value:
         return {
-            "events": {key: record_data(event) for key, event in self.events.items()},
-            "content": {key: record_data(entry) for key, entry in self.content.items()},
+            "events": {key: record_data(event) for key, event in self.stored_events.items()},
+            "content": {key: record_data(entry) for key, entry in self.stored_content.items()},
         }
 
     def reviewed_option(self, event: Record, entries: dict[str, Record]) -> Record:
@@ -168,7 +191,7 @@ def index_history(history: History) -> HistoryIndex:
         require(identity not in identities, f"event file identity collision: {key}")
         identities.add(identity)
         data = record_data(event)
-        read_event(key, data)
+        read_event(key, record_data(history.stored_events[key]))  # sealed as written, before moves are applied
         before, after = references(data["before"]), references(data["after"])
         raw = data.get("supersedes", [])
         supersedes = tuple(Record(item) for item in raw if isinstance(item, dict)) if isinstance(raw, list) else ()
@@ -221,7 +244,8 @@ def precedence(index: HistoryIndex) -> dict[str, set[str]]:
 def validate_history(history: History, entries: dict[str, Record], *, forks: dict[str, tuple[str, ...]] | None = None) -> None:
     used = set()
     index = index_history(history)
-    for event in index.events.values():
+    raw = replace(history, follow=False)  # what the owner saw and sealed is checked as stored
+    for event_id, event in index.events.items():
         for side in (event.before, event.after):
             identities: dict[str, str] = {}
             for address, ref in side.items():
@@ -244,9 +268,9 @@ def validate_history(history: History, entries: dict[str, Record], *, forks: dic
         require(operation != "remove" or losses, "remove must retain a removed target or part")
         require(operation != "put" or not losses, "put cannot disguise removed identities; use remove, answer or convert")
         if event.record.text("operation") == "answer":
-            option = history.reviewed_option(event.record, entries)
-            validate_receipt(event.record, option, events=history.events)
-            validate_area_members(event.record, option, history, entries)
+            option = raw.reviewed_option(raw.events[event_id], entries)
+            validate_receipt(raw.events[event_id], option, events=raw.events)
+            validate_area_members(raw.events[event_id], option, raw, entries)
     for key, entry in history.content.items():
         read_content(key, record_data(entry))
     require(history.content.keys() <= used, "orphan history content file")
@@ -320,7 +344,7 @@ def require_import_mappings(events: object, content: object) -> None:
 def extend_history(history: History, events: dict[str, Value], content: dict[str, Value]) -> History:
     require_import_mappings(events, content)
     require(all(isinstance(key, str) for records in (events, content) for key in records), "history import keys must be text")
-    merged_events, merged_content = dict(history.events), dict(history.content)
+    merged_events, merged_content = dict(history.stored_events), dict(history.stored_content)
     for key, value in events.items():
         event = read_event(key, value)
         require(
