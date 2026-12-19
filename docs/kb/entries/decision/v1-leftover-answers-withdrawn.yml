@@ -1,0 +1,18 @@
+kind: decision
+id: v1-leftover-answers-withdrawn
+area: removal
+says: About 40 answered decisions describe v1 behaviour the v3 code no longer has (put, held, levels, related, optioncard, seen, reply, removal). Are they withdrawn, each with a reason?
+because:
+- decision/one-owner-per-fact
+- decision/retired-entries-withdrawn
+options:
+- id: withdraw
+  label: Withdraw each, with a reason; ids are never reused; anything still wanted returns as a new proposal. A later lane lists them and withdraws once this is answered
+- id: list-first
+  label: List them in a card for the owner to confirm before any is withdrawn
+- id: keep-as-unbuilt
+  label: Keep them live, marked as unbuilt
+proposal:
+  chose: withdraw
+  why: 'An answer about behaviour the code no longer has is a second, wrong copy of the truth (one-owner-per-fact), the same ruling as retired-entries-withdrawn. Close second: list-first.'
+  heard: The owner said about 40 answered decisions describe v1 behaviour that v3 no longer has, and ruled to withdraw them with a reason so only one version remains.
