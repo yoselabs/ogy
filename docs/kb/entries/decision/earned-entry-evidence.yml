@@ -13,3 +13,5 @@ proposal:
   chose: record-or-reference-case
   why: Keeps the bar (a failing question and a quoted record) and changes only where the record may come from. Reference cases alone would bar real data in ontologies that have plenty.
   heard: Replace the skill's real case with something, or think against the real projects; Fable decides.
+because:
+- decision/earned-on-a-real-case

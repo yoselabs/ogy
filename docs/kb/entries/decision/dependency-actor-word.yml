@@ -10,3 +10,5 @@ options:
 proposal:
   chose: realizes
   why: "One meaning holds across the three uses: the concrete thing makes the abstract one real, as realization does in UML. No real case asks for another word: 0 dependencies in ogy's knowledge base realize an actor, 1 in the tool-library fixture."
+because:
+- decision/earned-on-a-real-case

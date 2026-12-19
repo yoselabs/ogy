@@ -12,3 +12,5 @@ options:
 proposal:
   chose: because-pain
   why: 'Decision product/capture/decision/pain-kind, answered now (2026-11-26): a pain is its own entry, one sentence, agreed by its own card. A decision cites the pain that raised it with because, as a goal does; nothing else is needed. Before: context-only.'
+because:
+- decision/pain-kind

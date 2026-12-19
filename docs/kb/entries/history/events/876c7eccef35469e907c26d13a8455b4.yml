@@ -1,0 +1,29 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/agents-edit-only-through-ogy: 9ac678c50fdce9b831dd64d29e2c834e19ee19b19c79c5e75c30cb38b929be01
+after:
+  decision/agents-edit-only-through-ogy: 802056e23ca11ed239d1fda6cc95a8d8675c62c4ee365243d3c64630f76d4200
+base:
+  decision/agents-edit-only-through-ogy:
+    id: agents-edit-only-through-ogy
+    kind: decision
+    area: writes
+    says: An agent changes the knowledge base only through ogy (CLI or MCP) and reads it through ogy.
+    src:
+    - location: src/ogy/init.py#_deny
+      revision: unknown
+    options:
+    - id: keep
+      label: 'Keep the rule: An agent changes the knowledge base only through ogy (CLI or MCP) and reads it through ogy.'
+    - id: drop
+      label: No such rule.
+    because:
+    - pain/hand-edits-break-the-kb
+follows:
+- event: efa8e9cfc07942959bd7093cba61f304
+  target: decision/agents-edit-only-through-ogy
+at: '2026-12-19T06:36:02.720279+00:00'

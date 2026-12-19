@@ -14,3 +14,5 @@ options:
 proposal:
   chose: parked
   why: 'A blanket delegation turns hesitation into consent (AGENTS.md: delegation only when the owner says decide on my behalf for a named group of questions); an answer needs a chosen option.'
+because:
+- pain/guesses-look-decided

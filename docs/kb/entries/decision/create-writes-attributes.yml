@@ -10,3 +10,5 @@ options:
 proposal:
   chose: counted
   why: Creating a record sets its facts; otherwise every created entity needs a second write effect.
+because:
+- decision/never-written

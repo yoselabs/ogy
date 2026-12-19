@@ -12,3 +12,5 @@ options:
 proposal:
   chose: delete
   why: One home per question.
+because:
+- decision/one-owner-per-fact

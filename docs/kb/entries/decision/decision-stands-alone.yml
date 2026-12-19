@@ -15,3 +15,5 @@ proposal:
   chose: rule-needs-link
   why: 66 of 75 rules link to nothing and have no proof; a rule nothing reaches checks nothing.
   heard: Find every similar case and fix it all; preventive detection is our constitution.
+because:
+- decision/fix-the-class

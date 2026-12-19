@@ -10,3 +10,5 @@ options:
 proposal:
   chose: not-yet
   why: No real case in structure or words; waiting costs no migration (0 records written in a shape to change).
+because:
+- decision/earned-on-a-real-case

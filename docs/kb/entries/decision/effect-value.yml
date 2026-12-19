@@ -16,3 +16,5 @@ options:
 proposal:
   chose: no-field-yet
   why: Fixture write effects 0, KB 1 with no scalar; `to`, `becomes` and `value` each clash with an existing meaning; no real record yet (L5).
+because:
+- decision/earned-on-a-real-case
