@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: c39104350e004935a710bd17dcd7a994
+  target: decision/card-area
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/card-area: dc9e21415eb5d995ec740ee5863a9c53d16a2d859ffbd019e5367c023c8e961e
+after:
+  decision/card-area:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:17:07.943838+00:00'

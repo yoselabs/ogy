@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: cf953b2380a24a078da5b92f0e2ebe6f
+  target: decision/proposal-history
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/proposal-history: e9a21193f58974b4e5951c0295bf0644ed51a494879b65a778ac7bfb4d6d8113
+after:
+  decision/proposal-history:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:17:08.015168+00:00'

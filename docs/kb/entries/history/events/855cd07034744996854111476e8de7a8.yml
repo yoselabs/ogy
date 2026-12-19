@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 662157728ea14a00a8a807ad5781c5f6
+  target: decision/effect-do-words
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/effect-do-words: bb03d664c0ee7044b65719c6b48786491dcaf21a156dce91dc4e94834adbc551
+after:
+  decision/effect-do-words:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:17:07.955423+00:00'

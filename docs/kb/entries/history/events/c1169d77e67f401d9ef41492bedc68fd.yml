@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: ffb3e8d36f614dd9b2d44b1b06a738df
+  target: decision/history-prints-turns
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/history-prints-turns: 544cc7fb90d9a07f57a716f2dcb6aa77f74336fb14d24fab812c0dfbdc4f097c
+after:
+  decision/history-prints-turns:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:17:07.969358+00:00'

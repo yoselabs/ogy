@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: f98c320688ae4505b2662529f31122c8
+  target: decision/case-built-record
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/case-built-record: 9979cd150365f5c9909ab515cee04e34564ab2763d4d9f810a39d2e3f0f7cab1
+after:
+  decision/case-built-record:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:17:07.949297+00:00'

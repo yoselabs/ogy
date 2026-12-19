@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 7db522a7363b4f858807171e781488e0
+  target: decision/old-names-hang-on-a-term
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/old-names-hang-on-a-term: 38ccb0158e1080433940327974011f943a3edca448b9f701f7b185e596150ff3
+after:
+  decision/old-names-hang-on-a-term:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:12:27.239495+00:00'

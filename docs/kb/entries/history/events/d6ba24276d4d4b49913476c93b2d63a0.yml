@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 200759a12ce44ef092c7ba8d11580b41
+  target: decision/next-on-write
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/next-on-write: 9f2d71a684480e5985e0306ec57c7e226d4eac5942d41d7d2ede13ee0928d12f
+after:
+  decision/next-on-write:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:12:27.225481+00:00'

@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: fa9e7c6b6bde4da6b05d534ff5e8c64c
+  target: decision/teach-word-limits
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/teach-word-limits: 4804ce3475bc20a52bccaf37ec430df7cb4942cf36714f06c691815ab279d6f3
+after:
+  decision/teach-word-limits:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:17:08.027078+00:00'

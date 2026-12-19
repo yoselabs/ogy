@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 436ebe99dc8c43908a2b209b038d7401
+  target: decision/init-and-mcp-are-no-tools
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/init-and-mcp-are-no-tools: 9e8faca429236f1960daa9108144f1ec5e1550158fb1f7d6bce12f8cd641a48f
+after:
+  decision/init-and-mcp-are-no-tools:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:12:27.219156+00:00'

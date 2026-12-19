@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 920593a00b354141a0fb93329f7401d1
+  target: decision/prevention-built-first
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/prevention-built-first: 3465ef12324f41dcad6d17968c35ab42e6806409c51701ae6385c9ee23936ae7
+after:
+  decision/prevention-built-first:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:12:27.245612+00:00'

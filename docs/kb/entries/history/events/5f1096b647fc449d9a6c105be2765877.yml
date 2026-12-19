@@ -1,0 +1,17 @@
+condition: effective
+supersedes:
+- event: b2bc1a7f4a5c4727a824b039e1c1d5e4
+  target: decision/re-ask-card-shows-drops
+  fields: []
+- event: 9ea477e369c14994ba3e78e51b642d1c
+  target: decision/re-ask-card-shows-drops
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/re-ask-card-shows-drops: cbfbff4e98b7ff642ca56f79cdec3a39dd633dbf0e61baea3e4c459e17706622
+after:
+  decision/re-ask-card-shows-drops:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:12:27.258966+00:00'

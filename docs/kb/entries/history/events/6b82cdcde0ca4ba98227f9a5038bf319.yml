@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: c693ba54517d49ffa7d14b597332e9fb
+  target: decision/write-prints-all-owed
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/write-prints-all-owed: 287da88a12003f4ed96905c4f1caf9fcb72670e00514a352f7030fc10b11896a
+after:
+  decision/write-prints-all-owed:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:12:27.318284+00:00'

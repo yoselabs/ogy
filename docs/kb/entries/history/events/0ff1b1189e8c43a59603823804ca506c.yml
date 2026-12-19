@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 32ab7980b12a4dee84ddc2adfab37955
+  target: decision/inbox-empties
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/inbox-empties: 3ed47fd9855b69d256c10c0b8e12109c6ae8a973f29c07845457ab05e0888be9
+after:
+  decision/inbox-empties:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:17:07.976897+00:00'

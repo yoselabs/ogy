@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 05f4aea333da429ca201bce5341c7124
+  target: decision/init-adapts
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/init-adapts: 89a4e288e585cdc4ab22528191627381a6f45c2d842b771c0e4be46affb80f25
+after:
+  decision/init-adapts:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:12:27.213011+00:00'

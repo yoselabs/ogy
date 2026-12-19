@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 928b6d21b4904e12a49b16e202350bff
+  target: decision/work-classes
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/work-classes: 5dd550ff4f9bdaefa8b6b8da458f67bbecc08efedb423c1b086eca76279cd884
+after:
+  decision/work-classes:
+reason: v1-only behaviour gone in v3 (v1 verb or module removed; owner ruled withdraw of v1 leftovers 2026-12-19, group A)
+at: '2026-12-19T14:12:27.298812+00:00'
