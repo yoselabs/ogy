@@ -4,7 +4,7 @@ import pytest
 from tests.test_v3_history_review import account, seed
 
 from ogy.fingerprints import fingerprint
-from ogy.model import record_data
+from ogy.model import Value, record_data
 from ogy.review_history import review_changes
 from ogy.snapshot import load
 from ogy.storage import read_baseline
@@ -21,7 +21,7 @@ def answered(root):
 def rewrite(root, **fields):
     baseline = read_baseline(root)
     seen = fingerprint(record_data(baseline.snapshot.entries["decision/policy"]))
-    batch = {
+    batch: Value = {
         "members": [{"address": "decision/policy", "patch": fields}],
         "inspection": {"targets": [{"address": "decision/policy", "seen": seen}]},
     }
