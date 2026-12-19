@@ -1,0 +1,30 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/shipped-ontology-is-named-software: 026ddf85c624da454f293a769529570bc909dfdb23fb67873c92ea52fd75a277
+after:
+  decision/shipped-ontology-is-named-software: 7e5c3ab6677ee1b05c42a1e74b1fc6791f89d1cc787192f3535ffd985fddbbd2
+base:
+  decision/shipped-ontology-is-named-software:
+    id: shipped-ontology-is-named-software
+    kind: decision
+    area: kind-model
+    says: The shipped ontology is named software.
+    options:
+    - id: keep
+      label: 'Keep the rule: The shipped ontology is named software.'
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: drop
+      why: It describes something ogy no longer has in code.
+      heard: He said the ontology is named software
+    because:
+    - decision/software-ontology-name
+follows:
+- event: 510e5af2bbd641a987b8cb4e8a94c926
+  target: decision/shipped-ontology-is-named-software
+at: '2026-12-19T06:41:32.112475+00:00'

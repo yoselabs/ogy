@@ -1,0 +1,30 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/removed-item-keeps-snapshot: f9b9a708d5db0129b7d9bd70a56189ba31fdf7f21ce28aeba64b0d173b9bf739
+after:
+  decision/removed-item-keeps-snapshot: d549b93b7faa8fa43e14ede4dc65af8d01959f849c68453dd4e736d67a1a3874
+base:
+  decision/removed-item-keeps-snapshot:
+    id: removed-item-keeps-snapshot
+    kind: decision
+    area: storage
+    says: A removed.yml item holds a fixed envelope (id, kind, parent, title, said, why, replaced_by, at, last_seen, hash, ontology) and a verbatim snapshot of the entry as it was; the snapshot is checked only when appended.
+    options:
+    - id: keep
+      label: 'Keep the rule: A removed.yml item holds a fixed envelope (id, kind, parent, title, said, why, replaced_by, at, last_seen, hash, ontology) and a verbatim snapshot of the entry as it was; the snapshot is checked only when appended.'
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: drop
+      why: It describes a v1 mechanism that no longer exists in the code.
+      heard: He agreed on a ledger snapshot and on restoring by proposal
+    because:
+    - decision/removed-ledger-content
+follows:
+- event: 64353bb7eeda4dc1872ba5d149d8012c
+  target: decision/removed-item-keeps-snapshot
+at: '2026-12-19T06:39:23.774970+00:00'

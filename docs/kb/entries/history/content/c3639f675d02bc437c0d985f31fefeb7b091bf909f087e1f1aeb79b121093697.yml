@@ -1,0 +1,12 @@
+id: options-say-what-they-change
+kind: decision
+area: review
+says: Must every question that reaches the owner say, for each option, what it sets, or that it changes nothing?
+options:
+- id: required
+  label: 'Required: a question without a stated change per option is not asked'
+- id: advised
+  label: 'Advised: the review card shows the change when it exists and says nothing otherwise'
+proposal:
+  chose: required
+  why: An owner cannot weigh options by their labels alone; without the change, every option reads the same and the answer is a guess.

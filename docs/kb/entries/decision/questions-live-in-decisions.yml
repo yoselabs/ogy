@@ -12,3 +12,5 @@ options:
 proposal:
   chose: no-rule
   why: The owner answered this card with no-rule.
+because:
+- decision/one-owner-per-fact

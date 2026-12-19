@@ -14,3 +14,5 @@ options:
 proposal:
   chose: covered-by-earned
   why: 'judged-as-new was answered merged; no-flexibility-until-needed is gone and earned-on-a-real-case holds the test inside the 300-word budget. Before: clause.'
+because:
+- decision/earned-on-a-real-case

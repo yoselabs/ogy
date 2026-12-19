@@ -10,3 +10,5 @@ options:
 proposal:
   chose: fields-only
   why: 'It works today in both directions: the option brings the workflow and not-now takes it away with its parts. One case so far, and no flexibility until a case needs it.'
+because:
+- decision/earned-on-a-real-case

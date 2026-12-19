@@ -16,3 +16,5 @@ options:
 proposal:
   chose: null-in-sets
   why: The owner's answer then picks that option, and nothing needs a new field.
+because:
+- decision/earned-on-a-real-case

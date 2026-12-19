@@ -13,3 +13,5 @@ proposal:
   chose: kb-proposals
   why: It uses the existing proposal rule, adds no second store of facts, and survives a restart.
   heard: Wants to see the staged requirement on the board and answer later.
+because:
+- decision/one-owner-per-fact

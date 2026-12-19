@@ -10,3 +10,5 @@ options:
 proposal:
   chose: by-cause
   why: The owner reads why each piece of work is there.
+because:
+- pain/decisions-go-back-and-forth

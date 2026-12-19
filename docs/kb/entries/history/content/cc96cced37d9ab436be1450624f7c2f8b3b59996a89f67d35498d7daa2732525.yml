@@ -1,0 +1,16 @@
+id: repository-names-its-ontology
+kind: decision
+area: kind-model
+says: 'A repository names its ontology in ogy.yml: a shipped name gives the kinds of the installed ogy, a name holding a `/` gives the kinds of that folder in the repository.'
+src:
+- location: src/ogy/config.py#KEYS
+  revision: unknown
+options:
+- id: keep
+  label: 'Keep the rule: A repository names its ontology in ogy.yml: a shipped name gives the kinds of the installed ogy, a name holding a `/` gives the kinds of that folder in the repository.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: drop
+  why: It describes something ogy no longer has in code.
+  heard: He agreed with Fable's card that a repository may bring its own kinds, as the code does

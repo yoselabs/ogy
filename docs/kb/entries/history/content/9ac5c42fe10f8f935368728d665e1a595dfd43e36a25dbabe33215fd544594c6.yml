@@ -1,0 +1,12 @@
+id: who-answered-computed
+kind: decision
+area: kind-model
+says: Is who answered computed from `delegated`, dropping `answer.from` and `agreed.from`?
+options:
+- id: computed
+  label: Yes; an answer with `delegated` is an agent's, every other answer and agreement a person's
+- id: keep
+  label: Keep `from` as a readable field
+proposal:
+  chose: computed
+  why: One fact, one field.

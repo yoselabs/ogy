@@ -1,0 +1,13 @@
+id: ogy-holds-business-logic-only
+kind: decision
+area: packaging
+says: ogy holds business logic only; technical details (Git, YAML, hashes, locks, MCP, atomic writes) live in shelf packages.
+options:
+- id: keep
+  label: 'Keep the rule: ogy holds business logic only; technical details (Git, YAML, hashes, locks, MCP, atomic writes) live in shelf packages.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: Technical details belong in shelf packages so ogy stays about its business.
+  heard: He said ogy keeps only business logic

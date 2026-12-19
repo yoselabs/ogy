@@ -1,0 +1,30 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/ogy-has-no-plugin-system: 5641777f93f844e76ad81c7c149990086e740f13c518915dc435a43af059e599
+after:
+  decision/ogy-has-no-plugin-system: 557b2f79d1f181104b725aaa8fd80632e92e85209fb30c92ae06c2c6accf1be9
+base:
+  decision/ogy-has-no-plugin-system:
+    id: ogy-has-no-plugin-system
+    kind: decision
+    area: checks
+    says: ogy has no plugin system; checks are built in and switched on by kind data.
+    options:
+    - id: keep
+      label: 'Keep the rule: ogy has no plugin system; checks are built in and switched on by kind data.'
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: keep
+      why: Built-in checks switched on by kind data need no plugin machinery.
+      heard: He said one package, no plugins, and the ontology ships with ogy
+    because:
+    - decision/no-plugin-system
+follows:
+- event: ab4ad2bba9ad49fba72b5e4eb854b54f
+  target: decision/ogy-has-no-plugin-system
+at: '2026-12-19T06:37:02.618498+00:00'

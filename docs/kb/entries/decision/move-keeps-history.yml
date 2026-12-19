@@ -7,3 +7,5 @@ options:
   label: 'Keep the rule: A move keeps the kind and id, names the new address wherever the old one was in the same write, and is never a removal.'
 - id: drop
   label: No such rule.
+because:
+- decision/moving-entries

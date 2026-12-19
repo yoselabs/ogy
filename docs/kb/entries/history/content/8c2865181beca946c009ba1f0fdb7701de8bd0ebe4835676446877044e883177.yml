@@ -1,0 +1,18 @@
+id: null-means-no
+kind: decision
+area: writes
+says: How does a decision say no, not now or removed?
+options:
+- id: null-in-sets
+  label: "`null` in an option's `sets`"
+  sets:
+    decision/null-in-sets-is-no:
+      says: "`null` in an option's sets is the one way to say no, not now or removed: under that option the entry does not exist."
+- id: status-field
+  label: A status field on the entry
+  sets:
+    decision/null-in-sets-is-no:
+      says: An entry carries a field that says it is not done, later or removed.
+proposal:
+  chose: null-in-sets
+  why: The owner's answer then picks that option, and nothing needs a new field.

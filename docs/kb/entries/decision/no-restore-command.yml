@@ -16,3 +16,5 @@ options:
 proposal:
   chose: proposal
   why: The owner wants a restore to be an AI proposal that a person decides; nobody asked for a command.
+because:
+- decision/earned-on-a-real-case

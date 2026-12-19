@@ -1,0 +1,20 @@
+id: notes-hold-measurements
+kind: decision
+area: kind-model
+says: The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work.
+src:
+- location: src/ogy/prose.py#noted_fields
+  revision: unknown
+- location: src/ogy/textwork.py#_numbers
+  revision: unknown
+applies_to:
+- term/decision
+options:
+- id: keep
+  label: 'Keep the rule: The number check reads the title, says, label, decided line and question of an entry; a number in a context or in a `why` is a measurement of its day and is never work.'
+- id: drop
+  label: No such rule.
+proposal:
+  chose: keep
+  why: A number in a context or a why is a measurement of its day, so it is not owed work.
+  heard: He wanted dates refused only beside a named entry whose record holds them, round ids always refused, other numbers as text

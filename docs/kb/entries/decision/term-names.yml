@@ -14,3 +14,5 @@ options:
 proposal:
   chose: never-names
   why: '`software/ontology/decision/entry-name` later dropped `term.names`: a term never names an entry. The decided line here still says a term names its entry.'
+because:
+- decision/entry-name

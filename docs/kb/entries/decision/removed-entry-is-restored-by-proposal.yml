@@ -7,3 +7,5 @@ options:
   label: "Keep the rule: A removed entry is brought back only by an agent's proposal built from its snapshot and Git, and by the owner's decision under a new id."
 - id: drop
   label: No such rule.
+because:
+- decision/no-restore-command

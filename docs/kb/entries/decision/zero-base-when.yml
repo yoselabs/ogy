@@ -15,3 +15,5 @@ proposal:
   chose: trial-then-monthly
   why: The owner answered this card with trial-then-monthly.
   heard: Run a zero-base test; how many tokens would it cost.
+because:
+- decision/judged-as-new

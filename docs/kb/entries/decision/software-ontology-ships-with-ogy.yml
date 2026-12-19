@@ -11,3 +11,5 @@ proposal:
   chose: drop
   why: It describes something ogy no longer has in code.
   heard: He said one package, no plugins, and the ontology ships with ogy
+because:
+- decision/ontology-shipped-with-ogy

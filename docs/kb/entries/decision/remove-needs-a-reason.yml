@@ -13,3 +13,5 @@ proposal:
 src:
 - location: src/ogy/removal.py#remove
   revision: unknown
+because:
+- pain/silent-drops

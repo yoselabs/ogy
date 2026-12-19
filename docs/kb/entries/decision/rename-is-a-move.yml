@@ -12,3 +12,5 @@ options:
   label: 'Keep the rule: `ogy move` to a full address of the same kind gives an entry a new id: every address naming it follows in the same write, and check --base pairs the old and new id by meaning.'
 - id: drop
   label: No such rule.
+because:
+- decision/moving-entries

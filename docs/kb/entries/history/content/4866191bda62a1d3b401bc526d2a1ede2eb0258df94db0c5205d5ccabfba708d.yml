@@ -1,0 +1,12 @@
+id: never-written
+kind: decision
+area: kind-model
+says: Is an attribute that nothing writes and no interface accepts a finding?
+options:
+- id: finding
+  label: 'never-written: an attribute that is not derived is written by an effect on it or its entity, or accepted by an interface (it or its entity)'
+- id: none
+  label: No check
+proposal:
+  chose: finding
+  why: A fact nobody can set is either derived or missing its writer.

@@ -14,3 +14,5 @@ options:
 proposal:
   chose: fold
   why: The owner chose fold (2026-12-18); the term already holds the merged meaning and the entity is gone.
+because:
+- decision/one-owner-per-fact

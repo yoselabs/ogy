@@ -12,3 +12,5 @@ options:
 proposal:
   chose: coordinator-decided-named
   why: "`product/review/decision/delegation-is-checked` (answered checked) refuses an answer under a delegation whose chosen option names no `delegates`; five answers rest on this one. The option names exactly those five decisions, so nothing new is delegated; a wider delegation is the owner's to name. Before: coordinator-decides."
+because:
+- decision/named-delegation

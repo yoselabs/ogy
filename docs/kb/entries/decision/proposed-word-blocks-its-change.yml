@@ -15,3 +15,5 @@ proposal:
 src:
 - location: src/ogy/terms.py#proposed_terms
   revision: unknown
+because:
+- pain/agents-collide

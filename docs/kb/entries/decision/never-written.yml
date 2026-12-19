@@ -10,3 +10,5 @@ options:
 proposal:
   chose: finding
   why: A fact nobody can set is either derived or missing its writer.
+because:
+- decision/deterministic-first

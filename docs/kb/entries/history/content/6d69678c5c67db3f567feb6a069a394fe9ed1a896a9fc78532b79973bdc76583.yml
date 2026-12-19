@@ -1,0 +1,33 @@
+id: what-a-removal-records
+kind: decision
+area: removal
+says: Is a removal recorded in the removed ledger only when the pushed land branch had the entry, or also when a person had seen it?
+options:
+- id: landed-only
+  label: 'As today: only what the pushed land branch had'
+  sets:
+    flow/remove-entry:
+      says: An agent deletes an entry only with a reason; an entry the base commit had is kept in its area's removed ledger so its id is never reused.
+- id: landed-or-seen
+  label: Also an entry a person agreed to, a decision with an answer, or an option of one
+  sets:
+    flow/remove-entry:
+      says: An agent deletes an entry only with a reason; an entry the base commit had, one a person agreed to, a decision with an answer or an option of one is kept in its area's removed ledger so its id is never reused.
+- id: every-commit
+  label: Everything any commit had
+  sets:
+    flow/remove-entry:
+      says: An agent deletes an entry only with a reason; an entry any commit had is kept in its area's removed ledger so its id is never reused.
+- id: seen-and-said-so
+  label: 'As answered: `ogy remove` will be built to record also what a person agreed to and answered decisions with their options; `ogy migrate`, which today takes out items the base never had, will keep them (end line: `product/removal/decision/removal-end-line`)'
+  sets:
+    flow/remove-entry:
+      says: An agent removes an entry with a reason; ogy records it in the removed ledger when the base commit had it, ogy init starts with it, a person agreed to it, or it is an answered decision or an option of one, then deletes it.
+- id: as-built
+  label: 'As built: only an entry the base commit had or ogy init starts with; the answer of 2026-11-27 is withdrawn'
+  sets:
+    flow/remove-entry:
+      says: An agent deletes an entry only with a reason; an entry the base commit had or ogy init starts with is kept in its area's removed ledger so its id is never reused.
+proposal:
+  chose: seen-and-said-so
+  why: "The owner answered landed-or-seen on 2026-11-27, but `ogy remove` records only what the base had or ogy init starts with (src/ogy/removal.py), the end sentence agreed on 2026-11-28 says so, and the check step's otherwise case creates an item every time; the build that follows the answer splits that case (an effect cannot be set by an option). Codex cross-vendor reading 2026-12-02, finding 1.5. Before: landed-or-seen."

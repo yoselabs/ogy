@@ -14,3 +14,5 @@ proposal:
   chose: drop
   why: It describes something ogy no longer has in code.
   heard: He agreed with Fable's card that a repository may bring its own kinds, as the code does
+because:
+- decision/repository-kinds

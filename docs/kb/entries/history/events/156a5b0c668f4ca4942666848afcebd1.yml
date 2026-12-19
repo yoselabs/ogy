@@ -1,0 +1,30 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/null-in-sets-is-no: 12d4bde5c2c188a85f13f398e5d4eefa63dcc2af4b250d3642631ff1873d9b33
+after:
+  decision/null-in-sets-is-no: 87dea814e028906860406868f33674657ce955b6fae2ac5488cfe2e10a0f79b5
+base:
+  decision/null-in-sets-is-no:
+    id: null-in-sets-is-no
+    kind: decision
+    area: writes
+    says: "`null` in an option's sets is the one way to say no, not now or removed: under that option the entry does not exist."
+    options:
+    - id: keep
+      label: "Keep the rule: `null` in an option's sets is the one way to say no, not now or removed: under that option the entry does not exist."
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: keep
+      why: One way to say no keeps removal, not-now and no in a single readable form.
+      heard: He said null means no, the ledger is a file, and questions live in decisions
+    because:
+    - pain/silent-drops
+follows:
+- event: 4d25749db23940398845651df96969bf
+  target: decision/null-in-sets-is-no
+at: '2026-12-19T06:37:02.613407+00:00'

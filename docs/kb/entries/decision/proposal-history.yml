@@ -15,3 +15,6 @@ proposal:
   chose: proposal-list
   why: 'Answers are already a log; the proposal is one slot, so the reason for a pick and against the others is lost on every change. The history is computed from the two logs, not moved into a field: moving would rewrite records checked as never edited, and a stored current beside the log is a second home. What the owner sees is the same: one current answer on top, History under it. About 224 decisions migrate.'
   heard: When we return to an earlier choice we must recall why it was made and why the other was not; keep one current answer with a history underneath.
+because:
+- pain/decisions-go-back-and-forth
+- decision/one-owner-per-fact

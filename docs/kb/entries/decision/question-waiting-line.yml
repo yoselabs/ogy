@@ -10,3 +10,5 @@ options:
 proposal:
   chose: additions
   why: The state repeats what `software/ontology/decision/removal-waits-for-the-answer` decided, so it says what that answer built.
+because:
+- decision/removal-waits-for-the-answer

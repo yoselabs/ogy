@@ -14,3 +14,6 @@ options:
 proposal:
   chose: fold-two-detail-two
   why: Two of the four reach an outside actor directly, so they are product; the other two read the Git and Claude Code dependencies, which product may not name, and technical-refusal keeps them in software. Two real cases of a detailing flow meet no-flexibility-until-needed. Fable, 2026-11-26.
+because:
+- decision/earned-on-a-real-case
+- decision/layers-split-business-from-technical

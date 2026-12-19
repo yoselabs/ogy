@@ -17,3 +17,5 @@ proposal:
   chose: brief-leads-with-the-change
   why: An item that names the field, the old and new value and what clears it can be done without rediscovering the change; the context printed today still follows, so the answer in force stays whole.
   heard: Work created should be explicit about what it should do, with no hidden side effects.
+because:
+- pain/scatter-loses-context

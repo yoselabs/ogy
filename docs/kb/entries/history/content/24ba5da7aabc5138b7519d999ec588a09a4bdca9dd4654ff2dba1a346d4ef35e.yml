@@ -1,0 +1,15 @@
+id: reason-is-owed
+kind: decision
+area: kind-model
+says: Which entries owe a because, and does a missing one show as work in ogy work?
+options:
+- id: goal-owes
+  label: A goal with no because is discover work ('reason not given'); every other entry takes its reason from its chain to a goal, and an entry with no chain is already work
+- id: every-proven
+  label: Every entry that carries a proof owes its own because; an empty one is work. Reopens `software/ontology/decision/derive-justification`
+- id: board-only
+  label: 'As today: a missing reason shows only on the board'
+proposal:
+  chose: goal-owes
+  why: One reason per chain, at its top, where a person must give it; the rest is derived as decided on 2026-11-21. A goal read from code starts empty and stays owed until someone says why.
+  heard: Every proven entry should have a because; read from code it stays empty until someone gives one.

@@ -1,0 +1,12 @@
+id: named-delegation
+kind: decision
+area: review
+says: When the owner asks the AI to design a first product vision and decide for now, is that request recorded as a delegation that names what it covers?
+options:
+- id: named
+  label: 'Yes: one decision per such request names what it covers (for example: decide the goals and their reasons for me; I review afterwards)'
+- id: free
+  label: 'No: the agent decides under `software/writes/decision/capture-judgement` as today'
+proposal:
+  chose: named
+  why: The owner sees what he handed over, and a reason is given for him only where he said so.

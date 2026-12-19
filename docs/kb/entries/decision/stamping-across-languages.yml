@@ -13,3 +13,5 @@ proposal:
   chose: junit-report
   why: The clearing rules asked in `software/ontology/decision/built-line-writer` then have one writer for every language, and a Rust ogy needs an XML reader, nothing of a product's toolchain; a plugin per runner writes those rules once per runner.
   heard: Python, TypeScript and Rust products must all be proved; do not tie ogy to pytest.
+because:
+- decision/technology-agnostic

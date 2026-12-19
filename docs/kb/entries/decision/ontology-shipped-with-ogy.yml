@@ -16,3 +16,5 @@ options:
 proposal:
   chose: shipped
   why: One package to install.
+because:
+- pain/setup-before-use

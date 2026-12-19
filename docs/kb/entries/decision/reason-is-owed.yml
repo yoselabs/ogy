@@ -13,3 +13,6 @@ proposal:
   chose: goal-owes
   why: One reason per chain, at its top, where a person must give it; the rest is derived as decided on 2026-11-21. A goal read from code starts empty and stays owed until someone says why.
   heard: Every proven entry should have a because; read from code it stays empty until someone gives one.
+because:
+- decision/one-owner-per-fact
+- pain/guesses-look-decided

@@ -1,0 +1,14 @@
+id: judgement-delegation
+kind: decision
+area: review
+says: Does the coordinator decide the unanswered decisions and listed items of the 2026-11-20 reviews (prose rules L1-L11, the init hook owner, the MVP cut), or does the owner decide each?
+options:
+- id: coordinator-decides
+  label: The coordinator decides them; each answer is listed by ogy dropped for the owner's veto, and only the owner agrees sentences
+- id: owner-decides
+  label: The owner decides each on its own review card
+- id: coordinator-decided-named
+  label: "The coordinator decided them; this closes the delegation: it names the five decisions it covered and no other; `ogy dropped` lists each for the owner's veto, and only the owner agrees sentences"
+proposal:
+  chose: coordinator-decided-named
+  why: "`product/review/decision/delegation-is-checked` (answered checked) refuses an answer under a delegation whose chosen option names no `delegates`; five answers rest on this one. The option names exactly those five decisions, so nothing new is delegated; a wider delegation is the owner's to name. Before: coordinator-decides."

@@ -17,3 +17,5 @@ proposal:
   chose: start-small
   why: The owner answered this card with start-small.
   heard: Try an examples directory that describes those projects before ogy is adopted in them.
+because:
+- decision/earned-on-a-real-case

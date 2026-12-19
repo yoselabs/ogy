@@ -1,0 +1,30 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/removed-id-is-recorded: 6a34aa1a7458e0d20755a5149ea7043ee88aaa14a1278dfd7a494a5ea6f998a5
+after:
+  decision/removed-id-is-recorded: 485fdca015a3140d4185db89679e09859133f2aa012997356b4061be4e516512
+base:
+  decision/removed-id-is-recorded:
+    id: removed-id-is-recorded
+    kind: decision
+    area: storage
+    says: A removed entry is deleted from its file and recorded in its area's removed.yml, which only ogy remove writes; its id is never used again.
+    options:
+    - id: keep
+      label: "Keep the rule: A removed entry is deleted from its file and recorded in its area's removed.yml, which only ogy remove writes; its id is never used again."
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: drop
+      why: It describes a v1 mechanism that no longer exists in the code.
+      heard: In the 17 November round he settled the ontology and ledger shape, this rule among them
+    because:
+    - decision/removed-ledger-store
+follows:
+- event: ade268b01761410abe34e176ef1717e0
+  target: decision/removed-id-is-recorded
+at: '2026-12-19T06:39:23.770260+00:00'

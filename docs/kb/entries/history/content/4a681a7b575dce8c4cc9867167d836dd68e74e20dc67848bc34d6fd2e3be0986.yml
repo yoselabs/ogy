@@ -1,0 +1,17 @@
+id: who-may-say-yes
+kind: decision
+area: writes
+says: 'Who may confirm a sentence or answer a question for the owner? — Merged rule: Only a human actor confirms; an AI decides for the owner only when the owner says so explicitly in an answer to a decision; today a person is written as human, with no name; a second human actor is a finding.'
+options:
+- id: human
+  label: A human actor confirms; an AI decides for the owner only when the owner says so in an answer to a decision; a second human actor is a finding
+- id: decides-per-layer
+  label: An actor lists the layers it decides
+- id: named-owner
+  label: One owner is named in `ogy.yml`
+proposal:
+  chose: human
+  why: One human so far; the other two model a case nobody has met.
+src:
+- location: src/ogy/settle.py#_delegation
+  revision: unknown

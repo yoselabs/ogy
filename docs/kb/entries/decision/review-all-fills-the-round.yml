@@ -11,3 +11,5 @@ proposal:
   chose: accepted
   why: A bare yes is refused because of this field; the board and the checks can only show what fills it if the interface says so.
   heard: Looking at the field everything, wants to see where --all appears and what happens with the field.
+because:
+- decision/command-inputs-are-accepted

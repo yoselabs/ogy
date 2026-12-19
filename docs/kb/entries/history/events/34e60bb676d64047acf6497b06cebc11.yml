@@ -1,0 +1,33 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/repository-names-its-ontology: cc96cced37d9ab436be1450624f7c2f8b3b59996a89f67d35498d7daa2732525
+after:
+  decision/repository-names-its-ontology: c9773a110980a78dc23c7f44724dff9732b74745ed63dbd7e4a8fbce0023b4e0
+base:
+  decision/repository-names-its-ontology:
+    id: repository-names-its-ontology
+    kind: decision
+    area: kind-model
+    says: 'A repository names its ontology in ogy.yml: a shipped name gives the kinds of the installed ogy, a name holding a `/` gives the kinds of that folder in the repository.'
+    src:
+    - location: src/ogy/config.py#KEYS
+      revision: unknown
+    options:
+    - id: keep
+      label: 'Keep the rule: A repository names its ontology in ogy.yml: a shipped name gives the kinds of the installed ogy, a name holding a `/` gives the kinds of that folder in the repository.'
+    - id: drop
+      label: No such rule.
+    proposal:
+      chose: drop
+      why: It describes something ogy no longer has in code.
+      heard: He agreed with Fable's card that a repository may bring its own kinds, as the code does
+    because:
+    - decision/repository-kinds
+follows:
+- event: a3cf8b3661b44d36bc9807fd3d1e56a3
+  target: decision/repository-names-its-ontology
+at: '2026-12-19T06:39:23.779903+00:00'

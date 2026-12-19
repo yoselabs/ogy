@@ -1,0 +1,12 @@
+id: path-scheme
+kind: decision
+area: kind-model
+says: Is the uri scheme for a file of the repository, in an answer's `where`, `path:`?
+options:
+- id: path
+  label: '`path:`'
+- id: keep
+  label: Keep `file:`
+proposal:
+  chose: path
+  why: The place is a repository path, not a file URL.
