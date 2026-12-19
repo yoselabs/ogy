@@ -29,6 +29,13 @@ def pains_need_no_guard_here(request: pytest.FixtureRequest, monkeypatch: pytest
         monkeypatch.setattr("ogy.checks.check_guards", lambda _snapshot: [])
 
 
+@pytest.fixture(autouse=True)
+def fixtures_cite_no_real_source(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The fixtures' `src` places are invented (C1c): the inspection is silent everywhere but in `tests/test_v3_src_resolves.py`."""
+    if request.module.__name__.rsplit(".", 1)[-1] != "test_v3_src_resolves":
+        monkeypatch.setattr("ogy.checks.check_sources", lambda _snapshot: [])
+
+
 @pytest.fixture
 def v3_root(tmp_path: Path) -> Path:
     root = tmp_path / "entries"

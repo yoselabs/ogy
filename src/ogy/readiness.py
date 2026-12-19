@@ -22,7 +22,6 @@ if TYPE_CHECKING:
 def unbuilt_checks() -> str:
     """Disclose every agreed but unbuilt check, independently of claim validity."""
     return (
-        "not checked: C1c source inspection (not built)\n"
         "not checked: V1a evidence freshness (not built)\n"
         "not checked: V1b selected execution (not built)\n"
         "not checked: C2b definition hints (not built)\n"
