@@ -24,6 +24,9 @@ if TYPE_CHECKING:
     from ogy.model import EffectiveAnswer, Prescription
     from ogy.snapshot import Snapshot
 
+# A reason is not the question: `because` and the agent's `proposal` may change under an answer without reopening it.
+NOT_THE_QUESTION = frozenset({"proposal", "because"})
+
 
 @dataclass(frozen=True)
 class ReviewBase:
@@ -78,8 +81,8 @@ def answer_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAnswer
     if event is None:
         return reasons
     before = Record(snapshot.history.resolve(address, event.child("before").text(address), snapshot.entries))
-    old = {key: value for key, value in record_data(decision_body(before)).items() if key != "proposal"}
-    new = {key: value for key, value in record_data(decision_body(entry)).items() if key != "proposal"}
+    old = {key: value for key, value in record_data(decision_body(before)).items() if key not in NOT_THE_QUESTION}
+    new = {key: value for key, value in record_data(decision_body(entry)).items() if key not in NOT_THE_QUESTION}
     old_options: list[Value] = [record_data(option) for option in bind_options(before, supplied)]
     new_options: list[Value] = [record_data(option) for option in options]
     if not same_literal(old, new) or not same_literal(old_options, new_options):
