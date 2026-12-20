@@ -80,6 +80,9 @@ class Rule(StrEnum):
     LEAN_TEXT = "C12a.lean-text"
     FILLER_PHRASE = "C12b.filler-phrase"
     CONTEXT_BUDGET = "C13a.context-budget"
+    CONSTITUTION_BUDGET = "C13b.constitution-budget"
+    STRAY_FILE = "C14a.stray-file"
+    MCP_ENTRY = "C14b.mcp-entry"
     SUBJECT_ID = "R1.subject-id"
     INSPECTED_TARGET = "R2.inspected-target"
     ABSENCE_ASSERTION = "R2.absence-assertion"
@@ -150,5 +153,12 @@ POLICIES = {
     ),
     "C12b": DiagnosticPolicy("hint", "agent", "Cut the filler phrase."),
     "C13a": DiagnosticPolicy("structure", "owner", "Cut or merge principles and terms until the opening context fits its word budget."),
+    "C13b": DiagnosticPolicy("structure", "owner", "Cut or merge the constitution's principles until their sentences fit the word budget."),
+    "C14a": DiagnosticPolicy(
+        "structure", "agent", "Delete the file, or move it out of the base: a base holds base.yml, entries and history only."
+    ),
+    "C14b": DiagnosticPolicy(
+        "structure", "agent", "Put the ogy entry into .mcp.json so a fresh clone starts ogy: uv run --frozen --no-sync ... ogy mcp."
+    ),
     "C10a": DiagnosticPolicy("approval", "owner", "Compare the claimed meaning with the effective answer."),
 }

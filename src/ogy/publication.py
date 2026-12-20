@@ -80,6 +80,10 @@ def finding_meanings(findings: tuple[Finding, ...]) -> list[tuple[object, ...]]:
 def reload_candidate(root: Path, candidate: Snapshot, findings: tuple[Finding, ...], *, repository: Path | None = None) -> Snapshot:
     reloaded = load_locked(root, repository=repository, recover=False)
     reloaded.approval_claims = candidate.approval_claims
+    reloaded.stray_files, reloaded.mcp_problem = (
+        candidate.stray_files,
+        candidate.mcp_problem,
+    )  # what sits beside the staged copy is not its content
     if reloaded.repository is None:  # a staged copy sits outside the work tree; its source checks read the candidate's
         reloaded.repository = candidate.repository or work_tree(candidate.storage_root)
     if reloaded.errors:

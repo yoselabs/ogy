@@ -16,8 +16,8 @@
       "C8a decision/second single option without a fill-in; provide alternatives | category: hint | snapshot: @REV@ | responsible: owner | next: ask: What choice should govern decision/second (options)?\n",
       "computed work (proposed; counts overlap)\n",
       "hole: 6, to ask: 4, waiting: 0, parked: 0, settled: 0\n",
-      "decision/second: hole | C1.entry-link uses[0] | agent: Repair the typed reference or local selection.\n",
-      "decision/second#options/accept/accepts/: hole | C1.option-link options/accept.accepts[0].call | agent: Repair the typed reference or local selection.\n",
+      "decision/second: hole | C1.entry-link uses[0] | agent: Repair the typed reference or local selection. | agreed by: owner\n",
+      "decision/second#options/accept/accepts/: hole | C1.option-link options/accept.accepts[0].call | agent: Repair the typed reference or local selection. | agreed by: owner\n",
       "flow/launch#steps/spawn: hole / to ask | C5d.call-handling  | owner: ask: What choice should govern flow/launch#steps/spawn (handling/failure)?\n",
       "flow/launch#steps/spawn: hole / to ask | C5d.call-handling  | owner: ask: What choice should govern flow/launch#steps/spawn (handling/flow/worker#outcomes/work/report)?\n",
       "flow/launch#steps/spawn: hole / to ask | C5d.call-handling  | owner: ask: What choice should govern flow/launch#steps/spawn (handling/silence)?\n",
@@ -30,8 +30,8 @@
       "  flow/launch#steps/spawn: hole / to ask | C5d.call-handling  | owner: ask: What choice should govern flow/launch#steps/spawn (handling/silence)?\n",
       "  flow/launch#steps/spawn: hole / to ask | C5f.call-timing  | owner: ask: What choice should govern flow/launch#steps/spawn (timing/silence)?\n",
       "agent repairs:\n",
-      "  decision/second: hole | C1.entry-link uses[0] | agent: Repair the typed reference or local selection.\n",
-      "  decision/second#options/accept/accepts/: hole | C1.option-link options/accept.accepts[0].call | agent: Repair the typed reference or local selection.\n"
+      "  decision/second: hole | C1.entry-link uses[0] | agent: Repair the typed reference or local selection. | agreed by: owner\n",
+      "  decision/second#options/accept/accepts/: hole | C1.option-link options/accept.accepts[0].call | agent: Repair the typed reference or local selection. | agreed by: owner\n"
     ],
     "stderr": ""
   },

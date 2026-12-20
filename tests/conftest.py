@@ -147,6 +147,14 @@ def git_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 def init_repo(root: Path, branch: str = "main") -> Path:
     """Create an empty repository under the isolated Git environment, with hooks available locally."""
     run_git(root, "init", "-q", "-b", branch, ambient=os.environ)
+    # A project opens ready (decision/project-opens-ready): `ogy check` reports a repository with no entry that starts ogy.
+    (root / ".mcp.json").write_text(
+        '{"mcpServers": {"ogy": {"command": "uv", "args": ["run", "--frozen", "--no-sync", "python", "-I", "-m", "ogy", "mcp"]}}}\n'
+    )
+    # Ignored, so a fresh repository still reads clean and a commit never carries it.
+    exclude = root / ".git/info/exclude"
+    exclude.parent.mkdir(exist_ok=True)
+    exclude.write_text(exclude.read_text() + ".mcp.json\n" if exclude.exists() else ".mcp.json\n")
     return root
 
 

@@ -8,9 +8,10 @@ from typing import Literal
 
 from ogy.approvals import check_approvals, check_proposed_claims
 from ogy.assignments import check_assignments, duplicate_answer_ids, effective_answers, projection_sources
+from ogy.base_files import check_base_files
 from ogy.candidates import CreationConflictError, OptionProjection, creations
 from ogy.choices import check_choices
-from ogy.context_budget import check_context_budget
+from ogy.context_budget import check_constitution_budget, check_context_budget
 from ogy.data import check_data
 from ogy.flows import FlowAnalysis, check_flow
 from ogy.forks import implicated
@@ -90,6 +91,8 @@ def plain_check(
     findings.extend(check_approvals(snapshot))
     findings.extend(check_lean_language(snapshot))
     findings.extend(check_context_budget(snapshot))
+    findings.extend(check_constitution_budget(snapshot))
+    findings.extend(check_base_files(snapshot))
     return sorted(set(findings))
 
 

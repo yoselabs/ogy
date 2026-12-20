@@ -23,6 +23,7 @@ from ogy import cli as cli_module
 from ogy import snapshot as snapshot_module
 from ogy.checks import check
 from ogy.cli import run
+from ogy.path_inspection import stray_files
 from ogy.snapshot import load, read_context, working_paths
 
 PROJECT = Path(__file__).parents[1]
@@ -396,6 +397,7 @@ def main_working_files(root, revision, snapshot, *, bootstrap=False):
         paths.add(base)
     files = {path: path.read_bytes() for path in paths}
     snapshot.context = read_context(files.pop(base, None), revision)
+    snapshot.stray_files = stray_files(root, root.parent)  # what the base holds beside entries is not a selection rule: the real reader's
     return files
 
 
