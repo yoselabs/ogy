@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 7bda9aafd928447faf937ede73f2b0cd
+  target: decision/answer-where-ui
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/answer-where-ui: 18cd118754e37f95984e40d17cdde86c284ac82d7cc0b7e41676edec4ec45b36
+after:
+  decision/answer-where-ui:
+reason: 'Owner ruled 2026-12-20 (decision/v1-only-no-reason-withdrawn: withdraw all 22): v1-only behaviour that v3 no longer has.'
+at: '2026-12-20T12:56:26.859383+00:00'

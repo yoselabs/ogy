@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: dd76d924cc694603ae9a99237ce15e9a
+  target: decision/receipts-in-built
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/receipts-in-built: 01d7d02031277a0120c1c969c29520a422e3b62b1daa573939f88f35052c44c5
+after:
+  decision/receipts-in-built:
+reason: 'Owner ruled 2026-12-20 (decision/v1-only-no-reason-withdrawn: withdraw all 22): v1-only behaviour that v3 no longer has.'
+at: '2026-12-20T12:42:55.275784+00:00'

@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: cd09371fbfbb4b9285582b18c0350ada
+  target: decision/no-views
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/no-views: 156fa76bc173e1f5e424af96a4cc3e8620d98095135a3cb2353dda5a70fd6716
+after:
+  decision/no-views:
+reason: 'Owner ruled 2026-12-20 (decision/v1-only-no-reason-withdrawn: withdraw all 22): v1-only behaviour that v3 no longer has.'
+at: '2026-12-20T12:56:26.877249+00:00'

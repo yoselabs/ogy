@@ -4,7 +4,7 @@ area: storage
 says: A put records same, changes or apart per neighbour. Where does an apart verdict stay, so the review card and the sweep can check it?
 because:
 - decision/write-plan
-- decision/receipts-in-built
+- decision/storage-is-a-projection
 options:
 - id: tool-record
   label: "In a tool-written record beside the built lines, keyed by the entry's address: neighbour, its fingerprint, the verdict; no kind file changes"

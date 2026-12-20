@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 199882c4bb854a39939e1b863ee4d62e
+  target: decision/board-is-product
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/board-is-product: fee1548eac152e0e9a5f0eabbbb942f154ab4cbf1ded2998fa879fc79b31e7af
+after:
+  decision/board-is-product:
+reason: 'Owner ruled 2026-12-20 (decision/v1-only-no-reason-withdrawn: withdraw all 22): v1-only behaviour that v3 no longer has.'
+at: '2026-12-20T12:42:55.250739+00:00'

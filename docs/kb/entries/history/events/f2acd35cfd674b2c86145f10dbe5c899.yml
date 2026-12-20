@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 61a3f3e3bb394b209c8af71af9255db9
+  target: decision/area-map
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/area-map: 57c426484b17bc3ea22005314abfeccf9222e24ff9ab47e57c88a14123a5191e
+after:
+  decision/area-map:
+reason: 'Owner ruled 2026-12-20 (decision/v1-only-no-reason-withdrawn: withdraw all 22): v1-only behaviour that v3 no longer has.'
+at: '2026-12-20T12:42:55.244248+00:00'

@@ -1,0 +1,28 @@
+condition: effective
+supersedes:
+- event: d41f2db61b03412da87bae02c1c5cbfb
+  target: decision/capabilities-realize-goals
+  fields: []
+- event: d726735c842f453e9e81c1ccc8bf44ec
+  target: decision/capabilities-realize-goals
+  fields: []
+- event: fc3406ea90d84df39c81c40a3c278458
+  target: decision/capabilities-realize-goals
+  fields: []
+- event: ecdb1e48a60f44a5a271cb3a5220d29d
+  target: decision/capabilities-realize-goals
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/capabilities-realize-goals: 9eadb2288b6d19132edcaa8a278bfea7516bfc19e36eab06e0322fd73616bb5f
+after:
+  decision/capabilities-realize-goals:
+reason: 'Owner ruled 2026-12-20 (decision/capabilities-realize-goals-withdrawn: withdraw it).'
+base:
+  decision/capabilities-realize-goals:
+follows:
+- event: ecdb1e48a60f44a5a271cb3a5220d29d
+  target: decision/capabilities-realize-goals
+at: '2026-12-20T13:01:18.851309+00:00'
