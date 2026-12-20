@@ -11,3 +11,5 @@ proposal:
   chose: keep
   why: The area is how a reader finds an entry and how files are laid out; the owner calls it a must.
   heard: The area must stay in the address
+because:
+- pain/scatter-loses-context

@@ -12,3 +12,5 @@ options:
 proposal:
   chose: of-actor
   why: when and derived already read actors; a twin gives one word two entries.
+because:
+- decision/one-owner-per-fact

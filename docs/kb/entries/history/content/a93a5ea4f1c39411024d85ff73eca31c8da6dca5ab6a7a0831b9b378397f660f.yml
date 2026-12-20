@@ -1,0 +1,13 @@
+id: fable-decides-minds
+kind: decision
+area: kind-model
+says: Does Fable, given the full context, decide `software/ontology/decision/made-for-minds`, with the agent answering it under this delegation, or does the owner decide it?
+options:
+- id: fable-decides
+  label: Fable decides `software/ontology/decision/made-for-minds` (adding an option if it finds a better one); the agent answers it under this delegation and ogy dropped lists the answer for the owner veto
+- id: owner-decides
+  label: The owner decides `software/ontology/decision/made-for-minds` himself
+proposal:
+  chose: fable-decides
+  why: The owner asked for it.
+  heard: Up to Fable

@@ -1,0 +1,15 @@
+id: fable-decides-citations
+kind: decision
+area: cli
+says: Does Fable, given the full context, decide `software/cli/decision/citations-outside-python`, with the agent answering it under this delegation, or does the owner decide it?
+options:
+- id: fable-decides
+  label: Fable decides `software/cli/decision/citations-outside-python` (adding an option if it finds a better one); the agent answers it under this delegation and ogy dropped lists the answer for the owner's veto
+- id: owner-decides
+  label: The owner decides `software/cli/decision/citations-outside-python` himself
+- id: fable-decides-that-one
+  label: Fable decides `software/cli/decision/citations-outside-python` (adding an option if it finds a better one); the agent answers it under this delegation, which covers that decision only; `ogy dropped` lists the answer for the owner's veto
+proposal:
+  chose: fable-decides-that-one
+  why: The answer named one decision in words; `delegates` names it as a link, so `ogy answer --delegated` can check it and the delegated answer rests on a named decision.
+  heard: Ask Fable with proper context and follow that decision

@@ -18,3 +18,5 @@ options:
 proposal:
   chose: keep
   why: Kept until the owner answers.
+because:
+- decision/one-owner-per-fact

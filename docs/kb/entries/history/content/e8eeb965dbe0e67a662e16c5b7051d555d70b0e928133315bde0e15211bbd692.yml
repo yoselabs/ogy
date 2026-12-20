@@ -1,0 +1,15 @@
+id: check-every-commit
+kind: decision
+area: checks
+says: Does the pre-commit hook check every commit, or only a commit that changes docs/kb?
+options:
+- id: every-commit
+  label: Every commit is checked, so a code change that breaks a code source is refused at once
+- id: kb-only
+  label: Only a commit that changes docs/kb is checked; a broken code source waits for the next one
+- id: affected-only
+  label: A commit is checked only when it changes the knowledge base or a file its `src` items cite; any other commit makes the hook do no work (two Git commands, no entry read), proved by a test that bounds the commands it runs
+proposal:
+  chose: affected-only
+  why: The check reads the knowledge base and the files it cites, so a commit that changes none of them has nothing new to find; a renamed code file that a `code:` source cites still changes a cited file and is checked.
+  heard: If no underlying file changed, the hook and just check need not run; the inputs are the knowledge base plus the files it cites; replace the earlier decision with that.

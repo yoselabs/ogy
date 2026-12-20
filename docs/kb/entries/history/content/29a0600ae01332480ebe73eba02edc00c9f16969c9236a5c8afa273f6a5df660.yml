@@ -1,0 +1,14 @@
+id: interface-form
+kind: decision
+area: kind-model
+says: How does an interface say how it is reached?
+options:
+- id: enum
+  label: A required enum form, `interface.form` (web, cli, http, mcp, library, file, message); invoked_as kept, required when form is cli
+- id: text
+  label: A free text form, a note
+- id: enum-list
+  label: '`form` is a list of the same enum; an interface reached as a command and as an MCP tool says both, and the 18 ogy commands become cli and mcp'
+proposal:
+  chose: enum
+  why: An interface is one point of reach in one form (borrow-cli and borrow-page are two); MCP tools are generated from the command table and one interface, mcp, serves them.

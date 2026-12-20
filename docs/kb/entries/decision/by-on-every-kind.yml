@@ -14,3 +14,5 @@ options:
 proposal:
   chose: behaviour-kinds
   why: '`software/ontology/decision/mainstream-field-names` (answered 2026-11-20) renamed the common `by` to `satisfies`, and `software/ontology/decision/rule-constrains` (answered 2026-11-27) declared `satisfies` on the behaviour kinds only; the decided line here still says every kind and `by`.'
+because:
+- decision/mainstream-field-names

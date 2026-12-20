@@ -1,0 +1,12 @@
+id: attribute-types
+kind: decision
+area: kind-model
+says: Which types does an attribute take?
+options:
+- id: of-and-many
+  label: '`attribute.type`: text, number, flag, money, date, datetime, duration; a link is `of`; `many` makes a list'
+- id: keep
+  label: Keep time, one and list
+proposal:
+  chose: of-and-many
+  why: One and list mixed what an attribute holds with how many it holds.

@@ -13,3 +13,5 @@ proposal:
 src:
 - location: src/ogy/cli_answer.py#invoke
   revision: unknown
+because:
+- pain/flooded-with-questions
