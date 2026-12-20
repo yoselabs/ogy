@@ -1,0 +1,17 @@
+kind: decision
+id: twins-keep-one-all-pairs
+area: removal
+says: 43 live keep-or-drop rules are each set by an answered question and repeat it. Is the rule copy withdrawn in every such pair, the question kept?
+because:
+- decision/twins-keep-one
+- decision/withdraw-a-rule-an-answer-set
+- decision/one-owner-per-fact
+options:
+- id: all-43
+  label: In each of the 43 pairs, withdraw the rule copy with `set_by` naming its question, with a reason. The answered question stays and takes over the `src`. Nothing else is lost.
+- id: only-the-seven-named
+  label: Withdraw only in the seven sets that decision/twins-keep-one names. The other pairs stay as two entries each until the owner rules on them one by one.
+proposal:
+  chose: all-43
+  why: 'One fact has one owner, and decision/twins-keep-one already ruled to keep one of each pair. The 43 are the same kind of pair as the seven, and the answer stays in force. Close second: only-the-seven-named.'
+  heard: 'The owner said yes to all 43: withdraw the rule copy in each pair and keep the answered question (20 December 2026 round).'
