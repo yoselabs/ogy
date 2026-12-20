@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: d03b9592e91744e8a9a697c342f692b1
+  target: decision/do-now
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/do-now: 00f602f5f77ee1d5352ca79a11d1c58bb8049c511414e1cc3de48ba279afbcbf
+after:
+  decision/do-now:
+reason: 'v1 leftover: its reason is carried by the entry it cited or by a live decision; owner ruled v1 leftovers withdrawn'
+at: '2026-12-20T12:42:57.948366+00:00'

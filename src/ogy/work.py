@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import TYPE_CHECKING
 
+from ogy.agreement import subject_agreement
 from ogy.approvals import current_content, matches
 from ogy.assignments import duplicate_answer_ids, effective_answers, effective_snapshot, pending_answers, prescriptions
 from ogy.candidates import proposal_options
@@ -39,14 +40,15 @@ class WorkItem:
     def headline(self) -> Status | None:
         return next(iter(self.labels), None)
 
-    def line(self) -> str:
+    def line(self, snapshot: Snapshot | None = None) -> str:
         labels = " / ".join("settled on this snapshot" if label == Status.SETTLED else label for label in self.labels)
         party = self.finding.responsible_party if self.finding else ""
         if party == "agent" and self.finding and self.finding.check in {"C4a", "C4b"}:
             party = "agent research"
         action = f" | {party}: {self.finding.next_action}" if self.finding else ""
         detail = f" | {self.finding.variant.value} {self.finding.field_path}" if self.finding else ""
-        return f"{self.subject}: {labels or 'separate claim'}{detail}{action}"
+        agreed = subject_agreement(snapshot, self.subject) if snapshot is not None else ""
+        return f"{self.subject}: {labels or 'separate claim'}{detail}{action}{agreed}"
 
 
 @dataclass(frozen=True)
@@ -74,16 +76,16 @@ class WorkReport:
     def counts_line(self) -> str:
         return ", ".join(f"{status}: {count}" for status, count in self.counts.items())
 
-    def render(self) -> str:
+    def render(self, snapshot: Snapshot | None = None) -> str:
         lines = ["computed work (proposed; counts overlap)", self.counts_line()]
-        lines.extend(item.line() for item in self.items if item.labels)
+        lines.extend(item.line(snapshot) for item in self.items if item.labels)
         for name, items in (
             ("waiting", self.waiting),
             ("owner questions (to ask)", self.owner_questions),
             ("agent repairs", self.agent_repairs),
         ):
             lines.append(f"{name}:")
-            lines.extend(f"  {item.line()}" for item in items)
+            lines.extend(f"  {item.line(snapshot)}" for item in items)
             if not items:
                 lines.append("  none")
         return "\n".join(lines) + "\n"

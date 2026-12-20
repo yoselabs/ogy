@@ -19,8 +19,5 @@ options:
 proposal:
   chose: renamed-field
   why: "Bead ogy-t5zw: as answered, the rule names a field `holds`, which the kind lint refuses as a reserved sentence name (src/ogy/kindlint.py), so the rule cannot be built. Fable's catch-at-write study, 2026-12-03, proposes `keeps`; `grep -rnE '^[[:space:]]*keeps:' src/ogy/ontologies` and `grep -n keeps src/ogy/ontologies/software/ontology.yml` print nothing, so it is no field of any kind file and no reserved or common name. Freeing `holds` instead, as `software/ontology/decision/shows-unreserved` freed `shows`, keeps a word the kind lint holds as another name for a sentence. This changes your answer in force by the field's name alone. Not run on today's base."
-src:
-- location: src/ogy/astoday.py#refused
-  revision: unknown
 applies_to:
 - term/decision

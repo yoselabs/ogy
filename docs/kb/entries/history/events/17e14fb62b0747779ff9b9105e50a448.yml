@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 0688a0b265404019819b4e65061e9d27
+  target: decision/from-pain-to-built
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/from-pain-to-built: 81c4cd8e5e58df3d1a6e0ca9c4eac47cf7e242ea2a9d951d467f185f2623ced4
+after:
+  decision/from-pain-to-built:
+reason: 'v1 leftover: its reason is carried by the entry it cited or by a live decision; owner ruled v1 leftovers withdrawn'
+at: '2026-12-20T12:42:57.954764+00:00'

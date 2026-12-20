@@ -4,7 +4,6 @@ area: inspection
 says: What does the do-now line print after the owner reads the sentence as a plain task with nothing to record?
 because:
 - pain/agent-guesses-next-step
-- decision/do-now
 options:
 - id: outside
   label: 'do-now: do the task outside ogy; nothing owed'

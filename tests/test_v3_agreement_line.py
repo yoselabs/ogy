@@ -57,3 +57,28 @@ def test_ungranted_delegated_answer_is_refused(tmp_path, capsys, grant):
     assert code == 3
     assert files(root) == before
     assert capsys.readouterr().out
+
+
+def test_every_view_that_prints_a_decision_names_who_agreed(tmp_path, capsys):
+    """Walks show, find, work and the check's work lists: none prints decision/policy without the computed agreement line."""
+    root = written(tmp_path, shop())
+    proposal_only = "agreed by: nobody yet (proposal only)"
+    for argv, needle in (
+        (["show", "decision/policy", str(root)], "Agreed by: nobody yet (proposal only)"),
+        (["find", str(root), "policy"], proposal_only),
+        (["check", str(root)], proposal_only),
+    ):
+        run(argv)
+        assert needle in capsys.readouterr().out, argv
+    assert command_answer(root, "decision/policy", "three") == 0
+    capsys.readouterr()
+    for argv, needle in (
+        (["show", "decision/policy", str(root)], "Agreed by: owner"),
+        (["find", str(root), "policy"], "current: decision/policy"),
+    ):
+        run(argv)
+        assert needle in capsys.readouterr().out, argv
+    run(["find", str(root), "policy"])
+    lines = [line for line in capsys.readouterr().out.splitlines() if "current: decision/policy" in line]
+    assert lines
+    assert all("agreed by: owner" in line for line in lines)

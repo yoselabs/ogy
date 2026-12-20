@@ -4,7 +4,6 @@ area: inspection
 says: Does capturing existing code come before waiting on the owner's why in the do-now order?
 because:
 - pain/agent-guesses-next-step
-- decision/do-now
 - decision/baseline-first
 options:
 - id: capture-first

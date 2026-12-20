@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from ogy.agreement import subject_agreement
 from ogy.assignments import answer_states
 from ogy.forks import fork_lines, implicated
 from ogy.identities import collision_key
@@ -121,6 +122,7 @@ def search(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
         data = record_data(entry)
         if matches(words, address, *sorted(parts_of(address, data)), *strings(data)):
             detail = "; ".join(fork_lines(snapshot)) if address in implicated(snapshot)[0] else ""
+            detail += subject_agreement(snapshot, address).replace(" | ", "; " if detail else "", 1)
             hits.append(Hit("current", address, summary(data, words), detail))
     for key, address, old in removed_entries(snapshot):
         event = snapshot.history.events[key]

@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: ba1e444b2b08415cb028cfedfb418f93
+  target: decision/init-over-mcp
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/init-over-mcp: 754b0c2a0daec9b625cbc52a2c77f90f84f799fc1441aa801757b34d01561481
+after:
+  decision/init-over-mcp:
+reason: 'v1 leftover: its reason is carried by the entry it cited or by a live decision; owner ruled v1 leftovers withdrawn'
+at: '2026-12-20T12:42:57.961007+00:00'

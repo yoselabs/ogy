@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 81432b8188a84cbd8898b2d203b9b154
+  target: decision/signal-cards-asked-alone
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/signal-cards-asked-alone: 90512ae7102c5d134b9d1311b39372128e136f5514f7135ef651674c3827c27a
+after:
+  decision/signal-cards-asked-alone:
+reason: 'v1 leftover: its reason is carried by the entry it cited or by a live decision; owner ruled v1 leftovers withdrawn'
+at: '2026-12-20T12:42:57.973517+00:00'

@@ -22,16 +22,5 @@ proposal:
   why: "Measured on this base. Of the 21 strings taken out of 18 contexts, `ogy show` prints 7 unchanged and 2 with another day; 1 needs its decision named; 11 are printed by no command (4 round ids, local state of the worktree that showed them: none of the 3 ids resolves here; 3 batches; 3 event days; 1 earlier agreement). You said to restore the dates: under the reduced rule 7 return as written and 2 once the day stands before the verb; 8 stay out because the named entry prints its day; the 4 round ids stay out. 168 of 170 number hits on 102 rows sit in a context or a `why`. The quantity kind file calls a measured reading unlike a quantity, yet the work row asks for one. Read: Nygard and MADR keep context as prose with at most one date field; W3C PROV-O, nanopublications and Wikidata type the source and its day which this proposal reads as: programs query them (asserted); no check here reads either. Rests on `constitution/principle/rigid-where-checked`: a fact only a reader needs is text.
     `constitution/principle/fix-the-class` and `constitution/principle/error-first` still hold: the class refused at the write is the copy of a record. For numbers this returns to your first answer on `software/checks/decision/numbers-in-any-text`. Known misses of the reduced rule on these strings: 2 event days still refused, 2 days of the decision's own answers let through, 1 refusal that names the wrong entry. This changes your answers: both checks stop reading notes for facts ogy does not hold. Build: src/ogy/typedfacts.py (a sentence splitter, the named entry's record, a true message for a round id), src/ogy/textwork.py and src/ogy/proposalwork.py (fields read), `ogy show` and the review card print the option in force and its day beside each decision a context names (today they print the address only); proof in tests/test_typedfacts.py and tests/test_textwork.py. Close second: the stamped day; it wins once a check or a card must read where a decision came from."
   heard: 'Ask Fable: reduce typed facts, remove the rule or create something else; judge by what is right in six months.'
-src:
-- location: src/ogy/typedfacts.py#typed
-  revision: unknown
-- location: src/ogy/typedfacts.py#_record
-  revision: unknown
-- location: src/ogy/typedfacts.py#_days
-  revision: unknown
-- location: src/ogy/prose.py#noted_fields
-  revision: unknown
-- location: src/ogy/textwork.py#_numbers
-  revision: unknown
 applies_to:
 - term/decision

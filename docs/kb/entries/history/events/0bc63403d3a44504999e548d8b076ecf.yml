@@ -1,0 +1,17 @@
+condition: effective
+supersedes:
+- event: 4017d46bede14d3585c5dfea05a6245c
+  target: decision/moved-citation-found
+  fields: []
+- event: 86dbe1f479da47eab7f9885924bae01a
+  target: decision/moved-citation-found
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/moved-citation-found: 01e4cffe2ae9da62b2c2fc4fcdd0e4a8b5c42febd5474941ad6278ba6fe2615d
+after:
+  decision/moved-citation-found:
+reason: 'v1 leftover: its reason is carried by the entry it cited or by a live decision; owner ruled v1 leftovers withdrawn'
+at: '2026-12-20T12:42:57.967262+00:00'

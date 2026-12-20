@@ -13,7 +13,7 @@
       "C6b parameter/deadline declare a consumer | category: hint | snapshot: @REV@ | responsible: owner | next: ask: What choice should govern parameter/deadline (C6b)?\n",
       "computed work (proposed; counts overlap)\n",
       "hole: 0, to ask: 0, waiting: 0, parked: 0, settled: 1\n",
-      "decision/no-follow-up#effective/accept: settled on this snapshot\n",
+      "decision/no-follow-up#effective/accept: settled on this snapshot | agreed by: owner\n",
       "waiting:\n",
       "  none\n",
       "owner questions (to ask):\n",

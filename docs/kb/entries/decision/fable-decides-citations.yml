@@ -13,3 +13,5 @@ proposal:
   chose: fable-decides-that-one
   why: The answer named one decision in words; `delegates` names it as a link, so `ogy answer --delegated` can check it and the delegated answer rests on a named decision.
   heard: Ask Fable with proper context and follow that decision
+because:
+- decision/citations-outside-python

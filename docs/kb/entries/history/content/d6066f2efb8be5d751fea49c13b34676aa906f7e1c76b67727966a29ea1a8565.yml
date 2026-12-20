@@ -1,0 +1,35 @@
+id: area-cut-proof
+kind: decision
+area: structure
+says: 'What shows that the cut into areas works before every area is moved: one pilot area measured against a shuffled baseline, a measure on past history alone, or no proof?'
+because:
+- pain/scatter-loses-context
+- pain/agents-collide
+- decision/code-by-area
+- decision/earned-on-a-real-case
+options:
+- id: pilot-then-measure
+  label: Move one area first, then measure new commits against a shuffled baseline before moving the rest
+  sets:
+    parameter/pilot-commits:
+      says: How many code commits follow the pilot area's move before the cut is measured.
+      value: 30
+      unit: commits
+- id: history-only
+  label: Measure on past history alone, then move every area at once
+  sets:
+    parameter/pilot-commits:
+- id: no-proof
+  label: 'No proof: move every area and judge by reading'
+  sets:
+    parameter/pilot-commits:
+- id: not-now
+  label: 'Not now: nothing moves'
+  sets:
+    parameter/pilot-commits:
+proposal:
+  chose: pilot-then-measure
+  why: Past history cannot show what a folder changes; one moved area can, at the cost of that one area, and a shuffled baseline keeps the result from being read into noise.
+  heard: Give the pilot of one area a try.
+applies_to:
+- parameter/pilot-commits
