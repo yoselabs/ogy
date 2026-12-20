@@ -17,7 +17,7 @@ COMMON = frozenset({"operation", "at", "where", "by", "before", "after", "note",
 SPECIFIC = {
     "put": frozenset(),
     "answer": frozenset({"receipt", "choice", "said", "delegated", "binding", "area_members"}),
-    "remove": frozenset({"reason"}),
+    "remove": frozenset({"reason", "content"}),
     "convert": frozenset({"reason"}),
     "move": frozenset({"from", "content"}),
 }
@@ -152,10 +152,14 @@ def read_move(value: dict[str, Value], before: dict[str, Value], after: dict[str
     require(len(before) == 1 and isinstance(before[target], str) and before == after, "a move names one entry, unchanged by the move")
     require(isinstance(origin, str) and address_key(origin) and "#" not in origin, "move requires the old address in from")
     require(isinstance(origin, str) and origin != target and origin.partition("/")[0] == target.partition("/")[0], "a move keeps the kind")
+    read_content_map(value)
+
+
+def read_content_map(value: dict[str, Value]) -> None:
     rewritten = value.get("content", {})
     require(
         isinstance(rewritten, dict) and all(content_key(old) and content_key(new) for old, new in rewritten.items()),
-        "move content maps each rewritten entry's fingerprint to its new one",
+        "content maps each rewritten entry's fingerprint to its new one",
     )
 
 
@@ -198,5 +202,6 @@ def read_event(identity: str, value: Value) -> Record:
     if operation == "put":
         require(all(ref is not None for ref in after.values()), "put cannot encode a whole-entry removal; use remove, answer or convert")
     if operation == "remove":
+        read_content_map(value)
         require(any(before[key] is not None and before[key] != after[key] for key in before), "remove must retain a removed target or part")
     return Record(cast("dict[str, Value]", literal_data({**DEFAULTS, **value})), readonly=True)

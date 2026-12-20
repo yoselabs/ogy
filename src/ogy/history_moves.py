@@ -27,10 +27,18 @@ def move_aliases(events: Mapping[str, Record]) -> dict[str, str]:
 
 
 def rewritten_content(events: Mapping[str, Record]) -> dict[str, str]:
-    """Fingerprints of entry contents a move rewrote (the renamed entries and their citers), old -> new."""
-    return {
-        old: str(new) for event in events.values() if event.text("operation") == "move" for old, new in event.child("content").data.items()
-    }
+    """Fingerprints of entry contents a move or a withdrawal rewrote (renamed entries, citers, a question freed of a rule), old -> new."""
+    return {old: str(new) for event in events.values() for old, new in event.child("content").data.items()}
+
+
+def withdrawn_with_content(events: Mapping[str, Record]) -> frozenset[str]:
+    """Addresses a withdrawal that names its question took out: the answer to that question carries on without them."""
+    return frozenset(
+        address
+        for event in events.values()
+        if event.text("operation") == "remove" and event.child("content").data
+        for address in event.child("before").data
+    )
 
 
 def moved_address(text: str, aliases: Mapping[str, str]) -> str:
@@ -86,16 +94,32 @@ def followed_event(data: dict[str, Value], aliases: Mapping[str, str], keys: Map
     return moved
 
 
+def rebased(event: dict[str, Value], rewritten: Mapping[str, str], content: Mapping[str, Record]) -> dict[str, Value]:
+    """The event with each independent base that a withdrawal rewrote read in its new form (when that form is retained)."""
+    bases = event.get("base")
+    if not isinstance(bases, dict):
+        return event
+    result: dict[str, Value] = {}
+    for target, value in bases.items():
+        new = rewritten.get(fingerprint(value)) if isinstance(value, dict) else None
+        result[target] = record_data(content[new]) if new in content else value
+    return {**event, "base": result}
+
+
 def followed(events: Mapping[str, Record], content: Mapping[str, Record]) -> tuple[Mapping[str, Record], Mapping[str, Record]]:
     """The history as readers see it: the stored one, with moves applied. Identical objects when there is no move."""
     aliases = move_aliases(events)
-    if not aliases:
+    if not aliases and not rewritten_content(events):
         return events, content
     seen_content, keys = followed_content(content, aliases)
-    keys = {**rewritten_content(events), **keys}
+    rewritten = rewritten_content(events)
+    seen_content = {
+        key: entry for key, entry in seen_content.items() if key not in rewritten or key in keys.values()
+    }  # events cite the new form
+    keys = {**rewritten, **keys}
     seen_events = {}
     for key, event in events.items():
         data = record_data(event)
-        moved = followed_event(data, aliases, keys)
+        moved = rebased(followed_event(data, aliases, keys), rewritten, seen_content)
         seen_events[key] = event if same_literal(moved, data) else Record(moved, readonly=True)
     return seen_events, seen_content

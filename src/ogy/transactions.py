@@ -32,6 +32,7 @@ from ogy.put_refusals import refuse_slips
 from ogy.renames import rename_requests, renamed_snapshot
 from ogy.reservations import removed_identities
 from ogy.rules import Rule
+from ogy.set_withdrawals import require_withdrawable, set_by_requests, withdrawn_snapshot
 from ogy.transitions import transition_projection
 from ogy.values import Value, same_literal
 lazy from ogy.history import History
@@ -175,6 +176,44 @@ def preview_renames(
     return BatchPreview(candidate, findings, preview_only, moved=True)
 
 
+def preview_set_by(
+    snapshot: Snapshot,
+    members: list[Value],
+    inspection: Inspection,
+    rules: dict[str, tuple[str, str]],
+    *,
+    saving: bool,
+    preview_only: bool,
+    base_findings: tuple[Finding, ...],
+) -> BatchPreview:
+    """A batch of withdrawals that name their question: inspected like any batch, then one base checked as a candidate."""
+    stale = (*check_inspection(snapshot, inspection), *(check_coverage(snapshot, members, inspection) if saving else ()))
+    if stale or base_findings:
+        return BatchPreview(None, (*stale, *base_findings))
+    require_withdrawable(
+        snapshot, rules, {target.address for target in inspection.targets} if saving else {question for question, _ in rules.values()}
+    )
+    candidate = withdrawn_snapshot(snapshot, rules)
+    checked = check(candidate, mode="candidate", inherited=snapshot)
+    if saving:
+        checked.extend(finding for finding in check(candidate, mode="storage") if finding.check == "R1")
+    findings = tuple(sorted(set(checked)))
+    if any(finding.check == "R1" for finding in findings):
+        return BatchPreview(None, findings)
+    return BatchPreview(candidate, findings, preview_only, moved=True)
+
+
+def standalone_preview(
+    snapshot: Snapshot, batch: list[Value], inspection: Inspection, *, saving: bool, preview_only: bool, base_findings: tuple[Finding, ...]
+) -> BatchPreview | None:
+    """The batches that stand alone: id moves, and withdrawals that name their question; None for any other batch."""
+    if (renames := rename_requests(batch)) is not None:
+        return preview_renames(snapshot, batch, inspection, renames, saving=saving, preview_only=preview_only, base_findings=base_findings)
+    if (rules := set_by_requests(batch)) is not None:
+        return preview_set_by(snapshot, batch, inspection, rules, saving=saving, preview_only=preview_only, base_findings=base_findings)
+    return None
+
+
 def preview_batch(
     snapshot: Snapshot,
     batch: Value,
@@ -196,10 +235,8 @@ def preview_batch(
         preview_only = not saving or not isinstance(batch, dict)
         batch, inspection = unpack_batch(batch)
         batch = member_list(batch)
-        if (renames := rename_requests(batch)) is not None:
-            return preview_renames(
-                snapshot, batch, inspection, renames, saving=saving, preview_only=preview_only, base_findings=base_findings
-            )
+        if alone := standalone_preview(snapshot, batch, inspection, saving=saving, preview_only=preview_only, base_findings=base_findings):
+            return alone
         prepared = []
         for index, member in enumerate(batch):
             occurrence = ("batch", index)
