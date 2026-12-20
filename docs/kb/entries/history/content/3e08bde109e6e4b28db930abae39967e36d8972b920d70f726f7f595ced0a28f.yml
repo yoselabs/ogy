@@ -1,0 +1,18 @@
+id: design-waits-in-do-now
+kind: decision
+area: inspection
+says: Which owner waits on design decisions head the do-now line?
+because:
+- pain/agent-guesses-next-step
+- decision/do-now
+- decision/why-stops
+options:
+- id: exceptions-only
+  label: Only the decisions `product/inspection/decision/why-stops` excepts (money, an outside party, an irreversible end, a permission); others go on a side line
+- id: after-build
+  label: All design waits move after build in the order
+- id: as-ordered
+  label: Keep the order as answered in do-now
+proposal:
+  chose: exceptions-only
+  why: Matches why-stops word for word.

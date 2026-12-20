@@ -16,7 +16,6 @@ proposal:
   chose: refused-by-effect
   why: A re-ask that sets a new entry must name it `null` on the answered option; the check read that as an edit, so the re-ask could not be committed.
 src:
-- location: src/ogy/setsedit.py#check_sets_edited
-  revision: unknown
+- location: src/ogy/protection.py#check_history
 applies_to:
 - term/decision

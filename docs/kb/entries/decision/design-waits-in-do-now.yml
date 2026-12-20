@@ -4,7 +4,6 @@ area: inspection
 says: Which owner waits on design decisions head the do-now line?
 because:
 - pain/agent-guesses-next-step
-- decision/do-now
 - decision/why-stops
 options:
 - id: exceptions-only

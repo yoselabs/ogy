@@ -3,7 +3,6 @@ kind: decision
 area: kind-model
 says: When one interface reaches many flows, such as the tool server, how is it recorded that one flow is exposed and another is deliberately not?
 because:
-- decision/init-over-mcp
 - decision/deterministic-first
 options:
 - id: interface-lists-steps

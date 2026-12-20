@@ -1,0 +1,25 @@
+id: starter-card-reason
+kind: decision
+area: kind-model
+says: "What is the reason of a decision that only heard the owner's sentence: the sentence, a reason owed as unknown, or an invented principle? — Merged rule: A new decision that heard a sentence may carry because unknown, which waits on the side line until answered; the sentence stays in heard as its source, never as its reason."
+because:
+- decision/decision-names-its-reasons
+- decision/from-pain-to-built
+options:
+- id: heard-is-reason
+  label: 'The sentence heard counts as its reason: no because needed when heard is set and its options set a pain or a goal'
+- id: invented-principle
+  label: 'As today: it cites an invented principle or is saved with none'
+- id: unknown-waits
+  label: 'Its reason is owed: because unknown, a side wait that stops nothing until the owner answers'
+proposal:
+  chose: unknown-waits
+  why: 'Source and rationale are two things; unknown reuses a wait ogy already has and keeps because honest. Close second: the sentence as reason, simpler but it blurs source and rationale.'
+  heard: A decision mapped to nothing is a problem
+src:
+- location: src/ogy/requires.py#_heard_unknown
+  revision: unknown
+- location: src/ogy/donow.py#relayed
+  revision: unknown
+applies_to:
+- term/decision
