@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 2ad15b1c62984db7b07283f795bf43d2
+  target: decision/kb-is-docs-kb
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/kb-is-docs-kb: 5ad8d8216e61ac1ea447abe3eef3ba3351cc6fb9c3b3831f9c46bc894866bf91
+after:
+  decision/kb-is-docs-kb:
+reason: v1 behaviour gone in v3; owner ruled the eight withdrawn 2026-12-20 (eight-v1-withdrawals-now)
+at: '2026-12-20T02:46:51.116341+00:00'

@@ -1,0 +1,37 @@
+condition: effective
+supersedes:
+- event: 114b8985c3454196b47ac1d656fbc7c0
+  target: decision/term-use-is-computed
+  fields: []
+- event: c31c694132bc4276858ca904e9d72071
+  target: decision/term-use-is-computed
+  fields: []
+- event: d453e3b69ff64068bf1eda00f03276c3
+  target: decision/term-use-is-computed
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/term-use-is-computed: 82ae95d0483d2585a5a85321849e475d4fa1e3540e16854e67eec87a1cea3b60
+after:
+  decision/term-use-is-computed:
+reason: rule copy of its answered question; the question keeps the fact (twins-keep-one-all-pairs, owner 2026-12-20)
+base:
+  decision/term-use-is-computed:
+follows:
+- event: c31c694132bc4276858ca904e9d72071
+  target: decision/term-use-is-computed
+at: '2026-12-20T02:53:21.004940+00:00'
+content:
+  cee2faf58d4aba523bd6e357553c8ed0fd8e46df3a7d38e34be8f8251bbe8fde: ec84b2f7c8938d0cc4221023bcae0a90540f23485efbe0cc7d7fbaff1822efd1
+  8a3e15383c00908aa9c4d7355ccc2635b30302b4dd0b835e4b3de5e1cefb008d: 11a802d1f08ef5f59c74b56b2e0e941ba4e84bcb0af1dad5a2eda05f73cac8df
+  3771c48d31cff6783c001948c6d2cc0c983f45fe1fa67acd35261c1d76c09f3e: c47adaeeab0d697e7abe6797dd4806b7ec1cfe6a0b37b7c42c085335176a6e40
+  ad249eb014556d1c9942206354769d713ddbae6bfb5f7e4e99bcb4c47b1ae3f3: e83897b9ef13c26992e06a7bba118c8c9d51b4e176ca8c312582bcb21eca891b
+  646800070b2dc4e92a12342d761570736f9bab64ecf20df694e006f658d91e3d: f7078385d215004c3375c14c05b813ce9b6717d86d7f35a493e9d536ad1442c5
+  99dd04d10cf8bfe54a1cfc02844a621cb3280f9b97e5aeada2415b6e6212f693: 193e8f78afafd1b9db49beeea058c185dde634d54fb5b005b37d1e674353f676
+  750fa0bd50fd8d14b208173bcbe82cb9bb0cc82fbe234b26888ef69de0de6f1b: 0bf0f647e739b5c5565b83f3625d4cab1016e28ebd405fa61149a25a1a6a0bf0
+  06de20607be5685de8cdbbf0dac48a3b83d6a6427ae8ceebcfa4d4f59a4172d2: a694b82d25fbb104280da8f3e10e88c995a5d7dc58fa0000b4a0d2e5e8463382
+  7efda35b00a658ddc62b569531ae4c6f95f5adc536d6b880205c58c79d984ffc: 2c4e4242a24c0bee0d4c97f29e009bb7ad9cc729818cb1d0c9a5ed63c69b5d71
+  8c2865181beca946c009ba1f0fdb7701de8bd0ebe4835676446877044e883177: 97a54fcae009094d7d2a93b35b390153673f102179640594f449bf0d1e53a63e
+  ccafc8b71423a64847a2139495928771f097b82db11bb2afb8edde4f359b3969: 62a46a4a3756536e80826b0db55cd36f93cda4b7b33588f7eefee6caadc96571

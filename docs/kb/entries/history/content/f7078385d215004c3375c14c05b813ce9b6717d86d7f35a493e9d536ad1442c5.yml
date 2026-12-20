@@ -1,0 +1,16 @@
+id: software-ontology-name
+kind: decision
+area: kind-model
+says: What is the shipped ontology called?
+options:
+- id: software
+  label: software
+- id: product
+  label: product
+- id: requirements
+  label: requirements
+proposal:
+  chose: software
+  why: It describes a software product, not only its requirements.
+because:
+- decision/intuitive-for-ai

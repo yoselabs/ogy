@@ -1,0 +1,20 @@
+id: term-sources
+kind: decision
+area: language
+says: Does a term keep the sources it came from, or is where it is used computed?
+options:
+- id: computed
+  label: No sources; use is computed from the knowledge base's sentences
+- id: stored
+  label: A term keeps its sources, stored but not printed
+proposal:
+  chose: computed
+  why: The sentences already say where a word is used; stored sources are a second copy of that fact.
+  heard: Probably
+because:
+- decision/one-owner-per-fact
+src:
+- location: src/ogy/termuse.py#all_users
+  revision: unknown
+- location: src/ogy/termuse.py#unused_terms
+  revision: unknown

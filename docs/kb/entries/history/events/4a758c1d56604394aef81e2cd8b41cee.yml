@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 04f111d9961c45bb8772ddce9648708a
+  target: decision/delegated-reason
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/delegated-reason: add13a928412ce1fe8b0d01d916a46692d0cd77c9670f54de110debecadd52a5
+after:
+  decision/delegated-reason:
+reason: v1 behaviour gone in v3; owner ruled the eight withdrawn 2026-12-20 (eight-v1-withdrawals-now)
+at: '2026-12-20T02:46:51.110619+00:00'

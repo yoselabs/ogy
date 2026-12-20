@@ -5,14 +5,8 @@ says: Does an address keep its area?
 options:
 - id: keep
   label: 'Keep: <layer>/<area>/<kind>/<id>'
-  sets:
-    decision/address-keeps-the-area:
-      says: 'Every address names its area: <layer>/<area>/<kind>/<id>; a part adds its kind and key.'
 - id: drop
   label: 'Drop the area: <layer>/<kind>/<id>'
-  sets:
-    decision/address-keeps-the-area:
-      says: 'An address has no area: <layer>/<kind>/<id>; an id is unique within its layer.'
 proposal:
   chose: keep
   why: The area is how a reader finds an entry and how files are laid out; the owner calls it a must.

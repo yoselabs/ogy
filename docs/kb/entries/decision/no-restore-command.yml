@@ -5,14 +5,8 @@ says: Does ogy restore a removed entry by itself?
 options:
 - id: proposal
   label: No command; an agent proposes from the snapshot and Git, the owner decides
-  sets:
-    decision/removed-entry-is-restored-by-proposal:
-      says: A removed entry is brought back only by an agent's proposal built from its snapshot and Git, and by the owner's decision under a new id.
 - id: command
   label: '`ogy restore` puts the snapshot back as it was'
-  sets:
-    decision/removed-entry-is-restored-by-proposal:
-      says: '`ogy restore` puts a removed entry back from its snapshot.'
 proposal:
   chose: proposal
   why: The owner wants a restore to be an AI proposal that a person decides; nobody asked for a command.

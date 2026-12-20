@@ -1,0 +1,17 @@
+id: edits-only-through-ogy
+kind: decision
+area: writes
+says: May an agent edit the knowledge base files directly?
+options:
+- id: through-ogy
+  label: No; only through the CLI or MCP commands
+- id: by-hand
+  label: Yes, then run `ogy check`
+proposal:
+  chose: through-ogy
+  why: Every write is checked and put back on failure.
+because:
+- pain/hand-edits-break-the-kb
+src:
+- location: src/ogy/init.py#_deny
+  revision: unknown

@@ -1,0 +1,17 @@
+id: mcp-is-a-subcommand
+kind: decision
+area: mcp
+says: How is the MCP server started?
+because:
+- decision/mcp-door-home
+- decision/cli-is-kept
+options:
+- id: subcommand
+  label: '`ogy mcp`, a subcommand of the CLI'
+- id: binary
+  label: A separate executable
+- id: subcommand-only
+  label: '`ogy mcp`, a subcommand of the CLI; which commands are tools is left to the rule `software/mcp/rule/init-and-mcp-are-no-tools`'
+proposal:
+  chose: subcommand-only
+  why: "The rule's second half, each CLI command is a tool, repeats `software/mcp/rule/init-and-mcp-are-no-tools` and contradicts it: that rule lists the commands that are no tools. `constitution/principle/one-owner-per-fact`: the list stays in one rule."

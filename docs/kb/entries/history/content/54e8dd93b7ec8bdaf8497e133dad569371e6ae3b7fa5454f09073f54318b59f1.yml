@@ -1,0 +1,18 @@
+id: receipts-in-built
+kind: decision
+area: storage
+says: Where do the tool-written receipts (what was proved and built, and its hash) live?
+options:
+- id: built
+  label: One file per source file under `built/`
+  sets:
+    decision/built-record-lives-under-built:
+      says: The built record lives under built/, one file per source file, written only by the tool; ogy show and the library join it to the entry.
+- id: inline
+  label: A block inside each entry
+  sets:
+    decision/built-record-lives-under-built:
+      says: Receipts sit in a block inside each entry.
+proposal:
+  chose: built
+  why: Diffs of meaning stay free of tool output.
