@@ -24,3 +24,5 @@ proposal:
   chose: keep
   why: A write made against what the writer was not shown could overwrite a change unseen.
   heard: He said yes to all eight recommendations on write safety, this rule among them
+because:
+- pain/agents-collide

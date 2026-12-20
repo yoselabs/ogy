@@ -12,3 +12,5 @@ options:
 proposal:
   chose: reached-check
   why: One requires line on state. It finds 2 states in ogy's KB, both initial (entry nobody-agreed, decision question-waiting), so it depends on create-on-a-lifecycle; 0 in the fixture.
+because:
+- decision/deterministic-first

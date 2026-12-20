@@ -10,3 +10,5 @@ options:
 proposal:
   chose: includes
   why: A changed card makes the pages that include it work, and a cycle is caught by a generic check.
+because:
+- decision/rigid-where-checked

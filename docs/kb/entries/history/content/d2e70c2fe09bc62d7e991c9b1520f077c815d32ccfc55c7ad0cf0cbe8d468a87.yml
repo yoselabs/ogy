@@ -1,0 +1,38 @@
+id: change-scatter
+kind: decision
+area: work-flow
+says: What does the sentence about changes spread over many folders ask for?
+options:
+- id: pain
+  label: Four pains to relieve, each goal answering its pains
+  sets:
+    pain/code-speaks-another-language:
+      wanted: Owner, business and agents find code by the same words the product is described in.
+      says: People and agents who think in the product's words find controllers and layers in the code.
+    pain/agents-collide:
+      says: Agents working in parallel edit the same files, so merges conflict and work is redone.
+      wanted: Agents working in parallel on different features do not touch the same files.
+    pain/agents-decide-apart:
+      says: Agents working in parallel make clashing choices even in different files, and the clash shows late.
+    pain/scatter-loses-context:
+      says: A change spread over many places makes an agent, or a person, misread it or lose context.
+      wanted: A whole change is found in one place, so an agent or a person reads it whole.
+- id: relayed
+  label: Given to me; the reasons are not known
+  sets:
+    pain/code-speaks-another-language:
+      wanted: Owner, business and agents find code by the same words the product is described in.
+    pain/agents-collide:
+    pain/agents-decide-apart:
+    pain/scatter-loses-context:
+- id: task
+  label: 'A plain task: nothing to keep'
+  sets:
+    pain/agents-collide:
+    pain/agents-decide-apart:
+    pain/scatter-loses-context:
+    pain/code-speaks-another-language:
+proposal:
+  chose: pain
+  why: Research shows merge conflicts, semantic conflicts and context loss are real; scatter itself is only their symptom.
+  heard: Scattered changes are a symptom; the pains are clashing parallel agents, lost context and code that does not speak the product's words.

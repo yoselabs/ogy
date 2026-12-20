@@ -10,3 +10,5 @@ options:
 proposal:
   chose: file
   why: A shape name says where an entry lives, never what it is.
+because:
+- decision/storage-is-a-projection

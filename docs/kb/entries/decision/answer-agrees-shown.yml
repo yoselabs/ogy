@@ -12,3 +12,5 @@ options:
 proposal:
   chose: agrees
   why: The owner chose that exact text.
+because:
+- pain/guesses-look-decided

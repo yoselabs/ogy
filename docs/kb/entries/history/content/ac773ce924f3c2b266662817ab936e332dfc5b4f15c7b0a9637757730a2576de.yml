@@ -1,0 +1,12 @@
+id: unserved-step-is-work
+kind: decision
+area: kind-model
+says: Is an actor step that no interface serves a finding or work left?
+options:
+- id: work
+  label: Work left, declared in the kind file with work true
+- id: error
+  label: A check error, as before
+proposal:
+  chose: work
+  why: A step captured before its screen is built is not wrong; it is still to build.

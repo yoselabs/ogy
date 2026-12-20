@@ -29,3 +29,5 @@ proposal:
   chose: product-only
   why: "The 2 software actors (committer, mcp-client) are named only by the first step of one software workflow each; both are programs outside ogy that call it. A workflow already starts without an actor by schedule or event (tool library: remind, close-loan). Asked again on the owner's words of 2026-11-24."
   heard: All actors are outside the product, AI too; scheduled work has no actor.
+because:
+- decision/layers-split-business-from-technical

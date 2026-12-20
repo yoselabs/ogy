@@ -10,3 +10,5 @@ options:
 proposal:
   chose: entry-with-src
   why: A decision with one real option repeats the entry and asks the owner nothing.
+because:
+- pain/kb-drifts-from-code

@@ -20,3 +20,5 @@ options:
 proposal:
   chose: kind-guidance-owns
   why: The owner answered that the kind files' guidance owns where a shared entry lives, so no rule entry is kept.
+because:
+- decision/one-owner-per-fact

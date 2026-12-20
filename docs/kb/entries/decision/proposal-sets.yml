@@ -12,3 +12,5 @@ options:
 proposal:
   chose: chooses-an-option
   why: '`software/ontology/decision/unused-values` (answered 2026-11-28) dropped `proposal.sets` from the kind (src/ogy/ontologies/software/kinds/proposal.yml); the rule this decision set still tells an author to write it. Codex cross-vendor reading 2026-12-02, finding 1.9. Before: sets.'
+because:
+- pain/claims-outrun-code

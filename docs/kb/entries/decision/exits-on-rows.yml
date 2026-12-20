@@ -12,3 +12,5 @@ options:
 proposal:
   chose: rows
   why: Effects always have a home.
+because:
+- decision/one-owner-per-fact

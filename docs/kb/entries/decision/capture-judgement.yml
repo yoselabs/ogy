@@ -30,3 +30,5 @@ options:
 proposal:
   chose: agent-judges-named-decisions
   why: On 2026-11-17 the owner answered that the agent judges and decides, as skills/ogy-capture/SKILL.md says. `product/review/decision/delegation-is-checked` now needs the chosen option to name what it covers. Naming the two decisions already answered under it is the narrowest cover that keeps both answers valid; a wider cover, such as whole areas, is the owner's to name.
+because:
+- pain/flooded-with-questions

@@ -26,3 +26,5 @@ options:
 proposal:
   chose: prevent-the-cause
   why: Asked again with fail-fast, the alternative to the new principle `software/ontology/decision/error-first` proposes; reporting a problem at once is a value of its own, so `constitution/principle/fix-the-class` stays as answered.
+because:
+- decision/fix-the-class

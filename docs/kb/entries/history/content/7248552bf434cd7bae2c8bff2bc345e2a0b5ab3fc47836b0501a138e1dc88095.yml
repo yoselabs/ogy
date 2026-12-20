@@ -1,0 +1,14 @@
+id: answer-that-removes-used-entries
+kind: decision
+area: writes
+says: When the owner's new answer sets an entry to null and other entries link to it, is the answer recorded?
+options:
+- id: record-then-work
+  label: The answer is recorded at once; each entry that still links to the absent one prints as work until removed or re-pointed
+- id: refuse
+  label: 'As today: refused until the agent removes every linking entry'
+- id: cascade
+  label: ogy removes the linking entries itself
+proposal:
+  chose: record-then-work
+  why: What the owner said must not depend on clean-up; a cascade removes entries nobody looked at.

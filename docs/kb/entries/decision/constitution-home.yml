@@ -16,3 +16,5 @@ options:
 proposal:
   chose: no-rule
   why: The owner answered this card with no-rule.
+because:
+- pain/silent-drops

@@ -10,3 +10,5 @@ options:
 proposal:
   chose: interface
   why: One concept, one kind; a screen and a CLI command for one step are the same construct.
+because:
+- decision/words-from-known-tools

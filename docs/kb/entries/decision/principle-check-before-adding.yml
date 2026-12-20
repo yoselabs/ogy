@@ -11,3 +11,5 @@ proposal:
   chose: skill-lines
   why: The budget refuses an append but does not say what to do instead; the lines say it. Free to write, no build needed.
   heard: 'Every time we create a new principle, we should assess: do we have a similar one, upgrade, absorb, overwrite, conflicts.'
+because:
+- pain/too-much-to-read-first

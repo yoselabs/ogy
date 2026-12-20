@@ -26,3 +26,5 @@ proposal:
   chose: stack
   why: The owner answered this card with stack.
   heard: No part of the ontology should be specific to Python or any other technology; at least it is language-agnostic
+because:
+- decision/technology-agnostic

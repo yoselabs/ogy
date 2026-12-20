@@ -17,3 +17,5 @@ proposal:
   chose: no-rule
   why: The owner answered this card with no-rule.
   heard: A glossary file per area
+because:
+- pain/silent-drops

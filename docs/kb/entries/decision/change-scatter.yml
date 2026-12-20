@@ -36,3 +36,5 @@ proposal:
   chose: pain
   why: Research shows merge conflicts, semantic conflicts and context loss are real; scatter itself is only their symptom.
   heard: Scattered changes are a symptom; the pains are clashing parallel agents, lost context and code that does not speak the product's words.
+because:
+- pain/scatter-loses-context

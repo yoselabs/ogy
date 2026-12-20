@@ -21,3 +21,5 @@ proposal:
   chose: goal
   why: A result the product exists to reach is a goal; its pain names the gap, and each unguided step found later is a decision under it.
   heard: Wants ogy to guide an AI agent on everything, at every step
+because:
+- pain/agent-guesses-next-step

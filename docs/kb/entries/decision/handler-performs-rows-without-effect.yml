@@ -10,3 +10,5 @@ options:
 proposal:
   chose: may
   why: Code that refuses or checks without changing anything is still the unit behind the row; only the guidance implied otherwise.
+because:
+- pain/claims-outrun-code

@@ -13,3 +13,5 @@ proposal:
   chose: no-rule
   why: The owner answered this card with no-rule.
   heard: Types only, no instances
+because:
+- pain/silent-drops

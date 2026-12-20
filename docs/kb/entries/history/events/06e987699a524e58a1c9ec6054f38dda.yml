@@ -1,0 +1,28 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/area-cut-is-measured: a26618efe721c740a8ebf37f82bdacfbe0746459eb53d56ba5d9a733065014fb
+after:
+  decision/area-cut-is-measured: 10b47e83f26cdbd63eee5a3b77e0aab3b6440df090215c8dd335f6d9811e45a5
+base:
+  decision/area-cut-is-measured:
+    id: area-cut-is-measured
+    kind: decision
+    area: structure
+    says: One area is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one area, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it.
+    applies_to:
+    - parameter/pilot-commits
+    options:
+    - id: keep
+      label: 'Keep the rule: One area is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one area, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it.'
+    - id: drop
+      label: No such rule.
+    because:
+    - decision/area-cut-proof
+follows:
+- event: 1188b63d59194668a113483adaf00352
+  target: decision/area-cut-is-measured
+at: '2026-12-20T02:30:12.092458+00:00'

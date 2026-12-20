@@ -14,3 +14,5 @@ options:
 proposal:
   chose: nothing-stored
   why: '`software/ontology/decision/context-form` later chose that a context stores nothing now; the decided line here still promises an optional context and a context filter, which nothing builds.'
+because:
+- decision/earned-on-a-real-case

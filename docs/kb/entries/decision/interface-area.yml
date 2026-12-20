@@ -14,3 +14,5 @@ options:
 proposal:
   chose: steps-area
   why: 'In all four cases the command does the same thing in both workflows, so the duplicate is the step, not the command: hand-over runs the same check as check-and-land. A call removes it. Splitting is kept for a command that behaves differently, as check --landing does.'
+because:
+- decision/one-owner-per-fact

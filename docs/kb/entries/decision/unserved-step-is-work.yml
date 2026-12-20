@@ -10,3 +10,5 @@ options:
 proposal:
   chose: work
   why: A step captured before its screen is built is not wrong; it is still to build.
+because:
+- decision/deterministic-first

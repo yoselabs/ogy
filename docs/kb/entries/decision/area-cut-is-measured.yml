@@ -9,3 +9,5 @@ options:
   label: 'Keep the rule: One area is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one area, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it.'
 - id: drop
   label: No such rule.
+because:
+- decision/area-cut-proof

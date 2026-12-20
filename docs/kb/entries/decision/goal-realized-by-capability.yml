@@ -12,3 +12,5 @@ options:
 proposal:
   chose: work-no-capability
   why: '`software/ontology/decision/goal-status-word` (answered no-capability on 2026-11-27) later named this row `no-capability`, and `ogy work` prints it so; the chosen line here still says `unused`. Codex cross-vendor reading 2026-12-02 (docs/research/2026-12-02-codex-cross-vendor-reading.md, section 2). Before: work.'
+because:
+- decision/deterministic-first

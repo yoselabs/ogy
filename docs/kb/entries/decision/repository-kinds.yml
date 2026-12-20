@@ -13,3 +13,5 @@ proposal:
   chose: own-folder
   why: The code reads an ontology name holding a `/` as a folder in the repository (src/ogy/ontology.py, `named`), so the rule set by not-now is false; the answer carried the note later, perhaps yes.
   heard: "Agrees with Fable's card: a repository may bring its own kinds, as the code does today."
+because:
+- decision/technology-agnostic
