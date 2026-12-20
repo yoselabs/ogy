@@ -54,6 +54,14 @@ def test_changing_says_or_options_reopens_the_answered_card(tmp_path, change):
     assert any("question meaning differs" in text for text in reasons(root)), reasons(root)
 
 
+def test_repointing_src_on_an_answered_decision_leaves_the_card_closed(tmp_path):
+    root = tmp_path / "entries"
+    answered(root)
+    rewrite(root, src=[{"location": "one.py"}])
+    rewrite(root, src=[{"location": "two.py"}])
+    assert reasons(root) == (), reasons(root)
+
+
 def rewrite_target(root, **fields):
     baseline = read_baseline(root)
     seen = fingerprint(record_data(baseline.snapshot.entries["parameter/duration"]))
@@ -76,4 +84,20 @@ def test_a_changed_says_on_a_cited_target_reopens_the_answered_card(tmp_path):
     root = tmp_path / "entries"
     answered(root)
     rewrite_target(root, says="How long a hold lasts.", because=["pain/need"])
+    assert any("parameter/duration changed since" in text for text in reasons(root)), reasons(root)
+
+
+def test_repointing_src_on_a_cited_target_leaves_the_answered_card_closed(tmp_path):
+    root = tmp_path / "entries"
+    answered(root)
+    rewrite_target(root, src=[{"location": "one.py"}])
+    assert reasons(root) == (), reasons(root)
+    rewrite_target(root, src=[{"location": "two.py"}])
+    assert reasons(root) == (), reasons(root)
+
+
+def test_a_changed_says_beside_a_src_change_on_a_cited_target_reopens(tmp_path):
+    root = tmp_path / "entries"
+    answered(root)
+    rewrite_target(root, says="How long a hold lasts.", src=[{"location": "one.py"}])
     assert any("parameter/duration changed since" in text for text in reasons(root)), reasons(root)
