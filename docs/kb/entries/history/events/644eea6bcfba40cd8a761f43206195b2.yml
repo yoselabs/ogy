@@ -1,0 +1,93 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 11b
+by: owner
+before:
+  decision/move-and-rename-one-entry: 6de10c453f05ae012d8468470b1124e748b26014ac06151737c7f4b987c97c7a
+after:
+  decision/move-and-rename-one-entry: 6de10c453f05ae012d8468470b1124e748b26014ac06151737c7f4b987c97c7a
+choice:
+  decision: decision/move-and-rename-one-entry
+  option: reword-covering-both
+said: One reworded entry covers both moves and renames; the four overlapping entries are then withdrawn.
+receipt:
+  cards:
+  - decision/citations-are-file-and-symbol
+  - decision/proposed-word-block-is-built
+  - decision/move-and-rename-one-entry
+  targets: {}
+  effects:
+    decision/citations-are-file-and-symbol#accept-v3: 15c79eb9743b83fd68531bd68965cec3de8208140713cecca41f1dd0b5e32433
+    decision/citations-are-file-and-symbol#build-ast-grep: f8d85c772505df2438c3c1016f7ba33ac5b74321e89021b045e2bdaf6e59c09d
+    decision/proposed-word-block-is-built#build-the-block: 72a616dce923a343a9f075d07c7b31b08e96684166a6038751fb2c26d18be3f8
+    decision/proposed-word-block-is-built#accept-v3: d475363e8d174abad7d8f9bd33d33f305be1b76b3695a1b2eef5732b2054d034
+    decision/move-and-rename-one-entry#reword-covering-both: 7a2fffa193d8416ae28a533b5219b56f4b02bab8c901177f7d90f2acea59977b
+    decision/move-and-rename-one-entry#keep-two-questions: 69c4cd8b8948ab7470afff034cf792dbcacfb3d2930137c1bc8118b870e1ad75
+  authority:
+    decision/citations-are-file-and-symbol:
+      owner: owner
+      grants: {}
+    decision/proposed-word-block-is-built:
+      owner: owner
+      grants: {}
+    decision/move-and-rename-one-entry:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/citations-are-file-and-symbol
+      lines:
+      - 'decision/citations-are-file-and-symbol: "Is a code citation a file and symbol (`path#symbol`, read for Python and Markdown), or an ast-grep pattern looked up in every language? Re-asks decision/code-citation-pattern, whose ast-grep answer v3 does not build."'
+      - '  Common effects: none'
+      - "  Option accept-v3: \"A citation is `path#symbol`, read by Python's own parser and Markdown headings; the ast-grep promise is retired\" [proposed]"
+      - '    Proposal: {"chose": "accept-v3", "heard": "File-and-symbol citations (path#symbol, Python and Markdown) are the rule; drop the ast-grep promise.", "why": "v3 cites `path#symbol` and works (src_inspection.py#python_symbols); no ast-grep code exists, and the rule is earned on a real case, not on a promise nothing builds."}'
+      - "    Reviewed option: {\"id\": \"accept-v3\", \"label\": \"A citation is `path#symbol`, read by Python's own parser and Markdown headings; the ast-grep promise is retired\"}"
+      - '    Additional effects: none'
+      - '  Option build-ast-grep: "Keep the ast-grep answer: a citation may be an ast-grep pattern, looked up in every language, and it is built"'
+      - '    Reviewed option: {"id": "build-ast-grep", "label": "Keep the ast-grep answer: a citation may be an ast-grep pattern, looked up in every language, and it is built"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/code-citation-pattern", "decision/earned-on-a-real-case"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/proposed-word-block-is-built
+      lines:
+      - 'decision/proposed-word-block-is-built: "Does a change that uses a still-proposed word get refused until the owner answers it, or does a proposed word only wait? Re-asks decision/proposed-word-blocks-its-change, whose block v3 does not build."'
+      - '  Common effects: none'
+      - '  Option build-the-block: "A change that uses a still-proposed word is refused until the owner answers that word" [proposed]'
+      - '    Proposal: {"chose": "build-the-block", "heard": "Build the block: a change that uses a word still proposed is refused until the owner answers.", "why": "The old answer says a proposed word blocks the change that adds it; v3 blocks nothing, so a word can land in use before the owner has said yes, and error-first says refuse it."}'
+      - '    Reviewed option: {"id": "build-the-block", "label": "A change that uses a still-proposed word is refused until the owner answers that word"}'
+      - '    Additional effects: none'
+      - '  Option accept-v3: "A proposed word only waits like any question and blocks no change"'
+      - '    Reviewed option: {"id": "accept-v3", "label": "A proposed word only waits like any question and blocks no change"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "checks", "because": ["decision/proposed-word-blocks-its-change", "decision/error-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/move-and-rename-one-entry
+      lines:
+      - "decision/move-and-rename-one-entry: \"Does one entry say that a move keeps the id while a rename changes it with a move event, or do two questions stay? Re-asks decision/moving-entries, whose 'keeps the id, records nothing' v3 (PR 264) no longer matches.\""
+      - '  Common effects: none'
+      - '  Option reword-covering-both: "One entry says a move keeps the id, and a rename changes it with a move event; permanent-ids, id-is-permanent, move-keeps-history and rename-is-a-move are then withdrawn" [proposed]'
+      - '    Proposal: {"chose": "reword-covering-both", "heard": "Reword moving-entries to cover both facts; the four overlapping entries go afterwards.", "why": "v3 renames an id through put move and writes a move event with a content map, so the old answer is half wrong; five overlapping entries state one fact, and one-owner-per-fact says one entry."}'
+      - '    Reviewed option: {"id": "reword-covering-both", "label": "One entry says a move keeps the id, and a rename changes it with a move event; permanent-ids, id-is-permanent, move-keeps-history and rename-is-a-move are then withdrawn"}'
+      - '    Additional effects: none'
+      - '  Option keep-two-questions: "Keep moving-entries as it is and the id question beside it, as two questions"'
+      - '    Reviewed option: {"id": "keep-two-questions", "label": "Keep moving-entries as it is and the id question beside it, as two questions"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "storage", "because": ["decision/moving-entries", "decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 6ba317a6f2e2eec2c7e8e31ce1dc917c15083b98ff9d61597b78d128fd9dcdbb
+at: '2026-12-19T23:32:38.291349+00:00'
+binding: 94044ea907ef1965a056ed906abda6f3a900e5c65b5cb1d5bb21a80b1770da45
