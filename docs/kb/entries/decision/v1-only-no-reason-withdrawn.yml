@@ -1,0 +1,21 @@
+kind: decision
+id: v1-only-no-reason-withdrawn
+area: removal
+says: Are all 22 v1-only entries with no reason withdrawn, once a lane has repointed the six that live decisions still cite?
+because:
+- decision/no-reason-entries-listed-then-withdrawn
+- decision/v1-leftover-answers-withdrawn
+- decision/one-owner-per-fact
+options:
+- id: withdraw-all-22
+  label: A lane repoints the six cited entries, then withdraws all 22, each with a reason.
+- id: withdraw-the-16
+  label: Withdraw only the 16 that nothing cites, and keep the six cited ones live.
+- id: keep-all
+  label: Keep all 22 live and cite the pain of silent drops as their reason.
+- id: not-now
+  label: Set nothing now and leave every entry as it is.
+proposal:
+  chose: withdraw-all-22
+  why: 'Group V of the no-reason list describes the retired board, build hash and tasks, which v3 no longer has (one-owner-per-fact). Repointing the six first loses no citation. Close second: withdraw-the-16.'
+  heard: The owner said the 22 v1-only entries with no reason are withdrawn, after a lane repoints the six that live decisions still cite (20 December 2026 round).
