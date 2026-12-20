@@ -7,18 +7,10 @@ because:
 options:
 - id: inside-the-change-task
   label: A task per item that needs hands; the rechecks its change caused are listed in that task and in ogy work; a recheck that goes red is deleted and its unbuilt entry is a task
-  sets:
-    decision/recheck-in-the-tracker:
-      says: A recheck is never a tracker task of its own. The sync makes a task only for a work item that needs hands and lists each recheck that change caused in that task and under the change in `ogy work`. A recheck that goes red is deleted from both, and its entry, now unbuilt, is a task of its own.
 - id: task-each
   label: 'As the sync does today for every work item: each recheck is its own task, closing by itself on the next green run'
-  sets:
-    decision/recheck-in-the-tracker:
 - id: not-shown
   label: 'Against the answered principle that a change not shown to be in order is work: rechecks appear in no task and no list; a reader held back shows only once its run is red'
-  sets:
-    decision/recheck-in-the-tracker:
-      says: A recheck appears in no tracker task and not in `ogy work`; the sync makes no task for it, and a reader held back by a change shows only once its run is red and its entry is unbuilt.
 proposal:
   chose: inside-the-change-task
   why: A task is work a person takes; a recheck clears itself in the next green run, so a task for each would bury the one item that needs hands. Printing rechecks under the change keeps them in view.

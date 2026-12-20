@@ -7,17 +7,19 @@ because:
 options:
 - id: asked-alone
   label: A review card where such a signal fired shows the signal first and is left out of yes all; it needs its own yes
-  sets:
-    decision/signal-card-needs-its-own-yes:
-      says: A review card where a structural signal fired shows the signal first and is taken only by its own yes, never by yes all.
 - id: shown-only
   label: The signal shows on the review card; yes all still takes it
-  sets:
-    decision/signal-card-needs-its-own-yes:
 - id: nothing
   label: As today
-  sets:
-    decision/signal-card-needs-its-own-yes:
 proposal:
   chose: asked-alone
   why: Your attention is the scarce part; it goes where a fact says the agent may be wrong.
+src:
+- location: src/ogy/levels.py#first_line
+  revision: unknown
+- location: src/ogy/levels.py#why_not
+  revision: unknown
+- location: src/ogy/levels.py#decision_signals
+  revision: unknown
+applies_to:
+- term/decision

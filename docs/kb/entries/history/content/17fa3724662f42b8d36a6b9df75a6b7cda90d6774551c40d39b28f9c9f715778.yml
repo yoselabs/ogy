@@ -1,0 +1,35 @@
+id: new-decision-meets-its-neighbours
+kind: decision
+area: kind-model
+says: A new decision often decides again what an answered one decided, and the earlier decision and its rule keep the old sentence. How is that caught at the write?
+because:
+- decision/fix-the-class
+- decision/later-answer-changes-an-earlier-set
+options:
+- id: neighbours-at-put
+  label: A put adding a decision prints the three nearest answered ones; the agent cites each it changes in `because`, and their rules and decided lines are rewritten in that put
+  sets:
+    decision/new-decision-cites-what-it-changes:
+      says: A decision that changes what an answered decision decided cites it in `because`, and the put rewrites that decision's rules and decided line.
+- id: link-only
+  label: 'Nothing printed: a decision that changes an earlier answer names it in `because`, and `software/ontology/decision/reason-changed-is-work` asks the rest'
+  sets:
+    decision/new-decision-cites-what-it-changes:
+      says: A decision that changes what an answered decision decided cites it in `because`.
+- id: monthly-sweep
+  label: 'Nothing at the write: a near-duplicate sweep runs as an eval each month and its findings become decisions'
+  sets:
+    decision/new-decision-cites-what-it-changes:
+- id: changes-link
+  label: A field `changes` on the new decision links each answered decision it changes; that put restamps their decided lines and rewrites the rules they set
+  sets:
+    decision/new-decision-cites-what-it-changes:
+      says: A decision that changes what an answered decision decided links it with `changes`, and the put rewrites that decision's rules and decided line.
+- id: changes-asks-again
+  label: A field `changes` links each answered decision the new one changes; each changed decision is asked again as its own review card, never rewritten in that put
+  sets:
+    decision/new-decision-cites-what-it-changes:
+      says: A decision that changes what an answered decision decided links it with `changes`, and the changed decision is asked again on its own review card.
+proposal:
+  chose: changes-asks-again
+  why: "Fable's probe: a rule changes only through its own decision, so one put cannot rewrite it; asking it again brings the change to you as its own review card."

@@ -1,0 +1,17 @@
+id: no-axis-above-area
+kind: decision
+area: storage
+says: Does an address have an axis above the area (product or development)?
+options:
+- id: drop
+  label: Drop it; only the area groups entries
+- id: keep
+  label: Keep a product or development axis
+- id: layers-mandatory
+  label: 'Keep: product/ and software/ layer folders, mandatory, enforced by the ontology'
+proposal:
+  chose: layers-mandatory
+  why: The owner said the layout is mandatory and the ontology must not allow skipping it.
+src:
+- location: src/ogy/layout.py#locate
+  revision: unknown

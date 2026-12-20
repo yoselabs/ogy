@@ -1,0 +1,31 @@
+condition: effective
+supersedes:
+- event: ce25e65be530475c8dc6ede84540df9e
+  target: decision/intro-prints-an-area
+  fields: []
+- event: f952bebe49804eab83a16d99c123fb32
+  target: decision/intro-prints-an-area
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/intro-prints-an-area: 92c9e977109394b13d9f4d9959a05ba27d66f327ff61922007492ea07fbe5751
+after:
+  decision/intro-prints-an-area:
+reason: 'v1-only leftover withdrawn (owner decision/v1-leftover-answers-withdrawn, group A, 2026-12-20; evals: untested)'
+base:
+  decision/intro-prints-an-area:
+follows:
+- event: ce25e65be530475c8dc6ede84540df9e
+  target: decision/intro-prints-an-area
+at: '2026-12-20T00:32:07.895881+00:00'
+content:
+  0252835b3173a98db539268c0b6c007642cdf6ef3bc09e843ded54ec1f89c38c: 212db73ba35cd63757aeebfa6f53d445cff4d251881c3ff38b65eb771facc9c1
+  5e99b406a93b4a66b7cc091e259a45a47bbb09b86b6f854f21d31fbae8a3f406: 78100860c547d2dd855fcd5770d82a16490762b4017c04b1572027508c9f6c07
+  dad6407b45eddae084eb29727d2e01ba919332a162ac3c11c54e39c124f1f736: 5a09173ffddb4264eade48fc7f3c676bf4f6f2e3d31f09e36785972bba91e966
+  4ff66ad9c8e94bb3a5e8b95978ad4ba9522a5a69899dcfb6f767a942eee56dac: 14be55ef05c89082722f881164a539d2a173e663bba6e04be0c857358ac640d6
+  81f0aa816a6dff201197005bb3273856eef3f7bbfce65ec565dbb5f43056a8e7: 32d0af04d2923a78a4a9bad384ae3c1dc2595642d69eecfa87de82d83d99234b
+  277dc207a4337b5a2a8b2485b18db2cb74d8ff8d3e36ead9c9545f7c213c96b9: 929ada38d6be1e1f4107d318278fd203d3ec5f962682fb09ed9cc29415e157b6
+  4bf6fd362fb303e896ea7942b7c4859749409bba05d96240073be79b4e23dacd: 90512ae7102c5d134b9d1311b39372128e136f5514f7135ef651674c3827c27a
+  2a062fbb1943158bbab679d11de113472ee388e33ce4c93bb817a845a17f610e: 2936c21a2abbebcf2a4a801751544e79210f36bba7bb4559d9fbae259df648e0

@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 5e6c6d1863a04a4c9ade765611dfc28c
+  target: decision/bulk-reply-one-table
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/bulk-reply-one-table: 5a09173ffddb4264eade48fc7f3c676bf4f6f2e3d31f09e36785972bba91e966
+after:
+  decision/bulk-reply-one-table:
+reason: 'v1-only leftover withdrawn (owner decision/v1-leftover-answers-withdrawn, group A, 2026-12-20; evals: untested)'
+at: '2026-12-20T00:38:15.988058+00:00'

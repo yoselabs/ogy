@@ -7,19 +7,13 @@ because:
 options:
 - id: start-and-stop
   label: "ogy init installs hooks for Claude Code and Codex: session start and after compaction print the waiting count and the agent's owed work; stop refuses while a fixable finding is left"
-  sets:
-    decision/agent-hooks-print-what-is-owed:
-      says: Hooks that ogy init installs for each supported agent print, at session start and after compaction, what waits on the owner and what the agent owes, and at stop refuse to end with a finding the agent may fix.
 - id: start-only
   label: Only session start and after compaction print; stop is never blocked
-  sets:
-    decision/agent-hooks-print-what-is-owed:
-      says: A hook that ogy init installs for each supported agent prints, at session start and after compaction, what waits on the owner and what the agent owes.
 - id: text-only
   label: 'As today: instruction text in AGENTS.md only'
-  sets:
-    decision/agent-hooks-print-what-is-owed:
 proposal:
   chose: start-and-stop
   why: 'A hook reaches the agent at the moments it forgets: a new session, a compaction, and the urge to stop early.'
   heard: Hooks like beads, for Claude Code and Codex, telling what is still pending at start or stop
+applies_to:
+- term/entry
