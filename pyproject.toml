@@ -38,7 +38,7 @@ dev = [
     "pyrefly==1.5.2",
     "codespell==2.4.3",
     "deptry==0.25.1",
-    "import-linter==2.15",
+    "import-linter==2.17",
     "py-symbols==0.2.0",  # the differential test: the earlier symbol reader, whose hashes the ast-grep reader must reproduce
     "any-knowledge",  # blueprint renders the agent docs from its templates (AGENTS.md)
     "pip-audit==2.10.1",  # blueprint's dep-audit step
@@ -47,25 +47,25 @@ dev = [
 ]
 
 [tool.uv.sources]
-child-env = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/child-env", tag = "blueprint-v0.43.12" }
-static-page-check = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/static-page-check", tag = "blueprint-v0.43.12" }
-any-knowledge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-knowledge", tag = "blueprint-v0.43.12" }
-blueprint = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/blueprint", tag = "blueprint-v0.43.12" }
-gate-runner-python = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner-python", tag = "blueprint-v0.43.12" }
-stream-proc = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/stream-proc", tag = "blueprint-v0.43.12" }
-any-lease = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-lease", tag = "blueprint-v0.43.12" }
-gate-runner = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner", tag = "blueprint-v0.43.12" }
-test-reach = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/test-reach", tag = "blueprint-v0.43.12" }
-atomic-io = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/atomic-io", tag = "blueprint-v0.43.12" }
-process-lock = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/process-lock", tag = "blueprint-v0.43.12" }
-git-porcelain = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/git-porcelain", tag = "blueprint-v0.43.12" }
-any-yaml = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-yaml", tag = "blueprint-v0.43.12" }
-a2effect = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/a2effect", tag = "a2effect-v0.6.0" }
-verb-cli = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/verb-cli", tag = "verb-cli-v0.10.0" }
-verbs = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/verbs", tag = "verbs-v0.7.0" }
-content-digest = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/content-digest", tag = "blueprint-v0.43.12" }
-py-symbols = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/py-symbols", tag = "blueprint-v0.43.12" }
-yaml-merge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/yaml-merge", tag = "blueprint-v0.43.12" }
+child-env = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/child-env", tag = "blueprint-v0.44.5" }
+static-page-check = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/static-page-check", tag = "blueprint-v0.44.5" }
+any-knowledge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-knowledge", tag = "blueprint-v0.44.5" }
+blueprint = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/blueprint", tag = "blueprint-v0.44.5" }
+gate-runner-python = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner-python", tag = "blueprint-v0.44.5" }
+stream-proc = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/stream-proc", tag = "blueprint-v0.44.5" }
+any-lease = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-lease", tag = "blueprint-v0.44.5" }
+gate-runner = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner", tag = "blueprint-v0.44.5" }
+test-reach = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/test-reach", tag = "blueprint-v0.44.5" }
+atomic-io = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/atomic-io", tag = "blueprint-v0.44.5" }
+process-lock = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/process-lock", tag = "blueprint-v0.44.5" }
+git-porcelain = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/git-porcelain", tag = "blueprint-v0.44.5" }
+any-yaml = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-yaml", tag = "blueprint-v0.44.5" }
+a2effect = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/a2effect", tag = "blueprint-v0.44.5" }
+verb-cli = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/verb-cli", tag = "blueprint-v0.44.5" }
+verbs = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/verbs", tag = "blueprint-v0.44.5" }
+content-digest = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/content-digest", tag = "blueprint-v0.44.5" }
+py-symbols = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/py-symbols", tag = "blueprint-v0.44.5" }
+yaml-merge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/yaml-merge", tag = "blueprint-v0.44.5" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ogy"]
@@ -119,15 +119,15 @@ required-version = ">=0.13.0"
 # Keep git-porcelain's transitive shelf sources on ogy's existing baseline.
 override-dependencies = [
     # any-yaml 0.2.0 names its release tag for atomic-io; other consumers name this baseline.
-    "atomic-io @ git+https://github.com/yoselabs/shelf@blueprint-v0.43.12#subdirectory=packages/atomic-io",
-    "child-env @ git+https://github.com/yoselabs/shelf@blueprint-v0.43.12#subdirectory=packages/child-env",
-    "stream-proc @ git+https://github.com/yoselabs/shelf@blueprint-v0.43.12#subdirectory=packages/stream-proc",
+    "atomic-io @ git+https://github.com/yoselabs/shelf@blueprint-v0.44.5#subdirectory=packages/atomic-io",
+    "child-env @ git+https://github.com/yoselabs/shelf@blueprint-v0.44.5#subdirectory=packages/child-env",
+    "stream-proc @ git+https://github.com/yoselabs/shelf@blueprint-v0.44.5#subdirectory=packages/stream-proc",
     # any-lease (through gate-runner) still names the baseline process-lock source.
-    "process-lock @ git+https://github.com/yoselabs/shelf@blueprint-v0.43.12#subdirectory=packages/process-lock",
+    "process-lock @ git+https://github.com/yoselabs/shelf@blueprint-v0.44.5#subdirectory=packages/process-lock",
     # verbs 0.7.0 names its own workspace siblings at its release tag; ogy names each at the tag it pins above.
-    "a2effect @ git+https://github.com/yoselabs/shelf@a2effect-v0.6.0#subdirectory=packages/a2effect",
-    "verb-cli @ git+https://github.com/yoselabs/shelf@verb-cli-v0.10.0#subdirectory=packages/verb-cli",
-    "content-digest @ git+https://github.com/yoselabs/shelf@blueprint-v0.43.12#subdirectory=packages/content-digest",
+    "a2effect @ git+https://github.com/yoselabs/shelf@blueprint-v0.44.5#subdirectory=packages/a2effect",
+    "verb-cli @ git+https://github.com/yoselabs/shelf@blueprint-v0.44.5#subdirectory=packages/verb-cli",
+    "content-digest @ git+https://github.com/yoselabs/shelf@blueprint-v0.44.5#subdirectory=packages/content-digest",
 ]
 # ogy imports no mcp module itself: the former direct pin on the transitive dependency of fastmcp is now a constraint.
 constraint-dependencies = ["mcp<2"]

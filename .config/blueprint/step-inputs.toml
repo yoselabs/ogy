@@ -1,5 +1,5 @@
-# rendered by `blueprint gate render` sha256=cd8e9aaa7b61f086: never edit
-# Rendered by `blueprint gate render` -- never edit. The files each gate step reads (gate-runner):
+# rendered by `blueprint gate render` sha256=3d1c05ff059c9b65: never edit
+# The files each gate step reads (gate-runner):
 # a step none of whose inputs changed is not started.
 # The repo's .config/gate-inputs.toml holds only its exceptions: a list there widens a step, `[narrow]` with a reason narrows it.
 blueprint = ["*"]

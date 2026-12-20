@@ -188,7 +188,8 @@ The blueprint renders `docs/agents/` whole from the any-knowledge templates; the
 ## Working agreement (managed by blueprint; do not edit between the markers)
 
 Done = the bead's scenarios green and `just check` green. Never `--no-verify`. Commit only on the owner's yes.
-Gate: `just check`, bare (no `|`, `>`). Run before `git push`; the hook then skips. Slow → background. Red → read its log, don't re-run. Never run parts alone.
+Gate: `just check`, bare (no `|`, `>`). Run before `git push`; the hook then skips. One run per tree: never again on an unchanged tree. `just preflight` (about a minute) before you report a branch: the quick steps and the whole-repo rules the gate shows last. Slow → background. Red → read its log, don't re-run. Never run parts alone. Verify with the repo's `just` recipes, never the tools raw (`uv run ruff`, `pyrefly`, `pytest`): a raw call skips the gate's receipts and its flags drift from the gate's.
+Search with `rg`, never `grep` or `find`. No `head` or `tail` on gate or test output without need.
 Read a file below when its trigger applies, not before.
 
 | file | read when |
@@ -198,10 +199,10 @@ Read a file below when its trigger applies, not before.
 | [docs/agents/gate.md](docs/agents/gate.md) | when a check fails, or you add one or touch hooks |
 | [docs/agents/testing.md](docs/agents/testing.md) | before writing or changing any test |
 | [docs/agents/architecture.md](docs/agents/architecture.md) | before adding a module, dependency or layer |
-| [docs/agents/health.md](docs/agents/health.md) | before planning a bead: the trends that say slicing is failing |
 | [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md) | before creating, claiming or closing work (`bd`) |
 | [docs/agents/editing.md](docs/agents/editing.md) | before changing more than three sites at once |
 | [docs/agents/domain.md](docs/agents/domain.md) | before naming a concept or recording a decision; index: `docs/adr/INDEX.md` |
+| [docs/agents/agent-briefs.md](docs/agents/agent-briefs.md) | before briefing an in-session coding agent, and before merging its branch |
 | [docs/agents/writing-for-agents.md](docs/agents/writing-for-agents.md) | before writing text an agent reads: AGENTS.md, docs/agents, a skill, a prompt, a helper's brief |
 | [docs/agents/python.md](docs/agents/python.md) | before writing or changing python code |
 | [docs/agents/shell.md](docs/agents/shell.md) | before writing or changing shell code |
