@@ -8,28 +8,19 @@ because:
 options:
 - id: names-it
   label: 'A status-quo option carries `holds`: links to the decisions, rules or sources that make today so, or says none explicitly, which makes the plan demand verdicts on the top neighbours'
-  sets:
-    decision/as-today-names-what-holds:
-      says: An option that keeps things as they are links with `holds` the decisions, rules or sources that make today so, or states that none does.
 - id: nothing
   label: 'As today: a status-quo option is a label only'
-  sets:
-    decision/as-today-names-what-holds:
 - id: names-and-matches
   label: A status-quo option carries `holds` (what makes today so, or none, which makes the plan demand verdicts on the top neighbours); one written on a re-ask also sets exactly the values in force, or is refused
-  sets:
-    decision/as-today-names-what-holds:
-      says: An option that keeps things as they are links with `holds` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused.
 - id: renamed-field
   label: As in force, with the link field named `keeps`, a name that is not reserved, not common to every kind and no field of any kind file
-  sets:
-    decision/as-today-names-what-holds:
-      says: An option that keeps things as they are links with `keeps` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused.
 - id: freed-name
   label: As in force, keeping the link field `holds`, and `holds` leaves the reserved sentence names, as `shows` did for interfaces
-  sets:
-    decision/as-today-names-what-holds:
-      says: An option that keeps things as they are links with `holds` the decisions, rules or sources that make today so, or states that none does; such an option written on a decision asked again, after the answer in force, sets exactly the values that answer sets, and a put where it differs is refused; `holds` is no reserved sentence name.
 proposal:
   chose: renamed-field
   why: "Bead ogy-t5zw: as answered, the rule names a field `holds`, which the kind lint refuses as a reserved sentence name (src/ogy/kindlint.py), so the rule cannot be built. Fable's catch-at-write study, 2026-12-03, proposes `keeps`; `grep -rnE '^[[:space:]]*keeps:' src/ogy/ontologies` and `grep -n keeps src/ogy/ontologies/software/ontology.yml` print nothing, so it is no field of any kind file and no reserved or common name. Freeing `holds` instead, as `software/ontology/decision/shows-unreserved` freed `shows`, keeps a word the kind lint holds as another name for a sentence. This changes your answer in force by the field's name alone. Not run on today's base."
+src:
+- location: src/ogy/astoday.py#refused
+  revision: unknown
+applies_to:
+- term/decision

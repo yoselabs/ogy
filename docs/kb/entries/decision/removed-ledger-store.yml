@@ -5,23 +5,12 @@ says: Where does the knowledge base remember a removed id?
 options:
 - id: file
   label: A file, `<area>/removed.yml`, written only by `ogy remove`
-  sets:
-    decision/removed-id-is-recorded:
-      says: A removed entry is deleted from its file and recorded in its area's removed.yml, which only ogy remove writes; its id is never used again.
 - id: git
   label: Nothing is stored; used ids are read from Git
-  sets:
-    decision/removed-id-is-recorded:
-      says: A new id is refused when Git history holds an entry with that address.
 - id: marked
   label: The entry stays in its file, marked `retired`
-  sets:
-    decision/removed-id-is-recorded:
-      says: A removed entry stays in its file with a marker.
 - id: none
   label: No record of removed ids
-  sets:
-    decision/removed-id-is-recorded:
 proposal:
   chose: file
   why: A clone without history must still refuse a reused id.

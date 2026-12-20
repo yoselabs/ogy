@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: ce25e65be530475c8dc6ede84540df9e
+  target: decision/area-intro
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/area-intro: 78100860c547d2dd855fcd5770d82a16490762b4017c04b1572027508c9f6c07
+after:
+  decision/area-intro:
+reason: 'v1-only leftover withdrawn (owner decision/v1-leftover-answers-withdrawn, group A, 2026-12-20; evals: untested)'
+at: '2026-12-20T00:38:15.982382+00:00'

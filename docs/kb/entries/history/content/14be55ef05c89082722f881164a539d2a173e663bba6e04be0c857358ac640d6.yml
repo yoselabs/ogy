@@ -1,0 +1,17 @@
+id: message-and-answer-are-public
+kind: decision
+area: cli
+says: Are `message` and `answer` commands agents use, and does `agree` stay?
+options:
+- id: keep-two
+  label: Keep `message` and `answer`; remove the `agree` command
+- id: keep-all
+  label: Keep all three
+- id: answer-only
+  label: 'Only `answer` and `reply`: no `message` and no `agree` command'
+proposal:
+  chose: answer-only
+  why: The owner chose it on 2026-11-18, with no messages stored.
+src:
+- location: src/ogy/cli.py#_writes
+  revision: unknown

@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 8de23f7f6780457da3313db619eee7ae
+  target: decision/recheck-is-a-task
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/recheck-is-a-task: 929ada38d6be1e1f4107d318278fd203d3ec5f962682fb09ed9cc29415e157b6
+after:
+  decision/recheck-is-a-task:
+reason: 'v1-only leftover withdrawn (owner decision/v1-leftover-answers-withdrawn, group A, 2026-12-20; evals: untested)'
+at: '2026-12-20T00:38:16.006352+00:00'

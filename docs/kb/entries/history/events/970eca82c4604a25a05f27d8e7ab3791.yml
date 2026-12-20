@@ -1,0 +1,36 @@
+condition: effective
+supersedes:
+- event: 9e85292fe5ae4e31ad5c7c3f06984e15
+  target: decision/ogy-has-no-plugin-system
+  fields: []
+- event: 3dbb6fcb8bd2435899d36824042491c5
+  target: decision/ogy-has-no-plugin-system
+  fields: []
+- event: ab4ad2bba9ad49fba72b5e4eb854b54f
+  target: decision/ogy-has-no-plugin-system
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/ogy-has-no-plugin-system: 557b2f79d1f181104b725aaa8fd80632e92e85209fb30c92ae06c2c6accf1be9
+after:
+  decision/ogy-has-no-plugin-system:
+reason: 'v1-only duplicate: kept the answered question, withdrew the twin rule (owner decision/twins-keep-one, 2026-12-20; evals: untested)'
+base:
+  decision/ogy-has-no-plugin-system:
+follows:
+- event: 9e85292fe5ae4e31ad5c7c3f06984e15
+  target: decision/ogy-has-no-plugin-system
+at: '2026-12-20T00:18:01.005342+00:00'
+content:
+  8903cbbb4467b4e747a34a51caa88812231658f374fb02756334eff8efe3f0f3: 28a99e1ad11b4abaa5743c8a46ade0c26eea8150b74c1b192d1fc79f7e700e00
+  5970a2921b6bdfcef7205143415222a72720c395b29c641b646056ded61819aa: 3cd343c8a51a61358e66c35f786a4d66342b02ad3ea802410d4fc9270b4d64af
+  98b1e34b5dea6fc1ef3080ad3106a4fd2a3158c5a43525f8f097d5fb7cc278e4: 019d9384a5d53723fa77ed3051d2a443c19f080238f02d42e7c591ac9f406ab1
+  d39e30d1eb38088f830be84dd70bd5ea1733b3c1bed3d6050c7b09b352d15de2: 8d81d08ec8706fe5cc60023a18d68076dee04521d81e0cb2223d43327b18fd87
+  ff3df887e0a01784efdb79a02f31336178f19d7bc384f2264619c448d332844f: 224e74b2c91f0b312260557f3e43d611e2bfbd0ec3bcbbd3232dcb39e8bee198
+  9d696d9fcb1351767e83cd757fc9e2cf6107502d0acda1d8a60f5a604df9caab: adee82b138943adda9c56179ee21b8fd58277fe48b77ded05a13c774deeeee05
+  6ab16a27cd2af6fb53a83fccbb31d0e1f7d2884bb905eff4fc9a29aea7a22556: 82c557db94501455a653eb6c5656a03393e69decd682e3b8ca6edcea3029c0d1
+  fd6ffc33b9a31230f759b86d241bb5f2b1c945e47d7bbb83aad6f0c6ab359332: 59ae319b26809cc153ee9ed9f5f27331906a039dfce88a6004951f49d7133012
+  689e8810b7208b59bf2c145624da99027355b14f0fb7dd4d6d5cba468d49aa13: 8d98c05ae54971b2ce11062cb4c0ddfbf77134dad3343cbb13f24ecfef28922f
+  4d78158f02578ab30a8833dcb20df9533a08a70e5ea730b7a146fc8f289b62db: 2a0d5ab8969c7f031c34b8c1cffbe79aff25066748c955df6e1530eb26167655

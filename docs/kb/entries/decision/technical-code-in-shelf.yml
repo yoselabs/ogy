@@ -5,14 +5,8 @@ says: 'Where does technical code live: in ogy or in shelf packages?'
 options:
 - id: in-shelf
   label: In shelf packages; ogy holds business logic only
-  sets:
-    decision/ogy-holds-business-logic-only:
-      says: ogy holds business logic only; technical details (Git, YAML, hashes, locks, MCP, atomic writes) live in shelf packages.
 - id: in-ogy
   label: In ogy
-  sets:
-    decision/ogy-holds-business-logic-only:
-      says: ogy holds its own technical helpers.
 proposal:
   chose: in-shelf
   why: The owner wants shelf packages adjusted or created when needed.

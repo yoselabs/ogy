@@ -1,0 +1,17 @@
+id: trigger-computed
+kind: decision
+area: kind-model
+says: Does a workflow declare who starts it (trigger actor, schedule, event or called), or is it computed from the links?
+options:
+- id: computed
+  label: Drop trigger; a workflow is started by an actor on its first step, a schedule, an event or a started caller; one nothing starts is an error
+- id: declared
+  label: Keep trigger on every workflow
+proposal:
+  chose: computed
+  why: The owner said to drop it.
+because:
+- decision/deterministic-first
+src:
+- location: src/ogy/flowcheck.py#orphans
+  revision: unknown

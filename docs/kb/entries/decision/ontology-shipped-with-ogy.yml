@@ -5,14 +5,8 @@ says: Where does the software ontology live?
 options:
 - id: shipped
   label: Inside ogy as a named ontology
-  sets:
-    decision/software-ontology-ships-with-ogy:
-      says: The software ontology is shipped inside ogy under ontologies/software.
 - id: separate
   label: In its own package
-  sets:
-    decision/software-ontology-ships-with-ogy:
-      says: The software ontology is a separate package.
 proposal:
   chose: shipped
   why: One package to install.

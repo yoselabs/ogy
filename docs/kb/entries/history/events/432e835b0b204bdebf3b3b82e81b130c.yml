@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: a3cf8b3661b44d36bc9807fd3d1e56a3
+  target: decision/ontology-by-reference
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/ontology-by-reference: 32d0af04d2923a78a4a9bad384ae3c1dc2595642d69eecfa87de82d83d99234b
+after:
+  decision/ontology-by-reference:
+reason: 'v1-only leftover withdrawn (owner decision/v1-leftover-answers-withdrawn, group A, 2026-12-20; evals: untested)'
+at: '2026-12-20T00:38:16.000443+00:00'

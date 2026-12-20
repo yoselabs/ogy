@@ -1,0 +1,12 @@
+id: technical-code-in-shelf
+kind: decision
+area: packaging
+says: 'Where does technical code live: in ogy or in shelf packages?'
+options:
+- id: in-shelf
+  label: In shelf packages; ogy holds business logic only
+- id: in-ogy
+  label: In ogy
+proposal:
+  chose: in-shelf
+  why: The owner wants shelf packages adjusted or created when needed.
