@@ -24,8 +24,10 @@ if TYPE_CHECKING:
     from ogy.model import EffectiveAnswer, Prescription
     from ogy.snapshot import Snapshot
 
-# A reason is not the question: `because` and the agent's `proposal` may change under an answer without reopening it.
-NOT_THE_QUESTION = frozenset({"proposal", "because"})
+# A reason and a source are not the question: `because`, `src` and the agent's `proposal` may change under an answer
+# without reopening it (owner, 2026-12-20: src-not-bound).
+NOT_THE_QUESTION = frozenset({"proposal", "because", "src"})
+NOT_THE_TARGET = frozenset({"because", "src"})
 
 
 @dataclass(frozen=True)
@@ -141,7 +143,7 @@ def dependency_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAn
 
 
 def reason_only_change(snapshot: Snapshot, event: Record, target: str, expected_ref: Value, current: Value) -> bool:
-    """A cited whole entry whose only difference from its stored image is `because` is the same thing cited."""
+    """A cited whole entry whose only difference from its stored image is `because` or `src` is the same thing cited."""
     root = target.partition("#")[0]
     image = event.child("before").value(root)  # the stored record's own fingerprint; the receipt's covers its effective view
     if target != root or not isinstance(image, str) or not isinstance(expected_ref, str) or not isinstance(current, dict):
@@ -150,9 +152,8 @@ def reason_only_change(snapshot: Snapshot, event: Record, target: str, expected_
         stored = snapshot.history.resolve(root, image, snapshot.entries)
     except ValueError:
         return False
-    restored = {key: value for key, value in current.items() if key != "because"}
-    if "because" in stored:
-        restored["because"] = stored["because"]
+    restored = {key: value for key, value in current.items() if key not in NOT_THE_TARGET}
+    restored |= {key: stored[key] for key in NOT_THE_TARGET if key in stored}
     return fingerprint(restored) == expected_ref
 
 
