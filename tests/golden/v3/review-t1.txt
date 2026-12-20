@@ -1,7 +1,12 @@
 # snapshot: . | format: ogy-v3
 constitution: area/constitution
 Local trust: history does not authenticate the speaker.
-1. decision/result-responsibility: "Who handles each delegated run's eventual report, failure or silence?"
+1. "Who handles each delegated run's eventual report, failure or silence?"
+  - "The coordinator polls by run id, attaches the report to its originating request, reports failure and escalates silence."
+  - "Deliver reports and failures to the coordinator by run id; an independent watcher detects silence and escalates it."
+  - "Accept no follow-up only for an explicitly reviewed run or scope, disclosing lost report, failure and silence handling."
+  Details:
+  Card: decision/result-responsibility
   Common effects: none
   Option poll: "The coordinator polls by run id, attaches the report to its originating request, reports failure and escalates silence."
     Reviewed option: {"id": "poll", "label": "The coordinator polls by run id, attaches the report to its originating request, reports failure and escalates silence."}
@@ -37,7 +42,12 @@ Local trust: history does not authenticate the speaker.
     Eventual: flow/worker#outcomes/execute/uncertain -> {"complete": "Persisted unknown report available for inspection."}; details={"id": "uncertain", "label": "Completion is uncertain"}
     flow/launch#steps/show-link: {"does": "Show the returned Live view URL as a link to the user.", "id": "show-link", "mode": "automatic", "outcomes": [{"id": "shown", "label": "Link shown", "to": {"complete": "Run id and live-view link returned; eventual worker result remains outstanding."}}], "reads": ["term/session#facts/live-link"], "who": "actor/coordinator"}
     flow/resume#steps/show-link: {"does": "Show the returned Live view URL as a link to the user.", "id": "show-link", "mode": "automatic", "outcomes": [{"id": "shown", "label": "Link shown", "to": {"complete": "Run id and live-view link returned; eventual worker result remains outstanding."}}], "reads": ["term/session#facts/live-link"], "who": "actor/coordinator"}
-2. decision/result-timing: "What deadline and escalation timing apply to an outstanding delegated result?"
+2. "What deadline and escalation timing apply to an outstanding delegated result?"
+  - "Supply an exact duration and its start point, then specify the silence handler and escalation action."
+  - "Explicitly approve an unbounded wait for a named call scope; handling obligations remain."
+  - "Explicitly accept missing timing as part of a bounded no-follow-up exception and disclose the consequence."
+  Details:
+  Card: decision/result-timing
   Common effects: none
   Option bounded: "Supply an exact duration and its start point, then specify the silence handler and escalation action."
     Reviewed option: {"id": "bounded", "label": "Supply an exact duration and its start point, then specify the silence handler and escalation action.", "sets": {"parameter/follow-up-deadline": {"unit": "seconds", "value": "unknown"}}}

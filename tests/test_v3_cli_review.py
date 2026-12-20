@@ -159,7 +159,7 @@ def test_settled_question_is_available_explicitly_and_through_its_target(tmp_pat
     assert run(["show", "parameter/hold", str(root)]) == 0
     shown = decoded(capsys.readouterr().out)
     assert value_at(shown, "history", 0, "choice", "option") == "five"
-    assert "decision/policy:" in review_text(shown)
+    assert "  Card: decision/policy\n" in review_text(shown)
 
 
 @pytest.mark.parametrize("selection", [["decision/absent"], ["parameter/hold"], ["decision/policy", "decision/policy"]])
@@ -201,8 +201,9 @@ def command_review(root, capsys, *, address="decision/follow-up", verb="review")
     assert run(args) == 0
     output = capsys.readouterr().out
     text = review_text(decoded(output)) if verb == "show" else output
-    cards = re.findall(r"^(\d+)\. (decision/[^:\n]+):", text, re.MULTILINE)
-    assert [int(number) for number, _ in cards] == list(range(1, len(cards) + 1))
+    numbers = [int(number) for number in re.findall(r"^(\d+)\. ", text, re.MULTILINE)]
+    cards = list(enumerate(re.findall(r"^  Card: (decision/\S+)$", text, re.MULTILINE), 1))
+    assert numbers == [number for number, _ in cards]
     meanings = re.findall(r"^Display fingerprint: ([a-f0-9]{64})$", text, re.MULTILINE)
     assert len(meanings) == 1
     assert text.endswith(f"Display fingerprint: {meanings[0]}\n")
@@ -259,7 +260,7 @@ def test_added_completion_reopens_the_accepted_question(tmp_path, capsys, verb):
     assert any(finding.check == "C5d" and not finding.accepted_by for finding in check(loaded))
     if verb == "review":
         assert run(["review", str(root)]) == 0
-        assert "1. decision/follow-up:" in capsys.readouterr().out
+        assert "  Card: decision/follow-up\n" in capsys.readouterr().out
     text, fresh_cards, meaning = command_review(root, capsys, verb=verb)
     assert "Reopened:" in text and "A new late completion" in text
     assert fresh_cards == cards and meaning != before
@@ -327,7 +328,7 @@ def test_batch_receipts_keep_dependencies_with_their_own_question(tmp_path, caps
         text = capsys.readouterr().out
     else:
         text, _, _ = command_review(root, capsys, address="parameter/cost", verb="show")
-    assert re.findall(r"^\d+\. (decision/[^:\n]+):", text, re.MULTILINE) == ["decision/cost-policy"]
+    assert re.findall(r"^  Card: (decision/\S+)$", text, re.MULTILINE) == ["decision/cost-policy"]
     duration, cards, meaning = command_review(root, capsys, address="decision/policy")
     assert "Reopened:" not in duration and "parameter/cost" not in duration
     with locked_review(root, cards, meaning, by="owner") as receipt:
@@ -474,7 +475,7 @@ def test_every_rendered_authored_field_preserves_question_boundaries(tmp_path, c
             assert not load(root).errors, (address, path)
             for verb in ("review", "show"):
                 text, cards, meaning = command_review(root, capsys, verb=verb)
-                assert re.findall(r"^\d+\. decision/", "\n".join(text.splitlines()), re.MULTILINE) == ["1. decision/"], (address, path)
+                assert text.count("\n  Card: decision/") == 1, (address, path)
                 with locked_review(root, cards, meaning, by="owner") as receipt:
                     assert receipt["cards"] == ["decision/follow-up"]
             cases += 1

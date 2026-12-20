@@ -1,7 +1,13 @@
 # snapshot: . | format: ogy-v3
 constitution: area/constitution
 Local trust: history does not authenticate the speaker.
-1. decision/follow-up: "Who handles result, failure or silence, and how long do they wait?"
+1. "Who handles result, failure or silence, and how long do they wait?"
+  - "Caller polls; agree escalation actions."
+  - "Worker notifies; an independent watcher detects silence." [proposed]
+  - "Accept no follow-up; requester may never learn of failure."
+  Why: "Deliver results without caller polling."
+  Details:
+  Card: decision/follow-up
   Common effects:
     parameter/deadline.unit: "days" -> "minutes"
     parameter/deadline.value: 3 -> fill duration <value>

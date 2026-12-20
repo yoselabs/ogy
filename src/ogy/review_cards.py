@@ -279,6 +279,18 @@ def option_lines(
     return lines
 
 
+def headline_lines(entry: Record, options: tuple[Record, ...]) -> list[str]:
+    """The short plain block a reader may stop at: the question, the labels, one reason."""
+    proposal = entry.value("proposal")
+    chosen = Record(proposal).text("chose") if isinstance(proposal, dict) else ""
+    lines = [exact(entry.value("says"))]
+    lines.extend(f"  - {exact(option.value('label'))}" + (" [proposed]" if option.text("id") == chosen else "") for option in options)
+    why = Record(proposal).text("why") if isinstance(proposal, dict) else ""
+    if why:
+        lines.append(f"  Why: {exact(why)}")
+    return lines
+
+
 def review_cards(
     snapshot: Snapshot,
     addresses: Sequence[str],
@@ -300,7 +312,7 @@ def review_cards(
         options = bind_options(entry, supplied.get(address, {}))
         targets = question_targets(active, entry, options)
         details = {key: value for key, value in entry.data.items() if key not in {"id", "kind", "says", "proposal"}}
-        lines = [f"{address}: {exact(entry.value('says'))}"]
+        lines = [f"  Card: {address}"]
         changes = review_changes(snapshot, address)
         if changes and any(answer.decision == address for answer in effective_answers(snapshot)):
             lines.append("  Reopened:")
@@ -317,6 +329,7 @@ def review_cards(
             a.decision == address and any(o.text("id") != a.option.text("id") for o in options) for a in effective_answers(snapshot)
         )
         lines.extend(baseline_lines(active, targets, switching=switching, calls=calls))
+        lines = [*headline_lines(entry, options), "  Details:", *lines]
         baselines = []
         for target in sorted(targets):
             value = binding_value(active, target)
