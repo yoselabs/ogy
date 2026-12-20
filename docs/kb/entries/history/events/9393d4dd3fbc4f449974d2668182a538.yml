@@ -1,0 +1,120 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 12
+by: owner
+before:
+  decision/twins-keep-one-all-pairs: 8966b755df855a1d0461552d530f0ea1faa0741171aa705ab6bf8237510fe8ca
+after:
+  decision/twins-keep-one-all-pairs: 8966b755df855a1d0461552d530f0ea1faa0741171aa705ab6bf8237510fe8ca
+choice:
+  decision: decision/twins-keep-one-all-pairs
+  option: all-43
+said: Withdraw the rule copy in all 43 pairs and keep the answered question.
+receipt:
+  cards:
+  - decision/twins-keep-one-all-pairs
+  - decision/src-leaves-the-question
+  - decision/no-reason-entries-listed-then-withdrawn
+  - decision/eight-v1-withdrawals-now
+  targets: {}
+  effects:
+    decision/twins-keep-one-all-pairs#all-43: d04fd4992552cd129271a20ab042e7f9879081eacd2dc6a95b02c05b1fd53b41
+    decision/twins-keep-one-all-pairs#only-the-seven-named: 71a91d7325af6a0e827c33609f4b2529702546db86e99540e6f694c68e9e5dd9
+    decision/src-leaves-the-question#src-not-bound: fe9ee4d2c2948db048254573f7d3575d8eba74f7f0aeb0bd94a26d06c75c4d2b
+    decision/src-leaves-the-question#src-stays-bound: edd6f410e8f27c14ff5ce5d0d6c6670b5111e4ca92bdfca2728f3b3a61df2304
+    decision/no-reason-entries-listed-then-withdrawn#list-then-withdraw-unexplainable: 8471a0ce1f79bc8f00ad846f192b2c09580a96c82adfa90b1f35cd203562e7b6
+    decision/no-reason-entries-listed-then-withdrawn#leave-as-holes: 3da74a4d3356c451ef0e13c02993ad4ebd52eb0bf07985ab773153f86cf95d97
+    decision/no-reason-entries-listed-then-withdrawn#withdraw-all-now: aa67ca6a1f49bd97c27c1bde4ab816cc88ae021d8abfcb78d68320a1207c5845
+    decision/eight-v1-withdrawals-now#withdraw-the-eight: 567341cc422991ac6582616d37ca8436ebacd0452b266dfd1f2206a699ffd3e6
+    decision/eight-v1-withdrawals-now#show-first: a9dff82366ccecf293fc886260219db416bd3d2a17cf0597951174e52d02bbc0
+  authority:
+    decision/twins-keep-one-all-pairs:
+      owner: owner
+      grants: {}
+    decision/src-leaves-the-question:
+      owner: owner
+      grants: {}
+    decision/no-reason-entries-listed-then-withdrawn:
+      owner: owner
+      grants: {}
+    decision/eight-v1-withdrawals-now:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/twins-keep-one-all-pairs
+      lines:
+      - 'decision/twins-keep-one-all-pairs: "43 live keep-or-drop rules are each set by an answered question and repeat it. Is the rule copy withdrawn in every such pair, the question kept?"'
+      - '  Common effects: none'
+      - '  Option all-43: "In each of the 43 pairs, withdraw the rule copy with `set_by` naming its question, with a reason. The answered question stays and takes over the `src`. Nothing else is lost." [proposed]'
+      - '    Proposal: {"chose": "all-43", "heard": "The owner said yes to all 43: withdraw the rule copy in each pair and keep the answered question (20 December 2026 round).", "why": "One fact has one owner, and decision/twins-keep-one already ruled to keep one of each pair. The 43 are the same kind of pair as the seven, and the answer stays in force. Close second: only-the-seven-named."}'
+      - '    Reviewed option: {"id": "all-43", "label": "In each of the 43 pairs, withdraw the rule copy with `set_by` naming its question, with a reason. The answered question stays and takes over the `src`. Nothing else is lost."}'
+      - '    Additional effects: none'
+      - '  Option only-the-seven-named: "Withdraw only in the seven sets that decision/twins-keep-one names. The other pairs stay as two entries each until the owner rules on them one by one."'
+      - '    Reviewed option: {"id": "only-the-seven-named", "label": "Withdraw only in the seven sets that decision/twins-keep-one names. The other pairs stay as two entries each until the owner rules on them one by one."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "removal", "because": ["decision/twins-keep-one", "decision/withdraw-a-rule-an-answer-set", "decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/src-leaves-the-question
+      lines:
+      - 'decision/src-leaves-the-question: "A `src` change on an answered decision reopens its card. Is `src` taken out of what an answer is bound to, as `because` was?"'
+      - '  Common effects: none'
+      - '  Option src-not-bound: "`src` is not part of the question. A change to the citations of an answered decision leaves its answer in force and its card closed, as a change to `because` or `proposal` does." [proposed]'
+      - '    Proposal: {"chose": "src-not-bound", "heard": "The owner said yes: take `src` out of what an answer is bound to, as was done for `because` (20 December 2026 round).", "why": "A citation is where the answer is built, not what was asked. Binding it makes every repair of a dead `src` reopen an answered card (friction ledger 114), the same class that PR 276 fixed for `because`. Close second: src-stays-bound."}'
+      - '    Reviewed option: {"id": "src-not-bound", "label": "`src` is not part of the question. A change to the citations of an answered decision leaves its answer in force and its card closed, as a change to `because` or `proposal` does."}'
+      - '    Additional effects: none'
+      - '  Option src-stays-bound: "Keep `src` bound to the answer: a change to the citations of an answered decision reopens its card."'
+      - '    Reviewed option: {"id": "src-stays-bound", "label": "Keep `src` bound to the answer: a change to the citations of an answered decision reopens its card."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review", "because": ["decision/fix-the-class", "pain/flooded-with-questions", "decision/stale-pick-guard"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/no-reason-entries-listed-then-withdrawn
+      lines:
+      - 'decision/no-reason-entries-listed-then-withdrawn: "About 125 live entries have no recoverable reason. Are they listed in plain groups for the owner, and the ones nobody can explain withdrawn after he has seen the list?"'
+      - '  Common effects: none'
+      - '  Option list-then-withdraw-unexplainable: "A lane lists the entries without a recoverable reason in plain groups. The owner sees the list. Entries nobody can explain are then withdrawn, each with a reason; the others get their reason." [proposed]'
+      - '    Proposal: {"chose": "list-then-withdraw-unexplainable", "heard": "The owner said a lane lists the roughly 125 entries with no reason in plain groups, and the ones nobody can explain are withdrawn after he has seen the list (20 December 2026 round).", "why": "An entry nobody can explain is a second, unowned copy of the truth, so only one version should remain (one-owner-per-fact), as with decision/v1-leftover-answers-withdrawn. Seeing the list first keeps any wanted entry from going silently. Close second: withdraw-all-now."}'
+      - '    Reviewed option: {"id": "list-then-withdraw-unexplainable", "label": "A lane lists the entries without a recoverable reason in plain groups. The owner sees the list. Entries nobody can explain are then withdrawn, each with a reason; the others get their reason."}'
+      - '    Additional effects: none'
+      - '  Option leave-as-holes: "Leave them live as holes in `ogy check` until someone finds a reason."'
+      - '    Reviewed option: {"id": "leave-as-holes", "label": "Leave them live as holes in `ogy check` until someone finds a reason."}'
+      - '    Additional effects: none'
+      - '  Option withdraw-all-now: "Withdraw all of them now, with no list first."'
+      - '    Reviewed option: {"id": "withdraw-all-now", "label": "Withdraw all of them now, with no list first."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "removal", "because": ["decision/v1-leftover-answers-withdrawn", "decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/eight-v1-withdrawals-now
+      lines:
+      - 'decision/eight-v1-withdrawals-now: "Eight v1 leftover decisions can be withdrawn today with no other change. Are they withdrawn now?"'
+      - '  Common effects: none'
+      - '  Option withdraw-the-eight: "Withdraw these eight now, each with a reason: review-all-fills-the-round, related-cards-side-by-side, kb-is-docs-kb, new-field-declared-and-linted, owner-words-cite-a-record, rows-are-a-family, re-ask-conditions, delegated-reason." [proposed]'
+      - '    Proposal: {"chose": "withdraw-the-eight", "heard": "The owner said yes: withdraw the eight v1 leftovers marked as writable today (20 December 2026 round).", "why": "Each of the eight describes behaviour v3 no longer has and nothing cites it, so a lane can write the withdrawal today (docs/thoughts/v1-leftover-verdicts-2026-12-19.md). It carries out decision/v1-leftover-answers-withdrawn. Close second: show-first. Ids: review-all-fills-the-round, related-cards-side-by-side, kb-is-docs-kb, new-field-declared-and-linted, owner-words-cite-a-record, rows-are-a-family, re-ask-conditions, delegated-reason."}'
+      - '    Reviewed option: {"id": "withdraw-the-eight", "label": "Withdraw these eight now, each with a reason: review-all-fills-the-round, related-cards-side-by-side, kb-is-docs-kb, new-field-declared-and-linted, owner-words-cite-a-record, rows-are-a-family, re-ask-conditions, delegated-reason."}'
+      - '    Additional effects: none'
+      - '  Option show-first: "Show the eight to the owner in a card each before any is withdrawn."'
+      - '    Reviewed option: {"id": "show-first", "label": "Show the eight to the owner in a card each before any is withdrawn."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "removal", "because": ["decision/v1-leftover-answers-withdrawn", "decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 7af0a3562cbf251fa80b89a085733e1b081094eb2ca7b85d41769df00a7db7b6
+at: '2026-12-20T02:08:55.074265+00:00'
+binding: 65a65c2f1602d2f1e00f9431b324c94cf28f106b05a780756db550837b6513a9
