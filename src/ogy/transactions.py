@@ -13,6 +13,7 @@ from ogy.field_fills import bind_supplied, validate_fills
 from ogy.history_write import resolve_history
 from ogy.identities import validate_identity
 from ogy.inspections import check_coverage, check_inspection, unpack_batch
+from ogy.lean_language import filler_hints
 from ogy.links import Finding
 from ogy.model import (
     KINDS,
@@ -282,7 +283,7 @@ def preview_batch(
             stored = check(candidate, mode="storage", creation_history=authority.history)
             checked.extend(finding for finding in stored if finding.check == "R1")
             candidate = replace(candidate, history=authority.history)
-        findings = tuple(sorted(set(checked)))
+        findings = tuple(sorted({*checked, *filler_hints(snapshot, candidate, tuple(members))}))
         repairs = tuple(finding for finding in findings if finding.check == "R1")
         return (
             BatchPreview(None, findings)
