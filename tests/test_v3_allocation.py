@@ -412,7 +412,7 @@ def test_bootstrap_refuses_a_directory_under_a_regular_file(tmp_path, capsys, li
     batch = tmp_path / "batch.yml"
     any_yaml.replace(batch, bootstrap())
     assert run(["put", str(parent / "entries"), "--preview", "--file", str(batch)]) == 3
-    assert "# candidate" not in capsys.readouterr().out
+    assert "# candidate" not in capsys.readouterr().err
 
 
 def test_sparse_patch_replaces_a_whole_list_including_each_item():

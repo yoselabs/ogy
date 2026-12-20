@@ -322,7 +322,7 @@ def test_cli_put_single_answer_and_ordered_reply_refuse_without_writes(tmp_path,
         ["answer", str(root), "--file", str(reply), "--seen", "stale", "--said", "Use this policy.", "--by", "owner"],
     ):
         assert run(arguments) == 3
-        output = capsys.readouterr().out
+        output = capsys.readouterr().err
         assert "history fork for" in output and TARGET in output
         assert contents(root) == before
 

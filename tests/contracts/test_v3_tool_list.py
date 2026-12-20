@@ -25,12 +25,7 @@ SIZE_BUDGET = {"stdio": 12_500, "http": 10_000}
 
 @pytest.fixture(scope="module")
 def surfaces(tmp_path_factory: pytest.TempPathFactory) -> dict[str, list[dict]]:
-    # Adapter usage comes from argparse, whose ANSI output depends on the ambient environment.
-    with pytest.MonkeyPatch.context() as patch:
-        patch.setenv("NO_COLOR", "1")
-        patch.setenv("PYTHON_COLORS", "0")
-        patch.delenv("FORCE_COLOR", raising=False)
-        return {"stdio": live_tools(build_v3()), "http": live_tools(build_v3(tmp_path_factory.mktemp("pinned")))}
+    return {"stdio": live_tools(build_v3()), "http": live_tools(build_v3(tmp_path_factory.mktemp("pinned")))}
 
 
 @pytest.fixture(params=("stdio", "http"))

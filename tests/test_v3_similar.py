@@ -4,6 +4,7 @@ import json
 
 from ogy.checks import check
 from ogy.cli_put import preview_command
+from ogy.command_output import Out
 from ogy.model import Record
 from ogy.orphans import check_orphans
 from ogy.similar import check_same_sets, same_sets_pairs, similar_decisions
@@ -101,7 +102,7 @@ def test_put_candidates_share_area_and_address_or_question_words():
     assert similar_decisions(existing, other_area, "decision/new") == []
 
 
-def test_put_preview_prints_similar_decisions_for_a_created_decision(tmp_path, capsys):
+def test_put_preview_prints_similar_decisions_for_a_created_decision(tmp_path):
     existing = build(decision("one", [{"id": "x", "label": "x"}, {"id": "no", "label": "no"}], says="Where does the glossary live?"))
     existing.add(Record({"kind": "area", "id": "shop", "area": "shop"}))
     created = {
@@ -113,5 +114,6 @@ def test_put_preview_prints_similar_decisions_for_a_created_decision(tmp_path, c
     }
     batch = tmp_path / "batch.json"
     batch.write_text(json.dumps([{"address": "decision/new", "create": created}]))
-    assert preview_command(existing, batch) == 0
-    assert "similar to decision/new: decision/one" in capsys.readouterr().out
+    out = Out()
+    assert preview_command(out, existing, batch) == 0
+    assert "similar to decision/new: decision/one" in out.text()

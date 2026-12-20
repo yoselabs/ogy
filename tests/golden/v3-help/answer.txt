@@ -1,25 +1,29 @@
-usage: ogy answer [-h] [--file FILE] --seen SEEN [--said SAID] [--where WHERE] [--fills FILLS]
-                  [--pending] [--note NOTE] [--delegated DELEGATED] [--by {owner,agent}]
-                  [--repo REPO] [--rev REV]
+usage: ogy answer [-h] --seen SEEN [--file FILE] [--said SAID] [--where WHERE] [--fills FILLS]
+                  [--pending | --no-pending] [--note NOTE] [--delegated DELEGATED]
+                  [--by {owner,agent}] [--repo REPO] [--rev REV]
                   directory [decision] [option]
 
+Answer a displayed decision or ordered review batch atomically (reply is merged here).
+
 positional arguments:
-  directory
-  decision
-  option
+  directory             the directory of entries to answer in
+  decision              the decision to answer
+  option                the option to choose
 
 options:
   -h, --help            show this help message and exit
+  --seen SEEN           display fingerprint printed by review or focused show
   --file FILE           YAML/JSON ordered choices: decision, option, optional fills, said,
                         condition and note
-  --seen SEEN           display fingerprint printed by review or focused show
   --said SAID           live paraphrase; required for each choice here or in --file
   --where WHERE         session identity, or explicit unknown
   --fills FILLS         YAML/JSON fill-name mapping for a single choice
-  --pending             record a conditional choice without activating effects
+  --pending, --no-pending
+                        record a conditional choice without activating effects
   --note NOTE           hedge or qualification for a single choice
   --delegated DELEGATED
                         displayed grant event permitting an agent answer
   --by {owner,agent}    explicit answer speaker; omission records the agent
-  --repo REPO           discover from this directory (symlinks resolved)
+  --repo REPO           discover from this directory (symlinks resolved); default: current
+                        directory
   --rev REV             read this repository revision; default: working copy (.)

@@ -59,7 +59,7 @@ def test_area_grant_answer_uses_visibly_reviewed_membership(tmp_path, capsys, ar
     before = files(root)
     capsys.readouterr()
     assert command_answer(root, "decision/grant", "allow", meaning=stale.fingerprint) == 3
-    assert "R2: review changed; display it again" in capsys.readouterr().out
+    assert "R2: review changed; display it again" in capsys.readouterr().err
     assert files(root) == before
     fresh = review_cards(load(root), ["decision/grant"])
     assert "Area grant allow area/shop decisions: decision/c, decision/policy" in fresh.render()

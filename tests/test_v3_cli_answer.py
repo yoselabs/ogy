@@ -38,7 +38,7 @@ def test_agent_authority_refusals_are_specific_and_read_only(tmp_path, capsys, r
         )
         == 3
     )
-    assert expected in capsys.readouterr().out
+    assert expected in capsys.readouterr().err
     assert files(root) == before
 
 
@@ -74,7 +74,7 @@ def test_answer_defaults_to_agent_and_cannot_impersonate_owner(tmp_path, capsys)
     before = files(root)
     display = review_cards(load(root), ["decision/policy"])
     assert run(["answer", str(root), "decision/policy", "three", "--seen", display.fingerprint, "--said", "Use three days."]) == 3
-    assert "missing displayed authority" in capsys.readouterr().out
+    assert "missing displayed authority" in capsys.readouterr().err
     assert files(root) == before
 
 
@@ -83,9 +83,7 @@ def test_answer_help_and_usage_are_read_only(tmp_path, capsys, arguments):
     root = tmp_path / "entries"
     persist_snapshot(root, shop())
     before = files(root)
-    with pytest.raises(SystemExit) as error:
-        run(["answer", str(root), *arguments])
-    assert error.value.code == (0 if arguments == ["--help"] else 2)
+    assert run(["answer", str(root), *arguments]) == (0 if arguments == ["--help"] else 2)
     capsys.readouterr()
     assert files(root) == before
 

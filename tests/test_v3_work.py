@@ -123,7 +123,7 @@ def test_loaded_five_remains_snapshot_settled_while_three_waits(monkeypatch, cap
     snapshot = load_fixture(SHOP)
     snapshot.entries["parameter/hold"].write("value", 5)
     record_answer(snapshot, "decision/hold-policy", "long")
-    monkeypatch.setattr("ogy.cli.load", lambda *args, **kwargs: snapshot)
+    monkeypatch.setattr("ogy.verb_run.load", lambda *args, **kwargs: snapshot)
     assert run(["check", str(SHOP)]) == 0
     output = capsys.readouterr().out
     assert "decision/hold-policy#effective/long: settled on this snapshot" in output

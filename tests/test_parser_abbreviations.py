@@ -45,7 +45,7 @@ def test_all_parser_constructors_disable_abbreviations() -> None:
 
 
 def test_shared_parser_helpers_disable_abbreviations() -> None:
-    assert_parsers_disable_abbreviations([v3_cli.parser()])
+    assert_parsers_disable_abbreviations([v3_cli.build().parser(prog="ogy")])
 
 
 def assert_parsers_disable_abbreviations(pending: list[argparse.ArgumentParser]) -> None:

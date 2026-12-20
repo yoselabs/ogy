@@ -294,7 +294,7 @@ def test_separate_cli_calls_require_the_previewed_ids(tmp_path, capsys, *, carry
         step["id"] = identity
         any_yaml.replace(path, batch)
     assert run(["put", str(root), "--file", str(path)]) == (0 if carry_ids else 3)
-    output = capsys.readouterr().out
+    output = capsys.readouterr().err
     if carry_ids:
         assert read_baseline(root).snapshot.entries["flow/f"].records("steps")[0].text("id") == identity
     else:

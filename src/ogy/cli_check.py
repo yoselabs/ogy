@@ -2,61 +2,68 @@
 
 from __future__ import annotations
 
-import argparse
-import sys
-from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import Annotated
+lazy from pathlib import Path
 
-from ogy.checks import check
-from ogy.command_output import print_findings
+import verbs
+from pydantic import Field
+from verb_cli import POSITIONAL
+
+from ogy.checks import check as run_checks
+from ogy.command_output import Out, print_findings
 from ogy.links import Finding
 from ogy.readiness import Readiness, unbuilt_checks
+from ogy.refusals import UsageRefusedError
 from ogy.rules import Rule
+from ogy.verb_run import execute, locate
 from ogy.work import computed_work
+lazy from ogy.snapshot import Snapshot
+lazy from ogy.storage import StorageBaseline
 
-__all__ = ["BASELINE", "HELP", "NAME", "configure", "invoke"]
-
-if TYPE_CHECKING:
-    from ogy.snapshot import Snapshot
-    from ogy.storage import StorageBaseline
-
-
-def nonempty(value: str) -> str:
-    if not value.strip():
-        message = "expected a non-empty selection"
-        raise argparse.ArgumentTypeError(message)
-    return value
-
+__all__ = ["NAME", "Check"]
 
 NAME = "check"
-BASELINE = False
-HELP = "check a directory of v3 entries"
 
 
-def configure(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("directory", type=Path)
-    parser.add_argument("--ready", type=nonempty, metavar="flow/id", help="claim readiness of this flow and its dependencies")
-
-
-def invoke(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseline | None = None) -> int:
-    del baseline
-    findings = check(snapshot)
-    if args.ready and any(finding.category == "integrity" for finding in findings):
-        sys.stdout.write(unbuilt_checks())
-        print_findings(findings, corrupt=True)
+def body(out: Out, snapshot: Snapshot, ready: str | None) -> int:
+    findings = run_checks(snapshot)
+    if ready and any(finding.category == "integrity" for finding in findings):
+        out.write(unbuilt_checks())
+        print_findings(findings, out, corrupt=True)
         return 3
-    if args.ready:
-        if args.ready not in snapshot.entries or not args.ready.startswith("flow/"):
-            finding = Finding(Rule.READINESS_TARGET, args.ready, "readiness claim must name a live flow", snapshot=snapshot.context)
-            sys.stdout.write(unbuilt_checks())
-            print_findings([finding])
+    if ready:
+        if ready not in snapshot.entries or not ready.startswith("flow/"):
+            finding = Finding(Rule.READINESS_TARGET, ready, "readiness claim must name a live flow", snapshot=snapshot.context)
+            out.write(unbuilt_checks())
+            print_findings([finding], out)
             return 1
-        claim = Readiness(snapshot, args.ready, tuple(findings))
-        sys.stdout.write(claim.render())
+        claim = Readiness(snapshot, ready, tuple(findings))
+        out.write(claim.render())
         return claim.exit_code
     corrupt = any(finding.category == "integrity" and finding.variant != Rule.HISTORY_FORK for finding in findings)
-    print_findings(findings, corrupt=corrupt)
+    print_findings(findings, out, corrupt=corrupt)
     if corrupt:
         return 3
-    sys.stdout.write(computed_work(snapshot, findings).render(snapshot))
+    out.write(computed_work(snapshot, findings).render(snapshot))
     return 0
+
+
+class Check:
+    @verbs.read(open_world=False)
+    def check(
+        self,
+        directory: Annotated[Path, POSITIONAL, Field(description="the directory of entries to check")],
+        *,
+        ready: Annotated[str | None, Field(description="claim readiness of this flow and its dependencies (flow/id)")] = None,
+    ) -> verbs.Outcome:
+        """Check a directory of v3 entries: findings and the work that remains. Exit 0 clean, 1 findings."""
+        if ready is not None and not ready.strip():
+            message = "--ready: expected a non-empty selection"
+            raise UsageRefusedError(message)
+
+        def run(out: Out, snapshot: Snapshot, baseline: StorageBaseline | None) -> int:
+            del baseline
+            return body(out, snapshot, ready)
+
+        target = verbs.shared()
+        return execute(target, locate(target, directory), run, unbuilt=unbuilt_checks() if ready else "")

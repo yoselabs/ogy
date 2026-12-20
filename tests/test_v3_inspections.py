@@ -64,7 +64,8 @@ def test_cross_call_save_checks_only_carried_reviewed_meaning(tmp_path, capsys, 
     before = {path: path.read_bytes() for path in tmp_path.rglob("*.yml")}
     refused = binding and change == "reviewed"
     assert run(["put", str(root), "--file", str(batch_file)]) == (3 if refused else 0)
-    output = capsys.readouterr().out
+    captured = capsys.readouterr()
+    output = captured.err if refused else captured.out
     if refused:
         assert "R2 decision/hold-policy" in output
         assert "displayed binding is missing or stale" in output
@@ -298,7 +299,7 @@ def test_changed_shop_hold_rejects_entire_batch(tmp_path, capsys, v3_fixtures):
     any_yaml.replace(path, {**record_data(snapshot.entries["parameter/hold"]), "value": 5})
     stored = {path: path.read_bytes() for path in root.rglob("*.yml")}
     assert run(["put", str(root), "--preview", "--file", str(batch_file)]) == 3
-    assert "R2 parameter/hold" in capsys.readouterr().out
+    assert "R2 parameter/hold" in capsys.readouterr().err
     assert {path: path.read_bytes() for path in root.rglob("*.yml")} == stored
 
 
@@ -579,7 +580,7 @@ def test_inherited_fills_follow_qualified_parts(tmp_path, monkeypatch, capsys, s
         batch_file = tmp_path / "batch.yml"
         any_yaml.replace(batch_file, literal_data(cast("Value", members)))
         assert run(["put", str(root), "--preview", "--file", str(batch_file)]) == (0 if accepted else 3)
-        assert ("R1 " in capsys.readouterr().out) is not accepted
+        assert ("R1 " in capsys.readouterr().err) is not accepted
     else:
         result = preview_batch(source, cast("Value", members))
         assert (result.snapshot is not None) is accepted, result.findings
@@ -666,7 +667,7 @@ def test_detached_projection_refuses_new_direct_fills(tmp_path, monkeypatch, cap
         batch_file = tmp_path / "batch.yml"
         any_yaml.replace(batch_file, literal_data(members))
         assert run(["put", str(root), "--preview", "--file", str(batch_file)]) == 3
-        assert "R1 " in capsys.readouterr().out
+        assert "R1 " in capsys.readouterr().err
         any_yaml.replace(batch_file, description_batch(source))
         assert run(["put", str(root), "--preview", "--file", str(batch_file)]) == 3
-        assert "R2 " in capsys.readouterr().out
+        assert "R2 " in capsys.readouterr().err

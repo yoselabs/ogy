@@ -40,6 +40,9 @@ def captured_shop(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> tuple[P
     def command(*args: str, code: int = 0) -> str:
         assert run(args) == code
         captured = capsys.readouterr()
+        if code >= 2:  # a refusal speaks on stderr
+            assert not captured.out
+            return captured.err
         assert not captured.err
         return captured.out
 

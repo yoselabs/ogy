@@ -286,7 +286,7 @@ def test_cli_writes_report_busy_for_shared_holders(tmp_path, monkeypatch, capsys
     before = path.read_bytes(), path.stat().st_mtime_ns
     with storage_lock.reading(root):
         assert run(arguments) == 3
-    output = capsys.readouterr().out
+    output = capsys.readouterr().err
     assert f"base busy: another reader or writer holds {path}; retry after it finishes" in output
     assert not any(word in output for word in ("pid", "inherited", "unknown process"))
     assert (path.read_bytes(), path.stat().st_mtime_ns) == before
@@ -368,9 +368,7 @@ def test_lock_command_help_and_usage_do_not_access_metadata(monkeypatch, capsys,
         pytest.fail("help or bad usage accessed metadata")
 
     monkeypatch.setattr(storage_lock, "lock_home", unexpected)
-    with pytest.raises(SystemExit) as error:
-        run(["locks", *arguments])
-    assert error.value.code == (0 if "--help" in arguments else 2)
+    assert run(["locks", *arguments]) == (0 if "--help" in arguments else 2)
     if "--help" in arguments:
         assert "--older-than" in capsys.readouterr().out
 

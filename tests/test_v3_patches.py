@@ -94,7 +94,8 @@ def test_option_snapshot_rejects_nested_removals_picks_and_addresses(v3_root, ca
     patch_fixture(v3_root, patches)
     for claim in ([], ["--ready", "flow/launch"]):
         assert run(["check", str(v3_root), *claim]) == (3 if not with_area or "flow/bad/id" in patches else int(bool(claim)))
-        output = capsys.readouterr().out
+        captured = capsys.readouterr()
+        output = captured.err if not with_area or "flow/bad/id" in patches else captured.out
         assert diagnostic in output
 
 
@@ -140,7 +141,7 @@ def test_option_patch_obeys_entry_shape_and_identity(v3_root, capsys, patch):
     patch_fixture(v3_root, {"flow/worker": patch})
     for claim in ([], ["--ready", "flow/launch"]):
         assert run(["check", str(v3_root), *claim]) == 3
-        assert "R1 " in capsys.readouterr().out
+        assert "R1 " in capsys.readouterr().err
 
 
 def test_option_snapshot_recurses_with_sibling_creations(v3_root, capsys):
@@ -257,7 +258,8 @@ def test_option_runs_identity_and_call_checks(v3_root, capsys, case, nested):
     patch_fixture(v3_root, patches)
     for claim in ([], ["--ready", "flow/launch"]):
         assert run(["check", str(v3_root), *claim]) == (3 if case == "duplicate" else int(bool(claim)))
-        assert diagnostic in capsys.readouterr().out
+        captured = capsys.readouterr()
+        assert diagnostic in (captured.err if case == "duplicate" else captured.out)
 
 
 def test_nested_option_does_not_inherit_its_parent_findings(v3_root, capsys):
@@ -353,10 +355,10 @@ def partially_superseded_shop(*, reverse=False, variant="same", identity="extra"
 def test_partial_supersession_nested_collision_refuses_cli(monkeypatch, capsys, reverse, variant):
     """ogy-sr4b: Given partial supersession, a changed nested choice still exposes R1 in either order."""
     snapshot = partially_superseded_shop(reverse=reverse, variant=variant)
-    monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
+    monkeypatch.setattr("ogy.verb_run.load", lambda *a, **kw: snapshot)
     for flags in ([], ["--ready", "flow/launch"]):
         assert cli.run(["check", ".", *flags]) == 3
-        output = capsys.readouterr().out
+        output = capsys.readouterr().err
         assert "R1 " in output and "identity extra" in output
 
 
@@ -470,7 +472,7 @@ def test_label_edit_does_not_replay_a_superseded_creation(monkeypatch, capsys, r
     )
     if reverse:
         snapshot.answers = tuple(reversed(snapshot.answers))
-    monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
+    monkeypatch.setattr("ogy.verb_run.load", lambda *a, **kw: snapshot)
     for flags in ([], ["--ready", "flow/launch"]):
         assert cli.run(["check", ".", *flags]) == 0
         assert "R1 " not in capsys.readouterr().out

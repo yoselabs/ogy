@@ -19,7 +19,7 @@ from git_porcelain import run_git
 from tests.conftest import commit, init_repo
 from tests.v3_records import copy_frozen_fixture
 
-from ogy import cli as cli_module
+from ogy import cli_check, cli_show, verb_run
 from ogy import snapshot as snapshot_module
 from ogy.checks import check
 from ogy.cli import run
@@ -65,8 +65,8 @@ def frozen_cli_commands(root: Path) -> list[list[str]]:
 
 def frozen_readers(monkeypatch):
     """Share a loaded snapshot; cold copies plus disk assertions guard every command."""
-    parsed = cache(cli_module.load)
-    monkeypatch.setattr(cli_module, "load", lambda *args, **kwargs: deepcopy(parsed(*args, **kwargs)))
+    parsed = cache(verb_run.load)
+    monkeypatch.setattr(verb_run, "load", lambda *args, **kwargs: deepcopy(parsed(*args, **kwargs)))
     return parsed
 
 
@@ -102,6 +102,7 @@ def test_frozen_cli_output(git_repo, monkeypatch, capsys, fixture):
             assert fixture_content(git_repo / "fixture") == disk_before, f"fixture content changed: {argv}"
             captured = capsys.readouterr()
             expected = "".join(case["stdout"])
+            expected_err = case["stderr"]
             for marker, value in (
                 ("@FIXTURE@", str(root)),
                 ("@REPO@", str(git_repo)),
@@ -109,75 +110,77 @@ def test_frozen_cli_output(git_repo, monkeypatch, capsys, fixture):
                 ("@REQUESTED@", " | requested revision: HEAD" if revision == "HEAD" else ""),
             ):
                 expected = expected.replace(marker, value)
-            assert (code, normalize_display_fingerprint(captured.out), captured.err) == (case["exit"], expected, case["stderr"]), argv
+                expected_err = expected_err.replace(marker, value)
+            assert (code, normalize_display_fingerprint(captured.out), captured.err) == (case["exit"], expected, expected_err), argv
         assert snapshot_content(snapshot) == before
 
 
 @pytest.mark.parametrize("mutation", ["cold-show", "flow-only-check"])
 def test_frozen_cli_detects_command_regressions(git_repo, monkeypatch, capsys, mutation):
     """ogy-pmla: Frozen bytes reject regressions hidden by warmed or identity-cached inputs."""
-    module = cli_module.cli_show if mutation == "cold-show" else cli_module.cli_check
-    invoke = module.invoke
+    module, name = (cli_show, "render") if mutation == "cold-show" else (cli_check, "body")
+    original = getattr(module, name)
 
-    def broken(snapshot, args, baseline=None):
-        if mutation == "cold-show" and snapshot.effective_view is None:
-            return 4
-        if mutation == "flow-only-check" and args.ready:
-            entries = snapshot.entries
-            snapshot.entries = {key: value for key, value in entries.items() if key.startswith("flow/")}
-            try:
-                return invoke(snapshot, args, baseline)
-            finally:
-                snapshot.entries = entries
-        return invoke(snapshot, args, baseline)
+    def broken_show(snapshot, view, address, where):
+        return None if snapshot.effective_view is None else original(snapshot, view, address, where)
 
-    monkeypatch.setattr(module, "invoke", broken)
+    def broken_check(out, snapshot, ready):
+        if not ready:
+            return original(out, snapshot, ready)
+        entries = snapshot.entries
+        snapshot.entries = {key: value for key, value in entries.items() if key.startswith("flow/")}
+        try:
+            return original(out, snapshot, ready)
+        finally:
+            snapshot.entries = entries
+
+    monkeypatch.setattr(module, name, broken_show if mutation == "cold-show" else broken_check)
     with pytest.raises(AssertionError):
         test_frozen_cli_output(git_repo, monkeypatch, capsys, "delegate-handled")
 
 
 def test_frozen_readers_check_every_cold_command(monkeypatch, tmp_path):
     """ogy-pmla: Each command checks cold input and receives every derived mutation."""
-    checker = cli_module.cli_check.check
+    checker = cli_check.run_checks
     calls = []
 
     def recording(snapshot):
         calls.append(snapshot_content(snapshot))
         return checker(snapshot)
 
-    monkeypatch.setattr(cli_module.cli_check, "check", recording)
+    monkeypatch.setattr(cli_check, "run_checks", recording)
     frozen_readers(monkeypatch)
     source = PROJECT / "tests/fixtures/v3/delegate-handled/entries"
     root = copy_frozen_fixture(source, tmp_path / "private")
-    loader = cli_module.load
+    loader = verb_run.load
 
     def private_load(path, **kwargs):
         assert path == root and path != source
         return loader(path, **kwargs)
 
-    monkeypatch.setattr(cli_module, "load", private_load)
-    first = cli_module.load(root, revision=".", repository=None)
-    second = cli_module.load(root, revision=".", repository=None)
+    monkeypatch.setattr(verb_run, "load", private_load)
+    first = verb_run.load(root, revision=".", repository=None)
+    second = verb_run.load(root, revision=".", repository=None)
     assert first is not second
     assert first.effective_view is second.effective_view is None
-    expected = cli_module.cli_check.check(first)
-    assert cli_module.cli_check.check(second) == expected
+    expected = cli_check.run_checks(first)
+    assert cli_check.run_checks(second) == expected
     assert len(calls) == 2
     assert first.effective_view is not None and second.effective_view is not None
     assert first.answer_source is not None and second.answer_source is not None
-    cli_module.cli_check.check(first)
+    cli_check.run_checks(first)
     assert len(calls) == 3
     first.entries = {key: value for key, value in first.entries.items() if key.startswith("flow/")}
-    assert cli_module.cli_check.check(first) == checker(deepcopy(first))
+    assert cli_check.run_checks(first) == checker(deepcopy(first))
     assert len(calls) == 4
-    cold = cli_module.load(root, revision=".", repository=None)
+    cold = verb_run.load(root, revision=".", repository=None)
     assert cold.effective_view is cold.answer_source is None
     assert len(cold.entries) > len(first.entries)
 
 
 def test_frozen_cli_detects_checker_mutation_after_findings(git_repo, monkeypatch, capsys):
     """ogy-pmla: Readiness sees checker side effects even when findings are unchanged."""
-    checker = cli_module.cli_check.check
+    checker = cli_check.run_checks
     calls = []
 
     def broken(snapshot):
@@ -187,7 +190,7 @@ def test_frozen_cli_detects_checker_mutation_after_findings(git_repo, monkeypatc
             snapshot.entries = {key: value for key, value in snapshot.entries.items() if not key.startswith("flow/")}
         return findings
 
-    monkeypatch.setattr(cli_module.cli_check, "check", broken)
+    monkeypatch.setattr(cli_check, "run_checks", broken)
     with pytest.raises(AssertionError):
         test_frozen_cli_output(git_repo, monkeypatch, capsys, "delegate-handled")
 
@@ -195,7 +198,7 @@ def test_frozen_cli_detects_checker_mutation_after_findings(git_repo, monkeypatc
 @pytest.mark.parametrize("mutation", ["delete", "directory", "symlink", "replace-directory"])
 def test_frozen_cli_detects_checker_deleting_flow_on_disk(git_repo, monkeypatch, capsys, mutation):
     """ogy-fslp: Shared loading must not hide a checker deleting working-copy input."""
-    checker = cli_module.cli_check.check
+    checker = cli_check.run_checks
     deleted = []
 
     def broken(snapshot):
@@ -216,7 +219,7 @@ def test_frozen_cli_detects_checker_deleting_flow_on_disk(git_repo, monkeypatch,
             deleted.append(path)
         return findings
 
-    monkeypatch.setattr(cli_module.cli_check, "check", broken)
+    monkeypatch.setattr(cli_check, "run_checks", broken)
     if mutation == "replace-directory":
         original_copy = copy_frozen_fixture
 
@@ -305,10 +308,10 @@ def test_selected_revision_ignores_checkout_symlink_target(selected_repo, tmp_pa
     assert run(["show", "area/constitution", "entries", "--repo", str(repo), "--rev", "HEAD"]) == 0
     assert capsys.readouterr().out.startswith(f"# snapshot: {sha} | format: ogy-v3\n")
     assert run(["check", str(outside), "--repo", str(repo), "--rev", "HEAD"]) == 2
-    assert "snapshot target outside repository" in capsys.readouterr().out
+    assert "snapshot target outside repository" in capsys.readouterr().err
     commit(repo, "saved directory is a symlink")
     assert run(["check", "entries", "--repo", str(repo), "--rev", "HEAD"]) == 3
-    assert "snapshot directory entries is not a tree (mode 120000)" in capsys.readouterr().out
+    assert "snapshot directory entries is not a tree (mode 120000)" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("kind", ["missing", "file", "non-repository"])
@@ -321,20 +324,16 @@ def test_invalid_repository_is_refused(tmp_path, monkeypatch, capsys, kind):
         target.mkdir()
     monkeypatch.chdir(tmp_path)
     assert run(["check", ".", "--repo", str(target)]) == 3
-    output = capsys.readouterr().out
+    output = capsys.readouterr().err
     assert "repository unavailable:" in output and str(target) in output
 
 
-@pytest.mark.parametrize("command", [[], ["check"], ["show", "area/constitution"], ["put"]])
+@pytest.mark.parametrize("command", [["check"], ["show", "area/constitution"], ["put"]])
 def test_repository_flag_help_and_strict_parsing(command, capsys):
     """Given each command, help exposes --repo and unknown flags still fail argument parsing."""
-    with pytest.raises(SystemExit) as exited:
-        run([*command, "--help"])
-    assert exited.value.code == 0
+    assert run([*command, "--help"]) == 0
     assert "--repo" in capsys.readouterr().out
-    with pytest.raises(SystemExit) as exited:
-        run([*(command or ["check"]), ".", "--preview", "--file", "batch.json", "--nonexistent"])
-    assert exited.value.code == 2
+    assert run([*(command or ["check"]), ".", "--preview", "--file", "batch.json", "--nonexistent"]) == 2
     assert "unrecognized arguments:" in capsys.readouterr().err
 
 
@@ -361,7 +360,7 @@ def test_selected_repository_refuses_outside_target(selected_repo, tmp_path, cap
     copytree(PROJECT / "tests/fixtures/v3/pet-shop/entries", outside)
     directory = str(outside) if spelling == "absolute" else f"../{outside.name}"
     assert run(["show", "flow/launch", directory, "--repo", str(repo), "--rev", revision]) == (3 if revision == "." else 2)
-    assert "outside repository" in capsys.readouterr().out
+    assert "outside repository" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("explicit", [False, True])
@@ -385,7 +384,7 @@ def test_working_snapshot_refuses_external_symlinks(selected_repo, tmp_path, mon
     monkeypatch.chdir(repo)
     flags = ["--repo", str(repo)] if explicit else []
     assert run(["check", "entries", *flags]) == 3
-    assert "outside repository" in capsys.readouterr().out
+    assert "outside repository" in capsys.readouterr().err
 
 
 def main_working_files(root, revision, snapshot, *, bootstrap=False):
@@ -446,7 +445,7 @@ def test_working_walk_matches_main_selection(git_repo, tmp_path, monkeypatch, ca
     assert run(argv) == (3 if oddity == "external-yaml" else expected)
     actual_output = capsys.readouterr()
     if oddity == "external-yaml":
-        assert "outside repository" in actual_output.out
+        assert "outside repository" in actual_output.err
     else:
         assert actual_output == expected_output
 
@@ -458,30 +457,26 @@ def test_working_walk_matches_main_selection(git_repo, tmp_path, monkeypatch, ca
         (["check", "."], 0),
         (["check", ".", "extra"], 2),
         (["check", "--rev", "HEAD", "."], 0),
-        (["--rev", "HEAD", "check", "."], 2),
+        (["--rev", "HEAD", "check", "."], 0),
         (["show"], 2),
         (["show", "flow/launch"], 0),
         (["show", "flow/launch", ".", "extra"], 2),
         (["show", "--rev", "HEAD", "flow/launch", "."], 0),
-        (["--rev", "HEAD", "show", "flow/launch", "."], 2),
-        (["--rev", "HEAD", "show", "--", "--repo", "."], 2),
+        (["--rev", "HEAD", "show", "flow/launch", "."], 0),
+        (["--rev", "HEAD", "show", "--", "--repo", "."], 4),
         (["put", "--preview", "--file", "/dev/null"], 2),
         (["put", ".", "--preview", "--file", "/dev/null"], 3),
         (["put", ".", "extra", "--preview", "--file", "/dev/null"], 2),
         (["put", "--rev", "HEAD", ".", "--file", "/dev/null", "--preview"], 3),
-        (["--rev", "HEAD", "put", ".", "--preview", "--file", "/dev/null"], 2),
+        (["--rev", "HEAD", "put", ".", "--preview", "--file", "/dev/null"], 3),
     ],
 )
 def test_without_repository_argument_parsing_matches_main(argv, expected, monkeypatch, git_repo):
-    """ogy-ciho: Missing directories, extra arguments and flag order retain origin/main's parse exits."""
+    """ogy-ciho: Missing directories and extra arguments are usage errors; the shared flags stand before or after the command."""
     root = copytree(PROJECT / "tests/fixtures/v3/pet-shop/entries", git_repo / "entries")
     commit(git_repo, "argument parsing fixture")
     monkeypatch.chdir(root)
-    try:
-        actual = run(argv)
-    except SystemExit as error:
-        actual = error.code
-    assert actual == expected
+    assert run(argv) == expected
 
 
 @pytest.mark.parametrize("revision", [".", "HEAD"])
@@ -491,4 +486,4 @@ def test_bare_repository_is_refused(selected_repo, tmp_path, capsys, revision):
     bare = tmp_path.with_name(tmp_path.name + "-bare.git")
     run_git(tmp_path, "clone", "--bare", str(repo), str(bare), ambient=os.environ)
     assert run(["check", ".", "--repo", str(bare), "--rev", revision]) == 3
-    assert "must be run in a work tree" in capsys.readouterr().out
+    assert "must be run in a work tree" in capsys.readouterr().err

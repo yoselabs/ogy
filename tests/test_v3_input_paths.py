@@ -51,7 +51,7 @@ BATCH_FREE_ARGUMENTS = {
 
 
 def subparser(name: str) -> argparse.ArgumentParser:
-    action = next(a for a in cli.parser()._actions if isinstance(a, argparse._SubParsersAction))
+    action = next(a for a in cli.build().parser(prog="ogy")._actions if isinstance(a, argparse._SubParsersAction))
     parser: argparse.ArgumentParser = action.choices[name]
     return parser
 
@@ -123,7 +123,7 @@ def test_a_path_the_help_documents_is_tested(capsys):
     assert "stdin" not in " ".join(subparser("find").format_help().lower().split())
     assert not file_options("locks")  # Account metadata is selected by OGY_V3_LOCK_HOME, never by an input file.
     assert "stdin" not in " ".join(subparser("locks").format_help().lower().split())
-    assert set(cli.MODULES) == {"check", "show", "put", "review", "find", "answer", "locks"}, (
+    assert {tool.name for tool in cli.app().build_tools()} == {"check", "show", "put", "review", "find", "answer", "locks"}, (
         "a verb was added: test every input path its help documents here (answer: ogy-tk6v)"
     )
 
@@ -135,7 +135,7 @@ def test_put_refuses_a_dash_file_cleanly_while_standard_input_is_undocumented(tm
     monkeypatch.setattr(sys, "stdin", io.StringIO("[]"))  # offered, and never read
     before = tree(root)
     assert run(["put", str(root), "--preview", "--file", "-"]) == 3
-    assert "R1 batch" in capsys.readouterr().out
+    assert "R1 batch" in capsys.readouterr().err
     assert sys.stdin.tell() == 0  # not read
     assert tree(root) == before
 
@@ -153,5 +153,5 @@ def test_answer_reads_a_choice_file_before_checking_speaker_authority(tmp_path, 
         any_yaml.replace(path, choices)
     before = tree(root)
     assert run(["answer", str(root), "--file", str(path), "--seen", display.fingerprint]) == 3
-    assert "missing displayed authority" in capsys.readouterr().out
+    assert "missing displayed authority" in capsys.readouterr().err
     assert tree(root) == before

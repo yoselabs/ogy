@@ -175,7 +175,7 @@ The blueprint renders `docs/agents/` whole from the any-knowledge templates; the
   and commits); decisions are `decision` entries (`just ogy find docs/kb <words>`, `just ogy show <address> docs/kb`); write with
   `just ogy put` and `answer`; never edit the YAML by hand; `just ogy check docs/kb` before handing over. Draft a decision as a
   proposal; only the owner answers.
-- Layers (import-linter, `[tool.importlinter]` in `pyproject.toml`, `just arch`): entry (`ogy.__main__`, `ogy.entry`) -> adapter (`ogy.mcp_server`, the only module importing fastmcp, mcp, argparse_mcp) -> CLI (`ogy.cli`) -> the verb modules (`ogy.cli_*`) -> the other `ogy.*` modules (acyclic siblings). A new module is placed in the map on purpose; the MCP contract is `tests/contracts/test_v3_tool_list.py`.
+- Layers (import-linter, `[tool.importlinter]` in `pyproject.toml`, `just arch`): entry (`ogy.__main__`, `ogy.entry`) -> adapter (`ogy.mcp_server`, the only module importing fastmcp, mcp) -> CLI (`ogy.cli`: one `verbs.App`, read by the CLI and by MCP) -> the verb modules (`ogy.cli_*`, each verb declared once with `verbs.read` or `verbs.write`) -> the other `ogy.*` modules (acyclic siblings). A new module is placed in the map on purpose; the MCP contract is `tests/contracts/test_v3_tool_list.py`.
 - bd in a git worktree resolves the main checkout's `.beads`, not the worktree's, unless `BEADS_DIR` is set
   (`BEADS_DIR=<worktree>/.beads bd ...`); check with `bd where` before the first write. `bd config set` edits the tracked
   `.beads/config.yaml`; a `git checkout` silently reverts it. Every bead still to be started needs acceptance criteria
@@ -205,7 +205,6 @@ Read a file below when its trigger applies, not before.
 | [docs/agents/writing-for-agents.md](docs/agents/writing-for-agents.md) | before writing text an agent reads: AGENTS.md, docs/agents, a skill, a prompt, a helper's brief |
 | [docs/agents/python.md](docs/agents/python.md) | before writing or changing python code |
 | [docs/agents/shell.md](docs/agents/shell.md) | before writing or changing shell code |
-| [docs/agents/mcp.md](docs/agents/mcp.md) | before writing or changing mcp code |
 
 Run `/blueprint` to audit this repo's setup; it changes nothing until the owner says yes.
 <!-- blueprint:end -->

@@ -410,7 +410,7 @@ def test_ready_shop_follows_only_live_decision_options(answered, monkeypatch, ca
     paths = dependency_paths(snapshot, "flow/launch")
     assert ("parameter/obsolete" in paths) == (not answered)
     assert "parameter/hold" in paths
-    monkeypatch.setattr("ogy.cli.load", lambda *args, **kwargs: snapshot)
+    monkeypatch.setattr("ogy.verb_run.load", lambda *args, **kwargs: snapshot)
     assert run(["check", ".", "--ready", "flow/launch"]) == int(not answered)
     output = capsys.readouterr().out
     assert any(line.startswith("C6a parameter/obsolete") for line in output.splitlines()) == (not answered)

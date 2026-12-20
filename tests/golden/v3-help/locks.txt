@@ -1,12 +1,19 @@
-usage: ogy locks [-h] [--older-than SECONDS] [--dry-run] {prune}
+usage: ogy locks [-h] [--older-than OLDER_THAN] [--dry-run | --no-dry-run] [--repo REPO]
+                 [--rev REV]
+                 operation
 
 Prune old unheld account lock metadata. Stop older ogy binaries before the first prune.
 
 positional arguments:
-  {prune}
+  operation             the maintenance to run
 
 options:
   -h, --help            show this help message and exit
-  --older-than SECONDS  minimum file age; default: 86400 seconds; 0 includes freshly used files
-  --dry-run             preserve metadata; briefly takes exclusive locks and can transiently cause
+  --older-than OLDER_THAN
+                        minimum file age in seconds; default: 86400; 0 includes freshly used files
+  --dry-run, --no-dry-run
+                        preserve metadata; briefly takes exclusive locks and can transiently cause
                         busy results
+  --repo REPO           discover from this directory (symlinks resolved); default: current
+                        directory
+  --rev REV             read this repository revision; default: working copy (.)

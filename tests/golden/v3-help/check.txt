@@ -1,10 +1,12 @@
-usage: ogy check [-h] [--ready flow/id] [--repo REPO] [--rev REV] directory
+usage: ogy check [-h] [--ready READY] [--repo REPO] [--rev REV] directory
+
+Check a directory of v3 entries: findings and the work that remains. Exit 0 clean, 1 findings.
 
 positional arguments:
-  directory
+  directory      the directory of entries to check
 
 options:
-  -h, --help       show this help message and exit
-  --ready flow/id  claim readiness of this flow and its dependencies
-  --repo REPO      discover from this directory (symlinks resolved)
-  --rev REV        read this repository revision; default: working copy (.)
+  -h, --help     show this help message and exit
+  --ready READY  claim readiness of this flow and its dependencies (flow/id)
+  --repo REPO    discover from this directory (symlinks resolved); default: current directory
+  --rev REV      read this repository revision; default: working copy (.)

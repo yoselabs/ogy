@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sys
 from typing import TYPE_CHECKING, cast
 
 import any_yaml
@@ -21,12 +20,25 @@ if TYPE_CHECKING:
 CORRUPT_BASE = "Integrity corrupt; no trustworthy base. Affected scope is named above.\n"
 
 
-def print_findings(findings: Iterable[Finding], *, corrupt: bool = False) -> None:
+class Out:
+    """The text a verb prints, collected: a verb answers with it, nothing is written to the process's streams."""
+
+    def __init__(self) -> None:
+        self._parts: list[str] = []
+
+    def write(self, text: str) -> None:
+        self._parts.append(text)
+
+    def text(self) -> str:
+        return "".join(self._parts)
+
+
+def print_findings(findings: Iterable[Finding], out: Out, *, corrupt: bool = False) -> None:
     """Each finding on its line with its details; `corrupt` ends with the footer that says the base cannot be trusted."""
     for finding in findings:
-        sys.stdout.write(finding.line() + finding.details() + "\n")
+        out.write(finding.line() + finding.details() + "\n")
     if corrupt:
-        sys.stdout.write(CORRUPT_BASE)
+        out.write(CORRUPT_BASE)
 
 
 def plain_value(text: str) -> Value:

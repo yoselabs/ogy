@@ -27,7 +27,7 @@ def test_direct_revision_refused_before_blob_reads(git_repo, monkeypatch, capsys
     monkeypatch.chdir(git_repo)
     batches = blob_batches(monkeypatch)
     assert run(["check", spelling, "--repo", str(git_repo), "--rev", "HEAD"]) == 3
-    output = capsys.readouterr().out
+    output = capsys.readouterr().err
     assert str(base / "entries") in output
     assert "move" in output or "create" in output
     assert batches == []
@@ -67,7 +67,7 @@ def test_selected_fifo_is_refused_without_opening(tmp_path, monkeypatch, capsys)
 
     monkeypatch.setattr(Path, "open", guarded)
     assert run(["check", str(root)]) == 3
-    assert "not a regular file" in capsys.readouterr().out
+    assert "not a regular file" in capsys.readouterr().err
 
 
 def test_recovery_refuses_sibling_destination(tmp_path, capsys):
@@ -78,7 +78,7 @@ def test_recovery_refuses_sibling_destination(tmp_path, capsys):
     record = UndoRecord({sibling: UndoImage((b"old sibling", 0o644), None)}, set(), set(), {}, set())
     retain_undo(root, record)
     assert run(["check", str(root)]) == 3
-    assert "outside canonical base" in capsys.readouterr().out
+    assert "outside canonical base" in capsys.readouterr().err
     assert sibling.read_bytes() == b"independent sibling"
 
 
@@ -96,7 +96,7 @@ def test_dangling_storage_links_never_bootstrap_their_targets(tmp_path, capsys, 
         requested = base if spelling == "base" else base / "entries"
     batch = area_batch(tmp_path / "batch.yml", "work")
     assert run(["put", str(requested), "--file", str(batch)]) == 3
-    output = capsys.readouterr().out
+    output = capsys.readouterr().err
     assert "symlink" in output or "cannot be inspected" in output
     assert not missing.exists()
     assert not (base / "base.yml").exists()

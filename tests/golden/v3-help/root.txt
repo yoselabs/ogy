@@ -1,21 +1,20 @@
-usage: ogy [-h] [--repo REPO] {check,show,put,review,find,answer,locks} ...
+usage: ogy [-h] command ...
 
 V3 requirements checker and candidate writer
 
 positional arguments:
-  {check,show,put,review,find,answer,locks}
-    check               check a directory of v3 entries
-    show                print one v3 entry, or a builder view of the snapshot
-    put                 validate and atomically save a candidate batch
-    review              display unanswered or reopened questions and their fingerprint; store
-                        nothing
-    find                search words or stable ids across live and removed entries and recorded
-                        answers
-    answer              answer a displayed decision or ordered review batch atomically (reply is
-                        merged here)
-    locks               prune old unheld account lock metadata (stop older ogy binaries first)
+  command     a group (its verbs are listed under it) or a command
+    check     Check a directory of v3 entries: findings and the work that remains. Exit 0 clean, 1
+              findings.
+    show      Print one v3 entry, or a builder view of the snapshot.
+    put       Validate and atomically save a candidate batch; with preview, validate it and save
+              nothing.
+    review    Display unanswered or reopened questions and their fingerprint; store nothing.
+    find      Search words or stable ids across live and removed entries and recorded answers.
+    answer    Answer a displayed decision or ordered review batch atomically (reply is merged
+              here).
+    locks     Prune old unheld account lock metadata. Stop older ogy binaries before the first
+              prune.
 
 options:
-  -h, --help            show this help message and exit
-  --repo REPO           discover from this directory (symlinks resolved); default: current
-                        directory
+  -h, --help  show this help message and exit

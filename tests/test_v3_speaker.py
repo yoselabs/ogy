@@ -52,8 +52,7 @@ def test_generated_answer_tool_shares_the_real_speaker_surface(reviewed_answer, 
             tools = await client.list_tools()
             assert "reply" not in {tool.name for tool in tools}
             tool = next(tool for tool in tools if tool.name == "answer")
-            choices = tool.inputSchema["properties"]["by"]["anyOf"]
-            assert next(branch["enum"] for branch in choices if "enum" in branch) == list(speaker.CHOICES)
+            assert tool.inputSchema["properties"]["by"]["enum"] == list(speaker.CHOICES)
             assert "by" not in tool.inputSchema.get("required", [])
             assert tool.annotations is not None and tool.annotations.readOnlyHint is False
             arguments = {"directory": str(root), "decision": "decision/policy", "option": "three", "seen": seen, "said": "Use three days."}
@@ -93,7 +92,7 @@ def test_owner_answer_cannot_claim_delegation(reviewed_answer, capsys, surface):
             )
             == 3
         )
-        assert "owner answers cannot claim delegated authority" in capsys.readouterr().out
+        assert "owner answers cannot claim delegated authority" in capsys.readouterr().err
     else:
 
         async def call():

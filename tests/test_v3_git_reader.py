@@ -16,8 +16,7 @@ from tests.git_spawns import _spawned
 from tests.test_v3_mutations import seed
 from tests.v3_history import retain_loss
 
-from ogy import cli as cli_module
-from ogy import git_reader
+from ogy import git_reader, verb_run
 from ogy import snapshot as snapshot_module
 from ogy.cli import run
 from ogy.snapshot import load
@@ -124,7 +123,7 @@ def test_unsafe_path_precedes_malformed_tree_refusals(git_repo, monkeypatch, cap
     monkeypatch.setattr(git_reader.RealRepo, "try_run", corrupt)
     monkeypatch.chdir(git_repo)
     assert run(["check", str(root), "--rev", "HEAD"]) == 3
-    assert unsafe_repo_path(unsafe) in capsys.readouterr().out
+    assert unsafe_repo_path(unsafe) in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("malformed_root", [False, True])
@@ -141,7 +140,7 @@ def test_missing_directory_retains_four_calls_and_unavailable_diagnostic(committ
     monkeypatch.setattr(git_reader.RealRepo, "try_run", corrupt)
     calls = _spawned(monkeypatch)
     assert run(["check", "tests/fixtures/v3/pet-shop/entries/parameter/missing", "--rev", "HEAD"]) == 3
-    assert "entry directory unavailable at revision: HEAD" in capsys.readouterr().out
+    assert "entry directory unavailable at revision: HEAD" in capsys.readouterr().err
     assert len(calls) == 4, calls
 
 
@@ -260,13 +259,13 @@ def test_reads_resolve_authoritative_ancestor_entries(git_repo, monkeypatch, cap
         assert (code, output) == (0, expected)
     else:
         assert code == 3
-        assert output.out.startswith("R1 ")
+        assert output.err.startswith("R1 ")
         if "symlink" in fault:
-            assert f"not a regular blob (mode 120000) at requested revision HEAD (commit {sha})" in output.out
+            assert f"not a regular blob (mode 120000) at requested revision HEAD (commit {sha})" in output.err
         elif fault == "unavailable":
-            assert f"git cat-file: unavailable blob {'0' * 40}" in output.out
+            assert f"git cat-file: unavailable blob {'0' * 40}" in output.err
         else:
-            assert "snapshot file unavailable: entries/parameter/hold.yml" in output.out
+            assert "snapshot file unavailable: entries/parameter/hold.yml" in output.err
 
 
 def test_literal_root_listing_retains_malformed_immediate_paths(git_repo, monkeypatch, capsys):
@@ -285,7 +284,7 @@ def test_literal_root_listing_retains_malformed_immediate_paths(git_repo, monkey
 
     monkeypatch.setattr(git_reader.RealRepo, "try_run", corrupt)
     assert run(["check", str(root), "--rev", "HEAD", "--repo", str(git_repo)]) == 3
-    output = capsys.readouterr().out
+    output = capsys.readouterr().err
     assert output.startswith("R1 ")
     assert f"git: malformed entry name in tree {sha}" in output
 
@@ -348,7 +347,8 @@ def test_blob_replies_keep_validated_object_identity(committed_shop, monkeypatch
 
     monkeypatch.setattr(git_reader.RealRepo, "try_run", corrupt)
     assert run(["check", "tests/fixtures/v3/pet-shop/entries", "--rev", "HEAD"]) == (0 if damage == "reordered" else 3)
-    output = capsys.readouterr().out
+    captured = capsys.readouterr()
+    output = captured.out if damage == "reordered" else captured.err
     if damage != "reordered":
         assert output.startswith("R1 ")
     if damage in {"forged", "duplicate"}:
@@ -415,7 +415,7 @@ def test_malformed_ancestor_tree_keeps_main_integrity_refusal(git_repo, monkeypa
     commit_sha = run_git(git_repo, "commit-tree", top, "-m", "duplicate empty subtrees", ambient=os.environ).strip()
     monkeypatch.chdir(git_repo)
     assert run(["check", str(root), "--rev", commit_sha]) == 3
-    output = capsys.readouterr().out
+    output = capsys.readouterr().err
     assert output.startswith("R1 ")
     diagnostic = "malformed entry name in tree" if damage == "duplicate-empty" else "malformed tree entry in"
     assert f"git: {diagnostic} {broken}" in output
@@ -471,7 +471,8 @@ def test_revision_check_batches_ledgers_without_calls_per_area(git_repo, monkeyp
     calls = _spawned(monkeypatch)
     batches = blob_batches(monkeypatch)
     assert run(["check", str(root), "--rev", "HEAD"]) == (3 if homes else 0)
-    output = capsys.readouterr().out
+    captured = capsys.readouterr()
+    output = captured.err if homes else captured.out
     assert "snapshot:" in output
     assert ("reserved" in output) is bool(homes)
     assert_snapshot_calls(calls, batches, 13 + bool(homes))
@@ -493,7 +494,7 @@ def test_revision_check_refuses_shelf_unsafe_entry_paths(committed_shop, monkeyp
 
     monkeypatch.setattr(git_reader.RealRepo, "try_run", tree_with_unsafe_entry)
     assert run(["check", "tests/fixtures/v3/pet-shop/entries", "--rev", "HEAD"]) == 3
-    output = capsys.readouterr().out
+    output = capsys.readouterr().err
     assert output.startswith("R1 ")
     assert unsafe_repo_path(f"tests/fixtures/v3/pet-shop/entries/area/{name}") in output
 
@@ -714,7 +715,7 @@ def test_head_removal_evidence_is_checked_before_preview_and_between_cli_calls(g
     assert run(["put", str(root), "--file", str(batch), "--preview", *options]) == 3
     assert run(["check", str(root), *options]) == 3
     assert run(["put", str(root), "--file", str(batch), *options]) == 3
-    assert "HEAD" in capsys.readouterr().out
+    assert "HEAD" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("qualified", [False, True])
@@ -739,7 +740,7 @@ def test_nested_base_uses_its_own_committed_removal_evidence(tmp_path, monkeypat
 
     monkeypatch.setattr(git_reader, "repository_root", discover)
     monkeypatch.setattr(snapshot_module, "repository_root", discover)
-    monkeypatch.setattr(cli_module, "repository_root", discover)
+    monkeypatch.setattr(verb_run, "repository_root", discover)
     monkeypatch.setattr(git_reader.RevisionReader, "open", revision)
     monkeypatch.chdir(inner if caller == "inner" else outer)
     options = ["--repo", str(outer)] if caller == "explicit-outer" else []
@@ -751,4 +752,4 @@ def test_nested_base_uses_its_own_committed_removal_evidence(tmp_path, monkeypat
     assert run(["check", str(root), *options]) == 3
     assert run(["put", str(root), "--file", str(batch), "--preview", *options]) == 3
     assert run(["put", str(root), "--file", str(batch), *options]) == 3
-    assert "HEAD" in capsys.readouterr().out
+    assert "HEAD" in capsys.readouterr().err

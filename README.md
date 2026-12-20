@@ -35,7 +35,7 @@ Read [docs/thoughts/v3-capture-quickstart.md](docs/thoughts/v3-capture-quickstar
 
 ## Where the code lives
 
-ogy holds business logic: kinds, checks, decisions, answers and their history. Technical details live in [shelf](https://github.com/yoselabs/shelf) packages: Git access (`git-porcelain`), YAML (`any-yaml`), hashes (`content-digest`), MCP tools (`argparse-mcp` on FastMCP 3), atomic writes (`atomic-io`) and the write lock (`process-lock`). `test-reach` is a dev dependency with pytest. The banned-api table in `pyproject.toml` bans the raw libraries in `src`.
+ogy holds business logic: kinds, checks, decisions, answers and their history. Technical details live in [shelf](https://github.com/yoselabs/shelf) packages: Git access (`git-porcelain`), YAML (`any-yaml`), hashes (`content-digest`), the CLI and MCP tools from one declaration per verb (`verbs` and `verb-cli` on FastMCP 3), atomic writes (`atomic-io`) and the write lock (`process-lock`). `test-reach` is a dev dependency with pytest. The banned-api table in `pyproject.toml` bans the raw libraries in `src`.
 
 ## Develop
 

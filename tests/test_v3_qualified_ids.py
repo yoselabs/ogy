@@ -106,7 +106,7 @@ def test_acceptance_fill_inheritance_keeps_its_full_ancestry(tmp_path, monkeypat
         batch_file = tmp_path / "batch.yml"
         any_yaml.replace(batch_file, literal_data(cast("Value", members)))
         assert run(["put", str(root), "--preview", "--file", str(batch_file)]) == (0 if accepted else 3)
-        assert ("R1 " in capsys.readouterr().out) is not accepted
+        assert ("R1 " in capsys.readouterr().err) is not accepted
     assert source == before
 
 
@@ -196,7 +196,7 @@ def test_missing_reviewed_identity_refuses_without_allocation(tmp_path, monkeypa
         path = tmp_path / "batch.yml"
         any_yaml.replace(path, members)
         assert run(["put", str(root), "--preview", "--file", str(path)]) == 3
-        assert "R1 " in capsys.readouterr().out
+        assert "R1 " in capsys.readouterr().err
 
 
 def test_ordinary_anonymous_creations_keep_their_existing_ids():

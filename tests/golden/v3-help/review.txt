@@ -1,16 +1,19 @@
-usage: ogy review [-h] [--cards decision/id [decision/id ...] | --all] [--fills FILLS]
+usage: ogy review [-h] [--cards CARDS [CARDS ...]] [--all | --no-all] [--fills FILLS]
                   [--repo REPO] [--rev REV]
                   [directory]
 
+Display unanswered or reopened questions and their fingerprint; store nothing.
+
 positional arguments:
-  directory
+  directory             the directory of entries to review; default: current directory
 
 options:
   -h, --help            show this help message and exit
-  --cards decision/id [decision/id ...]
-                        review exactly these cards, in this order
-  --all                 include settled questions
+  --cards CARDS [CARDS ...]
+                        review exactly these cards (decision/id), in this order
+  --all, --no-all       include settled questions
   --fills FILLS         YAML/JSON decision-to-fill-name mappings; review the bound values before
                         answering
-  --repo REPO           discover from this directory (symlinks resolved)
+  --repo REPO           discover from this directory (symlinks resolved); default: current
+                        directory
   --rev REV             read this repository revision; default: working copy (.)

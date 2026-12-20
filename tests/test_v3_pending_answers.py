@@ -303,9 +303,7 @@ def test_cli_pending_note_and_file_exclusion(tmp_path, capsys):
     args = ["answer", str(root), "--seen", seen, "--said", "Three days if reminders work.", "--by", "owner"]
     for flag in (["--pending"], ["--note", "Hesitant."]):
         before = files(root)
-        with pytest.raises(SystemExit) as error:
-            run([*args, "--file", str(tmp_path / "unused.yml"), *flag])
-        assert error.value.code == 2
+        assert run([*args, "--file", str(tmp_path / "unused.yml"), *flag]) == 2
         assert files(root) == before
     assert run([*args, "decision/policy", "three", "--pending", "--note", "Reminders first."]) == 0
     snapshot = load(root)

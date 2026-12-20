@@ -6,8 +6,8 @@ from multiprocessing import get_context
 from pathlib import Path
 
 import pytest
-from fastmcp.exceptions import ToolError
 from tests.conftest import init_repo
+from tests.mcp_calls import refused
 from tests.test_v3_history import event
 from tests.test_v3_publication_layout import area_batch
 from tests.test_v3_writer import contents
@@ -82,7 +82,7 @@ def test_legacy_refusal_preserves_files_without_opening_them(tmp_path, monkeypat
     if operation == "put":
         args.extend(["--file", str(batch)])
     assert run(args) == 3
-    output = capsys.readouterr().out
+    output = capsys.readouterr().err
     assert str(base / "entries") in output
     assert "move" in output or "create" in output
     if shape in {"unrelated", "markerless"}:
@@ -109,7 +109,7 @@ def test_old_direct_undo_is_never_replayed(tmp_path, monkeypatch, capsys, operat
     if operation == "put":
         args.extend(["--file", str(batch)])
     assert run(args) == 3
-    assert "previous ogy binary" in capsys.readouterr().out
+    assert "previous ogy binary" in capsys.readouterr().err
     assert journal.read_bytes() == b"old absolute undo paths must never be decoded"
     assert contents(base) == {}
 
@@ -118,7 +118,7 @@ def test_old_direct_undo_is_never_replayed(tmp_path, monkeypatch, capsys, operat
 def test_reserved_base_name_refused(tmp_path, capsys, suffix):
     batch = area_batch(tmp_path / "batch.yml", "work")
     assert run(["put", str(tmp_path / suffix), "--file", str(batch)]) == 3
-    assert "reserved" in capsys.readouterr().out
+    assert "reserved" in capsys.readouterr().err
     assert not (tmp_path / "entries").exists()
 
 
@@ -272,7 +272,7 @@ def test_history_only_parent_refuses_nested_put_without_changing_parent(tmp_path
     before = contents(base)
     batch = area_batch(tmp_path / "work.yml", "work")
     assert run(["put", str(base / "entries/notes"), "--file", str(batch)]) == 3
-    output = capsys.readouterr().out
+    output = capsys.readouterr().err
     assert str(base / "entries") in output and "nested" in output
     assert contents(base) == before
     assert run(["check", str(base)]) == 0
@@ -287,7 +287,7 @@ def test_a_directory_named_like_the_parent_envelope_is_refused(tmp_path, capsys,
     before = contents(base)
     batch = area_batch(tmp_path / "work.yml", "work")
     assert run(["put", str(base / spelling), "--file", str(batch)]) == 3
-    assert "envelope file" in capsys.readouterr().out
+    assert "envelope file" in capsys.readouterr().err
     assert contents(base) == before
     assert run(["check", str(base)]) == 0
     assert run(["put", str(base / "entries"), "--file", str(batch)]) == 0
@@ -372,8 +372,7 @@ def test_http_entries_pin_agrees_for_read_and_write(tmp_path, top_is_entries):
         server = build_v3(root)
         for tool, args in [("show", {"view": "context"}), ("put", {"directory": ".", "file": str(batch)})]:
             if top_is_entries:
-                with pytest.raises(ToolError, match="outside repository"):
-                    await server.call_tool(tool, args)
+                assert "outside repository" in await refused(server, tool, args)
             else:
                 result = await server.call_tool(tool, args)
                 assert result.structured_content is not None

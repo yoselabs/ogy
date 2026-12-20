@@ -229,7 +229,7 @@ def test_context_lists_effective_and_pending_principle(effective_pending_princip
 def test_diff_against_invalid_revision_is_a_usage_error(shop, capsys):
     """A revision naming a tree is exit 2 with a message, never a traceback."""
     assert run(["show", "--view", "diff", "--against", "HEAD^{tree}", str(shop)]) == 2
-    assert capsys.readouterr().out
+    assert capsys.readouterr().err
 
 
 @pytest.mark.parametrize(
@@ -249,9 +249,7 @@ def test_diff_against_invalid_revision_is_a_usage_error(shop, capsys):
 )
 def test_views_refuse_wrong_arguments(argv, capsys):
     """Each view needs exactly its arguments; a missing or surplus one is a usage error (exit 2)."""
-    with pytest.raises(SystemExit) as exited:
-        run(argv)
-    assert exited.value.code == 2
+    assert run(argv) == 2
     capsys.readouterr()
 
 
@@ -266,7 +264,7 @@ def test_schema_reads_no_snapshot(tmp_path, capsys):
 def test_impact_of_missing_entry_exits_4(shop, capsys):
     """Impact of an address the snapshot lacks is not found (exit 4)."""
     assert run(["show", "--view", "impact", "pain/nothing", str(shop)]) == 4
-    assert "not found: pain/nothing" in capsys.readouterr().out
+    assert "not found: pain/nothing" in capsys.readouterr().err
 
 
 def test_impact_keeps_unknown_in_a_mixed_reason_list(shop):
@@ -337,7 +335,7 @@ def test_schema_with_an_explicit_revision_is_validated(tmp_path, capsys):
     where = ["--repo", str(tmp_path)]
     for rev in (["--rev", "no-such-revision"], ["--rev=no-such-revision"]):
         assert run(["show", "--view", "schema", "pain", str(tmp_path / "shop"), *where, *rev]) == 3
-        assert "kind pain" not in capsys.readouterr().out
+        assert "kind pain" not in capsys.readouterr().err
     for rev in (["--rev", "."], ["--rev=."], ["--rev", "HEAD"]):
         assert run(["show", "--view", "schema", "pain", str(tmp_path / "shop"), *where, *rev]) == 0
         assert "kind pain" in capsys.readouterr().out
