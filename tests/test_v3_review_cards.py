@@ -49,7 +49,12 @@ def test_sparse_review_golden_keeps_current_meaning_and_all_alternatives():
         == """# snapshot: . | format: ogy-v3
 constitution: area/constitution
 Local trust: history does not authenticate the speaker.
-1. decision/hold: "How long is a hold?"
+1. "How long is a hold?"
+  - "Three days" [proposed]
+  - "Five days"
+  Why: "Release stock sooner."
+  Details:
+  Card: decision/hold
   Reopened:
     "proposal/three"
   Common effects: none
@@ -71,7 +76,7 @@ Local trust: history does not authenticate the speaker.
       Recorded interaction:
         at: "2026-12-14T12:00:00+00:00"
         base: {"parameter/hold": {"area": "shop", "id": "hold", "kind": "parameter", "unit": "days", "value": 5}}
-        binding: "e3110be88aa031060c5e680d03c42f0bc7dfb4d25e27cbbcbde716d5329ce65e"
+        binding: "29d7ac13905cdea2abacff2f68998201cb826b5e9a537d9a56cab58ab04ff901"
         by: "owner"
         choice: {"decision": "decision/hold", "option": "five"}
         condition: "effective"
@@ -79,7 +84,7 @@ Local trust: history does not authenticate the speaker.
         said: "Use the selected option."
         supersedes: []
         where: "unknown"
-      Receipt fingerprint: 8c55d2e808245e6e632c62e43b4cab7c0f859254ef001ce64da2efc1c7ba8447
+      Receipt fingerprint: a83eea4753ca821fdd9f51425e42b2f33abc67d9062150d346e766afe3b963cf
   Pending answers: none
   Authority: {"grants": {}, "owner": "owner"}
   Baselines (effective; switches restore displaced paths; independent fields stay unchanged):
@@ -295,7 +300,7 @@ def test_frozen_t1_review_matches_golden_without_inventing_policy():
     assert "Eventual: flow/worker#outcomes/execute/report" in rendered
     assert "Option poll:" in rendered and "Option notify:" in rendered and "Option bounded-exception:" in rendered
     # Frozen T1 has labels, not handling assignments: the display must not manufacture any.
-    responsibility = rendered.split("2. decision/result-timing:", 1)[0]
+    responsibility = rendered.split("  Card: decision/result-timing", 1)[0]
     assert responsibility.count("Additional effects: none") == 3
 
 
@@ -523,3 +528,18 @@ def test_collapsed_call_recipient_distinguishes_missing_from_literal_absent():
     steps[0]["to"] = "absent"
     changed = replace(snapshot, entries={**snapshot.entries, "flow/launch": Record(flow)})
     assert 'call -> "absent"' in review_cards(changed, ["decision/follow-up"]).render()
+
+
+def test_card_headline_holds_no_id_address_or_backtick_that_details_holds():
+    """decision/lean-card-headline-first: the first block is plain; ids and addresses wait under Details."""
+    snapshot = shop()
+    rendered = review_cards(snapshot, ["decision/hold"]).render()
+    headline, details = rendered.split("  Details:\n", 1)
+    headline = headline.split("Local trust: history does not authenticate the speaker.\n", 1)[1]
+    assert headline.splitlines()[0] == '1. "How long is a hold?"'
+    assert '  - "Three days" [proposed]' in headline
+    assert '  Why: "Release stock sooner."' in headline
+    for token in ("decision/hold", "parameter/hold", "`", "Option three", "Option five", "Reviewed option", "Common effects"):
+        assert token not in headline, token
+    for token in ("  Card: decision/hold", "  Option three:", "    Reviewed option:", "  Common effects:"):
+        assert token in details, token
