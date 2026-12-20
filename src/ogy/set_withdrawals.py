@@ -12,6 +12,7 @@ from ogy.fingerprints import fingerprint
 from ogy.history import History
 from ogy.history_chain import head
 from ogy.history_events import read_event
+from ogy.history_moves import rewritten_content
 from ogy.history_write import resolve_history
 from ogy.model import KINDS, Record, Value, record_data, same_literal, shape_error, text_matches, validate_entry
 from ogy.mutations import operation_events, reserve_losses
@@ -115,8 +116,9 @@ def rewritten_forms(snapshot: Snapshot, rules: Rules) -> tuple[dict[str, Value],
     """Old fingerprint -> new for every live and retained form of a rewritten entry, with the new forms' content."""
     mapped: dict[str, Value] = {}
     content: dict[str, Record] = {}
+    done = rewritten_content(snapshot.history.stored_events)  # forms an earlier withdrawal rewrote already lead on through it
     olds = [(address, record_data(entry)) for address, entry in snapshot.entries.items()]
-    olds += [(held.address, record_data(held)) for held in snapshot.history.stored_content.values()]
+    olds += [(held.address, record_data(held)) for key, held in snapshot.history.stored_content.items() if key not in done]
     for address, old in olds:
         if (
             address in snapshot.entries
