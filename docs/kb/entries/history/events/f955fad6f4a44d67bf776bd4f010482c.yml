@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 835f695e9119437b868652cadbd45517
+  target: decision/agent-hooks
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/agent-hooks: 212db73ba35cd63757aeebfa6f53d445cff4d251881c3ff38b65eb771facc9c1
+after:
+  decision/agent-hooks:
+reason: 'v1 leftover: its reason is carried by the entry it cited or by a live decision; owner ruled v1 leftovers withdrawn'
+at: '2026-12-20T12:42:57.941804+00:00'

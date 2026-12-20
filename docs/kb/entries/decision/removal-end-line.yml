@@ -3,7 +3,7 @@ kind: decision
 area: removal
 says: Does the end removed of the remove workflow say what `product/removal/decision/what-a-removal-records` answered, a removed item also for what a person agreed to and for answered decisions and their options?
 because:
-- decision/what-a-removal-records
+- pain/silent-drops
 options:
 - id: as-answered
   label: 'Yes: the end names every entry the answer records'

@@ -4,7 +4,7 @@ area: kind-model
 says: "What is the reason of a decision that only heard the owner's sentence: the sentence, a reason owed as unknown, or an invented principle? — Merged rule: A new decision that heard a sentence may carry because unknown, which waits on the side line until answered; the sentence stays in heard as its source, never as its reason."
 because:
 - decision/decision-names-its-reasons
-- decision/from-pain-to-built
+- decision/v3-starter-card
 options:
 - id: heard-is-reason
   label: 'The sentence heard counts as its reason: no because needed when heard is set and its options set a pain or a goal'

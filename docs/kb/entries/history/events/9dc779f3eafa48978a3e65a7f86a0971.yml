@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 5eaae5b1c94e4cbfbc11a8f3f79fd833
+  target: decision/what-a-removal-records
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/what-a-removal-records: 18ca7dcb263047de06af12ad38a27334fe4be955b14ca9e2d437f12b52e83d11
+after:
+  decision/what-a-removal-records:
+reason: 'v1 leftover: its reason is carried by the entry it cited or by a live decision; owner ruled v1 leftovers withdrawn'
+at: '2026-12-20T12:42:57.979878+00:00'

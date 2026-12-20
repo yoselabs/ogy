@@ -12,14 +12,5 @@ options:
 proposal:
   chose: shown-and-work
   why: A reader sees at once that an answer no longer holds, with no search.
-src:
-- location: src/ogy/changed.py#changed_by
-  revision: unknown
-- location: src/ogy/changed.py#work
-  revision: unknown
-- location: src/ogy/show.py#show
-  revision: unknown
-- location: src/ogy/render.py#render_show
-  revision: unknown
 applies_to:
 - term/decision

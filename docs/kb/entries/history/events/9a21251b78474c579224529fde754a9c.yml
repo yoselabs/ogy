@@ -1,0 +1,73 @@
+condition: effective
+supersedes:
+- event: 47bfe5130e514f8280dc4ba21637ca2e
+  target: decision/area-cut-is-measured
+  fields: []
+- event: 16136f13fa8044a2ad18bfeb269494a4
+  target: decision/area-cut-is-measured
+  fields: []
+- event: 1188b63d59194668a113483adaf00352
+  target: decision/area-cut-is-measured
+  fields: []
+- event: 06e987699a524e58a1c9ec6054f38dda
+  target: decision/area-cut-is-measured
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/area-cut-is-measured: 10b47e83f26cdbd63eee5a3b77e0aab3b6440df090215c8dd335f6d9811e45a5
+  decision/area-cut-proof: d6066f2efb8be5d751fea49c13b34676aa906f7e1c76b67727966a29ea1a8565
+after:
+  decision/area-cut-is-measured:
+  decision/area-cut-proof: d6066f2efb8be5d751fea49c13b34676aa906f7e1c76b67727966a29ea1a8565
+reason: the rule is carried by the question that sets it (area-cut-proof); owner ruled v1 leftovers withdrawn
+base:
+  decision/area-cut-is-measured:
+  decision/area-cut-proof:
+    id: area-cut-proof
+    kind: decision
+    area: structure
+    says: 'What shows that the cut into areas works before every area is moved: one pilot area measured against a shuffled baseline, a measure on past history alone, or no proof?'
+    because:
+    - pain/scatter-loses-context
+    - pain/agents-collide
+    - decision/code-by-area
+    - decision/earned-on-a-real-case
+    options:
+    - id: pilot-then-measure
+      label: Move one area first, then measure new commits against a shuffled baseline before moving the rest
+      sets:
+        decision/area-cut-is-measured:
+          says: One area is moved first; after `software/structure/quantity/pilot-commits` its cut is measured as the share of changes that stay inside one area, against the same share with file names shuffled; clustering by what changed together tests the cut and never draws it.
+        parameter/pilot-commits:
+          says: How many code commits follow the pilot area's move before the cut is measured.
+          value: 30
+          unit: commits
+    - id: history-only
+      label: Measure on past history alone, then move every area at once
+      sets:
+        decision/area-cut-is-measured:
+        parameter/pilot-commits:
+    - id: no-proof
+      label: 'No proof: move every area and judge by reading'
+      sets:
+        decision/area-cut-is-measured:
+        parameter/pilot-commits:
+    - id: not-now
+      label: 'Not now: nothing moves'
+      sets:
+        decision/area-cut-is-measured:
+        parameter/pilot-commits:
+    proposal:
+      chose: pilot-then-measure
+      why: Past history cannot show what a folder changes; one moved area can, at the cost of that one area, and a shuffled baseline keeps the result from being read into noise.
+      heard: Give the pilot of one area a try.
+follows:
+- event: 06e987699a524e58a1c9ec6054f38dda
+  target: decision/area-cut-is-measured
+- event: a8d7bb1b216540559dfc20805b67c292
+  target: decision/area-cut-proof
+at: '2026-12-20T12:24:43.147628+00:00'
+content:
+  9300f7c8f57ce3f3826bd0fb8f7aea3991b4db63e12ae16908906247f253fbb9: d6066f2efb8be5d751fea49c13b34676aa906f7e1c76b67727966a29ea1a8565
