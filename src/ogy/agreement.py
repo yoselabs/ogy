@@ -26,3 +26,13 @@ def agreement_text(snapshot: Snapshot, address: str) -> str:
 
 def agreement_line(snapshot: Snapshot, address: str) -> str:
     return f"  Agreed by: {agreement_text(snapshot, address)}"
+
+
+def subject_agreement(snapshot: Snapshot, subject: str) -> str:
+    """` | agreed by: ...` for a subject inside a decision (`decision/x`, `decision/x#question`); empty for any other subject."""
+    entry = snapshot.entries.get(subject.partition("#")[0])
+    return (
+        f" | agreed by: {agreement_text(snapshot, subject.partition('#')[0])}"
+        if entry is not None and entry.text("kind") == "decision"
+        else ""
+    )

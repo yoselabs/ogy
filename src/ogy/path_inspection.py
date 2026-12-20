@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import errno
+import json
 import stat
 from typing import TYPE_CHECKING
 
@@ -115,3 +116,30 @@ def refuse_legacy(root: Path, exists: Callable[[Path], bool]) -> None:
                 f"{remedy}; otherwise create {root}/ yourself or choose another directory"
             )
             raise ValueError(message)
+
+
+def stray_files(root: Path, repository: Path) -> tuple[str, ...]:
+    """Files in a base that are not `base.yml`, an entry or history: a second copy or cache (decision/one-copy-of-the-base)."""
+    base = root.parent
+    # A base that is the repository itself shares its top level with the project, so only `entries/` is the base's own.
+    top = () if base.resolve() == repository.resolve() else tuple(base.iterdir())
+    found = [path for path in top if path.name not in {"base.yml", root.name} and path.suffix != ".md"]
+    for path in root.rglob("*"):
+        inspected = inspect_path(path, follow_symlinks=False)
+        if path.suffix != ".yml" and inspected is not None and not stat.S_ISDIR(inspected.st_mode):
+            found.append(path)
+    return tuple(sorted(path.relative_to(base).as_posix() for path in found))
+
+
+def mcp_problem(repository: Path) -> str:
+    """Why `.mcp.json` does not start ogy the pinned way, or empty (decision/project-opens-ready)."""
+    path = repository / ".mcp.json"
+    if inspect_path(path) is None:
+        return "there is no .mcp.json"
+    try:
+        entry = json.loads(path.read_text(encoding="utf-8"))["mcpServers"]["ogy"]
+        args = entry["args"]
+        pinned = entry["command"] == "uv" and args[:3] == ["run", "--frozen", "--no-sync"] and args[-2:] == ["ogy", "mcp"]
+    except OSError, ValueError, KeyError, TypeError:
+        return ".mcp.json has no ogy server entry"
+    return "" if pinned else ".mcp.json starts ogy some other way than `uv run --frozen --no-sync ... ogy mcp`"

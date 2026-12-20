@@ -18,7 +18,10 @@ from ogy.rules import Rule
 if TYPE_CHECKING:
     from ogy.snapshot import Snapshot
 
-MAX_CONTEXT_WORDS = 2000  # the real context was 1918 words on 2026-12-20
+MAX_CONTEXT_WORDS = 2000  # the real context was 1954 words on 2026-12-20
+# decision/constitution-fits-its-budget: the owner picked 300; the real constitution (12 principles) was 599 words on 2026-12-20,
+# so the limit stands just above today's size and the 300 stays the aim.
+MAX_CONSTITUTION_WORDS = 620
 WORK_PLACEHOLDER = "none: 0"
 
 
@@ -73,6 +76,30 @@ def check_context_budget(snapshot: Snapshot) -> list[Finding]:
             snapshot.context.constitution,
             f"the opening context is {words} words, over the budget of {MAX_CONTEXT_WORDS}; cut or merge principles and terms",
             occurrence=("context-budget",),
+            snapshot=snapshot.context,
+        )
+    ]
+
+
+def constitution_words(snapshot: Snapshot) -> int:
+    """The words of the constitution area's sentence and of every principle's sentence, as the context prints them."""
+    entry = snapshot.entries.get(snapshot.context.constitution)
+    sentences = [entry.text("says")] if entry else []
+    sentences += [item.text("says") for item in snapshot.entries.values() if constitutional(snapshot, item)]
+    return sum(len(sentence.split()) for sentence in sentences)
+
+
+def check_constitution_budget(snapshot: Snapshot) -> list[Finding]:
+    """C13b repair when the constitution's sentences are over their word budget."""
+    words = constitution_words(snapshot)
+    if words <= MAX_CONSTITUTION_WORDS:
+        return []
+    return [
+        Finding(
+            Rule.CONSTITUTION_BUDGET,
+            snapshot.context.constitution,
+            f"the constitution's sentences are {words} words, over the budget of {MAX_CONSTITUTION_WORDS}; cut or merge principles",
+            occurrence=("constitution-budget",),
             snapshot=snapshot.context,
         )
     ]

@@ -58,5 +58,5 @@ def invoke(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseli
     print_findings(findings, corrupt=corrupt)
     if corrupt:
         return 3
-    sys.stdout.write(computed_work(snapshot, findings).render())
+    sys.stdout.write(computed_work(snapshot, findings).render(snapshot))
     return 0

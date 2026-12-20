@@ -37,8 +37,10 @@ from ogy.path_inspection import (
     document_root,
     entry_path,
     inspect_path,
+    mcp_problem,
     read_document,
     refuse_legacy,
+    stray_files,
 )
 from ogy.publication_recovery import recover_publication
 from ogy.qualified_ids import part_address, reused_part_keys, subject_items
@@ -87,6 +89,8 @@ class Snapshot:
     recovery_notices: tuple[str, ...] = field(default=(), repr=False, compare=False)
     observed_files: frozenset[Path] = field(default_factory=frozenset, repr=False, compare=False)
     storage_root: Path | None = field(default=None, repr=False, compare=False)
+    stray_files: tuple[str, ...] = field(default=(), repr=False, compare=False)
+    mcp_problem: str = field(default="", repr=False, compare=False)
     index_trust: Trust | None = field(default=None, init=False, repr=False, compare=False)
     effective_view: EffectiveView | None = field(default=None, init=False, repr=False, compare=False)
     answer_source: tuple[tuple[EffectiveAnswer, ...] | None, History] | None = field(default=None, init=False, repr=False, compare=False)
@@ -275,6 +279,9 @@ def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: 
         for path in paths:
             require_contained(path, repository)
         files = {path: read_document(path) for path in paths}
+        if repository is not None and not bootstrap:
+            snapshot.stray_files = stray_files(root, repository)
+            snapshot.mcp_problem = mcp_problem(repository)
     else:
         files = revision_files(root, base, revision, snapshot)
     snapshot.observed_files = frozenset(files)
