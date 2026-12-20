@@ -1,0 +1,170 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 12
+by: owner
+before:
+  decision/capabilities-realize-goals-withdrawn: 422d511f6e05e3e271555b84183ce3edccf07f0dbf3e47c0bd85bb0402a0f4f0
+after:
+  decision/capabilities-realize-goals-withdrawn: 422d511f6e05e3e271555b84183ce3edccf07f0dbf3e47c0bd85bb0402a0f4f0
+choice:
+  decision: decision/capabilities-realize-goals-withdrawn
+  option: withdraw-it
+said: Withdraw the one entry nothing explains.
+receipt:
+  cards:
+  - decision/v1-only-no-reason-withdrawn
+  - decision/capabilities-realize-goals-withdrawn
+  - decision/weak-fit-reasons-cited-for-veto
+  - decision/held-back-principle-copies-stay
+  targets: {}
+  effects:
+    decision/v1-only-no-reason-withdrawn#withdraw-all-22: d62b70524808e4e28cc7a4262062357e3efbf782b87a9dced593362d235efbb0
+    decision/v1-only-no-reason-withdrawn#withdraw-the-16: 8eab251c60ea9a1f7f25086c8999e0c40f21ed2df7a7a0ecec53b907eaa51a7c
+    decision/v1-only-no-reason-withdrawn#keep-all: cc609c647b2781bf70417588b5ab88cef69f0e345e15c72336253b47ab86465d
+    decision/v1-only-no-reason-withdrawn#not-now: afeead0e521333e4f1b15f9bfb7bfe7f4efc93023075e0d325510dade583b20e
+    decision/capabilities-realize-goals-withdrawn#withdraw-it: 259fe1a4ea3181a8847afa7072fe6a75af7e4f18b112c79941e188f402f285a9
+    decision/capabilities-realize-goals-withdrawn#keep-it: 14af1a11b55d6d272e425e63496466f32695a8a7d759fe73b0edabad447d4034
+    decision/capabilities-realize-goals-withdrawn#not-now: afeead0e521333e4f1b15f9bfb7bfe7f4efc93023075e0d325510dade583b20e
+    decision/weak-fit-reasons-cited-for-veto#cite-and-list: 5abf1db5368f78cb8e83f3e14aee563de9257293a04b5adb7e3e668b7eeddb88
+    decision/weak-fit-reasons-cited-for-veto#leave-as-work: d894bda270ab211a7897b5f66b76d502acdbbe7f0893b5da2df8de32f490e847
+    decision/weak-fit-reasons-cited-for-veto#withdraw-unexplained: a04c9714ef8d0f01f4e40100eb1dbea421d84a52885709f006c8fb1e38675c93
+    decision/weak-fit-reasons-cited-for-veto#not-now: afeead0e521333e4f1b15f9bfb7bfe7f4efc93023075e0d325510dade583b20e
+    decision/held-back-principle-copies-stay#keep-as-is: a3a30ad5fcba8ed2bc6d0ea0df85a0e36d300c2b6316f4d7f53cf6511b62e23c
+    decision/held-back-principle-copies-stay#withdraw-the-copies: e7d9b4c8c1ebf28e1779987d644fccf1d81444efc3a5ccfb858dd9b4fc57ef93
+    decision/held-back-principle-copies-stay#not-now: afeead0e521333e4f1b15f9bfb7bfe7f4efc93023075e0d325510dade583b20e
+  authority:
+    decision/v1-only-no-reason-withdrawn:
+      owner: owner
+      grants: {}
+    decision/capabilities-realize-goals-withdrawn:
+      owner: owner
+      grants: {}
+    decision/weak-fit-reasons-cited-for-veto:
+      owner: owner
+      grants: {}
+    decision/held-back-principle-copies-stay:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/v1-only-no-reason-withdrawn
+      lines:
+      - '"Are all 22 v1-only entries with no reason withdrawn, once a lane has repointed the six that live decisions still cite?"'
+      - '  - "A lane repoints the six cited entries, then withdraws all 22, each with a reason." [proposed]'
+      - '  - "Withdraw only the 16 that nothing cites, and keep the six cited ones live."'
+      - '  - "Keep all 22 live and cite the pain of silent drops as their reason."'
+      - '  - "Set nothing now and leave every entry as it is."'
+      - '  Why: "Group V of the no-reason list describes the retired board, build hash and tasks, which v3 no longer has (one-owner-per-fact). Repointing the six first loses no citation. Close second: withdraw-the-16."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/v1-only-no-reason-withdrawn'
+      - '  Common effects: none'
+      - '  Option withdraw-all-22: "A lane repoints the six cited entries, then withdraws all 22, each with a reason." [proposed]'
+      - '    Proposal: {"chose": "withdraw-all-22", "heard": "The owner said the 22 v1-only entries with no reason are withdrawn, after a lane repoints the six that live decisions still cite (20 December 2026 round).", "why": "Group V of the no-reason list describes the retired board, build hash and tasks, which v3 no longer has (one-owner-per-fact). Repointing the six first loses no citation. Close second: withdraw-the-16."}'
+      - '    Reviewed option: {"id": "withdraw-all-22", "label": "A lane repoints the six cited entries, then withdraws all 22, each with a reason."}'
+      - '    Additional effects: none'
+      - '  Option withdraw-the-16: "Withdraw only the 16 that nothing cites, and keep the six cited ones live."'
+      - '    Reviewed option: {"id": "withdraw-the-16", "label": "Withdraw only the 16 that nothing cites, and keep the six cited ones live."}'
+      - '    Additional effects: none'
+      - '  Option keep-all: "Keep all 22 live and cite the pain of silent drops as their reason."'
+      - '    Reviewed option: {"id": "keep-all", "label": "Keep all 22 live and cite the pain of silent drops as their reason."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Set nothing now and leave every entry as it is."'
+      - '    Reviewed option: {"id": "not-now", "label": "Set nothing now and leave every entry as it is."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "removal", "because": ["decision/no-reason-entries-listed-then-withdrawn", "decision/v1-leftover-answers-withdrawn", "decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/capabilities-realize-goals-withdrawn
+      lines:
+      - '"Is the old question about which goals three capabilities realize, which sets two entries, withdrawn?"'
+      - '  - "Withdraw that question with a reason and keep the two entries it sets." [proposed]'
+      - '  - "Keep the question live as it is."'
+      - '  - "Set nothing now and leave every entry as it is."'
+      - '  Why: "The question rests on flows that were since changed or retired, and it has been re-answered several times (one-owner-per-fact). Close second: keep-it."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/capabilities-realize-goals-withdrawn'
+      - '  Common effects: none'
+      - '  Option withdraw-it: "Withdraw that question with a reason and keep the two entries it sets." [proposed]'
+      - '    Proposal: {"chose": "withdraw-it", "heard": "The owner said the question on which goals three capabilities realize is withdrawn (20 December 2026 round).", "why": "The question rests on flows that were since changed or retired, and it has been re-answered several times (one-owner-per-fact). Close second: keep-it."}'
+      - '    Reviewed option: {"id": "withdraw-it", "label": "Withdraw that question with a reason and keep the two entries it sets."}'
+      - '    Additional effects: none'
+      - '  Option keep-it: "Keep the question live as it is."'
+      - '    Reviewed option: {"id": "keep-it", "label": "Keep the question live as it is."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Set nothing now and leave every entry as it is."'
+      - '    Reviewed option: {"id": "not-now", "label": "Set nothing now and leave every entry as it is."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "removal", "because": ["decision/v1-leftover-answers-withdrawn", "decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/weak-fit-reasons-cited-for-veto
+      lines:
+      - '"Do the 22 weak-fit entries get their closest reason cited and a place in the read-back for veto?"'
+      - '  - "Cite the closest reason on each of the 22 and list each in the read-back for veto." [proposed]'
+      - '  - "Leave the 22 live without a reason, shown as work left."'
+      - '  - "Cite a reason where one fits, and withdraw those that nothing explains."'
+      - '  - "Set nothing now and leave every entry as it is."'
+      - '  Why: "A weak reason still beats none, and the read-back keeps the owner able to veto, so nothing goes silently (pain/entries-without-a-reason). The rows are the Weak ones in the no-reason list that PR 296 left untouched. Close second: withdraw-unexplained."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/weak-fit-reasons-cited-for-veto'
+      - '  Common effects: none'
+      - '  Option cite-and-list: "Cite the closest reason on each of the 22 and list each in the read-back for veto." [proposed]'
+      - '    Proposal: {"chose": "cite-and-list", "heard": "The owner said the 22 weak-fit entries get their closest reason cited and are listed in the read-back so he can veto any (20 December 2026 round).", "why": "A weak reason still beats none, and the read-back keeps the owner able to veto, so nothing goes silently (pain/entries-without-a-reason). The rows are the Weak ones in the no-reason list that PR 296 left untouched. Close second: withdraw-unexplained."}'
+      - '    Reviewed option: {"id": "cite-and-list", "label": "Cite the closest reason on each of the 22 and list each in the read-back for veto."}'
+      - '    Additional effects: none'
+      - '  Option leave-as-work: "Leave the 22 live without a reason, shown as work left."'
+      - '    Reviewed option: {"id": "leave-as-work", "label": "Leave the 22 live without a reason, shown as work left."}'
+      - '    Additional effects: none'
+      - '  Option withdraw-unexplained: "Cite a reason where one fits, and withdraw those that nothing explains."'
+      - '    Reviewed option: {"id": "withdraw-unexplained", "label": "Cite a reason where one fits, and withdraw those that nothing explains."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Set nothing now and leave every entry as it is."'
+      - '    Reviewed option: {"id": "not-now", "label": "Set nothing now and leave every entry as it is."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "removal", "because": ["decision/no-reason-entries-listed-then-withdrawn", "pain/entries-without-a-reason", "decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/held-back-principle-copies-stay
+      lines:
+      - '"Do the five held-back copies of constitution principles stay as they are?"'
+      - '  - "Keep the five as they are: earned on a real case, fix the class, intuitive for AI, layers split business from technical, technology agnostic." [proposed]'
+      - '  - "Withdraw the five copies and let the constitution alone state each principle."'
+      - '  - "Set nothing now and leave every entry as it is."'
+      - '  Why: "Each of the five is a principle other entries cite as their reason, so they are the reasons themselves (decision/earned-on-a-real-case, fix-the-class, intuitive-for-ai, layers-split-business-from-technical, technology-agnostic). Close second: withdraw-the-copies."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/held-back-principle-copies-stay'
+      - '  Common effects: none'
+      - '  Option keep-as-is: "Keep the five as they are: earned on a real case, fix the class, intuitive for AI, layers split business from technical, technology agnostic." [proposed]'
+      - '    Proposal: {"chose": "keep-as-is", "heard": "The owner said the five held-back constitution copies stay as they are (20 December 2026 round).", "why": "Each of the five is a principle other entries cite as their reason, so they are the reasons themselves (decision/earned-on-a-real-case, fix-the-class, intuitive-for-ai, layers-split-business-from-technical, technology-agnostic). Close second: withdraw-the-copies."}'
+      - '    Reviewed option: {"id": "keep-as-is", "label": "Keep the five as they are: earned on a real case, fix the class, intuitive for AI, layers split business from technical, technology agnostic."}'
+      - '    Additional effects: none'
+      - '  Option withdraw-the-copies: "Withdraw the five copies and let the constitution alone state each principle."'
+      - '    Reviewed option: {"id": "withdraw-the-copies", "label": "Withdraw the five copies and let the constitution alone state each principle."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Set nothing now and leave every entry as it is."'
+      - '    Reviewed option: {"id": "not-now", "label": "Set nothing now and leave every entry as it is."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "removal", "because": ["decision/one-owner-per-fact", "decision/earned-on-a-real-case"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: f3ac2e15711d1b13a33bff3f5955adab44231f0d66cbbddc7f7534412c3baf78
+at: '2026-12-20T12:19:27.437042+00:00'
+binding: 17a877f2de4af063185fb7491d6598a11bb1a8f8d34ac79f659b4050e4f85dce

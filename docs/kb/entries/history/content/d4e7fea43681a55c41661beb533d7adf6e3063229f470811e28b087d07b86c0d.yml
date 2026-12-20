@@ -1,0 +1,14 @@
+id: attribute-of-actor
+kind: decision
+area: kind-model
+says: How does an entity say which actor it belongs to?
+options:
+- id: of-actor
+  label: of may also name an actor
+- id: twin-entity
+  label: An entity of the same name is written beside the actor
+- id: text
+  label: 'As today: a text attribute or the sentence'
+proposal:
+  chose: of-actor
+  why: when and derived already read actors; a twin gives one word two entries.
