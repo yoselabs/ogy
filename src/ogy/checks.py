@@ -14,6 +14,7 @@ from ogy.data import check_data
 from ogy.flows import FlowAnalysis, check_flow
 from ogy.forks import implicated
 from ogy.guards import check_guards
+from ogy.lean_language import check_lean_language
 from ogy.links import Finding, check_links, entry_findings, once_per_snapshot
 from ogy.orphans import check_orphans
 from ogy.proposed_words import check_proposed_words
@@ -86,6 +87,7 @@ def plain_check(
     findings.extend(check_same_sets(snapshot))
     findings.extend(check_assignments(snapshot))
     findings.extend(check_approvals(snapshot))
+    findings.extend(check_lean_language(snapshot))
     return sorted(set(findings))
 
 

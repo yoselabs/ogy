@@ -45,6 +45,16 @@ def fixtures_ignore_put_refusals(request: pytest.FixtureRequest, monkeypatch: py
             monkeypatch.setattr(f"ogy.put_refusals.{name}", lambda *_args: [])
 
 
+@pytest.fixture(autouse=True)
+def fixtures_are_not_lean(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The fixtures' questions and labels are long, backticked or two-text on purpose: the lean-language refusal, check and filler hint
+    are silent everywhere but in `tests/test_v3_lean_language.py`."""
+    if request.module.__name__.rsplit(".", 1)[-1] != "test_v3_lean_language":
+        monkeypatch.setattr("ogy.put_refusals.refuse_lean_language", lambda *_args: [])
+        monkeypatch.setattr("ogy.checks.check_lean_language", lambda _snapshot: [])
+        monkeypatch.setattr("ogy.transactions.filler_hints", lambda *_args: [])
+
+
 @pytest.fixture
 def v3_root(tmp_path: Path) -> Path:
     root = tmp_path / "entries"

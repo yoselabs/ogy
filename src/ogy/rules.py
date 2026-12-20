@@ -76,6 +76,9 @@ class Rule(StrEnum):
     UNNAMED_REMOVAL = "R1.unnamed-removal"
     PROPOSED_WORD_USE = "R1.proposed-word-use"
     CREATE_NEEDS_REASON = "R1.create-needs-reason"
+    LEAN_WRITE = "R1.lean-write"
+    LEAN_TEXT = "C12a.lean-text"
+    FILLER_PHRASE = "C12b.filler-phrase"
     SUBJECT_ID = "R1.subject-id"
     INSPECTED_TARGET = "R2.inspected-target"
     ABSENCE_ASSERTION = "R2.absence-assertion"
@@ -139,5 +142,11 @@ POLICIES = {
     "C8b": DiagnosticPolicy("hint", "owner", "Merge the two decisions into one, or tell their questions apart."),
     "C9d": DiagnosticPolicy("approval", "owner", "Resolve overlapping assignments with explicit supersession."),
     "C11a": DiagnosticPolicy("hint", "owner", "Answer the decision that proposes the word, or stop using it until then."),
+    "C12a": DiagnosticPolicy(
+        "hint",
+        "agent",
+        "Cut the question or label to one plain sentence of 25 words or fewer; the detail goes on the entry the option sets.",
+    ),
+    "C12b": DiagnosticPolicy("hint", "agent", "Cut the filler phrase."),
     "C10a": DiagnosticPolicy("approval", "owner", "Compare the claimed meaning with the effective answer."),
 }
