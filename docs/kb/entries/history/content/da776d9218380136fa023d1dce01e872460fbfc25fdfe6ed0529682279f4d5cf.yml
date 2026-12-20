@@ -1,0 +1,47 @@
+id: moved-citation-found
+kind: decision
+area: checks
+says: 'When the code a citation names moves, does ogy find the new place itself from hashes and the commit kept in the knowledge base, and does the agent learn of it right after the edit that moved it? — Merged rule: Each code citation keeps a hash of its body, a hash of its context (name, enclosing function or class, the lines just before and after) and the commit it was captured at, in the knowledge base. A citation that resolves to nothing is looked for in the files one `git diff -M --name-status <captured>..HEAD` renames or touches, or in every file of its language, said so, when that commit or Git is missing: the same body hash is re-pointed by ogy and printed; the same name or context with another body is a proposed place, a work row; anything else is a work row. An agent hook after each edit prints these rows.'
+because:
+- decision/deterministic-first
+- decision/fix-the-class
+options:
+- id: repoint-exact
+  label: Each citation keeps body and context hashes and its captured commit; one diff since then names the files to search; ogy re-points an exact move and prints it, proposes the rest; an after-edit hook prints them
+- id: propose-only
+  label: The same hashes, captured commit, one diff and after-edit hook, but ogy never re-points a citation; an exact move is a proposed place too, a work row to confirm
+- id: markers-in-code
+  label: ogy writes an id comment beside each cited place in the product's code and finds a moved place by searching for its id
+- id: as-today
+  label: 'As today: a moved place shows as code changed since captured until someone finds it; `ogy check --base` refuses a citation that resolves to nothing at commit'
+proposal:
+  chose: repoint-exact
+  why: A move found by an exact body hash needs no judgement, so the program does it and prints it; the rest arrives while the agent still holds the edit in context (owner, docs/thoughts/owner-inputs.md, heading 2026-12-05), and nothing is written into the product's code.
+  heard: Propose new places deterministically; learning in parallel lets the agent fix it straight away.
+src:
+- location: src/ogy/moved.py#Finder.search
+  revision: unknown
+- location: src/ogy/movedwork.py#repoint
+  revision: unknown
+- location: src/ogy/captured.py#context_hash
+  revision: unknown
+- location: src/ogy/captured.py#holds_body
+  revision: unknown
+- location: src/ogy/hookedit.py#lines
+  revision: unknown
+- location: src/ogy/stampsrc.py#sources
+  revision: unknown
+- location: src/ogy/stampsrc.py#inherit
+  revision: unknown
+- location: src/ogy/confirm.py#confirm
+  revision: unknown
+- location: src/ogy/confirmed.py#token
+  revision: unknown
+- location: src/ogy/evidencecheck.py#_absent
+  revision: unknown
+- location: src/ogy/built.py#entomb
+  revision: unknown
+- location: src/ogy/receipts.py#_sourced
+  revision: unknown
+applies_to:
+- term/entry

@@ -17,10 +17,6 @@ proposal:
   chose: changed-options
   why: "The writer can fix only what the put writes. An old option that would fail is still refused at its answer, and a put of the proposal tries all, so the owner is never asked with an untried option. Today such an option blocks every repair of its decision's wording. Build: would_fail in src/ogy/trial.py and its call in src/ogy/put.py get the snapshot before the put; proof in tests/test_writes.py (a context edit passes beside an old failing option, a changed option and a new proposal are still refused); an eval ledger line, or the word untested."
   heard: 'Move on: a put should check only what it changes.'
-src:
-- location: src/ogy/trial.py#_to_try
-  revision: unknown
-- location: src/ogy/trial.py#would_fail
-  revision: unknown
+src: []
 applies_to:
 - term/decision
