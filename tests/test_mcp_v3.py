@@ -374,7 +374,7 @@ def test_effective_and_pending_principle_matches_cli(
     output = capsys.readouterr().out.rstrip("\n")
     assert call(verb, arguments) == {"exit_code": code, "output": output}
     if verb == "show":
-        assert "decision/be-kind: Be kind? (Yes.; pending: No.)" in output
+        assert "decision/be-kind: Be kind? (Yes.; pending: No.; agreed by owner, owner (pending))" in output
 
 
 def test_not_found_and_usage_are_tool_errors_and_the_server_goes_on(tmp_path: Path) -> None:

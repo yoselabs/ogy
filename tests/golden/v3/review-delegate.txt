@@ -6,6 +6,7 @@ Local trust: history does not authenticate the speaker.
   - "Worker notifies; an independent watcher detects silence." [proposed]
   - "Accept no follow-up; requester may never learn of failure."
   Why: "Deliver results without caller polling."
+  Agreed by: nobody yet (proposal only)
   Details:
   Card: decision/follow-up
   Common effects:

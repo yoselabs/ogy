@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from ogy.agreement import agreement_line
 from ogy.assignments import effective_answers, effective_snapshot, pending_answers, surviving_answers
 from ogy.authority import authority
 from ogy.candidates import option_snapshot
@@ -279,7 +280,7 @@ def option_lines(
     return lines
 
 
-def headline_lines(entry: Record, options: tuple[Record, ...]) -> list[str]:
+def headline_lines(entry: Record, options: tuple[Record, ...], agreed: str) -> list[str]:
     """The short plain block a reader may stop at: the question, the labels, one reason."""
     proposal = entry.value("proposal")
     chosen = Record(proposal).text("chose") if isinstance(proposal, dict) else ""
@@ -288,6 +289,7 @@ def headline_lines(entry: Record, options: tuple[Record, ...]) -> list[str]:
     why = Record(proposal).text("why") if isinstance(proposal, dict) else ""
     if why:
         lines.append(f"  Why: {exact(why)}")
+    lines.append(agreed)
     return lines
 
 
@@ -329,7 +331,7 @@ def review_cards(
             a.decision == address and any(o.text("id") != a.option.text("id") for o in options) for a in effective_answers(snapshot)
         )
         lines.extend(baseline_lines(active, targets, switching=switching, calls=calls))
-        lines = [*headline_lines(entry, options), "  Details:", *lines]
+        lines = [*headline_lines(entry, options, agreement_line(snapshot, address)), "  Details:", *lines]
         baselines = []
         for target in sorted(targets):
             value = binding_value(active, target)
