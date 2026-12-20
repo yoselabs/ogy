@@ -1,0 +1,18 @@
+kind: decision
+id: no-reason-entries-listed-then-withdrawn
+area: removal
+says: About 125 live entries have no recoverable reason. Are they listed in plain groups for the owner, and the ones nobody can explain withdrawn after he has seen the list?
+because:
+- decision/v1-leftover-answers-withdrawn
+- decision/one-owner-per-fact
+options:
+- id: list-then-withdraw-unexplainable
+  label: A lane lists the entries without a recoverable reason in plain groups. The owner sees the list. Entries nobody can explain are then withdrawn, each with a reason; the others get their reason.
+- id: leave-as-holes
+  label: Leave them live as holes in `ogy check` until someone finds a reason.
+- id: withdraw-all-now
+  label: Withdraw all of them now, with no list first.
+proposal:
+  chose: list-then-withdraw-unexplainable
+  why: 'An entry nobody can explain is a second, unowned copy of the truth, so only one version should remain (one-owner-per-fact), as with decision/v1-leftover-answers-withdrawn. Seeing the list first keeps any wanted entry from going silently. Close second: withdraw-all-now.'
+  heard: The owner said a lane lists the roughly 125 entries with no reason in plain groups, and the ones nobody can explain are withdrawn after he has seen the list (20 December 2026 round).

@@ -1,0 +1,17 @@
+kind: decision
+id: src-leaves-the-question
+area: review
+says: A `src` change on an answered decision reopens its card. Is `src` taken out of what an answer is bound to, as `because` was?
+because:
+- decision/fix-the-class
+- pain/flooded-with-questions
+- decision/stale-pick-guard
+options:
+- id: src-not-bound
+  label: '`src` is not part of the question. A change to the citations of an answered decision leaves its answer in force and its card closed, as a change to `because` or `proposal` does.'
+- id: src-stays-bound
+  label: 'Keep `src` bound to the answer: a change to the citations of an answered decision reopens its card.'
+proposal:
+  chose: src-not-bound
+  why: 'A citation is where the answer is built, not what was asked. Binding it makes every repair of a dead `src` reopen an answered card (friction ledger 114), the same class that PR 276 fixed for `because`. Close second: src-stays-bound.'
+  heard: 'The owner said yes: take `src` out of what an answer is bound to, as was done for `because` (20 December 2026 round).'
