@@ -1,0 +1,233 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator-742f2ac6 guided round 13
+by: owner
+before:
+  decision/lean-headline-plain: 291e7d2a6321989d5e2c77a98f44c6a165b6377c2e3307666f5336163cf0c39f
+after:
+  decision/lean-headline-plain: 291e7d2a6321989d5e2c77a98f44c6a165b6377c2e3307666f5336163cf0c39f
+choice:
+  decision: decision/lean-headline-plain
+  option: plain-only
+said: 'A headline holds plain words only: no id, path, command or backticked name; refused otherwise.'
+receipt:
+  cards:
+  - decision/lean-language
+  - decision/lean-sentence-shape
+  - decision/lean-headline-plain
+  - decision/lean-one-text-per-field
+  - decision/lean-card-headline-first
+  - decision/lean-checked-not-read
+  - decision/lean-filler-words
+  targets: {}
+  effects:
+    decision/lean-language#lean: 37764e04de6462e6d7bdacd0f2d69d0c0c6e1321167b9b21643e86209dfec15b
+    decision/lean-language#as-today: d2c9f0b5f07eec15488909ed89d685c29f7da5e9a28a585c5769983c4be4fc49
+    decision/lean-language#not-now: fc0136a0dafa15b1c359a9fbc3c72045c47cad1946d83265262831f23ceaeb0d
+    decision/lean-sentence-shape#sentence-25: 9ac9d02c4c3059a836b287549cc9031ff8a8ff9c0e585c99fc0b09a0bc197dab
+    decision/lean-sentence-shape#hint: f9125c0a7398896ba50ca9bf20ed6a2b2bd257b3588287f4d2dd28c3c5297039
+    decision/lean-sentence-shape#as-today: 7e27ee529c3d060209b48afee1a573c7f15223f52e0f66c910d4277c171ab684
+    decision/lean-sentence-shape#not-now: fc0136a0dafa15b1c359a9fbc3c72045c47cad1946d83265262831f23ceaeb0d
+    decision/lean-headline-plain#plain-only: 95c5a6ebba7def762968e3a4368b596345c59a471d0c602e18aa0db8fd2fb6ed
+    decision/lean-headline-plain#hint: 372404c2c319bd7155d22bc12ad0eb4b15a796fd039450f4ad7c87f9987407fb
+    decision/lean-headline-plain#as-today: 25fcf50fc65089107b531da2701488dc0b4d1ef738882a5633d857b2b75cf725
+    decision/lean-headline-plain#not-now: fc0136a0dafa15b1c359a9fbc3c72045c47cad1946d83265262831f23ceaeb0d
+    decision/lean-one-text-per-field#question-only: c0e3c31c73dd53fcb90852a9cbca943d18ef5885feb5e4f0e0980dabab55ac5e
+    decision/lean-one-text-per-field#hint: 34f13172fff63feef556b043b7141e5d51a6deb36edaa83edf655643a442ec18
+    decision/lean-one-text-per-field#as-today: a0a4ad50be463d71aecc9c2c114290cd72f4670b0168f8cf2c6aba6f9a3f1648
+    decision/lean-one-text-per-field#not-now: fc0136a0dafa15b1c359a9fbc3c72045c47cad1946d83265262831f23ceaeb0d
+    decision/lean-card-headline-first#details-after: 1f9f124ca5c4c3dc0b37b41d1a3f481a21ed23fed13d356e31f07b60ad303350
+    decision/lean-card-headline-first#as-today: 59ec21d69ce87905c925d604c0515c8992271caf4cfaa1ad44db07759670eab0
+    decision/lean-card-headline-first#not-now: fc0136a0dafa15b1c359a9fbc3c72045c47cad1946d83265262831f23ceaeb0d
+    decision/lean-checked-not-read#program-then-reader: 498613b84732785ffe4e7392bd13c25d2add4a9775f9213e4956876832fba7ae
+    decision/lean-checked-not-read#program-only: 816fc6bb035ac3210647200cbb8a97f8f056604a42424bd0f034ebf3e90f9039
+    decision/lean-checked-not-read#reader-only: 0cc3fd66990ef8765c19e41fbe2179e757ad78a7727d116f1c36fd07c4fda651
+    decision/lean-checked-not-read#not-now: fc0136a0dafa15b1c359a9fbc3c72045c47cad1946d83265262831f23ceaeb0d
+    decision/lean-filler-words#hint-list: dd6c7c140426ae1a928d273491cf0dd7bf536f87a07b61437a89e33e9e7108fa
+    decision/lean-filler-words#refuse-list: 599b924240d5e097ed26a5046232a980ebc475cf487c298be2d811592ece81be
+    decision/lean-filler-words#none: 57dee46d9340d5211c99c2e97fc3ea2cfb7b84214d856b008a0d79577b719a5a
+    decision/lean-filler-words#not-now: fc0136a0dafa15b1c359a9fbc3c72045c47cad1946d83265262831f23ceaeb0d
+  authority:
+    decision/lean-language:
+      owner: owner
+      grants: {}
+    decision/lean-sentence-shape:
+      owner: owner
+      grants: {}
+    decision/lean-headline-plain:
+      owner: owner
+      grants: {}
+    decision/lean-one-text-per-field:
+      owner: owner
+      grants: {}
+    decision/lean-card-headline-first:
+      owner: owner
+      grants: {}
+    decision/lean-checked-not-read:
+      owner: owner
+      grants: {}
+    decision/lean-filler-words:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/lean-language
+      lines:
+      - 'decision/lean-language: "Should every entry and every card be written in one lean language?"'
+      - '  Common effects: none'
+      - '  Option lean: "Yes: short plain sentences, no ids in the headline, one text per field, the same word for the same thing. The next five cards set each rule." [proposed]'
+      - '    Proposal: {"chose": "lean", "heard": "Use one lean language to describe all decisions and entries", "why": "The owner finds cards heavy. 57 questions and 79 labels run past 40 words, and 31 questions carry a second text. The answered wording-standard asks for the fewest words but names no shape. The same-word rule is already kept by the answered one-word-each and the avoided words, so it needs no new card."}'
+      - '    Reviewed option: {"id": "lean", "label": "Yes: short plain sentences, no ids in the headline, one text per field, the same word for the same thing. The next five cards set each rule."}'
+      - '    Additional effects: none'
+      - "  Option as-today: \"No: wording stays under today's limits.\""
+      - "    Reviewed option: {\"id\": \"as-today\", \"label\": \"No: wording stays under today's limits.\"}"
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/wording-standard", "pain/cards-too-heavy-to-read", "pain/decided-costs-tokens"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/lean-sentence-shape
+      lines:
+      - 'decision/lean-sentence-shape: "How long may a sentence in an entry be?"'
+      - '  Common effects: none'
+      - '  Option sentence-25: "A question and a label are one sentence. Any sentence is 25 words or fewer. A write that adds or changes one over the limit is refused." [proposed]'
+      - '    Proposal: {"chose": "sentence-25", "why": "A program can count words, so a program checks (deterministic-first). 25 is the common ceiling in public plain-language guides. An option an answer chose stays as it is, and an entry is shortened when next touched, as word-limits-on-write already does. Prior art: GOV.UK allows 25 words a sentence, the Australian Style Manual averages 15 and allows 25, plainlanguage.gov averages 20; found by search, result lists read, pages not opened."}'
+      - '    Reviewed option: {"id": "sentence-25", "label": "A question and a label are one sentence. Any sentence is 25 words or fewer. A write that adds or changes one over the limit is refused."}'
+      - '    Additional effects: none'
+      - '  Option hint: "The same limits, but a write only prints a hint and refuses nothing."'
+      - '    Reviewed option: {"id": "hint", "label": "The same limits, but a write only prints a hint and refuses nothing."}'
+      - '    Additional effects: none'
+      - "  Option as-today: \"Keep today's limit: 40 words for a question or label.\""
+      - "    Reviewed option: {\"id\": \"as-today\", \"label\": \"Keep today's limit: 40 words for a question or label.\"}"
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/wording-standard", "decision/deterministic-first", "pain/cards-too-heavy-to-read"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/lean-headline-plain
+      lines:
+      - 'decision/lean-headline-plain: "What may the first sentence of a question or label contain?"'
+      - '  Common effects: none'
+      - '  Option plain-only: "No id, address, file path, command or backticked name. The detail goes in the reason or on the entry the option sets. A write that adds one is refused." [proposed]'
+      - '    Proposal: {"chose": "plain-only", "why": "296 of 1378 labels hold a backtick, so a person meets code before the point. A pattern match finds an id, a path or a backtick exactly. Judging whether a sentence is plain stays with a reader (see lean-checked-not-read)."}'
+      - '    Reviewed option: {"id": "plain-only", "label": "No id, address, file path, command or backticked name. The detail goes in the reason or on the entry the option sets. A write that adds one is refused."}'
+      - '    Additional effects: none'
+      - '  Option hint: "The same rule, but a write only prints a hint."'
+      - '    Reviewed option: {"id": "hint", "label": "The same rule, but a write only prints a hint."}'
+      - '    Additional effects: none'
+      - '  Option as-today: "Anything, as today."'
+      - '    Reviewed option: {"id": "as-today", "label": "Anything, as today."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/wording-standard", "decision/deterministic-first", "pain/cards-too-heavy-to-read"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/lean-one-text-per-field
+      lines:
+      - 'decision/lean-one-text-per-field: "May a question also carry the rule it sets?"'
+      - '  Common effects: none'
+      - '  Option question-only: "No: a question is one sentence ending in a question mark. The rule goes on the entry the option sets. Where an option sets nothing, the writer adds that entry first." [proposed]'
+      - '    Proposal: {"chose": "question-only", "why": "31 decisions hold a question and a rule in one field, so a card opens with up to 164 words. Two texts in one field cannot both be checked or cited. Risk: an option that sets nothing needs a new entry for its rule; the writer sees that when the put refuses."}'
+      - '    Reviewed option: {"id": "question-only", "label": "No: a question is one sentence ending in a question mark. The rule goes on the entry the option sets. Where an option sets nothing, the writer adds that entry first."}'
+      - '    Additional effects: none'
+      - '  Option hint: "The put prints a hint when a question holds a second text."'
+      - '    Reviewed option: {"id": "hint", "label": "The put prints a hint when a question holds a second text."}'
+      - '    Additional effects: none'
+      - '  Option as-today: "Yes, as today."'
+      - '    Reviewed option: {"id": "as-today", "label": "Yes, as today."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/wording-standard", "decision/deterministic-first", "pain/cards-too-heavy-to-read"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/lean-card-headline-first
+      lines:
+      - 'decision/lean-card-headline-first: "How does a review card show detail?"'
+      - '  Common effects: none'
+      - '  Option details-after: "The card shows the question, the plain labels and one reason. Ids, what each option sets and what cites the decision print after, under Details." [proposed]'
+      - '    Proposal: {"chose": "details-after", "why": "The reader gets the question first and may stop there. The detail is computed, so it costs nothing to print and nothing to keep in the headline. Not tried on a real card: this base takes minutes to print one."}'
+      - '    Reviewed option: {"id": "details-after", "label": "The card shows the question, the plain labels and one reason. Ids, what each option sets and what cites the decision print after, under Details."}'
+      - '    Additional effects: none'
+      - "  Option as-today: \"As today's card.\""
+      - "    Reviewed option: {\"id\": \"as-today\", \"label\": \"As today's card.\"}"
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review", "because": ["decision/wording-standard", "decision/deterministic-first", "pain/cards-too-heavy-to-read"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/lean-checked-not-read
+      lines:
+      - 'decision/lean-checked-not-read: "Who checks that entries stay lean?"'
+      - '  Common effects: none'
+      - '  Option program-then-reader: "A program checks length, ids and backticks at write, and ogy check lists every entry over the limits as work. A second model reads only what a program cannot judge: unclear words." [proposed]'
+      - '    Proposal: {"chose": "program-then-reader", "why": "Counting is exact and cheap. Plainness is a judgement, so one second read on change is kept (second-model-reads). A reader alone repeats the miss that the answered label rule found."}'
+      - '    Reviewed option: {"id": "program-then-reader", "label": "A program checks length, ids and backticks at write, and ogy check lists every entry over the limits as work. A second model reads only what a program cannot judge: unclear words."}'
+      - '    Additional effects: none'
+      - '  Option program-only: "The program only; nothing else reads for plainness."'
+      - '    Reviewed option: {"id": "program-only", "label": "The program only; nothing else reads for plainness."}'
+      - '    Additional effects: none'
+      - '  Option reader-only: "A reader checks plainness; no program counts."'
+      - '    Reviewed option: {"id": "reader-only", "label": "A reader checks plainness; no program counts."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "checks", "because": ["decision/wording-standard", "decision/deterministic-first", "pain/cards-too-heavy-to-read"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/lean-filler-words
+      lines:
+      - 'decision/lean-filler-words: "Should ogy flag filler phrases?"'
+      - '  Common effects: none'
+      - "  Option hint-list: \"One short written list of filler phrases, such as 'in order to' and 'it should be noted'. A write that adds one prints a hint and refuses nothing.\" [proposed]"
+      - '    Proposal: {"chose": "hint-list", "why": "A list can miss a phrase and can flag a fair use, so a refusal would stop right text. A hint costs the writer one glance. Prior art: none opened for a filler list; this is recalled practice, so treat it as a guess."}'
+      - "    Reviewed option: {\"id\": \"hint-list\", \"label\": \"One short written list of filler phrases, such as 'in order to' and 'it should be noted'. A write that adds one prints a hint and refuses nothing.\"}"
+      - '    Additional effects: none'
+      - '  Option refuse-list: "The same list, and a write that adds one is refused."'
+      - '    Reviewed option: {"id": "refuse-list", "label": "The same list, and a write that adds one is refused."}'
+      - '    Additional effects: none'
+      - '  Option none: "No list: filler is a habit to avoid."'
+      - '    Reviewed option: {"id": "none", "label": "No list: filler is a habit to avoid."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/wording-standard", "decision/deterministic-first", "pain/cards-too-heavy-to-read"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: d78b736df6aa94d876567494538a3c9643b2ccc0e8c44136772ee315f95c256a
+at: '2026-12-20T07:17:06.837050+00:00'
+binding: 540802e0215285efb7712e0111944e40bc123ffd8ebf03b7c080b99735b48016
