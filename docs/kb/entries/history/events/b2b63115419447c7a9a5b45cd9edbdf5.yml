@@ -1,0 +1,17 @@
+condition: effective
+supersedes:
+- event: 49d8fdf867ed47118c3a41b817df0665
+  target: decision/new-field-declared-and-linted
+  fields: []
+- event: a9c81e74eae14647b7d8d8f306820fb7
+  target: decision/new-field-declared-and-linted
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/new-field-declared-and-linted: d3615c235ebcd3d02629b5e19bf63cba4ba0cca84f8cfea00c9c724ef4e7ab4f
+after:
+  decision/new-field-declared-and-linted:
+reason: v1 behaviour gone in v3; owner ruled the eight withdrawn 2026-12-20 (eight-v1-withdrawals-now)
+at: '2026-12-20T02:46:51.122011+00:00'

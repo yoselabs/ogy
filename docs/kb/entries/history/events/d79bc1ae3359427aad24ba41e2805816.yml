@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: bce91d1294ad4dc8934324d21819b0ec
+  target: decision/re-ask-conditions
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/re-ask-conditions: 155a13beb3112b98fbbeb8cf2fcb2703dab40710869ddf6bd291126629281d53
+after:
+  decision/re-ask-conditions:
+reason: v1 behaviour gone in v3; owner ruled the eight withdrawn 2026-12-20 (eight-v1-withdrawals-now)
+at: '2026-12-20T02:46:51.133901+00:00'

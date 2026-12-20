@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 8d4d0c46fc16441f996fe507c8bf96a7
+  target: decision/review-all-fills-the-round
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/review-all-fills-the-round: d241cdc8e2633bee69d26b6fe5019e5ef8e3de10f269bfb82cf3b788acd5ad81
+after:
+  decision/review-all-fills-the-round:
+reason: v1 behaviour gone in v3; owner ruled the eight withdrawn 2026-12-20 (eight-v1-withdrawals-now)
+at: '2026-12-20T02:46:51.146286+00:00'

@@ -1,0 +1,22 @@
+id: set-edited-with-no-answer
+kind: decision
+area: writes
+says: When a chosen option's sets, the entry it set and its decided line are edited together with no new answer, is the write refused?
+because:
+- decision/error-first
+- decision/fix-the-class
+options:
+- id: refused
+  label: '`ogy check --base` refuses a chosen option whose sets differ from the base when no newer answer was given; what an answer set changes only by a new answer'
+- id: as-today
+  label: "As today: a chosen option's sets, the entry it set and its decided line edited together pass"
+- id: refused-by-effect
+  label: Refused when what the answer set changes; an added `null` for an entry neither side holds, set by another option, is no change; a dropped `null` is refused
+proposal:
+  chose: refused-by-effect
+  why: A re-ask that sets a new entry must name it `null` on the answered option; the check read that as an edit, so the re-ask could not be committed.
+src:
+- location: src/ogy/setsedit.py#check_sets_edited
+  revision: unknown
+applies_to:
+- term/decision

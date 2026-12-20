@@ -5,28 +5,14 @@ says: When an agent re-absorbs a product's knowledge, does it decide what to kee
 options:
 - id: agent-judges
   label: The agent judges critically and decides; decisions are listed at session end for veto
-  sets:
-    decision/capture-judges-critically:
-      says: When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own; every such decision is listed at session end for the owner's veto.
 - id: owner-each
   label: The agent asks the owner about each change
-  sets:
-    decision/capture-judges-critically:
-      says: When an agent captures a product's knowledge, it asks the owner before trimming or correcting anything.
 - id: agent-judges-named-decisions
   label: The agent keeps judging during capture, covering only the two decisions already answered under it; it widens nothing, so every new capture judgement goes to the owner
-  sets:
-    decision/capture-judges-critically:
-      says: When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own where the owner's delegation covers the question, every such decision listed at session end for the owner's veto; elsewhere the owner answers each one.
 - id: agent-judges-named-areas
   label: The agent keeps judging during capture across the areas software/cli and software/checks, widened so any decision there, new ones included, can be answered under it; elsewhere the owner answers
-  sets:
-    decision/capture-judges-critically:
-      says: When an agent captures a product's knowledge, glossary included, it judges the sources critically (trims plain words, fixes statements that contradict the code or other sources, merges duplicates) and decides on its own where the owner's delegation covers the question, every such decision listed at session end for the owner's veto; elsewhere the owner answers each one.
 - id: no-rule
   label: The agent keeps judging during capture, covering only the two decisions already answered under it; it widens nothing, so every new capture judgement goes to the owner; this answer keeps it, no rule
-  sets:
-    decision/capture-judges-critically:
 proposal:
   chose: agent-judges-named-decisions
   why: On 2026-11-17 the owner answered that the agent judges and decides, as skills/ogy-capture/SKILL.md says. `product/review/decision/delegation-is-checked` now needs the chosen option to name what it covers. Naming the two decisions already answered under it is the narrowest cover that keeps both answers valid; a wider cover, such as whole areas, is the owner's to name.

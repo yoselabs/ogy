@@ -5,16 +5,13 @@ says: May an agent edit the knowledge base files directly?
 options:
 - id: through-ogy
   label: No; only through the CLI or MCP commands
-  sets:
-    decision/agents-edit-only-through-ogy:
-      says: An agent changes the knowledge base only through ogy (CLI or MCP) and reads it through ogy.
 - id: by-hand
   label: Yes, then run `ogy check`
-  sets:
-    decision/agents-edit-only-through-ogy:
-      says: An agent may edit the YAML files directly and run ogy check.
 proposal:
   chose: through-ogy
   why: Every write is checked and put back on failure.
 because:
 - pain/hand-edits-break-the-kb
+src:
+- location: src/ogy/init.py#_deny
+  revision: unknown

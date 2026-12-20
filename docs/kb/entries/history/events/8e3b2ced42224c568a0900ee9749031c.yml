@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: bcb8bd12e83b454c840d559b244fd8a0
+  target: decision/rows-are-a-family
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/rows-are-a-family: 19f0074073b05c3ef6af2c3d9f55d37d4727129f451af4a9b6d73617cb2dcec7
+after:
+  decision/rows-are-a-family:
+reason: v1 behaviour gone in v3; owner ruled the eight withdrawn 2026-12-20 (eight-v1-withdrawals-now)
+at: '2026-12-20T02:46:51.152451+00:00'

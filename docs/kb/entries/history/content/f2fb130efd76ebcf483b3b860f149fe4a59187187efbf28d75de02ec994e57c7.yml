@@ -1,0 +1,13 @@
+id: area-in-address
+kind: decision
+area: storage
+says: Does an address keep its area?
+options:
+- id: keep
+  label: 'Keep: <layer>/<area>/<kind>/<id>'
+- id: drop
+  label: 'Drop the area: <layer>/<kind>/<id>'
+proposal:
+  chose: keep
+  why: The area is how a reader finds an entry and how files are laid out; the owner calls it a must.
+  heard: The area must stay in the address

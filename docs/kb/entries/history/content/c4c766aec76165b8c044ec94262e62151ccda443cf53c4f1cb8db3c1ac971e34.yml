@@ -1,0 +1,20 @@
+id: capture-judgement
+kind: decision
+area: writes
+says: When an agent re-absorbs a product's knowledge, does it decide what to keep and fix, or ask the owner each time?
+options:
+- id: agent-judges
+  label: The agent judges critically and decides; decisions are listed at session end for veto
+- id: owner-each
+  label: The agent asks the owner about each change
+- id: agent-judges-named-decisions
+  label: The agent keeps judging during capture, covering only the two decisions already answered under it; it widens nothing, so every new capture judgement goes to the owner
+- id: agent-judges-named-areas
+  label: The agent keeps judging during capture across the areas software/cli and software/checks, widened so any decision there, new ones included, can be answered under it; elsewhere the owner answers
+- id: no-rule
+  label: The agent keeps judging during capture, covering only the two decisions already answered under it; it widens nothing, so every new capture judgement goes to the owner; this answer keeps it, no rule
+proposal:
+  chose: agent-judges-named-decisions
+  why: On 2026-11-17 the owner answered that the agent judges and decides, as skills/ogy-capture/SKILL.md says. `product/review/decision/delegation-is-checked` now needs the chosen option to name what it covers. Naming the two decisions already answered under it is the narrowest cover that keeps both answers valid; a wider cover, such as whole areas, is the owner's to name.
+because:
+- pain/flooded-with-questions

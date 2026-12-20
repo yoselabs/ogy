@@ -1,0 +1,17 @@
+condition: effective
+supersedes:
+- event: 9ae56ed34f4940b09b7d813e26782a53
+  target: decision/related-cards-side-by-side
+  fields: []
+- event: 949d8ca8280045489b9383c820c8ac7d
+  target: decision/related-cards-side-by-side
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/related-cards-side-by-side: cb0ed4d0756bb8f80fd2dc1f7b3cf4392925709a12874fabaa2cfdf15c3fa6c2
+after:
+  decision/related-cards-side-by-side:
+reason: v1 behaviour gone in v3; owner ruled the eight withdrawn 2026-12-20 (eight-v1-withdrawals-now)
+at: '2026-12-20T02:46:51.140222+00:00'

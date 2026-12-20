@@ -5,19 +5,10 @@ says: What is the shipped ontology called?
 options:
 - id: software
   label: software
-  sets:
-    decision/shipped-ontology-is-named-software:
-      says: The shipped ontology is named software.
 - id: product
   label: product
-  sets:
-    decision/shipped-ontology-is-named-software:
-      says: The shipped ontology is named product.
 - id: requirements
   label: requirements
-  sets:
-    decision/shipped-ontology-is-named-software:
-      says: The shipped ontology is named requirements.
 proposal:
   chose: software
   why: It describes a software product, not only its requirements.

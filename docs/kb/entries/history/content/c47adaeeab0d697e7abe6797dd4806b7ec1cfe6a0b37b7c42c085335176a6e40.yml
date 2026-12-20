@@ -1,0 +1,18 @@
+id: output-for-agent-readers
+kind: decision
+area: cli
+says: Only agents read ogy's command and MCP output; the owner hears it from the agent. Is every output written for the fewest tokens that keep it informative, even if it reads rough to a person?
+because:
+- pain/decided-costs-tokens
+- pain/too-much-to-read-first
+options:
+- id: condensed
+  label: 'Condensed everywhere: one line per item, short labels, a legend printed once, no prose repeated per item; a person reads only through the agent or the board'
+- id: as-today
+  label: 'As today: output is written as plain sentences a person could read'
+proposal:
+  chose: condensed
+  why: Every printed word is paid in every session; the agent rewords for the owner anyway.
+  heard: Output may look ugly but must use few tokens and stay informative; only AI reads it
+applies_to:
+- term/entry

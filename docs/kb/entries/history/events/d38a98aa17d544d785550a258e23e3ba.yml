@@ -1,0 +1,17 @@
+condition: effective
+supersedes:
+- event: 6e1e8cb5a7ed43a9aea995ce0784906e
+  target: decision/owner-words-cite-a-record
+  fields: []
+- event: 3019c9e565894cb18260bc579c10f260
+  target: decision/owner-words-cite-a-record
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/owner-words-cite-a-record: baca222a8ac2fcd57b27b83dbded3a3050c338439d17f5c2972207b82b33e0d3
+after:
+  decision/owner-words-cite-a-record:
+reason: v1 behaviour gone in v3; owner ruled the eight withdrawn 2026-12-20 (eight-v1-withdrawals-now)
+at: '2026-12-20T02:46:51.127759+00:00'

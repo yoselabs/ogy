@@ -1,0 +1,36 @@
+condition: effective
+supersedes:
+- event: d8d5f3f30b364aaf94ead377f072620d
+  target: decision/agents-edit-only-through-ogy
+  fields: []
+- event: 876c7eccef35469e907c26d13a8455b4
+  target: decision/agents-edit-only-through-ogy
+  fields: []
+- event: efa8e9cfc07942959bd7093cba61f304
+  target: decision/agents-edit-only-through-ogy
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/agents-edit-only-through-ogy: 802056e23ca11ed239d1fda6cc95a8d8675c62c4ee365243d3c64630f76d4200
+after:
+  decision/agents-edit-only-through-ogy:
+reason: rule copy of its answered question; the question keeps the fact (twins-keep-one-all-pairs, owner 2026-12-20)
+base:
+  decision/agents-edit-only-through-ogy:
+follows:
+- event: 876c7eccef35469e907c26d13a8455b4
+  target: decision/agents-edit-only-through-ogy
+at: '2026-12-20T02:49:56.001712+00:00'
+content:
+  0ebff544ec5f3c3d6290abbf09a70764d60cdb2e9a588e1234640e9dc252fbb8: f2fb130efd76ebcf483b3b860f149fe4a59187187efbf28d75de02ec994e57c7
+  0ef2c8a6d95aff2dda6376fa312b7451a5fa18a3b644091c3011dae81b70cf0b: c4c766aec76165b8c044ec94262e62151ccda443cf53c4f1cb8db3c1ac971e34
+  420d5f0339e4e4d434c55d433ba8b47dbb34fe48cc6d7f3d4bcaf33d7a11573a: 21c13b9a2be0df1f6bce101a25b70315a8284e3aa0cf98add3ca6953729eba42
+  90c82116d5fb112828f1ad8a56868f62b6844cb1738522d2ce8318b73233e405: 08a379458fdd27a11dbb3771838d1706821d5cd758eb4bac3f61883e86316abc
+  77d831418599af3c6e642f2c462ab3eb91e9a0af16929dc98e6120de77dab9c5: 28bae041ba2918811b5f927bf332571462655490ae8f8598b8c29acf41471f18
+  c687311a8d38e4bea981fea131733eae66467f4bc01a43e203dc3e8dd76545dc: 2a09d891fea16e8128efc58bf1fae8730e5ce23b2ac10f465bc9c997a5eb4216
+  54e8dd93b7ec8bdaf8497e133dad569371e6ae3b7fa5454f09073f54318b59f1: 01d7d02031277a0120c1c969c29520a422e3b62b1daa573939f88f35052c44c5
+  7fce9c27f0f371dc45ac108530aa5a60ef01277bf0c850ce68aa89d074a6b79c: 93b9384534437de2cbedc1f45a9d5c5923395f7b6950d7258664e0a4ea788db4
+  e761e817708ff93f05607c6d6354702a6a822e20552ed4ca408f8ebaed3a14fc: 7ff99a4c0419b9b235a061ca1a1207b4f7d81cc6ebe40d475a575f12c2528a02
+  ff2e8ca6f7bbcb47e0464b67e7b003012f8b94aaf788854ed2029e0c2f70f006: b00ff463d374943266a6d2828ccde27fd0fa27bd04a2e68dde31547815f2e96c
