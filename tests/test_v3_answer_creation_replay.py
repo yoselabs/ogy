@@ -170,7 +170,7 @@ def test_superseding_duplicate_creation_reports_integrity_finding(tmp_path, caps
         assert any(f.check == "R1" and FRESH in f.addresses and "two answers" in f.text for f in findings), findings
     else:
         assert run(["check", str(root)]) == 3
-        output = capsys.readouterr().out
+        output = capsys.readouterr().err
         assert "R1" in output and FRESH in output and "two answers" in output
 
 
@@ -246,7 +246,7 @@ def test_readiness_reports_duplicate_creation_without_raising(tmp_path, capsys):
     root = tmp_path / "entries"
     duplicate_creation(root)
     assert run(["check", str(root), "--ready", "flow/order"]) == 3
-    output = capsys.readouterr().out
+    output = capsys.readouterr().err
     assert "R1" in output and FRESH in output and "two answers" in output
 
 

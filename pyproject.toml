@@ -10,12 +10,15 @@ readme = "README.md"
 requires-python = ">=3.15"
 dependencies = [
     "any-yaml==0.2.0",
-    "argparse-mcp==0.1.0",
+    "a2effect>=0.6,<1",
     "content-digest",
     "fastmcp>=3.4,<4",
     "atomic-io",
     "git-porcelain==0.36.0",
     "process-lock==0.7.0",
+    "pydantic>=2.7,<3",
+    "verb-cli>=0.10,<1",
+    "verbs>=0.7,<1",
 ]
 
 [project.scripts]
@@ -57,7 +60,9 @@ atomic-io = { git = "https://github.com/yoselabs/shelf", subdirectory = "package
 process-lock = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/process-lock", tag = "blueprint-v0.43.12" }
 git-porcelain = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/git-porcelain", tag = "blueprint-v0.43.12" }
 any-yaml = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-yaml", tag = "blueprint-v0.43.12" }
-argparse-mcp = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/argparse-mcp", tag = "argparse-mcp-v0.1.0" }
+a2effect = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/a2effect", tag = "a2effect-v0.6.0" }
+verb-cli = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/verb-cli", tag = "verb-cli-v0.10.0" }
+verbs = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/verbs", tag = "verbs-v0.7.0" }
 content-digest = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/content-digest", tag = "blueprint-v0.43.12" }
 py-symbols = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/py-symbols", tag = "blueprint-v0.43.12" }
 yaml-merge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/yaml-merge", tag = "blueprint-v0.43.12" }
@@ -70,13 +75,7 @@ include = ["src/ogy", "pyproject.toml", "README.md"]
 
 [[tool.blueprint.waivers]]
 id = "stack.shelf-sources"
-reason = "argparse-mcp was removed from the shelf, so its only tag is argparse-mcp-v0.1.0, a second tag beside blueprint-v0.43.12; ogy stays on it until its MCP tools move to verbs (shelf docs/missions/verbs/plan.md)"
-since = 2026-12-04
-until = 2027-01-31
-
-[[tool.blueprint.waivers]]
-id = "framework.mcp.surface-integrity"
-reason = "new in blueprint 0.33.0: it wants every MCP tool declared with the shelf's verbs package; ogy's tools come from argparse-mcp (removed from the shelf, pinned at argparse-mcp-v0.1.0) and moving them to verbs is its own change (shelf docs/missions/verbs/plan.md, probe-ogy.md), not a pin bump"
+reason = "verbs, verb-cli and a2effect are released under their own tags (verbs-v0.7.0, verb-cli-v0.10.0, a2effect-v0.6.0), beside blueprint-v0.43.12; verbs names its siblings at its own tag, so override-dependencies re-pins them to the tags ogy names. ogy stays on these until the blueprint tag carries them"
 since = 2026-12-04
 until = 2027-01-31
 
@@ -125,6 +124,10 @@ override-dependencies = [
     "stream-proc @ git+https://github.com/yoselabs/shelf@blueprint-v0.43.12#subdirectory=packages/stream-proc",
     # any-lease (through gate-runner) still names the baseline process-lock source.
     "process-lock @ git+https://github.com/yoselabs/shelf@blueprint-v0.43.12#subdirectory=packages/process-lock",
+    # verbs 0.7.0 names its own workspace siblings at its release tag; ogy names each at the tag it pins above.
+    "a2effect @ git+https://github.com/yoselabs/shelf@a2effect-v0.6.0#subdirectory=packages/a2effect",
+    "verb-cli @ git+https://github.com/yoselabs/shelf@verb-cli-v0.10.0#subdirectory=packages/verb-cli",
+    "content-digest @ git+https://github.com/yoselabs/shelf@blueprint-v0.43.12#subdirectory=packages/content-digest",
 ]
 # ogy imports no mcp module itself: the former direct pin on the transitive dependency of fastmcp is now a constraint.
 constraint-dependencies = ["mcp<2"]
@@ -220,11 +223,6 @@ ignore = [
 "hashlib".msg = "Hashes go through shelf's content-digest (git-porcelain.blob_sha for Git blobs)."
 "coverage".msg = "Which code a test reaches is shelf's test-reach."
 "pytest".msg = "pytest is for tests only; running tests for reach is shelf's test-reach."
-"argparse._SubParsersAction".msg = "Do not reach into argparse internals; MCP tools come from shelf's argparse-mcp."
-"argparse._StoreTrueAction".msg = "Do not reach into argparse internals; MCP tools come from shelf's argparse-mcp."
-"argparse._StoreFalseAction".msg = "Do not reach into argparse internals; MCP tools come from shelf's argparse-mcp."
-"argparse._AppendAction".msg = "Do not reach into argparse internals; MCP tools come from shelf's argparse-mcp."
-"argparse._HelpAction".msg = "Do not reach into argparse internals; MCP tools come from shelf's argparse-mcp."
 "git_porcelain.run_git".msg = "Use the typed git-porcelain API (RealRepo, head, git_dir ...), not raw git."
 
 [tool.ruff.lint.mccabe]
@@ -245,8 +243,6 @@ runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 "src/ogy/publication*.py" = ["BLE001"]
 # The record codec shares its module with the representation it serializes; readers get typed accessors only.
 "src/ogy/records.py" = ["SLF001"]
-# argparse exposes positional order only through its actions; mirror the parser used by argparse-mcp.
-"src/ogy/mcp_server.py" = ["SLF001"]
 # One relaxation list, shared with every consumer. A test asserts, uses magic numbers and fake tokens, binds a boolean
 # positionally, reaches into the private of the thing it tests, and prints its report: all of that is what a test is for.
 # TID251: tests are pytest, set repositories up with raw git (conftest) and read the CLI parser's subcommands (test_mcp);
@@ -376,8 +372,8 @@ allow_indirect_imports = true
 name = "Only the MCP adapters import the MCP libraries"
 type = "forbidden"
 source_modules = ["ogy"]
-forbidden_modules = ["fastmcp", "mcp", "argparse_mcp"]
-ignore_imports = ["ogy.mcp_server -> fastmcp", "ogy.mcp_server -> argparse_mcp"]
+forbidden_modules = ["fastmcp", "mcp"]
+ignore_imports = ["ogy.mcp_server -> fastmcp"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]

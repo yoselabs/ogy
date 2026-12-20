@@ -66,12 +66,10 @@ def test_help_and_bad_flags_never_load_or_write(tmp_path, monkeypatch, verb, fla
     def forbidden(*args, **kwargs):
         pytest.fail("parser invoked a reader")
 
-    monkeypatch.setattr("ogy.cli.load", forbidden)
+    monkeypatch.setattr("ogy.verb_run.load", forbidden)
     root = tmp_path / "entries"
     args = ["review", str(root)] if verb == "review" else ["show", "decision/policy", str(root)]
-    with pytest.raises(SystemExit) as exited:
-        run([*args, flag])
-    assert exited.value.code == (0 if flag == "--help" else 2)
+    assert run([*args, flag]) == (0 if flag == "--help" else 2)
     assert not root.exists()
 
 
@@ -168,7 +166,7 @@ def test_invalid_review_selection_is_a_read_only_refusal(tmp_path, capsys, selec
     persist_snapshot(root, shop())
     before = files(tmp_path)
     assert run(["review", str(root), "--cards", *selection]) == 2
-    assert "review" in capsys.readouterr().out
+    assert "review" in capsys.readouterr().err
     assert files(tmp_path) == before
 
 

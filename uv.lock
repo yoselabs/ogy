@@ -5,10 +5,21 @@ requires-python = ">=3.15"
 [manifest]
 constraints = [{ name = "mcp", specifier = "<2" }]
 overrides = [
+    { name = "a2effect", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fa2effect&tag=a2effect-v0.6.0" },
     { name = "atomic-io", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fatomic-io&tag=blueprint-v0.43.12" },
     { name = "child-env", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fchild-env&tag=blueprint-v0.43.12" },
+    { name = "content-digest", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fcontent-digest&tag=blueprint-v0.43.12" },
     { name = "process-lock", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fprocess-lock&tag=blueprint-v0.43.12" },
     { name = "stream-proc", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fstream-proc&tag=blueprint-v0.43.12" },
+    { name = "verb-cli", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fverb-cli&tag=verb-cli-v0.10.0" },
+]
+
+[[package]]
+name = "a2effect"
+version = "0.6.0"
+source = { git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fa2effect&tag=a2effect-v0.6.0#3c41b16df5aa1762c969b038acbf462253e4bef0" }
+dependencies = [
+    { name = "pydantic" },
 ]
 
 [[package]]
@@ -79,15 +90,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/a1/98/7e457a3b014976887a050561955c0b76e1e7e2d6e27b78ecef2ef80518f2/anyio-4.16.0.tar.gz", hash = "sha256:59bb03251907983d1603d27c3087ddb1e93299ea2163adcdba37899a4fb12ffb", size = 310971, upload-time = "2026-11-01T11:20:07.282Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a9/16/7757fb84c819accc7d7e9af5291b261e4abb8627ee040f99e7d35ef2457a/anyio-4.16.0-py3-none-any.whl", hash = "sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026", size = 134521, upload-time = "2026-11-01T11:20:05.59Z" },
-]
-
-[[package]]
-name = "argparse-mcp"
-version = "0.1.0"
-source = { git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fargparse-mcp&tag=argparse-mcp-v0.1.0#b7bcf78e2e5a56a81211aa392e1ccc2768d5240a" }
-dependencies = [
-    { name = "fastmcp" },
-    { name = "pydantic" },
 ]
 
 [[package]]
@@ -1022,13 +1024,16 @@ name = "ogy"
 version = "0.2.0"
 source = { editable = "." }
 dependencies = [
+    { name = "a2effect" },
     { name = "any-yaml" },
-    { name = "argparse-mcp" },
     { name = "atomic-io" },
     { name = "content-digest" },
     { name = "fastmcp" },
     { name = "git-porcelain" },
     { name = "process-lock" },
+    { name = "pydantic" },
+    { name = "verb-cli" },
+    { name = "verbs" },
 ]
 
 [package.dev-dependencies]
@@ -1055,13 +1060,16 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "a2effect", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fa2effect&tag=a2effect-v0.6.0" },
     { name = "any-yaml", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fany-yaml&tag=blueprint-v0.43.12" },
-    { name = "argparse-mcp", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fargparse-mcp&tag=argparse-mcp-v0.1.0" },
     { name = "atomic-io", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fatomic-io&tag=blueprint-v0.43.12" },
     { name = "content-digest", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fcontent-digest&tag=blueprint-v0.43.12" },
     { name = "fastmcp", specifier = ">=3.4,<4" },
     { name = "git-porcelain", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fgit-porcelain&tag=blueprint-v0.43.12" },
     { name = "process-lock", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fprocess-lock&tag=blueprint-v0.43.12" },
+    { name = "pydantic", specifier = ">=2.7,<3" },
+    { name = "verb-cli", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fverb-cli&tag=verb-cli-v0.10.0" },
+    { name = "verbs", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fverbs&tag=verbs-v0.7.0" },
 ]
 
 [package.metadata.requires-dev]
@@ -1836,6 +1844,26 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/da/34/30e9280707135d2cfc589dfff3cb796bd07a3aeb1a3e415ba09dd89d7bb4/uvicorn-0.54.0.tar.gz", hash = "sha256:a2e33cbfaa0306f8e6b0c13e0cb89d7d7a2da3e62b90c66e18c33d9807b28620", size = 112283, upload-time = "2026-09-25T06:52:37.601Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/38/0c/b54a4fdd7f90a3af8b02ebc9ce6712c2c208b7926a2f7bad95c33ebbe943/uvicorn-0.54.0-py3-none-any.whl", hash = "sha256:505bdb0f318731d45f1f712071fc781a8981f6847a31c902c9f5e652d4f67faf", size = 87427, upload-time = "2026-09-25T06:52:35.829Z" },
+]
+
+[[package]]
+name = "verb-cli"
+version = "0.10.0"
+source = { git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fverb-cli&tag=verb-cli-v0.10.0#9865956ceb159dab62a7695501dcc0d6f6a61ddc" }
+
+[[package]]
+name = "verbs"
+version = "0.7.0"
+source = { git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fverbs&tag=verbs-v0.7.0#9865956ceb159dab62a7695501dcc0d6f6a61ddc" }
+dependencies = [
+    { name = "a2effect" },
+    { name = "content-digest" },
+    { name = "fastmcp" },
+    { name = "httpx" },
+    { name = "mcp" },
+    { name = "pydantic" },
+    { name = "starlette" },
+    { name = "verb-cli" },
 ]
 
 [[package]]

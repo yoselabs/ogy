@@ -1,5 +1,4 @@
-"""The phase 5 MCP server (`ogy.mcp_server.build_v3`) offers one tool per verb of the v3 parser and answers like the v3 CLI
-(bead ogy-4kq5: argparse-mcp over the v3 parsers, beside the v1 server until `ogy` points at v3)."""
+"""The MCP server (`ogy.mcp_server.build_v3`) offers one tool per verb the CLI shares with MCP and answers like the v3 CLI."""
 
 import asyncio
 import sys
@@ -8,7 +7,7 @@ from shutil import copytree
 from unittest.mock import ANY
 
 import pytest
-from fastmcp import Client
+from fastmcp import Client, FastMCP
 from fastmcp.client.transports import StdioTransport
 from fastmcp.exceptions import ToolError
 from tests.conftest import commit, init_repo
@@ -46,9 +45,7 @@ def call(name: str, arguments: dict[str, object]) -> dict[str, object]:
 
 
 def v3_verbs() -> set[str]:
-    choices = next(a.choices for a in v3_cli.parser(mcp=True)._actions if a.dest == "command")
-    assert choices is not None
-    return set(choices)
+    return {tool.name for tool in v3_cli.app().build_tools(surface="mcp")}
 
 
 def test_one_tool_per_v3_verb() -> None:
@@ -90,89 +87,14 @@ def test_show_refuses_directory_without_address(tmp_path: Path, pinned: bool, vi
     """ogy-a1co: named positionals must not slide into an omitted earlier slot."""
     home = pinned_repo(tmp_path)
 
+    needs = "a kind or all" if view == "schema" else "an address"
+
     async def scenario() -> None:
         async with Client(build_v3(home if pinned else None)) as client:
-            with pytest.raises(ToolError, match=r"usage.*address.*directory"):
+            with pytest.raises(ToolError, match=rf"--view {view} needs {needs}"):
                 await client.call_tool("show", {"directory": str(home / "kb"), "view": view})
 
     asyncio.run(scenario())
-
-
-@pytest.mark.parametrize("pinned", [False, True])
-@pytest.mark.parametrize(
-    "words", [["-"], ["-1"], ["-.5"], ["hold", "-", "hold"], ["--", "hold"], ["--help"], ["--rev", "HEAD", "hold"], ["-h"]]
-)
-def test_positional_dash_data_reaches_cli_unchanged(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], pinned: bool, words: list[str]
-) -> None:
-    home = pinned_repo(tmp_path)
-    root = home / "kb"
-    if pinned:
-        root = root.rename(home / "-kb")
-    assert v3_cli.run(["find", "--repo", str(home), "--rev", ".", "--", str(root), *words]) == 0
-    output = capsys.readouterr().out.rstrip("\n")
-    observed: list[tuple[Path, list[str]]] = []
-    original = v3_cli.MODULES["find"].invoke
-
-    def observe(snapshot, args, baseline=None):
-        observed.append((args.directory, list(args.words)))
-        return original(snapshot, args, baseline)
-
-    monkeypatch.setattr(v3_cli.MODULES["find"], "invoke", observe)
-    arguments: dict[str, object] = {"directory": "-kb" if pinned else str(root), "words": words}
-    if not pinned:
-        arguments["repo"] = str(home)
-    answered = asyncio.run(build_v3(home if pinned else None).call_tool("find", arguments)).structured_content
-    assert answered == {"exit_code": 0, "output": output}
-    assert observed == [(root, words)]
-
-
-@pytest.mark.parametrize("pinned", [False, True])
-@pytest.mark.parametrize("cards", [["decision/hold-policy", "--", "kb"], ["x", "--fills", "{}"], ["x", "-h"]])
-def test_option_list_items_cannot_become_parser_syntax(tmp_path: Path, pinned: bool, cards: list[str]) -> None:
-    home = pinned_repo(tmp_path)
-    arguments: dict[str, object] = {"directory": "kb" if pinned else str(home / "kb"), "cards": cards, "fills": "{}"}
-
-    async def scenario() -> None:
-        async with Client(build_v3(home if pinned else None)) as client:
-            with pytest.raises(ToolError, match=r"usage error: option 'cards'.*parser syntax"):
-                await client.call_tool("review", arguments)
-
-    asyncio.run(scenario())
-
-
-@pytest.mark.parametrize("pinned", [False, True])
-@pytest.mark.parametrize("word", ["-1", "-.5"])
-def test_negative_number_options_do_not_change_delimited_data(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, pinned: bool, word: str
-) -> None:
-    original = v3_cli.parser
-    home = pinned_repo(tmp_path)
-
-    def parser(**options):
-        top = original(**options)
-        choices = next(action.choices for action in top._actions if action.dest == "command")
-        assert isinstance(choices, dict)
-        choices["find"].add_argument("-1", dest="negative_one", action="store_true")
-        return top
-
-    monkeypatch.setattr(v3_cli, "parser", parser)
-    observed = []
-    invoke = v3_cli.MODULES["find"].invoke
-
-    def observe(snapshot, args, baseline=None):
-        observed.append((args.words, args.negative_one))
-        return invoke(snapshot, args, baseline)
-
-    monkeypatch.setattr(v3_cli.MODULES["find"], "invoke", observe)
-
-    async def scenario() -> None:
-        async with Client(build_v3(home if pinned else None)) as client:
-            answered = await client.call_tool("find", {"directory": "kb" if pinned else str(home / "kb"), "words": [word]})
-            assert answered.structured_content is not None and answered.structured_content["exit_code"] == 0
-
-    asyncio.run(scenario())
-    assert observed == [([word], False)]
 
 
 @pytest.mark.parametrize("pinned", [False, True])
@@ -180,62 +102,10 @@ def test_negative_number_options_do_not_change_delimited_data(
 def test_explicit_empty_lists_cannot_be_silently_omitted(tmp_path: Path, pinned: bool, verb: str, field: str) -> None:
     async def scenario() -> None:
         async with Client(build_v3(tmp_path if pinned else None)) as client:
-            with pytest.raises(ToolError, match=rf"usage error: '{field}' needs at least one value"):
+            with pytest.raises(ToolError, match=rf"'{field}' needs at least one value"):
                 await client.call_tool(verb, {"directory": str(tmp_path), field: []})
 
     asyncio.run(scenario())
-
-
-@pytest.mark.parametrize("pinned", [False, True])
-@pytest.mark.parametrize("directory", [False, True])
-def test_variable_option_preserves_explicit_or_injected_directory(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, pinned: bool, directory: bool
-) -> None:
-    root = copytree(PET_SHOP, tmp_path / "shop")
-    init_repo(root)
-    monkeypatch.chdir(tmp_path if pinned else root)
-    arguments: dict[str, object] = {"cards": ["decision/hold-policy"]}
-    if directory:
-        arguments["directory"] = str(root)
-
-    observed = []
-    invoke = v3_cli.MODULES["review"].invoke
-
-    def observe(snapshot, args, baseline=None):
-        observed.append((args.cards, args.directory))
-        return invoke(snapshot, args, baseline)
-
-    monkeypatch.setattr(v3_cli.MODULES["review"], "invoke", observe)
-
-    async def scenario() -> None:
-        async with Client(build_v3(root if pinned else None)) as client:
-            answered = await client.call_tool("review", arguments)
-            assert answered.structured_content is not None and answered.structured_content["exit_code"] == 0
-
-    asyncio.run(scenario())
-    assert observed == [(["decision/hold-policy"], root if pinned or directory else Path())]
-
-
-@pytest.mark.parametrize("pinned", [False, True])
-def test_a_following_option_stops_variable_option_consumption(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, pinned: bool) -> None:
-    home = pinned_repo(tmp_path)
-    arguments: dict[str, object] = {
-        "directory": "kb" if pinned else str(home / "kb"),
-        "cards": ["decision/hold-policy"],
-        "fills": "{}",
-    }
-    observed: list[list[str]] = []
-    original = v3_cli.MODULES["review"].invoke
-
-    def observe(snapshot, args, baseline=None):
-        observed.append(list(args.cards))
-        return original(snapshot, args, baseline)
-
-    monkeypatch.setattr(v3_cli.MODULES["review"], "invoke", observe)
-    answered = asyncio.run(build_v3(home if pinned else None).call_tool("review", arguments)).structured_content
-    assert answered is not None and answered["exit_code"] == 0
-    assert "decision/hold-policy" in str(answered["output"])
-    assert observed == [["decision/hold-policy"]]
 
 
 @pytest.mark.parametrize("view", ["context", "readback", "diff"])
@@ -301,51 +171,6 @@ def test_optional_positionals_can_all_be_omitted(tmp_path: Path, monkeypatch: py
     arguments: dict[str, object] = {"view": "context"} if verb == "show" else {}
     answered = asyncio.run(build_v3(root if pinned else None).call_tool(verb, arguments)).structured_content
     assert answered is not None and answered["exit_code"] == 0
-
-
-@pytest.mark.parametrize("verb", sorted(v3_verbs()))
-@pytest.mark.parametrize("pinned", [False, True])
-def test_parser_positionals_keep_their_slots(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, verb: str, pinned: bool) -> None:
-    """Every verb forwards complete calls and optional prefixes, and refuses interior gaps (ogy-a1co)."""
-    parser = v3_cli.parser()
-    choices = next(action.choices for action in parser._actions if action.dest == "command")
-    assert isinstance(choices, dict)
-    sub = choices[verb]
-    positionals = [action for action in sub._actions if not action.option_strings]
-    arguments: dict[str, object] = {
-        action.dest: [action.dest] if action.nargs in ("+", "*") else action.dest
-        for action in sub._actions
-        if action.required or not action.option_strings
-    }
-    arguments["directory"] = str(tmp_path)
-    captured: list[list[str]] = []
-
-    def run(argv) -> tuple[int, list[str]]:
-        captured.append(list(argv))
-        return 0, ["forwarded"]
-
-    monkeypatch.setattr("ogy.mcp_server._run_v3", run)
-
-    async def scenario() -> None:
-        async with Client(build_v3(tmp_path if pinned else None)) as client:
-            complete = await client.call_tool(verb, arguments)
-            assert complete.structured_content == {"exit_code": 0, "output": "forwarded"}
-            parsed = parser.parse_args(captured[-1])
-            for action in positionals:
-                assert str(getattr(parsed, action.dest)) == str(arguments[action.dest])
-            for index, action in enumerate(positionals):
-                if index + 1 < len(positionals):
-                    given = {key: value for key, value in arguments.items() if key != action.dest}
-                    with pytest.raises(ToolError) as error:
-                        await client.call_tool(verb, given)
-                    assert action.dest in str(error.value)
-                    if not action.required:
-                        assert f"supplied positional '{positionals[index + 1].dest}'" in str(error.value)
-                if all(later.nargs in ("?", "*") for later in positionals[index:]):
-                    given = {key: value for key, value in arguments.items() if key not in {a.dest for a in positionals[index:]}}
-                    assert (await client.call_tool(verb, given)).structured_content == {"exit_code": 0, "output": "forwarded"}
-
-    asyncio.run(scenario())
 
 
 @pytest.mark.parametrize("verb", ["show", "check"])
@@ -504,7 +329,7 @@ def test_the_module_serves_v3_over_a_real_stdio_transport(tmp_path: Path) -> Non
     async def session() -> tuple[set[str], object]:
         async with Client(StdioTransport(sys.executable, ["-m", "ogy.mcp_server"])) as client:
             names = {tool.name for tool in await client.list_tools()}
-            with pytest.raises(ToolError, match=r"usage.*address.*directory"):
+            with pytest.raises(ToolError, match="--view entry needs an address"):
                 await client.call_tool("show", {"directory": str(root)})
             with pytest.raises(ToolError, match="not found"):
                 await client.call_tool("show", {"address": "flow/no-such-flow", "directory": str(root)})
@@ -532,7 +357,6 @@ def test_the_pinned_server_offers_every_stdio_tool_without_repo_and_rev(tmp_path
                 original = originals.pop(tool.name)
                 for field in ("repo", "rev"):
                     original["inputSchema"]["properties"].pop(field, None)
-                original["description"] = tool.description  # the usage line is checked on its own, below
                 assert tool.model_dump() == original
             assert not originals
 
@@ -619,9 +443,47 @@ def test_a_relative_repository_is_resolved_once_when_the_server_is_built(tmp_pat
 def test_a_pinned_tool_does_not_describe_repo_or_rev(tmp_path: Path) -> None:
     pinned = {tool.name: tool.description or "" for tool in asyncio.run(build_v3(pinned_repo(tmp_path)).list_tools())}
     stdio = {tool.name: tool.description or "" for tool in asyncio.run(build_v3().list_tools())}
-    assert set(pinned) == set(stdio)
+    assert pinned == stdio  # the description is the verb's own; the repository options are arguments, not text
     for name, description in pinned.items():
         assert "--repo" not in description and "--rev" not in description, name
-        assert "[--repo REPO]" in stdio[name] and "[--rev REV]" in stdio[name], name  # stdio still names both
-        assert description.startswith(f"usage: ogy {name}"), name
-        assert description == stdio[name].replace(" [--repo REPO]", "").replace(" [--rev REV]", ""), name  # and nothing else is lost
+
+
+@pytest.mark.parametrize("pinned", [False, True])
+@pytest.mark.parametrize(
+    "words", [["-"], ["-1"], ["-.5"], ["hold", "-", "hold"], ["--", "hold"], ["--help"], ["--rev", "HEAD", "hold"], ["-h"]]
+)
+def test_positional_dash_data_reaches_the_verb_unchanged(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], pinned: bool, words: list[str]
+) -> None:
+    home = pinned_repo(tmp_path)
+    root = home / "kb"
+    if pinned:
+        root = root.rename(home / "-kb")
+    assert v3_cli.run(["find", "--repo", str(home), "--rev", ".", "--", str(root), *words]) == 0
+    output = capsys.readouterr().out.rstrip("\n")
+    arguments: dict[str, object] = {"directory": "-kb" if pinned else str(root), "words": words}
+    if not pinned:
+        arguments["repo"] = str(home)
+    assert call_on(build_v3(home if pinned else None), "find", arguments) == {"exit_code": 0, "output": output}
+
+
+@pytest.mark.parametrize("pinned", [False, True])
+@pytest.mark.parametrize("directory", [False, True])
+def test_review_reads_the_named_cards_from_the_given_or_the_default_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, pinned: bool, directory: bool
+) -> None:
+    root = copytree(PET_SHOP, tmp_path / "shop")
+    init_repo(root)
+    monkeypatch.chdir(tmp_path if pinned else root)
+    arguments: dict[str, object] = {"cards": ["decision/hold-policy"], "fills": "{}"}
+    if directory:
+        arguments["directory"] = str(root)
+    answered = call_on(build_v3(root if pinned else None), "review", arguments)
+    assert answered["exit_code"] == 0
+    assert "decision/hold-policy" in str(answered["output"])
+
+
+def call_on(server: FastMCP, name: str, arguments: dict[str, object]) -> dict[str, object]:
+    answered = asyncio.run(server.call_tool(name, arguments)).structured_content
+    assert answered is not None
+    return answered

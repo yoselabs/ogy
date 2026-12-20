@@ -45,7 +45,7 @@ def test_unseen_answer_is_refused_and_writes_nothing(tmp_path, capsys):
     before = files(root)
     assert command_answer(root, "decision/policy", "three", meaning="0" * 64) == 3
     assert files(root) == before
-    assert capsys.readouterr().out
+    assert capsys.readouterr().err
 
 
 @pytest.mark.parametrize("grant", ["no-such-event", ""])
@@ -56,7 +56,7 @@ def test_ungranted_delegated_answer_is_refused(tmp_path, capsys, grant):
     code = run([*arguments, "--said", "Use it.", "--by", "agent", *(["--delegated", grant] if grant else [])])
     assert code == 3
     assert files(root) == before
-    assert capsys.readouterr().out
+    assert capsys.readouterr().err
 
 
 def test_every_view_that_prints_a_decision_names_who_agreed(tmp_path, capsys):

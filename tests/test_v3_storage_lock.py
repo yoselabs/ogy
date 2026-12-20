@@ -134,7 +134,7 @@ def test_containing_base_is_refused_before_lock_or_write(tmp_path, monkeypatch, 
     monkeypatch.setattr(storage_lock, "acquire", acquire)
     arguments = [command, str(root), *(["--file", str(batch)] if command == "put" else [])]
     assert run(arguments) == 3
-    output = capsys.readouterr().out
+    output = capsys.readouterr().err
     assert "nested base" in output and str(conflict) in output
     assert not locks
     assert not storage_lock.base_path(root).exists()
@@ -242,7 +242,7 @@ def test_working_reads_are_busy_during_publication_and_rollback(tmp_path, monkey
             with pytest.raises(OSError, match="busy"):
                 read_baseline(root)
             assert run(["check", str(root)]) == 3
-            output = capsys.readouterr().out
+            output = capsys.readouterr().err
             assert "busy" in output and "Integrity corrupt" not in output
         finally:
             resume.set()
@@ -608,7 +608,7 @@ def test_cli_reads_overlap_and_put_remains_busy(tmp_path, monkeypatch, capsys, c
             assert not first.done()
             capsys.readouterr()
             assert run(["put", str(root), "--file", str(batch)]) == 3
-            assert f"base busy: another reader or writer holds {lock_path(root)}; retry after it finishes" in capsys.readouterr().out
+            assert f"base busy: another reader or writer holds {lock_path(root)}; retry after it finishes" in capsys.readouterr().err
         finally:
             resume.set()
         assert first.result(timeout=20) == 0

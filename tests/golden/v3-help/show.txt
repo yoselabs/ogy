@@ -1,11 +1,13 @@
-usage: ogy show [-h] [--view {entry,context,schema,impact,diff,readback}] [--where session]
-                [--against revision] [--repo REPO] [--rev REV]
-                [address|kind|directory] [directory]
+usage: ogy show [-h] [--view {entry,context,schema,impact,diff,readback}] [--where WHERE]
+                [--against AGAINST] [--repo REPO] [--rev REV]
+                [address] [directory]
+
+Print one v3 entry, or a builder view of the snapshot.
 
 positional arguments:
-  address|kind|directory
-                        entry, impact and schema target; see --view
-  directory
+  address               entry, impact and schema target (a directory for a directory-only view);
+                        see view
+  directory             the directory of entries; default: current directory
 
 options:
   -h, --help            show this help message and exit
@@ -13,10 +15,11 @@ options:
                         entry: print one entry; context: constitution, glossary and work counts
                         (target: directory); schema: generated schema of one kind or `all`;
                         impact: reasons and reverse impact of an entry; diff: entries and answers
-                        added, removed or changed since --against (target: directory); readback:
+                        added, removed or changed since `against` (target: directory); readback:
                         every recorded answer with its paraphrase, speaker, delegation and note
                         (target: directory)
-  --where session       with --view readback: only answers recorded in this session text
-  --against revision    with --view diff: the earlier revision to compare with
-  --repo REPO           discover from this directory (symlinks resolved)
+  --where WHERE         with view readback: only answers recorded in this session text
+  --against AGAINST     with view diff: the earlier revision to compare with
+  --repo REPO           discover from this directory (symlinks resolved); default: current
+                        directory
   --rev REV             read this repository revision; default: working copy (.)

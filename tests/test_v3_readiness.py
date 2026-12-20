@@ -37,10 +37,10 @@ def test_nested_identity_prescriptions_refuse_all_barriers(monkeypatch, capsys, 
     for index in range(depth):
         effects = {"decision/hold-policy": {"options": [{"id": "short" if same_id else f"inner-{index}", "sets": effects}]}}
     snapshot.entries["decision/hold-policy"].write("options", [{"id": "short", "sets": effects}])
-    monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
+    monkeypatch.setattr("ogy.verb_run.load", lambda *a, **kw: snapshot)
     for flags in ([], ["--ready", "flow/launch"]):
         assert cli.run(["check", ".", *flags]) == 3
-        assert "R1 " in capsys.readouterr().out
+        assert "R1 " in capsys.readouterr().err
     candidate = preview_batch(snapshot, {"members": [], "inspection": {}})
     assert not candidate.can_save and candidate.snapshot is None
     assert any(f.check == "R1" for f in candidate.findings)
@@ -50,7 +50,7 @@ def test_projected_verification_names_unbuilt_checks(monkeypatch, capsys):
     """ogy-ss29: Given a projected policy with verify, readiness names the unbuilt checks."""
     snapshot = load_fixture(SHOP)
     snapshot.entries["parameter/hold"].write("verify", [{"runner": "expiry-boundary"}])
-    monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
+    monkeypatch.setattr("ogy.verb_run.load", lambda *a, **kw: snapshot)
     assert cli.run(["check", ".", "--ready", "flow/launch"]) == 0
     assert_unbuilt_checks(capsys.readouterr().out)
 
@@ -113,7 +113,7 @@ def test_shop_separates_approval_from_unbuilt_verification(monkeypatch, capsys):
     snapshot = load_fixture(SHOP)
     snapshot.entries["parameter/hold"].write("value", 5)
     snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)),)
-    monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
+    monkeypatch.setattr("ogy.verb_run.load", lambda *a, **kw: snapshot)
     assert cli.run(["check", ".", "--ready", "flow/launch"]) == 1
     output = capsys.readouterr().out
     assert "current approval: blocked" in output and "C10a " in output
@@ -126,7 +126,7 @@ def test_source_declaration_names_unbuilt_observation(monkeypatch, capsys):
     """ogy-ss29: Given an unknown source revision, readiness discloses the missing inspection."""
     snapshot = load_fixture(SHOP)
     snapshot.entries["flow/launch"].write("src", [{"location": "missing.py", "revision": "unknown"}])
-    monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
+    monkeypatch.setattr("ogy.verb_run.load", lambda *a, **kw: snapshot)
     assert cli.run(["check", ".", "--ready", "flow/launch"]) == 0
     output = capsys.readouterr().out
     assert "C1c source inspection" not in output
@@ -139,7 +139,7 @@ def test_loaded_choice_is_never_presented_as_receipt_verified(monkeypatch, capsy
     snapshot.entries["parameter/hold"].write("value", 5)
     record_answer(snapshot, "decision/hold-policy", "long")
     snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)),)
-    monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
+    monkeypatch.setattr("ogy.verb_run.load", lambda *a, **kw: snapshot)
     # The full check also compares the proposed three-day projection to the recorded five.
     assert cli.run(["check", ".", "--ready", "flow/launch"]) == 1
     output = capsys.readouterr().out
@@ -153,14 +153,14 @@ def test_integrity_outside_closure_still_refuses_claim(tmp_path, capsys):
     """Given corrupt unrelated input, no scoped readiness claim promises a trustworthy base."""
     (tmp_path / "bad.yml").write_text("kind: invalid\n")
     assert cli.run(["check", str(tmp_path), "--ready", "flow/launch"]) == 3
-    assert "trustworthy base" in capsys.readouterr().out
+    assert "trustworthy base" in capsys.readouterr().err
 
 
 def test_outside_work_is_visible_without_vetoing_shop(monkeypatch, capsys):
     """Given unrelated unfinished work, readiness explains its exclusion and still passes."""
     snapshot = load_fixture(SHOP)
     snapshot.add(Record({"kind": "flow", "id": "outside", "area": "shop"}))
-    monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
+    monkeypatch.setattr("ogy.verb_run.load", lambda *a, **kw: snapshot)
     assert cli.run(["check", ".", "--ready", "flow/launch"]) == 0
     output = capsys.readouterr().out
     assert "outside: C5a flow/outside" in output
@@ -182,15 +182,13 @@ def test_outside_parameter_finding_displays_registered_context(capsys, v3_fixtur
 
 @pytest.mark.parametrize("flags", [["--observations"], ["--ready", "flow/launch", "--observ"], ["--run", "decision/hold-policy#verify/0"]])
 def test_removed_claim_flags_are_refused(flags):
-    with pytest.raises(SystemExit) as result:
-        cli.run(["check", str(SHOP), *flags])
-    assert result.value.code == 2
+    assert cli.run(["check", str(SHOP), *flags]) == 2
 
 
 def test_declared_execution_names_unbuilt_checks(monkeypatch, capsys):
     """ogy-ss29: Given a declared runner, readiness cannot claim it was executed."""
     snapshot = load_fixture(SHOP)
-    monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
+    monkeypatch.setattr("ogy.verb_run.load", lambda *a, **kw: snapshot)
     assert cli.run(["check", ".", "--ready", "flow/launch"]) == 0
     output = capsys.readouterr().out
     assert_unbuilt_checks(output)
@@ -202,7 +200,7 @@ def test_verification_declaration_cannot_certify_success(monkeypatch, capsys):
     snapshot = load_fixture(SHOP)
     snapshot.entries["decision/hold-policy"].write("options", [])
     snapshot.entries["decision/hold-policy"].drop("proposal")
-    monkeypatch.setattr(cli, "load", lambda *a, **kw: snapshot)
+    monkeypatch.setattr("ogy.verb_run.load", lambda *a, **kw: snapshot)
     assert cli.run(["check", ".", "--ready", "flow/launch"]) == 0
     output = capsys.readouterr().out
     assert_unbuilt_checks(output)
@@ -410,7 +408,8 @@ def test_cli_early_readiness_refusals_disclose_all_unbuilt_checks(tmp_path, caps
     if malformed:
         (directory / "actor/broken.yml").write_text("kind: actor\nid: broken\narea: shop\nsays: []\n")
     assert cli.run(["check", str(directory), "--ready", target]) == exit_code
-    output = capsys.readouterr().out
+    captured = capsys.readouterr()
+    output = captured.err if malformed else captured.out  # a refused base is an error; an unfound target is a finding
     assert ("R1 " if malformed else "readiness claim must name a live flow") in output
     assert [line for line in output.splitlines() if line.startswith("not checked:")] == [
         "not checked: V1a evidence freshness (not built)",

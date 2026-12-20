@@ -12,7 +12,8 @@ the same 0.33.0, remove what a better fix makes unnecessary, keep what only the 
 | waiver `stack.python-uv.pyrefly-errors` (`explicit-any`, 38 sites) | removed: `explicit-any = "error"`; the open JSON shapes are written once in `src/ogy/jsondoc.py` (two suppressed lines), the rest typed for real |
 | waiver `layout.root-files-in-config` | removed: `typos.toml`, `pre-commit-config.yaml`, `mise.toml`, `mise.lock` moved to `.config/`; ruff and coverage caches in `.cache/` |
 | waiver `layout.stacks-in-own-folders` | kept: the move to `backend/` and `frontend/` is the owner's call (see G6) |
-| waiver `stack.shelf-sources`, `framework.mcp.surface-integrity` | kept: both need ogy's MCP tools off `argparse-mcp` and onto `verbs`, which the shelf's own probe says cannot yet express ogy (G7) |
+| waiver `framework.mcp.surface-integrity` | removed: every tool is declared with `verbs` (G7 closed by verbs 0.7.0 and verb-cli 0.10.0) |
+| waiver `stack.shelf-sources` | kept, reason rewritten: `verbs`, `verb-cli` and `a2effect` carry their own release tags beside the blueprint tag |
 | waiver `gate.just-fmt` | kept: a renderer defect only the shelf can fix (G2) |
 
 ## Gaps

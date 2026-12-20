@@ -94,7 +94,8 @@ def test_each_historical_image_has_the_same_global_identity_rule_as_live_check(
 
     monkeypatch.setattr(snapshot_module, "revision_files", immutable_files)
     status = run(["check", str(root), "--rev", revision])
-    output = capsys.readouterr().out
+    captured = capsys.readouterr()
+    output = captured.out + captured.err  # findings are a refusal (stderr) when they collide, else the answer
     assert (result.can_save, status) == (not collides, 3 if collides else 0)
     if collides:
         assert any("identity" in f.text and "already used" in f.text for f in result.findings)

@@ -42,13 +42,9 @@ def test_delegate_capture_exposes_eventual_result_and_timing(capsys, t1_capture)
 
 @pytest.mark.parametrize("command", [[], ["check", str(FIXTURES / "pet-shop" / "entries")], ["show", "flow/launch"]])
 def test_help_and_unknown_flags_are_read_only(command, capsys):
-    with pytest.raises(SystemExit) as exited:
-        run([*command, "--help"])
-    assert exited.value.code == 0
+    assert run([*command, "--help"]) == 0
     assert "usage:" in capsys.readouterr().out
-    with pytest.raises(SystemExit) as exited:
-        run([*(command or ["check", str(FIXTURES / "pet-shop" / "entries")]), "--nonexistent"])
-    assert exited.value.code == 2
+    assert run([*(command or ["check", str(FIXTURES / "pet-shop" / "entries")]), "--nonexistent"]) == 2
     assert "unrecognized arguments: --nonexistent" in capsys.readouterr().err
 
 
@@ -79,7 +75,7 @@ def test_malformed_entry_is_refused_per_file(v3_root, capsys, content):
     path.parent.mkdir()
     path.write_text(content)
     assert run(["check", str(v3_root)]) == 3
-    output = capsys.readouterr().out
+    output = capsys.readouterr().err
     assert "R1" in output and str(path) in output
 
 
@@ -144,7 +140,7 @@ def test_nested_shape_and_identity_faults_are_refused(v3_root, capsys, mutation)
     else:
         flow.write_text(flow.read_text().replace("complete: Adopted", "complete: Adopted\n      actor: actor/clerk"))
     assert run(["check", str(v3_root)]) == 3
-    assert "R1" in capsys.readouterr().out
+    assert "R1" in capsys.readouterr().err
 
 
 def test_read_commands_leave_inputs_unchanged(v3_root, capsys):
@@ -205,7 +201,7 @@ def test_state_move_cannot_cross_term_owners(v3_root, capsys):
 
 def test_module_entry_point_help(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["ogy", "--help"])
-    with pytest.raises(SystemExit) as exited:
+    with pytest.raises(SystemExit) as exited:  # `python -m ogy` exits the process with the CLI's code
         runpy.run_module("ogy", run_name="__main__")
     assert exited.value.code == 0
     assert "candidate writer" in capsys.readouterr().out
@@ -260,7 +256,8 @@ def test_readiness_scopes_links_but_refuses_a_malformed_base(v3_root, capsys, ma
     if malformed:
         path.write_text(path.read_text() + "typo: null\n")
     assert run(["check", str(v3_root), "--ready", "flow/launch"]) == (3 if malformed else 0)
-    output = capsys.readouterr().out
+    captured = capsys.readouterr()
+    output = captured.err if malformed else captured.out
     assert ("R1" in output) if malformed else output.endswith("ready\n")
 
 
@@ -269,7 +266,7 @@ def test_unknown_null_patch_field_is_refused(v3_root, capsys):
     path = v3_root / "decision/hold-policy.yml"
     path.write_text(path.read_text().replace("value: 3", "value: 3\n      typo: null"))
     assert run(["check", str(v3_root)]) == 3
-    assert "typo: unknown field" in capsys.readouterr().out
+    assert "typo: unknown field" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(
@@ -281,9 +278,7 @@ def test_unknown_null_patch_field_is_refused(v3_root, capsys):
     ],
 )
 def test_flag_abbreviations_are_refused(command, capsys):
-    with pytest.raises(SystemExit) as exited:
-        run(command)
-    assert exited.value.code == 2
+    assert run(command) == 2
     assert "unrecognized arguments:" in capsys.readouterr().err
 
 
@@ -501,7 +496,7 @@ def test_invalid_obligation_kind_result_is_refused(v3_root, capsys, kind, result
     edit_options(decision)[0].records("accepts")[0].write("obligations", [{"kind": kind, "result": result}])
     any_yaml.replace((v3_root / "decision/no-follow-up.yml"), record_data(decision))
     assert run(["check", str(v3_root)]) == 3
-    assert "R1" in capsys.readouterr().out
+    assert "R1" in capsys.readouterr().err
 
 
 def test_gap_acceptance_does_not_cross_qualified_calls(v3_root, capsys):
@@ -735,7 +730,7 @@ def test_readiness_uses_structured_addresses_when_diagnostics_change(v3_root, ca
     assert all(finding.subject in finding.addresses for finding in renamed)
     assert any("flow/worker#outcomes/work/report" in finding.addresses for finding in renamed)
     renamed.append(replace(renamed[0], subject="flow/outside", addresses=("flow/worker",), accepted_by=""))
-    monkeypatch.setattr(cli_check, "check", lambda snapshot: renamed)
+    monkeypatch.setattr(cli_check, "run_checks", lambda snapshot: renamed)
     assert run(["check", str(v3_root), "--ready", "flow/launch"]) == 1
     assert len(diagnostic_lines(capsys.readouterr().out)) == len(renamed)
 

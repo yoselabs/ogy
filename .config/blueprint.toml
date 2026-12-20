@@ -27,7 +27,6 @@ layer_config = "`[tool.importlinter]` in `pyproject.toml`"
 glossary_file = "the knowledge base glossary (`just ogy glossary`, `docs/kb/**/glossary.yml`)"
 hot_files = "`src/ogy/cli.py`, `pyproject.toml`"
 core = "`src/ogy/`"
-mcp_root = "`.`"
 
 [settings]
 clean-clone-seconds = 1204

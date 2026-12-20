@@ -2,94 +2,138 @@
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import Annotated, Literal
+lazy from pathlib import Path
 
 import any_yaml
+import verbs
+from pydantic import Field
+from verb_cli import POSITIONAL
 
 from ogy import speaker
 from ogy.answers import answer_batch
-from ogy.command_output import plain_value, print_findings, read_batch
+from ogy.command_output import Out, plain_value, print_findings, read_batch
+from ogy.refusals import UsageRefusedError
+from ogy.verb_run import contain_batch, execute, locate
 lazy from ogy.model import Value
+lazy from ogy.snapshot import Snapshot
+lazy from ogy.storage import StorageBaseline
 
-if TYPE_CHECKING:
-    import argparse
-
-    from ogy.snapshot import Snapshot
-    from ogy.storage import StorageBaseline
+__all__ = ["NAME", "Answer"]
 
 NAME = "answer"
-BASELINE = False
-RECORDS_ANSWERS = True
-HELP = "answer a displayed decision or ordered review batch atomically (reply is merged here)"
 
 
-def configure_speaker(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument(speaker.FLAG, choices=speaker.CHOICES, help="explicit answer speaker; omission records the agent")
-
-
-def configure(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("directory", type=Path)
-    parser.add_argument("decision", nargs="?")
-    parser.add_argument("option", nargs="?")
-    parser.add_argument("--file", type=Path, help="YAML/JSON ordered choices: decision, option, optional fills, said, condition and note")
-    parser.add_argument("--seen", required=True, help="display fingerprint printed by review or focused show")
-    parser.add_argument("--said", default="", help="live paraphrase; required for each choice here or in --file")
-    parser.add_argument("--where", default="unknown", help="session identity, or explicit unknown")
-    parser.add_argument("--fills", help="YAML/JSON fill-name mapping for a single choice")
-    parser.add_argument("--pending", action="store_true", help="record a conditional choice without activating effects")
-    parser.add_argument("--note", help="hedge or qualification for a single choice")
-    parser.add_argument("--delegated", help="displayed grant event permitting an agent answer")
-
-
-def normalize(args: argparse.Namespace) -> str | None:
-    if args.file is not None:
-        if args.decision is not None or args.option is not None or args.fills is not None:
-            return "--file cannot be combined with a single choice or --fills"
-        if args.pending or args.note is not None:
-            return "--file cannot be combined with --pending or --note; file records carry their own"
-    elif not args.decision or not args.option:
-        return "ambiguous reply: name a decision and option, or use --file for an ordered review batch"
-    if args.rev != ".":
-        return "only the working copy can be answered"
-    return None
-
-
-def invoke(snapshot: Snapshot, args: argparse.Namespace, baseline: StorageBaseline | None = None) -> int:
-    del baseline
-    choices: Value
+def answer(
+    out: Out,
+    snapshot: Snapshot,
+    directory: Path,
+    *,
+    decision: str | None,
+    option: str | None,
+    batch: Path | None,
+    seen: str,
+    said: str,
+    where: str,
+    fills: str | None,
+    pending: bool,
+    note: str | None,
+    delegated: str | None,
+    by: Literal["owner", "agent"] | None,
+) -> int:
     try:
-        if args.file is not None:
-            choices = read_batch(snapshot, args.file)
+        records: Value
+        if batch is not None:
+            records = read_batch(snapshot, batch)
         else:
-            fills = plain_value(args.fills) if args.fills is not None else {}
-            choice: dict[str, Value] = {"decision": args.decision, "option": args.option, "fills": fills}
-            if args.pending:
+            choice: dict[str, Value] = {"decision": decision, "option": option, "fills": plain_value(fills) if fills is not None else {}}
+            if pending:
                 choice["condition"] = "pending"
-            if args.note is not None:
-                choice["note"] = args.note
-            choices = [choice]
-        by = speaker.resolve(args.by)
+            if note is not None:
+                choice["note"] = note
+            records = [choice]
         result = answer_batch(
-            args.directory,
-            choices,
-            args.seen,
-            said=args.said,
-            where=args.where,
-            by=by,
-            delegated=args.delegated,
+            directory,
+            records,
+            seen,
+            said=said,
+            where=where,
+            by=speaker.resolve(by),
+            delegated=delegated,
             repository=snapshot.repository,
         )
     except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
-        sys.stdout.write(f"invalid answer: {error}\n")
+        out.write(f"invalid answer: {error}\n")
         return 3
-    print_findings(result.findings)
+    print_findings(result.findings, out)
     if not result.can_save:
         return 3
-    sys.stdout.write("answers saved atomically\n")
+    out.write("answers saved atomically\n")
     if result.snapshot is not None:
         for event in result.snapshot.history.events.values():
-            if event.text("operation") == "answer" and event.child("receipt").text("meaning") == args.seen:
-                sys.stdout.write(f"Recorded {event.child('choice').text('decision')}: {event.text('said')}\n")
+            if event.text("operation") == "answer" and event.child("receipt").text("meaning") == seen:
+                out.write(f"Recorded {event.child('choice').text('decision')}: {event.text('said')}\n")
     return 0
+
+
+def usage(*, file: Path | None, decision: str | None, option: str | None, fills: str | None, pending: bool, note: str | None) -> str | None:
+    if file is not None:
+        if decision is not None or option is not None or fills is not None:
+            return "--file cannot be combined with a single choice or --fills"
+        if pending or note is not None:
+            return "--file cannot be combined with --pending or --note; file records carry their own"
+    elif not decision or not option:
+        return "ambiguous reply: name a decision and option, or use --file for an ordered review batch"
+    return None
+
+
+class Answer:
+    @verbs.write(destructive=True, idempotent=False, open_world=False)
+    def answer(
+        self,
+        directory: Annotated[Path, POSITIONAL, Field(description="the directory of entries to answer in")],
+        decision: Annotated[str | None, POSITIONAL, Field(description="the decision to answer")] = None,
+        option: Annotated[str | None, POSITIONAL, Field(description="the option to choose")] = None,
+        *,
+        seen: Annotated[str, Field(description="display fingerprint printed by review or focused show")],
+        file: Annotated[
+            Path | None, Field(description="YAML/JSON ordered choices: decision, option, optional fills, said, condition and note")
+        ] = None,
+        said: Annotated[str, Field(description="live paraphrase; required for each choice here or in --file")] = "",
+        where: Annotated[str, Field(description="session identity, or explicit unknown")] = "unknown",
+        fills: Annotated[str | None, Field(description="YAML/JSON fill-name mapping for a single choice")] = None,
+        pending: Annotated[bool, Field(description="record a conditional choice without activating effects")] = False,
+        note: Annotated[str | None, Field(description="hedge or qualification for a single choice")] = None,
+        delegated: Annotated[str | None, Field(description="displayed grant event permitting an agent answer")] = None,
+        by: Annotated[Literal["owner", "agent"] | None, Field(description="explicit answer speaker; omission records the agent")] = None,
+    ) -> verbs.Outcome:
+        """Answer a displayed decision or ordered review batch atomically (reply is merged here)."""
+        target = verbs.shared()
+        if message := usage(file=file, decision=decision, option=option, fills=fills, pending=pending, note=note):
+            raise UsageRefusedError(message)
+        if (target.rev or ".") != ".":
+            message = "only the working copy can be answered"
+            raise UsageRefusedError(message)
+        batch = contain_batch(target, directory, file)
+        where_to = locate(target, directory)
+
+        def run(out: Out, snapshot: Snapshot, baseline: StorageBaseline | None) -> int:
+            del baseline
+            return answer(
+                out,
+                snapshot,
+                where_to,
+                decision=decision,
+                option=option,
+                batch=batch,
+                seen=seen,
+                said=said,
+                where=where,
+                fills=fills,
+                pending=pending,
+                note=note,
+                delegated=delegated,
+                by=by,
+            )
+
+        return execute(target, where_to, run, hint=speaker.hint(by))

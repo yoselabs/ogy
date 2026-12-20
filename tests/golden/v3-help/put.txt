@@ -1,11 +1,15 @@
-usage: ogy put [-h] [--preview] --file FILE [--repo REPO] [--rev REV] directory
+usage: ogy put [-h] --file FILE [--preview | --no-preview] [--repo REPO] [--rev REV] directory
+
+Validate and atomically save a candidate batch; with preview, validate it and save nothing.
 
 positional arguments:
-  directory
+  directory             the directory of entries to write
 
 options:
-  -h, --help   show this help message and exit
-  --preview    preview only; save no files
-  --file FILE  YAML or JSON batch file
-  --repo REPO  discover from this directory (symlinks resolved)
-  --rev REV    read this repository revision; default: working copy (.)
+  -h, --help            show this help message and exit
+  --file FILE           YAML or JSON batch file
+  --preview, --no-preview
+                        preview only; save no files
+  --repo REPO           discover from this directory (symlinks resolved); default: current
+                        directory
+  --rev REV             read this repository revision; default: working copy (.)

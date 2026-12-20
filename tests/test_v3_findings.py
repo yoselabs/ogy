@@ -168,7 +168,7 @@ def test_duplicate_selected_options_report_integrity(v3_root, capsys, projected)
     (v3_root / "decision").mkdir()
     any_yaml.replace((v3_root / f"decision/{entry['id']}.yml"), entry)
     assert run(["check", str(v3_root)]) == 3
-    assert "duplicate local id x" in capsys.readouterr().out
+    assert "duplicate local id x" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("variant", ["C1", "C1.option-link", None])
@@ -307,9 +307,9 @@ def test_duplicate_answer_ids_fail_before_indexing(projected, reverse, monkeypat
     assert snapshot.answers is not None
     with pytest.raises(ValueError, match="duplicate answer id same"):
         supersession_cycles(snapshot.answers)
-    monkeypatch.setattr("ogy.cli.load", lambda *args, **kwargs: snapshot)
+    monkeypatch.setattr("ogy.verb_run.load", lambda *args, **kwargs: snapshot)
     assert run(["check", ".", "--ready", "flow/work"]) == 3
-    assert "duplicate answer id same" in capsys.readouterr().out
+    assert "duplicate answer id same" in capsys.readouterr().err
 
 
 def test_rewording_creates_no_delta_or_duplicate():
@@ -490,7 +490,7 @@ def test_answer_shape_is_agent_repair_and_missing_choice_requires_owner(v3_root,
         {"id": "policy", "kind": "decision", "area": "shop", "options": [{"id": "keep"}], "answer": answer},
     )
     assert run(["check", str(v3_root)]) == (3 if code == "R1" else 0)
-    line = next(line for line in capsys.readouterr().out.splitlines() if line.startswith(code + " "))
+    line = next(line for line in capsys.readouterr().err.splitlines() if line.startswith(code + " "))
     if code == "R1":
         assert " | responsible: agent | next: Correct " in line
     else:
@@ -513,7 +513,7 @@ def test_loader_integrity_diagnostic_carries_metadata(tmp_path, capsys, command)
     (tmp_path / "broken.yml").write_text("[broken")
     args = [command, *(["flow/launch"] if command == "show" else []), str(tmp_path)]
     assert run(args) == 3
-    assert " | category: integrity | snapshot: . | responsible: agent | next: " in capsys.readouterr().out
+    assert " | category: integrity | snapshot: . | responsible: agent | next: " in capsys.readouterr().err
 
 
 def test_invalid_readiness_diagnostic_carries_metadata(tmp_path, capsys):

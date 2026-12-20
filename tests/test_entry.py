@@ -1,14 +1,12 @@
 """The console entry (`ogy`): the v3 CLI, and `ogy mcp` serving the v3 tools."""
 
-import pytest
+lazy import pytest
 
 from ogy import entry
 
 
 def test_help_names_the_six_verbs(capsys: pytest.CaptureFixture[str]) -> None:
-    with pytest.raises(SystemExit) as stopped:
-        entry.main(["--help"])
-    assert stopped.value.code == 0
+    assert entry.main(["--help"]) == 0
     shown = capsys.readouterr().out
     assert all(verb in shown for verb in ("check", "show", "put", "review", "find", "answer"))
 

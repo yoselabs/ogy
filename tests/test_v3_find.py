@@ -187,17 +187,13 @@ def test_cli_find(root, capsys):
 @pytest.mark.parametrize("argv", [["find"], ["find", "."], ["find", ".", ""], ["find", ".", "hold", "--nonexistent"]])
 def test_cli_find_refuses_bad_arguments(argv, capsys):
     """No words, an empty word or an unknown flag is a usage error."""
-    with pytest.raises(SystemExit) as exited:
-        run(argv)
-    assert exited.value.code == 2
+    assert run(argv) == 2
     capsys.readouterr()
 
 
 def test_find_help_changes_nothing(capsys):
     """find --help prints usage and exits 0."""
-    with pytest.raises(SystemExit) as exited:
-        run(["find", "--help"])
-    assert exited.value.code == 0
+    assert run(["find", "--help"]) == 0
     assert "words" in capsys.readouterr().out
 
 

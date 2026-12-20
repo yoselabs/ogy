@@ -87,9 +87,7 @@ def test_cli_readback_and_its_usage(root, capsys):
         ["show", "--view", "readback", str(root), "--where", ""],
         ["show", "--view", "readback", "decision/policy", str(root)],
     ):
-        with pytest.raises(SystemExit) as stopped:
-            run(argv)
-        assert stopped.value.code == 2
+        assert run(argv) == 2
     capsys.readouterr()
 
 
@@ -102,19 +100,15 @@ def test_cli_readback_and_its_usage(root, capsys):
     ],
 )
 def test_a_repeated_show_option_is_a_usage_error_of_show(tmp_path, capsys, option):
-    with pytest.raises(SystemExit) as refused:
-        run(["show", str(tmp_path), *option])
-    assert refused.value.code == 2
+    assert run(["show", str(tmp_path), *option]) == 2
     err = capsys.readouterr().err
     assert "was given twice" in err
     assert err.startswith("usage: ogy show")
 
 
-def test_a_show_usage_error_prints_the_show_usage_not_the_root_usage(tmp_path, capsys):
-    with pytest.raises(SystemExit) as refused:
-        run(["show", str(tmp_path), "--view", "diff"])
-    assert refused.value.code == 2
-    assert capsys.readouterr().err.startswith("usage: ogy show")
+def test_a_show_usage_error_names_the_show_option(tmp_path, capsys):
+    assert run(["show", str(tmp_path), "--view", "diff"]) == 2
+    assert capsys.readouterr().err == "--against belongs to --view diff, which needs a revision\n"
 
 
 def test_readback_counts_and_lists_only_the_answers_of_the_day(root):

@@ -311,7 +311,7 @@ def test_put_saves_only_inspected_batches_and_preview_stays_read_only(tmp_path, 
     any_yaml.replace(path, [{"address": "parameter/duration", "patch": {"value": 2}}])
     before = contents(tmp_path)
     assert run(["put", str(root), "--file", str(path)]) == 3
-    assert "R2" in capsys.readouterr().out
+    assert "R2" in capsys.readouterr().err
     assert contents(tmp_path) == before
 
 

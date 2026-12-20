@@ -69,7 +69,7 @@ def test_removed_ledger_reserves_global_ids_at_later_revisions(git_repo, monkeyp
             assert {str(git_reader.blob_sha((root / path).read_bytes())) for path in paths} <= set(batches[0])
         assert any(f.check == "R1" and f.subject == f"term/{reused}" and "reserved" in f.text for f in check(snapshot))
         assert run(["check", str(root), "--rev", revision]) == 3
-        assert "reserved" in capsys.readouterr().out
+        assert "reserved" in capsys.readouterr().err
     # The immutable removal revision stays valid even after the checkout changes.
     assert not load(root, revision=removed_commit).errors
     assert not any(f.check == "R1" for f in check(load(root, revision=removed_commit)))
@@ -144,7 +144,7 @@ def test_removed_parts_keep_parent_and_area_scope(git_repo, monkeypatch, capsys,
         assert snapshot.errors and not snapshot.reserved_parts
         assert any("version-specific conversion" in error.text for error in snapshot.errors)
         assert run(["check", str(root), "--rev", revision]) == 3
-        assert "removed.yml" in capsys.readouterr().out
+        assert "removed.yml" in capsys.readouterr().err
 
 
 QUALIFIED_PARTS = {
@@ -230,7 +230,7 @@ def test_removed_ledger_file_types_have_revision_parity(git_repo, monkeypatch, c
         assert snapshot.errors
         assert any("removed.yml" in f.text for f in check(snapshot) if f.check == "R1")
         assert run(["check", str(root), "--rev", revision, "--ready", "flow/launch"]) == 3
-        assert "removed.yml" in capsys.readouterr().out
+        assert "removed.yml" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("home", ["constitution", "product/shop", "product/shop/deeper"])
@@ -453,7 +453,7 @@ def test_revision_nonregular_files_fail_integrity_before_decoding(revision_mode_
     assert len(snapshot.errors) == 1
     assert f"requested revision HEAD (commit {sha})" in snapshot.errors[0].text
     assert run([*command, str(root), "--rev", "HEAD"]) == 3
-    output = capsys.readouterr().out
+    output = capsys.readouterr().err
     assert output.startswith("R1 ")
     assert f"not a regular blob (mode {mode})" in output
     assert path in output
@@ -503,7 +503,7 @@ def test_revision_nonregular_directories_name_obstruction(git_repo, monkeypatch,
     assert finding.next_action and finding.snapshot == snapshot.context
     assert snapshot.context.revision == sha and snapshot.context.requested_revision == "HEAD"
     assert run(["check", str(root), "--rev", "HEAD"]) == 3
-    output = capsys.readouterr().out
+    output = capsys.readouterr().err
     assert output.startswith("R1 ") and expected in output
     assert "requested revision: HEAD" in output and f"snapshot: {sha}" in output
 
@@ -526,7 +526,7 @@ def test_invalid_base_is_refused_before_entries(tmp_path, capsys, patch):
     (tmp_path / "entries").mkdir()
     base(tmp_path, **patch)
     assert run(["check", str(tmp_path / "entries")]) == 3
-    assert "R1" in capsys.readouterr().out
+    assert "R1" in capsys.readouterr().err
 
 
 def test_constitution_selector_changes_grounding_and_survives_projection(tmp_path):
@@ -554,7 +554,7 @@ def test_constitution_selector_changes_grounding_and_survives_projection(tmp_pat
 @pytest.mark.parametrize("command", [["check"], ["show", "flow/launch"]])
 def test_unavailable_revision_never_reads_working_copy(command, capsys):
     assert run([*command, str(SOL / "entries"), "--rev", "unavailable-slice-one-revision"]) == 3
-    output = capsys.readouterr().out
+    output = capsys.readouterr().err
     assert "revision unavailable" in output
     assert " | snapshot: none |" in output
     assert " | requested revision: unavailable-slice-one-revision" in output
@@ -605,11 +605,9 @@ def test_snapshot_flags_are_exact_and_help_does_not_load(command, monkeypatch, c
     def forbidden(*args, **kwargs):
         pytest.fail("help must not load snapshots")
 
-    monkeypatch.setattr("ogy.cli.load", forbidden)
+    monkeypatch.setattr("ogy.verb_run.load", forbidden)
     for flag, code in (("--help", 0), ("--re", 2), ("--revision", 2)):
-        with pytest.raises(SystemExit) as result:
-            run([*command, flag])
-        assert result.value.code == code
+        assert run([*command, flag]) == code
         capsys.readouterr()
 
 
@@ -658,7 +656,7 @@ def test_invalid_revision_base_retains_requested_revision_and_commit(unsupported
     assert snapshot.context.revision == "a" * 40
     assert snapshot.context.requested_revision == "saved"
     assert run([*command, str(unsupported_snapshot / "entries"), "--rev", "saved"]) == 3
-    output = capsys.readouterr().out
+    output = capsys.readouterr().err
     assert output.startswith("R1 ")
     assert "unsupported format in base.yml" in output
     assert f" | snapshot: {'a' * 40} |" in output
@@ -672,7 +670,7 @@ def test_revision_read_failure_retains_resolved_commit(unsupported_snapshot, com
     tree = None if missing_tree else Tree(Sha("a" * 40), dict, lambda path: None)
     monkeypatch.setattr(git_reader.RealRepo, "tree", lambda self, revision: tree)
     assert run([*command, str(unsupported_snapshot / "entries"), "--rev", "saved"]) == 3
-    output = capsys.readouterr().out
+    output = capsys.readouterr().err
     assert f" | snapshot: {'a' * 40} |" in output
     assert " | requested revision: saved" in output
 
@@ -689,7 +687,7 @@ def test_unsupported_base_cannot_be_bypassed_by_path_form(unsupported_snapshot, 
     if directory == "default":
         args.pop()
     assert run([*args, "--rev", revision]) == 3
-    assert "unsupported format in base.yml" in capsys.readouterr().out
+    assert "unsupported format in base.yml" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(
@@ -704,7 +702,7 @@ def test_revision_base_ignores_working_copy_symlink(unsupported_snapshot, comman
     (unsupported_snapshot / "base.yml").symlink_to(target)
     command = [str(unsupported_snapshot / "entries") if arg == "absolute" else arg for arg in command]
     assert run([*command, "--rev", "saved"]) == 3
-    assert "unsupported format in base.yml" in capsys.readouterr().out
+    assert "unsupported format in base.yml" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("command", [["check", "sol/entries", "--ready", "flow/launch"], ["show", "flow/launch", "sol/entries"]])
@@ -717,7 +715,7 @@ def test_revision_repository_is_not_selected_through_target_symlink(unsupported_
     unsupported_snapshot.symlink_to(other, target_is_directory=True)
     monkeypatch.chdir(tmp_path)
     assert run([*command, "--rev", "saved"]) == 3
-    assert "unsupported format in base.yml" in capsys.readouterr().out
+    assert "unsupported format in base.yml" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("revision", ["HEAD^{tree}", "HEAD:tests/fixtures", "HEAD:README.md"])
@@ -725,14 +723,14 @@ def test_revision_repository_is_not_selected_through_target_symlink(unsupported_
 def test_revision_requires_a_commit(revision, command, capsys):
     """ogy-sh1w: trees cannot be presented as commit snapshots."""
     assert run([*command, str(SOL / "entries"), "--rev", revision]) == 2
-    assert "revision must name a commit" in capsys.readouterr().out
+    assert "revision must name a commit" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("command", [["check"], ["show", "flow/launch"]])
 def test_revision_target_cannot_lexically_leave_repository(tmp_path, command, capsys):
     """ogy-sh1w: outside targets are usage errors before any snapshot read."""
     assert run([*command, str(tmp_path / "entries"), "--rev", "HEAD"]) == 2
-    assert "outside repository" in capsys.readouterr().out
+    assert "outside repository" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("target", ["entry", "base"])
@@ -756,5 +754,5 @@ def test_plain_yaml_load_failures_keep_integrity_code_and_path(tmp_path, capsys,
     assert len(snapshot.errors) == 1
     assert location in snapshot.errors[0].text
     assert run(["check", str(entries)]) == 3
-    output = capsys.readouterr().out
+    output = capsys.readouterr().err
     assert output.startswith("R1 ") and location in output

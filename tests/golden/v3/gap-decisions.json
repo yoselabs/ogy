@@ -4,17 +4,8 @@
       "check"
     ],
     "exit": 3,
-    "stdout": [
-      "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "Integrity corrupt; no trustworthy base. Affected scope is named above.\n"
-    ],
-    "stderr": ""
+    "stdout": [],
+    "stderr": "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nIntegrity corrupt; no trustworthy base. Affected scope is named above.\n"
   },
   {
     "args": [
@@ -23,22 +14,8 @@
       "flow/foreign"
     ],
     "exit": 3,
-    "stdout": [
-      "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "Integrity corrupt; no trustworthy base. Affected scope is named above.\n",
-      "not checked: V1a evidence freshness (not built)\n",
-      "not checked: V1b selected execution (not built)\n",
-      "not checked: C2b definition hints (not built)\n",
-      "not checked: C3a avoided words (not built)\n",
-      "not checked: C5h route hints (not built)\n"
-    ],
-    "stderr": ""
+    "stdout": [],
+    "stderr": "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nIntegrity corrupt; no trustworthy base. Affected scope is named above.\nnot checked: V1a evidence freshness (not built)\nnot checked: V1b selected execution (not built)\nnot checked: C2b definition hints (not built)\nnot checked: C3a avoided words (not built)\nnot checked: C5h route hints (not built)\n"
   },
   {
     "args": [
@@ -47,22 +24,8 @@
       "flow/resume"
     ],
     "exit": 3,
-    "stdout": [
-      "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "Integrity corrupt; no trustworthy base. Affected scope is named above.\n",
-      "not checked: V1a evidence freshness (not built)\n",
-      "not checked: V1b selected execution (not built)\n",
-      "not checked: C2b definition hints (not built)\n",
-      "not checked: C3a avoided words (not built)\n",
-      "not checked: C5h route hints (not built)\n"
-    ],
-    "stderr": ""
+    "stdout": [],
+    "stderr": "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nIntegrity corrupt; no trustworthy base. Affected scope is named above.\nnot checked: V1a evidence freshness (not built)\nnot checked: V1b selected execution (not built)\nnot checked: C2b definition hints (not built)\nnot checked: C3a avoided words (not built)\nnot checked: C5h route hints (not built)\n"
   },
   {
     "args": [
@@ -71,22 +34,8 @@
       "flow/rogue"
     ],
     "exit": 3,
-    "stdout": [
-      "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "Integrity corrupt; no trustworthy base. Affected scope is named above.\n",
-      "not checked: V1a evidence freshness (not built)\n",
-      "not checked: V1b selected execution (not built)\n",
-      "not checked: C2b definition hints (not built)\n",
-      "not checked: C3a avoided words (not built)\n",
-      "not checked: C5h route hints (not built)\n"
-    ],
-    "stderr": ""
+    "stdout": [],
+    "stderr": "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nIntegrity corrupt; no trustworthy base. Affected scope is named above.\nnot checked: V1a evidence freshness (not built)\nnot checked: V1b selected execution (not built)\nnot checked: C2b definition hints (not built)\nnot checked: C3a avoided words (not built)\nnot checked: C5h route hints (not built)\n"
   },
   {
     "args": [
@@ -95,22 +44,8 @@
       "flow/worker"
     ],
     "exit": 3,
-    "stdout": [
-      "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "Integrity corrupt; no trustworthy base. Affected scope is named above.\n",
-      "not checked: V1a evidence freshness (not built)\n",
-      "not checked: V1b selected execution (not built)\n",
-      "not checked: C2b definition hints (not built)\n",
-      "not checked: C3a avoided words (not built)\n",
-      "not checked: C5h route hints (not built)\n"
-    ],
-    "stderr": ""
+    "stdout": [],
+    "stderr": "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nIntegrity corrupt; no trustworthy base. Affected scope is named above.\nnot checked: V1a evidence freshness (not built)\nnot checked: V1b selected execution (not built)\nnot checked: C2b definition hints (not built)\nnot checked: C3a avoided words (not built)\nnot checked: C5h route hints (not built)\n"
   },
   {
     "args": [
@@ -118,17 +53,8 @@
       "decision/deadline-policy"
     ],
     "exit": 3,
-    "stdout": [
-      "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "Integrity corrupt; no trustworthy base. Affected scope is named above.\n"
-    ],
-    "stderr": ""
+    "stdout": [],
+    "stderr": "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nIntegrity corrupt; no trustworthy base. Affected scope is named above.\n"
   },
   {
     "args": [
@@ -136,17 +62,8 @@
       "decision/no-follow-up"
     ],
     "exit": 3,
-    "stdout": [
-      "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "Integrity corrupt; no trustworthy base. Affected scope is named above.\n"
-    ],
-    "stderr": ""
+    "stdout": [],
+    "stderr": "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nIntegrity corrupt; no trustworthy base. Affected scope is named above.\n"
   },
   {
     "args": [
@@ -154,17 +71,8 @@
       "decision/second"
     ],
     "exit": 3,
-    "stdout": [
-      "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "Integrity corrupt; no trustworthy base. Affected scope is named above.\n"
-    ],
-    "stderr": ""
+    "stdout": [],
+    "stderr": "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nIntegrity corrupt; no trustworthy base. Affected scope is named above.\n"
   },
   {
     "args": [
@@ -172,17 +80,8 @@
       "flow/foreign"
     ],
     "exit": 3,
-    "stdout": [
-      "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "Integrity corrupt; no trustworthy base. Affected scope is named above.\n"
-    ],
-    "stderr": ""
+    "stdout": [],
+    "stderr": "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nIntegrity corrupt; no trustworthy base. Affected scope is named above.\n"
   },
   {
     "args": [
@@ -190,17 +89,8 @@
       "flow/resume"
     ],
     "exit": 3,
-    "stdout": [
-      "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "Integrity corrupt; no trustworthy base. Affected scope is named above.\n"
-    ],
-    "stderr": ""
+    "stdout": [],
+    "stderr": "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nIntegrity corrupt; no trustworthy base. Affected scope is named above.\n"
   },
   {
     "args": [
@@ -208,17 +98,8 @@
       "flow/rogue"
     ],
     "exit": 3,
-    "stdout": [
-      "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "Integrity corrupt; no trustworthy base. Affected scope is named above.\n"
-    ],
-    "stderr": ""
+    "stdout": [],
+    "stderr": "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nIntegrity corrupt; no trustworthy base. Affected scope is named above.\n"
   },
   {
     "args": [
@@ -226,16 +107,7 @@
       "flow/worker"
     ],
     "exit": 3,
-    "stdout": [
-      "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "R1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\n",
-      "Integrity corrupt; no trustworthy base. Affected scope is named above.\n"
-    ],
-    "stderr": ""
+    "stdout": [],
+    "stderr": "R1 accepted @FIXTURE@/accepted.yml: path must match identity decision/no-follow-up.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 foreign-coverage @FIXTURE@/foreign-coverage.yml: path must match identity flow/foreign.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 new-worker @FIXTURE@/new-worker.yml: path must match identity flow/worker.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 parameter-reason @FIXTURE@/parameter-reason.yml: path must match identity decision/deadline-policy.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 resume @FIXTURE@/resume.yml: path must match identity flow/resume.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 rogue @FIXTURE@/rogue.yml: path must match identity flow/rogue.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nR1 second @FIXTURE@/second.yml: path must match identity decision/second.yml | category: integrity | snapshot: @REV@ | responsible: agent | next: Correct the invalid format, shape or identity.@REQUESTED@\nIntegrity corrupt; no trustworthy base. Affected scope is named above.\n"
   }
 ]

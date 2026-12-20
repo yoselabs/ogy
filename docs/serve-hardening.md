@@ -20,8 +20,7 @@ HTTP MCP schemas omit `repo`, `rev`, `ontology` and `file`. Both argument
 validation and the runner refuse overrides. File input is unavailable over
 HTTP; use inline records. Stdio schemas are unchanged; their file paths are now
 confined to the repository, including symlink targets.
-Tool calls are serialized across server instances, encompassing argparse-mcp's
-process-wide stderr capture as well as ogy's capture.
+A verb answers its text as a value and writes to no process stream, so tool calls need no lock between server instances.
 
 Inspection schema 2 preserves authored mapping order. Dates, datetimes,
 non-finite floats, binary, sets, non-string-keyed mappings and absence have
@@ -32,8 +31,4 @@ reader findings. Invalid UTF-8 is decoded strictly and becomes a YAML finding.
 
 ## Shelf release requested
 
-No shelf files were edited.
-
-`argparse-mcp` also redirects stderr globally: evolve it to capture parser
-failures without changing process stderr, then remove ogy's serialization seam.
-
+None: verbs and verb-cli carry what ogy needed.

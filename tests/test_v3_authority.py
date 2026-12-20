@@ -82,7 +82,7 @@ def test_area_target_must_remain_live_for_review_and_activation(tmp_path, capsys
         (fresh.fingerprint, "R3: missing displayed authority basis for decision/policy"),
     ):
         assert command_answer(root, "decision/policy", "three", by="agent", delegated=permission, meaning=meaning) == 3
-        assert diagnostic in capsys.readouterr().out
+        assert diagnostic in capsys.readouterr().err
         assert files(root) == before
     assert not card_authority(current, "decision/policy").child("grants").data
     monkeypatch.setattr(receipts, "review_cards", lambda *args, **kwargs: stale)
@@ -212,7 +212,7 @@ def test_filled_grant_rejects_later_option_changes(tmp_path, capsys, monkeypatch
         (fresh.fingerprint, "R3: missing displayed authority basis for decision/policy"),
     ):
         assert command_answer(root, "decision/policy", "three", by="agent", delegated=permission, meaning=meaning) == 3
-        assert diagnostic in capsys.readouterr().out
+        assert diagnostic in capsys.readouterr().err
         assert files(root) == before
     monkeypatch.setattr(receipts, "review_cards", lambda *args, **kwargs: stale)
     with (
@@ -314,7 +314,7 @@ def test_changed_reviewed_grant_input_revokes_display_and_activation(tmp_path, c
         if prior_answer:
             continue  # CLI refuses a second answer before reaching authority validation.
         assert command_answer(root, "decision/policy", "month", by="agent", delegated=permission, meaning=meaning) == 3
-        assert diagnostic in capsys.readouterr().out
+        assert diagnostic in capsys.readouterr().err
         assert files(root) == before
     assert not card_authority(current, "decision/policy").child("grants").data
     monkeypatch.setattr(receipts, "review_cards", lambda *args, **kwargs: stale)
@@ -603,7 +603,7 @@ def test_area_grant_freezes_members_and_allows_original_answers(tmp_path, capsys
         (fresh.fingerprint, missing),
     ):
         assert command_answer(root, newcomer, "keep", by="agent", delegated=permission, meaning=meaning) == 3
-        assert diagnostic in capsys.readouterr().out
+        assert diagnostic in capsys.readouterr().err
         assert files(root) == before
     assert not load(root).errors
     # A renderer advertising expanded membership cannot authorize activation.
@@ -712,7 +712,7 @@ def test_legacy_area_grant_requires_recorded_membership(tmp_path, capsys):
     assert not load(root).errors
     assert not card_authority(load(root), "decision/policy").child("grants").data
     assert command_answer(root, "decision/policy", "three", by="agent", delegated=permission) == 3
-    assert "area membership not retained at grant time" in capsys.readouterr().out
+    assert "area membership not retained at grant time" in capsys.readouterr().err
 
 
 def test_area_membership_is_captured_once_and_removed_member_stays_readable(tmp_path, monkeypatch):

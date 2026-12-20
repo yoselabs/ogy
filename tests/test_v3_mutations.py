@@ -312,7 +312,7 @@ def test_missing_committed_removal_is_an_integrity_fault_across_cli_calls(tmp_pa
     assert run(["check", str(root)]) == 3
     assert run(["put", str(root), "--file", str(file)]) == 3
     assert contents(root) == original
-    assert "HEAD" in capsys.readouterr().out
+    assert "HEAD" in capsys.readouterr().err
 
 
 def test_unrelated_additions_do_not_invalidate_committed_reservations(tmp_path, monkeypatch):

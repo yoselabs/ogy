@@ -3,6 +3,7 @@
 import asyncio
 import errno
 import os
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from copy import deepcopy
 from pathlib import Path
@@ -13,7 +14,7 @@ import any_yaml
 import atomic_io
 import pytest
 from content_digest import digest_bytes
-from fastmcp.exceptions import ToolError
+from tests.mcp_calls import refusal_of
 from tests.test_v3_capture import displayed_fingerprint
 from tests.test_v3_history import event
 from tests.test_v3_publication import copy_base
@@ -73,12 +74,11 @@ def test_independent_creation_recreation_and_deletion_are_kept(tmp_path, monkeyp
     interrupted(root, changes, removed, independent, monkeypatch)
     expected = target.read_bytes() if target.exists() else None
     if surface == "mcp" and operation in {"empty", "create-empty"}:
-        with pytest.raises(ToolError) as caught:
-            asyncio.run(build_v3().call_tool("show", {"address": "area/work", "directory": str(root)}))
-        code, output = 3, str(caught.value)
+        code, output = 3, refusal_of(build_v3(), "show", {"address": "area/work", "directory": str(root)})
     elif surface == "cli":
         code = run(["show", "area/work", str(root)])
-        output = capsys.readouterr().out
+        captured = capsys.readouterr()
+        output = captured.out + captured.err  # the recovery notice is the answer, or the refusal when the base is corrupt
     else:
         result = asyncio.run(build_v3().call_tool("show", {"address": "area/work", "directory": str(root)})).structured_content
         assert result is not None
@@ -462,7 +462,7 @@ def history_fault(patch, root, fault, probe):
 @pytest.mark.parametrize("fault", [errno.EIO, errno.EACCES])
 @pytest.mark.parametrize("probe", ["open", "advance", "event-read", "live-read"])
 @pytest.mark.parametrize("recovering", [False, True])
-def test_history_enumeration_failure_preserves_merged_answer(tmp_path, monkeypatch, capsys, *, fault, probe, recovering):
+def test_history_enumeration_failure_preserves_merged_answer(tmp_path, monkeypatch, capsys, caplog, *, fault, probe, recovering):
     """ogy-d5grl: a failed cleanup read preserves shared content and undo until retry."""
     root, ref, merge = merged_answer_fixture(tmp_path, capsys)
     command = answer_hold(root, "short", capsys)
@@ -475,7 +475,8 @@ def test_history_enumeration_failure_preserves_merged_answer(tmp_path, monkeypat
     def merged_verify(path, *args, **kwargs):
         result = verify(path, *args, **kwargs)
         if path == root:
-            merge()
+            with ThreadPoolExecutor(1) as other_loop:  # the merge runs a whole command, which needs a loop of its own
+                other_loop.submit(merge).result()
             failure()
         return result
 
@@ -488,12 +489,13 @@ def test_history_enumeration_failure_preserves_merged_answer(tmp_path, monkeypat
                     run(command)
             merge()
             assert run(["show", "parameter/hold", str(root)]) == 3
-            output = capsys.readouterr().out
+            output = capsys.readouterr().err
         else:
             patch.setattr(writer, "reload_candidate", merged_verify)
-            with pytest.RaisesGroup(RuntimeError, journal.ReloadRefusedError) as caught:
-                run(command)
-            output = str(caught.value)
+            assert run(command) == 1  # an untyped failure is logged with its trace id and leaves as exit 1
+            (failed,) = [record for record in caplog.records if record.exc_info]
+            assert isinstance(failed.exc_info[1], ExceptionGroup)
+            output = str(failed.exc_info[1])
     assert (root / "history/content" / f"{ref}.yml").exists()
     pending = journal.journal_path(root)
     assert pending.exists()

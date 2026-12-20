@@ -84,7 +84,7 @@ def test_bad_shop_member_rejects_whole_preview_without_changing_store(tmp_path, 
     batch_file = tmp_path / "batch.yml"
     any_yaml.replace(batch_file, batch)
     assert run(["put", str(root), "--preview", "--file", str(batch_file)]) == 3
-    assert "responsible: agent" in capsys.readouterr().out
+    assert "responsible: agent" in capsys.readouterr().err
     assert {path: path.read_bytes() for path in root.rglob("*.yml")} == before
 
 
@@ -281,9 +281,7 @@ def test_all_r1_findings_are_agent_repairs_even_in_answer_fields():
 
 def test_put_help_and_exact_flags_change_nothing(tmp_path, capsys):
     for flags, code in [(["--help"], 0), (["--preview", "--fil", "missing"], 2), ([], 2)]:
-        with pytest.raises(SystemExit) as error:
-            run(["put", str(tmp_path), *flags])
-        assert error.value.code == code
+        assert run(["put", str(tmp_path), *flags]) == code
         capsys.readouterr()
     assert not list(tmp_path.iterdir())
 
@@ -437,7 +435,7 @@ def test_inspected_save_checks_reconstructible_history_but_detached_preview_keep
         any_yaml.replace(root / f"{address}.yml", literal_data(record_data(entry)))
     assert any(f.check == "R1" and "identity former" in f.text for f in check(load(root)))
     assert run(["check", str(root)]) == 3
-    assert "identity former" in capsys.readouterr().out
+    assert "identity former" in capsys.readouterr().err
     inspected = preview_batch(source, {"members": members, "inspection": {"absent": ["term/FORMER"]}})
     assert not inspected.can_save and inspected.snapshot is None
     assert any(f.check == "R1" and "identity former" in f.text for f in inspected.findings)
@@ -464,7 +462,7 @@ def test_direct_fill_retains_independent_reference_finding_on_same_entry(tmp_pat
         path = tmp_path / "batch.yml"
         any_yaml.replace(path, batch)
         assert run(["put", str(root), "--preview", "--file", str(path)]) == 3
-        output = capsys.readouterr().out
+        output = capsys.readouterr().err
         assert "R1 " in output and "C1 " in output and "target actor/missing" in output
 
 
@@ -610,7 +608,7 @@ def test_preview_uses_reader_context_validation(tmp_path, capsys, context, messa
     reloaded = load(root)
     assert reloaded.errors and message in reloaded.errors[0].text
     assert run(["check", str(root)]) == 3
-    assert message in capsys.readouterr().out
+    assert message in capsys.readouterr().err
     result = preview_batch(
         source, {"members": [{"address": "term/new", "create": {"area": "work"}}], "inspection": {"absent": ["term/new"]}}
     )
