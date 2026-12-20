@@ -1,0 +1,20 @@
+kind: decision
+id: lean-one-text-per-field
+area: writes
+says: May a question also carry the rule it sets?
+because:
+- decision/wording-standard
+- decision/deterministic-first
+- pain/cards-too-heavy-to-read
+options:
+- id: question-only
+  label: 'No: a question is one sentence ending in a question mark. The rule goes on the entry the option sets. Where an option sets nothing, the writer adds that entry first.'
+- id: hint
+  label: The put prints a hint when a question holds a second text.
+- id: as-today
+  label: Yes, as today.
+- id: not-now
+  label: Not now.
+proposal:
+  chose: question-only
+  why: '31 decisions hold a question and a rule in one field, so a card opens with up to 164 words. Two texts in one field cannot both be checked or cited. Risk: an option that sets nothing needs a new entry for its rule; the writer sees that when the put refuses.'

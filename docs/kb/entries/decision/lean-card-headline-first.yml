@@ -1,0 +1,18 @@
+kind: decision
+id: lean-card-headline-first
+area: review
+says: How does a review card show detail?
+because:
+- decision/wording-standard
+- decision/deterministic-first
+- pain/cards-too-heavy-to-read
+options:
+- id: details-after
+  label: The card shows the question, the plain labels and one reason. Ids, what each option sets and what cites the decision print after, under Details.
+- id: as-today
+  label: As today's card.
+- id: not-now
+  label: Not now.
+proposal:
+  chose: details-after
+  why: 'The reader gets the question first and may stop there. The detail is computed, so it costs nothing to print and nothing to keep in the headline. Not tried on a real card: this base takes minutes to print one.'

@@ -1,0 +1,5 @@
+kind: pain
+id: cards-too-heavy-to-read
+area: review
+says: 'A review card is heavy to read: long sentences, ids and code in the first words hide what is asked.'
+wanted: A card says what is asked in one plain sentence per option, and the detail comes after.
