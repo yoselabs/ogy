@@ -1,0 +1,12 @@
+id: shows-unreserved
+kind: decision
+area: kind-model
+says: May a kind have a field named shows?
+options:
+- id: unreserve
+  label: Remove shows from the reserved sentence names
+- id: keep
+  label: Keep it reserved and name the field otherwise
+proposal:
+  chose: unreserve
+  why: The owner approved interface.shows; a link field is no sentence.

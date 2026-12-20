@@ -10,3 +10,5 @@ options:
 proposal:
   chose: of-and-many
   why: One and list mixed what an attribute holds with how many it holds.
+because:
+- decision/words-from-known-tools

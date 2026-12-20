@@ -1,0 +1,20 @@
+id: decision-entity
+kind: decision
+area: review
+says: Does the review area keep an entity `decision`, whose attributes repeat the decision kind file and the term?
+options:
+- id: remove
+  label: Remove it; the kind file and the term say it
+  sets:
+    term/decision:
+- id: keep
+  label: Keep it
+  sets:
+    term/decision: {}
+- id: trim
+  label: Keep the entity and its lifecycle; remove only its three attributes, which repeat the kind file
+  sets:
+    term/decision: {}
+proposal:
+  chose: keep
+  why: Kept until the owner answers.

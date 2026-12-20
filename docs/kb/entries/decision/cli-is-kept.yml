@@ -11,3 +11,5 @@ proposal:
   chose: kept
   why: The pre-commit hook, the gate and the owner's terminal run ogy as a command today; dropping it would remove them.
   heard: If the CLI is no longer necessary we won't need argparse-mcp and fall back to fastmcp.
+because:
+- pain/hand-edits-break-the-kb

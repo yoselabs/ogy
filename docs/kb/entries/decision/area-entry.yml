@@ -14,3 +14,5 @@ options:
 proposal:
   chose: area-yml-unlike
   why: '`software/ontology/decision/area-unlike-links` renamed `distinct` to `unlike` and made it links to areas; the rule and the decided line here still say `distinct`.'
+because:
+- decision/intuitive-for-ai
