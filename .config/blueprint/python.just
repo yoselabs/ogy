@@ -1,4 +1,4 @@
-# rendered by `blueprint gate render` sha256=8bffaadd9f95ce6d: never edit
+# rendered by `blueprint gate render` sha256=910afae4d1f319cb: never edit
 # Rendered by `blueprint gate render` -- never edit; a recipe of the same name in the repo's justfile replaces it only through a declared override (gate.recipe-shadowing).
 # The python+uv stack: its linter (ruff and codespell), type, dependency and test steps.
 
@@ -18,9 +18,32 @@ lint-changed:
 format:
     uv run blueprint gate format
 
-# A type warning fails the build (pyrefly's config). No slow rot.
+# Once after a worker finishes, before the gate: ruff's safe fixes and the formatter over the files changed against the base only, then one line per file
+# it touched. Never the whole tree (format is that); the gate stays a check.
 [group('gate')]
-typecheck:
+fix:
+    uv run blueprint gate fix
+
+# A type warning fails the build (pyrefly's config). No slow rot. In a workspace only the packages the change reaches are checked (their own files and
+# everything depending on them, the same set `deps` reads: `gate_runner_python packages`), each under the repo's one pyrefly config; the whole project
+# when every package is reached (a config, lock or tools change) or the adapter is absent. Pyrefly has no incremental mode: cost scales with files read.
+[arg('scope', pattern='changed|all')]
+[group('gate')]
+[script]
+typecheck scope="changed":
+    if [ -d packages ]; then
+        every=$(cd packages && printf '%s\n' */ | tr -d /)
+        if [ "{{ scope }}" = all ]; then pkgs=$every; else pkgs=$(uv run python -m gate_runner_python packages 2>/dev/null) || pkgs=$every; fi
+        [ -n "$pkgs" ] || { echo "skipped typecheck: no package reached"; exit 0; }
+        # The package names are a word list: split on purpose.
+        # shellcheck disable=SC2086
+        if [ "$(echo $pkgs | wc -w)" != "$(echo $every | wc -w)" ]; then
+            echo "gate-note: $(echo $pkgs | wc -w | tr -d ' ')/$(echo $every | wc -w | tr -d ' ') packages"
+            # shellcheck disable=SC2086
+            printf 'packages/%s/\n' $pkgs | xargs uv run pyrefly check
+            exit
+        fi
+    fi
     uv run pyrefly check
 
 # Typos in code, docstrings and docs (`lint` runs this too; here it is alone).
@@ -50,8 +73,9 @@ deps scope="changed":
         echo "gate-note: $(echo $pkgs | wc -w | tr -d ' ')/$(echo $every | wc -w | tr -d ' ') packages"
         # $pkgs is a word list; $p and $imp expand in the inner bash, not here.
         # shellcheck disable=SC2086,SC2016
-        printf 'packages/%s/\0' $pkgs | xargs -0 -P "$(getconf _NPROCESSORS_ONLN)" -I{} bash -c \
-            'p={}; imp=$(ls "$p/src"); out=$(cd "$p" && uv run deptry . --known-first-party "$imp" 2>&1) || { printf -- "-- deptry %s\n%s\n" "$p" "$out"; exit 1; }'
+        # One `uv run` for the whole fan-out: the project environment is resolved once, not once per package (about 0.2 CPU s each).
+        printf 'packages/%s/\0' $pkgs | uv run xargs -0 -P "$(getconf _NPROCESSORS_ONLN)" -I{} bash -c \
+            'p={}; imp=$(ls "$p/src"); out=$(cd "$p" && deptry . --known-first-party "$imp" 2>&1) || { printf -- "-- deptry %s\n%s\n" "$p" "$out"; exit 1; }'
     else
         uv run deptry .
     fi

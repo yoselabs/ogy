@@ -1,4 +1,4 @@
-<!-- rendered by `blueprint gate render` sha256=bf3322481e7439fc: never edit -->
+<!-- rendered by `blueprint gate render` sha256=c046e354564c58fc: never edit -->
 # Testing
 
 Stack-neutral. The stack file names the tools.
@@ -29,28 +29,15 @@ Stack-neutral. The stack file names the tools.
 
 ## Where a test goes
 
-| the behaviour is | the test is | it goes in |
-|---|---|---|
-| something an actor does or sees | a scenario | ``tests/` (pytest functions or classes; end-to-end ones drive `ogy.cli.run` on a throwaway repository from `tests/conftest.py`)` |
-| one function's logic or a single-call rule | a unit test, table-style | ``tests/test_<module>.py`, one file per source module`, mirroring the source path |
-| a shelf package's own contract | that package's tests, in the shelf | never here; one wiring scenario here |
-| an architecture rule | the architecture check ([architecture.md](architecture.md)) | ``[tool.importlinter]` in `pyproject.toml`, run by `just arch`` |
+- Actor-visible behaviour → scenario in ``tests/` (pytest functions or classes; end-to-end ones drive `ogy.cli.run` on a throwaway repository from `tests/conftest.py`)`.
+- One function's rule → table-style unit test in ``tests/test_<module>.py`, one file per source module`, mirroring the source path.
+- Architecture rule → ``[tool.importlinter]` in `pyproject.toml`, run by `just arch`` ([architecture.md](architecture.md)).
+- A shelf package's own contract → that package's tests; here one wiring scenario.
 
 ## Slow tests
 
-A test costing seconds (a real build, a wheel, a browser) gets the `slow` marker. Per-commit pass: left out; a second pass
-runs it only for a suite whose key changed since it last passed (editing the test or code it reaches; docs-only → none).
-Release run: always.
-
-| run | what runs | how |
-|---|---|---|
-| `just check` | every test but `slow`; plus the `slow` tests of each suite whose key changed since they last passed | `[tool.blueprint.test] marks = "not slow"` in `pyproject.toml` (never pytest's `addopts`: `check-all` would skip them too) |
-| `just check-all` | every test, `slow` too, with the coverage floor | `test-all` ignores `marks` |
-| only the slow ones | `just test-all -m slow` (floor off: a partial run can't meet a whole-repo floor) | arguments go to pytest |
-| a name | `just test -k name`, `just test -m "not net"` | the later `-m` wins over the configured one |
-
-`test` and `test-all` take pytest's arguments. A run with arguments is an override → writes **no receipts** (a later plain run
-would skip a unit nobody ran in full).
+`slow` marker for seconds-long tests (real build, wheel, browser). `just check` skips them unless their suite's key changed;
+`just check-all` runs all. Arguments to `just test` / `test-all` are an override → no receipts.
 
 ## Don't
 
