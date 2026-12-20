@@ -1,0 +1,20 @@
+kind: decision
+id: lean-checked-not-read
+area: checks
+says: Who checks that entries stay lean?
+because:
+- decision/wording-standard
+- decision/deterministic-first
+- pain/cards-too-heavy-to-read
+options:
+- id: program-then-reader
+  label: 'A program checks length, ids and backticks at write, and ogy check lists every entry over the limits as work. A second model reads only what a program cannot judge: unclear words.'
+- id: program-only
+  label: The program only; nothing else reads for plainness.
+- id: reader-only
+  label: A reader checks plainness; no program counts.
+- id: not-now
+  label: Not now.
+proposal:
+  chose: program-then-reader
+  why: Counting is exact and cheap. Plainness is a judgement, so one second read on change is kept (second-model-reads). A reader alone repeats the miss that the answered label rule found.

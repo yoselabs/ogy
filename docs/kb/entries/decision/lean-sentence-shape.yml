@@ -1,0 +1,20 @@
+kind: decision
+id: lean-sentence-shape
+area: writes
+says: How long may a sentence in an entry be?
+because:
+- decision/wording-standard
+- decision/deterministic-first
+- pain/cards-too-heavy-to-read
+options:
+- id: sentence-25
+  label: A question and a label are one sentence. Any sentence is 25 words or fewer. A write that adds or changes one over the limit is refused.
+- id: hint
+  label: The same limits, but a write only prints a hint and refuses nothing.
+- id: as-today
+  label: "Keep today's limit: 40 words for a question or label."
+- id: not-now
+  label: Not now.
+proposal:
+  chose: sentence-25
+  why: 'A program can count words, so a program checks (deterministic-first). 25 is the common ceiling in public plain-language guides. An option an answer chose stays as it is, and an entry is shortened when next touched, as word-limits-on-write already does. Prior art: GOV.UK allows 25 words a sentence, the Australian Style Manual averages 15 and allows 25, plainlanguage.gov averages 20; found by search, result lists read, pages not opened.'

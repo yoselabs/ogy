@@ -1,0 +1,19 @@
+kind: decision
+id: lean-language
+area: kind-model
+says: Should every entry and every card be written in one lean language?
+because:
+- decision/wording-standard
+- pain/cards-too-heavy-to-read
+- pain/decided-costs-tokens
+options:
+- id: lean
+  label: 'Yes: short plain sentences, no ids in the headline, one text per field, the same word for the same thing. The next five cards set each rule.'
+- id: as-today
+  label: "No: wording stays under today's limits."
+- id: not-now
+  label: Not now.
+proposal:
+  chose: lean
+  why: The owner finds cards heavy. 57 questions and 79 labels run past 40 words, and 31 questions carry a second text. The answered wording-standard asks for the fewest words but names no shape. The same-word rule is already kept by the answered one-word-each and the avoided words, so it needs no new card.
+  heard: Use one lean language to describe all decisions and entries

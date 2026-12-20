@@ -1,0 +1,20 @@
+kind: decision
+id: lean-headline-plain
+area: writes
+says: What may the first sentence of a question or label contain?
+because:
+- decision/wording-standard
+- decision/deterministic-first
+- pain/cards-too-heavy-to-read
+options:
+- id: plain-only
+  label: No id, address, file path, command or backticked name. The detail goes in the reason or on the entry the option sets. A write that adds one is refused.
+- id: hint
+  label: The same rule, but a write only prints a hint.
+- id: as-today
+  label: Anything, as today.
+- id: not-now
+  label: Not now.
+proposal:
+  chose: plain-only
+  why: 296 of 1378 labels hold a backtick, so a person meets code before the point. A pattern match finds an id, a path or a backtick exactly. Judging whether a sentence is plain stays with a reader (see lean-checked-not-read).

@@ -1,0 +1,20 @@
+kind: decision
+id: lean-filler-words
+area: writes
+says: Should ogy flag filler phrases?
+because:
+- decision/wording-standard
+- decision/deterministic-first
+- pain/cards-too-heavy-to-read
+options:
+- id: hint-list
+  label: One short written list of filler phrases, such as 'in order to' and 'it should be noted'. A write that adds one prints a hint and refuses nothing.
+- id: refuse-list
+  label: The same list, and a write that adds one is refused.
+- id: none
+  label: 'No list: filler is a habit to avoid.'
+- id: not-now
+  label: Not now.
+proposal:
+  chose: hint-list
+  why: 'A list can miss a phrase and can flag a fair use, so a refusal would stop right text. A hint costs the writer one glance. Prior art: none opened for a filler list; this is recalled practice, so treat it as a guess.'
