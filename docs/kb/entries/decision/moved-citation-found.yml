@@ -18,30 +18,6 @@ proposal:
   chose: repoint-exact
   why: A move found by an exact body hash needs no judgement, so the program does it and prints it; the rest arrives while the agent still holds the edit in context (owner, docs/thoughts/owner-inputs.md, heading 2026-12-05), and nothing is written into the product's code.
   heard: Propose new places deterministically; learning in parallel lets the agent fix it straight away.
-src:
-- location: src/ogy/moved.py#Finder.search
-  revision: unknown
-- location: src/ogy/movedwork.py#repoint
-  revision: unknown
-- location: src/ogy/captured.py#context_hash
-  revision: unknown
-- location: src/ogy/captured.py#holds_body
-  revision: unknown
-- location: src/ogy/hookedit.py#lines
-  revision: unknown
-- location: src/ogy/stampsrc.py#sources
-  revision: unknown
-- location: src/ogy/stampsrc.py#inherit
-  revision: unknown
-- location: src/ogy/confirm.py#confirm
-  revision: unknown
-- location: src/ogy/confirmed.py#token
-  revision: unknown
-- location: src/ogy/evidencecheck.py#_absent
-  revision: unknown
-- location: src/ogy/built.py#entomb
-  revision: unknown
-- location: src/ogy/receipts.py#_sourced
-  revision: unknown
+src: []
 applies_to:
 - term/entry

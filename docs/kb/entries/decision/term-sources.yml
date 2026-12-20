@@ -13,8 +13,4 @@ proposal:
   heard: Probably
 because:
 - decision/one-owner-per-fact
-src:
-- location: src/ogy/termuse.py#all_users
-  revision: unknown
-- location: src/ogy/termuse.py#unused_terms
-  revision: unknown
+src: []

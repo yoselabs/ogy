@@ -1,0 +1,23 @@
+id: option-names-no-sibling
+kind: decision
+area: writes
+says: "A label such as \"As `agent-judges`, and ...\" makes the owner look up another option. Is a label or decided line naming another option of its decision by id refused? — Merged rule: An option's label and decided line say what the option does; neither names another option of its decision as a backticked id or, for a hyphenated id, as a whole word. An option an answer chose is exempt."
+because:
+- decision/fix-the-class
+- decision/intuitive-for-ai
+options:
+- id: refused
+  label: A label or decided line naming another option of its decision, as a backticked id or a hyphenated id as a whole word, is refused at write, work where it stands; a chosen option is exempt
+- id: printed
+  label: The put prints each such mention, a backticked id or a hyphenated id as a whole word, as a hint and refuses nothing
+- id: nothing
+  label: 'As today: option text may name another option'
+proposal:
+  chose: refused
+  why: The owner reads each option alone on the review card; a sibling's id sends him to another line and hides what differs. Matching backticked ids and whole hyphenated ids leaves plain words alone.
+  heard: Catch these with checks, so a second model is not needed to read every batch of decisions
+src:
+- location: src/ogy/typedfacts.py#options
+  revision: unknown
+applies_to:
+- term/decision

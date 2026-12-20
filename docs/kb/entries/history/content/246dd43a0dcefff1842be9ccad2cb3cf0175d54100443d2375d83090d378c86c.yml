@@ -1,0 +1,27 @@
+id: decision-names-its-reasons
+kind: decision
+area: kind-model
+says: 'Must a new decision name one or more reasons in `because` (a principle, decision or pain), and what happens to the decisions that name none today? — Merged rule: `ogy put` refuses a new decision with no `because`; a decision names one or more reasons there, each a principle, decision or pain. A decision the base already holds without one is an `ogy work` row until a reason is linked.'
+because:
+- decision/rigid-where-checked
+- decision/error-first
+options:
+- id: required-new
+  label: A new decision names one or more reasons in `because` (a principle, decision or pain), refused at put without one; a decision the base holds without one is an `ogy work` row
+- id: backfill-first
+  label: Every decision names one or more reasons in `because`; the decisions without one get their reasons first, before other work, and `ogy check` then fails on any decision without one
+- id: as-today
+  label: 'As today: `because` stays optional on a decision; the Why of its task prints no reason recorded'
+proposal:
+  chose: required-new
+  why: The owner wants several reasons to be the norm; refusing only new writes is how src/ogy/putneeds.py already works, and the decisions without a reason stay visible as work instead of stopping everything until they are all filled.
+  heard: Because points to several reasons and should be the norm.
+src:
+- location: src/ogy/putneeds.py#refused
+  revision: unknown
+- location: src/ogy/reasons.py#decision_owes_reason
+  revision: unknown
+- location: src/ogy/requires.py#_outside
+  revision: unknown
+applies_to:
+- term/decision

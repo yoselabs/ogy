@@ -11,7 +11,7 @@ proposal:
   chose: no
   why: No real use has asked for it yet.
 src:
-- location: src/ogy/commands.py#HANDLERS
+- location: src/ogy/cli.py#COMMANDS
   revision: unknown
 because:
 - decision/earned-on-a-real-case

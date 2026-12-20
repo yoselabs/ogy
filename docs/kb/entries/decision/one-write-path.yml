@@ -11,7 +11,9 @@ proposal:
   chose: put
   why: One path is easier to learn and to check than two.
 src:
-- location: src/ogy/put.py#put
+- location: src/ogy/cli_put.py#invoke
+  revision: unknown
+- location: src/ogy/writer.py#save_batch
   revision: unknown
 because:
 - pain/hand-edits-break-the-kb

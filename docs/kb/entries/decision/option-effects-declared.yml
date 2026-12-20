@@ -15,14 +15,6 @@ options:
 proposal:
   chose: every-kind
   why: Fable traces `delegates`, a link change the fingerprint misses and a hidden `heard` to one cause, a list of fields kept by hand; `constitution/principle/fix-the-class` asks for the whole class, and bead ogy-xdtq is a field of an entry, not of an option.
-src:
-- location: src/ogy/meaning.py#effects
-  revision: unknown
-- location: src/ogy/meaning.py#meaning
-  revision: unknown
-- location: src/ogy/seen.py#shown_print
-  revision: unknown
-- location: src/ogy/optioncard.py#then_lines
-  revision: unknown
+src: []
 applies_to:
 - term/decision

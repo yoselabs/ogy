@@ -12,6 +12,4 @@ proposal:
   why: Every write is checked and put back on failure.
 because:
 - pain/hand-edits-break-the-kb
-src:
-- location: src/ogy/init.py#_deny
-  revision: unknown
+src: []
