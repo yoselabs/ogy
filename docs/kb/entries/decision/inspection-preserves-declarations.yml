@@ -3,9 +3,8 @@ kind: decision
 area: inspection
 says: Inspection distinguishes recorded facts, missing purpose, selected walk paths and proposed changes; walking never evaluates conditions or performs the recorded effects, and previewing never changes entries.
 because:
-- decision/product-map
-- decision/map-modes
-- decision/why-chain-on-board
+- pain/guesses-look-decided
+- decision/error-first
 options:
 - id: keep
   label: 'Keep the rule: Inspection distinguishes recorded facts, missing purpose, selected walk paths and proposed changes; walking never evaluates conditions or performs the recorded effects, and previewing never changes entries.'

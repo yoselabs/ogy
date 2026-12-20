@@ -1,0 +1,17 @@
+condition: effective
+supersedes:
+- event: 8d69a60a0024411fa1d42abdf1d90ba0
+  target: decision/service-owner
+  fields: []
+- event: 95478050dda44ccc963acfe36aec8378
+  target: decision/service-owner
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/service-owner: 3abffd01aac8d42dbdd2cf4ce31e3d3588e116847e426f485a59a4fae9047b53
+after:
+  decision/service-owner:
+reason: 'Owner ruled 2026-12-20 (decision/v1-only-no-reason-withdrawn: withdraw all 22): v1-only behaviour that v3 no longer has.'
+at: '2026-12-20T12:56:26.883024+00:00'

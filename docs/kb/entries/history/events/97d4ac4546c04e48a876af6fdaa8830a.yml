@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 306c1f5c4bbe45deaabfd2732259ba13
+  target: decision/empty-input-adds-nothing
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/empty-input-adds-nothing: 6220f3101511ea6e837f575c0734c53a35c40fd7a92607fbaf3276cdcdc5bba3
+after:
+  decision/empty-input-adds-nothing:
+reason: 'Owner ruled 2026-12-20 (decision/v1-only-no-reason-withdrawn: withdraw all 22): v1-only behaviour that v3 no longer has.'
+at: '2026-12-20T12:56:26.865519+00:00'

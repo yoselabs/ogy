@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 37e72ae9788443d1bfdcdb2a708da622
+  target: decision/view-command-contract
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/view-command-contract: 4845d28c23923d7260a28483d0f2fb8f15fe72f008ce95654384018eb182bef7
+after:
+  decision/view-command-contract:
+reason: 'Owner ruled 2026-12-20 (decision/v1-only-no-reason-withdrawn: withdraw all 22): v1-only behaviour that v3 no longer has.'
+at: '2026-12-20T12:56:26.888736+00:00'

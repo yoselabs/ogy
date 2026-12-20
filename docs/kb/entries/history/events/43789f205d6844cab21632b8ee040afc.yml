@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: fc50719442904c87a220d3cf573b460d
+  target: decision/why-chain-on-board
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/why-chain-on-board: a64cf37c4bf855c0a630afc1668dad30e6fec75c8cd7a8c4068a591ae2ed787d
+after:
+  decision/why-chain-on-board:
+reason: 'Owner ruled 2026-12-20 (decision/v1-only-no-reason-withdrawn: withdraw all 22): v1-only behaviour that v3 no longer has.'
+at: '2026-12-20T12:42:55.288568+00:00'

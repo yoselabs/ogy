@@ -6,7 +6,7 @@ src:
 - location: docs/design/board/labs/lab29b/FEEDBACK.md#owner-feedback-on-lab-28-that-lab-29b-must-address-paraphrased-his-raw-words-docsthoughtsowner-inputsmd-and-transcript-lines-3221-3371-3452-4058
   revision: 44b841f8ba6e3dc9b562bd8906524977144d91e0
 because:
-- decision/board-is-product
+- decision/made-for-minds
 - decision/board-read-model-home
 options:
 - id: keep

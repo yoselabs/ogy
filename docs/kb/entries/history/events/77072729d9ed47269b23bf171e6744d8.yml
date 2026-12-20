@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 8f5fdc8883014d1f9968a9e48405f192
+  target: decision/hat-and-lens
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/hat-and-lens: 92c1e3bf5e07162c0e8a1a1875c2226121700c0ec6f55837d38b9b2af7088b88
+after:
+  decision/hat-and-lens:
+reason: 'Owner ruled 2026-12-20 (decision/v1-only-no-reason-withdrawn: withdraw all 22): v1-only behaviour that v3 no longer has.'
+at: '2026-12-20T12:56:26.871450+00:00'

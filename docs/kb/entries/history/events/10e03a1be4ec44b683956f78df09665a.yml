@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 97060fde2a594fcaafc5f3931a1c2ebb
+  target: decision/derived-relations-declared
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/derived-relations-declared: ac93a514a6ee59aa7bfa90a6407be54f8dbdb05afa434d5e43d4185d1faac86d
+after:
+  decision/derived-relations-declared:
+reason: 'Owner ruled 2026-12-20 (decision/v1-only-no-reason-withdrawn: withdraw all 22): v1-only behaviour that v3 no longer has.'
+at: '2026-12-20T12:42:55.257177+00:00'
