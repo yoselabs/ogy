@@ -214,7 +214,7 @@ def test_context_lists_constitutional_decisions(principle_shop, capsys):
     shop = principle_shop
     assert run(["show", "--view", "context", str(shop)]) == 0
     text = capsys.readouterr().out
-    assert "principles:\n  decision/be-kind: Be kind? (unanswered)" in text
+    assert "principles:\n  decision/be-kind: Be kind? (unanswered; agreed by nobody yet (proposal only))" in text
     for address in ("area/constitution", "decision/be-kind", "term/animal"):
         assert run(["show", address, str(shop)]) == 0
         seen = capsys.readouterr().out.split("Entry fingerprint: ", 1)[1].splitlines()[0]
@@ -223,7 +223,7 @@ def test_context_lists_constitutional_decisions(principle_shop, capsys):
 
 def test_context_lists_effective_and_pending_principle(effective_pending_principle_shop, capsys):
     assert run(["show", "--view", "context", str(effective_pending_principle_shop)]) == 0
-    assert "decision/be-kind: Be kind? (Yes.; pending: No.)" in capsys.readouterr().out
+    assert "decision/be-kind: Be kind? (Yes.; pending: No.; agreed by owner, owner (pending))" in capsys.readouterr().out
 
 
 def test_diff_against_invalid_revision_is_a_usage_error(shop, capsys):
@@ -314,7 +314,7 @@ def test_context_shows_an_effective_choice_without_a_label():
     snapshot = load(POND)
     snapshot.answers = (EffectiveAnswer("a1", "decision/hold-policy", Record({"id": "short"})),)
     snapshot.context = replace(snapshot.context, constitution="area/shop")
-    assert "decision/hold-policy: How long should the shop hold an animal? (short)" in show_views.context_view(snapshot)
+    assert "decision/hold-policy: How long should the shop hold an animal? (short; agreed by unknown)" in show_views.context_view(snapshot)
 
 
 def test_context_lists_every_effective_choice_in_a_stable_order():
@@ -326,7 +326,7 @@ def test_context_lists_every_effective_choice_in_a_stable_order():
         snapshot.context = replace(snapshot.context, constitution="area/shop")
         texts.add(show_views.context_view(snapshot))
     assert len(texts) == 1
-    assert "(first; second)" in texts.pop()
+    assert "(first; second; agreed by unknown, unknown)" in texts.pop()
 
 
 def test_schema_with_an_explicit_revision_is_validated(tmp_path, capsys):

@@ -53,6 +53,7 @@ Local trust: history does not authenticate the speaker.
   - "Three days" [proposed]
   - "Five days"
   Why: "Release stock sooner."
+  Agreed by: owner
   Details:
   Card: decision/hold
   Reopened:
@@ -76,7 +77,7 @@ Local trust: history does not authenticate the speaker.
       Recorded interaction:
         at: "2026-12-14T12:00:00+00:00"
         base: {"parameter/hold": {"area": "shop", "id": "hold", "kind": "parameter", "unit": "days", "value": 5}}
-        binding: "29d7ac13905cdea2abacff2f68998201cb826b5e9a537d9a56cab58ab04ff901"
+        binding: "d079c07ffd7ae7152d9214aa077daa873121410bea7b7dd33cfac1f37a8db730"
         by: "owner"
         choice: {"decision": "decision/hold", "option": "five"}
         condition: "effective"
@@ -84,7 +85,7 @@ Local trust: history does not authenticate the speaker.
         said: "Use the selected option."
         supersedes: []
         where: "unknown"
-      Receipt fingerprint: a83eea4753ca821fdd9f51425e42b2f33abc67d9062150d346e766afe3b963cf
+      Receipt fingerprint: 73ba1faa14778fec159227812cead3452d28bf35884672d410c238570d26b9ea
   Pending answers: none
   Authority: {"grants": {}, "owner": "owner"}
   Baselines (effective; switches restore displaced paths; independent fields stay unchanged):

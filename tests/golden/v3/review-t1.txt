@@ -5,6 +5,7 @@ Local trust: history does not authenticate the speaker.
   - "The coordinator polls by run id, attaches the report to its originating request, reports failure and escalates silence."
   - "Deliver reports and failures to the coordinator by run id; an independent watcher detects silence and escalates it."
   - "Accept no follow-up only for an explicitly reviewed run or scope, disclosing lost report, failure and silence handling."
+  Agreed by: nobody yet (proposal only)
   Details:
   Card: decision/result-responsibility
   Common effects: none
@@ -46,6 +47,7 @@ Local trust: history does not authenticate the speaker.
   - "Supply an exact duration and its start point, then specify the silence handler and escalation action."
   - "Explicitly approve an unbounded wait for a named call scope; handling obligations remain."
   - "Explicitly accept missing timing as part of a bounded no-follow-up exception and disclose the consequence."
+  Agreed by: nobody yet (proposal only)
   Details:
   Card: decision/result-timing
   Common effects: none

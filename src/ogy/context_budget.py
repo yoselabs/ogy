@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from ogy.agreement import agreement_text
 from ogy.assignments import effective_answers, pending_answers
 from ogy.fingerprints import fingerprint
 from ogy.links import Finding
@@ -42,7 +43,8 @@ def context_text(snapshot: Snapshot, work_line: str) -> str:
     for answer in pending_answers(snapshot):
         chosen.setdefault(answer.decision, []).append("pending: " + (answer.option.text("label") or answer.option.text("id")))
     principles = [
-        f"{name}: {item.text('says')} ({'; '.join(sorted(chosen[name])) if name in chosen else 'unanswered'})"
+        f"{name}: {item.text('says')} ({'; '.join(sorted(chosen[name])) if name in chosen else 'unanswered'};"
+        f" agreed by {agreement_text(snapshot, name)})"
         f"\n    Entry fingerprint: {fingerprint(record_data(item))}"
         for name, item in sorted(snapshot.entries.items())
         if constitutional(snapshot, item)
