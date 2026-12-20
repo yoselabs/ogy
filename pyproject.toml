@@ -381,6 +381,13 @@ ignore_imports = ["ogy.mcp_server -> fastmcp", "ogy.mcp_server -> argparse_mcp"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
+name = "The adapters reach the base only through the CLI, never the storage modules (one copy of the base)"
+type = "forbidden"
+source_modules = ["ogy.mcp_server", "ogy.entry", "ogy.__main__"]
+forbidden_modules = ["ogy.snapshot", "ogy.storage", "ogy.storage_lock", "ogy.writer", "ogy.publication", "ogy.path_inspection", "ogy.git_reader"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
 name = "The console entry sits above the MCP adapter, the dispatcher and its independent verb modules"
 type = "layers"
 layers = ["ogy.__main__", "ogy.entry", "ogy.mcp_server", "ogy.cli", "ogy.cli_answer | ogy.cli_check | ogy.cli_find | ogy.cli_locks | ogy.cli_put | ogy.cli_review | ogy.cli_show", "ogy.speaker"]
