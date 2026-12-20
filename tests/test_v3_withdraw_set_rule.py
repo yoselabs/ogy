@@ -236,3 +236,43 @@ def test_an_older_form_of_the_question_is_followed_too(kb):
     assert not after.errors
     assert {item.target for item in prescriptions(after)} == {"decision/other"}
     assert not [line for line in lines(after) if "dangling" in line or "orphan" in line]
+
+
+def test_a_second_withdrawal_for_a_question_with_a_move_before_it_is_accepted(kb):
+    """The move event keeps its base; two withdrawals rewrite the question twice, and every form leads on to the last one."""
+    baseline = read_baseline(kb)
+    create: Value = {
+        "members": [{"address": "area/elsewhere", "create": {"area": "elsewhere", "says": "Elsewhere."}}],
+        "inspection": {"absent": ["area/elsewhere"]},
+    }
+    assert save_batch(kb, baseline, create).can_save
+    baseline = read_baseline(kb)
+    move: Value = {
+        "members": [{"address": "decision/question", "move": {"area": "elsewhere"}}],
+        "inspection": {"targets": seen(baseline.snapshot, "decision/question")},
+    }
+    assert save_batch(kb, baseline, move).can_save
+    assert withdraw(kb).can_save
+    again = withdraw(kb, rule="decision/other")
+    assert again.can_save, text(again)
+    after = load(kb)
+    assert not after.errors
+    assert {item.target for item in prescriptions(after)} == set()
+
+
+@pytest.mark.parametrize(
+    "patch", [{"src": [{"location": "question.md"}, {"location": "rule.md"}, {"location": "more.md"}]}, {"because": ["decision/open"]}]
+)
+def test_editing_the_question_that_took_over_the_rule_reopens_no_card(kb, patch):
+    assert withdraw(kb).can_save
+    baseline = read_baseline(kb)
+    edit: Value = {
+        "members": [{"address": "decision/question", "patch": patch}],
+        "inspection": {"targets": seen(baseline.snapshot, "decision/question")},
+    }
+    result = save_batch(kb, baseline, edit)
+    assert result.can_save, text(result)
+    after = load(kb)
+    held = [answer for answer in effective_answers(after) if answer.decision == "decision/question"]
+    assert held
+    assert [dependency_changes(after, effective_snapshot(after), answer) for answer in held] == [set()] * len(held)
