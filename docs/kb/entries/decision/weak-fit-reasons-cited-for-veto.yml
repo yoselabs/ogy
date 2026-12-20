@@ -1,0 +1,21 @@
+kind: decision
+id: weak-fit-reasons-cited-for-veto
+area: removal
+says: Do the 22 weak-fit entries get their closest reason cited and a place in the read-back for veto?
+because:
+- decision/no-reason-entries-listed-then-withdrawn
+- pain/entries-without-a-reason
+- decision/one-owner-per-fact
+options:
+- id: cite-and-list
+  label: Cite the closest reason on each of the 22 and list each in the read-back for veto.
+- id: leave-as-work
+  label: Leave the 22 live without a reason, shown as work left.
+- id: withdraw-unexplained
+  label: Cite a reason where one fits, and withdraw those that nothing explains.
+- id: not-now
+  label: Set nothing now and leave every entry as it is.
+proposal:
+  chose: cite-and-list
+  why: 'A weak reason still beats none, and the read-back keeps the owner able to veto, so nothing goes silently (pain/entries-without-a-reason). The rows are the Weak ones in the no-reason list that PR 296 left untouched. Close second: withdraw-unexplained.'
+  heard: The owner said the 22 weak-fit entries get their closest reason cited and are listed in the read-back so he can veto any (20 December 2026 round).

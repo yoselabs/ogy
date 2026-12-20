@@ -1,0 +1,18 @@
+kind: decision
+id: held-back-principle-copies-stay
+area: removal
+says: Do the five held-back copies of constitution principles stay as they are?
+because:
+- decision/one-owner-per-fact
+- decision/earned-on-a-real-case
+options:
+- id: keep-as-is
+  label: 'Keep the five as they are: earned on a real case, fix the class, intuitive for AI, layers split business from technical, technology agnostic.'
+- id: withdraw-the-copies
+  label: Withdraw the five copies and let the constitution alone state each principle.
+- id: not-now
+  label: Set nothing now and leave every entry as it is.
+proposal:
+  chose: keep-as-is
+  why: 'Each of the five is a principle other entries cite as their reason, so they are the reasons themselves (decision/earned-on-a-real-case, fix-the-class, intuitive-for-ai, layers-split-business-from-technical, technology-agnostic). Close second: withdraw-the-copies.'
+  heard: The owner said the five held-back constitution copies stay as they are (20 December 2026 round).
