@@ -24,3 +24,5 @@ proposal:
   chose: merged
   why: 'The owner said it is close to a principle they already have: no-flexibility-until-needed is the entry test, judged-as-new the same test for what exists; one sentence holds both, and the constitution stays small. Before (2026-11-24): principle.'
   heard: You introduced another principle which is quite similar; review our principles and merge what we could.
+because:
+- decision/earned-on-a-real-case

@@ -21,3 +21,5 @@ proposal:
   chose: no-rule
   why: The owner answered this card with no-rule.
   heard: Probably A
+because:
+- pain/silent-drops

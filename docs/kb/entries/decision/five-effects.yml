@@ -12,3 +12,5 @@ options:
 proposal:
   chose: five
   why: One way to say each change.
+because:
+- decision/one-owner-per-fact

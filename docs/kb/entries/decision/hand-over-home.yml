@@ -18,3 +18,5 @@ options:
 proposal:
   chose: list-dropped
   why: Its end shows the owner what no person has seen, which is what list-dropped says; it also clears list-dropped's no-workflow row. ask-the-owner is about question cards, which the hand-over does not show.
+because:
+- pain/silent-drops

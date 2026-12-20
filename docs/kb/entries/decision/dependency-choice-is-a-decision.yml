@@ -10,3 +10,5 @@ options:
 proposal:
   chose: prose
   why: Most dependencies (Git, uv, the shelf packages) were never a choice worth a card; requiring one would fill review with decisions nobody made.
+because:
+- pain/flooded-with-questions

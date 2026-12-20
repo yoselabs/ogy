@@ -10,3 +10,5 @@ options:
 proposal:
   chose: work
   why: ogy check would be red on 82 entries until the sorting round.
+because:
+- decision/deterministic-first

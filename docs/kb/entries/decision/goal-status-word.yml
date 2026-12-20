@@ -10,3 +10,5 @@ options:
 proposal:
   chose: no-capability
   why: One word, one meaning; the line says what is missing.
+because:
+- decision/deterministic-first

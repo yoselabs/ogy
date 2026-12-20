@@ -13,3 +13,5 @@ proposal:
   chose: sharpen
   why: The constitution should not only grow; `constitution/principle/intuitive-for-ai` already asks for no hidden conventions and the fewest words, and lacks only people and other vendors.
   heard: The base should be understood equally well by both vendors' models and by people, without many words
+because:
+- decision/intuitive-for-ai

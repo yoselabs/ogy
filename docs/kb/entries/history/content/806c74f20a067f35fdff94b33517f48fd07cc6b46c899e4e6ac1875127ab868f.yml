@@ -1,0 +1,15 @@
+id: repository-kinds
+kind: decision
+area: kind-model
+says: May a repository define its own kinds in its ontology?
+options:
+- id: not-now
+  label: No custom kinds for now; perhaps later
+- id: repo-kinds
+  label: A repository extends the ontology with its own kinds
+- id: own-folder
+  label: 'A repository may bring its own kinds: it names an ontology folder of its own, as the code does today; a shipped name gives the shipped kinds'
+proposal:
+  chose: own-folder
+  why: The code reads an ontology name holding a `/` as a folder in the repository (src/ogy/ontology.py, `named`), so the rule set by not-now is false; the answer carried the note later, perhaps yes.
+  heard: "Agrees with Fable's card: a repository may bring its own kinds, as the code does today."

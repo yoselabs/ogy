@@ -18,3 +18,5 @@ options:
 proposal:
   chose: new-capability
   why: The door carries reads and writes alike, so write-entries is too narrow. No pain or goal says why it exists, so the new capability will show under 'the why is missing' until the owner gives the reason.
+because:
+- pain/hand-edits-break-the-kb

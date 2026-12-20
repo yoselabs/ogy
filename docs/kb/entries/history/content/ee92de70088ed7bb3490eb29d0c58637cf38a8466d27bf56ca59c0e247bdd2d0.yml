@@ -1,0 +1,14 @@
+id: five-effects
+kind: decision
+area: kind-model
+says: Which effects may a row have?
+options:
+- id: five
+  label: '`effect.do`: create, delete, write, transition, tell; count and counter go; a dependency is only told; an effect may carry harm'
+- id: write-external
+  label: The same, and write on an external stays
+- id: six
+  label: Keep the six
+proposal:
+  chose: five
+  why: One way to say each change.

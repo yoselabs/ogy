@@ -11,3 +11,5 @@ proposal:
   chose: checked
   why: A command whose placeholders are not linked to data cannot be drawn as inputs, impact-checked or compared with the entities it changes; the match is cheap to check.
   heard: Asked whether tool and member in a command are only text, or data the ontology defines and the board could draw as inputs.
+because:
+- decision/rigid-where-checked

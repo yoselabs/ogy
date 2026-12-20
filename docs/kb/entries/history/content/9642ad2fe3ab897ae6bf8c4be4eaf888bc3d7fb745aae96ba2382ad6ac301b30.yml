@@ -1,0 +1,20 @@
+id: hand-over-home
+kind: decision
+area: review
+says: The hand-over at the end of a session belongs to no capability. Which one does it deliver?
+options:
+- id: list-dropped
+  label: 'It delivers list-dropped: ogy lists what no person has seen'
+  sets:
+    flow/hand-over: {}
+- id: ask-the-owner
+  label: 'It delivers asking the owner: the question review cards'
+  sets:
+    flow/hand-over: {}
+- id: remove
+  label: 'No: the workflow `product/review/workflow/hand-over` is dropped'
+  sets:
+    flow/hand-over:
+proposal:
+  chose: list-dropped
+  why: Its end shows the owner what no person has seen, which is what list-dropped says; it also clears list-dropped's no-workflow row. ask-the-owner is about question cards, which the hand-over does not show.

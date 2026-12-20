@@ -10,3 +10,5 @@ options:
 proposal:
   chose: work
   why: The goals are not written yet; the coordinator chose work over a red check.
+because:
+- decision/deterministic-first

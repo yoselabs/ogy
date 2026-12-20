@@ -12,3 +12,5 @@ options:
 proposal:
   chose: all-now
   why: It makes every later change a YAML edit.
+because:
+- decision/technology-agnostic

@@ -16,3 +16,5 @@ options:
 proposal:
   chose: guidance-measure
   why: The area guidance says nothing on naming, so the writer had no line to follow. Shared mechanisms (storage, writes) are legitimate, so a check would mark them for good; a guidance line and a printed measure show the mismatch without a row that never clears.
+because:
+- pain/code-speaks-another-language

@@ -10,3 +10,5 @@ options:
 proposal:
   chose: rename
   why: dependency is now a kind; orphan and broken-link named the symptom, not what happened.
+because:
+- decision/intuitive-for-ai

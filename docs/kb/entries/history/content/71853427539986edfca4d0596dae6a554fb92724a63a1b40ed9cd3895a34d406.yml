@@ -1,0 +1,12 @@
+id: file-shape
+kind: decision
+area: kind-model
+says: Is the shape of a kind whose entries live one per file called `file`, not `entity`?
+options:
+- id: file
+  label: '`shape: file`'
+- id: keep
+  label: 'Keep `shape: entity`'
+proposal:
+  chose: file
+  why: A shape name says where an entry lives, never what it is.

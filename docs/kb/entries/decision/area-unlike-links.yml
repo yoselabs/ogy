@@ -10,3 +10,5 @@ options:
 proposal:
   chose: links-and-says
   why: No new part kind; the harmony review proposed folding the text into says.
+because:
+- decision/rigid-where-checked

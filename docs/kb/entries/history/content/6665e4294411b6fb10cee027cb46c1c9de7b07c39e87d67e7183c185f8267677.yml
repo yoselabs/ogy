@@ -1,0 +1,14 @@
+id: because-narrowed
+kind: decision
+area: kind-model
+says: What may because cite?
+options:
+- id: principle-or-decision
+  label: 'A principle or a decision: the reason, never a source'
+- id: any
+  label: Any entry, as before
+- id: goal-or-capability-too
+  label: because may also cite a goal or a capability
+proposal:
+  chose: principle-or-decision
+  why: One meaning; evidence is src, a settling decision or the owner yes.

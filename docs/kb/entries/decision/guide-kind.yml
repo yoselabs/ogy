@@ -13,3 +13,5 @@ proposal:
   chose: no-rule
   why: The owner answered this card with no-rule.
   heard: A guide is rendered from the workflow YAML, deterministically; the renderer is separate software or an extension.
+because:
+- pain/silent-drops

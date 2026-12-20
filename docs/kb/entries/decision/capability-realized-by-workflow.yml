@@ -10,3 +10,5 @@ options:
 proposal:
   chose: work
   why: 'A capability is named before its workflows, so until one realizes it the product does not yet do it: work, never a finding, as unrealized is for a missing goal.'
+because:
+- decision/deterministic-first

@@ -19,3 +19,5 @@ proposal:
   chose: product-only
   why: "The both-layers rule gives two answers for 5 of 26 interfaces (they serve product steps and show software/viewing entities), and product may not name software. Only 2 of 26 serve software steps alone, and both reach an outside party (Git, an MCP client). One layer per kind needs no judgement per entry. Cost: 26 moves and 23 links to repair. Before: both-layers (third pass); moved by the zero-base pass on the owner's view that every interface faces the outside."
   heard: Every interface is where something outside reaches the system; MCP is product-facing too.
+because:
+- decision/layers-split-business-from-technical

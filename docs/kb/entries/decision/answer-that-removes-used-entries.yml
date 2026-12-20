@@ -12,3 +12,5 @@ options:
 proposal:
   chose: record-then-work
   why: What the owner said must not depend on clean-up; a cascade removes entries nobody looked at.
+because:
+- pain/dropped-leaves-orphans
