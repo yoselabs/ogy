@@ -79,6 +79,7 @@ class Rule(StrEnum):
     LEAN_WRITE = "R1.lean-write"
     LEAN_TEXT = "C12a.lean-text"
     FILLER_PHRASE = "C12b.filler-phrase"
+    CONTEXT_BUDGET = "C13a.context-budget"
     SUBJECT_ID = "R1.subject-id"
     INSPECTED_TARGET = "R2.inspected-target"
     ABSENCE_ASSERTION = "R2.absence-assertion"
@@ -148,5 +149,6 @@ POLICIES = {
         "Cut the question or label to one plain sentence of 25 words or fewer; the detail goes on the entry the option sets.",
     ),
     "C12b": DiagnosticPolicy("hint", "agent", "Cut the filler phrase."),
+    "C13a": DiagnosticPolicy("structure", "owner", "Cut or merge principles and terms until the opening context fits its word budget."),
     "C10a": DiagnosticPolicy("approval", "owner", "Compare the claimed meaning with the effective answer."),
 }

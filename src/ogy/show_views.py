@@ -4,14 +4,12 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ogy.agreement import agreement_text
 from ogy.assignments import answer_links, effective_answers, pending_answers, prescribed_links
 from ogy.checks import check
-from ogy.fingerprints import fingerprint
+from ogy.context_budget import context_text
 from ogy.graph import live_references
 from ogy.kind_example import example_text
 from ogy.model import KINDS, REQUIRED, SHAPES, record_data
-from ogy.reasons import constitutional
 from ogy.schema import IDENTITY, fields_of
 from ogy.values import Value, is_known, same_literal
 from ogy.work import computed_work
@@ -29,35 +27,7 @@ def section(title: str, lines: list[str], *, indent: str = "") -> str:
 
 def context_view(snapshot: Snapshot) -> str:
     """The constitution, the glossary and the work counts: what a builder needs before reading anything else."""
-    address = snapshot.context.constitution
-    entry = snapshot.entries.get(address)
-    terms = [
-        f"{name}: {entry.text('says')}"
-        + (f" (avoid: {', '.join(entry.strings('avoid'))})" if entry.strings("avoid") else "")
-        + f"\n    Entry fingerprint: {fingerprint(record_data(entry))}"
-        for name, entry in sorted(snapshot.entries.items())
-        if entry.text("kind") == "term"
-    ]
-    chosen: dict[str, list[str]] = {}
-    for answer in effective_answers(snapshot):
-        chosen.setdefault(answer.decision, []).append(answer.option.text("label") or answer.option.text("id"))
-    for answer in pending_answers(snapshot):
-        chosen.setdefault(answer.decision, []).append("pending: " + (answer.option.text("label") or answer.option.text("id")))
-    principles = [
-        f"{name}: {entry.text('says')} ({'; '.join(sorted(chosen[name])) if name in chosen else 'unanswered'};"
-        f" agreed by {agreement_text(snapshot, name)})"
-        f"\n    Entry fingerprint: {fingerprint(record_data(entry))}"
-        for name, entry in sorted(snapshot.entries.items())
-        if constitutional(snapshot, entry)
-    ]
-    work = computed_work(snapshot, check(snapshot))
-    return (
-        f"constitution: {address}\n  {entry.text('says') if entry else 'not present'}\n"
-        + (f"  Entry fingerprint: {fingerprint(record_data(entry))}\n" if entry else "")
-        + section("principles", principles)
-        + section("glossary", terms)
-        + f"work (counts overlap): {work.counts_line()}\n"
-    )
+    return context_text(snapshot, computed_work(snapshot, check(snapshot)).counts_line())
 
 
 def nested(form: object) -> str | None:
