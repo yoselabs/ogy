@@ -28,7 +28,19 @@ def move_aliases(events: Mapping[str, Record]) -> dict[str, str]:
 
 def rewritten_content(events: Mapping[str, Record]) -> dict[str, str]:
     """Fingerprints of entry contents a move or a withdrawal rewrote (renamed entries, citers, a question freed of a rule), old -> new."""
-    return {old: str(new) for event in events.values() for old, new in event.child("content").data.items()}
+    return chained({old: str(new) for event in events.values() for old, new in event.child("content").data.items()})
+
+
+def chained(direct: Mapping[str, str]) -> dict[str, str]:
+    """Each fingerprint mapped to where its chain ends: a form rewritten again by a later withdrawal leads on to the last one."""
+    final: dict[str, str] = {}
+    for old, first in direct.items():
+        seen, end = {old}, first
+        while end in direct and end not in seen:
+            seen.add(end)
+            end = direct[end]
+        final[old] = end
+    return final
 
 
 def withdrawn_with_content(events: Mapping[str, Record]) -> frozenset[str]:
@@ -113,10 +125,8 @@ def followed(events: Mapping[str, Record], content: Mapping[str, Record]) -> tup
         return events, content
     seen_content, keys = followed_content(content, aliases)
     rewritten = rewritten_content(events)
-    seen_content = {
-        key: entry for key, entry in seen_content.items() if key not in rewritten or key in keys.values()
-    }  # events cite the new form
-    keys = {**rewritten, **keys}
+    keys = chained({**rewritten, **keys})
+    seen_content = {key: entry for key, entry in seen_content.items() if key not in keys or key in keys.values()}  # cite the new form
     seen_events = {}
     for key, event in events.items():
         data = record_data(event)

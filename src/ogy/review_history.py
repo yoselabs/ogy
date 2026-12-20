@@ -112,7 +112,7 @@ def dependency_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAn
     withdrawn = withdrawn_with_content(snapshot.history.stored_events) - snapshot.entries.keys()
     previous, current_targets = previous - withdrawn, current_targets - withdrawn
     reviewed = previous
-    if fingerprint(record_data(entry)) in rewritten.values():
+    if event.child("before").value(address) in rewritten.values():  # the form the owner answered, not the live one: later edits keep it
         previous = previous | current_targets  # the question took over what a withdrawn rule applied to
     if current_targets != previous:
         old_members: list[Value] = [*sorted(previous)]
