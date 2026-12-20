@@ -1,0 +1,12 @@
+id: ontology-shipped-with-ogy
+kind: decision
+area: kind-model
+says: Where does the software ontology live?
+options:
+- id: shipped
+  label: Inside ogy as a named ontology
+- id: separate
+  label: In its own package
+proposal:
+  chose: shipped
+  why: One package to install.

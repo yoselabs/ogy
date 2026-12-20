@@ -1,0 +1,35 @@
+condition: effective
+supersedes:
+- event: a7ebc30ecc5143f2926653aa126db5f3
+  target: decision/changed-decision-says-so
+  fields: []
+- event: 03fca2583c4e4bf5ad2f09bcce45517c
+  target: decision/changed-decision-says-so
+  fields: []
+- event: c1db567a36b245e79a63d87fa78d4127
+  target: decision/changed-decision-says-so
+  fields: []
+- event: 59012d278b3e42c3860f32c900285083
+  target: decision/changed-decision-says-so
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/changed-decision-says-so: a82f60e397c042c92b0218478f277dee4aeecc07a265c4468a7155e6f9e6cab5
+after:
+  decision/changed-decision-says-so:
+reason: 'v1-only leftover withdrawn (owner decision/v1-leftover-answers-withdrawn, group A, 2026-12-20; evals: untested)'
+base:
+  decision/changed-decision-says-so:
+follows:
+- event: a7ebc30ecc5143f2926653aa126db5f3
+  target: decision/changed-decision-says-so
+at: '2026-12-20T00:25:35.681417+00:00'
+content:
+  e8f7a92cbe01f81b96b3accfc6ef348c5733907a601fbfd46fd6fb673d7a9f05: 9a3a52cc58533243ccc5e920e9211204b2cb9b9e888ec7d3333007ae010a0281
+  17fa3724662f42b8d36a6b9df75a6b7cda90d6774551c40d39b28f9c9f715778: f74e769c009c211e670bbe801de1c52dddfa389c306a1cc52b867adbc00610b9
+  b84e035aee6db155a1453159d6ea9e773625b8e1d0349ef0066002b7bb33ebf0: 34d9490185013a0a0e99b639cd7b06a21eb71e0822b943726251ecb47ec89033
+  d763f2a89defd06b5446479ab19ee3ea877e0cfcdb2395e4bc49a8afe9aeac42: 4643de4791e412b36004bc45107b1df5fa015c639b6f94a888831834a8b4fc66
+  1070c43082fc5043310ff6e22ac8c8cdf686ecfe6be827569156182c79c31f14: 41308dd968fb5dfde54e9e80df03dc434699a60dbac5e1fabeca8644ce60aaf3
+  c187e7643532e674d1e047967fdc07378801ac23cb33203cbe2299cf71f8d125: 532ce756d7562b2bb5a22f4f6d1f1b90bf83f1b4c5890db7dfa52f5a48911dc5

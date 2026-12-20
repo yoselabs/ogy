@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 37cc83f2eea9467a943cea0126cbcc93
+  target: decision/message-and-answer-are-public
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/message-and-answer-are-public: 14be55ef05c89082722f881164a539d2a173e663bba6e04be0c857358ac640d6
+after:
+  decision/message-and-answer-are-public:
+reason: 'v1-only leftover withdrawn (owner decision/v1-leftover-answers-withdrawn, group A, 2026-12-20; evals: untested)'
+at: '2026-12-20T00:38:15.994122+00:00'

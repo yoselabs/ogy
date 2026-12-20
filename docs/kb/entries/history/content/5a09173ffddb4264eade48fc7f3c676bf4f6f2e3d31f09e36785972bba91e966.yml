@@ -7,13 +7,17 @@ because:
 options:
 - id: one-table
   label: One table maps each signal to the level of yes it needs; kind files declare signals; the separate rules are merged into it
-  sets:
-    decision/bulk-reply-levels:
-      says: Which review cards a bare yes, yes all or only their own yes takes is one table of signal to level; a new signal is a row in it.
 - id: as-today
   label: 'As today: each rule says its own part'
-  sets:
-    decision/bulk-reply-levels:
 proposal:
   chose: one-table
   why: Each new signal would otherwise be a new rule and a new branch; one table keeps policy apart from the reply mechanism.
+src:
+- location: src/ogy/levels.py#level
+  revision: unknown
+- location: src/ogy/levels.py#why_not
+  revision: unknown
+- location: src/ogy/levels.py#entry_signals
+  revision: unknown
+applies_to:
+- term/review-round

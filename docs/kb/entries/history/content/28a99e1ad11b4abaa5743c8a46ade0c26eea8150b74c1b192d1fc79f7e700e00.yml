@@ -1,0 +1,16 @@
+id: no-plugin-system
+kind: decision
+area: checks
+says: Does ogy have a plugin system?
+options:
+- id: no-plugins
+  label: No; one package, with built-in checks and ontology data
+- id: dynamic
+  label: Plugins loaded by name at run time
+- id: ontology-package
+  label: An ontology may ship in its own Python package as data files; the engine imports no code from it
+proposal:
+  chose: no-plugins
+  why: Dynamic loading adds a failure mode with no job that data cannot do.
+because:
+- decision/earned-on-a-real-case

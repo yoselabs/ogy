@@ -1,0 +1,16 @@
+kind: decision
+id: eight-v1-withdrawals-now
+area: removal
+says: Eight v1 leftover decisions can be withdrawn today with no other change. Are they withdrawn now?
+because:
+- decision/v1-leftover-answers-withdrawn
+- decision/one-owner-per-fact
+options:
+- id: withdraw-the-eight
+  label: 'Withdraw these eight now, each with a reason: review-all-fills-the-round, related-cards-side-by-side, kb-is-docs-kb, new-field-declared-and-linted, owner-words-cite-a-record, rows-are-a-family, re-ask-conditions, delegated-reason.'
+- id: show-first
+  label: Show the eight to the owner in a card each before any is withdrawn.
+proposal:
+  chose: withdraw-the-eight
+  why: 'Each of the eight describes behaviour v3 no longer has and nothing cites it, so a lane can write the withdrawal today (docs/thoughts/v1-leftover-verdicts-2026-12-19.md). It carries out decision/v1-leftover-answers-withdrawn. Close second: show-first. Ids: review-all-fills-the-round, related-cards-side-by-side, kb-is-docs-kb, new-field-declared-and-linted, owner-words-cite-a-record, rows-are-a-family, re-ask-conditions, delegated-reason.'
+  heard: 'The owner said yes: withdraw the eight v1 leftovers marked as writable today (20 December 2026 round).'
