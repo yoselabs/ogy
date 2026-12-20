@@ -13,3 +13,5 @@ proposal:
   chose: affected-only
   why: The check reads the knowledge base and the files it cites, so a commit that changes none of them has nothing new to find; a renamed code file that a `code:` source cites still changes a cited file and is checked.
   heard: If no underlying file changed, the hook and just check need not run; the inputs are the knowledge base plus the files it cites; replace the earlier decision with that.
+because:
+- pain/reads-take-minutes

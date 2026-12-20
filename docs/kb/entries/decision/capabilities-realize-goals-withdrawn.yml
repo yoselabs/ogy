@@ -1,0 +1,18 @@
+kind: decision
+id: capabilities-realize-goals-withdrawn
+area: removal
+says: Is the old question about which goals three capabilities realize, which sets two entries, withdrawn?
+because:
+- decision/v1-leftover-answers-withdrawn
+- decision/one-owner-per-fact
+options:
+- id: withdraw-it
+  label: Withdraw that question with a reason and keep the two entries it sets.
+- id: keep-it
+  label: Keep the question live as it is.
+- id: not-now
+  label: Set nothing now and leave every entry as it is.
+proposal:
+  chose: withdraw-it
+  why: 'The question rests on flows that were since changed or retired, and it has been re-answered several times (one-owner-per-fact). Close second: keep-it.'
+  heard: The owner said the question on which goals three capabilities realize is withdrawn (20 December 2026 round).

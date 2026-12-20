@@ -12,3 +12,5 @@ options:
 proposal:
   chose: enum
   why: An interface is one point of reach in one form (borrow-cli and borrow-page are two); MCP tools are generated from the command table and one interface, mcp, serves them.
+because:
+- decision/rigid-where-checked

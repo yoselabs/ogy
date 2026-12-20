@@ -10,3 +10,5 @@ options:
 proposal:
   chose: area-first
   why: The owner's topic is the area; the layer word read first looks like a name.
+because:
+- decision/intuitive-for-ai
