@@ -1,7 +1,7 @@
 id: deterministic-first
 kind: decision
 area: principles
-says: 'Does the constitution gain the principle that what a program can compute, check or render is done by the program, and does it take the place of `constitution/principle/missing-is-computed`? — Merged principle: What a program can compute, check or render is done by the program: nothing it can know is marked by hand, and a skill or a prompt carries only what needs judgement.'
+says: A program does whatever it can compute, check or render; skills and prompts carry only judgement.
 options:
 - id: one-principle
   label: One principle deterministic-first with the sentence above; `constitution/principle/missing-is-computed` is removed with this decision as its reason

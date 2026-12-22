@@ -1,0 +1,264 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator session 2026-12-22
+by: owner
+before:
+  decision/rigid-where-checked: 6cb056d2955c0118ba88d81da67136470aaa3e29c062a16d088a6f4b0d983be8
+  decision/error-first: 63bd9f814f35b25955e6d4b390239468862d4ff3495c9c345d1c6edc57f3d613
+  decision/words-from-known-tools: 47fcc00dc014242a6efa064171069498ec961efc6227fd987b43023a9b1716c7
+  decision/made-for-minds: e940504cbf63e09e2936c7e1613a953d088b72e6941984d76b3d08a3f36ed52f
+  decision/deterministic-first: 8a53b59d914d1ffd80fd83a15969eec27fc9dcabd6a40183f19a62db612aa931
+  decision/constitution-cut: a396bd335f93be7615d8a1d480257b0bb03659e38ae885dff88464983f7485e0
+  decision/storage-is-a-projection: b5faa607aeccd15301ec36cc50d99d22fd20079bcdb730885202ab2ff0b805b6
+after:
+  decision/rigid-where-checked: ac654103cf41b564fc31e9e668b63fd817c6ca06e7e7d6fd6a2b72179b89af42
+  decision/error-first: cb07b1c351cac350006998eece1eb587be590aa3569ce5091a4fa2cbbc80d5b9
+  decision/words-from-known-tools: deefc1ee7eb0ee69b5cfe24077a44725e93bd313e26f15928904fe2e5bf7961d
+  decision/made-for-minds: af2cf5e708bf6b64699f2118936c63b3f908c5e6dc836450653d1e8a7911ef45
+  decision/deterministic-first: a5d2745df180b96df48a2137fc6d55703bece5fae93bb37085da5ee196350231
+  decision/constitution-cut: a396bd335f93be7615d8a1d480257b0bb03659e38ae885dff88464983f7485e0
+  decision/storage-is-a-projection: bbfed4a38b0e2e78d4b633a92a3b98a22200441d31c3512733c047e9a88de1f3
+choice:
+  decision: decision/constitution-cut
+  option: tighten-six
+said: 'Tighten six sentences and drop the old question text and the how-to rule: 599 words become 326.'
+receipt:
+  cards:
+  - decision/constitution-cut
+  targets:
+    decision/deterministic-first: 4889e2a6519fc776b3a8bd3c14d86ce7280a84d61508aae73fdab39318ec570b
+    decision/error-first: 65a90885a834c016808a1cde111fa4d3fa6f3961aeefb54a7e3ed59887107310
+    decision/made-for-minds: 6703984f95349b7280efbf56d567ea8808616ec4b322da5a76f4ba5dd5434c32
+    decision/rigid-where-checked: 36a87abaeba54b33e1e96b0c310b09e433547eaf1c1f501c608aec15850845be
+    decision/storage-is-a-projection: 4132c52e2e75f9da48de395acd14292f394878cdeb679edfa6866605b3c71ab8
+    decision/words-from-known-tools: 592d2b2b6dc9bee18f85842b3fc63ea5a4e4415c1e9482db509c7f54b90c3d33
+  effects:
+    decision/constitution-cut#tighten-six: 20bce821ae2c83e48220884c89ab03d14ef2e45f2b9452ee510d3a1903236ad4
+    decision/constitution-cut#strip-only: 8869b35027e9c2b168e842360fad3985aa84792418aac1f0a02cad2d63e8d7a5
+    decision/constitution-cut#not-now: 8576ce310c1dde4f2ae5fe38d8640d92e8b55bf00cf4bf325af0e0af6c46204f
+  authority:
+    decision/constitution-cut:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/constitution-cut
+      lines:
+      - '"Which shorter wording do six principles that may still change take, to bring the constitution near its 300-word aim?"'
+      - '  - "Tighten six sentences and drop the old question text and the how-to rule: 599 words become 326." [proposed]'
+      - '  - "Only drop the old question text and the how-to rule, each principle sentence word for word: 599 words become 431."'
+      - '  - "Change nothing now; the constitution stays at 599 words."'
+      - '  Why: "The aim the owner kept is 300 words (decision/constitution-fits-its-budget). The five principles kept word for word (decision/held-back-principle-copies-stay) and the area sentence are 190 words, so 300 leaves 110 for the other seven, about 16 each; 326 is the lowest count where each sentence still has one reading and decision/one-owner-per-fact, 24 words and cited by 54 entries, keeps its wording. Five principles print their old question before the principle, and decision/rigid-where-checked also prints a how-to rule that docs/guidance.md (Rigid where checked) already holds as a table; both go, so each fact keeps one home. No principle is merged or removed, so all twelve ids stay and no entry that cites one changes. Each reworded principle is a question the owner answered, so its own answer is asked again once: six confirmations for tighten-six, five for strip-only. Close second: strip-only, which changes no meaning and stops at 431."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/constitution-cut'
+      - '  Common effects: none'
+      - '  Option tighten-six: "Tighten six sentences and drop the old question text and the how-to rule: 599 words become 326." [proposed]'
+      - '    Proposal: {"chose": "tighten-six", "heard": "Run the constitution cut; in the end there is one version of everything, with all redundancy cut and removed.", "why": "The aim the owner kept is 300 words (decision/constitution-fits-its-budget). The five principles kept word for word (decision/held-back-principle-copies-stay) and the area sentence are 190 words, so 300 leaves 110 for the other seven, about 16 each; 326 is the lowest count where each sentence still has one reading and decision/one-owner-per-fact, 24 words and cited by 54 entries, keeps its wording. Five principles print their old question before the principle, and decision/rigid-where-checked also prints a how-to rule that docs/guidance.md (Rigid where checked) already holds as a table; both go, so each fact keeps one home. No principle is merged or removed, so all twelve ids stay and no entry that cites one changes. Each reworded principle is a question the owner answered, so its own answer is asked again once:
+        six confirmations for tighten-six, five for strip-only. Close second: strip-only, which changes no meaning and stops at 431."}'
+      - "    Reviewed option: {\"id\": \"tighten-six\", \"label\": \"Tighten six sentences and drop the old question text and the how-to rule: 599 words become 326.\", \"sets\": {\"decision/deterministic-first\": {\"says\": \"A program does whatever it can compute, check or render; skills and prompts carry only judgement.\"}, \"decision/error-first\": {\"says\": \"A problem found fails the run with an error naming it; an unverified change is work; a skipped check needs a written reason.\"}, \"decision/made-for-minds\": {\"says\": \"Choices and lists come grouped under named classes; each text opens with what lets a reader skip the rest.\"}, \"decision/rigid-where-checked\": {\"says\": \"A fact a check, work left or impact reads is a field or link; a reader-only fact is text.\"}, \"decision/storage-is-a-projection\": {\"says\": \"Storage is a projection of the graph of linked entries: no meaning or address depends on it.\"}, \"decision/words-from-known-tools\": {\"says\": \"ogy takes its
+        words from each domain's popular tools and methods; a word none uses needs a decision.\"}}}"
+      - '    decision/deterministic-first.says: "Does the constitution gain the principle that what a program can compute, check or render is done by the program, and does it take the place of `constitution/principle/missing-is-computed`? — Merged principle: What a program can compute, check or render is done by the program: nothing it can know is marked by hand, and a skill or a prompt carries only what needs judgement." -> "A program does whatever it can compute, check or render; skills and prompts carry only judgement."'
+      - '    decision/error-first.says: "Does the constitution gain the principle that a problem found fails fast as an error, so imperfections are found? — Merged principle: A problem a program finds fails the run with an error that names it, at the first step that can see it; a change ogy cannot show to be in order is a work item naming what changed and what to do; leaving something unchecked takes a written reason: nothing is repaired silently, smoothed over or left as a warning." -> "A problem found fails the run with an error naming it; an unverified change is work; a skipped check needs a written reason."'
+      - '    decision/made-for-minds.says: "Does the constitution gain a principle that ogy is shaped to how human and neural minds read: grouped under labels, and text that unfolds? — Merged principle: What a reader must choose from or scan comes grouped under named classes, and every text opens with the line that lets the reader skip the rest." -> "Choices and lists come grouped under named classes; each text opens with what lets a reader skip the rest."'
+      - '    decision/rigid-where-checked.says: "Which facts of an entry are rigid (a field or a link) and which are text on the entry? — Merged principle: A fact that a check, work left or impact reads is a field or a link; a fact only a reader needs is text on its entry. — Merged rule: Text naming another entry makes that part a link; a decided number is a quantity; when no kind fits, a rule with links and a proof, never a new kind; a new kind or field names the check that reads it." -> "A fact a check, work left or impact reads is a field or link; a reader-only fact is text."'
+      - '    decision/storage-is-a-projection.says: "The ontology is a graph of linked entries. How an entry is stored (its own file, an item in a list, inline in its parent) is a projection: no meaning and no address depends on it." -> "Storage is a projection of the graph of linked entries: no meaning or address depends on it."'
+      - "    decision/words-from-known-tools.says: \"Does the constitution say that ogy's words are taken from vocabularies people already know from popular tools and methods? — Merged principle: ogy takes its words from vocabularies people already know from popular tools and methods, such as GitHub, Figma and Domain-Driven Design, each for its own domain; a word none of them uses needs a decision.\" -> \"ogy takes its words from each domain's popular tools and methods; a word none uses needs a decision.\""
+      - '  Option strip-only: "Only drop the old question text and the how-to rule, each principle sentence word for word: 599 words become 431."'
+      - '    Reviewed option: {"id": "strip-only", "label": "Only drop the old question text and the how-to rule, each principle sentence word for word: 599 words become 431.", "sets": {"decision/deterministic-first": {"says": "What a program can compute, check or render is done by the program: nothing it can know is marked by hand, and a skill or a prompt carries only what needs judgement."}, "decision/error-first": {"says": "A problem a program finds fails the run with an error that names it, at the first step that can see it; a change ogy cannot show to be in order is a work item naming what changed and what to do; leaving something unchecked takes a written reason: nothing is repaired silently, smoothed over or left as a warning."}, "decision/made-for-minds": {"says": "What a reader must choose from or scan comes grouped under named classes, and every text opens with the line that lets the reader skip the rest."}, "decision/rigid-where-checked": {"says": "A fact that a check, work left
+        or impact reads is a field or a link; a fact only a reader needs is text on its entry."}, "decision/words-from-known-tools": {"says": "ogy takes its words from vocabularies people already know from popular tools and methods, such as GitHub, Figma and Domain-Driven Design, each for its own domain; a word none of them uses needs a decision."}}}'
+      - '    decision/deterministic-first.says: "Does the constitution gain the principle that what a program can compute, check or render is done by the program, and does it take the place of `constitution/principle/missing-is-computed`? — Merged principle: What a program can compute, check or render is done by the program: nothing it can know is marked by hand, and a skill or a prompt carries only what needs judgement." -> "What a program can compute, check or render is done by the program: nothing it can know is marked by hand, and a skill or a prompt carries only what needs judgement."'
+      - '    decision/error-first.says: "Does the constitution gain the principle that a problem found fails fast as an error, so imperfections are found? — Merged principle: A problem a program finds fails the run with an error that names it, at the first step that can see it; a change ogy cannot show to be in order is a work item naming what changed and what to do; leaving something unchecked takes a written reason: nothing is repaired silently, smoothed over or left as a warning." -> "A problem a program finds fails the run with an error that names it, at the first step that can see it; a change ogy cannot show to be in order is a work item naming what changed and what to do; leaving something unchecked takes a written reason: nothing is repaired silently, smoothed over or left as a warning."'
+      - '    decision/made-for-minds.says: "Does the constitution gain a principle that ogy is shaped to how human and neural minds read: grouped under labels, and text that unfolds? — Merged principle: What a reader must choose from or scan comes grouped under named classes, and every text opens with the line that lets the reader skip the rest." -> "What a reader must choose from or scan comes grouped under named classes, and every text opens with the line that lets the reader skip the rest."'
+      - '    decision/rigid-where-checked.says: "Which facts of an entry are rigid (a field or a link) and which are text on the entry? — Merged principle: A fact that a check, work left or impact reads is a field or a link; a fact only a reader needs is text on its entry. — Merged rule: Text naming another entry makes that part a link; a decided number is a quantity; when no kind fits, a rule with links and a proof, never a new kind; a new kind or field names the check that reads it." -> "A fact that a check, work left or impact reads is a field or a link; a fact only a reader needs is text on its entry."'
+      - "    decision/words-from-known-tools.says: \"Does the constitution say that ogy's words are taken from vocabularies people already know from popular tools and methods? — Merged principle: ogy takes its words from vocabularies people already know from popular tools and methods, such as GitHub, Figma and Domain-Driven Design, each for its own domain; a word none of them uses needs a decision.\" -> \"ogy takes its words from vocabularies people already know from popular tools and methods, such as GitHub, Figma and Domain-Driven Design, each for its own domain; a word none of them uses needs a decision.\""
+      - '  Option not-now: "Change nothing now; the constitution stays at 599 words."'
+      - '    Reviewed option: {"id": "not-now", "label": "Change nothing now; the constitution stays at 599 words."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["pain/too-much-to-read-first", "decision/constitution-fits-its-budget"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged):'
+      - '    decision/deterministic-first: {"area": "principles", "effective": [], "id": "deterministic-first", "kind": "decision", "says": "Does the constitution gain the principle that what a program can compute, check or render is done by the program, and does it take the place of `constitution/principle/missing-is-computed`? — Merged principle: What a program can compute, check or render is done by the program: nothing it can know is marked by hand, and a skill or a prompt carries only what needs judgement."}'
+      - '    decision/error-first: {"area": "principles", "effective": [], "id": "error-first", "kind": "decision", "says": "Does the constitution gain the principle that a problem found fails fast as an error, so imperfections are found? — Merged principle: A problem a program finds fails the run with an error that names it, at the first step that can see it; a change ogy cannot show to be in order is a work item naming what changed and what to do; leaving something unchecked takes a written reason: nothing is repaired silently, smoothed over or left as a warning."}'
+      - '    decision/made-for-minds: {"area": "principles", "effective": [], "id": "made-for-minds", "kind": "decision", "says": "Does the constitution gain a principle that ogy is shaped to how human and neural minds read: grouped under labels, and text that unfolds? — Merged principle: What a reader must choose from or scan comes grouped under named classes, and every text opens with the line that lets the reader skip the rest."}'
+      - '    decision/rigid-where-checked: {"area": "principles", "effective": [], "id": "rigid-where-checked", "kind": "decision", "says": "Which facts of an entry are rigid (a field or a link) and which are text on the entry? — Merged principle: A fact that a check, work left or impact reads is a field or a link; a fact only a reader needs is text on its entry. — Merged rule: Text naming another entry makes that part a link; a decided number is a quantity; when no kind fits, a rule with links and a proof, never a new kind; a new kind or field names the check that reads it."}'
+      - '    decision/storage-is-a-projection: {"area": "principles", "effective": [], "id": "storage-is-a-projection", "kind": "decision", "says": "The ontology is a graph of linked entries. How an entry is stored (its own file, an item in a list, inline in its parent) is a projection: no meaning and no address depends on it."}'
+      - "    decision/words-from-known-tools: {\"area\": \"principles\", \"effective\": [], \"id\": \"words-from-known-tools\", \"kind\": \"decision\", \"says\": \"Does the constitution say that ogy's words are taken from vocabularies people already know from popular tools and methods? — Merged principle: ogy takes its words from vocabularies people already know from popular tools and methods, such as GitHub, Figma and Domain-Driven Design, each for its own domain; a word none of them uses needs a decision.\"}"
+      targets:
+      - decision/deterministic-first
+      - decision/error-first
+      - decision/made-for-minds
+      - decision/rigid-where-checked
+      - decision/storage-is-a-projection
+      - decision/words-from-known-tools
+  meaning: e1dfdbb1be467dd6021bc65e30ec203aa43a48a1ce7bef7729dedfe580d60a56
+base:
+  decision/rigid-where-checked:
+    id: rigid-where-checked
+    kind: decision
+    area: principles
+    says: 'Which facts of an entry are rigid (a field or a link) and which are text on the entry? — Merged principle: A fact that a check, work left or impact reads is a field or a link; a fact only a reader needs is text on its entry. — Merged rule: Text naming another entry makes that part a link; a decided number is a quantity; when no kind fits, a rule with links and a proof, never a new kind; a new kind or field names the check that reads it.'
+    options:
+    - id: hybrid
+      label: 'Hybrid: a field or link where a check, the work (fingerprint) or impact reads the fact; text on the entry where only a person or agent reads it'
+    - id: all-rigid
+      label: 'All rigid: every fact is a field or a link'
+    - id: hybrid-how-only
+      label: Hybrid, with the rule holding only the how-tos; the principle says why
+    - id: how-only-not-seeded
+      label: Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships neither the principle nor its guide (docs/guidance.md, Rigid where checked) to a new repository
+    - id: guide-not-principle
+      label: Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships the guide (docs/guidance.md, Rigid where checked) to a new repository, not the principle; work to build
+    proposal:
+      chose: how-only-not-seeded
+      why: '`software/ontology/decision/what-a-new-kb-starts-with` chose that `ogy init` seeds no principle, and the kind value is now quantity; the rule still says init ships the principle and its guidance.'
+  decision/error-first:
+    id: error-first
+    kind: decision
+    area: principles
+    says: 'Does the constitution gain the principle that a problem found fails fast as an error, so imperfections are found? — Merged principle: A problem a program finds fails the run with an error that names it, at the first step that can see it; a change ogy cannot show to be in order is a work item naming what changed and what to do; leaving something unchecked takes a written reason: nothing is repaired silently, smoothed over or left as a warning.'
+    options:
+    - id: add
+      label: 'New principle error-first: a problem a program finds fails the run with an error naming it; nothing is smoothed over or left as a warning'
+    - id: sharpen-instead
+      label: 'No new principle: the principle that fixes a problem for its class is sharpened instead, by a re-ask of the decision that set it'
+    - id: not-now
+      label: 'Not now: no principle on how a problem is reported'
+    - id: add-wide
+      label: 'New principle error-first, worded wide: a problem found fails fast as an error, a change ogy cannot show to be in order is work, and leaving something unchecked takes a written reason'
+    - id: two-principles
+      label: 'Two new principles: error-first as worded narrow, and nothing-passes-silently: a change ogy cannot show to be in order is a work item, and leaving something unchecked takes a written reason'
+    proposal:
+      chose: add-wide
+      why: "The owner's two sentences of 2026-12-03, fail fast and any change makes work, are one value: nothing passes silently. One principle, not two, says it; the narrow sentence leaves a change nobody looked at uncovered."
+      heard: Be error first and fail fast; any change to an entry should make work, even work that turns out to need nothing.
+  decision/words-from-known-tools:
+    id: words-from-known-tools
+    kind: decision
+    area: principles
+    says: "Does the constitution say that ogy's words are taken from vocabularies people already know from popular tools and methods? — Merged principle: ogy takes its words from vocabularies people already know from popular tools and methods, such as GitHub, Figma and Domain-Driven Design, each for its own domain; a word none of them uses needs a decision."
+    options:
+    - id: add
+      label: Add the principle words-from-known-tools
+    - id: no
+      label: No principle
+    proposal:
+      chose: add
+      why: The owner asked for it in these words.
+      heard: 'Most readers come from other countries and know technical or business English; take the vocabulary from popular software: GitHub, Figma, Domain-Driven Design.'
+  decision/made-for-minds:
+    id: made-for-minds
+    kind: decision
+    area: principles
+    says: 'Does the constitution gain a principle that ogy is shaped to how human and neural minds read: grouped under labels, and text that unfolds? — Merged principle: What a reader must choose from or scan comes grouped under named classes, and every text opens with the line that lets the reader skip the rest.'
+    options:
+    - id: principle
+      label: 'New principle made-for-minds: what a reader chooses from comes grouped under named classes; each text opens with what lets the reader skip the rest.'
+    - id: research
+      label: 'No principle yet: a research note in a2kay, linked to ogy, gathers the idea and its cases first.'
+    - id: later
+      label: Not now.
+    proposal:
+      chose: principle
+      why: Three cases already rest on it; a principle lets decisions cite it with because and judge cards, the board and the glossary by it.
+      heard: 'ogy capitalises on how human brains and neural networks work: categories and labels make choices easier, and text should unfold so each step shows what to skip'
+  decision/deterministic-first:
+    id: deterministic-first
+    kind: decision
+    area: principles
+    says: 'Does the constitution gain the principle that what a program can compute, check or render is done by the program, and does it take the place of `constitution/principle/missing-is-computed`? — Merged principle: What a program can compute, check or render is done by the program: nothing it can know is marked by hand, and a skill or a prompt carries only what needs judgement.'
+    options:
+    - id: one-principle
+      label: One principle deterministic-first with the sentence above; `constitution/principle/missing-is-computed` is removed with this decision as its reason
+    - id: two-principles
+      label: A second principle only about skills and prompts; `constitution/principle/missing-is-computed` stays
+    - id: no-principle
+      label: No principle; the note on `software/ontology/decision/skill-is-an-interface` stays
+    proposal:
+      chose: one-principle
+      why: 'One value, one sentence: fewer principles for every agent to read first, as the owner asked.'
+      heard: We should prefer deterministic logic rather than skills and prompts.
+  decision/constitution-cut:
+    kind: decision
+    id: constitution-cut
+    area: kind-model
+    says: Which shorter wording do six principles that may still change take, to bring the constitution near its 300-word aim?
+    because:
+    - pain/too-much-to-read-first
+    - decision/constitution-fits-its-budget
+    options:
+    - id: tighten-six
+      label: 'Tighten six sentences and drop the old question text and the how-to rule: 599 words become 326.'
+      sets:
+        decision/deterministic-first:
+          says: A program does whatever it can compute, check or render; skills and prompts carry only judgement.
+        decision/error-first:
+          says: A problem found fails the run with an error naming it; an unverified change is work; a skipped check needs a written reason.
+        decision/made-for-minds:
+          says: Choices and lists come grouped under named classes; each text opens with what lets a reader skip the rest.
+        decision/rigid-where-checked:
+          says: A fact a check, work left or impact reads is a field or link; a reader-only fact is text.
+        decision/storage-is-a-projection:
+          says: 'Storage is a projection of the graph of linked entries: no meaning or address depends on it.'
+        decision/words-from-known-tools:
+          says: ogy takes its words from each domain's popular tools and methods; a word none uses needs a decision.
+    - id: strip-only
+      label: 'Only drop the old question text and the how-to rule, each principle sentence word for word: 599 words become 431.'
+      sets:
+        decision/deterministic-first:
+          says: 'What a program can compute, check or render is done by the program: nothing it can know is marked by hand, and a skill or a prompt carries only what needs judgement.'
+        decision/error-first:
+          says: 'A problem a program finds fails the run with an error that names it, at the first step that can see it; a change ogy cannot show to be in order is a work item naming what changed and what to do; leaving something unchecked takes a written reason: nothing is repaired silently, smoothed over or left as a warning.'
+        decision/made-for-minds:
+          says: What a reader must choose from or scan comes grouped under named classes, and every text opens with the line that lets the reader skip the rest.
+        decision/rigid-where-checked:
+          says: A fact that a check, work left or impact reads is a field or a link; a fact only a reader needs is text on its entry.
+        decision/words-from-known-tools:
+          says: ogy takes its words from vocabularies people already know from popular tools and methods, such as GitHub, Figma and Domain-Driven Design, each for its own domain; a word none of them uses needs a decision.
+    - id: not-now
+      label: Change nothing now; the constitution stays at 599 words.
+    proposal:
+      chose: tighten-six
+      why: 'The aim the owner kept is 300 words (decision/constitution-fits-its-budget). The five principles kept word for word (decision/held-back-principle-copies-stay) and the area sentence are 190 words, so 300 leaves 110 for the other seven, about 16 each; 326 is the lowest count where each sentence still has one reading and decision/one-owner-per-fact, 24 words and cited by 54 entries, keeps its wording. Five principles print their old question before the principle, and decision/rigid-where-checked also prints a how-to rule that docs/guidance.md (Rigid where checked) already holds as a table; both go, so each fact keeps one home. No principle is merged or removed, so all twelve ids stay and no entry that cites one changes. Each reworded principle is a question the owner answered, so its own answer is asked again once: six confirmations for tighten-six, five for strip-only. Close second: strip-only, which changes no meaning and stops at 431.'
+      heard: Run the constitution cut; in the end there is one version of everything, with all redundancy cut and removed.
+  decision/storage-is-a-projection:
+    id: storage-is-a-projection
+    kind: decision
+    area: principles
+    says: 'The ontology is a graph of linked entries. How an entry is stored (its own file, an item in a list, inline in its parent) is a projection: no meaning and no address depends on it.'
+    options:
+    - id: keep
+      label: 'Keep the principle: The ontology is a graph of linked entries. How an entry is stored (its own file, an item in a list, inline in its parent) is a projection: no meaning and no address depends on it.'
+    - id: drop
+      label: No such principle.
+    proposal:
+      chose: keep
+      why: An entry means the same wherever it is stored, so no meaning and no address may depend on its file, list or parent.
+      heard: He said yes to all four proposed items, which included this principle
+follows:
+- event: 57a4b1880e9246d0b8efabbe0b07e8be
+  target: decision/rigid-where-checked
+- event: 2ab3055f592a4dc1bc52b35ba7f1749d
+  target: decision/rigid-where-checked
+- event: da67c755b7084976bd73c7edf14d12c2
+  target: decision/error-first
+- event: ff4c41b6a5974b52b4b69047202f3f92
+  target: decision/error-first
+- event: f077c0688d3740d7ae04f43d0f16c622
+  target: decision/words-from-known-tools
+- event: 75900f43c4ea448b914a732c73a629ec
+  target: decision/made-for-minds
+- event: afef27aaf63c4aa3aad4e68cbca36ace
+  target: decision/made-for-minds
+- event: bce29950bf594d2f9d796ea721ad5b5b
+  target: decision/deterministic-first
+- event: f0a3e96013114e5f948c10c4356a84a0
+  target: decision/constitution-cut
+- event: 3a356785c93e4aaca464f2870fb00da5
+  target: decision/storage-is-a-projection
+at: '2026-12-22T16:33:58.157526+00:00'
+binding: bf2cb64f8e5fd18789b12db80a29a4178fdc225ba1298c42c51bd9cb377bedba

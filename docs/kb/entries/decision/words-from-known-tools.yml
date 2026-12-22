@@ -1,7 +1,7 @@
 id: words-from-known-tools
 kind: decision
 area: principles
-says: "Does the constitution say that ogy's words are taken from vocabularies people already know from popular tools and methods? — Merged principle: ogy takes its words from vocabularies people already know from popular tools and methods, such as GitHub, Figma and Domain-Driven Design, each for its own domain; a word none of them uses needs a decision."
+says: ogy takes its words from each domain's popular tools and methods; a word none uses needs a decision.
 options:
 - id: add
   label: Add the principle words-from-known-tools
