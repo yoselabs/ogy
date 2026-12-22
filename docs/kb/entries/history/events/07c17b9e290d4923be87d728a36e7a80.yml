@@ -1,0 +1,119 @@
+condition: effective
+supersedes:
+- event: a8fa9dc81bfd421897c1ec24b78ce861
+  target: decision/no-axis-above-area
+  fields:
+  - - options
+    - layers-mandatory
+operation: answer
+where: coordinator session 2026-12-22
+by: owner
+before:
+  decision/no-axis-above-area: 988efd7d732035a76084a5f71997a401f43393ada339b1c394f943c49da8571f
+after:
+  decision/no-axis-above-area: 988efd7d732035a76084a5f71997a401f43393ada339b1c394f943c49da8571f
+choice:
+  decision: decision/no-axis-above-area
+  option: no-layer
+said: 'No layer axis: an address is kind and id, the area is a field.'
+receipt:
+  cards:
+  - decision/no-axis-above-area
+  targets:
+    decision/layers-are-mandatory:
+  effects:
+    decision/no-axis-above-area#drop: 0baca05b35ee2580adfbcfc112d47761511b82b728ba46e273a043e845a174cf
+    decision/no-axis-above-area#keep: d485e4d6e137e492db56c7a98f2d10ac704a67002e7e0c990681368247765afc
+    decision/no-axis-above-area#layers-mandatory: 4f1b8a6cdbcc2220f4e220301fe9b3e93747df23069750c90c86ab1a8782f19a
+    decision/no-axis-above-area#no-layer: cc38c0321df4bfa0ad22bcbf20969eb7a7dd2499b75ebe7cfd7328436b498fcd
+  authority:
+    decision/no-axis-above-area:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/no-axis-above-area
+      lines:
+      - '"Does an address have an axis above the area (product or development)?"'
+      - '  - "Drop it; only the area groups entries"'
+      - '  - "Keep a product or development axis"'
+      - '  - "Keep: product/ and software/ layer folders, mandatory, enforced by the ontology"'
+      - '  - "No layer axis: an address is kind and id, and the area is a field" [proposed]'
+      - '  Why: "On 2026-12-22 the owner answered area-in-address with kind-id: no layer in an address. The layers-mandatory answer contradicts it and what is built."'
+      - '  Agreed by: owner'
+      - '  Details:'
+      - '  Card: decision/no-axis-above-area'
+      - '  Reopened:'
+      - '    "proposal/no-layer"'
+      - '    "question meaning differs from a8fa9dc81bfd421897c1ec24b78ce861"'
+      - '  Common effects: none'
+      - '  Option drop: "Drop it; only the area groups entries"'
+      - '    Reviewed option: {"id": "drop", "label": "Drop it; only the area groups entries"}'
+      - '    Additional effects: none'
+      - '    Displaces a8fa9dc81bfd421897c1ec24b78ce861 option layers-mandatory:'
+      - '      Displaced paths: {}'
+      - '  Option keep: "Keep a product or development axis"'
+      - '    Reviewed option: {"id": "keep", "label": "Keep a product or development axis"}'
+      - '    Additional effects: none'
+      - '    Displaces a8fa9dc81bfd421897c1ec24b78ce861 option layers-mandatory:'
+      - '      Displaced paths: {}'
+      - '  Option layers-mandatory: "Keep: product/ and software/ layer folders, mandatory, enforced by the ontology"'
+      - '    Reviewed option: {"id": "layers-mandatory", "label": "Keep: product/ and software/ layer folders, mandatory, enforced by the ontology"}'
+      - '    Additional effects: none'
+      - '  Option no-layer: "No layer axis: an address is kind and id, and the area is a field" [proposed]'
+      - '    Proposal: {"chose": "no-layer", "heard": "An address is kind and id only; the area is a field and there is no layer.", "why": "On 2026-12-22 the owner answered area-in-address with kind-id: no layer in an address. The layers-mandatory answer contradicts it and what is built."}'
+      - '    Reviewed option: {"id": "no-layer", "label": "No layer axis: an address is kind and id, and the area is a field"}'
+      - '    Additional effects: none'
+      - '    Displaces a8fa9dc81bfd421897c1ec24b78ce861 option layers-mandatory:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"area": "storage", "because": ["decision/layers-split-business-from-technical"], "src": []}'
+      - '  Current effective answers:'
+      - '    a8fa9dc81bfd421897c1ec24b78ce861: {"id": "layers-mandatory", "label": "Keep: product/ and software/ layer folders, mandatory, enforced by the ontology"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T17:26:35.851045+00:00"'
+      - '        base: {"decision/layers-are-mandatory": {"area": "storage", "id": "layers-are-mandatory", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: Every entry lives under a layer folder, product or software, then an area; the ontology enforces it and nothing skips it."}, {"id": "drop", "label": "No such rule."}], "says": "Every entry lives under a layer folder, product or software, then an area; the ontology enforces it and nothing skips it.", "src": [{"location": "src/ogy/layout.py#locate", "revision": "unknown"}]}}'
+      - '        binding: "db04a220faafe02adb1d457dd69ec60e4b47cd4faa66b731123fe56f3490812c"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/no-axis-above-area", "option": "layers-mandatory"}'
+      - '        condition: "effective"'
+      - '        follows: [{"event": "8547412b102543e6b5af54a586ca0a99", "target": "decision/layers-are-mandatory"}]'
+      - '        operation: "answer"'
+      - '        said: "re-confirmed: No; keep mandatory product and software layers"'
+      - '        supersedes: []'
+      - '        where: "coordinator-742f2ac6 guided round 8"'
+      - '      Receipt fingerprint: 9973ef64f2c72cdc29116e67971f5afb1cb772fba2d9269e432def2359d887de'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - '    decision/layers-are-mandatory: absent'
+      targets:
+      - decision/layers-are-mandatory
+  meaning: ed3cd4a12d9606a1fe8af535f310b5d5d3e2c0510f9d52254587847eaa01c7e4
+base:
+  decision/no-axis-above-area:
+    id: no-axis-above-area
+    kind: decision
+    area: storage
+    says: Does an address have an axis above the area (product or development)?
+    options:
+    - id: drop
+      label: Drop it; only the area groups entries
+    - id: keep
+      label: Keep a product or development axis
+    - id: layers-mandatory
+      label: 'Keep: product/ and software/ layer folders, mandatory, enforced by the ontology'
+    - id: no-layer
+      label: 'No layer axis: an address is kind and id, and the area is a field'
+    proposal:
+      chose: no-layer
+      why: 'On 2026-12-22 the owner answered area-in-address with kind-id: no layer in an address. The layers-mandatory answer contradicts it and what is built.'
+      heard: An address is kind and id only; the area is a field and there is no layer.
+    because:
+    - decision/layers-split-business-from-technical
+    src: []
+follows:
+- event: a8fa9dc81bfd421897c1ec24b78ce861
+  target: decision/no-axis-above-area
+at: '2026-12-22T11:48:15.164502+00:00'
+binding: e206085b96e1c81ef6546795a961c0f0fa2936d5bb023683fbab7eb1365b9285
