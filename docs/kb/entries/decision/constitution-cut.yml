@@ -1,0 +1,44 @@
+kind: decision
+id: constitution-cut
+area: kind-model
+says: Which shorter wording do the seven principles that may still change take, to bring the constitution near its 300-word aim?
+because:
+- pain/too-much-to-read-first
+- decision/constitution-fits-its-budget
+options:
+- id: tighten-seven
+  label: 'Tighten all seven sentences and drop the old question text and the how-to rule: 599 words become 320.'
+  sets:
+    decision/deterministic-first:
+      says: A program does whatever it can compute, check or render; skills and prompts carry only judgement.
+    decision/error-first:
+      says: A problem found fails the run with an error naming it; an unverified change is work; a skipped check needs a written reason.
+    decision/made-for-minds:
+      says: Choices and lists come grouped under named classes; each text opens with what lets a reader skip the rest.
+    decision/one-owner-per-fact:
+      says: Each fact has one owner; copies point to it; a rule is a check or prose, never both.
+    decision/rigid-where-checked:
+      says: A fact a check, work left or impact reads is a field or link; a reader-only fact is text.
+    decision/storage-is-a-projection:
+      says: 'Storage is a projection of the graph of linked entries: no meaning or address depends on it.'
+    decision/words-from-known-tools:
+      says: ogy takes its words from each domain's popular tools and methods; a word none uses needs a decision.
+- id: strip-only
+  label: 'Only drop the old question text and the how-to rule, each principle sentence word for word: 599 words become 431.'
+  sets:
+    decision/deterministic-first:
+      says: 'What a program can compute, check or render is done by the program: nothing it can know is marked by hand, and a skill or a prompt carries only what needs judgement.'
+    decision/error-first:
+      says: 'A problem a program finds fails the run with an error that names it, at the first step that can see it; a change ogy cannot show to be in order is a work item naming what changed and what to do; leaving something unchecked takes a written reason: nothing is repaired silently, smoothed over or left as a warning.'
+    decision/made-for-minds:
+      says: What a reader must choose from or scan comes grouped under named classes, and every text opens with the line that lets the reader skip the rest.
+    decision/rigid-where-checked:
+      says: A fact that a check, work left or impact reads is a field or a link; a fact only a reader needs is text on its entry.
+    decision/words-from-known-tools:
+      says: ogy takes its words from vocabularies people already know from popular tools and methods, such as GitHub, Figma and Domain-Driven Design, each for its own domain; a word none of them uses needs a decision.
+- id: not-now
+  label: Change nothing now; the constitution stays at 599 words.
+proposal:
+  chose: tighten-seven
+  why: 'The aim the owner kept is 300 words (decision/constitution-fits-its-budget). The five principles kept word for word (decision/held-back-principle-copies-stay) and the area sentence are 190 words, so 300 leaves 110 for the other seven, about 16 each; 320 is the lowest count where each sentence still has one reading. Five of the seven print their old question before the principle, and decision/rigid-where-checked also prints a how-to rule that docs/guidance.md (Rigid where checked) already holds as a table; both go, so each fact keeps one home. No principle is merged or removed, so all twelve ids stay and no entry that cites one changes. Each reworded principle is a question the owner answered, so its own answer is asked again once: seven confirmations for tighten-seven, five for strip-only. Close second: strip-only, which changes no meaning and stops at 431.'
+  heard: Run the constitution cut; in the end there is one version of everything, with all redundancy cut and removed.
