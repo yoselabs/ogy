@@ -1,0 +1,32 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/area-in-address: 0a2065e18c711359868046f6245243c5846b7c086c53304430379f4bcb59e307
+after:
+  decision/area-in-address: b8058f9b46e50eff113272506638fda38911bf170404497999e863f47e595634
+base:
+  decision/area-in-address:
+    id: area-in-address
+    kind: decision
+    area: storage
+    says: Does an address keep its area?
+    options:
+    - id: keep
+      label: 'Keep: <layer>/<area>/<kind>/<id>'
+    - id: drop
+      label: 'Drop the area: <layer>/<kind>/<id>'
+    - id: kind-id
+      label: 'Kind and id only: <kind>/<id>; the area is a field and ids are global'
+    proposal:
+      chose: kind-id
+      why: 'The base is built this way: one folder per kind, ids global, the area a field on the entry.'
+      heard: An address is kind and id only; the area is a field.
+    because:
+    - pain/scatter-loses-context
+follows:
+- event: 4bb8b06ea260478fa3dcbf3932980f7f
+  target: decision/area-in-address
+at: '2026-12-22T09:24:21.584576+00:00'

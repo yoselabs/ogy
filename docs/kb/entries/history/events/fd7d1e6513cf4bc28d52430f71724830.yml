@@ -1,0 +1,92 @@
+condition: effective
+supersedes:
+- event: 41acf336e58a471b8194b9feffdfb364
+  target: decision/v3-repeat-safety
+  fields:
+  - - options
+    - drop
+operation: answer
+where: coordinator session 2026-12-22
+by: owner
+before:
+  decision/v3-repeat-safety: b60244936f96f66daa68d1431455b64582c7a6f0c5c7e7b76ef8be1234c5bf60
+after:
+  decision/v3-repeat-safety: b60244936f96f66daa68d1431455b64582c7a6f0c5c7e7b76ef8be1234c5bf60
+choice:
+  decision: decision/v3-repeat-safety
+  option: drop
+  fills: {}
+said: 'Drop it: no real case ever needed the repeat-safety rule, so v3 does not ask.'
+receipt:
+  cards:
+  - decision/v3-repeat-safety
+  targets: {}
+  effects:
+    decision/v3-repeat-safety#port: 29bc2012031af58888c9af996bbffab4a91206ab8844d6ba8b7919b9855590a2
+    decision/v3-repeat-safety#drop: e62213261835a595918376da564b9aa3fb80f2f7133b5d6c6d0b175af91a69f0
+  authority:
+    decision/v3-repeat-safety:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/v3-repeat-safety
+      lines:
+      - '"v3 has no successor for the v1 obligation that a call to an outside system says whether a repeat is safe. Port it to v3 or drop it?"'
+      - '  - "Port it: a v3 check asks that a flow call says whether repeating it is safe"'
+      - '  - "Drop it: v3 does not ask about repeat safety" [proposed]'
+      - '  Why: "No real case ever needed the rule, so it is not brought over; a rule is earned on a real case."'
+      - '  Agreed by: owner'
+      - '  Details:'
+      - '  Card: decision/v3-repeat-safety'
+      - '  Common effects: none'
+      - '  Option port: "Port it: a v3 check asks that a flow call says whether repeating it is safe"'
+      - '    Reviewed option: {"id": "port", "label": "Port it: a v3 check asks that a flow call says whether repeating it is safe"}'
+      - '    Additional effects: none'
+      - '    Displaces 41acf336e58a471b8194b9feffdfb364 option drop:'
+      - '      Displaced paths: {}'
+      - '  Option drop: "Drop it: v3 does not ask about repeat safety" [proposed]'
+      - '    Proposal: {"chose": "drop", "why": "No real case ever needed the rule, so it is not brought over; a rule is earned on a real case."}'
+      - '    Reviewed option: {"id": "drop", "label": "Drop it: v3 does not ask about repeat safety"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/earned-on-a-real-case"]}'
+      - '  Current effective answers:'
+      - '    41acf336e58a471b8194b9feffdfb364: {"id": "drop", "label": "Drop it: v3 does not ask about repeat safety"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T16:37:42.841678+00:00"'
+      - '        binding: "9445afbb64643699090f966c4d39412f64bb406b8eb2ef2868066e046cd82dfe"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/v3-repeat-safety", "option": "drop"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "re-confirmed: Drop it; v3 does not ask"'
+      - '        supersedes: []'
+      - '        where: "coordinator-742f2ac6 guided round 8"'
+      - '      Receipt fingerprint: 14b1fbcd039c73b24c7175343f1d61901e07af42ea02765194dd3fc9e9a0227d'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+  meaning: 356fd91bfb1099fafedbeecfe985cb6215d60d84d8b699e0d4819c1ccfc1921c
+base:
+  decision/v3-repeat-safety:
+    id: v3-repeat-safety
+    kind: decision
+    area: kind-model
+    says: v3 has no successor for the v1 obligation that a call to an outside system says whether a repeat is safe. Port it to v3 or drop it?
+    because:
+    - decision/earned-on-a-real-case
+    options:
+    - id: port
+      label: 'Port it: a v3 check asks that a flow call says whether repeating it is safe'
+    - id: drop
+      label: 'Drop it: v3 does not ask about repeat safety'
+    proposal:
+      chose: drop
+      why: No real case ever needed the rule, so it is not brought over; a rule is earned on a real case.
+follows:
+- event: 41acf336e58a471b8194b9feffdfb364
+  target: decision/v3-repeat-safety
+at: '2026-12-22T09:04:33.360912+00:00'
+binding: 05409538cdd07719b3876228fe94fa1aee2f0eba801755aa4672b0f0383ce968

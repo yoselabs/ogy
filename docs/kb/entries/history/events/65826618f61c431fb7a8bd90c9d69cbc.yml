@@ -1,0 +1,118 @@
+condition: effective
+supersedes:
+- event: 6835f467e4c34bcfadfe06766e000132
+  target: decision/v3-cheap-detail-grant
+  fields:
+  - - options
+    - in-spec
+operation: answer
+where: coordinator session 2026-12-22
+by: owner
+before:
+  decision/v3-cheap-detail-grant: 98a5c8b4e0df7d41ec22c25c9956a05a8a98d3fa3ac4248de6805ffcfc5e91c9
+after:
+  decision/v3-cheap-detail-grant: 98a5c8b4e0df7d41ec22c25c9956a05a8a98d3fa3ac4248de6805ffcfc5e91c9
+choice:
+  decision: decision/v3-cheap-detail-grant
+  option: format-only
+  fills: {}
+said: "Narrow it: only report order and format are the agent's to decide; everything else waits for the owner."
+receipt:
+  cards:
+  - decision/v3-cheap-detail-grant
+  targets: {}
+  effects:
+    decision/v3-cheap-detail-grant#format-only: 57b1ebe0c7033928f4740aa5c7440e698a2f17f4d58e5175c68a7da4b2d17197
+    decision/v3-cheap-detail-grant#explicit: f3050ce21e56dae63a4edcd5f032613868f78d5d19cdbeee3a5d30939a36024c
+    decision/v3-cheap-detail-grant#in-spec: d54e4ef5197d3c477a4e22c0636d9a8634340d3469a8b7fb2eff25ae1f5ab827
+  authority:
+    decision/v3-cheap-detail-grant:
+      owner: owner
+      grants:
+        ebbf621c37674ae3a2c72181188dbd87:
+          fingerprint: 6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622
+          targets:
+          - decision/fable-decides-citations
+          - decision/fable-decides-minds
+          - decision/judgement-delegation
+          - decision/language-rule-triage-delegation
+          - decision/named-delegation
+          - decision/review-delegation
+          - decision/rule-triage-delegation
+          - decision/structural-delegation
+          - decision/v3-cheap-detail-grant
+          - decision/v3-convert-agent-changes
+          - decision/v3-owner-inputs-delegation
+          - decision/agent-decides-these
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/v3-cheap-detail-grant
+      lines:
+      - '"Does the v3 spec itself let the agent decide cheap, defensible details, shown to the owner for veto?"'
+      - '  - "The spec grants report order and format only"'
+      - '  - "Keep it explicit: nothing cheap is decided until the owner grants it"'
+      - '  - "The spec grants it: the agent decides cheap, defensible details, each recorded and shown for veto" [proposed]'
+      - "  Why: \"It fits the owner's own words in cut-sheet answer 2; weak, since T1 shows no fewer owner questions.\""
+      - '  Agreed by: agent under delegation ebbf621c37674ae3a2c72181188dbd87'
+      - '  Details:'
+      - '  Card: decision/v3-cheap-detail-grant'
+      - '  Common effects: none'
+      - '  Option format-only: "The spec grants report order and format only"'
+      - '    Reviewed option: {"id": "format-only", "label": "The spec grants report order and format only"}'
+      - '    Additional effects: none'
+      - '    Displaces 6835f467e4c34bcfadfe06766e000132 option in-spec:'
+      - '      Displaced paths: {}'
+      - '  Option explicit: "Keep it explicit: nothing cheap is decided until the owner grants it"'
+      - '    Reviewed option: {"id": "explicit", "label": "Keep it explicit: nothing cheap is decided until the owner grants it"}'
+      - '    Additional effects: none'
+      - '    Displaces 6835f467e4c34bcfadfe06766e000132 option in-spec:'
+      - '      Displaced paths: {}'
+      - '  Option in-spec: "The spec grants it: the agent decides cheap, defensible details, each recorded and shown for veto" [proposed]'
+      - "    Proposal: {\"chose\": \"in-spec\", \"heard\": \"Costly or unguessable gaps go to me; cheap, defensible ones the agent decides, and I can veto them.\", \"why\": \"It fits the owner's own words in cut-sheet answer 2; weak, since T1 shows no fewer owner questions.\"}"
+      - '    Reviewed option: {"id": "in-spec", "label": "The spec grants it: the agent decides cheap, defensible details, each recorded and shown for veto"}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "kind-model", "because": ["decision/earned-on-a-real-case"]}'
+      - '  Current effective answers:'
+      - '    6835f467e4c34bcfadfe06766e000132: {"id": "in-spec", "label": "The spec grants it: the agent decides cheap, defensible details, each recorded and shown for veto"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T11:20:38.738575+00:00"'
+      - '        binding: "e22fe908482ab4112a57faa7349648a24886126a9797d8330d3b2c1d21dd2b93"'
+      - '        by: "agent"'
+      - '        choice: {"decision": "decision/v3-cheap-detail-grant", "option": "in-spec"}'
+      - '        condition: "effective"'
+      - '        delegated: "ebbf621c37674ae3a2c72181188dbd87"'
+      - '        operation: "answer"'
+      - '        said: "The spec lets the agent decide cheap, defensible details, each recorded and shown for veto."'
+      - '        supersedes: []'
+      - '        where: "coordinator-742f2ac6 guided round 7"'
+      - '      Receipt fingerprint: 3c3bd0ea2a3ca524f6fd8a4aebb94353c454f24aee9f75b729006afcb80dab35'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {"ebbf621c37674ae3a2c72181188dbd87": {"fingerprint": "6be1d26e0dffc993e6773f96b33018ec38289c87dfc538a6a61f0616d22f7622", "targets": ["decision/fable-decides-citations", "decision/fable-decides-minds", "decision/judgement-delegation", "decision/language-rule-triage-delegation", "decision/named-delegation", "decision/review-delegation", "decision/rule-triage-delegation", "decision/structural-delegation", "decision/v3-cheap-detail-grant", "decision/v3-convert-agent-changes", "decision/v3-owner-inputs-delegation", "decision/agent-decides-these"]}}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+  meaning: 2af5f8edfcdc952710837ed8ce147377ec2db80aa9a5cd677f1214ee1980f5ad
+base:
+  decision/v3-cheap-detail-grant:
+    id: v3-cheap-detail-grant
+    kind: decision
+    area: kind-model
+    says: Does the v3 spec itself let the agent decide cheap, defensible details, shown to the owner for veto?
+    because:
+    - decision/earned-on-a-real-case
+    options:
+    - id: format-only
+      label: The spec grants report order and format only
+    - id: explicit
+      label: 'Keep it explicit: nothing cheap is decided until the owner grants it'
+    - id: in-spec
+      label: 'The spec grants it: the agent decides cheap, defensible details, each recorded and shown for veto'
+    proposal:
+      chose: in-spec
+      why: It fits the owner's own words in cut-sheet answer 2; weak, since T1 shows no fewer owner questions.
+      heard: Costly or unguessable gaps go to me; cheap, defensible ones the agent decides, and I can veto them.
+follows:
+- event: 6835f467e4c34bcfadfe06766e000132
+  target: decision/v3-cheap-detail-grant
+at: '2026-12-22T09:08:03.329872+00:00'
+binding: f01046f76e16ba6ba334deb76acd77b401ac4c57c53d71b8c3e1a8896fdcc6a0
