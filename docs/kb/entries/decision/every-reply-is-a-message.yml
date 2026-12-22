@@ -7,7 +7,6 @@ options:
   label: Every reply is stored whole and once as a message, never edited, and cited by answers and agreements
   sets:
     decision/no-stored-words:
-    decision/agreement-lives-on-the-entry:
     flow/store-words:
       says: The owner's words are stored verbatim as a message when they are said, and answers and agreements cite that message.
       src:
@@ -18,8 +17,6 @@ options:
   sets:
     decision/no-stored-words:
       says: "ogy stores no messages and no quotes: an answer keeps the option chosen, a short paraphrase of what the person said (said), when (at) and where (the session); an agent's answer names the decision that let it decide (delegated)."
-    decision/agreement-lives-on-the-entry:
-      says: "A person's yes in a review round is kept on the entry it agrees to (agreed: at, where, said and the fingerprint agreed to); only a person agrees, and only reply writes it."
     flow/store-words:
       says: When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.
       src:

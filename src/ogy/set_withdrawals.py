@@ -135,6 +135,17 @@ def withdrawn_entries(snapshot: Snapshot, rules: Rules) -> dict[str, Record]:
     return entries
 
 
+def carried_bases(snapshot: Snapshot, done: dict[str, str]) -> list[tuple[str, dict[str, Value]]]:
+    """Each distinct base an event carries for an entry, in a form no stored content holds: it is rewritten with the rest."""
+    held = snapshot.history.stored_content.keys() | done.keys()
+    found: dict[str, tuple[str, dict[str, Value]]] = {}
+    for event in snapshot.history.stored_events.values():
+        for address, base in event.child("base").data.items():
+            if isinstance(base, dict) and (key := fingerprint(base)) not in held:
+                found[key] = (address, base)
+    return list(found.values())
+
+
 def rewritten_forms(snapshot: Snapshot, rules: Rules) -> tuple[dict[str, Value], dict[str, Record]]:
     """Old fingerprint -> new for every live and retained form of a rewritten entry, with the new forms' content."""
     mapped: dict[str, Value] = {}
@@ -143,24 +154,34 @@ def rewritten_forms(snapshot: Snapshot, rules: Rules) -> tuple[dict[str, Value],
     done = rewritten_content(snapshot.history.stored_events)  # forms an earlier withdrawal rewrote already lead on through it
     olds = [(address, record_data(entry)) for address, entry in snapshot.entries.items()]
     olds += [(held.address, record_data(held)) for key, held in snapshot.history.stored_content.items() if key not in done]
+    olds += carried_bases(snapshot, done)
     for address, old in olds:
         if (
             (address in snapshot.entries or address in gone)
             and address not in rules
             and not same_literal(new := withdrawn_data(snapshot, rules, address, old), old)
         ):
+            new = record_data(validate_entry(new))  # a base is raw data: content is stored as an entry reads it
             mapped[fingerprint(old)] = fingerprint(new)
             content[fingerprint(new)] = Record(new, readonly=True)
     return mapped, content
 
 
-def with_rewrites(source: Snapshot, candidate: Snapshot, data: dict[str, Value]) -> dict[str, Value]:
-    """The event also names each rewritten entry that already has a history chain, with its base (the view reads refs as rewritten)."""
+def with_rewrites(
+    source: Snapshot, candidate: Snapshot, data: dict[str, Value], heads: dict[str, tuple[str, Value]], key: str
+) -> dict[str, Value]:
+    """The event also names each rewritten entry that already has a history chain, with its base (the view reads refs as rewritten).
+
+    `heads` holds each chain's current head; the event becomes the head, so a batch of several withdrawals chains instead of forking.
+    """
     before, after, base = dict(mapping(data["before"])), dict(mapping(data["after"])), dict(mapping(data.get("base")))
     follows = list(listing(data.get("follows")))
     for address, entry in candidate.entries.items():
-        if (previous := head(source.history.events, address)) is None or entry is source.entries[address]:
+        if entry is source.entries[address]:
             continue
+        if (previous := heads.get(address) or head(source.history.events, address)) is None:
+            continue
+        heads[address] = (key, previous[1])
         before[address] = after[address] = fingerprint(record_data(entry))
         base[address] = previous[1]
         follows.append({"event": previous[0], "target": address})
@@ -173,8 +194,10 @@ def withdrawn_snapshot(snapshot: Snapshot, rules: Rules) -> Snapshot:
     rewritten, forms = rewritten_forms(snapshot, rules)
     members = tuple(BatchMember(rule, "withdraw", {}, (), reason) for rule, (_, reason) in rules.items())
     drafts = operation_events(snapshot, candidate, members)
+    heads: dict[str, tuple[str, Value]] = {}
     events = {
-        key: read_event(key, with_rewrites(snapshot, candidate, {**mapping(data), "content": rewritten})) for key, data in drafts.items()
+        key: read_event(key, with_rewrites(snapshot, candidate, {**mapping(data), "content": rewritten}, heads, key))
+        for key, data in sorted(drafts.items())
     }
     history = History({**snapshot.history.stored_events, **events}, {**snapshot.history.stored_content, **forms})
     candidate = reserve_losses(snapshot, replace(candidate, history=history))
