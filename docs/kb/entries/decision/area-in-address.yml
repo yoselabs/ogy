@@ -13,5 +13,3 @@ proposal:
   chose: kind-id
   why: 'The base is built this way: one folder per kind, ids global, the area a field on the entry.'
   heard: An address is kind and id only; the area is a field.
-because:
-- pain/scatter-loses-context

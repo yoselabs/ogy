@@ -1,0 +1,17 @@
+id: area-in-address
+kind: decision
+area: storage
+says: Does an address keep its area?
+options:
+- id: keep
+  label: 'Keep: <layer>/<area>/<kind>/<id>'
+- id: drop
+  label: 'Drop the area: <layer>/<kind>/<id>'
+- id: kind-id
+  label: 'Kind and id only: <kind>/<id>; the area is a field and ids are global'
+proposal:
+  chose: kind-id
+  why: 'The base is built this way: one folder per kind, ids global, the area a field on the entry.'
+  heard: An address is kind and id only; the area is a field.
+because:
+- pain/scatter-loses-context
