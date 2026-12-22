@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ogy.fingerprints import fingerprint
-from ogy.model import Record, Value, record_data, same_literal
+from ogy.model import Record, Value, literal_data, record_data, same_literal
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -114,7 +114,7 @@ def rebased(event: dict[str, Value], rewritten: Mapping[str, str], content: Mapp
     result: dict[str, Value] = {}
     for target, value in bases.items():
         new = rewritten.get(fingerprint(value)) if isinstance(value, dict) else None
-        result[target] = record_data(content[new]) if new in content else value
+        result[target] = literal_data(record_data(content[new])) if new in content else value
     return {**event, "base": result}
 
 

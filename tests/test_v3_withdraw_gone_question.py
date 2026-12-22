@@ -140,3 +140,19 @@ def test_a_plain_withdraw_of_a_set_rule_is_still_refused(gone):
     assert not result.can_save
     assert "set_by: decision/question" in text(result)
     assert files(gone) == before
+
+
+def test_two_rules_of_one_answered_question_go_in_one_batch(settled):
+    """Both remove events rewrite the question; each must not fork its history chain."""
+    baseline = read_baseline(settled)
+    members: list[Value] = [
+        {"address": rule, "withdraw": {"reason": REASON, "set_by": "decision/question"}} for rule in ("decision/rule", "decision/other")
+    ]
+    targets = seen(baseline.snapshot, "decision/rule", "decision/other", "decision/question")
+    batch: Value = {"members": members, "inspection": {"targets": targets}}
+    result = save_batch(settled, baseline, batch)
+    assert result.can_save, text(result)
+    after = load(settled)
+    assert not after.errors
+    assert not {"decision/rule", "decision/other"} & set(after.entries)
+    assert [answer.option.text("id") for answer in effective_answers(after) if answer.decision == "decision/question"] == ["settled"]

@@ -5,14 +5,13 @@ says: The term review-round and the entity review-round say the same sentence, a
 options:
 - id: fold
   label: The term keeps the meaning; the entity says how a round is saved; state kept and transition save go
-  sets:
-    term/review-round: {}
 - id: keep
   label: Keep as is
-  sets:
-    term/review-round: {}
 proposal:
   chose: fold
   why: The owner chose fold (2026-12-18); the term already holds the merged meaning and the entity is gone.
 because:
 - decision/one-owner-per-fact
+src:
+- location: src/ogy/rounds.py#Round
+  revision: unknown
