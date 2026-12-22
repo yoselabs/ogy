@@ -1,7 +1,7 @@
 id: error-first
 kind: decision
 area: principles
-says: 'Does the constitution gain the principle that a problem found fails fast as an error, so imperfections are found? — Merged principle: A problem a program finds fails the run with an error that names it, at the first step that can see it; a change ogy cannot show to be in order is a work item naming what changed and what to do; leaving something unchecked takes a written reason: nothing is repaired silently, smoothed over or left as a warning.'
+says: A problem found fails the run with an error naming it; an unverified change is work; a skipped check needs a written reason.
 options:
 - id: add
   label: 'New principle error-first: a problem a program finds fails the run with an error naming it; nothing is smoothed over or left as a warning'
