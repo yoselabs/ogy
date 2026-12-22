@@ -7,9 +7,11 @@ options:
   label: 'Keep: <layer>/<area>/<kind>/<id>'
 - id: drop
   label: 'Drop the area: <layer>/<kind>/<id>'
+- id: kind-id
+  label: 'Kind and id only: <kind>/<id>; the area is a field and ids are global'
 proposal:
-  chose: keep
-  why: The area is how a reader finds an entry and how files are laid out; the owner calls it a must.
-  heard: The area must stay in the address
+  chose: kind-id
+  why: 'The base is built this way: one folder per kind, ids global, the area a field on the entry.'
+  heard: An address is kind and id only; the area is a field.
 because:
 - pain/scatter-loses-context

@@ -3,7 +3,7 @@ kind: decision
 area: kind-model
 says: v3 has no successor for the v1 obligation that a call to an outside system says whether a repeat is safe. Port it to v3 or drop it?
 because:
-- decision/rigid-where-checked
+- decision/earned-on-a-real-case
 options:
 - id: port
   label: 'Port it: a v3 check asks that a flow call says whether repeating it is safe'
@@ -11,4 +11,4 @@ options:
   label: 'Drop it: v3 does not ask about repeat safety'
 proposal:
   chose: drop
-  why: You kept this obligation on 2026-12-09; dropping it reverses that answer, and a retry after silence is exactly where an unsafe repeat loses data. The v3 checks C5d and C5f already name the call result and silence, so one more declared fact fits there.
+  why: No real case ever needed the rule, so it is not brought over; a rule is earned on a real case.

@@ -1,0 +1,109 @@
+condition: effective
+supersedes:
+- event: d0160125c9aa42879e0fccc6719b538a
+  target: decision/area-in-address
+  fields:
+  - - options
+    - keep
+operation: answer
+where: coordinator session 2026-12-22
+by: owner
+before:
+  decision/area-in-address: 0a2065e18c711359868046f6245243c5846b7c086c53304430379f4bcb59e307
+after:
+  decision/area-in-address: 0a2065e18c711359868046f6245243c5846b7c086c53304430379f4bcb59e307
+choice:
+  decision: decision/area-in-address
+  option: kind-id
+  fills: {}
+said: An address is kind and id only; the area is a field and ids are global, as built.
+receipt:
+  cards:
+  - decision/area-in-address
+  targets:
+    decision/address-keeps-the-area:
+  effects:
+    decision/area-in-address#keep: 645f8815e8d41981240d5410f83a00c51a347fd87266d2dac4d07cde9c61c7f0
+    decision/area-in-address#drop: 42f81938dfd6e4790f8f539aedce258b40a91ec07196c0ba8a934683795a5f93
+    decision/area-in-address#kind-id: a79efc0e4f82e8ac662ee3672c9e382c1e7c3424d57f79d4eebac47ed9d155c6
+  authority:
+    decision/area-in-address:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/area-in-address
+      lines:
+      - '"Does an address keep its area?"'
+      - '  - "Keep: <layer>/<area>/<kind>/<id>" [proposed]'
+      - '  - "Drop the area: <layer>/<kind>/<id>"'
+      - '  - "Kind and id only: <kind>/<id>; the area is a field and ids are global"'
+      - '  Why: "The base is built this way: one folder per kind, ids global, the area a field on the entry."'
+      - '  Agreed by: owner'
+      - '  Details:'
+      - '  Card: decision/area-in-address'
+      - '  Reopened:'
+      - '    "question meaning differs from d0160125c9aa42879e0fccc6719b538a"'
+      - '  Common effects: none'
+      - '  Option keep: "Keep: <layer>/<area>/<kind>/<id>" [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "An address is kind and id only; the area is a field.", "why": "The base is built this way: one folder per kind, ids global, the area a field on the entry."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep: <layer>/<area>/<kind>/<id>"}'
+      - '    Additional effects: none'
+      - '  Option drop: "Drop the area: <layer>/<kind>/<id>"'
+      - '    Reviewed option: {"id": "drop", "label": "Drop the area: <layer>/<kind>/<id>"}'
+      - '    Additional effects: none'
+      - '    Displaces d0160125c9aa42879e0fccc6719b538a option keep:'
+      - '      Displaced paths: {}'
+      - '  Option kind-id: "Kind and id only: <kind>/<id>; the area is a field and ids are global"'
+      - '    Reviewed option: {"id": "kind-id", "label": "Kind and id only: <kind>/<id>; the area is a field and ids are global"}'
+      - '    Additional effects: none'
+      - '    Displaces d0160125c9aa42879e0fccc6719b538a option keep:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"area": "storage", "because": ["pain/scatter-loses-context"]}'
+      - '  Current effective answers:'
+      - '    d0160125c9aa42879e0fccc6719b538a: {"id": "keep", "label": "Keep: <layer>/<area>/<kind>/<id>"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T17:46:04.946385+00:00"'
+      - '        base: {"decision/address-keeps-the-area": {"area": "storage", "id": "address-keeps-the-area", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: Every address names its area: <layer>/<area>/<kind>/<id>; a part adds its kind and key."}, {"id": "drop", "label": "No such rule."}], "says": "Every address names its area: <layer>/<area>/<kind>/<id>; a part adds its kind and key."}}'
+      - '        binding: "8e44d38c6d18921879131e64d0207da909baf45e4b9a30680622fab235a50fc0"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/area-in-address", "option": "keep"}'
+      - '        condition: "effective"'
+      - '        follows: [{"event": "7d995410a2534bef8560c0fe084121d2", "target": "decision/address-keeps-the-area"}]'
+      - '        operation: "answer"'
+      - '        said: "re-confirmed: Yes, keep layer, area, kind and id"'
+      - '        supersedes: []'
+      - '        where: "coordinator-742f2ac6 guided round 8"'
+      - '      Receipt fingerprint: 08b537c3574c0bdcb8777ffb3871781c72ee5fba28ef6350fb6e7b44781c4960'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - '    decision/address-keeps-the-area: absent'
+      targets:
+      - decision/address-keeps-the-area
+  meaning: bde15f6c62e49789a4f37a53e62c3dc44030d32caa2c00d399218bc1ebbd9976
+base:
+  decision/area-in-address:
+    id: area-in-address
+    kind: decision
+    area: storage
+    says: Does an address keep its area?
+    options:
+    - id: keep
+      label: 'Keep: <layer>/<area>/<kind>/<id>'
+    - id: drop
+      label: 'Drop the area: <layer>/<kind>/<id>'
+    - id: kind-id
+      label: 'Kind and id only: <kind>/<id>; the area is a field and ids are global'
+    proposal:
+      chose: keep
+      why: 'The base is built this way: one folder per kind, ids global, the area a field on the entry.'
+      heard: An address is kind and id only; the area is a field.
+    because:
+    - pain/scatter-loses-context
+follows:
+- event: d0160125c9aa42879e0fccc6719b538a
+  target: decision/area-in-address
+at: '2026-12-22T09:11:29.257759+00:00'
+binding: 32f611e430f14a2ae7ab5a7ce0d6ba41b16c215dae3f08ed081cfa1794f23611

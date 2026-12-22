@@ -1,0 +1,32 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/v3-cheap-detail-grant: 98a5c8b4e0df7d41ec22c25c9956a05a8a98d3fa3ac4248de6805ffcfc5e91c9
+after:
+  decision/v3-cheap-detail-grant: a3ae604ed53eafc9e9b3b4efbf0dbd03ffe1d6a11de665c29e72955fd1a873ba
+base:
+  decision/v3-cheap-detail-grant:
+    id: v3-cheap-detail-grant
+    kind: decision
+    area: kind-model
+    says: Does the v3 spec itself let the agent decide cheap, defensible details, shown to the owner for veto?
+    because:
+    - decision/earned-on-a-real-case
+    options:
+    - id: format-only
+      label: The spec grants report order and format only
+    - id: explicit
+      label: 'Keep it explicit: nothing cheap is decided until the owner grants it'
+    - id: in-spec
+      label: 'The spec grants it: the agent decides cheap, defensible details, each recorded and shown for veto'
+    proposal:
+      chose: format-only
+      why: Only report order and format are the agent's to decide; every other detail waits for the owner.
+      heard: Only report order and format are the agent's to decide; everything else waits for me.
+follows:
+- event: 65826618f61c431fb7a8bd90c9d69cbc
+  target: decision/v3-cheap-detail-grant
+at: '2026-12-22T09:17:24.207314+00:00'

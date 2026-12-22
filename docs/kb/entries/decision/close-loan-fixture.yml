@@ -12,5 +12,3 @@ options:
 proposal:
   chose: reacts-with-return-workflow
   why: close-loan is the only `event:` in the fixture; having it fire its own transition would leave the field unused.
-because:
-- decision/earned-on-a-real-case

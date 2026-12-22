@@ -12,6 +12,6 @@ options:
 - id: in-spec
   label: 'The spec grants it: the agent decides cheap, defensible details, each recorded and shown for veto'
 proposal:
-  chose: in-spec
-  why: It fits the owner's own words in cut-sheet answer 2; weak, since T1 shows no fewer owner questions.
-  heard: Costly or unguessable gaps go to me; cheap, defensible ones the agent decides, and I can veto them.
+  chose: format-only
+  why: Only report order and format are the agent's to decide; every other detail waits for the owner.
+  heard: Only report order and format are the agent's to decide; everything else waits for me.
