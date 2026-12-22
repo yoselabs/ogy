@@ -60,23 +60,21 @@ def setting_questions(snapshot: Snapshot, rule: str) -> list[str]:
     return sorted({answer.decision for answer in effective_answers(snapshot) if rule in mapping(thaw_value(answer.option.sets()))})
 
 
-def sets_rule(data: dict[str, Value], rule: str) -> bool:
-    """Whether any option of an entry's data sets `rule`, chosen or not."""
-    return any(rule in mapping(mapping(option).get("sets")) for option in listing(data.get("options")))
+def sets_rule(entry: Record, rule: str) -> bool:
+    """Whether any option of an entry sets `rule`, chosen or not."""
+    return any(rule in mapping(thaw_value(option.sets())) for option in entry.options())
 
 
-def retained_forms(snapshot: Snapshot, question: str) -> list[dict[str, Value]]:
+def retained_forms(snapshot: Snapshot, question: str) -> list[Record]:
     """Every form of an entry the history still holds."""
-    return [record_data(held) for held in snapshot.history.stored_content.values() if held.address == question]
+    return [held for held in snapshot.history.stored_content.values() if held.address == question]
 
 
 def names_setter(snapshot: Snapshot, rule: str, question: str) -> bool:
     """The question set the rule: through its chosen option, or (answer sets nothing) through another option, or while it was live."""
     answered = {answer.decision for answer in effective_answers(snapshot)}
     if question in snapshot.entries:
-        return question in setting_questions(snapshot, rule) or (
-            question in answered and sets_rule(record_data(snapshot.entries[question]), rule)
-        )
+        return question in setting_questions(snapshot, rule) or (question in answered and sets_rule(snapshot.entries[question], rule))
     return question in answered and any(sets_rule(form, rule) for form in retained_forms(snapshot, question))
 
 
