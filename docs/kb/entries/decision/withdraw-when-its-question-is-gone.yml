@@ -1,0 +1,26 @@
+kind: decision
+id: withdraw-when-its-question-is-gone
+area: removal
+says: How is a rule withdrawn when the question that set it is gone, or when withdrawing it would reopen an answered card?
+because:
+- decision/one-owner-per-fact
+- decision/fix-the-class
+- decision/earned-on-a-real-case
+- decision/withdraw-a-rule-an-answer-set
+- decision/twins-keep-one-all-pairs
+- pain/silent-drops
+options:
+- id: any-setter
+  label: A withdraw may name a question that is gone or whose answer sets nothing, and the rule goes with one event.
+- id: removed-gone-only
+  label: A withdraw may name a gone question by its history address; a rule whose withdrawal reopens a card waits for the owner's yes.
+- id: today-only
+  label: Withdraw the two that can go with today's tools, and leave the three whose question is gone as known leftovers.
+- id: leftovers-listed
+  label: Leave all five as they are and list them as known leftovers; nothing is built.
+proposal:
+  chose: any-setter
+  why: "Owner's rule: one version of everything in the end, cut all redundancy (decision/one-owner-per-fact). Verified today: three task rules (decision/sync-logs-its-changes, decision/task-follows-its-work, decision/task-text-carries-the-work) were set by questions that were later removed (sync-log, task-and-work-disagree, task-body); a plain withdraw is refused (R3, R1 id reserved) and set_by is refused (the question does not exist). decision/agreement-lives-on-the-entry withdraws plainly, but that reopens the agreed card decision/every-reply-is-a-message, whose chosen option settled sets nothing while its unchosen option still sets the rule, so set_by is refused (R1: the question does not set it through an answered option). term/review-round withdraws cleanly today with set_by decision/review-round-says-once (no new finding, no card), but that removes the term and its meaning, while removing only its dead src reopens the agreed card decision/set-frozen-while-fixed, which names the term
+    in applies_to; whether the term itself is still wanted is a separate question for the owner. End state of each option: any-setter leaves one version of each, every answer in force, no leftover; removed-gone-only leaves the same for the three and one card for the owner to confirm; leftovers-listed leaves five entries that repeat or point nowhere; today-only leaves the three. Cause is a class (fix-the-class): a withdraw has a path only for a live question that sets the rule through its chosen option; a gone question and a question whose answer sets nothing are the same gap. Pain read against each option: pain/silent-drops relieves for any-setter and removed-gone-only (reason required, one event), neither for the others. Prior art: Fowler, Event Sourcing (opened, martinfowler.com/eaaDev/EventSourcing.html): a wrong past event is corrected by reversing it and replaying, and history is not edited, which is the one-event withdraw with the answer kept; PostgreSQL ddl-depend (opened in decision/withdraw-a-rule-an-answer-set):
+    a drop that others depend on is refused unless asked for in words. Kafka log compaction tombstones: page not found (not opened). Close second: removed-gone-only, which is smaller but leaves one card and one more rule later. Untested until built; eval: untested."
+  heard: The owner said run the five stuck entries, and wants one version of everything and all redundancy cut; five entries cannot be withdrawn with today's tools, so this asks how.
