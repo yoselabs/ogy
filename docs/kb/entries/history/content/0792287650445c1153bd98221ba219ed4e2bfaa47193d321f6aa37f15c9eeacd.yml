@@ -1,0 +1,18 @@
+id: task-body
+kind: decision
+area: inspection
+says: What does a task's text, printed by rule from the knowledge base, carry, and who is it written for?
+because:
+- decision/deterministic-first
+- pain/tasks-drift
+options:
+- id: as-today
+  label: "As today: the task's text is the brief `ogy work <address>` prints for the agent that takes it"
+- id: what-why-how-when
+  label: The task's text opens with what it achieves, then why, how and when, for a person reading it now or later; the full brief follows
+- id: address-only
+  label: The task's text names the address only; a reader runs `ogy work <address>` for the rest
+proposal:
+  chose: what-why-how-when
+  why: 'The owner reads tasks for history and in a UI, where no command runs: the text must stand alone, opening with what the task achieves so a reader can stop there (`constitution/principle/made-for-minds`). Printed by rule, it stays the same for the same knowledge base (`constitution/principle/deterministic-first`).'
+  heard: "A task's text must carry what is needed to start the work: what, how, when and why, for people, history and a UI first."

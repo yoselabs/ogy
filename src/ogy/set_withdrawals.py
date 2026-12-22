@@ -14,6 +14,7 @@ from ogy.history_chain import head
 from ogy.history_events import read_event
 from ogy.history_moves import rewritten_content
 from ogy.history_write import resolve_history
+from ogy.identities import collision_key
 from ogy.model import KINDS, Record, Value, record_data, same_literal, shape_error, text_matches, validate_entry
 from ogy.mutations import operation_events, reserve_losses
 from ogy.records import thaw_value
@@ -59,26 +60,46 @@ def setting_questions(snapshot: Snapshot, rule: str) -> list[str]:
     return sorted({answer.decision for answer in effective_answers(snapshot) if rule in mapping(thaw_value(answer.option.sets()))})
 
 
+def sets_rule(entry: Record, rule: str) -> bool:
+    """Whether any option of an entry sets `rule`, chosen or not."""
+    return any(rule in mapping(thaw_value(option.sets())) for option in entry.options())
+
+
+def retained_forms(snapshot: Snapshot, question: str) -> list[Record]:
+    """Every form of an entry the history still holds."""
+    return [held for held in snapshot.history.stored_content.values() if held.address == question]
+
+
+def names_setter(snapshot: Snapshot, rule: str, question: str) -> bool:
+    """The question set the rule: through its chosen option, or (answer sets nothing) through another option, or while it was live."""
+    answered = {answer.decision for answer in effective_answers(snapshot)}
+    if question in snapshot.entries:
+        return question in setting_questions(snapshot, rule) or (question in answered and sets_rule(snapshot.entries[question], rule))
+    return question in answered and any(sets_rule(form, rule) for form in retained_forms(snapshot, question))
+
+
 def require_withdrawable(snapshot: Snapshot, rules: Rules, targets: set[str]) -> None:
+    reserved = {collision_key(identity) for identity in snapshot.reserved_ids}
     for rule, (question, _) in rules.items():
-        for address in (rule, question):
-            if address not in snapshot.entries:
-                shape_error(f"withdraw target does not exist: {address}", "withdraw")
-        if question not in setting_questions(snapshot, rule):
+        if rule not in snapshot.entries:
+            shape_error(f"withdraw target does not exist: {rule}", "withdraw")
+        if question not in snapshot.entries and collision_key(question.partition("/")[2]) not in reserved:
+            shape_error(f"withdraw target does not exist: {question}", "withdraw")
+        if not names_setter(snapshot, rule, question):
             shape_error(f"{question} does not set {rule} through an answered option; name the question whose answer sets it", "set_by")
-    if unseen := sorted({question for question, _ in rules.values()} - targets):
+    if unseen := sorted({question for question, _ in rules.values() if question in snapshot.entries} - targets):
         shape_error(f"a withdraw that names its question needs the seen of {', '.join(unseen)}; show it again", "set_by")
 
 
-def recited(data: dict[str, Value], address: str, rule: str, question: str) -> dict[str, Value]:
-    """`data` with each `because` citation of the rule pointing at its question (once, and never an entry citing itself)."""
+def recited(data: dict[str, Value], address: str, rule: str, question: str | None) -> dict[str, Value]:
+    """`data` with each `because` citation of the rule pointing at its question (once, never itself); None: the citation goes."""
     reasons = listing(data.get("because"))
     if rule not in reasons:
         return data
     cited: list[Value] = []
     for reason in reasons:
         item = question if reason == rule else reason
-        if item not in cited and item != address:
+        if item not in cited and item != address and item is not None:
             cited.append(item)
     return {key: value for key, value in data.items() if key != "because"} | ({"because": cited} if cited else {})
 
@@ -96,9 +117,11 @@ def absorbed(data: dict[str, Value], rule_data: dict[str, Value]) -> dict[str, V
 def withdrawn_data(snapshot: Snapshot, rules: Rules, address: str, data: dict[str, Value]) -> dict[str, Value]:
     """One form of an entry (live or retained) after the withdrawals: citations followed, a question freed of what it set."""
     for rule, (question, _) in rules.items():
-        data = recited(data, address, rule, question)
+        data = recited(data, address, rule, question if question in snapshot.entries else None)
         if address == question:
-            data = absorbed(without_set(data, rule), record_data(snapshot.entries[rule]))
+            data = without_set(data, rule)
+            if question in snapshot.entries:  # a gone question takes nothing: the rule's src and applies_to go with it
+                data = absorbed(data, record_data(snapshot.entries[rule]))
     return data
 
 
@@ -116,12 +139,13 @@ def rewritten_forms(snapshot: Snapshot, rules: Rules) -> tuple[dict[str, Value],
     """Old fingerprint -> new for every live and retained form of a rewritten entry, with the new forms' content."""
     mapped: dict[str, Value] = {}
     content: dict[str, Record] = {}
+    gone = {question for question, _ in rules.values() if question not in snapshot.entries}
     done = rewritten_content(snapshot.history.stored_events)  # forms an earlier withdrawal rewrote already lead on through it
     olds = [(address, record_data(entry)) for address, entry in snapshot.entries.items()]
     olds += [(held.address, record_data(held)) for key, held in snapshot.history.stored_content.items() if key not in done]
     for address, old in olds:
         if (
-            address in snapshot.entries
+            (address in snapshot.entries or address in gone)
             and address not in rules
             and not same_literal(new := withdrawn_data(snapshot, rules, address, old), old)
         ):

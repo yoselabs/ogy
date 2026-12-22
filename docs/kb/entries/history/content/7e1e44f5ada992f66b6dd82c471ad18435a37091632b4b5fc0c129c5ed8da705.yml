@@ -1,0 +1,20 @@
+id: task-and-work-disagree
+kind: decision
+area: inspection
+says: What does the tracker sync do with a task whose work item is gone, and with a closed task whose work is still owed?
+because:
+- decision/deterministic-first
+- pain/tasks-drift
+options:
+- id: as-today
+  label: 'As today: a task whose work item is gone closes, touched or not; a closed task is not read, so one closed while its work is owed is created again'
+- id: warn
+  label: A task whose work is built closes; one whose work is otherwise gone closes if untouched and is warned about if touched; a closed task with owed work is warned about every run
+- id: back-to-work
+  label: A task whose work is built closes; one whose work is otherwise gone closes if untouched, else is warned about; a closed task with owed work is set back to work with a note naming what is owed
+- id: close-refreshed-owed-is-error
+  label: A task whose work is gone closes, its text refreshed first if changed, with a comment why when it was claimed or touched; a closed task with owed work is an error
+proposal:
+  chose: close-refreshed-owed-is-error
+  why: "The owner's own words: a closed task keeps the work as the knowledge base states it, a task closed in another state says why, and a closed task with owed work fails loudly for a person to decide instead of a silent repair (`software/ontology/decision/error-first`, `constitution/principle/deterministic-first`). The rest of the plan is still written: one owed task waiting on a person must not hold back every other task the knowledge base changed, and the run still fails."
+  heard: Comment when closing in the wrong state; refresh a changed description first; a closed task with owed work is an error for a person.
