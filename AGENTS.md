@@ -135,7 +135,7 @@ The requirements knowledge base is the folder `docs/kb/`: `base.yml` beside `ent
   left, not errors; a malformed base or a repair is an error. Exit codes: 0 ok, 1 findings, 2 usage.
 - Every sentence the person says (an idea, a pain, a task, a complaint, a technology change) is a decision that heard it, with its readings
   as options and a `proposal.heard` paraphrase; search first (`just ogy find`): a decision that already asks the same question gets a new
-  option instead. The starter-card mechanism of v1 is decided in `software/ontology/decision/v3-starter-card`.
+  option instead. The starter-card mechanism of v1 is decided in `decision/v3-starter-card`.
 - Only the owner answers a decision. Never answer for the owner; an answer under a grant carries `--delegated <event>` and the read-back lists it.
 
 ### The shelf — shared micro-software you consume

@@ -15,5 +15,5 @@ options:
   label: "Every address resolves, and every backticked `ogy` line parses against ogy's command-line parser: command, flags and the form of each argument; refused at write, work where it already stands"
 proposal:
   chose: commands-too
-  why: 'The case that moved the proposal to parsing whole command lines was wrong: `ogy show <layer>/<area>` is a form `software/cli/decision/area-map` decided and ogy has not built, and `show` takes a free string, so a parser would refuse a decided form. Checking command names, as answered on 2026-12-02, stays the proposal; parsing every form remains the alternative.'
+  why: 'The case that moved the proposal to parsing whole command lines was wrong: it was a form decided once and never built, and `show` takes a free string, so a parser would refuse a decided form. Checking command names, as answered on 2026-12-02, stays the proposal; parsing every form remains the alternative.'
   heard: Catch these with checks, so a second model is not needed to read every batch of decisions

@@ -57,7 +57,7 @@ Imagine the task done and forgotten. If nothing in the ontology becomes false, i
 
 ## Code, entries and decisions
 
-Built here: decision product/capture/decision/code-is-an-entry.
+Built here: decision/code-is-an-entry.
 
 - **What the code does today** is an entry with `src` (`code:<path>#<symbol>`): captured as it is, agreed by the owner
   in a review round. It is not a decision: nobody chose it in front of the owner.
@@ -67,7 +67,7 @@ Built here: decision product/capture/decision/code-is-an-entry.
 
 ## Rigid where checked
 
-Principle `rigid-where-checked` (decision `software/ontology/decision/rigid-where-checked`): a fact a check, the work
+Principle `rigid-where-checked` (`decision/rigid-where-checked`): a fact a check, the work
 (the fingerprint derivation) or impact reads is a field or a link; everything else is a sentence on its entry. `ogy
 init` ships this principle and this section to every repository.
 
@@ -94,18 +94,18 @@ dependency; the requirement and its proof stay, and the work is what the proof f
 
 ## Capture what exists before a change
 
-Built here: decision product/inspection/decision/baseline-first.
+Built here: decision/baseline-first.
 
 A change is a difference, and a difference needs a baseline. When the repository holds code (files with the suffixes
 `ogy.yml` declares under `evidence`) and no entry of the area a change touches cites any (a `src: [code:<path>#<symbol>]`
 or a `proof`), `ogy work` lists the area as `uncaptured` and the do-now line says to capture it. Capture comes before
 waiting on the owner's why: reading code costs the owner nothing (decision
-product/inspection/decision/capture-before-why). With no scope, `ogy work` lists every area while no entry anywhere cites
+decision/capture-before-why). With no scope, `ogy work` lists every area while no entry anywhere cites
 code; `ogy work <area>` and a write check the areas they touch.
 
 ## A technology change
 
-Built here: decision product/inspection/decision/tech-change-sets.
+Built here: decision/tech-change-sets.
 
 A decision to change technology is never a bare decision: no entry would change, so no work would follow. Its option
 sets a toolchain `dependency` and a `rule` that the dependency `satisfies`, with a proof that checks the rewrite. The rule
@@ -116,21 +116,21 @@ Example, moving a service from Python to Rust. First capture what the Python cod
 requirements the rewrite must keep are entries. Then one decision:
 
 ```yaml
-# software/lending/decision/rust.yml
+# decision/rust.yml
 question: Do we rewrite the lending service in Rust?
 options:
   rust:
     label: Rewrite it in Rust
     sets:
-      software/lending/dependency/rust-toolchain:
+      dependency/rust-toolchain:
         says: Builds the lending service.
         pin: rustc 1.90
-        satisfies: [software/lending/rule/built-with-rust]
-      software/lending/rule/built-with-rust:
+        satisfies: [rule/built-with-rust]
+      rule/built-with-rust:
         says: The lending service is built from Rust; no Python module serves it.
   python:
     label: Keep Python
-    sets: {software/lending/dependency/rust-toolchain: null, software/lending/rule/built-with-rust: null}
+    sets: {dependency/rust-toolchain: null, rule/built-with-rust: null}
 ```
 
 Once answered `rust`, the rule carries its proof, a test that checks the rewrite from outside it (for instance
@@ -141,20 +141,20 @@ they are: the rewrite keeps them true. Today ogy reads code symbols and proof fu
 
 ## What the ontology declines
 
-A no is a boundary (decision `software/cli/decision/answer-that-builds-nothing`, answered boundary). These answers add
+A no is a boundary (`decision/answer-that-builds-nothing`, answered boundary). These answers add
 nothing, so they are cited here, where an agent reads them before it proposes the same thing again:
 
 - No kind for what the owner ships, and no name for one: ask again when one knowledge base holds two shipped things that
-  share no handler (decision software/ontology/decision/system-word).
+  share no handler (decision/system-word).
 - No proportion field (proof of concept, startup, product): added when a second system with another proportion exists
-  (decision software/ontology/decision/proportion-home).
+  (decision/proportion-home).
 - No entry for an outside party's contract: a dependency with its pin, a rule and quantities cover it; asked again at the
-  second real interface built to one (decision software/ontology/decision/outside-contracts).
+  second real interface built to one (decision/outside-contracts).
 - No measured-outcome entry: added when the first real number to watch or test appears
-  (decision product/capture/decision/measured-outcome).
+  (decision/measured-outcome).
 - No presentation hint fields on kinds: the viewer's descriptor adapter holds them until a second consumer needs them
-  (decision software/ontology/decision/view-hint-fields).
+  (decision/view-hint-fields).
 - A reference case marks a planned part as an unanswered decision with a proposal; everything else counts as built
-  (decision software/ontology/decision/case-built-record).
+  (decision/case-built-record).
 - A feature only ogy's own knowledge base would use gets no exception: that knowledge base is one reference case, judged by
-  `earned-on-a-real-case` (decision software/ontology/decision/ogy-only-exceptions).
+  `earned-on-a-real-case` (decision/ogy-only-exceptions).

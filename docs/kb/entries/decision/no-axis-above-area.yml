@@ -9,9 +9,12 @@ options:
   label: Keep a product or development axis
 - id: layers-mandatory
   label: 'Keep: product/ and software/ layer folders, mandatory, enforced by the ontology'
+- id: no-layer
+  label: 'No layer axis: an address is kind and id, and the area is a field'
 proposal:
-  chose: layers-mandatory
-  why: The owner said the layout is mandatory and the ontology must not allow skipping it.
+  chose: no-layer
+  why: 'On 2026-12-22 the owner answered area-in-address with kind-id: no layer in an address. The layers-mandatory answer contradicts it and what is built.'
+  heard: An address is kind and id only; the area is a field and there is no layer.
 because:
 - decision/layers-split-business-from-technical
 src: []
