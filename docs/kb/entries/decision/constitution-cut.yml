@@ -1,13 +1,13 @@
 kind: decision
 id: constitution-cut
 area: kind-model
-says: Which shorter wording do the seven principles that may still change take, to bring the constitution near its 300-word aim?
+says: Which shorter wording do six principles that may still change take, to bring the constitution near its 300-word aim?
 because:
 - pain/too-much-to-read-first
 - decision/constitution-fits-its-budget
 options:
-- id: tighten-seven
-  label: 'Tighten all seven sentences and drop the old question text and the how-to rule: 599 words become 320.'
+- id: tighten-six
+  label: 'Tighten six sentences and drop the old question text and the how-to rule: 599 words become 326.'
   sets:
     decision/deterministic-first:
       says: A program does whatever it can compute, check or render; skills and prompts carry only judgement.
@@ -15,8 +15,6 @@ options:
       says: A problem found fails the run with an error naming it; an unverified change is work; a skipped check needs a written reason.
     decision/made-for-minds:
       says: Choices and lists come grouped under named classes; each text opens with what lets a reader skip the rest.
-    decision/one-owner-per-fact:
-      says: Each fact has one owner; copies point to it; a rule is a check or prose, never both.
     decision/rigid-where-checked:
       says: A fact a check, work left or impact reads is a field or link; a reader-only fact is text.
     decision/storage-is-a-projection:
@@ -39,6 +37,6 @@ options:
 - id: not-now
   label: Change nothing now; the constitution stays at 599 words.
 proposal:
-  chose: tighten-seven
-  why: 'The aim the owner kept is 300 words (decision/constitution-fits-its-budget). The five principles kept word for word (decision/held-back-principle-copies-stay) and the area sentence are 190 words, so 300 leaves 110 for the other seven, about 16 each; 320 is the lowest count where each sentence still has one reading. Five of the seven print their old question before the principle, and decision/rigid-where-checked also prints a how-to rule that docs/guidance.md (Rigid where checked) already holds as a table; both go, so each fact keeps one home. No principle is merged or removed, so all twelve ids stay and no entry that cites one changes. Each reworded principle is a question the owner answered, so its own answer is asked again once: seven confirmations for tighten-seven, five for strip-only. Close second: strip-only, which changes no meaning and stops at 431.'
+  chose: tighten-six
+  why: 'The aim the owner kept is 300 words (decision/constitution-fits-its-budget). The five principles kept word for word (decision/held-back-principle-copies-stay) and the area sentence are 190 words, so 300 leaves 110 for the other seven, about 16 each; 326 is the lowest count where each sentence still has one reading and decision/one-owner-per-fact, 24 words and cited by 54 entries, keeps its wording. Five principles print their old question before the principle, and decision/rigid-where-checked also prints a how-to rule that docs/guidance.md (Rigid where checked) already holds as a table; both go, so each fact keeps one home. No principle is merged or removed, so all twelve ids stay and no entry that cites one changes. Each reworded principle is a question the owner answered, so its own answer is asked again once: six confirmations for tighten-six, five for strip-only. Close second: strip-only, which changes no meaning and stops at 431.'
   heard: Run the constitution cut; in the end there is one version of everything, with all redundancy cut and removed.

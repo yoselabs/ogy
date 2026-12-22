@@ -1,0 +1,11 @@
+condition: effective
+supersedes: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/constitution-cut: f33549b5be2b0b00d1c61c0cadd06ad53fc511770bd4a37d35959aa07fe26554
+after:
+  decision/constitution-cut: a396bd335f93be7615d8a1d480257b0bb03659e38ae885dff88464983f7485e0
+reason: unknown
+at: '2026-12-22T16:22:30.522993+00:00'
