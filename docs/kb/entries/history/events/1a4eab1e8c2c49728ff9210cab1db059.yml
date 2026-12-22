@@ -1,0 +1,32 @@
+condition: effective
+supersedes:
+- event: 05393120b618489984aca7ce2c227998
+  target: decision/task-follows-its-work
+  fields: []
+- event: d8ef645ee0c94dffa5ae9fd4993963dd
+  target: decision/task-follows-its-work
+  fields: []
+- event: 8b7526fdff88429a9d8b2d2c570946b7
+  target: decision/task-follows-its-work
+  fields: []
+- event: b2e33957e6e94220a349338d0d21f921
+  target: decision/task-follows-its-work
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/task-follows-its-work: 3518b844f7bd0d39f1f271d7f16d269afe28a09190560430a29928ced9646dd0
+after:
+  decision/task-follows-its-work:
+reason: "The owner dropped this rule (2026-12-18, answer to decision/task-and-work-disagree): its question is gone with v1's tracker sync."
+base:
+  decision/task-follows-its-work:
+follows:
+- event: b2e33957e6e94220a349338d0d21f921
+  target: decision/task-follows-its-work
+at: '2026-12-22T13:11:43.317910+00:00'
+content:
+  eb8383f7c4e6120067be5d9c0bbb50327caa7f21a70c715faa4707043487631e: c196c29d194d792deb5be79d9d34442981afb89f4f04886d87ad18b69c3cbd2b
+  2e6541ecbfc316bf32e53d2ebdafda1e08b9f15ef6c350376dedd67d9b97cfee: 0792287650445c1153bd98221ba219ed4e2bfaa47193d321f6aa37f15c9eeacd
+  8259a362335f21885bcf4deedde48f9d6867c78b062941770171e4f0278b3b61: 7e1e44f5ada992f66b6dd82c471ad18435a37091632b4b5fc0c129c5ed8da705
