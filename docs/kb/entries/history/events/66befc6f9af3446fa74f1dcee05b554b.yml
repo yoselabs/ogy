@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: f72614f20dbf4c15bd20ffd579b4b533
+  target: decision/new-decision-meets-its-neighbours
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/new-decision-meets-its-neighbours: f74e769c009c211e670bbe801de1c52dddfa389c306a1cc52b867adbc00610b9
+after:
+  decision/new-decision-meets-its-neighbours:
+reason: 'Owner withdrew it under decision/v1-leftover-answers-withdrawn (confirmed in decision/five-v1-leftovers-withdrawn): v3 has no changes field.'
+at: '2026-12-23T04:56:27.786156+00:00'

@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 5ed8203c4f464924bea898062029e55e
+  target: decision/rule-decision-runs-its-check
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/rule-decision-runs-its-check: c3c9d8358ac879a788896c63eafe4a03244080b778a1a2149c3e00a8c2ed287c
+after:
+  decision/rule-decision-runs-its-check:
+reason: 'Owner withdrew it under decision/v1-leftover-answers-withdrawn (confirmed in decision/five-v1-leftovers-withdrawn): v3 holds no decision until its rule is built.'
+at: '2026-12-23T04:56:27.805663+00:00'

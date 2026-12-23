@@ -3,7 +3,6 @@ id: citations-are-file-and-symbol
 area: kind-model
 says: Is a code citation a file and symbol (`path#symbol`, read for Python and Markdown), or an ast-grep pattern looked up in every language? Re-asks decision/code-citation-pattern, whose ast-grep answer v3 does not build.
 because:
-- decision/code-citation-pattern
 - decision/earned-on-a-real-case
 options:
 - id: accept-v3

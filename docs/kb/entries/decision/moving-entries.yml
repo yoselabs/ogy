@@ -1,30 +1,19 @@
 id: moving-entries
 kind: decision
 area: storage
-says: How does ogy move an entry to another area without losing its agreements and the decisions that name it, and how does a later check tell a move from a removal?
+says: Does an id change only by a move, with every citation following, nothing removed, and area a plain field?
 options:
 - id: move-command
   label: 'Build `ogy move`: keeps the id, rewrites links and decision sets, carries agreements and history'
-  sets:
-    decision/move-keeps-history:
-      says: '`ogy move <address> <address>` moves an entry, or every entry of an area, to another area: it keeps the id, rewrites every link and decision that names it, records the move so agreements and history follow it, and never reuses the old address.'
 - id: stay
   label: The entries stay in the area ogy; only new entries go to topic areas
-  sets:
-    decision/move-keeps-history:
 - id: move-leaves-no-record
   label: 'Build `ogy move`, which records nothing: it rewrites every address in the same write, and Git keeps the history'
-  sets:
-    decision/move-keeps-history:
-      says: "`ogy move <address> <area>` moves an entry to another area: it keeps the kind and id and, in the same write, names the new address wherever the old one was (links, decisions, the agreed keys and by of messages, answers, the why of removed items); a message's words never change. It writes no removed.yml item: Git keeps the history, and check --base tells a move (same kind, id and fingerprint) from a loss."
 - id: move-by-kind-and-id
-  label: Build `ogy move`, which records nothing; check --base tells a move by kind and id, and the fingerprint only breaks ties
-  sets:
-    decision/move-keeps-history:
-      says: A move keeps the kind and id, names the new address wherever the old one was in the same write, and is never a removal.
+  label: An id changes only by a move; every citation follows, nothing is removed, and area is a plain field.
 proposal:
   chose: move-by-kind-and-id
-  why: The owner answered this card with move-by-kind-and-id.
+  why: "Executes the owner's 2026-12-19 answer to move-and-rename-one-entry: one entry holds the move and rename rule; permanent-ids, id-is-permanent, move-keeps-history and rename-is-a-move are withdrawn."
   heard: Migrations never cause removals
 because:
 - pain/silent-drops

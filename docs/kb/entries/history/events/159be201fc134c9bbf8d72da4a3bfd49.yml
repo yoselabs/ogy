@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 9c6375b524864e54a1bd8c2a7b564502
+  target: decision/rename-is-a-move
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/rename-is-a-move: f158be19e622a8a99c5a866c6cbcd431aa00a87ca96be579d7a4899abc606b08
+after:
+  decision/rename-is-a-move:
+reason: 'Owner confirmed one entry on 2026-12-23 (decision/move-and-rename-one-entry, reword-covering-both): decision/moving-entries holds the one rule: an id changes only by a move, every citation follows, nothing is removed, area is a plain field.'
+at: '2026-12-23T05:12:05.148275+00:00'

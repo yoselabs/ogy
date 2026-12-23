@@ -1,0 +1,44 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  flow/store-words: a0fa6c55097528c7766ffe666234971aa2f3b9a83b8fe831f8ba06db83f5bef9
+after:
+  flow/store-words: 46eb0978856ec22a63b6336379c14855acc348f927e2ae0720f38a34150d96b2
+base:
+  flow/store-words:
+    id: store-words
+    kind: flow
+    area: capture
+    says: When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.
+    src:
+    - location: src/ogy/cli_answer.py#invoke
+      revision: unknown
+    because:
+    - pain/guesses-look-decided
+    steps:
+    - id: record
+      who: actor/agent
+      does: When the owner speaks, the agent records the answer at once with a short paraphrase of what they said.
+      mode: choice
+      outcomes:
+      - id: record
+        label: Record
+        to:
+          complete: The paraphrase is shown to the owner in the read-back.
+        moves:
+        - from:
+          - term/decision#states/question-waiting
+          - term/decision#states/answered
+          to: term/decision#states/answered
+    entries:
+    - id: start
+      kind: start
+      source: actor/agent
+      to: flow/store-words#steps/record
+follows:
+- event: ecdb1e48a60f44a5a271cb3a5220d29d
+  target: flow/store-words
+at: '2026-12-23T05:29:46.266362+00:00'

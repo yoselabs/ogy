@@ -5,19 +5,10 @@ says: Can an id change?
 options:
 - id: permanent
   label: The id is permanent and the title can be renamed
-  sets:
-    decision/id-is-permanent:
-      says: An id is permanent; the title is the part that can be renamed.
 - id: renameable
   label: An id changes with a rename
-  sets:
-    decision/id-is-permanent:
-      says: An id changes when the entry is renamed.
 - id: changed-only-by-move
   label: An id changes only through `ogy move` to a new address of the same kind, every address following in the same write
-  sets:
-    decision/id-is-permanent:
-      says: An id changes only through `ogy move`, which names the new address wherever the old one was in the same write; the title is renamed freely.
 proposal:
   chose: changed-only-by-move
   why: '`software/storage/rule/rename-is-a-move` (from code, with a test) lets `ogy move` give an entry a new id, against `software/storage/rule/id-is-permanent`. Every address follows in the same write, so what the answer protected still holds: links, answers and removed items keep naming the same entry.'

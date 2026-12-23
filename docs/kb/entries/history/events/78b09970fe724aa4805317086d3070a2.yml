@@ -1,0 +1,34 @@
+condition: effective
+supersedes:
+- event: f921cd5dcb124852988f3a5c097c9e42
+  target: decision/every-reply-is-a-message
+  fields: []
+- event: 2adf0e5f16164109916d150403ac3a17
+  target: decision/every-reply-is-a-message
+  fields: []
+- event: 51fc583a478f4477a58b3fb15689f551
+  target: decision/every-reply-is-a-message
+  fields: []
+- event: 8699f63d988b4bf08adc7bafad95e68a
+  target: decision/every-reply-is-a-message
+  fields: []
+- event: cb77c6e801754122b07f8952e538483d
+  target: decision/every-reply-is-a-message
+  fields: []
+- event: 03f604617ff4d68b06a0833cc317dad5
+  target: decision/every-reply-is-a-message
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/every-reply-is-a-message: ff93dc2529f1a5ff5856ebeb1f8e2bba92ac851ba81347c5bc85b3e988f06e9f
+after:
+  decision/every-reply-is-a-message:
+reason: 'Owner confirmed on 2026-12-23 (decision/paraphrase-has-one-copy): decision/no-stored-words is the one copy of the rule that ogy keeps a paraphrase, never exact words; this repeats it.'
+base:
+  decision/every-reply-is-a-message:
+follows:
+- event: f921cd5dcb124852988f3a5c097c9e42
+  target: decision/every-reply-is-a-message
+at: '2026-12-23T05:16:15.657841+00:00'

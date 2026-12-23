@@ -1,0 +1,17 @@
+condition: effective
+supersedes:
+- event: b9a1eb6bafc0487babce8e0f8efe78c4
+  target: decision/code-citation-pattern
+  fields: []
+- event: cd93b307b53641318d855ff69b177999
+  target: decision/code-citation-pattern
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/code-citation-pattern: 2e3ad134f13cad0eb823b6148ae30358d536a19ff0c513ce58ab424aad42c5c6
+after:
+  decision/code-citation-pattern:
+reason: 'Owner withdrew it under decision/v1-leftover-answers-withdrawn (confirmed in decision/five-v1-leftovers-withdrawn): v3 has no ast-grep; decision/citations-are-file-and-symbol states the rule.'
+at: '2026-12-23T04:56:27.776014+00:00'

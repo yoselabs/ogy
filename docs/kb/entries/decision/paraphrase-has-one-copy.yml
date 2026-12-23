@@ -1,0 +1,16 @@
+kind: decision
+id: paraphrase-has-one-copy
+area: writes
+says: Does the rule that ogy keeps a paraphrase, never your exact words, stay as the one copy?
+because:
+- decision/no-stored-words
+- decision/one-owner-per-fact
+options:
+- id: rule-alone
+  label: Keep the rule alone; its repeated question and the duplicate flow are withdrawn.
+- id: keep-all-three
+  label: Keep the rule, the repeated question and the flow.
+proposal:
+  chose: rule-alone
+  why: The question and the flow state the rule again; one copy remains.
+  heard: The paraphrase rule stays as the one copy; its twin question and the duplicate flow go.

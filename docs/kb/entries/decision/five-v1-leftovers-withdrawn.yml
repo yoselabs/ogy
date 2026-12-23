@@ -1,0 +1,16 @@
+kind: decision
+id: five-v1-leftovers-withdrawn
+area: removal
+says: Are five answered rules about behaviour today's ogy lacks withdrawn under the earlier ruling on old-version leftovers?
+because:
+- decision/v1-leftover-answers-withdrawn
+- decision/one-owner-per-fact
+options:
+- id: withdraw-all-five
+  label: Withdraw all five, each with a reason; anything still wanted returns as a new proposal.
+- id: keep-all-five
+  label: Keep all five; only their dead citations are removed.
+proposal:
+  chose: withdraw-all-five
+  why: None of the five has live code behind it, and the owner already ruled that such answers are withdrawn so one version remains.
+  heard: The five old rules on the ast-grep citation, the review-round merge, the frozen set, the held rule and changed decisions are withdrawn.
