@@ -69,3 +69,12 @@ def test_the_constitution_budget_fires_only_above_the_limit(monkeypatch) -> None
     assert over(snapshot) == []
     monkeypatch.setattr(context_budget, "MAX_CONSTITUTION_WORDS", words - 1)
     assert over(snapshot) == [snapshot.context.constitution]
+
+
+def test_the_real_limit_blocks_a_constitution_of_341_words_and_passes_326(monkeypatch) -> None:
+    snapshot = load(PET_SHOP)
+    assert context_budget.MAX_CONSTITUTION_WORDS == 340
+    monkeypatch.setattr(context_budget, "constitution_words", lambda _snapshot: 341)
+    assert over(snapshot) == [snapshot.context.constitution]
+    monkeypatch.setattr(context_budget, "constitution_words", lambda _snapshot: 326)
+    assert over(snapshot) == []

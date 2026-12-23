@@ -19,9 +19,9 @@ if TYPE_CHECKING:
     from ogy.snapshot import Snapshot
 
 MAX_CONTEXT_WORDS = 2000  # the real context was 1954 words on 2026-12-20
-# decision/constitution-fits-its-budget: the owner picked 300; the real constitution (12 principles) was 599 words on 2026-12-20,
-# so the limit stands just above today's size and the 300 stays the aim.
-MAX_CONSTITUTION_WORDS = 620
+# decision/constitution-fits-its-budget: the owner picked 300 as the aim; the owner-confirmed cut brought the real constitution
+# to 326 words on 2026-12-23, so the limit stands just above that and cannot grow back.
+MAX_CONSTITUTION_WORDS = 340
 WORK_PLACEHOLDER = "none: 0"
 
 
