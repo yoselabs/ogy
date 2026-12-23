@@ -1,5 +1,7 @@
 """A reason is not the question: `because` changes leave an answered card closed; the question's words reopen it."""
 
+from typing import cast
+
 import pytest
 from tests.review.test_v3_history_review import account, seed
 
@@ -115,15 +117,17 @@ def answered_citing_need(root):
     }
     assert save_batch(root, baseline, batch).can_save
     baseline = read_baseline(root)
-    event = account(baseline.snapshot)
-    assert "pain/need" not in event["before"]  # the answer wrote nothing of the cited entry: no stored image
+    event: dict[str, Value] = account(baseline.snapshot)
+    assert "pain/need" not in cast("dict[str, Value]", event["before"])  # the answer wrote nothing of the cited entry: no stored image
     # Another decision's answer did write it, so its old form is retained content.
     need = fingerprint(record_data(baseline.snapshot.entries["pain/need"]))
-    earlier = account(baseline.snapshot, identity="earlier", decision="decision/other", chose="keep", include_duration=False)
-    held = {"decision/other": fingerprint(record_data(baseline.snapshot.entries["decision/other"])), "pain/need": need}
+    earlier: dict[str, Value] = dict(
+        account(baseline.snapshot, identity="earlier", decision="decision/other", chose="keep", include_duration=False)
+    )
+    held: dict[str, Value] = {"decision/other": fingerprint(record_data(baseline.snapshot.entries["decision/other"])), "pain/need": need}
     earlier = {**earlier, "before": held, "after": dict(held)}
     earlier.pop("binding")
-    events = {"approved": event, "earlier": seal_answer("earlier", earlier)}
+    events: dict[str, Value] = {"approved": event, "earlier": seal_answer("earlier", earlier)}
     result = save_batch(root, baseline, {"members": [], "inspection": {}}, events=events)
     assert result.can_save, result.findings
 
