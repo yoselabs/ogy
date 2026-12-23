@@ -5,7 +5,7 @@ says: How a command ends; over MCP the codes 2 to 4 are tool errors.
 src:
 - location: src/ogy/cli.py#run
   revision: unknown
-- location: src/ogy/mcp_server.py#_run_v3
+- location: src/ogy/verb_run.py#answer
   revision: unknown
 value:
 - 0 ok

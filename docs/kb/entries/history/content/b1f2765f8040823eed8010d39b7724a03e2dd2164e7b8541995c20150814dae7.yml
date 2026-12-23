@@ -1,0 +1,17 @@
+id: live-answer-is-in-force
+kind: decision
+area: capture
+says: "Is an answer recorded while the owner speaks in force at once? — Merged rule: An answer recorded live is in force at once and listed at the session end for the owner's veto."
+options:
+- id: in-force-listed
+  label: In force at once, listed at the session end for the owner's veto
+- id: waits
+  label: It waits for the owner's yes
+proposal:
+  chose: in-force-listed
+  why: The sentences it sets still need a yes; asking twice is the cost of the other option.
+src:
+- location: src/ogy/cli_answer.py#invoke
+  revision: unknown
+because:
+- pain/flooded-with-questions

@@ -3,7 +3,7 @@ kind: flow
 area: capture
 says: An agent turns words, documents or code into entries through one checked write.
 src:
-- location: src/ogy/cli_put.py#invoke
+- location: src/ogy/cli_put.py#Put.put
   revision: unknown
 steps:
 - id: read-glossary

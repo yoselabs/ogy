@@ -34,8 +34,6 @@ steps:
       complete: The item is refused and its review card stays in the queue.
     when:
       text: the round was shown with --all and the yes names no cards
-      reads:
-      - term/review-round#facts/everything
   - id: changed
     label: changed
     to:

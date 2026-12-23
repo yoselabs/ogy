@@ -1,0 +1,29 @@
+id: store-words
+kind: flow
+area: capture
+says: When the owner speaks, the agent records the answer at once with a short paraphrase of what they said, and shows that paraphrase to the owner in the read-back.
+src:
+- location: src/ogy/cli_answer.py#invoke
+  revision: unknown
+because:
+- pain/guesses-look-decided
+steps:
+- id: record
+  who: actor/agent
+  does: When the owner speaks, the agent records the answer at once with a short paraphrase of what they said.
+  mode: choice
+  outcomes:
+  - id: record
+    label: Record
+    to:
+      complete: The paraphrase is shown to the owner in the read-back.
+    moves:
+    - from:
+      - term/decision#states/question-waiting
+      - term/decision#states/answered
+      to: term/decision#states/answered
+entries:
+- id: start
+  kind: start
+  source: actor/agent
+  to: flow/store-words#steps/record
