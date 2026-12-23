@@ -5,9 +5,9 @@ from pathlib import Path
 
 from tests.v3_records import load_fixture, record_answer
 
-from ogy.assignments import effective_answers
-from ogy.model import ApprovalClaim, Record, Value, record_data
-from ogy.transactions import preview_batch
+from ogy.effective.assignments import effective_answers
+from ogy.entries.model import ApprovalClaim, Record, Value, record_data
+from ogy.write.transactions import preview_batch
 
 DECISION = "decision/hold-policy"
 

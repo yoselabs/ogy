@@ -24,35 +24,35 @@ pytest_plugins = ["tests.v3_protection", "tests.session_timing", "tests.xdist_gr
 
 @pytest.fixture(autouse=True)
 def pains_need_no_guard_here(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
-    """The fixtures' pains are not about guards (C7b): the check is silent everywhere but in `tests/test_v3_guards.py`."""
+    """The fixtures' pains are not about guards (C7b): the check is silent everywhere but in `tests/check/test_v3_guards.py`."""
     if request.module.__name__.rsplit(".", 1)[-1] != "test_v3_guards":
-        monkeypatch.setattr("ogy.checks.check_guards", lambda _snapshot: [])
+        monkeypatch.setattr("ogy.check.checks.check_guards", lambda _snapshot: [])
 
 
 @pytest.fixture(autouse=True)
 def fixtures_cite_no_real_source(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
-    """The fixtures' `src` places are invented (C1c): the inspection is silent everywhere but in `tests/test_v3_src_resolves.py`."""
+    """The fixtures' `src` places are invented (C1c): the inspection is silent everywhere but in `tests/check/test_v3_src_resolves.py`."""
     if request.module.__name__.rsplit(".", 1)[-1] != "test_v3_src_resolves":
-        monkeypatch.setattr("ogy.checks.check_sources", lambda _snapshot: [])
+        monkeypatch.setattr("ogy.check.checks.check_sources", lambda _snapshot: [])
 
 
 @pytest.fixture(autouse=True)
 def fixtures_ignore_put_refusals(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
     """The fixtures create reasonless decisions, null unnamed addresses and set an independent `chose` on purpose: the three put refusals
-    are silent everywhere but in `tests/test_v3_put_refusals.py`."""
+    are silent everywhere but in `tests/write/test_v3_put_refusals.py`."""
     if request.module.__name__.rsplit(".", 1)[-1] != "test_v3_put_refusals":
         for name in ("reasonless_creations", "stale_picks", "unnamed_removals"):
-            monkeypatch.setattr(f"ogy.put_refusals.{name}", lambda *_args: [])
+            monkeypatch.setattr(f"ogy.write.put_refusals.{name}", lambda *_args: [])
 
 
 @pytest.fixture(autouse=True)
 def fixtures_are_not_lean(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
     """The fixtures' questions and labels are long, backticked or two-text on purpose: the lean-language refusal, check and filler hint
-    are silent everywhere but in `tests/test_v3_lean_language.py`."""
+    are silent everywhere but in `tests/check/test_v3_lean_language.py`."""
     if request.module.__name__.rsplit(".", 1)[-1] != "test_v3_lean_language":
-        monkeypatch.setattr("ogy.put_refusals.refuse_lean_language", lambda *_args: [])
-        monkeypatch.setattr("ogy.checks.check_lean_language", lambda _snapshot: [])
-        monkeypatch.setattr("ogy.transactions.filler_hints", lambda *_args: [])
+        monkeypatch.setattr("ogy.write.put_refusals.refuse_lean_language", lambda *_args: [])
+        monkeypatch.setattr("ogy.check.checks.check_lean_language", lambda _snapshot: [])
+        monkeypatch.setattr("ogy.write.transactions.filler_hints", lambda *_args: [])
 
 
 @pytest.fixture

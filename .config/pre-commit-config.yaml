@@ -105,7 +105,7 @@ repos:
   - id: eval-named
     name: the commit names its eval or says untested
     # decision/change-names-its-eval: a commit touching skills/, ontologies/ or the checker ends its subject (evals: <record>) or (evals: untested).
-    entry: uv run --frozen --no-sync python -I tools/eval_named.py
+    entry: uv run --frozen --no-sync python -I scripts/eval_named.py
     language: system
     always_run: true
     stages: [commit-msg]

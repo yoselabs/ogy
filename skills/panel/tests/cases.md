@@ -27,7 +27,7 @@ It never sees this file.
 | PS-09 | merge one lens split over two files (batches) | no false "no row" error: missing ids are checked on the lens's union |
 | PS-10 | merge plus grill on synthetic grill files: `falls`, `weakened`, duplicate lens rows and a missing lens | fallen rows leave agreement; invalid or duplicate outputs are excluded; strong needs ≥2 distinct lenses, no missing routed lens and `holds` for every contributing judged row |
 
-Changed expectations: PS-07 now checks the recorded registry through render. PS-10 now checks distinct lenses, missing lenses and `weakened`, not just `falls`. [tests/test_panel_scripts.py](../../../tests/test_panel_scripts.py) adds executable regressions for invalid files and lens unions, duplicate rows, `new:` validation and grilling, both Coverage counts, risk that can only rise, batch scope, placeholders, intake, classifier refusals and custom registries. Its standalone lens case checks that `--ids` sets scope independently of routing while still requiring inventory ids.
+Changed expectations: PS-07 now checks the recorded registry through render. PS-10 now checks distinct lenses, missing lenses and `weakened`, not just `falls`. [tests/repo/test_panel_scripts.py](../../../tests/repo/test_panel_scripts.py) adds executable regressions for invalid files and lens unions, duplicate rows, `new:` validation and grilling, both Coverage counts, risk that can only rise, batch scope, placeholders, intake, classifier refusals and custom registries. Its standalone lens case checks that `--ids` sets scope independently of routing while still requiring inventory ids.
 
 ## Agent cases
 

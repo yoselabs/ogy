@@ -21,3 +21,6 @@ proposal:
   chose: load-count-test
   why: 'A count does not depend on the machine, a time budget does; the disk cache adds a copy that can drift (one-owner-per-fact). Close second: time-budget. Prior art not searched; recalled only.'
   heard: Show, check and answer take minutes because every call reloads the base. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).
+src:
+- location: src/ogy/storage/snapshot.py
+- location: tests/adapters/test_v3_one_load.py

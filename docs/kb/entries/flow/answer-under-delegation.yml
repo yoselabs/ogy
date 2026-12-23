@@ -3,9 +3,9 @@ kind: flow
 area: capture
 says: An agent answers a decision for the owner only under a decision whose answer, the owner's, let it decide; such answers are in force at once and listed for the owner's veto.
 src:
-- location: src/ogy/cli_answer.py#Answer.answer
+- location: src/ogy/adapters/cli_answer.py#Answer.answer
   revision: unknown
-- location: src/ogy/authority.py#live_grants
+- location: src/ogy/events/authority.py#live_grants
   revision: unknown
 because:
 - pain/guesses-look-decided

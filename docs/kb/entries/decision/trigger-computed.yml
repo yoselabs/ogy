@@ -13,7 +13,7 @@ proposal:
 because:
 - decision/deterministic-first
 src:
-- location: src/ogy/graph.py#starts
+- location: src/ogy/check/graph.py#starts
   revision: unknown
-- location: src/ogy/flows.py#check_flow
+- location: src/ogy/check/flows.py#check_flow
   revision: unknown

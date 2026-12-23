@@ -1,0 +1,22 @@
+kind: decision
+id: reason-at-write
+area: kind-model
+says: Should `ogy put` refuse to create a decision or rule that has no reason?
+because:
+- pain/entries-without-a-reason
+- pain/silent-drops
+- decision/fix-the-class
+- decision/deterministic-first
+options:
+- id: refuse-create
+  label: '`ogy put` refuses a create of a decision or rule with no `because` and no chain to a pain or principle; patches of existing entries stay allowed so the legacy ones are not blocked (`src/ogy/mutations.py`, `tests/test_v3_create_needs_reason.py`)'
+- id: hole-only
+  label: 'As today: a missing reason is the hole C4a at check time; creation is not refused'
+- id: unguardable
+  label: 'Unguardable: whether a `because` is a true reason cannot be computed; a reader judges it, a program only checks that one resolves'
+- id: not-now
+  label: 'Not now: the problem is only written down; no guard is built'
+proposal:
+  chose: refuse-create
+  why: "The hole shows work after months; the refusal shows it at the write, the earliest step. The owner's rule that nothing stands without a recorded reason (pain/silent-drops) fits. It does not touch decision/reason-is-owed, which derives a chain's reason from its goal. Close second: hole-only. Prior art not searched; recalled only."
+  heard: Entries were created over months with no traceable reason; asks that creation, not only the check, notice it. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).

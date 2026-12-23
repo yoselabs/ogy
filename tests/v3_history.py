@@ -2,7 +2,7 @@
 
 import any_yaml
 
-from ogy.inspections import fingerprint
+from ogy.review.inspections import fingerprint
 
 
 def retain_loss(root, key, before, after=None):

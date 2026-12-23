@@ -1,4 +1,4 @@
-<!-- rendered by `blueprint gate render` sha256=c046e354564c58fc: never edit -->
+<!-- rendered by `blueprint gate render` sha256=3accdc1fbb0994b6: never edit -->
 # Testing
 
 Stack-neutral. The stack file names the tools.
@@ -29,8 +29,8 @@ Stack-neutral. The stack file names the tools.
 
 ## Where a test goes
 
-- Actor-visible behaviour → scenario in ``tests/` (pytest functions or classes; end-to-end ones drive `ogy.cli.run` on a throwaway repository from `tests/conftest.py`)`.
-- One function's rule → table-style unit test in ``tests/test_<module>.py`, one file per source module`, mirroring the source path.
+- Actor-visible behaviour → scenario in ``tests/` (pytest functions or classes; end-to-end ones drive `ogy.adapters.cli.run` on a throwaway repository from `tests/conftest.py`)`.
+- One function's rule → table-style unit test in ``tests/<folder>/test_<module>.py`, mirroring `src/ogy/<folder>/``, mirroring the source path.
 - Architecture rule → ``[tool.importlinter]` in `pyproject.toml`, run by `just arch`` ([architecture.md](architecture.md)).
 - A shelf package's own contract → that package's tests; here one wiring scenario.
 

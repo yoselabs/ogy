@@ -17,9 +17,9 @@ proposal:
   why: The owner wants several reasons to be the norm; refusing only new writes is how src/ogy/putneeds.py already works, and the decisions without a reason stay visible as work instead of stopping everything until they are all filled.
   heard: Because points to several reasons and should be the norm.
 src:
-- location: src/ogy/put_refusals.py#reasonless_creations
+- location: src/ogy/write/put_refusals.py#reasonless_creations
   revision: unknown
-- location: src/ogy/reasons.py#check_reasons
+- location: src/ogy/check/reasons.py#check_reasons
   revision: unknown
 applies_to:
 - term/decision

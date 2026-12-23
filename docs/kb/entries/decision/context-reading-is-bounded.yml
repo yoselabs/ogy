@@ -20,3 +20,6 @@ proposal:
   chose: whole-context-check
   why: "The kept rule decision/constitution-fits-its-budget has no check behind it, and the glossary grows too; a single count of the printed context closes both and reuses the same budget instead of a second one. Close second: constitution-check, which leaves the glossary unbounded. The budget number is the owner's to set when he answers. Prior art not searched; recalled only, no new mechanism."
   heard: Every agent reads the whole constitution and glossary first, so each addition makes every session slower and less exact; found by the coordinator (checker C7b), not said by the owner as a task.
+src:
+- location: src/ogy/check/checks.py
+- location: tests/check/test_v3_context_budget.py

@@ -14,7 +14,7 @@ proposal:
   chose: print
   why: A review card must print every option field that has an effect; `delegates` decides which answers the agent may give, and today two options that differ only there print identical lines.
 src:
-- location: src/ogy/review_metadata.py#metadata_lines
+- location: src/ogy/review/review_metadata.py#metadata_lines
   revision: unknown
 applies_to:
 - term/decision

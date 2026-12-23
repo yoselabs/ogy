@@ -19,7 +19,7 @@ proposal:
   why: An option's effect is what it sets and what it delegates together; two options equal in both print the same then-lines and do the same. A no and a not now both set null by design, and a re-ask that only rewords the option in force repeats it on purpose.
   heard: Catch these with checks, so a second model is not needed to read every batch of decisions
 src:
-- location: src/ogy/choices.py#choice_hints
+- location: src/ogy/check/choices.py#choice_hints
   revision: unknown
 applies_to:
 - term/decision

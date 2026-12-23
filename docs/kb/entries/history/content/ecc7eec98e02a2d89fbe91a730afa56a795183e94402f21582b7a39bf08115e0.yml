@@ -1,0 +1,23 @@
+kind: decision
+id: label-matches-effect
+area: review
+says: What stops an option label from saying one thing while its sets do another?
+because:
+- pain/option-label-hides-effect
+- decision/fix-the-class
+- decision/deterministic-first
+options:
+- id: null-names-address
+  label: '`ogy put` refuses an option whose `sets` null an address unless its label contains that address id (a string match in the put validation of `src/ogy/mutations.py`, tested in `tests/test_v3_put_null_label.py`); the review card already prints what each option removes (decision/removal-cost-on-card)'
+- id: verb-vs-effect
+  label: A check refuses a label whose verb (remove, drop, add, rename) contradicts the computed effect of its `sets` (`src/ogy/checks.py`, one verb table, `tests/test_v3_label_verbs.py`)
+- id: both
+  label: 'Both guards: the address must be named, and the verb must agree with the effect'
+- id: unguardable
+  label: 'Unguardable: what a sentence means cannot be compared with a patch by a program; a reader must read the sets under each option'
+- id: not-now
+  label: 'Not now: the problem is only written down; no guard is built'
+proposal:
+  chose: null-names-address
+  why: 'A string match is the one part a program can compute exactly; verbs in prose have no table that holds, so verb-vs-effect would pass wrong labels and refuse right ones. Close second: both. Prior art not searched; recalled only.'
+  heard: An option meant to remove one kind of entity nulled a glossary term; found only by reading the sets. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).

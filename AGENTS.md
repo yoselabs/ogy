@@ -7,7 +7,7 @@
 - Ontology, skill and checker changes: read [README](README.md) "What goes where". Every change names its eval in
   [evals/records/ledger/](evals/records/ledger) or says it is untested. Every eval follows [evals/README.md](evals/README.md),
   records included.
-- Kind/field changes keep `tests/test_v3_fixture_coverage.py` green: its fixtures, written through ogy, exercise every kind and field,
+- Kind/field changes keep `tests/entries/test_v3_fixture_coverage.py` green: its fixtures, written through ogy, exercise every kind and field,
   with findings and work written down, or list gaps in `UNEXERCISED` with why.
 - Proposed decisions stay proposed until the owner decides. Do not commit, push or publish without the owner's word.
 - Consult and capture sessions (details in `skills/ogy-capture/SKILL.md`; a worked capture in `docs/thoughts/v3-capture-quickstart.md`):
@@ -175,7 +175,7 @@ The blueprint renders `docs/agents/` whole from the any-knowledge templates; the
   and commits); decisions are `decision` entries (`just ogy find docs/kb <words>`, `just ogy show <address> docs/kb`); write with
   `just ogy put` and `answer`; never edit the YAML by hand; `just ogy check docs/kb` before handing over. Draft a decision as a
   proposal; only the owner answers.
-- Layers (import-linter, `[tool.importlinter]` in `pyproject.toml`, `just arch`): entry (`ogy.__main__`, `ogy.entry`) -> adapter (`ogy.mcp_server`, the only module importing fastmcp, mcp) -> CLI (`ogy.cli`: one `verbs.App`, read by the CLI and by MCP) -> the verb modules (`ogy.cli_*`, each verb declared once with `verbs.read` or `verbs.write`) -> the other `ogy.*` modules (acyclic siblings). A new module is placed in the map on purpose; the MCP contract is `tests/contracts/test_v3_tool_list.py`.
+- Layers (import-linter, `[tool.importlinter]` in `pyproject.toml`, `just arch`): entry (`ogy.__main__`, `ogy.entry`) -> `adapters` (`ogy.adapters.mcp_server`, the only module importing fastmcp, mcp; then `ogy.adapters.cli`, one `verbs.App` read by the CLI and by MCP; then the verb modules `ogy.adapters.cli_*`, each verb declared once with `verbs.read` or `verbs.write`) -> the feature folders `write` (put, answer) -> `review` | `show` (independent) -> `check` -> the core, which imports no feature: `effective` (what is in force) -> `storage` (the base on disk and in Git) -> `events` (durable history) -> `entries` (records, values, identities). No cycles between folders or between modules. A new module goes in one of these folders; `tests/<folder>/` mirrors them (`tests/repo/` tests the repository itself). The MCP contract is `tests/contracts/test_v3_tool_list.py`.
 - bd in a git worktree resolves the main checkout's `.beads`, not the worktree's, unless `BEADS_DIR` is set
   (`BEADS_DIR=<worktree>/.beads bd ...`); check with `bd where` before the first write. `bd config set` edits the tracked
   `.beads/config.yaml`; a `git checkout` silently reverts it. Every bead still to be started needs acceptance criteria

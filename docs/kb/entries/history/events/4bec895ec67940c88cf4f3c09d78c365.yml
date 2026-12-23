@@ -1,0 +1,66 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  flow/call-a-tool: 6cb3640bcc09349b7c915eba5088c883b3de0f3f26b6a50b8ee0c523c0d529ff
+after:
+  flow/call-a-tool: 98ba6e82903d27b6eddeb91e3421e07a4d21eabad34d14c26ff0f22db8f8913a
+base:
+  flow/call-a-tool:
+    id: call-a-tool
+    kind: flow
+    area: mcp
+    says: An MCP client calls an ogy tool and gets what the same CLI command returns.
+    src:
+    - location: src/ogy/adapters/mcp_server.py#build_v3
+      revision: unknown
+    steps:
+    - id: call
+      who: actor/mcp-client
+      does: The client calls a tool with the command's arguments, and every tool also takes --repo, --rev and --ontology.
+      outcomes:
+      - id: call
+        label: Call the tool
+        to:
+          step: flow/call-a-tool#steps/run
+      mode: choice
+    - id: run
+      does: ogy runs the CLI command inside the MCP server's process and returns tables and records for an agent.
+      outcomes:
+      - id: unnamed-round
+        label: unnamed-round
+        to:
+          complete: The client gets a tool error with the reason.
+        when:
+          text: the tool is reply and names no round with --round
+      - id: error
+        label: error
+        to:
+          complete: The client gets a tool error with the reason.
+        when:
+          text: the command ends with a usage error, a refusal or not found (exit 2 to 4)
+          uses:
+          - parameter/exit-codes
+      - id: otherwise
+        label: otherwise
+        to:
+          complete: The client gets the exit code and the output.
+      mode: automatic
+    entries:
+    - id: start
+      kind: start
+      source: actor/mcp-client
+      to: flow/call-a-tool#steps/call
+    - id: mcp
+      kind: interaction
+      source: actor/mcp-client
+      to: flow/call-a-tool#steps/call
+      via: ogy mcp
+    because:
+    - pain/hand-edits-break-the-kb
+follows:
+- event: f70c56c5515a4e189396615c3d549aea
+  target: flow/call-a-tool
+at: '2026-12-23T13:14:22.882046+00:00'

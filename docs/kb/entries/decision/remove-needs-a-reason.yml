@@ -11,7 +11,7 @@ proposal:
   chose: required
   why: Nothing may be dropped without a stated reason a person can read.
 src:
-- location: src/ogy/mutations.py#operation_patch
+- location: src/ogy/write/mutations.py#operation_patch
   revision: unknown
 because:
 - pain/silent-drops

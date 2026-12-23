@@ -3,7 +3,7 @@ kind: flow
 area: writes
 says: An ogy write takes the write lock in the Git directory before it changes a file.
 src:
-- location: src/ogy/storage_lock.py#acquire
+- location: src/ogy/storage/storage_lock.py#acquire
   revision: unknown
 steps:
 - id: lock

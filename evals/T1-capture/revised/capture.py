@@ -9,15 +9,15 @@ from typing import TYPE_CHECKING
 
 import any_yaml
 
-from ogy.checks import check
-from ogy.model import Value, literal_data, record_data
-from ogy.snapshot import Snapshot, load
-from ogy.transactions import preview_batch
+from ogy.check.checks import check
+from ogy.entries.model import Value, literal_data, record_data
+from ogy.storage.snapshot import Snapshot, load
+from ogy.write.transactions import preview_batch
 
 RETAINED = {"roles", "quota-fallback", "web-start-wait", "follow-up-deadline"}
 
 if TYPE_CHECKING:
-    from ogy.links import Finding
+    from ogy.effective.links import Finding
 
 
 def require(*, condition: bool, message: str) -> None:

@@ -13,7 +13,7 @@ proposal:
   chose: change-only
   why: The owner left it to the agent; one agent's naming question then stops no parallel task and the word cannot land first.
 src:
-- location: src/ogy/proposed_words.py#refuse_proposed_words
+- location: src/ogy/check/proposed_words.py#refuse_proposed_words
   revision: unknown
 because:
 - pain/agents-collide

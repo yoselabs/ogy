@@ -10,16 +10,16 @@ One architectural change: geometry is computed once, and paint and router read t
 
 | Stage | File | Runs |
 |---|---|---|
-| Bands, sizes from `u` | `src/bands.js` | constants, hysteresis `bandOf(scale, prev)` |
-| Wrap, text and shape emission | `src/core.js` (`wrapText`), `src/gen.js` | at table build only; every text is recorded in `CardGeom.texts` |
-| Card content per band (layout px, scaled by `u`) | `src/cards.js`, `src/kinds.js`, `src/frame.js`, `src/detail.js` | at table build only |
-| Geometry table `GEOM[band][node]`: sizes, parts, ports, border ports, texts, content | `src/geom.js` | once, before first paint |
-| Layout `LAYOUTS.product` | `src/layout.js` (29D's, gaps raised) | once |
-| Scene (`SPEC_ALL`, links -> `eNNN`) | `src/scene.js` | once |
-| Ends, sides, slots, roll-ups, pieces, hops, heads, labels | `src/ports.js`, `route.js`, `paths.js`, `routes.js`, `labels.js` | once per (layout, band), at boot |
-| Paint | `src/paint.js` | at boot and at a band change only; draws the table, measures nothing |
-| Camera, interaction | `src/camera.js`, `src/ui.js` | zoom/pan = `#vp` transform; hover/focus = classes only |
-| `window.__board`, `?defect=` | `src/board-api.js`, `src/defects.js` | |
+| Bands, sizes from `u` | `src/card/bands.js` | constants, hysteresis `bandOf(scale, prev)` |
+| Wrap, text and shape emission | `src/card/core.js` (`wrapText`), `src/card/gen.js` | at table build only; every text is recorded in `CardGeom.texts` |
+| Card content per band (layout px, scaled by `u`) | `src/card/cards.js`, `src/card/kinds.js`, `src/card/frame.js`, `src/card/detail.js` | at table build only |
+| Geometry table `GEOM[band][node]`: sizes, parts, ports, border ports, texts, content | `src/card/geom.js` | once, before first paint |
+| Layout `LAYOUTS.product` | `src/route/layout.js` (29D's, gaps raised) | once |
+| Scene (`SPEC_ALL`, links -> `eNNN`) | `src/data/scene.js` | once |
+| Ends, sides, slots, roll-ups, pieces, hops, heads, labels | `src/route/ports.js`, `route/route.js`, `route/paths.js`, `route/routes.js`, `card/labels.js` | once per (layout, band), at boot |
+| Paint | `src/card/paint.js` | at boot and at a band change only; draws the table, measures nothing |
+| Camera, interaction | `src/app/camera.js`, `src/app/ui.js` | zoom/pan = `#vp` transform; hover/focus = classes only |
+| `window.__board`, `?defect=` | `src/app/board-api.js`, `src/app/defects.js` | |
 
 - Zoom inside a band is one `transform` on `#vp`. Text is laid out at the band's lowest zoom with the 11 px floor (`11u` world) and scales with the zoom. A band change swaps `g.content` per card, the edge layer and the label layer with a 150 ms cross-fade (`settled()` resolves after it; one `.content.live` per card afterwards).
 - A card keeps one world rectangle in all bands (the richest band decides its height; a word that cannot break widens the card, cap 480).
@@ -48,16 +48,16 @@ head tip, path start and row spans: **max error 0.00 px at every zoom** (46 arro
 
 Build: `node build.mjs --stage=B` gives `lab30b-standalone.html` (stage A still builds the same tree). What 30B changed:
 
-- **One wrap, the shelf-tested one.** `wrap/wrap.js` (balanced: fewest lines, then even lines; breaks only at spaces and after hyphens) is inlined by `build.mjs` as `WRAP`; `core.js` `wrapText` is a thin adapter over it (no font is lowered: `minPx = px`; a word wider than the line widens it up to 480 world; beyond that the word is ellipsised and the text carries `data-trunc="1"`). It runs at table build only (`COUNT.wrap`); the geometry hashes of `nodes()` and of the routes of all five bands are identical before and after the swap.
+- **One wrap, the shelf-tested one.** `wrap/wrap.js` (balanced: fewest lines, then even lines; breaks only at spaces and after hyphens) is inlined by `build.mjs` as `WRAP`; `card/core.js` `wrapText` is a thin adapter over it (no font is lowered: `minPx = px`; a word wider than the line widens it up to 480 world; beyond that the word is ellipsised and the text carries `data-trunc="1"`). It runs at table build only (`COUNT.wrap`); the geometry hashes of `nodes()` and of the routes of all five bands are identical before and after the swap.
 - **Names in every band.** Names band: title only at 11u (55 world, 11 px at 20 %), balanced; map, flow, detail: the card or frame header title (14 px layout, never cut). Every text on the page is >= 10.95 px at its band's lowest zoom (`shots/floor.mjs` lists the offenders; none).
-- **Areas band rule (documented, not hidden).** Area frames carry their titles (11u = 220 world). A card shows its own name only if its title, wrapped at 220 world, fits inside the card with 8u side padding (`genAreas` in `geom.js`). Of 37 cards one (Borrow, 1270 x 536) does. A 330-wide card has 10 world units of inner width at that size; 11 px is the floor, so the other 36 are outlines with no name at the Areas band. **C7 therefore cannot pass at `areas@lo` and `areas@hi` for those 36 cards** without a smaller font, a title outside the outline, a wider card (C4) or dropping `g.card` at Areas; none of these is done. See the report of bead ogy-uvd.7.
+- **Areas band rule (documented, not hidden).** Area frames carry their titles (11u = 220 world). A card shows its own name only if its title, wrapped at 220 world, fits inside the card with 8u side padding (`genAreas` in `card/geom.js`). Of 37 cards one (Borrow, 1270 x 536) does. A 330-wide card has 10 world units of inner width at that size; 11 px is the floor, so the other 36 are outlines with no name at the Areas band. **C7 therefore cannot pass at `areas@lo` and `areas@hi` for those 36 cards** without a smaller font, a title outside the outline, a wider card (C4) or dropping `g.card` at Areas; none of these is done. See the report of bead ogy-uvd.7.
 - **Fit floor.** `fit()` and the scenes never go below the Names band's lo (0.20) and pick their band from the scale alone (no hysteresis memory), so Fit is `names`. The board is 11690 x 6035 world, 2338 x 1207 px at 0.20: it does not fit 1440 x 1000. An axis that does not fit starts at the board's top-left (the first area title is seen), so Fit shows about 60 % x 83 % of the board and the owner pans. The 30A claim that "everything fits at Fit" is stale. The strategy's other wish, a bigger board fitting at the Areas band, is not what Fit does here (contract scene 1: clamped to names lo).
 - **First paint bug fixed** (found by C7): the `still` class of the first paint was removed when the settle timer fired, which restarted the fade-in at opacity 0 and left titles at half opacity at the first band. `still` now goes only when the content is swapped out.
 - Not done in 30B: the real-KB and synthetic data sets were not built or run (the A* router needs minutes on 288 to 365 cards); `ogy-kb` and `synthetic` standalone files do not exist yet.
 
 ## 30D: hats and lenses (bead ogy-uvd.11)
 
-Build: `node build.mjs --stage=D` gives `lab30d-standalone.html` (D includes B and C). New files: `src/hats.js` (hats, landing rule, chips, ghost, `__board` hooks), `src/joined.js` (Joined layout, route index), `src/lenses.js` (lenses, bar, panel), `src/style-hats.css`. `perspectives/perspectives.js` is inlined as `PERSP` (export stripped); it is the only source of the hats' kinds and links. Hooks in existing files are one-liners (`HATS_ON`, `LT`, `ROUTES[VIEW.layout]`, `hasLive`, `cardHtml`, `areaText`).
+Build: `node build.mjs --stage=D` gives `lab30d-standalone.html` (D includes B and C). New files: `src/app/hats.js` (hats, landing rule, chips, ghost, `__board` hooks), `src/app/joined.js` (Joined layout, route index), `src/app/lenses.js` (lenses, bar, panel), `src/page/style-hats.css`. `perspectives/perspectives.js` is inlined as `PERSP` (export stripped); it is the only source of the hats' kinds and links. Hooks in existing files are one-liners (`HATS_ON`, `LT`, `ROUTES[VIEW.layout]`, `hasLive`, `cardHtml`, `areaText`).
 
 - **Hats** (buttons, keys 1 to 5, `__board.hat(name)`): `kinds` choose which top cards are drawn (removed from the DOM, not hidden); `links` choose how each link lands. One scene is routed for all hats (a field is routed when some hat draws it as arrow or roll-up); a hat shows the routes that carry at least one of its links, with `data-members` listing only its links. A link lands once: an `.edge` (or roll-up member), a `.link-chip` (a dot in a pill under the hosting card; hover names the other end), or a `.ql-link` (the quick look lists every link the canvas does not draw: it reads `SCENE.edges`, which the hat redefines as "drawn or chipped"). Links between areas (`unlike`) are chips under the area title. Rule: arrow, roll-up or inner with both cards drawn and a route: edge; same card or no route: chip (inner: quick look); chip mode with one card drawn: chip; otherwise quick look. `?defect=drop-field:serves` drops that field from edges, chips and quick look.
 - **Layouts**: Product (as before) and Joined (software lane under each workflow row for the software that serves or performs its steps; the rest in a "not tied to a step" block under the product area). Each is built once with its five route tables. Product is built at boot; Joined at the first switch to design, build or operate (about 2.3 s, once; `__board.warm()` does it ahead). All of `all` and business use Product (my reading, below).
@@ -69,7 +69,7 @@ My readings, not the contract's: `all` uses Product, not the Joined layout the p
 
 ## Not done / known gaps
 
-- **Lane assignment is channel routing** (`src/channels.js`, replaces the old nudge): A* picks the corridors, then every interior run gets a track (pitch 24u, down to 12u when the corridor is tight); joins on a frame side are one per part, in the order of their ports; ports on one side keep max(24, 12u) apart; twin inner pieces share one shape. Where a corridor could not hold its runs the layout gaps were raised (G 1000, WFGAP 800). C8 passes on the tool library at 1440x1000 and 1024x700.
+- **Lane assignment is channel routing** (`src/route/channels.js`, replaces the old nudge): A* picks the corridors, then every interior run gets a track (pitch 24u, down to 12u when the corridor is tight); joins on a frame side are one per part, in the order of their ports; ports on one side keep max(24, 12u) apart; twin inner pieces share one shape. Where a corridor could not hold its runs the layout gaps were raised (G 1000, WFGAP 800). C8 passes on the tool library at 1440x1000 and 1024x700.
 - Roll-up labels at Names are not drawn (the contract says no labels there); labels are placed once per (layout, band) but a few routes get none (no free straight stretch).
 - Routes are not pretty in dense places (the left margin of Borrow carries a bundle); crossings are minimised only by A* costs.
 - The `product` layout only; hats other than `all`, lenses, quick look, `joined` layout, real-KB and synthetic data sets, the `qa/` harness: stages 30B to 30E and bead .5.
@@ -78,4 +78,4 @@ My readings, not the contract's: `all` uses Product, not the Joined layout the p
 
 ## Files
 
-`build.mjs`, `src/` (modules above, `body.html`, `head.html`, `style.base.css`, `style.29d.css`, `style.css`, `data.js` and `extras.js` from lab 29D), `shots/` (`cdp.mjs`, `selfcheck.mjs`, `selfcheck2.mjs`, `snap.mjs`, `dbg.mjs` are the builder's probes; `current/*.png` are the screenshots looked at: Fit, Lend/Borrow/Lend tools at about 26 %, Borrow at 100 %, 127 %, 134 % and 143 %, Areas).
+`build.mjs`, `src/` (modules above, `page/body.html`, `page/head.html`, `page/style.base.css`, `page/style.29d.css`, `page/style.css`, `data/data.js` and `data/extras.js` from lab 29D), `shots/` (`cdp.mjs`, `selfcheck.mjs`, `selfcheck2.mjs`, `snap.mjs`, `dbg.mjs` are the builder's probes; `current/*.png` are the screenshots looked at: Fit, Lend/Borrow/Lend tools at about 26 %, Borrow at 100 %, 127 %, 134 % and 143 %, Areas).
