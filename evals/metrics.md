@@ -1783,7 +1783,7 @@ tool pin checkpoint. The existing S3 browser checker failed exact DOM address in
 
 S3 stage 2 board data (2026-11-22, ogy-ful.26) is untested as an agent eval.
 HTTP regression and Chromium inventory/state assertions measure the implementation;
-no agent comparison ran and no capture metric changed. See docs/board-data.md.
+no agent comparison ran and no capture metric changed.
 
 | Metric | Definition | Evals | What happened | Status | Lesson |
 |---|---|---|---|---|---|

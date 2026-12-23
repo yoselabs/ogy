@@ -302,7 +302,7 @@ const DEFECT={name:DEFECT_NAME,rerouteOnWheel:DEFECT_NAME==='reroute-on-wheel',h
  clearSelectionOnHat:DEFECT_NAME==='clear-selection-on-hat',panelFixedDetail:DEFECT_NAME==='panel-fixed-detail',dropField:DEFECT_NAME.startsWith('drop-field:')?DEFECT_NAME.slice(11):null};
 // C5: every wheel step re-routes: the arrow paths are rebuilt with a corner radius that follows the zoom, so their `d` changes inside a band
 function defectReroute(){COUNT.route++;const u=BAND[VIEW.band].u,k=VIEW.camera.scale;
- for(const id in ROUTES.product[VIEW.band]){const r=ROUTES.product[VIEW.band][id];if(r.failed)continue;
+ for(const id in ROUTES[VIEW.layout][VIEW.band]){const r=ROUTES[VIEW.layout][VIEW.band][id];if(r.failed)continue;
   r.pieces.forEach((pc,i)=>{const d=pathD(pc,u*(0.8+0.1*k),i===r.pieces.length-1?r.head.base:null);for(const el of vp.querySelectorAll(`.edges.live .edge-body[data-edge="${id}"][data-piece="${pc.kind}"]`))el.setAttribute('d',d)})}}
 // C15: every wheel step re-wraps text and re-measures geometry
 function defectRewrap(){const b=blocks[0];wrapText(title(b.n),b.w-2*NAMES_PAD,NAMES_PX,700);COUNT.geom++;COUNT.layout++;COUNT.route++;COUNT.label++}
@@ -935,13 +935,17 @@ function layoutWorld(){COUNT.layout++;
  for(const b of blocks){b.x=Math.round(b.x);b.y=Math.round(b.y)}}
 // ---- the Layout table (world): one per layout id; never depends on zoom, hover or selection ----
 function buildLayouts(){layoutWorld();const L={rect:Object.fromEntries(blocks.map(b=>[b.id,{x:b.x,y:b.y,w:b.w,h:b.h}])),areas:AREAS.map(a=>({...a})),areaTxt:{}};
- for(const band of BAND_IDS){const u=BAND[band].u,px=11*u,pad=8*u;L.areaTxt[band]=L.areas.map(a=>{const ls=wrapText(a.title,a.w-2*pad,px,700),w=Math.max(...ls.map(l=>tw(l,px,700)));
-  return{id:a.id,lines:ls,x:a.x+pad,y:a.y+pad+px,px,lh:px*1.25,src:a.title,rect:{x:a.x+pad,y:a.y+pad,w,h:ls.length*px*1.25}}})}
- LAYOUTS.product=L;return L}
+ areaText(L);
+ LT.product=L;return L}
+function areaText(L){for(const band of BAND_IDS){const u=BAND[band].u,px=11*u,pad=8*u;L.areaTxt[band]=L.areas.map(a=>{const ls=wrapText(a.title,a.w-2*pad,px,700),w=Math.max(...ls.map(l=>tw(l,px,700)));
+  return{id:a.id,lines:ls,x:a.x+pad,y:a.y+pad+px,px,lh:px*1.25,src:a.title,rect:{x:a.x+pad,y:a.y+pad,w,h:ls.length*px*1.25}}})}}
 const areaTitleRects=(L,band)=>L.areaTxt[band].map(t=>t.rect);
 
 // ===== perspective stage: PerspectiveSpec (data) -> Scene (CONTRACT section 1). 30A ships only the hat `all`. =====
-const SPEC_ALL={hat:'all',layout:'product',
+// 30D: one scene for every hat: a field is routed when some hat draws it as an arrow or roll-up; each hat then shows its own subset (hats.js)
+const EFFECT_WORDS=['create','write','delete','tell','transition'];
+const SPEC_UNION=typeof PERSP==='undefined'?null:(()=>{const links={};for(const f of PERSP.FIELDS)links[f]=Object.values(PERSP.SPECS).some(s=>{const m=s.links[f];return m==='arrow'||m==='rollup'})?'arrow':'chip';links.then='inner';links.chose='quicklook';for(const f of EFFECT_WORDS)links[f]='arrow';return{hat:'all',layout:'product',kinds:{},links,cardItems:{},colourBy:'kind',greyWhen:null,lenses:[]}})();
+const SPEC_ALL=SPEC_UNION||{hat:'all',layout:'product',
  kinds:{workflow:'card',capability:'card',handler:'card',step:'row',case:'row',option:'hidden'},
  links:{realizes:'arrow',for:'arrow',actor:'arrow',calls:'arrow',covers_ends:'arrow',event:'arrow',shows:'arrow',serves:'arrow',performs:'arrow',uses:'arrow',satisfies:'arrow',constrains:'arrow',accepts:'arrow',allows:'arrow',includes:'arrow',default:'arrow',schedule:'arrow',after:'arrow',max:'arrow',sets:'arrow',
   create:'arrow',write:'arrow',delete:'arrow',tell:'arrow',transition:'arrow',then:'inner',chose:'quicklook',start:'chip',because:'chip',to:'chip',from:'chip',of:'chip',offers:'chip',reads:'chip'},
@@ -959,9 +963,11 @@ function buildScene(spec){const nodes=blocks.map(b=>({id:b.id,kind:b.n.kind,pare
   edges.push({id:'e'+String(i).padStart(3,'0'),from:l.s,to:l.t,field:l.f,fromNode:a,toNode:b,facts:[{s:l.s,t:l.t,f:l.f}],mode:a===b||mode==='inner'?'inner':'arrow'})});
  return{nodes,edges,skipped,links}}
 const SCENE=buildScene(SPEC_ALL);
+if(DEFECT.dropField)SCENE.links=SCENE.links.filter(l=>l.f!==DEFECT.dropField);// ?defect=drop-field:<word>: the field is lost everywhere, so C14 must name it
 
 // ===== ports: resolve an edge end by the fallback chain row -> step slot -> card on the BAND's table, pick sides, assign slots (CONTRACT section 4) =====
-const LAYOUTS={};// LAYOUTS.product = {rect:{node:{x,y,w,h}}, areas:[...]}
+const LT={};// LT.product, LT.joined = {rect:{node:{x,y,w,h}}, areas:[...]}: the layout tables, one per layout id
+const LAYOUTS={get product(){return LT[VIEW.layout]||LT.product}};// the layout on screen (30D: readers that know one layout keep working)
 const OPP={E:'W',W:'E',N:'S',S:'N'},DIRV={E:[1,0],W:[-1,0],N:[0,-1],S:[0,1]};
 const slotOffset=(k,pp=PITCH)=>k===0?0:(k%2?1:-1)*Math.ceil(k/2)*pp;
 const slotParts=(part)=>{const m=/^(step|end)\/[^/]+/.exec(part);return m?m[0]:null};
@@ -1259,7 +1265,7 @@ function placeJoins(atts,PITCH){const groups={};
   for(let pass=0;pass<3;pass++){let last=-1e9;for(const it of items){if(it.fixed){it.v=it.d;last=it.d;continue}it.v=Math.max(it.v,lo,last+PITCH);last=it.v}
    let nxt=1e9;for(let i=items.length-1;i>=0;i--){const it=items[i];if(it.fixed){nxt=it.d;continue}it.v=Math.min(it.v,hi,nxt-PITCH);nxt=it.v}}
   for(const it of items){if(it.fixed)continue;const v=snapEven(it.v);for(const a of it.l){a.pt=h?[a.pt[0],v]:[v,a.pt[1]];const inn=a.innerRef;if(it.face&&v>=it.lo-1&&v<=it.hi+1)inn.pt=h?[inn.pt[0],v]:[v,inn.pt[1]]}}}}
-function computeRoutes(lid,band){COUNT.route++;const L=LAYOUTS[lid],u=BAND[band].u,S=SZ(u),hasParts=band==='flow'||band==='detail';
+function computeRoutes(lid,band){COUNT.route++;const L=LT[lid],u=BAND[band].u,S=SZ(u),hasParts=band==='flow'||band==='detail';
  if(band==='areas')return areaRoutes(L,u);
  const cards=blocks.map(b=>({id:b.id,...L.rect[b.id]})),items=[];
  for(const e of SCENE.edges){if(e.mode==='inner'&&!hasParts)continue;
@@ -1338,7 +1344,7 @@ function areaRoutes(L,u){const S=SZ(u),areas=L.areas,aid=n=>N[n]?.area,groups=ne
 // ===== labels: placed ONCE per (layout, band), on a straight stretch of the route, clear of cards, titles, other labels and other routes =====
 const hitR=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
 const segRect=(s,pad)=>({x:Math.min(s.a[0],s.b[0])-pad,y:Math.min(s.a[1],s.b[1])-pad,w:Math.abs(s.a[0]-s.b[0])+2*pad,h:Math.abs(s.a[1]-s.b[1])+2*pad});
-function placeLabels(lid,band,routes){COUNT.label++;if(band==='names')return;const L=LAYOUTS[lid],u=BAND[band].u,S=SZ(u),ids=Object.keys(routes).filter(i=>!routes[i].failed);
+function placeLabels(lid,band,routes){COUNT.label++;if(band==='names')return;const L=LT[lid],u=BAND[band].u,S=SZ(u),ids=Object.keys(routes).filter(i=>!routes[i].failed);
  const solid=[...blocks.map(b=>L.rect[b.id]),...areaTitleRects(L,band)],placed=[];
  const allSegs=ids.flatMap(id=>routes[id].pieces.flatMap(pc=>segs(pc.pts).map(s=>({id,s}))));
  const order=[...ids].sort((a,b)=>lenOf(routes[a].pieces.flatMap(p=>p.pts))-lenOf(routes[b].pieces.flatMap(p=>p.pts)));
@@ -1357,7 +1363,8 @@ function placeLabels(lid,band,routes){COUNT.label++;if(band==='names')return;con
 
 // ===== paint: draws what the tables say, nothing else. No measuring, no wrapping, no routing. A band change swaps content with a 150 ms cross-fade; zoom inside a band is the transform of #vp only. =====
 const vp=document.getElementById('vp'),stageEl=document.getElementById('stage');
-const VIEW={camera:{scale:.3,tx:0,ty:0},band:null,hat:'all',lens:null,hover:null,selection:null,pinned:null};
+var HATS_ON=false;// stage 30D (hats.js) sets it; the hooks below are no-ops in A to C
+const VIEW={camera:{scale:.3,tx:0,ty:0},band:null,hat:'all',layout:'product',lens:null,hover:null,selection:null,pinned:null};
 let INFO={},FADE_MS=150,_settle=null,_waiters=[],_pending=false;
 const a_=(k,v)=>` ${k}="${esc(v)}"`;
 const ptsAttr=pts=>pts.map(p=>p.map(f2).join(',')).join(' ');
@@ -1376,21 +1383,24 @@ function labelHtml(id,r,u){const l=r.label;if(!l)return'';const S=SZ(u);
  return `<g class="label"${a_('data-edge',id)}><rect class="chip" x="${l.x}" y="${l.y}" width="${l.w}" height="${l.h}" rx="${f2(S.chipH/3)}" style="stroke:${r.col}"/><text class="chip-text" x="${f2(l.x+l.w/2)}" y="${f2(l.y+l.h/2+S.chipText*.35)}" text-anchor="middle" font-size="${f2(S.chipText)}" style="font-size:${f2(S.chipText)}px;fill:${r.col}">${esc(l.text)}</text></g>`}
 function areaContent(L,band){return L.areaTxt[band].map(t=>`<text class="txt area-title" data-node="${esc(t.id)}" data-part="card" data-role="title" data-src="${esc(t.src)}" data-lines="${t.lines.length}" x="${f2(t.x)}" y="${f2(t.y)}" font-size="${f2(t.px)}" style="font-size:${f2(t.px)}px;font-weight:700;fill:#4a5163">`+t.lines.map((l,i)=>`<tspan x="${f2(t.x)}" y="${f2(t.y+i*t.lh)}">${esc(l)}</tspan>`).join('')+'</text>')}
 // the nodes that exist for the whole session: area frames, card groups with their outlines
+function areaHtml(a){return `<g class="area"${a_('data-area',a.id)}><rect class="area-outline"${a_('data-node',a.id)} data-part="card" x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" rx="${RAD}" vector-effect="non-scaling-stroke"/><g class="area-slot"></g></g>`}
 function initPaint(){const L=LAYOUTS.product;let ar='',cd='';
- for(const a of L.areas)ar+=`<g class="area"${a_('data-area',a.id)}><rect class="outline area-outline"${a_('data-node',a.id)} data-part="card" x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" rx="${RAD}" vector-effect="non-scaling-stroke"/><g class="area-slot"></g></g>`;
- for(const b of blocks){const r=L.rect[b.id],i=INFO[b.id];
-  cd+=`<g class="card${i.frame?' frame':''}"${a_('data-node',b.id)}${a_('data-kind',b.n.kind)} transform="translate(${r.x},${r.y})"><rect class="outline"${a_('data-node',b.id)} data-part="card" x="0" y="0" width="${r.w}" height="${r.h}" rx="${RAD}" style="fill:${i.fill};stroke:${i.stroke}" vector-effect="non-scaling-stroke"/></g>`}
- vp.innerHTML=`<g id="g-areas">${ar}</g><g id="g-cards">${cd}</g><g id="g-edges"></g><g id="g-labels"></g>`}
+ for(const a of L.areas)ar+=areaHtml(a);
+ for(const b of blocks)cd+=cardHtml(b,L.rect[b.id]);
+ vp.innerHTML=`<g id="g-areas">${ar}</g><g id="g-cards">${cd}</g><g id="g-lens"></g><g id="g-edges"></g><g id="g-labels"></g><g id="g-chips"></g>`}
+function cardHtml(b,r){const i=INFO[b.id];
+ return `<g class="card${i.frame?' frame':''}"${a_('data-node',b.id)}${a_('data-kind',b.n.kind)} transform="translate(${r.x},${r.y})"><rect class="outline"${a_('data-node',b.id)} data-part="card" x="0" y="0" width="${r.w}" height="${r.h}" rx="${RAD}" style="fill:${i.fill};stroke:${i.stroke}" vector-effect="non-scaling-stroke"/></g>`}
 function swap(parent,html,cls,band,first){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class',cls+(first?' live still':' live'));g.setAttribute('data-band',band);g.innerHTML=html;
  for(const o of [...parent.children])if(o.classList.contains(cls.split(' ')[0])&&o.classList.contains('live')){o.classList.remove('live','still');o.classList.add('out')}
  parent.appendChild(g)}
-function paintBand(band,first=false){COUNT.paint++;const L=LAYOUTS.product,u=BAND[band].u,routes=ROUTES.product[band];
+function paintBand(band,first=false){COUNT.paint++;const L=LAYOUTS.product,u=BAND[band].u,routes=ROUTES[VIEW.layout][band];
  for(const o of vp.querySelectorAll('.out'))o.remove();
- for(const g of vp.querySelectorAll('g.card'))swap(g,contentHtml(g.dataset.node,band),'content',band,first);
- const ga=vp.querySelectorAll('g.area'),AC=areaContent(L,band);L.areas.forEach((a,i)=>swap(ga[i].querySelector('.area-slot'),AC[i],'content',band,first));
- const ids=Object.keys(routes).filter(k=>!routes[k].failed);
- swap(vp.querySelector('#g-edges'),ids.map(i=>edgeHtml(i,routes[i])).join(''),'edges',band,first);
+ for(const g of vp.querySelectorAll('g.card'))if(!(HATS_ON&&hasLive(g,band)))swap(g,contentHtml(g.dataset.node,band),'content',band,first);
+ const AC=areaContent(L,band);L.areas.forEach((a,i)=>{const ga=vp.querySelector(`g.area[data-area="${a.id}"]`);if(ga&&!(HATS_ON&&hasLive(ga.querySelector('.area-slot'),band)))swap(ga.querySelector('.area-slot'),AC[i],'content',band,first)});
+ const ids=HATS_ON?hatRouteIds(band):Object.keys(routes).filter(k=>!routes[k].failed),rt=i=>HATS_ON?hatRoute(routes[i],band):routes[i];
+ swap(vp.querySelector('#g-edges'),ids.map(i=>edgeHtml(i,rt(i))).join(''),'edges',band,first);
  swap(vp.querySelector('#g-labels'),ids.map(i=>labelHtml(i,routes[i],u)).join(''),'labels',band,first);
+ if(HATS_ON)hatLayers(band,first);
  vp.dataset.band=band;clearTimeout(_settle);
  _pending=true;_settle=setTimeout(()=>{for(const o of vp.querySelectorAll('.out'))o.remove();_pending=false;const w=_waiters;_waiters=[];w.forEach(f=>f())},first?0:FADE_MS+20);
  if(typeof applyFocus==='function')applyFocus()}
@@ -1431,7 +1441,7 @@ let _readyRes;const READY=new Promise(r=>_readyRes=r);
 window.__board={version:1,stage:STAGE==='A'?'30A':'30'+STAGE,ready:READY,
  setScale,setCamera,getCamera,band:()=>VIEW.band,bands:BANDS.map(({id,lo,hi,L,u,px})=>({id,lo,hi,L,u,px})),settled,
  nodes:()=>[...LAYOUTS.product.areas.map(a=>({id:a.id,kind:'area',parent:null,rect:{x:a.x,y:a.y,w:a.w,h:a.h}})),...blocks.map(b=>({id:b.id,kind:b.n.kind,parent:b.n.area,rect:{...LAYOUTS.product.rect[b.id]}}))],
- routes:()=>ROUTES.product[VIEW.band],geom:band=>({...GEOM[band||VIEW.band],...areaGeom()}),
+ routes:()=>ROUTES[VIEW.layout][VIEW.band],geom:band=>({...GEOM[band||VIEW.band],...areaGeom()}),
  scene(name){if(PENDING[name])return{pending:PENDING[name]};const f=SCENES[name];if(!f)return{error:'unknown scene '+name};
   clearAll();VIEW.hat='all';VIEW.lens=null;setCamera(f(),true);return state()},
  hat(h){if(h!==undefined){VIEW.hat=h;if(DEFECT.clearSelectionOnHat)clearAll()}return VIEW.hat},
@@ -1562,7 +1572,7 @@ Object.defineProperty(window.__board,"pinned",{get:()=>QL.pin});
 const BOOT_MS={};
 {const t0=performance.now();INFO=buildGeom();BOOT_MS.geom=Math.round(performance.now()-t0);
  const t1=performance.now();buildLayouts();BOOT_MS.layout=Math.round(performance.now()-t1);
- const t2=performance.now();for(const band of BAND_IDS){const t=performance.now();ROUTES.product??={};ROUTES.product[band]=computeRoutes('product',band);placeLabels('product',band,ROUTES.product[band]);BOOT_MS[band]=Math.round(performance.now()-t)}BOOT_MS.routes=Math.round(performance.now()-t2);
+ const t2=performance.now();for(const band of BAND_IDS){const t=performance.now();ROUTES.product??={};ROUTES.product[band]=computeRoutes('product',band);placeLabels('product',band,ROUTES.product[band]);if(typeof indexRoutes==='function')indexRoutes('product',band);BOOT_MS[band]=Math.round(performance.now()-t)}BOOT_MS.routes=Math.round(performance.now()-t2);
  initPaint();bindUi();
  const hashScene=(location.hash.match(/scene=([\w-]+)/)||[])[1];
  const cam=hashScene&&SCENES[hashScene]?SCENES[hashScene]():fitCamera();
