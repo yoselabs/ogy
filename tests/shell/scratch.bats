@@ -1,7 +1,7 @@
 load common
 
 setup() {
-	real_just=$(command -v just) # before `hermetic` puts the stub `just` first
+	real_just=$ROOT/.venv/bin/just # the locked one: a mise shim of `just` on PATH would run `hermetic`'s stub
 	hermetic
 	export SCRATCH_ROOT="$BATS_TEST_TMPDIR/scratch"
 }
