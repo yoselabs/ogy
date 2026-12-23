@@ -510,8 +510,9 @@ def test_dangling_reference_is_agent_repair():
 @pytest.mark.parametrize("command", ["check", "show"])
 def test_loader_integrity_diagnostic_carries_metadata(tmp_path, capsys, command):
     """ogy-3eqp: both commands render loader refusals through structured findings."""
-    (tmp_path / "broken.yml").write_text("[broken")
-    args = [command, *(["flow/launch"] if command == "show" else []), str(tmp_path)]
+    (tmp_path / "entries").mkdir()
+    (tmp_path / "entries" / "broken.yml").write_text("[broken")
+    args = [command, *(["flow/launch"] if command == "show" else []), str(tmp_path / "entries")]
     assert run(args) == 3
     assert " | category: integrity | snapshot: . | responsible: agent | next: " in capsys.readouterr().err
 

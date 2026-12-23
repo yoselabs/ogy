@@ -152,8 +152,9 @@ def test_loaded_choice_is_never_presented_as_receipt_verified(monkeypatch, capsy
 
 def test_integrity_outside_closure_still_refuses_claim(tmp_path, capsys):
     """Given corrupt unrelated input, no scoped readiness claim promises a trustworthy base."""
-    (tmp_path / "bad.yml").write_text("kind: invalid\n")
-    assert cli.run(["check", str(tmp_path), "--ready", "flow/launch"]) == 3
+    (tmp_path / "entries").mkdir()
+    (tmp_path / "entries" / "bad.yml").write_text("kind: invalid\n")
+    assert cli.run(["check", str(tmp_path / "entries"), "--ready", "flow/launch"]) == 3
     assert "trustworthy base" in capsys.readouterr().err
 
 
