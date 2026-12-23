@@ -6,7 +6,7 @@ Run (from the repo root; reads a KB folder, never writes to it):
     uv run python -I docs/design/board/labs/lab30/data/extract.py tests/fixtures/tool-library/docs/kb tool.json
     ... add `--js DIR` to also write DIR/data.js (`const D=...`) and DIR/extras.js (`const XN=..,XE=..,X=..;`) for a lab build.
 
-Source of every fact: `ogy.inspect.inspect` (entries, parts, relations: docs/board-data.md) and `ogy.web.standing.standing`
+Source of every fact: `ogy.inspect.inspect` and `ogy.web.standing.standing`
 (the computed work rows and decision states behind /api/standing). Nothing is read from YAML by hand.
 Output JSON: {"D": {nodes, edges, areas}, "XN": [principle nodes], "XE": [because/sets edges], "X": {address: extras}, "meta": {...}}.
 """
