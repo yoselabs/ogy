@@ -69,6 +69,6 @@ def projected_entries(snapshot: Snapshot, predecessor: str, targets: set[str], i
             entries.pop(target, None)
     projected = snapshot.derive(entries, targets)
     remaining = tuple(answer for answer in effective_answers(snapshot) if answer.id != predecessor)
-    for owner, option in reconstruct_options(remaining, fields):
+    for owner, option in reconstruct_options(remaining, fields, only_setting=True):
         projected = option_snapshot(projected, option, owner)
     return projected

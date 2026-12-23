@@ -100,6 +100,8 @@ def execute(
         text = f"{error}\n" if usage or isinstance(error, BusyError) else f"repository unavailable: {target.repo}: {error}\n"
         raise refusal(2 if usage else 3, text + unbuilt) from error
     out.write("".join(notice + "\n" for notice in snapshot.recovery_notices))
+    if snapshot.errors and all(e.missing_root for e in snapshot.errors):
+        raise refusal(3, "".join(f"{e.text}\n" for e in snapshot.errors) + unbuilt)
     if snapshot.errors:
         print_findings(
             (Finding(Rule.LOAD_ERROR, e.subject, e.text, field_path=e.field_path, snapshot=snapshot.context) for e in snapshot.errors),

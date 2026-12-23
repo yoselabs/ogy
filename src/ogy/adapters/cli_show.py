@@ -136,7 +136,9 @@ class Show:
             del baseline
             if view == "diff":
                 return diff_command(out, snapshot, where_to, str(against))
-            text = render(snapshot, view, address, where)
+            # show only reads: every projection indexes just what it changes, not the whole base again per decision
+            with snapshot.trusted_index() as indexed:
+                text = render(indexed, view, address, where)
             out.write(f"not found: {address}\n" if text is None else text)
             return 4 if text is None else 0
 

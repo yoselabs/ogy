@@ -33,6 +33,7 @@ from ogy.events.history_keys import HISTORY_DIRECTORY
 from ogy.events.reservations import removed_identities
 from ogy.storage.git_reader import GitError, RevisionReader, containing_repository, head_event_files, repository_path, repository_root
 from ogy.storage.path_inspection import (
+    MissingRootError,
     base_path,
     classify_root,
     discovery_error,
@@ -68,6 +69,7 @@ class LoadError:
     text: str
     field_path: str = ""
     subject_collision: bool = False
+    missing_root: bool = False
 
 
 @dataclass
@@ -210,6 +212,9 @@ def load_locked(
         if revision == "." and recover:
             snapshot.recovery_notices = recover_publication(root)
         files = snapshot_files(root, revision, snapshot, bootstrap=bootstrap)
+    except MissingRootError as error:
+        snapshot.errors.append(LoadError(str(root), str(error), missing_root=True))
+        return snapshot
     except (OSError, UnicodeError, ValueError, GitError, any_yaml.YAMLError) as error:
         snapshot.errors.append(LoadError(str(root), str(error)))
         return snapshot
