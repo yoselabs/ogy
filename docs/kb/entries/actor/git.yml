@@ -3,6 +3,8 @@ kind: actor
 area: storage
 says: Git holds the knowledge base and its history, and its Git directory holds ogy's local working state, the write lock and the review rounds.
 src:
-- location: src/ogy/source.py#GitSource
+- location: src/ogy/git_reader.py#RevisionReader
+  revision: unknown
+- location: src/ogy/storage_lock.py#acquire
   revision: unknown
 nature: program

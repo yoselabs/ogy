@@ -17,9 +17,9 @@ proposal:
   why: 'Source and rationale are two things; unknown reuses a wait ogy already has and keeps because honest. Close second: the sentence as reason, simpler but it blurs source and rationale.'
   heard: A decision mapped to nothing is a problem
 src:
-- location: src/ogy/requires.py#_heard_unknown
+- location: src/ogy/reasons.py#check_reasons
   revision: unknown
-- location: src/ogy/donow.py#relayed
+- location: src/ogy/model.py#scalar_matches
   revision: unknown
 applies_to:
 - term/decision

@@ -1,0 +1,49 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  flow/write-entries: a3cb037c5f717c740919477718201fd781c51091b08196f5b0d636b8c5e80946
+after:
+  flow/write-entries: a2248a499127dfcf7842c35573379905d8d509e787880e105086a8646de1d640
+base:
+  flow/write-entries:
+    id: write-entries
+    kind: flow
+    area: capture
+    says: An agent adds and changes entries in one checked write that is made whole or not at all.
+    src:
+    - location: src/ogy/cli_put.py#Put.put
+      revision: unknown
+    because:
+    - pain/hand-edits-break-the-kb
+    steps:
+    - id: put
+      who: actor/agent
+      does: The agent sends a batch of entries to add or change.
+      mode: choice
+      outcomes:
+      - id: put
+        label: Put
+        to:
+          step: flow/write-entries#steps/write
+    - id: write
+      who: unknown
+      does: ogy checks the batch and writes it whole or not at all.
+      to: flow/write-under-the-lock
+      mode: call
+      outcomes:
+      - id: written
+        label: Written
+        to:
+          complete: Every entry of the batch is added or changed, or none is.
+    entries:
+    - id: start
+      kind: start
+      source: actor/agent
+      to: flow/write-entries#steps/put
+follows:
+- event: b5ce1c2a2a674f8c89cfd4eed19e9e3b
+  target: flow/write-entries
+at: '2026-12-23T05:55:40.129251+00:00'
