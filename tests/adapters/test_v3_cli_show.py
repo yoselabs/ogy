@@ -17,3 +17,12 @@ def test_show_missing_address_exits_4(tmp_path, capsys):
 def test_show_refuses_unknown_flag(capsys):
     """Unknown flags fail argument parsing."""
     assert run(["show", "flow/launch", "--nonexistent"]) == 2
+
+
+def test_show_without_a_directory_says_it_was_not_found(tmp_path, capsys, monkeypatch):
+    """A directory that holds no entries/ is a wrong place, not a corrupt base: say so and say how to pass it."""
+    monkeypatch.chdir(tmp_path)
+    assert run(["show", "decision/one-write-path"]) == 3
+    err = capsys.readouterr().err
+    assert "was not found; pass the knowledge base directory" in err
+    assert "corrupt" not in err

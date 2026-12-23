@@ -16,6 +16,10 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
+class MissingRootError(ValueError):
+    """The entry directory is absent or not a directory: the caller named the wrong place, the base is not corrupt."""
+
+
 class InspectionError(ValueError):
     """Storage metadata could not establish presence or genuine absence."""
 
@@ -26,8 +30,11 @@ def classify_root(root: Path, *, bootstrap: bool) -> bool:
     if inspected is None and bootstrap:
         return False
     if inspected is None or not stat.S_ISDIR(inspected.st_mode):
-        message = "entry directory unavailable"
-        raise ValueError(message)
+        message = (
+            f"entry directory unavailable: {root} was not found; pass the knowledge base directory "
+            "(the one holding base.yml and entries/) as the last argument, for example `docs/kb`"
+        )
+        raise MissingRootError(message)
     return True
 
 

@@ -45,3 +45,16 @@ def test_review_indexes_only_what_a_projection_changes(tmp_path, monkeypatch, ca
     entries = len(snapshot.entries)
     options = sum(len(entry.options()) for entry in snapshot.entries.values())
     assert len(added) <= 3 * entries + 4 * options
+
+
+def test_show_indexes_only_what_a_projection_changes(tmp_path, monkeypatch, capsys):
+    """Showing one entry reuses the loaded index and replays only answers that set something: work stays near the size of the base."""
+    root = tmp_path / "entries"
+    snapshot = grown_shop(PAIRS)
+    persist_snapshot(root, snapshot)
+    added = counted(monkeypatch, Snapshot, "add")
+    assert run(["show", "decision/hold-policy", str(root)]) in {0, 4}
+    capsys.readouterr()
+    entries = len(snapshot.entries)
+    options = sum(len(entry.options()) for entry in snapshot.entries.values())
+    assert len(added) <= 3 * entries + 4 * options

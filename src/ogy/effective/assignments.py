@@ -215,7 +215,11 @@ def prescribed_options(snapshot: Snapshot) -> Iterator[tuple[str, Record]]:
     yield from projection(snapshot).options
 
 
-def reconstruct_options(answers: tuple[EffectiveAnswer, ...], fields: list[Prescription]) -> Iterator[tuple[str, Record]]:
+def reconstruct_options(
+    answers: tuple[EffectiveAnswer, ...], fields: list[Prescription], *, only_setting: bool = False
+) -> Iterator[tuple[str, Record]]:
+    """Each answer's surviving option. `only_setting`: skip the answers that set nothing, except the last (the replay then still ends
+    in a projection); replaying every answer of a large base per call is what made a read of one entry take minutes."""
     patches: dict[tuple[str, str], dict[str, Value]] = {(answer.id, answer.decision): {} for answer in answers}
     for item in fields:
         targets = patches.setdefault((item.answer, item.decision), {})
@@ -229,7 +233,10 @@ def reconstruct_options(answers: tuple[EffectiveAnswer, ...], fields: list[Presc
         if isinstance(current, dict):
             current[item.path[-1]] = {} if isinstance(item.value, dict) else item.value
     options = {answer.id: answer.option for answer in answers}
+    last = next(reversed(patches), None)
     for (answer, decision), targets in patches.items():
+        if only_setting and not targets and (answer, decision) != last:
+            continue
         yield decision, Record({"id": options[answer].text("id"), "sets": targets}, readonly=True)
 
 
