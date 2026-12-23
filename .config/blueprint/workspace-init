@@ -41,10 +41,14 @@ for candidate in .config/mise.lock mise.lock; do
     [ -f "$candidate" ] && lock=$candidate && break
 done
 uv_folder='.'
+node_folders=''  # the declared node folders: each with a pnpm-lock.yaml gets the install below
 
 # The marker lives in this worktree's own git dir: never committed, never shared with a sibling worktree.
 marker=$(git rev-parse --git-path blueprint-workspace-init)
 inputs=".config/blueprint/workspace-init $mise_config $lock $uv_folder/uv.lock $uv_folder/pyproject.toml .beads/config.yaml .config/pre-commit-config.yaml"
+for folder in $node_folders; do
+    inputs="$inputs $folder/pnpm-lock.yaml $folder/package.json"
+done
 stamp=$(for f in $inputs; do [ -f "$f" ] && cat "$f"; done | cksum)
 bead_db=0
 [ -d .beads/embeddeddolt ] && bead_db=1
@@ -91,6 +95,17 @@ if [ -f "$uv_folder/uv.lock" ]; then
     stage "uv sync" sh -c 'cd "$1" && uv sync --locked' sh "$uv_folder"
 fi
 
+# 3b. The node packages, by the same function the gate's install recipe runs: a fresh clone has none, every node step (lint, types,
+# test) needs them, and an install already running is waited for, not joined.
+
+install_in() ( cd "$1" && node_install "workspace-init: pnpm install $1" )
+for folder in $node_folders; do
+    if [ -f "$folder/pnpm-lock.yaml" ]; then
+        [ "$force" = 0 ] || rm -f "$folder/node_modules/.blueprint-install"
+        stage "pnpm install $folder" install_in "$folder"
+    fi
+done
+
 # 4. The backlog: bd refuses a .beads folder others can read, and its database is pulled from refs/dolt/data, not cloned.
 if [ -f .beads/config.yaml ]; then
     chmod 700 .beads
@@ -103,7 +118,15 @@ if [ -f .beads/config.yaml ]; then
         fi
     done
     if [ ! -d .beads/embeddeddolt ]; then
-        stage "bd bootstrap" env BD_DISABLE_METRICS=1 bd bootstrap --yes
+        # bootstrap appends `sync.remote` (a copy of git origin) to the committed config; bd keeps the remote in its database, so the
+        # file goes back to its own bytes, whether bootstrap succeeds or not.
+        bootstrap() (
+            before=$(mktemp)
+            cp .beads/config.yaml "$before"
+            trap 'cp "$before" .beads/config.yaml; rm -f "$before"' EXIT
+            BD_DISABLE_METRICS=1 bd bootstrap --yes
+        )
+        stage "bd bootstrap" bootstrap
     fi
     if ! BD_DISABLE_METRICS=1 bd list --all --limit 1 --json 2>/dev/null | grep -q '"id"'; then
         echo "workspace-init: warning: bd's database holds no bead after bootstrap, so beads-lint would pass on nothing." >&2
