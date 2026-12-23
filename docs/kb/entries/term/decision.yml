@@ -11,6 +11,3 @@ states:
 avoid:
 - settles
 - ?open
-src:
-- location: src/ogy/settle.py#Decision
-  revision: unknown

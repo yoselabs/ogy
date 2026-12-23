@@ -145,7 +145,10 @@ def dependency_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAn
 def reason_only_change(snapshot: Snapshot, event: Record, target: str, expected_ref: Value, current: Value) -> bool:
     """A cited whole entry whose only difference from its stored image is `because` or `src` is the same thing cited."""
     root = target.partition("#")[0]
-    image = event.child("before").value(root)  # the stored record's own fingerprint; the receipt's covers its effective view
+    # The stored record's own fingerprint; the receipt's covers its effective view. An answer holds an image only for what it wrote,
+    # so a cited entry it did not write falls back to the receipt's fingerprint (resolve raises when that is not stored content).
+    image = event.child("before").value(root)
+    image = image if isinstance(image, str) else expected_ref
     if target != root or not isinstance(image, str) or not isinstance(expected_ref, str) or not isinstance(current, dict):
         return False
     try:

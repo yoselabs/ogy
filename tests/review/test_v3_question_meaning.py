@@ -1,11 +1,14 @@
 """A reason is not the question: `because` changes leave an answered card closed; the question's words reopen it."""
 
+from typing import cast
+
 import pytest
 from tests.review.test_v3_history_review import account, seed
 
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Value, record_data
-from ogy.review.review_history import review_changes
+from ogy.events.history_events import seal_answer
+from ogy.review.review_history import reason_only_change, review_changes
 from ogy.storage.snapshot import load
 from ogy.storage.storage import read_baseline
 from ogy.write.writer import save_batch
@@ -101,3 +104,62 @@ def test_a_changed_says_beside_a_src_change_on_a_cited_target_reopens(tmp_path):
     answered(root)
     rewrite_target(root, says="How long a hold lasts.", src=[{"location": "one.py"}])
     assert any("parameter/duration changed since" in text for text in reasons(root)), reasons(root)
+
+
+def answered_citing_need(root):
+    seed(root)
+    baseline = read_baseline(root)
+    seen = fingerprint(record_data(baseline.snapshot.entries["decision/policy"]))
+    other: Value = {"area": "work", "options": [{"id": "keep"}]}
+    batch: Value = {
+        "members": [{"address": "decision/policy", "patch": {"applies_to": ["pain/need"]}}, {"address": "decision/other", "create": other}],
+        "inspection": {"targets": [{"address": "decision/policy", "seen": seen}], "absent": ["decision/other"]},
+    }
+    assert save_batch(root, baseline, batch).can_save
+    baseline = read_baseline(root)
+    event: dict[str, Value] = account(baseline.snapshot)
+    assert "pain/need" not in cast("dict[str, Value]", event["before"])  # the answer wrote nothing of the cited entry: no stored image
+    # Another decision's answer did write it, so its old form is retained content.
+    need = fingerprint(record_data(baseline.snapshot.entries["pain/need"]))
+    earlier: dict[str, Value] = dict(
+        account(baseline.snapshot, identity="earlier", decision="decision/other", chose="keep", include_duration=False)
+    )
+    held: dict[str, Value] = {"decision/other": fingerprint(record_data(baseline.snapshot.entries["decision/other"])), "pain/need": need}
+    earlier = {**earlier, "before": held, "after": dict(held)}
+    earlier.pop("binding")
+    events: dict[str, Value] = {"approved": event, "earlier": seal_answer("earlier", earlier)}
+    result = save_batch(root, baseline, {"members": [], "inspection": {}}, events=events)
+    assert result.can_save, result.findings
+
+
+def rewrite_need(root, **fields):
+    baseline = read_baseline(root)
+    seen = fingerprint(record_data(baseline.snapshot.entries["pain/need"]))
+    batch: Value = {
+        "members": [{"address": "pain/need", "patch": fields}],
+        "inspection": {"targets": [{"address": "pain/need", "seen": seen}]},
+    }
+    assert save_batch(root, baseline, batch).can_save
+
+
+def test_src_on_an_entry_the_answer_only_cites_leaves_the_card_closed(tmp_path):
+    root = tmp_path / "entries"
+    answered_citing_need(root)
+    assert reasons(root) == (), reasons(root)
+    rewrite_need(root, src=[{"location": "one.py"}])
+    assert reasons(root) == (), reasons(root)
+
+
+def test_says_on_an_entry_the_answer_only_cites_reopens_the_card(tmp_path):
+    root = tmp_path / "entries"
+    answered_citing_need(root)
+    rewrite_need(root, says="Need a different hold policy.", src=[{"location": "one.py"}])
+    assert any("pain/need changed since" in text for text in reasons(root)), reasons(root)
+
+
+def test_a_cited_entry_whose_receipt_form_is_not_stored_reopens_the_card(tmp_path):
+    root = tmp_path / "entries"
+    answered_citing_need(root)
+    snapshot = load(root)
+    event = snapshot.history.events["approved"]
+    assert not reason_only_change(snapshot, event, "pain/need", "0" * 64, dict(snapshot.entries["pain/need"].data))

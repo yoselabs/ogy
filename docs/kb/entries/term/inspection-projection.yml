@@ -12,6 +12,3 @@ facts:
   entries: {}
   parts: {}
   findings: {}
-src:
-- location: src/ogy/inspect.py#inspect
-  revision: unknown
