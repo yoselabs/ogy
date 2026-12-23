@@ -11,7 +11,7 @@ proposal:
   chose: in-force-listed
   why: The sentences it sets still need a yes; asking twice is the cost of the other option.
 src:
-- location: src/ogy/cli_answer.py#Answer.answer
+- location: src/ogy/adapters/cli_answer.py#Answer.answer
   revision: unknown
 because:
 - pain/flooded-with-questions

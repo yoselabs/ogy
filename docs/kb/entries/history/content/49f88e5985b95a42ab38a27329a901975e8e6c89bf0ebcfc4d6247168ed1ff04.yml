@@ -1,0 +1,23 @@
+kind: decision
+id: one-load-per-process
+area: cli
+says: What keeps a command from loading the base more than once?
+because:
+- pain/reads-take-minutes
+- decision/fix-the-class
+- decision/deterministic-first
+options:
+- id: load-count-test
+  label: A test counts base loads in each of `show`, `check`, `answer` and `put` on the fixture base and expects exactly one per process (`src/ogy/snapshot.py`, `tests/test_v3_one_load.py`)
+- id: time-budget
+  label: A test runs each command on a generated base of fixed size and fails above a time budget, as `tests/test_gate_times.py` does for the gate
+- id: disk-cache
+  label: Reads use a cache on disk keyed by the commit; faster, but a second copy of the base to keep in step
+- id: unguardable
+  label: 'Unguardable: a base that is simply large will be slow; a program can count loads but cannot say how fast is fast enough'
+- id: not-now
+  label: 'Not now: the problem is only written down; no guard is built'
+proposal:
+  chose: load-count-test
+  why: 'A count does not depend on the machine, a time budget does; the disk cache adds a copy that can drift (one-owner-per-fact). Close second: time-budget. Prior art not searched; recalled only.'
+  heard: Show, check and answer take minutes because every call reloads the base. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).

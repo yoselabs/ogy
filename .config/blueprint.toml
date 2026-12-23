@@ -20,18 +20,11 @@ architecture_run = "`just arch`"
 hooks_tool = "prek"
 hooks_run = "`.config/pre-commit-config.yaml`"
 inner_loop = "`uv run pytest path::name` (one test while iterating); `just ogy check` (the knowledge base, from this checkout)"
-scenario_dir = "`tests/` (pytest functions or classes; end-to-end ones drive `ogy.cli.run` on a throwaway repository from `tests/conftest.py`)"
-unit_dir = "`tests/test_<module>.py`, one file per source module"
+scenario_dir = "`tests/` (pytest functions or classes; end-to-end ones drive `ogy.adapters.cli.run` on a throwaway repository from `tests/conftest.py`)"
+unit_dir = "`tests/<folder>/test_<module>.py`, mirroring `src/ogy/<folder>/`"
 architecture_dir = "`[tool.importlinter]` in `pyproject.toml`, run by `just arch`"
 layer_config = "`[tool.importlinter]` in `pyproject.toml`"
 glossary_file = "the knowledge base glossary (`just ogy glossary`, `docs/kb/**/glossary.yml`)"
 
 [settings]
 clean-clone-seconds = 1204
-
-[[tool.blueprint.waivers]]
-id = "layout.service-structure"
-reason = "tools/ beside pyproject.toml and folders over 25 files (src/ogy 99, tests 133, labs/lab30/src 36): regrouping them rewrites every import and path and is its own change, not a pin bump"
-since = 2026-12-20
-until = 2027-01-31
-decided_by = "agent"

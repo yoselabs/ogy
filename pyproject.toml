@@ -92,7 +92,7 @@ pytest-args = ["--dist", "worksteal"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]  # tools/ (the bd runner) is imported by its tests
+pythonpath = ["."]  # scripts/ (the repository's own tools) is imported by its tests
 # the fixtures are other products, with tests of their own that only their proofs name
 norecursedirs = [".*", "*.egg", "build", "dist", "venv", "fixtures"]
 addopts = "--import-mode=importlib -p no:cacheprovider --strict-markers"
@@ -234,17 +234,17 @@ runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 
 [tool.ruff.lint.per-file-ignores]
 # Rollback aggregates all restoration failures before raising; no independent path is skipped.
-"src/ogy/publication*.py" = ["BLE001"]
+"src/ogy/**/publication*.py" = ["BLE001"]
 # The record codec shares its module with the representation it serializes; readers get typed accessors only.
-"src/ogy/records.py" = ["SLF001"]
+"src/ogy/entries/records.py" = ["SLF001"]
 # One relaxation list, shared with every consumer. A test asserts, uses magic numbers and fake tokens, binds a boolean
 # positionally, reaches into the private of the thing it tests, and prints its report: all of that is what a test is for.
 # TID251: tests are pytest, set repositories up with raw git (conftest) and read the CLI parser's subcommands (test_mcp);
 # keep subprocess out of tests by review.
 "tests/**" = ["ANN", "ARG", "S101", "S104", "S105", "S106", "PLR2004", "PLR0915", "PYI034", "TRY300", "TRY301", "FBT001", "SLF", "INP", "T201", "TID251"]
 # Seeded property patches are reproducible test data, not cryptography.
-"tests/test_v3_incremental_equals_full.py" = ["S311"]
-"tests/test_v3_switches_oracle.py" = ["S311"]
+"tests/effective/test_v3_incremental_equals_full.py" = ["S311"]
+"tests/write/test_v3_switches_oracle.py" = ["S311"]
 # evals/: pre-registered protocol scripts, run as `python3 -I <script>`, never imported. Their hyphenated names are cited by the
 # protocol's own documents, so the files stay as named (INP001: not a package). The two blind.py shuffle with a seeded
 # random.Random so a blinding is reproducible (S311: not cryptography).
@@ -359,7 +359,7 @@ name = "Only the immutable Git adapter imports git-porcelain"
 type = "forbidden"
 source_modules = ["ogy"]
 forbidden_modules = ["git_porcelain"]
-ignore_imports = ["ogy.git_reader -> git_porcelain"]
+ignore_imports = ["ogy.storage.git_reader -> git_porcelain"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
@@ -367,20 +367,27 @@ name = "Only the MCP adapters import the MCP libraries"
 type = "forbidden"
 source_modules = ["ogy"]
 forbidden_modules = ["fastmcp", "mcp"]
-ignore_imports = ["ogy.mcp_server -> fastmcp"]
+ignore_imports = ["ogy.adapters.mcp_server -> fastmcp"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
 name = "The adapters reach the base only through the CLI, never the storage modules (one copy of the base)"
 type = "forbidden"
-source_modules = ["ogy.mcp_server", "ogy.entry", "ogy.__main__"]
-forbidden_modules = ["ogy.snapshot", "ogy.storage", "ogy.storage_lock", "ogy.writer", "ogy.publication", "ogy.path_inspection", "ogy.git_reader"]
+source_modules = ["ogy.adapters.mcp_server", "ogy.entry", "ogy.__main__"]
+forbidden_modules = ["ogy.storage.snapshot", "ogy.storage.storage", "ogy.storage.storage_lock", "ogy.write.writer", "ogy.write.publication", "ogy.storage.path_inspection", "ogy.storage.git_reader"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
 name = "The console entry sits above the MCP adapter, the dispatcher and its independent verb modules"
 type = "layers"
-layers = ["ogy.__main__", "ogy.entry", "ogy.mcp_server", "ogy.cli", "ogy.cli_answer | ogy.cli_check | ogy.cli_find | ogy.cli_locks | ogy.cli_put | ogy.cli_review | ogy.cli_show", "ogy.speaker"]
+layers = ["ogy.__main__", "ogy.entry", "ogy.adapters.mcp_server", "ogy.adapters.cli", "ogy.adapters.cli_answer | ogy.adapters.cli_check | ogy.adapters.cli_find | ogy.adapters.cli_locks | ogy.adapters.cli_put | ogy.adapters.cli_review | ogy.adapters.cli_show", "ogy.events.speaker"]
+
+[[tool.importlinter.contracts]]
+name = "Adapters above the feature folders, feature folders above the core; a new module is placed in the map on purpose"
+type = "layers"
+containers = ["ogy"]
+exhaustive = true
+layers = ["__main__", "entry", "adapters", "write", "review | show", "check", "effective", "storage", "events", "entries"]
 
 [[tool.importlinter.contracts]]
 name = "No import cycles between the modules of ogy"

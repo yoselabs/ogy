@@ -21,3 +21,6 @@ proposal:
   chose: refuse-stale-chose
   why: "It catches the cause at the write that makes the card reopen, the earliest step (fix-the-class), and keeps a recommendation written by the agent only. Close second: reopen-ignores-chose, which removes the cause but hides a recommendation that really changed. Prior art not searched; recalled only, so no basis beyond the repo's own principles."
   heard: Cards reopened by themselves because a recorded answer and the proposal's pick disagreed; asks for a program that refuses it. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).
+src:
+- location: src/ogy/write/mutations.py
+- location: tests/write/test_v3_answers.py

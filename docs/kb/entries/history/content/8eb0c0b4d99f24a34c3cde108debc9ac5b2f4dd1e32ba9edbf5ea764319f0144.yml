@@ -1,0 +1,23 @@
+kind: decision
+id: readback-line-matches-rule
+area: review
+says: How do the read-back's first line and the session-end rule that promises it stay the same?
+because:
+- pain/readback-line-says-not-today
+- decision/fix-the-class
+- decision/deterministic-first
+options:
+- id: print-today
+  label: 'The read-back prints `Recorded today: N answers, M with a note` counting only the answers of the day it runs, with the date given to the function so a test can fix it (`src/ogy/show_readback.py`, `tests/test_v3_readback_today.py`)'
+- id: test-agrees
+  label: A test reads the session-end line in AGENTS.md and the first line the read-back prints and fails when their prefixes differ; the wording stays the owner's to set
+- id: reword-rule
+  label: Change AGENTS.md to promise the total, and keep the print as it is
+- id: unguardable
+  label: "Unguardable: which of the print and the rule is right is the owner's to say; a program can only keep the two equal"
+- id: not-now
+  label: 'Not now: the problem is only written down; no guard is built'
+proposal:
+  chose: print-today
+  why: "The rule asks for a day's answers so the owner can veto them while fresh; a total hides them among older ones. The agreement test is the cheaper second guard but leaves the wrong number if both change together. Close second: test-agrees. Prior art not searched; recalled only."
+  heard: The read-back counts all answers while AGENTS.md says recorded today. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).

@@ -1,0 +1,23 @@
+kind: decision
+id: drop-lists-dependents
+area: removal
+says: What stops entries that existed only for a dropped decision from staying live?
+because:
+- pain/dropped-leaves-orphans
+- decision/fix-the-class
+- decision/deterministic-first
+options:
+- id: check-orphans
+  label: '`ogy check` flags a live entry whose every `because` points at a dropped, retired or withdrawn decision, as work with the dropped decision named (`src/ogy/checks.py`, `tests/test_v3_orphaned_entries.py`); it fires after any drop, not only at the answer'
+- id: answer-lists
+  label: Answering a decision with a drop or retire option lists the entries that only existed for it and withdraws or flags them in the same batch (`src/ogy/cli_answer.py`); the owner then sees a longer answer
+- id: both
+  label: 'Both: the answer lists them, and the check catches any left'
+- id: unguardable
+  label: 'Unguardable: whether an entry still has a reason after its decision is dropped can be a judgement; the check only lists them, a reader decides keep or withdraw'
+- id: not-now
+  label: 'Not now: the problem is only written down; no guard is built'
+proposal:
+  chose: check-orphans
+  why: 'The check needs no new write path and catches drops made by any route, including old ones; the answer-time list is the same fact printed once more (one version of everything). Close second: both. Prior art not searched; recalled only. Related: decision/removal-cost-on-card prints links before the answer.'
+  heard: Dropped board and tracker decisions left about 50 entries live with no reason. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).

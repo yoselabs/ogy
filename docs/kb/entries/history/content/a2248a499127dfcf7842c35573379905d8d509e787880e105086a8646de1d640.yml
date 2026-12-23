@@ -1,0 +1,61 @@
+id: write-entries
+kind: flow
+area: capture
+says: An agent adds and changes entries in one checked write that is made whole or not at all.
+src:
+- location: src/ogy/cli_put.py#Put.put
+  revision: unknown
+because:
+- pain/hand-edits-break-the-kb
+steps:
+- id: put
+  who: actor/agent
+  does: The agent sends a batch of entries to add or change.
+  mode: choice
+  outcomes:
+  - id: put
+    label: Put
+    to:
+      step: flow/write-entries#steps/write
+- id: write
+  does: ogy checks the batch and writes it whole or not at all.
+  to: flow/write-under-the-lock
+  waits: true
+  mode: call
+  outcomes:
+  - id: written
+    label: Written
+    covers:
+    - flow/write-under-the-lock#outcomes/lock/otherwise
+    to:
+      step: flow/write-entries#steps/wrote
+  - id: refused
+    label: Refused
+    covers:
+    - flow/write-under-the-lock#outcomes/lock/locked
+    - failure
+    to:
+      step: flow/write-entries#steps/retry
+- id: wrote
+  who: actor/agent
+  does: The agent has its entries written.
+  mode: automatic
+  outcomes:
+  - id: done
+    label: Written
+    to:
+      complete: Every entry of the batch is added or changed, or none is.
+- id: retry
+  who: actor/agent
+  does: The agent sees the write refused (the lock was held, or the write failed), nothing written and nothing queued, and tries again later.
+  mode: automatic
+  outcomes:
+  - id: done
+    label: Retry
+    to:
+      complete: The write is refused; the caller retries.
+entries:
+- id: start
+  kind: start
+  source: actor/agent
+  to: flow/write-entries#steps/put

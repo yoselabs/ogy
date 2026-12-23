@@ -8,11 +8,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 lazy from collections.abc import Callable
 
-from tests.test_v3_writer import creates
+from tests.write.test_v3_writer import creates
 
-from ogy.snapshot import base_path
-from ogy.storage import read_baseline
-from ogy.writer import save_batch
+from ogy.storage.snapshot import base_path
+from ogy.storage.storage import read_baseline
+from ogy.write.writer import save_batch
 
 
 @dataclass(frozen=True)

@@ -3,7 +3,7 @@ kind: flow
 area: mcp
 says: An MCP client calls an ogy tool and gets what the same CLI command returns.
 src:
-- location: src/ogy/mcp_server.py#build_v3
+- location: src/ogy/adapters/mcp_server.py#build_v3
   revision: unknown
 steps:
 - id: call

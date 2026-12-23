@@ -21,3 +21,5 @@ proposal:
   chose: print-today
   why: "The rule asks for a day's answers so the owner can veto them while fresh; a total hides them among older ones. The agreement test is the cheaper second guard but leaves the wrong number if both change together. Close second: test-agrees. Prior art not searched; recalled only."
   heard: The read-back counts all answers while AGENTS.md says recorded today. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).
+src:
+- location: src/ogy/show/show_readback.py

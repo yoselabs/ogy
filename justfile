@@ -34,7 +34,7 @@ scratch lane:
 # Separate pytest CPU and wall time from time waiting for the gate's test slot.
 [positional-arguments]
 gate-times *args:
-    uv run --frozen --no-sync python -I tools/gate_times.py "$@"
+    uv run --frozen --no-sync python -I scripts/gate_times.py "$@"
 
 # Attribute every leftover from a whole gate run in a fresh private temp directory.
 [group('gate')]
@@ -45,7 +45,7 @@ check-private-tmp:
     gate_status=0
     TMPDIR="$private_tmp" just check || gate_status=$?
     leftovers_status=0
-    uv run --frozen --no-sync python -I tools/temp_leftovers.py "$private_tmp" || leftovers_status=$?
+    uv run --frozen --no-sync python -I scripts/temp_leftovers.py "$private_tmp" || leftovers_status=$?
     if [ "$gate_status" -ne 0 ]; then exit "$gate_status"; fi
     exit "$leftovers_status"
 
@@ -72,7 +72,7 @@ kb:
 # Write the text the lens skills share (the panel format, the authority sentence) from its one source; a test fails when a copy is stale.
 [group('gate')]
 lens-text:
-    uv run python -I tools/lens_text.py
+    uv run python -I scripts/lens_text.py
 
 # The gate's one extension point (see .config/blueprint/base.just).
 [private]

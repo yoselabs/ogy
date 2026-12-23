@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 from tests.contracts.properties import assert_annotations, assert_closed_schemas, assert_descriptions_and_names, live_tools
 
-from ogy.mcp_server import build_v3
+from ogy.adapters.mcp_server import build_v3
 
 SNAPSHOT = Path(__file__).parent / "ogy.snapshot.json"
 READS = {"check", "show", "find", "review"}

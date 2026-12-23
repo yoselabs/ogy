@@ -3,7 +3,7 @@
 import sys
 lazy from collections.abc import Sequence
 
-from ogy import cli, mcp_server
+from ogy.adapters import cli, mcp_server
 
 
 def main(argv: Sequence[str] | None = None) -> int:

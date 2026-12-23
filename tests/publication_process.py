@@ -18,13 +18,14 @@ lazy from multiprocessing.connection import Connection
 import pytest
 from tests.v3_records import fixture_event
 
-from ogy import mutations, publication, publication_recovery
-from ogy.cli import run
-from ogy.inspections import fingerprint
-from ogy.model import Value, record_data
-from ogy.snapshot import base_path, load
-from ogy.storage import read_baseline
-from ogy.writer import save_batch
+from ogy.adapters.cli import run
+from ogy.entries.model import Value, record_data
+from ogy.review.inspections import fingerprint
+from ogy.storage import publication_recovery
+from ogy.storage.snapshot import base_path, load
+from ogy.storage.storage import read_baseline
+from ogy.write import mutations, publication
+from ogy.write.writer import save_batch
 
 
 class InterruptedStream:

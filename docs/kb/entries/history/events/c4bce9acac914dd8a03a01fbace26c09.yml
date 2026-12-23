@@ -1,0 +1,32 @@
+condition: effective
+supersedes: []
+operation: put
+where: unknown
+by: agent
+before:
+  decision/live-answer-is-in-force: d2b01a244e68bfedfc495bf7c01d61452938a567121a202030562fc638eae9d7
+after:
+  decision/live-answer-is-in-force: 6fa1f44137ee2d8a0cb12b226341178cdb5d9bc6d728293ff751a3b46a3ce65e
+base:
+  decision/live-answer-is-in-force:
+    id: live-answer-is-in-force
+    kind: decision
+    area: capture
+    says: "Is an answer recorded while the owner speaks in force at once? — Merged rule: An answer recorded live is in force at once and listed at the session end for the owner's veto."
+    options:
+    - id: in-force-listed
+      label: In force at once, listed at the session end for the owner's veto
+    - id: waits
+      label: It waits for the owner's yes
+    proposal:
+      chose: in-force-listed
+      why: The sentences it sets still need a yes; asking twice is the cost of the other option.
+    src:
+    - location: src/ogy/adapters/cli_answer.py#Answer.answer
+      revision: unknown
+    because:
+    - pain/flooded-with-questions
+follows:
+- event: 709895a0440e4372aff20a3a23168f89
+  target: decision/live-answer-is-in-force
+at: '2026-12-23T13:14:22.858599+00:00'

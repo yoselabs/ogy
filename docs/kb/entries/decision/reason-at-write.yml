@@ -20,3 +20,5 @@ proposal:
   chose: refuse-create
   why: "The hole shows work after months; the refusal shows it at the write, the earliest step. The owner's rule that nothing stands without a recorded reason (pain/silent-drops) fits. It does not touch decision/reason-is-owed, which derives a chain's reason from its goal. Close second: hole-only. Prior art not searched; recalled only."
   heard: Entries were created over months with no traceable reason; asks that creation, not only the check, notice it. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).
+src:
+- location: src/ogy/write/mutations.py

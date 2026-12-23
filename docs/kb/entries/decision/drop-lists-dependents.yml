@@ -21,3 +21,5 @@ proposal:
   chose: check-orphans
   why: 'The check needs no new write path and catches drops made by any route, including old ones; the answer-time list is the same fact printed once more (one version of everything). Close second: both. Prior art not searched; recalled only. Related: decision/removal-cost-on-card prints links before the answer.'
   heard: Dropped board and tracker decisions left about 50 entries live with no reason. Found by agents while fixing the knowledge base, not said by the owner as a task; the owner's rule is that each problem found gets a guard question (decision/problems-found-get-a-guard).
+src:
+- location: src/ogy/check/checks.py

@@ -15,7 +15,7 @@ proposal:
   chose: fingerprint-everywhere
   why: Today a reply can agree to a sentence you never saw, against `software/ontology/decision/answer-agrees-shown`; a version on every claim is the one fix for all three gaps.
 src:
-- location: src/ogy/inspections.py#check_inspection
-- location: src/ogy/receipts.py#reviewed_under_lock
+- location: src/ogy/review/inspections.py#check_inspection
+- location: src/ogy/review/receipts.py#reviewed_under_lock
 applies_to:
 - term/decision

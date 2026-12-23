@@ -3,7 +3,7 @@ kind: decision
 area: writes
 says: A write that adds a finding anywhere in the knowledge base puts every file back and is refused; a term that waits for the owner's agreement is no reason to refuse it.
 src:
-- location: src/ogy/writer.py#save_batch
+- location: src/ogy/write/writer.py#save_batch
   revision: unknown
 because:
 - decision/write-refuses-any-new-finding

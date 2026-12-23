@@ -1,0 +1,74 @@
+"""Rebuild affected targets from independent content and surviving prescriptions."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from ogy.effective.assignments import effective_answers, prescriptions, reconstruct_options
+from ogy.effective.candidates import option_snapshot
+from ogy.entries.model import Record, Value, parse_fields, record_data
+from ogy.entries.schema import IDENTITY
+from ogy.entries.values import same_literal
+from ogy.events.history_chain import head
+from ogy.events.history_events import require
+
+if TYPE_CHECKING:
+    from ogy.events.history import History
+    from ogy.storage.snapshot import Snapshot
+
+
+def require_bases(snapshot: Snapshot, targets: set[str]) -> None:
+    answered = {item.target for item in prescriptions(snapshot)}
+    for target in sorted(targets & answered):
+        require(
+            head(snapshot.history.events, target) is not None,
+            f"answered target {target} has no stored independent base; it predates base tracking",
+        )
+    require_current_bases(snapshot, targets)
+
+
+def require_current_bases(snapshot: Snapshot, targets: set[str]) -> None:
+    based = {target for target in targets if head(snapshot.history.events, target) is not None}
+    projected = projected_entries(snapshot, "", based, {})
+    for target in sorted(based):
+        contents: list[Value] = []
+        for source in (snapshot, projected):
+            entry = source.entries.get(target)
+            contents.append({key: value for key, value in record_data(entry).items() if key not in IDENTITY} if entry is not None else None)
+        require(
+            same_literal(contents[0], contents[1]),
+            f"{target}: content changed outside the chain (a merge or edit not recorded as an event); nothing was changed",
+        )
+
+
+def require_incoming_bases(snapshot: Snapshot, history: History) -> None:
+    for key, event in history.events.items():
+        if key not in snapshot.history.events:
+            targets = event.child("before").data if event.text("operation") == "answer" else event.child("base").data
+            require_bases(snapshot, set(targets))
+
+
+def projected_entries(snapshot: Snapshot, predecessor: str, targets: set[str], incoming: dict[str, Value]) -> Snapshot:
+    fields = [item for item in prescriptions(snapshot) if item.answer != predecessor and item.target in targets]
+    needed = {item.target for item in fields if isinstance(item.value, dict)} | {
+        target for target, patch in incoming.items() if isinstance(patch, dict)
+    }
+    entries = dict(snapshot.entries)
+    for target in sorted(targets):
+        current = head(snapshot.history.events, target)
+        if current is None:
+            continue
+        _, base = current
+        live = entries.get(target)
+        identity = {key: value for key, value in record_data(live).items() if key in IDENTITY} if live is not None else {}
+        if isinstance(base, dict):
+            entries[target] = Record(parse_fields({**base, **identity}, target.partition("/")[0]))
+        elif target in needed and live is not None:
+            entries[target] = Record(identity)
+        else:
+            entries.pop(target, None)
+    projected = snapshot.derive(entries, targets)
+    remaining = tuple(answer for answer in effective_answers(snapshot) if answer.id != predecessor)
+    for owner, option in reconstruct_options(remaining, fields):
+        projected = option_snapshot(projected, option, owner)
+    return projected
