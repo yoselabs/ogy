@@ -4,7 +4,6 @@ area: kind-model
 says: An option that keeps things as they are claims to know what is decided today. Must it name the entry, decision or source that makes it so?
 because:
 - decision/write-plan
-- decision/new-decision-meets-its-neighbours
 options:
 - id: names-it
   label: 'A status-quo option carries `holds`: links to the decisions, rules or sources that make today so, or says none explicitly, which makes the plan demand verdicts on the top neighbours'

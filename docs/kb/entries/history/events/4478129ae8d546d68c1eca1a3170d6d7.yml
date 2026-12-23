@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 976884248a9649c3a1c85304e92e6b6d
+  target: decision/permanent-ids
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/permanent-ids: cb5f818204dfe1e09e24cfa2101efdd57834079979dd828e981e8d6ee51fbccc
+after:
+  decision/permanent-ids:
+reason: 'Owner confirmed one entry on 2026-12-23 (decision/move-and-rename-one-entry, reword-covering-both): decision/moving-entries holds the one rule: an id changes only by a move, every citation follows, nothing is removed, area is a plain field.'
+at: '2026-12-23T05:12:05.138170+00:00'

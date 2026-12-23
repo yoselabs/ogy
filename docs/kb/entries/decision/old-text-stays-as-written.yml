@@ -1,0 +1,16 @@
+kind: decision
+id: old-text-stays-as-written
+area: writes
+says: Are old over-long questions and labels rewritten to the lean limits?
+because:
+- decision/lean-sentence-shape
+- decision/one-owner-per-fact
+options:
+- id: new-text-only
+  label: 'No: only new text follows the limits; old answered text stays as written and shows as a hint.'
+- id: rewrite-all
+  label: 'Yes: rewrite every old question and label, each coming back as a card.'
+proposal:
+  chose: new-text-only
+  why: A reworded answered question reopens its card, so a rewrite of 216 questions and 492 labels returns hundreds of cards to the owner.
+  heard: Rewrite the over-long old questions and labels? No, new text only; old answered text stays as it is, shown as a hint.

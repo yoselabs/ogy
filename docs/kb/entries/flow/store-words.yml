@@ -17,6 +17,11 @@ steps:
     label: Record
     to:
       complete: The paraphrase is shown to the owner in the read-back.
+    moves:
+    - from:
+      - term/decision#states/question-waiting
+      - term/decision#states/answered
+      to: term/decision#states/answered
 entries:
 - id: start
   kind: start

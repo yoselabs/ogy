@@ -1,0 +1,27 @@
+condition: effective
+supersedes:
+- event: 5cb198bbf7a54ed68e0a46f7defd38da
+  target: decision/id-is-permanent
+  fields: []
+- event: 976884248a9649c3a1c85304e92e6b6d
+  target: decision/id-is-permanent
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/id-is-permanent: 34ad9254ffb7b61a5ee254e5fd12c1af4ee7b51529077009cb9d8030ca51d4cb
+after:
+  decision/id-is-permanent:
+reason: 'Owner confirmed one entry on 2026-12-23 (decision/move-and-rename-one-entry, reword-covering-both): decision/moving-entries holds the one rule: an id changes only by a move, every citation follows, nothing is removed, area is a plain field.'
+base:
+  decision/id-is-permanent:
+follows:
+- event: 976884248a9649c3a1c85304e92e6b6d
+  target: decision/id-is-permanent
+at: '2026-12-23T05:06:05.453900+00:00'
+content:
+  1864f25bfe3f72d962e571f11d55acfae3d804c36689e6580a00d50ad4eaaae3: 4cefcb2753d567575365944fd2935481c2f7be9504e3de7bdb72cf873fa28b0b
+  ad922f2626083d78ccec0b1a1c87ffc03be8971ba7cc51e73c98c90e44013b3c: cb5f818204dfe1e09e24cfa2101efdd57834079979dd828e981e8d6ee51fbccc
+  f9ac14789c9edb8398c78f056979b6a26e214183e5669bd31eecc4fc397d6b60: fed7c6785b6799605cafaf4aeeacd1d9f298a059d3da3312e38fd969b4f9c080
+  0877bc8a9ed37dd5d20b9b48eed67f355d80c08af422c86686f1b3fd3f36c7d8: 6278cfb908310aa342ab269f5c6aa78fcb6544db807b053516eaf844579c5b74

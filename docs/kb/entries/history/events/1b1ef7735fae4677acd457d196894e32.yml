@@ -1,0 +1,111 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator session 2026-12-23
+by: owner
+before:
+  decision/five-v1-leftovers-withdrawn: 5b756d7c93135d506c883b40780fde323ea838540636cd39dc890df232265382
+after:
+  decision/five-v1-leftovers-withdrawn: 5b756d7c93135d506c883b40780fde323ea838540636cd39dc890df232265382
+choice:
+  decision: decision/five-v1-leftovers-withdrawn
+  option: withdraw-all-five
+said: Withdraw all five old rules; ones still wanted return as new proposals.
+receipt:
+  cards:
+  - decision/five-v1-leftovers-withdrawn
+  - decision/paraphrase-has-one-copy
+  - decision/old-text-stays-as-written
+  targets: {}
+  effects:
+    decision/five-v1-leftovers-withdrawn#withdraw-all-five: 608fc2e23845bc5817cbf78b510b85999002855bfa5a8b5897230ad3babb9412
+    decision/five-v1-leftovers-withdrawn#keep-all-five: 24b0472266bbdcb563414795591985db16cdb2a9ffd525c9b732fbdff9e17f96
+    decision/paraphrase-has-one-copy#rule-alone: e7975809a54fbf9e7dff2568d63e2af6b02ef85510bd51aad3f3cdef307707ed
+    decision/paraphrase-has-one-copy#keep-all-three: c2c6450e74290aaf008128ee612b6e2a9a60d48f50fd2afd9a20e7280af21e1c
+    decision/old-text-stays-as-written#new-text-only: 1d646b24845e2795ac02282c1887db0209c4dc7d4484d1c11c3081422aabdbe5
+    decision/old-text-stays-as-written#rewrite-all: 83d840883566c07d22276213b4dd96b4f7f33893de0a5c79af4244317a4532d0
+  authority:
+    decision/five-v1-leftovers-withdrawn:
+      owner: owner
+      grants: {}
+    decision/paraphrase-has-one-copy:
+      owner: owner
+      grants: {}
+    decision/old-text-stays-as-written:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/five-v1-leftovers-withdrawn
+      lines:
+      - "\"Are five answered rules about behaviour today's ogy lacks withdrawn under the earlier ruling on old-version leftovers?\""
+      - '  - "Withdraw all five, each with a reason; anything still wanted returns as a new proposal." [proposed]'
+      - '  - "Keep all five; only their dead citations are removed."'
+      - '  Why: "None of the five has live code behind it, and the owner already ruled that such answers are withdrawn so one version remains."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/five-v1-leftovers-withdrawn'
+      - '  Common effects: none'
+      - '  Option withdraw-all-five: "Withdraw all five, each with a reason; anything still wanted returns as a new proposal." [proposed]'
+      - '    Proposal: {"chose": "withdraw-all-five", "heard": "The five old rules on the ast-grep citation, the review-round merge, the frozen set, the held rule and changed decisions are withdrawn.", "why": "None of the five has live code behind it, and the owner already ruled that such answers are withdrawn so one version remains."}'
+      - '    Reviewed option: {"id": "withdraw-all-five", "label": "Withdraw all five, each with a reason; anything still wanted returns as a new proposal."}'
+      - '    Additional effects: none'
+      - '  Option keep-all-five: "Keep all five; only their dead citations are removed."'
+      - '    Reviewed option: {"id": "keep-all-five", "label": "Keep all five; only their dead citations are removed."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "removal", "because": ["decision/v1-leftover-answers-withdrawn", "decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/paraphrase-has-one-copy
+      lines:
+      - '"Does the rule that ogy keeps a paraphrase, never your exact words, stay as the one copy?"'
+      - '  - "Keep the rule alone; its repeated question and the duplicate flow are withdrawn." [proposed]'
+      - '  - "Keep the rule, the repeated question and the flow."'
+      - '  Why: "The question and the flow state the rule again; one copy remains."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/paraphrase-has-one-copy'
+      - '  Common effects: none'
+      - '  Option rule-alone: "Keep the rule alone; its repeated question and the duplicate flow are withdrawn." [proposed]'
+      - '    Proposal: {"chose": "rule-alone", "heard": "The paraphrase rule stays as the one copy; its twin question and the duplicate flow go.", "why": "The question and the flow state the rule again; one copy remains."}'
+      - '    Reviewed option: {"id": "rule-alone", "label": "Keep the rule alone; its repeated question and the duplicate flow are withdrawn."}'
+      - '    Additional effects: none'
+      - '  Option keep-all-three: "Keep the rule, the repeated question and the flow."'
+      - '    Reviewed option: {"id": "keep-all-three", "label": "Keep the rule, the repeated question and the flow."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/no-stored-words", "decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/old-text-stays-as-written
+      lines:
+      - '"Are old over-long questions and labels rewritten to the lean limits?"'
+      - '  - "No: only new text follows the limits; old answered text stays as written and shows as a hint." [proposed]'
+      - '  - "Yes: rewrite every old question and label, each coming back as a card."'
+      - '  Why: "A reworded answered question reopens its card, so a rewrite of 216 questions and 492 labels returns hundreds of cards to the owner."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/old-text-stays-as-written'
+      - '  Common effects: none'
+      - '  Option new-text-only: "No: only new text follows the limits; old answered text stays as written and shows as a hint." [proposed]'
+      - '    Proposal: {"chose": "new-text-only", "heard": "Rewrite the over-long old questions and labels? No, new text only; old answered text stays as it is, shown as a hint.", "why": "A reworded answered question reopens its card, so a rewrite of 216 questions and 492 labels returns hundreds of cards to the owner."}'
+      - '    Reviewed option: {"id": "new-text-only", "label": "No: only new text follows the limits; old answered text stays as written and shows as a hint."}'
+      - '    Additional effects: none'
+      - '  Option rewrite-all: "Yes: rewrite every old question and label, each coming back as a card."'
+      - '    Reviewed option: {"id": "rewrite-all", "label": "Yes: rewrite every old question and label, each coming back as a card."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/lean-sentence-shape", "decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: f15007e7d29b4859fc43cd0b71c1ae719d4ccdd7036776f0b3d96e5ceadf9b06
+at: '2026-12-23T04:49:13.657433+00:00'
+binding: 1fd8d13236129a7063e8d22b6fcb4849daf317c8bb7445616cf93e2bafc7205a

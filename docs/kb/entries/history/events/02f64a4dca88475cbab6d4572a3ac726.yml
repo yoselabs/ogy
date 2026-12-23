@@ -1,0 +1,11 @@
+condition: effective
+supersedes: []
+operation: remove
+where: unknown
+by: agent
+before:
+  flow/store-owner-words: c8c64e63833398df544a1209e4c1b22d45ad7aa4dbb88c8a5a31a12ce5265396
+after:
+  flow/store-owner-words:
+reason: 'Owner confirmed on 2026-12-23 (decision/paraphrase-has-one-copy): decision/no-stored-words is the one copy of the rule that ogy keeps a paraphrase, never exact words; this repeats it.'
+at: '2026-12-23T05:16:15.666809+00:00'

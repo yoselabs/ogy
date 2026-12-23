@@ -1,0 +1,17 @@
+condition: effective
+supersedes:
+- event: a5c54eba928f47e4a5c52539d3e7cf26
+  target: decision/set-frozen-while-fixed
+  fields: []
+- event: 7765ad1c7d8d4d39a4d8980da7eb4295
+  target: decision/set-frozen-while-fixed
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/set-frozen-while-fixed: 662b3f6f51bca9dc27b71f87cf3eac08df2589de5aa3985aed728832b5f5b79c
+after:
+  decision/set-frozen-while-fixed:
+reason: 'Owner withdrew it under decision/v1-leftover-answers-withdrawn (confirmed in decision/five-v1-leftovers-withdrawn): no frozen set exists in v3.'
+at: '2026-12-23T04:56:27.815195+00:00'

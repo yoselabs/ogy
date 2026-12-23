@@ -1,0 +1,19 @@
+id: moving-entries
+kind: decision
+area: storage
+says: How does ogy move an entry to another area without losing its agreements and the decisions that name it, and how does a later check tell a move from a removal?
+options:
+- id: move-command
+  label: 'Build `ogy move`: keeps the id, rewrites links and decision sets, carries agreements and history'
+- id: stay
+  label: The entries stay in the area ogy; only new entries go to topic areas
+- id: move-leaves-no-record
+  label: 'Build `ogy move`, which records nothing: it rewrites every address in the same write, and Git keeps the history'
+- id: move-by-kind-and-id
+  label: Build `ogy move`, which records nothing; check --base tells a move by kind and id, and the fingerprint only breaks ties
+proposal:
+  chose: move-by-kind-and-id
+  why: The owner answered this card with move-by-kind-and-id.
+  heard: Migrations never cause removals
+because:
+- pain/silent-drops

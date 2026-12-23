@@ -3,7 +3,7 @@ kind: decision
 area: kind-model
 says: Once a later decision links an earlier one with `changes`, does the earlier one print as changed by it in every list, plan line and show, and does an entry citing it become work?
 because:
-- decision/new-decision-meets-its-neighbours
+- decision/write-plan
 options:
 - id: shown-and-work
   label: It prints changed by the later decision everywhere, and an entry citing it in `because` is work, as when a reason changes

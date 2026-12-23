@@ -1,0 +1,14 @@
+condition: effective
+supersedes:
+- event: 2982a72d299f43b0a17d1eee1e507131
+  target: decision/review-round-says-once
+  fields: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/review-round-says-once: 48858cbd840b1172809e7675608e150ca723df4800912aaea45ca41f9c0141c0
+after:
+  decision/review-round-says-once:
+reason: 'Owner withdrew it under decision/v1-leftover-answers-withdrawn (confirmed in decision/five-v1-leftovers-withdrawn): the review-round term is gone and its fold is carried out.'
+at: '2026-12-23T04:56:27.795696+00:00'
