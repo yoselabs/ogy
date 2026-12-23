@@ -1,0 +1,411 @@
+condition: effective
+supersedes:
+- event: bce29950bf594d2f9d796ea721ad5b5b
+  target: decision/deterministic-first
+  fields:
+  - - options
+    - one-principle
+operation: answer
+where: coordinator session 2026-12-23
+by: owner
+before:
+  decision/deterministic-first: a5d2745df180b96df48a2137fc6d55703bece5fae93bb37085da5ee196350231
+after:
+  decision/deterministic-first: a5d2745df180b96df48a2137fc6d55703bece5fae93bb37085da5ee196350231
+choice:
+  decision: decision/deterministic-first
+  option: one-principle
+said: Confirms the shorter wording of this principle; the earlier answer stands.
+receipt:
+  cards:
+  - decision/deterministic-first
+  - decision/error-first
+  - decision/made-for-minds
+  - decision/rigid-where-checked
+  - decision/storage-is-a-projection
+  - decision/words-from-known-tools
+  targets: {}
+  effects:
+    decision/deterministic-first#one-principle: 2b082739317be5845b130926cd4ff09c3daae583c0be395b4eaea2f6fe860a16
+    decision/deterministic-first#two-principles: ecdd13af535868aa70be7472508465281788663ebf5ba39d50a1b786e7285b7f
+    decision/deterministic-first#no-principle: 335fcebf8075aa358fa079a1d3f9e38d4f2ced6dcbfbc3be6fc3cb155e2e00c3
+    decision/error-first#add: e520d56dd8d4e7099120ee4b1b1438ed42ed2d09dbdc899ec4f7a1f367b94d53
+    decision/error-first#sharpen-instead: 07133d2db942f98aac9b7bc4b894be6f38a2d252ccf3399a890296ee900fc239
+    decision/error-first#not-now: ca08a17a063f426df8d1fc23e4693c9daf52a65ae33e690a96169a11439635a0
+    decision/error-first#add-wide: 712564d82b749ec7992de358cf1b9c14c1766c7bcf518b114b98e5867bf8b48f
+    decision/error-first#two-principles: f11deb2f0c0210ee9ef9f04b971e54518fa03100a8e8477dc92ae68d74757ad4
+    decision/made-for-minds#principle: b47fe6ca96521c781c37514c910069f1fc6708b409b360c335eefac7286d00d1
+    decision/made-for-minds#research: a0fde70fd065d3b1dccae0d34c52940c61e02030b581fc8764a4b70f54b25cf7
+    decision/made-for-minds#later: 6b6ba40aff7ae49a48154f64bdad0b026d46da361194db15c92f9832d6a06997
+    decision/rigid-where-checked#hybrid: 647d22cc11005fd3afbbcc4010f8279c99376db029269ad8750c3cfa28b3a3ba
+    decision/rigid-where-checked#all-rigid: 354b36d6f86a480d28191200c599a0dc42e6e1adbaa4ba1a5125749f1aa38e78
+    decision/rigid-where-checked#hybrid-how-only: 7290c8640479307043fd2e981b67c020bd4dbe87a166ed1b7673184b4c912a2a
+    decision/rigid-where-checked#how-only-not-seeded: 95b019a06bf0a7cd18ef02a88ab3a40f81b63d8b3c48f0301b284062eb9af473
+    decision/rigid-where-checked#guide-not-principle: ca56257d6782626d65dc5e11657fc7ad0a0e4ce47e81e64e1ad533ccd16f7d47
+    decision/storage-is-a-projection#keep: d0cda705dab3baedbbb454a85e44e66cc39a725df0ab9f940998fbfdea7905ba
+    decision/storage-is-a-projection#drop: a8f3a057a87a6c5b50a3451bb0e67dd4a738a567bd062ce79cf6af0c6bdb77ce
+    decision/words-from-known-tools#add: 9ca944631b0b7a8b66896c5db03f397fceebb30ca7f919b686d1a306118c7901
+    decision/words-from-known-tools#no: 2c8b03ab762d2442d1351c0056d1550abdb97b9be216adb5dbda0c57690751d4
+  authority:
+    decision/deterministic-first:
+      owner: owner
+      grants: {}
+    decision/error-first:
+      owner: owner
+      grants: {}
+    decision/made-for-minds:
+      owner: owner
+      grants: {}
+    decision/rigid-where-checked:
+      owner: owner
+      grants: {}
+    decision/storage-is-a-projection:
+      owner: owner
+      grants: {}
+    decision/words-from-known-tools:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/deterministic-first
+      lines:
+      - '"A program does whatever it can compute, check or render; skills and prompts carry only judgement."'
+      - '  - "One principle deterministic-first with the sentence above; `constitution/principle/missing-is-computed` is removed with this decision as its reason" [proposed]'
+      - '  - "A second principle only about skills and prompts; `constitution/principle/missing-is-computed` stays"'
+      - '  - "No principle; the note on `software/ontology/decision/skill-is-an-interface` stays"'
+      - '  Why: "One value, one sentence: fewer principles for every agent to read first, as the owner asked."'
+      - '  Agreed by: owner'
+      - '  Details:'
+      - '  Card: decision/deterministic-first'
+      - '  Reopened:'
+      - '    "question meaning differs from bce29950bf594d2f9d796ea721ad5b5b"'
+      - '  Common effects: none'
+      - '  Option one-principle: "One principle deterministic-first with the sentence above; `constitution/principle/missing-is-computed` is removed with this decision as its reason" [proposed]'
+      - '    Proposal: {"chose": "one-principle", "heard": "We should prefer deterministic logic rather than skills and prompts.", "why": "One value, one sentence: fewer principles for every agent to read first, as the owner asked."}'
+      - '    Reviewed option: {"id": "one-principle", "label": "One principle deterministic-first with the sentence above; `constitution/principle/missing-is-computed` is removed with this decision as its reason"}'
+      - '    Additional effects: none'
+      - '  Option two-principles: "A second principle only about skills and prompts; `constitution/principle/missing-is-computed` stays"'
+      - '    Reviewed option: {"id": "two-principles", "label": "A second principle only about skills and prompts; `constitution/principle/missing-is-computed` stays"}'
+      - '    Additional effects: none'
+      - '    Displaces bce29950bf594d2f9d796ea721ad5b5b option one-principle:'
+      - '      Displaced paths: {}'
+      - '  Option no-principle: "No principle; the note on `software/ontology/decision/skill-is-an-interface` stays"'
+      - '    Reviewed option: {"id": "no-principle", "label": "No principle; the note on `software/ontology/decision/skill-is-an-interface` stays"}'
+      - '    Additional effects: none'
+      - '    Displaces bce29950bf594d2f9d796ea721ad5b5b option one-principle:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"area": "principles"}'
+      - '  Current effective answers:'
+      - '    bce29950bf594d2f9d796ea721ad5b5b: {"id": "one-principle", "label": "One principle deterministic-first with the sentence above; `constitution/principle/missing-is-computed` is removed with this decision as its reason"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T04:25:03.578909+00:00"'
+      - '        binding: "e76cd705b5073d641d473fd0d87d5ad4c110603011d251916acf8170b06ac031"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/deterministic-first", "option": "one-principle"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Owner chooses one principle: what a program can compute is done by the program (guided round 1c, 2026-12-18)."'
+      - '        supersedes: []'
+      - '        where: "coordinator-742f2ac6 guided round 1"'
+      - '      Receipt fingerprint: cea629483598fcbfbd44270d1a0ee328a48a37c953895c40df74dbfbf5de9377'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+    - id: decision/error-first
+      lines:
+      - '"A problem found fails the run with an error naming it; an unverified change is work; a skipped check needs a written reason."'
+      - '  - "New principle error-first: a problem a program finds fails the run with an error naming it; nothing is smoothed over or left as a warning"'
+      - '  - "No new principle: the principle that fixes a problem for its class is sharpened instead, by a re-ask of the decision that set it"'
+      - '  - "Not now: no principle on how a problem is reported"'
+      - '  - "New principle error-first, worded wide: a problem found fails fast as an error, a change ogy cannot show to be in order is work, and leaving something unchecked takes a written reason" [proposed]'
+      - '  - "Two new principles: error-first as worded narrow, and nothing-passes-silently: a change ogy cannot show to be in order is a work item, and leaving something unchecked takes a written reason"'
+      - "  Why: \"The owner's two sentences of 2026-12-03, fail fast and any change makes work, are one value: nothing passes silently. One principle, not two, says it; the narrow sentence leaves a change nobody looked at uncovered.\""
+      - '  Agreed by: owner'
+      - '  Details:'
+      - '  Card: decision/error-first'
+      - '  Reopened:'
+      - '    "question meaning differs from ff4c41b6a5974b52b4b69047202f3f92"'
+      - '  Common effects: none'
+      - '  Option add: "New principle error-first: a problem a program finds fails the run with an error naming it; nothing is smoothed over or left as a warning"'
+      - '    Reviewed option: {"id": "add", "label": "New principle error-first: a problem a program finds fails the run with an error naming it; nothing is smoothed over or left as a warning"}'
+      - '    Additional effects: none'
+      - '    Displaces ff4c41b6a5974b52b4b69047202f3f92 option add-wide:'
+      - '      Displaced paths: {}'
+      - '  Option sharpen-instead: "No new principle: the principle that fixes a problem for its class is sharpened instead, by a re-ask of the decision that set it"'
+      - '    Reviewed option: {"id": "sharpen-instead", "label": "No new principle: the principle that fixes a problem for its class is sharpened instead, by a re-ask of the decision that set it"}'
+      - '    Additional effects: none'
+      - '    Displaces ff4c41b6a5974b52b4b69047202f3f92 option add-wide:'
+      - '      Displaced paths: {}'
+      - '  Option not-now: "Not now: no principle on how a problem is reported"'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: no principle on how a problem is reported"}'
+      - '    Additional effects: none'
+      - '    Displaces ff4c41b6a5974b52b4b69047202f3f92 option add-wide:'
+      - '      Displaced paths: {}'
+      - '  Option add-wide: "New principle error-first, worded wide: a problem found fails fast as an error, a change ogy cannot show to be in order is work, and leaving something unchecked takes a written reason" [proposed]'
+      - "    Proposal: {\"chose\": \"add-wide\", \"heard\": \"Be error first and fail fast; any change to an entry should make work, even work that turns out to need nothing.\", \"why\": \"The owner's two sentences of 2026-12-03, fail fast and any change makes work, are one value: nothing passes silently. One principle, not two, says it; the narrow sentence leaves a change nobody looked at uncovered.\"}"
+      - '    Reviewed option: {"id": "add-wide", "label": "New principle error-first, worded wide: a problem found fails fast as an error, a change ogy cannot show to be in order is work, and leaving something unchecked takes a written reason"}'
+      - '    Additional effects: none'
+      - '  Option two-principles: "Two new principles: error-first as worded narrow, and nothing-passes-silently: a change ogy cannot show to be in order is a work item, and leaving something unchecked takes a written reason"'
+      - '    Reviewed option: {"id": "two-principles", "label": "Two new principles: error-first as worded narrow, and nothing-passes-silently: a change ogy cannot show to be in order is a work item, and leaving something unchecked takes a written reason"}'
+      - '    Additional effects: none'
+      - '    Displaces ff4c41b6a5974b52b4b69047202f3f92 option add-wide:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"area": "principles"}'
+      - '  Current effective answers:'
+      - '    ff4c41b6a5974b52b4b69047202f3f92: {"id": "add-wide", "label": "New principle error-first, worded wide: a problem found fails fast as an error, a change ogy cannot show to be in order is work, and leaving something unchecked takes a written reason"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T13:34:01.519870+00:00"'
+      - '        binding: "0b2a10a4564a5ea5a2753edb053c7ccbd70c8849c475e77a35b33646be0e519c"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/error-first", "option": "add-wide"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Owner re-confirmed: the answer stands on the reworded card (guided round 7, 2026-12-18)."'
+      - '        supersedes: [{"event": "da67c755b7084976bd73c7edf14d12c2", "fields": [["options", "add-wide"]], "target": "decision/error-first"}]'
+      - '        where: "coordinator-742f2ac6 guided round 7"'
+      - '      Receipt fingerprint: f6fb22a5643fcba8cf349a8594b753b4e868ca0675a53a0fdc302972351e66f9'
+      - '  Pending answers: none'
+      - '  Earlier recorded choice da67c755b7084976bd73c7edf14d12c2: {"id": "add-wide", "label": "New principle error-first, worded wide: a problem found fails fast as an error, a change ogy cannot show to be in order is work, and leaving something unchecked takes a written reason"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-03T22:42:11+01:00"'
+      - '        binding: "dcac531f53de5bfbf804c4eddb08c00f085f0ccedd8e28276d6b98bb899cc218"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/error-first", "option": "add-wide"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Wide, as Fable advised: one principle, found problems fail fast and an unseen change is work"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: ba6dedc76724895754ed4246d4aa2f0d140c5af5658b1c64d91797346d15c5f2'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+    - id: decision/made-for-minds
+      lines:
+      - '"Choices and lists come grouped under named classes; each text opens with what lets a reader skip the rest."'
+      - '  - "New principle made-for-minds: what a reader chooses from comes grouped under named classes; each text opens with what lets the reader skip the rest." [proposed]'
+      - '  - "No principle yet: a research note in a2kay, linked to ogy, gathers the idea and its cases first."'
+      - '  - "Not now."'
+      - '  Why: "Three cases already rest on it; a principle lets decisions cite it with because and judge cards, the board and the glossary by it."'
+      - '  Agreed by: owner'
+      - '  Details:'
+      - '  Card: decision/made-for-minds'
+      - '  Reopened:'
+      - '    "question meaning differs from 75900f43c4ea448b914a732c73a629ec"'
+      - '  Common effects: none'
+      - '  Option principle: "New principle made-for-minds: what a reader chooses from comes grouped under named classes; each text opens with what lets the reader skip the rest." [proposed]'
+      - '    Proposal: {"chose": "principle", "heard": "ogy capitalises on how human brains and neural networks work: categories and labels make choices easier, and text should unfold so each step shows what to skip", "why": "Three cases already rest on it; a principle lets decisions cite it with because and judge cards, the board and the glossary by it."}'
+      - '    Reviewed option: {"id": "principle", "label": "New principle made-for-minds: what a reader chooses from comes grouped under named classes; each text opens with what lets the reader skip the rest."}'
+      - '    Additional effects: none'
+      - '  Option research: "No principle yet: a research note in a2kay, linked to ogy, gathers the idea and its cases first."'
+      - '    Reviewed option: {"id": "research", "label": "No principle yet: a research note in a2kay, linked to ogy, gathers the idea and its cases first."}'
+      - '    Additional effects: none'
+      - '    Displaces 75900f43c4ea448b914a732c73a629ec option principle:'
+      - '      Displaced paths: {}'
+      - '  Option later: "Not now."'
+      - '    Reviewed option: {"id": "later", "label": "Not now."}'
+      - '    Additional effects: none'
+      - '    Displaces 75900f43c4ea448b914a732c73a629ec option principle:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"area": "principles"}'
+      - '  Current effective answers:'
+      - '    75900f43c4ea448b914a732c73a629ec: {"id": "principle", "label": "New principle made-for-minds: what a reader chooses from comes grouped under named classes; each text opens with what lets the reader skip the rest."}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T13:40:03.020036+00:00"'
+      - '        binding: "5ab28e6f8b47a3692e8aef14ae66373b64d51e104504c17926b5689e023c19ff"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/made-for-minds", "option": "principle"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Owner re-confirmed: the answer stands on the reworded card (guided round 7, 2026-12-18)."'
+      - '        supersedes: [{"event": "afef27aaf63c4aa3aad4e68cbca36ace", "fields": [["options", "principle"]], "target": "decision/made-for-minds"}]'
+      - '        where: "coordinator-742f2ac6 guided round 7"'
+      - '      Receipt fingerprint: b0e75814a1eb47a6908d4e6d2a425a41d0cc17d42487fdc8746b4c6f391cf2df'
+      - '  Pending answers: none'
+      - '  Earlier recorded choice afef27aaf63c4aa3aad4e68cbca36ace: {"id": "principle", "label": "New principle made-for-minds: what a reader chooses from comes grouped under named classes; each text opens with what lets the reader skip the rest."}'
+      - '      Recorded interaction:'
+      - '        at: "2026-11-29T21:55:05+01:00"'
+      - '        binding: "24b7b579ac8cb00ede4e2beb3455b147ab70abc44492099606d490c4ecabedf6"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/made-for-minds", "option": "principle"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Agrees to made-for-minds as Fable worded it"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: 7ff1861554f832e1688fb4f98bbc28162fc394adc6bcfc0beb97dac0a071595b'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+    - id: decision/rigid-where-checked
+      lines:
+      - '"A fact a check, work left or impact reads is a field or link; a reader-only fact is text."'
+      - '  - "Hybrid: a field or link where a check, the work (fingerprint) or impact reads the fact; text on the entry where only a person or agent reads it"'
+      - '  - "All rigid: every fact is a field or a link"'
+      - '  - "Hybrid, with the rule holding only the how-tos; the principle says why"'
+      - '  - "Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships neither the principle nor its guide (docs/guidance.md, Rigid where checked) to a new repository" [proposed]'
+      - '  - "Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships the guide (docs/guidance.md, Rigid where checked) to a new repository, not the principle; work to build"'
+      - '  Why: "`software/ontology/decision/what-a-new-kb-starts-with` chose that `ogy init` seeds no principle, and the kind value is now quantity; the rule still says init ships the principle and its guidance."'
+      - '  Agreed by: owner'
+      - '  Details:'
+      - '  Card: decision/rigid-where-checked'
+      - '  Reopened:'
+      - '    "question meaning differs from 57a4b1880e9246d0b8efabbe0b07e8be"'
+      - '  Common effects: none'
+      - '  Option hybrid: "Hybrid: a field or link where a check, the work (fingerprint) or impact reads the fact; text on the entry where only a person or agent reads it"'
+      - '    Reviewed option: {"id": "hybrid", "label": "Hybrid: a field or link where a check, the work (fingerprint) or impact reads the fact; text on the entry where only a person or agent reads it"}'
+      - '    Additional effects: none'
+      - '    Displaces 57a4b1880e9246d0b8efabbe0b07e8be option how-only-not-seeded:'
+      - '      Displaced paths: {}'
+      - '  Option all-rigid: "All rigid: every fact is a field or a link"'
+      - '    Reviewed option: {"id": "all-rigid", "label": "All rigid: every fact is a field or a link"}'
+      - '    Additional effects: none'
+      - '    Displaces 57a4b1880e9246d0b8efabbe0b07e8be option how-only-not-seeded:'
+      - '      Displaced paths: {}'
+      - '  Option hybrid-how-only: "Hybrid, with the rule holding only the how-tos; the principle says why"'
+      - '    Reviewed option: {"id": "hybrid-how-only", "label": "Hybrid, with the rule holding only the how-tos; the principle says why"}'
+      - '    Additional effects: none'
+      - '    Displaces 57a4b1880e9246d0b8efabbe0b07e8be option how-only-not-seeded:'
+      - '      Displaced paths: {}'
+      - '  Option how-only-not-seeded: "Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships neither the principle nor its guide (docs/guidance.md, Rigid where checked) to a new repository" [proposed]'
+      - '    Proposal: {"chose": "how-only-not-seeded", "why": "`software/ontology/decision/what-a-new-kb-starts-with` chose that `ogy init` seeds no principle, and the kind value is now quantity; the rule still says init ships the principle and its guidance."}'
+      - '    Reviewed option: {"id": "how-only-not-seeded", "label": "Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships neither the principle nor its guide (docs/guidance.md, Rigid where checked) to a new repository"}'
+      - '    Additional effects: none'
+      - '  Option guide-not-principle: "Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships the guide (docs/guidance.md, Rigid where checked) to a new repository, not the principle; work to build"'
+      - '    Reviewed option: {"id": "guide-not-principle", "label": "Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships the guide (docs/guidance.md, Rigid where checked) to a new repository, not the principle; work to build"}'
+      - '    Additional effects: none'
+      - '    Displaces 57a4b1880e9246d0b8efabbe0b07e8be option how-only-not-seeded:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"area": "principles"}'
+      - '  Current effective answers:'
+      - '    57a4b1880e9246d0b8efabbe0b07e8be: {"id": "how-only-not-seeded", "label": "Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships neither the principle nor its guide (docs/guidance.md, Rigid where checked) to a new repository"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T13:55:15.692153+00:00"'
+      - '        binding: "27d14282f4b11d82c649df21faffae8e2c12a798eb71718ad1d2afeea76a0f80"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/rigid-where-checked", "option": "how-only-not-seeded"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Owner re-confirmed: the answer stands on the reworded card (guided round 7, 2026-12-18)."'
+      - '        supersedes: [{"event": "2ab3055f592a4dc1bc52b35ba7f1749d", "fields": [["options", "how-only-not-seeded"]], "target": "decision/rigid-where-checked"}]'
+      - '        where: "coordinator-742f2ac6 guided round 7"'
+      - '      Receipt fingerprint: dcd926053608d4486877cb86615edd65a48497af0f3ed1377ad7bcd5b1e00624'
+      - '  Pending answers: none'
+      - '  Earlier recorded choice 2ab3055f592a4dc1bc52b35ba7f1749d: {"id": "how-only-not-seeded", "label": "Hybrid, with the rule holding only the how-tos; the principle says why; `ogy init` ships neither the principle nor its guide (docs/guidance.md, Rigid where checked) to a new repository"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-03T01:47:01+01:00"'
+      - '        binding: "fc8cdbcd7e468e95d4730f857aef7af469bde9ec9e9850e7abe85579ed4c7db5"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/rigid-where-checked", "option": "how-only-not-seeded"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Takes the recommended option A on all 39 cards Fable cleared"'
+      - '        supersedes: []'
+      - '        where: "ai:claude/ontology-review-session-749f16"'
+      - '      Receipt fingerprint: 5f07d5235a7347e0d9e1b8b8c5f82ee52b017fc732de44cc793e435ca292ec09'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+    - id: decision/storage-is-a-projection
+      lines:
+      - '"Storage is a projection of the graph of linked entries: no meaning or address depends on it."'
+      - '  - "Keep the principle: The ontology is a graph of linked entries. How an entry is stored (its own file, an item in a list, inline in its parent) is a projection: no meaning and no address depends on it." [proposed]'
+      - '  - "No such principle."'
+      - '  Why: "An entry means the same wherever it is stored, so no meaning and no address may depend on its file, list or parent."'
+      - '  Agreed by: owner'
+      - '  Details:'
+      - '  Card: decision/storage-is-a-projection'
+      - '  Reopened:'
+      - '    "question meaning differs from 3a356785c93e4aaca464f2870fb00da5"'
+      - '  Common effects: none'
+      - '  Option keep: "Keep the principle: The ontology is a graph of linked entries. How an entry is stored (its own file, an item in a list, inline in its parent) is a projection: no meaning and no address depends on it." [proposed]'
+      - '    Proposal: {"chose": "keep", "heard": "He said yes to all four proposed items, which included this principle", "why": "An entry means the same wherever it is stored, so no meaning and no address may depend on its file, list or parent."}'
+      - '    Reviewed option: {"id": "keep", "label": "Keep the principle: The ontology is a graph of linked entries. How an entry is stored (its own file, an item in a list, inline in its parent) is a projection: no meaning and no address depends on it."}'
+      - '    Additional effects: none'
+      - '  Option drop: "No such principle."'
+      - '    Reviewed option: {"id": "drop", "label": "No such principle."}'
+      - '    Additional effects: none'
+      - '    Displaces 3a356785c93e4aaca464f2870fb00da5 option keep:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"area": "principles"}'
+      - '  Current effective answers:'
+      - '    3a356785c93e4aaca464f2870fb00da5: {"id": "keep", "label": "Keep the principle: The ontology is a graph of linked entries. How an entry is stored (its own file, an item in a list, inline in its parent) is a projection: no meaning and no address depends on it."}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T04:25:03.568556+00:00"'
+      - '        binding: "6e70ed43d2fde8c21e190b77968478d39c8f1cbd19ab66f73cef751d39a063a0"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/storage-is-a-projection", "option": "keep"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Owner keeps that how an entry is stored never changes its meaning or address (guided round 1b, 2026-12-18)."'
+      - '        supersedes: []'
+      - '        where: "coordinator-742f2ac6 guided round 1"'
+      - '      Receipt fingerprint: cea629483598fcbfbd44270d1a0ee328a48a37c953895c40df74dbfbf5de9377'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+    - id: decision/words-from-known-tools
+      lines:
+      - "\"ogy takes its words from each domain's popular tools and methods; a word none uses needs a decision.\""
+      - '  - "Add the principle words-from-known-tools" [proposed]'
+      - '  - "No principle"'
+      - '  Why: "The owner asked for it in these words."'
+      - '  Agreed by: owner'
+      - '  Details:'
+      - '  Card: decision/words-from-known-tools'
+      - '  Reopened:'
+      - '    "question meaning differs from f077c0688d3740d7ae04f43d0f16c622"'
+      - '  Common effects: none'
+      - '  Option add: "Add the principle words-from-known-tools" [proposed]'
+      - '    Proposal: {"chose": "add", "heard": "Most readers come from other countries and know technical or business English; take the vocabulary from popular software: GitHub, Figma, Domain-Driven Design.", "why": "The owner asked for it in these words."}'
+      - '    Reviewed option: {"id": "add", "label": "Add the principle words-from-known-tools"}'
+      - '    Additional effects: none'
+      - '  Option no: "No principle"'
+      - '    Reviewed option: {"id": "no", "label": "No principle"}'
+      - '    Additional effects: none'
+      - '    Displaces f077c0688d3740d7ae04f43d0f16c622 option add:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"area": "principles"}'
+      - '  Current effective answers:'
+      - '    f077c0688d3740d7ae04f43d0f16c622: {"id": "add", "label": "Add the principle words-from-known-tools"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T04:25:03.589681+00:00"'
+      - '        binding: "cfc8809949d66caaf935db5d14f6ef873456d7d3b1ece7e149e969032ddaf81b"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/words-from-known-tools", "option": "add"}'
+      - '        condition: "effective"'
+      - '        operation: "answer"'
+      - '        said: "Owner adds the principle that ogy takes its words from vocabularies people already know (guided round 1d, 2026-12-18)."'
+      - '        supersedes: []'
+      - '        where: "coordinator-742f2ac6 guided round 1"'
+      - '      Receipt fingerprint: cea629483598fcbfbd44270d1a0ee328a48a37c953895c40df74dbfbf5de9377'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+  meaning: e8fe541d76b230c7898e9319a1054f7fd9ec11f70e00a73bbfde53bd038e2ee9
+base:
+  decision/deterministic-first:
+    id: deterministic-first
+    kind: decision
+    area: principles
+    says: 'Does the constitution gain the principle that what a program can compute, check or render is done by the program, and does it take the place of `constitution/principle/missing-is-computed`? — Merged principle: What a program can compute, check or render is done by the program: nothing it can know is marked by hand, and a skill or a prompt carries only what needs judgement.'
+    options:
+    - id: one-principle
+      label: One principle deterministic-first with the sentence above; `constitution/principle/missing-is-computed` is removed with this decision as its reason
+    - id: two-principles
+      label: A second principle only about skills and prompts; `constitution/principle/missing-is-computed` stays
+    - id: no-principle
+      label: No principle; the note on `software/ontology/decision/skill-is-an-interface` stays
+    proposal:
+      chose: one-principle
+      why: 'One value, one sentence: fewer principles for every agent to read first, as the owner asked.'
+      heard: We should prefer deterministic logic rather than skills and prompts.
+follows:
+- event: e4e530be12e848758f198a0b140ded04
+  target: decision/deterministic-first
+at: '2026-12-23T01:40:26.636475+00:00'
+binding: 95b180ee1224c7125174a8590a90b3a1b905d2ab6d63919d04b4c942c5e7e762
