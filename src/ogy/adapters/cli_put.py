@@ -16,6 +16,7 @@ from ogy.check.similar import similar_decisions
 from ogy.effective.links import Finding
 from ogy.entries.model import literal_data, record_data
 from ogy.entries.rules import Rule
+from ogy.review.reopened import reopened_lines
 from ogy.write.mutations import preview_losses
 from ogy.write.transactions import preview_batch
 from ogy.write.writer import save_batch
@@ -61,6 +62,8 @@ def preview_command(out: Out, snapshot: Snapshot, path: Path, *, root: Path | No
         out.write("candidate saved atomically\n")
         return 0
     out.write("preview valid; no files saved\n")
+    for line in reopened_lines(snapshot, result.snapshot, result.members):
+        out.write(line + "\n")
     losses = preview_losses(snapshot, result.snapshot, result.members)
     out.write("# candidate\n")
     out.write(
