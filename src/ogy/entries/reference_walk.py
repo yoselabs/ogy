@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
-from ogy.entries.model import KINDS, SHAPES, Record, reference_form, text_matches
+from ogy.entries.model import KINDS, SHAPES, Record, address_key, reference_form, text_matches
 from ogy.entries.records import thaw_value
 from ogy.entries.schema import Reference, ReferenceRole, fields_of
 from ogy.entries.values import Value, is_known
@@ -31,9 +31,8 @@ def references(value: str | list[str]) -> Iterator[str]:
     """Select addresses from explicit diagnostic fields, never from entry text."""
     if isinstance(value, str):
         base, _, part = value.partition("#")
-        kind, slash, identity = base.partition("/")
         parts_valid = all(text_matches(piece, "id") for piece in part.split("/")) if "#" in value else True
-        if kind in KINDS and slash and text_matches(identity, "id") and parts_valid:
+        if address_key(base) and parts_valid:
             yield value
     elif isinstance(value, list):
         for item in value:

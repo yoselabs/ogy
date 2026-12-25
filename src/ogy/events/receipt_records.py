@@ -5,9 +5,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, cast
 
 from ogy.entries.fingerprints import fingerprint
-from ogy.entries.model import EffectiveAnswer, Record, Value, record_data, validate
+from ogy.entries.model import EffectiveAnswer, Record, Value, address_key, record_data, validate
 from ogy.entries.records import thaw_value
-from ogy.events.history_keys import address_key, content_key, event_key, require
+from ogy.events.history_keys import content_key, event_key, require
 lazy from ogy.events.authority import authority
 
 if TYPE_CHECKING:

@@ -7,8 +7,8 @@ from typing import cast
 from uuid import uuid4
 
 from ogy.entries.fingerprints import fingerprint
-from ogy.entries.model import Record, literal_data, text_matches
-from ogy.events.history_keys import address_key, content_key, event_key, require
+from ogy.entries.model import Record, address_key, literal_data, text_matches
+from ogy.events.history_keys import content_key, event_key, require
 from ogy.events.receipt_records import read_receipt
 from ogy.events.speaker import validate_owner_delegation
 lazy from ogy.entries.values import Value

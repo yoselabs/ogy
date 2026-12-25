@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import Counter
 from copy import deepcopy
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Never
 
 from ogy.entries.records import Record, record_data
@@ -284,13 +285,20 @@ def validate_collection(value: Value, form: str, path: str) -> None:
         shape_error(f"{path}: expected {group}", path)
 
 
+@lru_cache(maxsize=65536)
+def address_key(value: str) -> bool:
+    """A base `kind/id` address; pure in the string, so repeated reference validation costs one lookup."""
+    kind, slash, identity = value.partition("/")
+    return bool(slash) and kind in KINDS and text_matches(identity, "id")
+
+
 def validate_patches(value: Value, path: str) -> None:
     if not isinstance(value, dict):
         shape_error(f"{path}: expected patch map")
         return
     for target, patch in value.items():
-        kind, slash, identity = target.partition("/")
-        if kind not in KINDS or not slash or not text_matches(identity, "id"):
+        kind = target.partition("/")[0]
+        if not address_key(target):
             shape_error(f"{path}: invalid patch target {target}", f"{path}.{target}")
         if patch is None:
             continue

@@ -7,9 +7,8 @@ from tests.write.test_v3_switches_chain import answer_choice, patch, seed
 from ogy.check.readiness import exact
 from ogy.effective.assignments import effective_answers, prescriptions
 from ogy.entries.model import Record, Value, record_data
-from ogy.entries.values import Unresolved
+from ogy.entries.values import Unresolved, at
 from ogy.review.review_cards import review_cards
-from ogy.review.transitions import at
 from ogy.storage.snapshot import load
 
 
