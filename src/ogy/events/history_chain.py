@@ -13,7 +13,8 @@ if TYPE_CHECKING:
     from ogy.entries.model import Record, Value
 
     class Based(Protocol):
-        base: Value
+        @property
+        def base(self) -> Value: ...
 
     Join = Callable[[set[str]], Based | None]
 

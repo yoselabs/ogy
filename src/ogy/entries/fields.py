@@ -22,6 +22,11 @@ def prescribed_fields(value: Value, path: Path = ()) -> Iterator[tuple[Path, Val
         yield path, value
 
 
+def leaf_fields(patch: Value) -> dict[Path, Value]:
+    """The fields a sparse patch sets; a mapping on the way only requires an object."""
+    return {path: value for path, value in prescribed_fields(patch) if not isinstance(value, dict)}
+
+
 def changed_values(before: Value, after: Value) -> dict[Path, Value]:
     """Each field that differs between two versions, with its new value (MISSING when the field went away)."""
     old, new = dict(prescribed_fields(before)), dict(prescribed_fields(after))

@@ -291,6 +291,37 @@ def test_retirement_violation_remains_a_hard_error_beside_a_fork(tmp_path):
     assert any("history resurrects retired identity" in error.text for error in load(root).errors)
 
 
+def test_an_event_after_a_parts_removal_that_still_holds_it_is_a_hard_error(tmp_path):
+    root = merged_fork(tmp_path, "successors")
+    whole: dict[str, Value] = {"kind": "term", "id": "parted", "area": "shop", "facts": {"age": {"says": "Age."}}}
+    bare: dict[str, Value] = {"kind": "term", "id": "parted", "area": "shop", "facts": {}}
+    before, after = fingerprint(whole), fingerprint(bare)
+    common: dict[str, Value] = {"where": "unknown", "by": "owner"}
+    removed, removal = new_event(
+        {
+            **common,
+            "operation": "remove",
+            "reason": "Retire the fact.",
+            "before": {"term/parted": before},
+            "after": {"term/parted": after},
+        }
+    )
+    later, restored = new_event(
+        {
+            **common,
+            "operation": "put",
+            "before": {"term/parted": after},
+            "after": {"term/parted": before},
+            "supersedes": [{"event": removed, "target": "term/parted", "fields": []}],
+        }
+    )
+    any_yaml.replace(root / f"history/content/{before}.yml", whole)
+    any_yaml.replace(root / f"history/content/{after}.yml", bare)
+    any_yaml.replace(root / f"history/events/{removed}.yml", record_data(removal))
+    any_yaml.replace(root / f"history/events/{later}.yml", record_data(restored))
+    assert any("history resurrects retired identity" in error.text for error in load(root).errors)
+
+
 def test_fork_guards_run_before_preparation_and_receipt_rendering(tmp_path, monkeypatch):
     root = merged_fork(tmp_path, "roots")
     baseline = read_baseline(root)

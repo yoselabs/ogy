@@ -30,12 +30,16 @@ def base(repo):
     cards = {
         "says": {"says": "A living one."},
         "says-too": {"says": "A creature."},
+        "says-same": {"says": "Animal."},
         "avoid": {"avoid": ["beast"]},
         "size": {"facts": {"size": {"says": "Size."}}},
     }
     create(
         root,
-        {f"decision/{name}": {"area": "shop", "options": [{"id": "apply", "sets": {TARGET: patch}}]} for name, patch in cards.items()},
+        {
+            f"decision/{name}": {"area": "shop", "options": [{"id": "apply", "sets": {TARGET: patch}}, {"id": "omit"}]}
+            for name, patch in cards.items()
+        },
     )
     commit(repo, "base")
     return root
@@ -150,3 +154,79 @@ def test_a_merged_file_that_dropped_one_change_is_a_fork(tmp_path):
     path.write_text(theirs)
     assert TARGET in load(root).forks
     assert record_data(load(root).entries[TARGET])["avoid"] == ["beast"]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda root: edit(root, {"facts": {"age": {"says": "Years."}}}),
+        lambda root: edit(
+            root, {"options": [{"id": "apply", "sets": {TARGET: {"says": "Changed."}}}, {"id": "omit"}]}, target="decision/says"
+        ),
+    ],
+    ids=["reviewed entry", "answered option"],
+)
+def test_an_answer_whose_reviewed_side_the_other_branch_changed_comes_back(tmp_path, change, capsys):
+    root = base(tmp_path)
+    assert not merged(tmp_path, lambda r: answer(r, "says"), change)
+    assert not load(root).forks
+    assert run(["review", str(root)]) == 0
+    assert "Reopened" in capsys.readouterr().out
+    assert run(["check", str(root)]) == 0
+    assert "decision/says#reopened" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        (lambda root: answer(root, "says-same"), lambda root: answer(root, "says-too")),
+        (lambda root: answer(root, "says-same"), lambda root: edit(root, {"says": "Edited."})),
+    ],
+    ids=["against a card", "against an edit"],
+)
+def test_a_confirmation_the_other_branch_overruled_is_a_fork(tmp_path, case, capsys):
+    root = base(tmp_path)
+    assert not merged(tmp_path, *case)
+    assert not load(root).errors
+    assert TARGET in load(root).forks
+    assert run(["check", str(root)]) == 1
+    assert "history fork for" in capsys.readouterr().out
+
+
+def test_a_confirmation_overruled_on_an_entry_with_history_is_a_fork(tmp_path):
+    root = base(tmp_path)
+    edit(root, {"avoid": ["beast"]})
+    commit(tmp_path, "history")
+    assert not merged(tmp_path, lambda r: answer(r, "says-same"), lambda r: answer(r, "says-too"))
+    assert TARGET in load(root).forks
+
+
+def test_answers_after_a_merge_join_it_and_switch_on_a_merged_card(tmp_path):
+    root = base(tmp_path)
+    assert not merged(tmp_path, lambda r: answer(r, "says"), lambda r: answer(r, "avoid"))
+    answer(root, "size")
+    choose_result = choose(root, "omit", decision="decision/says")
+    assert choose_result.can_save, choose_result.findings
+    joined = load(root)
+    assert not joined.errors
+    assert not joined.forks
+    assert record_data(joined.entries[TARGET])["avoid"] == ["beast"]
+
+
+def test_a_removed_part_merges_with_another_field_and_stays_removed(tmp_path):
+    root = base(tmp_path)
+    assert not merged(tmp_path, lambda r: edit(r, {"facts": {"age": None}}), lambda r: edit(r, {"says": "Edited."}))
+    assert not load(root).forks
+    assert not load(root).errors
+    baseline = read_baseline(root)
+    again = inspected(baseline.snapshot, TARGET, "patch", {"facts": {"age": {"says": "Age."}}})
+    assert not save_batch(root, baseline, again).can_save
+
+
+def test_a_removed_part_put_back_by_hand_in_the_merged_file_is_refused(tmp_path):
+    root = base(tmp_path)
+    assert not merged(tmp_path, lambda r: edit(r, {"facts": {"age": None}}), lambda r: edit(r, {"says": "Edited."}))
+    path = root / "term/animal.yml"
+    theirs = run_git(tmp_path, "show", "bob:entries/term/animal.yml", ambient=os.environ)
+    path.write_text(theirs)
+    assert load(root).errors or TARGET in load(root).forks

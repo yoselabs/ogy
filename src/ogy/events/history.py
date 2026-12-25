@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 from functools import cache, partial
-from itertools import combinations
 from types import MappingProxyType
 from typing import TYPE_CHECKING, cast
 
@@ -12,16 +11,18 @@ import any_yaml
 
 from ogy.entries.directed_graph import cyclic_components, reachable
 from ogy.entries.field_fills import bind_options
+from ogy.entries.fields import Path as FieldPath
+from ogy.entries.fields import leaf_fields
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.identities import collision_key, validate_identity
 from ogy.entries.model import Record, Value, record_data, same_literal, validate_entry
 from ogy.entries.qualified_ids import entry_keys, part_address, retired_keys
 from ogy.entries.values import Unresolved
 from ogy.events.base_validation import validate_bases
-from ogy.events.history_chain import head, loose_observations, rival_answers, validate_chains
+from ogy.events.history_chain import head, validate_chains
 from ogy.events.history_events import content_key, read_event, references, require
 from ogy.events.history_keys import HISTORY_GROUPS
-from ogy.events.history_merge import merged_heads, merged_lines
+from ogy.events.history_merge import merged_heads, merged_lines, overruled_answer, validate_order
 from ogy.events.history_moves import followed, rewritten_content
 from ogy.events.receipt_records import reviewed_area_members, validate_receipt
 from ogy.events.set_aside import set_aside, validate_resolves
@@ -126,7 +127,7 @@ class History:
                 baseline[ref] = Record(record_data(live), readonly=True)
         return replace(self, baseline=baseline) if len(baseline) != len(self.baseline) else self
 
-    def resolve(self, address: str, ref: str, entries: dict[str, Record]) -> dict[str, Value]:
+    def resolve(self, address: str, ref: str, entries: Mapping[str, Record]) -> dict[str, Value]:
         saved = self.content.get(ref) or self.baseline.get(ref)
         if saved is not None and saved.address == address:
             return record_data(saved)
@@ -136,10 +137,10 @@ class History:
         message = f"dangling history reference {address} at {ref}"
         raise ValueError(message)
 
-    def images(self, address: str, entries: dict[str, Record]) -> Callable[[str], Value]:
+    def images(self, address: str, entries: Mapping[str, Record]) -> Callable[[str], Value]:
         return partial(self.resolve, address, entries=entries)
 
-    def head(self, target: str, entries: dict[str, Record]) -> tuple[tuple[str, ...], Value] | None:
+    def head(self, target: str, entries: Mapping[str, Record]) -> tuple[tuple[str, ...], Value] | None:
         """The chain head (or the merged heads) of `target`; raises on a fork."""
         return head(self.events, target, partial(merged_lines, self.events, target, images=self.images(target, entries)))
 
@@ -303,35 +304,17 @@ def validate_history(history: History, entries: dict[str, Record], *, forks: dic
         image = Unresolved.MISSING if live is None else record_data(live)
         return merged_heads(history.events, target, history.images(target, entries), image)
 
-    validate_order(index, closure, merged, forks)
+    def holds(key: str, target: str) -> dict[FieldPath, Value]:
+        patch = record_data(history.reviewed_option(history.events[key], entries)).get("sets")
+        return leaf_fields(patch[target]) if isinstance(patch, dict) and target in patch else {}
+
+    events = {key: indexed.record for key, indexed in index.events.items()}
+    overruled = partial(overruled_answer, events, holds=holds, images=partial(history.images, entries=entries))
+    validate_order(events, index.participants, closure, merged=merged, overruled=overruled, forks=forks)
     validate_chains(history.events, closure, merged, forks=forks)
     validate_resolves(history.events)
     validate_bases(history.events, entries, history.resolve)
     validate_retirements(history, entries, index, closure)
-
-
-def validate_order(
-    index: HistoryIndex,
-    closure: dict[str, set[str]],
-    merged: Callable[[str], bool],
-    forks: dict[str, tuple[str, ...]] | None,
-) -> None:
-    events = {key: indexed.record for key, indexed in index.events.items()}
-    for target, participants in sorted(index.participants.items()):
-        loose = loose_observations(events, target)
-        joins = [key for key in participants if events[key].text("operation") == "resolve"]
-        for left, right in combinations(sorted(participants), 2):
-            if (
-                (not loose & {left, right} or rival_answers(events[left], events[right], target))
-                and right not in closure[left]
-                and left not in closure[right]
-                and not any(key in closure[left] & closure[right] for key in joins)
-                # Two answers to one card stay a fork however little they share.
-                and not (merged(target) and all(target in events[key].child("base").data for key in (left, right)))
-            ):
-                require(forks is not None, f"history conflict: fork for {target}: {left} and {right} need explicit supersession")
-                if forks is not None:
-                    forks[target] = tuple(sorted({*forks.get(target, ()), left, right}))
 
 
 def validate_area_members(event: Record, option: Record, history: History, entries: dict[str, Record]) -> None:
@@ -373,8 +356,10 @@ def validate_retirements(history: History, entries: dict[str, Record], index: Hi
     for identity, retired in sorted(retirements.items()):
         for event, in_after in sorted(presence[identity]):
             for removed in sorted(retired):
+                # A part's removal is a field of one entry: a line that never saw it resurrects nothing, and the two merge or fork.
+                apart = identity[0] != "entries" and event not in closure[removed]
                 require(
-                    (event == removed and not in_after) or (event != removed and removed in closure[event]),
+                    (event == removed and not in_after) or (event != removed and (apart or removed in closure[event])),
                     f"history resurrects retired identity {part_address(*identity)} in {event} after {removed}",
                 )
 
