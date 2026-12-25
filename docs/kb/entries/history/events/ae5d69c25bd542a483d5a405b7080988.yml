@@ -1,0 +1,11 @@
+condition: effective
+supersedes: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/duplicate-check-reach: 87dfa0947683fe40515a4d3e1e7181f742878e8aee197e9c3a291f343e1af9b5
+after:
+  decision/duplicate-check-reach: b9add3607396677cc05d79cab48f1ab17d1e64b56a9c572750ce3d33c774ba35
+reason: unknown
+at: '2026-12-25T17:13:13.908651+00:00'

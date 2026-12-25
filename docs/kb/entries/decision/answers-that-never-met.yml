@@ -1,0 +1,21 @@
+kind: decision
+id: answers-that-never-met
+area: writes
+says: When two answers to one card were given without seeing each other, which stands?
+because:
+- decision/resolve-history-fork
+- pain/agents-collide
+- decision/error-first
+options:
+- id: owner-picks
+  label: The card shows both answers first, in plain words, and its owner picks one.
+- id: first-stands
+  label: The first published answer stands; the later is refused.
+- id: newest-wins
+  label: The newest answer wins.
+- id: not-now
+  label: "Not now: as today, both answers stay in the card's details and the owner resolves by event id."
+proposal:
+  chose: owner-picks
+  why: Today the card's details already print both answers; showing them first makes the pick readable. Newest wins would pick an answer nobody chose.
+  heard: In a brainstorm the owner thought aloud about several people deciding in one knowledge base at once. He wanted clashes between decisions made apart to be sorted out, not lost.

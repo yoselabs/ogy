@@ -1,0 +1,11 @@
+condition: effective
+supersedes: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/answer-publish-moment: 673647ed77cb1c166202449f55834c66ca8205767e2e3b0f9c2e9c884ea96bb3
+after:
+  decision/answer-publish-moment: 72445b6d48673dbcaac5de75ae5be52517b80ce948d569d9ae302260fff10cce
+reason: unknown
+at: '2026-12-25T17:22:48.334157+00:00'
