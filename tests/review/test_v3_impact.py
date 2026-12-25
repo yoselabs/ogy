@@ -108,6 +108,8 @@ def test_the_details_name_each_once_with_its_path_though_links_form_a_diamond_an
     assert "parameter/hold.value: 5 -> 3" in text
     assert block(text, "asked again") == ["left", "notice", "reader", "right"]
     assert block(text, "further on") == ["bottom", "tail"]
+    assert text.count("-> decision/") == len(re.findall(r" \((?:because|permission|reviewed[^)]*)\)", text))  # every path has its links
+    assert "    decision/left\n" not in text.partition("impact:")[2]  # named once, above, not again as a reference
     assert "decision/cause -> decision/left (because) -> decision/bottom (because)" in text
     assert "decision/bottom (because) -> decision/tail (because)" in text
     assert len(re.findall(r"^    decision/bottom:", text, re.MULTILINE)) == 1

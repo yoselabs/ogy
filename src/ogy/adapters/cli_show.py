@@ -80,18 +80,19 @@ def diff_command(out: Out, snapshot: Snapshot, directory: Path, against: str) ->
 
 def impact(snapshot: Snapshot, address: str, option: str | None) -> str | None:
     """The preview of answering first (a decision only), then what names the entry."""
-    references = show_views.impact_view(snapshot, address)
     entry = snapshot.entries.get(address)
-    decision = entry is not None and entry.text("kind") == "decision"
-    if option is not None and not decision and references is not None:
-        message = "--option belongs to --view impact of a decision"
-        raise UsageRefusedError(message)
-    if references is None or not decision:
-        return references
+    if entry is None:
+        return None
+    if entry.text("kind") != "decision":
+        if option is not None:
+            message = "--option belongs to --view impact of a decision"
+            raise UsageRefusedError(message)
+        return show_views.impact_view(snapshot, address)
     try:
-        return preview_text(snapshot, address, option) + references
+        preview, named = preview_text(snapshot, address, option)
     except ValueError as error:
         raise UsageRefusedError(str(error)) from error
+    return preview + str(show_views.impact_view(snapshot, address, named))
 
 
 def render(snapshot: Snapshot, view: View, address: str | None, where: str | None, option: str | None) -> str | None:

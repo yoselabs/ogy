@@ -45,8 +45,8 @@ def preview(impact: Impact, decision: str, option: Record, receipt: dict[str, Va
             return Choice(name, writes, tuple(sorted(impact.asked(saved, shown))))
 
 
-def preview_text(snapshot: Snapshot, decision: str, option: str | None) -> str:
-    """ValueError: `decision` has no such option."""
+def preview_text(snapshot: Snapshot, decision: str, option: str | None) -> tuple[str, frozenset[str]]:
+    """The preview, and the entries it names one by one. ValueError: `decision` has no such option."""
     impact = Impact(snapshot)
     options = bind_options(impact.decisions[decision], {})
     if option is not None:
@@ -57,6 +57,9 @@ def preview_text(snapshot: Snapshot, decision: str, option: str | None) -> str:
     try:
         receipt = build_receipt(review_cards(snapshot, [decision]))
     except ValueError as error:
-        return f"answering {decision}: no preview: {error}\n"
+        return f"answering {decision}: no preview: {error}\n", frozenset()
     choices = [preview(impact, decision, item, receipt) for item in options]
-    return impact_text(impact, decision, choices, detail=option is not None)
+    text = impact_text(impact, decision, choices, detail=option is not None)
+    if option is None:
+        return text, frozenset()
+    return text, frozenset({*impact.reach(decision)[0], *choices[0].asked})
