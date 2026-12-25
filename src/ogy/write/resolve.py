@@ -21,6 +21,8 @@ from ogy.write.writer import refused
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from ogy.entries.model import Value
+
 
 def resolve_fork(
     root: Path, target: str, keep: str, seen: str, *, said: str, where: str, by: str, repository: Path | None = None
@@ -54,7 +56,7 @@ def resolve_fork(
             # A cited version that only the live file holds (a merged one) is filed before the file is written over.
             cited = {ref for _, ref in cited_by({**current.history.events, identity: event})}
             versions = [*kept.values(), *(record_data(current.entries[name]) for name in targets if name in current.entries)]
-            content = {fingerprint(value): value for value in versions if fingerprint(value) in cited}
+            content: dict[str, Value] = {fingerprint(value): value for value in versions if fingerprint(value) in cited}
             history = extend_history(current.history, {identity: record_data(event)}, content)
             forks: dict[str, tuple[str, ...]] = {}
             validate_history(history, entries, forks=forks)

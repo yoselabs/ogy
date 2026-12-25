@@ -139,7 +139,7 @@ def test_a_side_that_wrote_again_is_kept_or_dropped_whole(tmp_path, kept, capsys
     assert not merged(tmp_path, confirm_then_write, other_value)
     snapshot = load(root)
     by_value = {
-        snapshot.history.resolve(TARGET, snapshot.history.events[key].child("after").value(TARGET), snapshot.entries)["says"]: key
+        snapshot.history.resolve(TARGET, snapshot.history.events[key].child("after").text(TARGET), snapshot.entries)["says"]: key
         for key in snapshot.forks[TARGET]
         if snapshot.history.events[key].text("operation") == "put"
     }
@@ -159,7 +159,7 @@ def test_two_values_of_one_field_end_by_either_whichever_file_git_kept(tmp_path,
     run_git_ours(tmp_path)
     snapshot = load(root)
     by_value = {
-        snapshot.history.resolve(TARGET, snapshot.history.events[key].child("after").value(TARGET), snapshot.entries)["says"]: key
+        snapshot.history.resolve(TARGET, snapshot.history.events[key].child("after").text(TARGET), snapshot.entries)["says"]: key
         for key in snapshot.forks[TARGET]
     }
     result = keep(root, by_value[which])
@@ -278,7 +278,7 @@ def leaving(root, value):
     snapshot = load(root)
     for key in snapshot.forks[TARGET]:
         event = snapshot.history.events[key]
-        after = snapshot.history.resolve(TARGET, event.child("after").value(TARGET), snapshot.entries)
+        after = snapshot.history.resolve(TARGET, event.child("after").text(TARGET), snapshot.entries)
         if event.text("operation") in {"put", "resolve"} and after["says"] == value:
             yield key
 

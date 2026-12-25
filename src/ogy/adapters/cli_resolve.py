@@ -29,7 +29,7 @@ def resolve(out: Out, snapshot: Snapshot, directory: Path, *, target: str, keep:
     if not result.can_save:
         return 3
     out.write(f"resolved {target}: kept the line of {keep}; the other line stays stored and uncounted\n")
-    if reopened := dropped_cards(snapshot, result.snapshot):
+    if result.snapshot is not None and (reopened := dropped_cards(snapshot, result.snapshot)):
         out.write(f"open again, the only answer was set aside: {', '.join(reopened)}\n")
     return 0
 
