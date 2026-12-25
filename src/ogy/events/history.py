@@ -287,8 +287,13 @@ def validate_order(index: HistoryIndex, closure: dict[str, set[str]], forks: dic
     events = {key: indexed.record for key, indexed in index.events.items()}
     for target, participants in sorted(index.participants.items()):
         loose = loose_observations(events, target)
+        joins = [key for key in participants if events[key].text("operation") == "resolve"]
         for left, right in combinations(sorted(participants - loose), 2):
-            if right not in closure[left] and left not in closure[right]:
+            if (
+                right not in closure[left]
+                and left not in closure[right]
+                and not any(key in closure[left] & closure[right] for key in joins)
+            ):
                 require(forks is not None, f"history conflict: fork for {target}: {left} and {right} need explicit supersession")
                 if forks is not None:
                     forks[target] = tuple(sorted({*forks.get(target, ()), left, right}))

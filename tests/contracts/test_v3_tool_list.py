@@ -18,9 +18,9 @@ from ogy.adapters.mcp_server import build_v3
 
 SNAPSHOT = Path(__file__).parent / "ogy.snapshot.json"
 READS = {"check", "show", "find", "review"}
-WRITES = {"put", "answer"}
+WRITES = {"put", "answer", "resolve"}
 # Serialized wire-list bytes, with approximately 25% headroom per surface.
-SIZE_BUDGET = {"stdio": 12_500, "http": 10_000}
+SIZE_BUDGET = {"stdio": 12_500, "http": 12_500}
 
 
 @pytest.fixture(scope="module")

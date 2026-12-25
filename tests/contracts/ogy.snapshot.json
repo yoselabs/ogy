@@ -265,6 +265,84 @@
         }
       },
       "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Keep one line of a history fork of one entry; the other line stays stored but uncounted. Single-target forks only.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "by": {
+            "description": "only the owner resolves: pass owner",
+            "enum": [
+              "owner",
+              "agent"
+            ],
+            "type": "string"
+          },
+          "directory": {
+            "description": "the directory of entries to resolve in",
+            "format": "path",
+            "type": "string"
+          },
+          "keep": {
+            "description": "the event whose line stays: one competing tip of the fork",
+            "type": "string"
+          },
+          "said": {
+            "description": "the owner's choice in one plain line",
+            "type": "string"
+          },
+          "seen": {
+            "description": "the fork fingerprint check or review printed as `seen`; a fork that grew since is refused",
+            "type": "string"
+          },
+          "target": {
+            "description": "the forked entry address, as check or review printed it",
+            "type": "string"
+          },
+          "where": {
+            "default": "unknown",
+            "description": "session identity, or explicit unknown",
+            "type": "string"
+          }
+        },
+        "required": [
+          "directory",
+          "target",
+          "keep",
+          "seen",
+          "said"
+        ],
+        "type": "object"
+      },
+      "name": "resolve",
+      "outputSchema": {
+        "description": "`output` is what the verb prints, `exit_code` how it ended (0 clean, 1 findings; a refusal is an error, not an outcome).\n\nThe CLI prints `output` as it is and exits with `exit_code`; MCP and the API send both fields. It is the one return type whose\nschema MCP advertises, because an agent reads the code.",
+        "properties": {
+          "exit_code": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "exit_code",
+          "output"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false,
@@ -669,6 +747,95 @@
         "type": "object"
       },
       "name": "put",
+      "outputSchema": {
+        "description": "`output` is what the verb prints, `exit_code` how it ended (0 clean, 1 findings; a refusal is an error, not an outcome).\n\nThe CLI prints `output` as it is and exits with `exit_code`; MCP and the API send both fields. It is the one return type whose\nschema MCP advertises, because an agent reads the code.",
+        "properties": {
+          "exit_code": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "exit_code",
+          "output"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Keep one line of a history fork of one entry; the other line stays stored but uncounted. Single-target forks only.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "by": {
+            "description": "only the owner resolves: pass owner",
+            "enum": [
+              "owner",
+              "agent"
+            ],
+            "type": "string"
+          },
+          "directory": {
+            "description": "the directory of entries to resolve in",
+            "format": "path",
+            "type": "string"
+          },
+          "keep": {
+            "description": "the event whose line stays: one competing tip of the fork",
+            "type": "string"
+          },
+          "repo": {
+            "description": "discover from this directory (symlinks resolved); default: current directory",
+            "format": "path",
+            "title": "Repo",
+            "type": "string"
+          },
+          "rev": {
+            "description": "read this repository revision; default: working copy (.)",
+            "title": "Rev",
+            "type": "string"
+          },
+          "said": {
+            "description": "the owner's choice in one plain line",
+            "type": "string"
+          },
+          "seen": {
+            "description": "the fork fingerprint check or review printed as `seen`; a fork that grew since is refused",
+            "type": "string"
+          },
+          "target": {
+            "description": "the forked entry address, as check or review printed it",
+            "type": "string"
+          },
+          "where": {
+            "default": "unknown",
+            "description": "session identity, or explicit unknown",
+            "type": "string"
+          }
+        },
+        "required": [
+          "directory",
+          "target",
+          "keep",
+          "seen",
+          "said"
+        ],
+        "type": "object"
+      },
+      "name": "resolve",
       "outputSchema": {
         "description": "`output` is what the verb prints, `exit_code` how it ended (0 clean, 1 findings; a refusal is an error, not an outcome).\n\nThe CLI prints `output` as it is and exits with `exit_code`; MCP and the API send both fields. It is the one return type whose\nschema MCP advertises, because an agent reads the code.",
         "properties": {

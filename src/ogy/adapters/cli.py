@@ -13,6 +13,7 @@ from ogy.adapters.cli_check import Check
 from ogy.adapters.cli_find import Find
 from ogy.adapters.cli_locks import Locks
 from ogy.adapters.cli_put import Put
+from ogy.adapters.cli_resolve import Resolve
 from ogy.adapters.cli_review import Review
 from ogy.adapters.cli_show import Show
 from ogy.adapters.verb_run import Target
@@ -30,7 +31,7 @@ DESCRIPTION = "V3 requirements checker and candidate writer"
 def app() -> verbs.App:
     """The verbs, declared once: `locks` is the only one the CLI alone has."""
     declared = verbs.App("ogy", version="3", instructions=DESCRIPTION)
-    for owner in (Check(), Show(), Put(), Review(), Find(), Answer(), Locks()):
+    for owner in (Check(), Show(), Put(), Review(), Find(), Answer(), Resolve(), Locks()):
         declared.include(owner, group=None)
     return declared
 

@@ -25,8 +25,10 @@ def validate_bases(
             before = event.child("before").value(target)
             old: Value = resolve(target, before, entries) if isinstance(before, str) else Unresolved.MISSING
             if previous:
-                expected = events[previous[0]].child("base").value(target)
-                if event.text("operation") != "answer":
+                kept = event.child("resolve").text("keep")
+                require(event.text("operation") != "resolve" or kept in previous, f"resolve keeps a line it does not follow: {target}")
+                expected = events[kept if event.text("operation") == "resolve" else previous[0]].child("base").value(target)
+                if event.text("operation") not in {"answer", "resolve"}:
                     after = event.child("after").value(target)
                     new: Value = resolve(target, after, entries) if isinstance(after, str) else Unresolved.MISSING
                     expected = carried(Unresolved.MISSING if expected is None else expected, old, new)

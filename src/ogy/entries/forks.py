@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Protocol
 
+from ogy.entries.fingerprints import fingerprint
+
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
@@ -45,5 +47,12 @@ def implicated(snapshot: Snapshot) -> tuple[set[str], set[str]]:
     return targets, events
 
 
+def fork_seen(target: str, keys: tuple[str, ...]) -> str:
+    """The fingerprint of one fork as displayed: `ogy resolve` must be given it, so a fork that grew since is refused as stale."""
+    return fingerprint(["history-fork", target, list(keys)])
+
+
 def fork_lines(snapshot: Snapshot) -> list[str]:
-    return [f"history fork for {target}: {', '.join(keys)}" for target, keys in sorted(snapshot.forks.items())]
+    return [
+        f"history fork for {target}: {', '.join(keys)} (seen {fork_seen(target, keys)})" for target, keys in sorted(snapshot.forks.items())
+    ]
