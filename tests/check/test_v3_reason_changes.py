@@ -61,7 +61,9 @@ def test_a_changed_reason_lists_the_direct_citer_until_it_flips_back(base, capsy
     answer(base, capsys, "cause=three")
     out = checked(base, capsys)
     assert run(["review", str(base)]) == 0
-    assert "decision/citer" not in capsys.readouterr().out  # a work item, not a card: `because` reopens nothing
+    reviewed = capsys.readouterr().out
+    assert "[decision/citer], answered while" in reviewed
+    assert "Card: decision/citer" not in reviewed  # listed to confirm, not a reopened card: `because` reopens nothing
     assert rows(out) == {("citer", "cause")}
     assert "decision/cause is now three, was five" in out
     assert settled(out) == {"cause", "second"}

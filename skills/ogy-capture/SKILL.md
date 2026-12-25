@@ -28,7 +28,7 @@ anything else and run it with this skill as its adapter (section 1b).
   decision, because nobody chose it in front of you.
 
 ## 1b. The adapter for `elicit` (untested)
-1. **What exists near this?** `ogy find`, `ogy show <address> <base>`, `ogy show --view impact <address> <base>` (reasons and reverse impact), `ogy show --view diff --against <revision> <base>`.
+1. **What exists near this?** `ogy find`, `ogy show <address> <base>`, `ogy show --view impact <address> <base>` (reasons, reverse impact and, for a decision, the preview of section 5), `ogy show --view diff --against <revision> <base>`.
 2. **What would this reading write?** One line per rival reading: kind and address of each entry it would put (`ogy show --view schema <kind>`); a reading that writes what an entry already says is "same as that entry".
 3. **Write it.** `ogy put`, then `ogy answer` with `--said` at once (section 5).
 Adapter rules:
@@ -66,7 +66,9 @@ What the code does and nobody would choose otherwise is an entry with `src`, not
 Words that fit two options, or a bare `no`, are not an answer: ask at once, while the owner is there.
 
 ## 5. Live capture (untested)
-`ogy review <base> --cards decision/<id> ...` prints each card and its **Display fingerprint**. Show the owner the question and every option; **STOP and wait for their own words.**
+`ogy review <base> --cards decision/<id> ...` prints each card and its **Display fingerprint**. Before asking, preview each card:
+`ogy show --view impact decision/<id> <base>` (per option: what it sets, how many it asks again; `--option <id>`: each one with its path; saves nothing).
+Show the owner the question, every option and the preview's counts, its "not seen" line included; **STOP and wait for their own words.**
 Then, before your next action:
 `ogy answer <base> decision/<id> <option> --seen '<Display fingerprint>' --by owner --said '<one plain line, your paraphrase>' --where ai:claude/<session-id> [--note '<their hedge, paraphrased>'] [--pending]`
 - `--pending` records a conditional answer that activates nothing; a fresh unconditional answer closes it.
@@ -75,6 +77,14 @@ Then, before your next action:
 - Show every paraphrase in the read-back: `ogy show --view readback <base> [--where <session>]`.
 - Never rebuild answers from a transcript later. Never answer or agree for the owner.
 - Delegation: the owner answers a decision whose option has `delegates` (targets, `when`). Then you answer a covered decision without `--by owner`, with `--delegated <EVENT>`: the `event:` of that owner answer in the read-back. List every such answer at the end as "decided by AI for you".
+
+## 5b. Rounds after an answer (untested)
+An answer that changes something asks its direct dependants again; `answer` prints them under "To confirm now".
+1. The round = bare `ogy review <base>`, "To confirm now": the `#reason-changed/...` and `#reopened` rows of `ogy check`.
+2. Ask the whole round at once: `ogy review <base> --cards <all of them>`, one numbered question per card with your recommendation and its preview's counts (section 5); wait. Owner wants one by one → one card per turn.
+3. A card that rests on another card of this round → next round (`ogy show --view impact decision/<id> <base> --option <id>` prints each path).
+4. Record each as in section 5. Same option again → that branch ends. Another option → its dependants join the next round.
+5. Done: no such row left. A dependence written only in prose is in no row: `ogy find <base> <words>` for the changed decision, and name what you find.
 
 ## 6. Proposals, "no" and removals
 1. A proposal is a decision before anyone acts on it, or a new option of the decision that already asks the question. Prose in a consult is not kept; a consult never ends with "open points": write each proposal as a decision with a `proposal` before you report.

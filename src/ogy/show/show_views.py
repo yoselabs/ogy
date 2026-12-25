@@ -61,8 +61,9 @@ def schema_view(kind: str) -> str:
     return "".join(blocks)
 
 
-def impact_view(snapshot: Snapshot, address: str) -> str | None:
-    """Reasons say why an entry exists; impact says what depends on it. None when the entry is absent."""
+def impact_view(snapshot: Snapshot, address: str, named: Collection[str] = ()) -> str | None:
+    """Reasons say why an entry exists; impact says what depends on it, leaving out what the caller has `named`. None when the
+    entry is absent."""
     entry = snapshot.entries.get(address)
     if entry is None:
         return None
@@ -76,7 +77,7 @@ def impact_view(snapshot: Snapshot, address: str) -> str | None:
         {(answer.decision, link.field_path, link.target): answer.option.text("id") for answer, _local, link in answer_links(snapshot)}
     )
     for source, _subject, link in live_references(snapshot):
-        if link.target.partition("#")[0] != address:
+        if link.target.partition("#")[0] != address or source.partition("#")[0] in named:
             continue
         direct = link.role == "reason" and link.field_path.partition("[")[0] == "because"
         if link.implicit_area:
