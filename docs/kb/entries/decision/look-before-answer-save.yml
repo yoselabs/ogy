@@ -1,0 +1,19 @@
+kind: decision
+id: look-before-answer-save
+area: writes
+says: Before an answer is saved, does ogy look for answers to that card that others already pushed?
+because:
+- decision/resolve-history-fork
+- decision/deterministic-first
+- pain/agents-collide
+options:
+- id: every-pushed
+  label: Look at main and every pushed branch, and show who answered what before saving.
+- id: main-only
+  label: Look at main only, and show who answered what before saving.
+- id: not-now
+  label: 'Not now: ogy saves without looking at answers others have pushed.'
+proposal:
+  chose: every-pushed
+  why: Being told before answering leaves nothing to undo. It misses answers nobody has pushed yet.
+  heard: In a brainstorm the owner thought aloud about several people deciding in one knowledge base at once. He saw the harm in neither side knowing that the other had already answered.

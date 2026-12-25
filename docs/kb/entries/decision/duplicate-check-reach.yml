@@ -14,6 +14,6 @@ options:
 - id: not-now
   label: 'Not now: the check keeps looking at this working copy only.'
 proposal:
-  chose: also-main
-  why: Main is one revision ogy already loads; every branch needs a fetch ogy does not do yet.
+  chose: every-branch
+  why: A look before saving an answer would already fetch and read main and pushed branches, and the same reading finds twin questions. Unpushed ones stay missed.
   heard: In a brainstorm the owner thought aloud about several people deciding in one knowledge base at once. Two people could ask the same question on different branches without knowing.

@@ -8,7 +8,7 @@ because:
 - pain/agents-collide
 options:
 - id: preview-undo-reopen
-  label: Show everything resting on it, undo its own untouched fields, reopen the rest.
+  label: Show everything resting on it, undo its own untouched fields, reopen the rest, including answers given under its permission.
 - id: preview-only
   label: Only show everything resting on it.
 - id: undo-downstream
@@ -17,5 +17,5 @@ options:
   label: 'Not now: a revert is one new answer, as today.'
 proposal:
   chose: preview-undo-reopen
-  why: Ogy records most impact already but shows one hop; undoing downstream would overwrite later work.
+  why: A flip test found its own fields undone exactly, while cards citing it and answers under its permission stayed in force, unreported. Undoing downstream would overwrite later work. What only prose says stays unfound.
   heard: In a brainstorm the owner thought aloud about several people deciding in one knowledge base at once. He asked how the impact of a decision, such as automatic refunds, is found so it can be reverted.
