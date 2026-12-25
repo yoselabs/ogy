@@ -1,0 +1,127 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator session 2026-12-25
+by: owner
+before:
+  decision/writer-retains-live-after-images: 8e5ea2395e40c5a846054e356b4c7823c581d5166d993bde37b0bd4eba810f44
+after:
+  decision/writer-retains-live-after-images: 8e5ea2395e40c5a846054e356b4c7823c581d5166d993bde37b0bd4eba810f44
+choice:
+  decision: decision/writer-retains-live-after-images
+  option: fields-then-images
+said: 'owner: they are separate decisions, so it should not clash; agreed'
+receipt:
+  cards:
+  - decision/writer-retains-live-after-images
+  - decision/unsettled-clash-blocks
+  - decision/postponed-comes-back
+  targets: {}
+  effects:
+    decision/writer-retains-live-after-images#retain-images: 9f99e1576139d7fb6b9b3fbc917b379130f7bfa41edc1c91bd42cd4770326e21
+    decision/writer-retains-live-after-images#fields-then-images: 75996e2adc21f834b77ba3e815527cada5f632f84a5f94766c97d6ba8f209a5f
+    decision/writer-retains-live-after-images#not-now: 880dcd112bf624e9325afece7519109d82a3f88bdd42251bb381f44be7980bff
+    decision/unsettled-clash-blocks#main-and-touched: 9d2cadd49dcadf2fe0bbdc7289646ee100eea7f94182c3c45f7c20f1c2b45f67
+    decision/unsettled-clash-blocks#main-and-all: 6dfda35fe3784d29638517b08a2b7d895b4e20362ed54e331222457225abdcdc
+    decision/unsettled-clash-blocks#as-today: 15f82fe56c7a5008a3aca3fd6ba1aee6dd50aa31f82f84d8280be40d35f34c16
+    decision/postponed-comes-back#short-date: 5b35b84ef614729fd7751b4eeb0f1b2a62b7c57f288e51f1d7f2e56f214a1b8e
+    decision/postponed-comes-back#other-decision: a623a9a898462ff230a39611d39c881c3e3681d3f41cd02aa80d1fbfd1639aee
+    decision/postponed-comes-back#only-listed: fd4c992ae80ad8460b4ba7bb66324c0b19f3b84bc05e8d2e2fd8b3cd6689cab7
+  authority:
+    decision/writer-retains-live-after-images:
+      owner: owner
+      grants: {}
+    decision/unsettled-clash-blocks:
+      owner: owner
+      grants: {}
+    decision/postponed-comes-back:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/writer-retains-live-after-images
+      lines:
+      - '"Should each live write keep its entry as its own stored file, so a split between two versions can be resolved?"'
+      - '  - "Yes: each live write stores one file with the entry as written, a storage-format change, so such a fork resolves like any other."'
+      - '  - "Yes, but first let changes to different fields of one entry both stand, so only changes to the same field become a clash." [proposed]'
+      - '  - "Not now: the writer stays as it is, and two different live versions after a merge keep failing as a missing history reference."'
+      - '  Why: "A prototype showed that kept copies alone make the merged base load but leave a needless fork that resolve refuses to settle. The copies cost about 170 more files here."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/writer-retains-live-after-images'
+      - '  Common effects: none'
+      - '  Option retain-images: "Yes: each live write stores one file with the entry as written, a storage-format change, so such a fork resolves like any other."'
+      - '    Reviewed option: {"id": "retain-images", "label": "Yes: each live write stores one file with the entry as written, a storage-format change, so such a fork resolves like any other."}'
+      - '    Additional effects: none'
+      - '  Option fields-then-images: "Yes, but first let changes to different fields of one entry both stand, so only changes to the same field become a clash." [proposed]'
+      - '    Proposal: {"chose": "fields-then-images", "heard": "The owner has not yet ruled whether the writer should keep every written version of an entry so a split between two different live versions can be resolved instead of breaking.", "why": "A prototype showed that kept copies alone make the merged base load but leave a needless fork that resolve refuses to settle. The copies cost about 170 more files here."}'
+      - '    Reviewed option: {"id": "fields-then-images", "label": "Yes, but first let changes to different fields of one entry both stand, so only changes to the same field become a clash."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the writer stays as it is, and two different live versions after a merge keep failing as a missing history reference."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the writer stays as it is, and two different live versions after a merge keep failing as a missing history reference."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/resolve-history-fork", "pain/agents-collide"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/unsettled-clash-blocks
+      lines:
+      - '"What does a clash between two answers stop until it is settled?"'
+      - '  - "It cannot be merged into main, and only the clashing decision and the entries it changed are frozen."'
+      - '  - "It cannot be merged into main, and nothing else changes on that branch until it is settled." [proposed]'
+      - '  - "Every write on the branch stops, and nothing keeps the clash out of main."'
+      - '  Why: "Today every write stops, but the check passes, so a clash can still reach main. Freezing only what it touches is a later refinement."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/unsettled-clash-blocks'
+      - '  Common effects: none'
+      - '  Option main-and-touched: "It cannot be merged into main, and only the clashing decision and the entries it changed are frozen."'
+      - '    Reviewed option: {"id": "main-and-touched", "label": "It cannot be merged into main, and only the clashing decision and the entries it changed are frozen."}'
+      - '    Additional effects: none'
+      - '  Option main-and-all: "It cannot be merged into main, and nothing else changes on that branch until it is settled." [proposed]'
+      - '    Proposal: {"chose": "main-and-all", "heard": "A clash is a conflict that must be resolved before moving on. Perhaps later only what depends on the decision should be blocked.", "why": "Today every write stops, but the check passes, so a clash can still reach main. Freezing only what it touches is a later refinement."}'
+      - '    Reviewed option: {"id": "main-and-all", "label": "It cannot be merged into main, and nothing else changes on that branch until it is settled."}'
+      - '    Additional effects: none'
+      - '  Option as-today: "Every write on the branch stops, and nothing keeps the clash out of main."'
+      - '    Reviewed option: {"id": "as-today", "label": "Every write on the branch stops, and nothing keeps the clash out of main."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/answers-that-never-met", "decision/error-first", "pain/agents-collide"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/postponed-comes-back
+      lines:
+      - '"What brings a postponed decision back?"'
+      - '  - "Each postponement names a date or time, at most a couple of days ahead; then the card returns and may be postponed again." [proposed]'
+      - '  - "The answer to another decision it is linked to."'
+      - '  - "Nothing: it stays on a list of postponed decisions."'
+      - '  Why: "A postponed card that nothing brings back is forgotten. Asking again costs little, and postponing again is fine."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/postponed-comes-back'
+      - '  Common effects: none'
+      - '  Option short-date: "Each postponement names a date or time, at most a couple of days ahead; then the card returns and may be postponed again." [proposed]'
+      - '    Proposal: {"chose": "short-date", "heard": "Postponing needs a specific date or time. In the worst case ask again after a couple of days; there is nothing wrong with postponing again.", "why": "A postponed card that nothing brings back is forgotten. Asking again costs little, and postponing again is fine."}'
+      - '    Reviewed option: {"id": "short-date", "label": "Each postponement names a date or time, at most a couple of days ahead; then the card returns and may be postponed again."}'
+      - '    Additional effects: none'
+      - '  Option other-decision: "The answer to another decision it is linked to."'
+      - '    Reviewed option: {"id": "other-decision", "label": "The answer to another decision it is linked to."}'
+      - '    Additional effects: none'
+      - '  Option only-listed: "Nothing: it stays on a list of postponed decisions."'
+      - '    Reviewed option: {"id": "only-listed", "label": "Nothing: it stays on a list of postponed decisions."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/missing-is-computed", "pain/silent-drops"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 39be29f9122f9a40348180f3d3ed9705280c515bcd976027f795d265cfebaea0
+note: If the change could alter the meaning, the person who merges second should see it and confirm that everything still stands.
+at: '2026-12-25T20:26:15.988024+00:00'
+binding: 4bc9cc4b199020e283cfa4ac4c39d4634d7e97000d588616b7cf6bd9339fb2d2

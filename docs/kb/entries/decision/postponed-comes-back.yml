@@ -1,0 +1,18 @@
+kind: decision
+id: postponed-comes-back
+area: writes
+says: What brings a postponed decision back?
+because:
+- decision/missing-is-computed
+- pain/silent-drops
+options:
+- id: short-date
+  label: Each postponement names a date or time, at most a couple of days ahead; then the card returns and may be postponed again.
+- id: other-decision
+  label: The answer to another decision it is linked to.
+- id: only-listed
+  label: 'Nothing: it stays on a list of postponed decisions.'
+proposal:
+  chose: short-date
+  why: A postponed card that nothing brings back is forgotten. Asking again costs little, and postponing again is fine.
+  heard: Postponing needs a specific date or time. In the worst case ask again after a couple of days; there is nothing wrong with postponing again.
