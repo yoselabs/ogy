@@ -7,14 +7,12 @@ because:
 - decision/deterministic-first
 - pain/duplicate-decisions-by-reading
 options:
-- id: local-only
-  label: Only this working copy, as today.
 - id: also-main
   label: This copy and the main branch.
 - id: every-branch
   label: Every published branch.
 - id: not-now
-  label: 'Not now: the check stays local.'
+  label: 'Not now: the check keeps looking at this working copy only.'
 proposal:
   chose: also-main
   why: Main is one revision ogy already loads; every branch needs a fetch ogy does not do yet.
