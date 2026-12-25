@@ -1,0 +1,112 @@
+# snapshot: . | format: ogy-v3
+Entry fingerprint: 88f5354e89ec2aaef028d66f7eb28e9e129f9259432d9fc60a4e071dc7b2acaf
+id: hold-policy
+kind: decision
+area: shop
+says: How long should the shop hold an animal?
+because:
+- pain/abandoned-reservations
+applies_to:
+- flow/launch
+uses:
+- parameter/hold
+options:
+- id: short
+  label: Hold for three calendar days.
+  sets:
+    parameter/hold:
+      value: 3
+      unit: calendar days
+- id: long
+  label: Hold for five calendar days.
+  sets:
+    parameter/hold:
+      value: 5
+      unit: calendar days
+proposal:
+  chose: short
+  why: Release abandoned holds sooner.
+verify:
+- runner: expiry-boundary
+  inputs:
+  - parameter/hold
+history:
+- condition: effective
+  supersedes: []
+  operation: answer
+  where: unknown
+  by: owner
+  choice:
+    decision: decision/hold-policy
+    option: short
+  said: Use the selected option.
+  base:
+    parameter/hold:
+      id: hold
+      kind: parameter
+      area: shop
+      says: Reservation duration.
+      because:
+      - decision/hold-policy
+      value: 3
+      unit: calendar days
+  at: '2026-12-14T12:00:00+00:00'
+  binding: cb7785085e2f5fad9a5c49059fc05b77591b8f141341c9b87dad93160c97ebe5
+  id: chosen
+  status: effective
+  option:
+    id: short
+    label: Hold for three calendar days.
+    sets:
+      parameter/hold:
+        value: 3
+        unit: calendar days
+  receipt:
+    meaning: 610f6979c6dcdd8392df01c5c77b2cdf87a299ece2e72900ac78f3e4516e717e
+    cards:
+    - decision/hold-policy
+review:
+- '# snapshot: . | format: ogy-v3'
+- 'constitution: area/constitution'
+- 'Local trust: history does not authenticate the speaker.'
+- 1. "How long should the shop hold an animal?"
+- '  - "Hold for three calendar days." [proposed]'
+- '  - "Hold for five calendar days."'
+- '  Why: "Release abandoned holds sooner."'
+- '  Agreed by: owner'
+- '  Details:'
+- '  Card: decision/hold-policy'
+- '  Reopened:'
+- '    "parameter/hold.value: recorded 3; candidate 5"'
+- '  Common effects:'
+- '    parameter/hold.unit: unchanged "calendar days"'
+- '  Option short: "Hold for three calendar days." [proposed]'
+- '    Proposal: {"chose": "short", "why": "Release abandoned holds sooner."}'
+- '    Reviewed option: {"id": "short", "label": "Hold for three calendar days.", "sets": {"parameter/hold": {"unit": "calendar days", "value": 3}}}'
+- '    parameter/hold.value: unchanged 3'
+- '  Option long: "Hold for five calendar days."'
+- '    Reviewed option: {"id": "long", "label": "Hold for five calendar days.", "sets": {"parameter/hold": {"unit": "calendar days", "value": 5}}}'
+- '    parameter/hold.value: 3 -> 5'
+- '    Switch unavailable: parameter/hold: content changed outside the chain (a merge or edit not recorded as an event); nothing was changed'
+- '  Question details: {"applies_to": ["flow/launch"], "area": "shop", "because": ["pain/abandoned-reservations"], "uses": ["parameter/hold"], "verify": [{"inputs": ["parameter/hold"], "runner": "expiry-boundary"}]}'
+- '  Current effective answers:'
+- '    chosen: {"id": "short", "label": "Hold for three calendar days.", "sets": {"parameter/hold": {"unit": "calendar days", "value": 3}}}'
+- '      Recorded interaction:'
+- '        at: "2026-12-14T12:00:00+00:00"'
+- '        base: {"parameter/hold": {"area": "shop", "because": ["decision/hold-policy"], "id": "hold", "kind": "parameter", "says": "Reservation duration.", "unit": "calendar days", "value": 3}}'
+- '        binding: "cb7785085e2f5fad9a5c49059fc05b77591b8f141341c9b87dad93160c97ebe5"'
+- '        by: "owner"'
+- '        choice: {"decision": "decision/hold-policy", "option": "short"}'
+- '        condition: "effective"'
+- '        operation: "answer"'
+- '        said: "Use the selected option."'
+- '        supersedes: []'
+- '        where: "unknown"'
+- '      Receipt fingerprint: 610f6979c6dcdd8392df01c5c77b2cdf87a299ece2e72900ac78f3e4516e717e'
+- '  Pending answers: none'
+- '  Authority: {"grants": {}, "owner": "owner"}'
+- '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+- '    flow/launch: {"area": "shop", "because": ["pain/abandoned-reservations"], "entries": [{"id": "desk", "kind": "start", "source": "actor/clerk", "to": "flow/launch#steps/reserve", "via": "Reservation desk"}, {"id": "pickup", "kind": "interaction", "source": "actor/clerk", "to": "flow/launch#steps/wait", "via": "Collection desk"}], "id": "launch", "kind": "flow", "says": "Reserve an animal until collection or expiry.", "steps": [{"does": "Record the adopter’s contact and reserve the animal.", "id": "reserve", "mode": "automatic", "outcomes": [{"id": "held", "label": "Reservation made", "moves": [{"from": ["term/animal#states/available"], "to": "term/animal#states/reserved"}], "to": {"step": "flow/launch#steps/wait"}}], "who": "actor/clerk", "writes": ["term/animal#facts/contact"]}, {"does": "Use the contact to identify the adopter at collection.", "id": "wait", "mode": "choice", "outcomes": [{"id": "collect", "label": "Collect before expiry", "moves": [{"from": ["term/animal#states/reserved"],
+  "to": "term/animal#states/adopted"}], "to": {"complete": "Adopted"}, "when": {"text": "The adopter arrives within the hold.", "uses": ["parameter/hold"]}}, {"after": "parameter/hold", "id": "expire", "label": "Release an uncollected animal", "moves": [{"from": ["term/animal#states/reserved"], "to": "term/animal#states/available"}], "to": {"complete": "Released"}}], "reads": ["term/animal#facts/contact"], "who": "actor/clerk"}]}'
+- '    parameter/hold: {"area": "shop", "because": ["decision/hold-policy"], "id": "hold", "kind": "parameter", "says": "Reservation duration.", "unit": "calendar days", "value": 3}'
+- 'Display fingerprint: cb21aa3131e55032bf8ec7113afc04c48915828244f767a492c41dd35bf36509'

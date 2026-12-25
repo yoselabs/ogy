@@ -21,10 +21,10 @@ from ogy.storage.storage_lock import BusyError
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from ogy.storage.snapshot import Snapshot
+    from ogy.storage.snapshot import LoadError, Snapshot
     from ogy.storage.storage import StorageBaseline
 
-__all__ = ["Out", "PinnedTarget", "Target", "contain_batch", "execute", "explicit", "locate"]
+__all__ = ["EarlierError", "Out", "PinnedTarget", "Target", "contain_batch", "execute", "explicit", "load_earlier", "locate"]
 
 FINDINGS = 1  # the verb ran and found something: still an answer; from 2 the call is refused
 
@@ -71,6 +71,28 @@ def contain_batch(target: Target, directory: Path | None, batch: Path | None) ->
         message = "file must stay inside the repository (including symlink targets)"
         raise UsageRefusedError(message)
     return held
+
+
+class EarlierError(Exception):
+    """An earlier snapshot that cannot be compared: `usage` for a revision the caller named wrongly, else `errors` or `detail`."""
+
+    def __init__(self, detail: str, *, usage: bool = False, errors: tuple[LoadError, ...] = ()) -> None:
+        super().__init__(detail)
+        self.detail, self.usage, self.errors = detail, usage, errors
+
+
+def load_earlier(directory: Path, revision: str, repository: Path | None) -> Snapshot:
+    """The same base at `revision`, the one way `show --view diff` and `check --since` read it; `EarlierError` when it cannot be read."""
+    try:
+        earlier = load(directory, revision=revision, repository=repository)
+    except SnapshotUsageError as error:
+        raise EarlierError(str(error), usage=True) from error
+    except (OSError, ValueError, GitError) as error:
+        raise EarlierError(str(error)) from error
+    if earlier.errors:
+        message = "the base has load errors"
+        raise EarlierError(message, errors=tuple(earlier.errors))
+    return earlier
 
 
 def execute(

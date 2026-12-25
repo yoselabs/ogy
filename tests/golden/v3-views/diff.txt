@@ -1,0 +1,8 @@
+# snapshot: . | format: ogy-v3
+# since: @REV@
+added:
+  none
+removed:
+  none
+changed:
+  parameter/hold: value

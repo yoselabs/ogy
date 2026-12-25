@@ -1,0 +1,142 @@
+# snapshot: . | format: ogy-v3
+kind area (required: area, id, kind):
+  id: id
+  kind: text
+  area: id
+  says: text
+  because: reason
+  src: list:Source
+shape Source:
+  location: text
+  revision: text?
+kind term (required: area, id, kind):
+  id: id
+  kind: text
+  area: id
+  says: text
+  because: reason
+  src: list:Source
+  avoid: texts
+  facts: map:Fact
+  states: map:State
+shape Fact:
+  says: text
+  source: link:actor
+  reads: links:term:facts
+shape State:
+  says: text
+  initial: bool
+  terminal: bool
+kind pain (required: area, id, kind):
+  id: id
+  kind: text
+  area: id
+  says: text
+  because: reason
+  src: list:Source
+  wanted: text
+kind actor (required: area, id, kind):
+  id: id
+  kind: text
+  area: id
+  says: text
+  because: reason
+  src: list:Source
+  nature: enum:human,ai,program,unknown
+kind parameter (required: area, id, kind):
+  id: id
+  kind: text
+  area: id
+  says: text
+  because: reason
+  src: list:Source
+  value: value
+  unit: text?
+  verify: list:Contract
+shape Contract (required: runner):
+  runner: text
+  inputs: links
+kind decision (required: area, id, kind):
+  id: id
+  kind: text
+  area: id
+  says: text
+  because: reason
+  src: list:Source
+  options: list:Option
+  proposal: Proposal
+  applies_to: links
+  uses: links:parameter
+  verify: list:Contract
+shape Option (required: id):
+  id: id
+  label: text
+  sets: patches
+  delegates: Grant
+  defers: links
+  accepts: list:Acceptance
+shape Proposal:
+  chose: text?
+  why: text
+  heard: text
+shape Grant (required: targets):
+  targets: links:decision|area
+  when: Condition
+shape Acceptance (required: call, obligations, reviewed):
+  call: link:flow:steps
+  reviewed: Step
+  obligations: list:Obligation
+shape Condition:
+  text: text
+  uses: links:parameter
+  reads: links:term:facts|states
+shape Step (required: id):
+  id: id
+  who: link:actor
+  does: text
+  to: link:actor|flow
+  waits: bool
+  uses: links:parameter
+  reads: links:term:facts
+  writes: links:term:facts
+  mode: enum:automatic,choice,call,unknown
+  outcomes: list:Outcome
+shape Obligation (required: kind, result):
+  kind: enum:handling,description,timing
+  result: link-or:failure|silence|results
+  reviewed: Outcome
+shape Outcome (required: id):
+  id: id
+  label: text
+  to: Destination
+  when: Condition
+  after: link:parameter
+  reads: links:term:facts
+  writes: links:term:facts
+  moves: list:Move
+  covers: links-or:failure|silence
+shape Destination:
+  step: link:flow:steps
+  flow: link:flow
+  actor: link:actor
+  complete: text
+  decision: link:decision
+shape Move:
+  from: links:term:states
+  to: link:term:states
+kind flow (required: area, id, kind):
+  id: id
+  kind: text
+  area: id
+  says: text
+  because: reason
+  src: list:Source
+  steps: list:Step
+  entries: list:Entry
+shape Entry (required: id, kind):
+  id: id
+  kind: enum:start,interaction,event,schedule
+  source: link
+  to: link:flow:steps
+  via: text
+  when: Condition
