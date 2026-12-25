@@ -8,6 +8,7 @@ from tests.v3_records import command_answer
 
 from ogy.adapters.cli import run
 from ogy.entries.model import Record, Value
+from ogy.review.review_cards import review_cards
 from ogy.storage.snapshot import load
 
 #: cause -> left, right (both cite it) -> bottom (diamond) -> tail -> cause (cycle); reader reviewed the parameter cause sets;
@@ -37,7 +38,10 @@ def base(tmp_path):
         options: list[Value] = [{"id": "keep"}, {"id": "drop"}]
         if name == "cause":
             permission: Value = {"targets": ["decision/notice"], "when": {"text": "While holds are long."}}
-            options = [{"id": "five", "sets": holds["five"], "delegates": permission}, {"id": "three", "sets": holds["three"]}]
+            options = [
+                {"id": "five", "label": "Five days.", "sets": holds["five"], "delegates": permission},
+                {"id": "three", "label": "Three days.", "sets": holds["three"]},
+            ]
         fields: dict[str, Value] = {"because": ["pain/slow", *cites], "options": options}
         if name == "reader":
             fields["uses"] = ["parameter/hold"]
@@ -79,25 +83,26 @@ def open_rows(root, capsys):
 
 
 def block(text, title):
-    """The names listed under one `title:` of the details."""
-    if re.search(rf"^  {title}[^\n]*: none$", text, re.MULTILINE):
+    """The decisions listed under one `title:` of the details, by their bracketed address."""
+    if re.search(rf"^  {title}: none$", text, re.MULTILINE):
         return []
-    found = re.search(rf"^  {title}[^\n]*:\n((?:    .*\n)*)", text, re.MULTILINE)
+    found = re.search(rf"^  {title}:\n((?:    .*\n)*)", text, re.MULTILINE)
     assert found, (title, text)
-    return re.findall(r"^    decision/(\w+):", found[1], re.MULTILINE)
+    return [re.search(r"\[decision/(\w+)\]", line)[1] for line in found[1].splitlines()]
 
 
-def test_the_summary_counts_direct_and_further_dependants_of_every_option(base, capsys):
+def test_the_summary_names_the_question_and_each_options_label_before_any_address(base, capsys):
     settle(base, capsys)
 
     text = preview(base, capsys, "cause")
 
-    assert "in force: five" in text
-    assert "rest on it: 4 directly, 2 further on" in text  # left, right, reader, notice; bottom, tail
-    assert re.search(r"^  five: .*asks 0 again", text, re.MULTILINE)
-    assert re.search(r"^  three: .*asks 4 again", text, re.MULTILINE)
-    assert "only in prose" in text
-    assert "asked again" not in text  # details on request
+    assert '"Question cause?" now: "Five days." [decision/cause]' in text
+    assert "rest on it: 4, and 2 more only if one of their answers changes" in text  # left, right, reader, notice; bottom, tail
+    assert '  "Five days." [five]: changes nothing; no earlier answer to confirm' in text
+    assert re.search(r'^  "Three days." \[three\]: changes 1 value; 4 earlier answers to confirm: "Question ', text, re.MULTILINE)
+    assert "and 1 more" in text
+    assert "Not checked: what depends on this only in its wording. Search: ogy find <words>" in text
+    assert "to confirm now" not in text  # details on request
 
 
 def test_the_details_name_each_once_with_its_path_though_links_form_a_diamond_and_a_cycle(base, capsys):
@@ -106,19 +111,20 @@ def test_the_details_name_each_once_with_its_path_though_links_form_a_diamond_an
     text = preview(base, capsys, "cause", "three")
 
     assert "parameter/hold.value: 5 -> 3" in text
-    assert block(text, "asked again") == ["left", "notice", "reader", "right"]
-    assert block(text, "further on") == ["bottom", "tail"]
-    assert text.count("-> decision/") == len(re.findall(r" \((?:because|permission|reviewed[^)]*)\)", text))  # every path has its links
-    assert "    decision/left\n" not in text.partition("impact:")[2]  # named once, above, not again as a reference
+    assert block(text, "to confirm now") == ["left", "notice", "reader", "right"]
+    assert block(text, "only if that answer changes") == ["bottom", "tail"]
+    assert 'answered while [decision/cause] was "Five days."; it is now "Three days."' in text
+    assert "parameter/hold changed since it was answered" in text
     assert "decision/cause -> decision/left (because) -> decision/bottom (because)" in text
     assert "decision/bottom (because) -> decision/tail (because)" in text
-    assert len(re.findall(r"^    decision/bottom:", text, re.MULTILINE)) == 1
+    assert len(re.findall(r'^    "Question bottom\?"', text, re.MULTILINE)) == 1
+    assert "    decision/left\n" not in text.partition("impact:")[2]  # named once, above, not again as a reference
 
 
 def test_the_preview_of_an_option_names_exactly_what_the_answer_then_asks_and_saves_nothing(base, capsys):
     settle(base, capsys)
     files = {path: path.read_bytes() for path in base.rglob("*.yml")}
-    foretold = block(preview(base, capsys, "cause", "three"), "asked again")
+    foretold = block(preview(base, capsys, "cause", "three"), "to confirm now")
     assert files == {path: path.read_bytes() for path in base.rglob("*.yml")}
 
     capsys.readouterr()
@@ -126,7 +132,9 @@ def test_the_preview_of_an_option_names_exactly_what_the_answer_then_asks_and_sa
     said = capsys.readouterr().out
 
     assert open_rows(base, capsys) == set(foretold)
-    assert f"next round: {', '.join(f'decision/{name}' for name in foretold)}" in said
+    assert f"To confirm now ({len(foretold)}):" in said
+    assert re.findall(r'^  "Question \w+\?" \[decision/(\w+)\], ', said, re.MULTILINE) == foretold
+    assert "2 more only if one of those answers changes." in said
 
 
 FIRST_ROUND = {"notice", "reader", "right"}
@@ -166,7 +174,7 @@ def test_an_answer_under_a_permission_is_asked_again_until_the_owner_confirms_it
 
 def test_the_answer_in_force_given_again_asks_nobody(base, capsys):
     settle(base, capsys)
-    assert not block(preview(base, capsys, "cause", "five"), "asked again")
+    assert not block(preview(base, capsys, "cause", "five"), "to confirm now")
 
     answer(base, capsys, "cause=five")
 
@@ -178,8 +186,8 @@ def test_a_decision_nothing_rests_on(base, capsys):
 
     text = preview(base, capsys, "lonely", "drop")
 
-    assert "rest on it: 0 directly, 0 further on" in text
-    assert not block(text, "asked again")
+    assert "rest on it: 0, and 0 more only if one of their answers changes" in text
+    assert not block(text, "to confirm now")
 
 
 @pytest.mark.parametrize(
@@ -194,3 +202,96 @@ def test_an_option_that_cannot_be_previewed_is_a_usage_error(base, capsys, argv,
     assert run(["show", *argv, str(base)]) == 2
     captured = capsys.readouterr()
     assert message in captured.out + captured.err
+
+
+def built(tmp_path, decisions, **entries):
+    """A shop with one pain: `decisions` are name -> fields (options default to a and b), `entries` extra records."""
+    snapshot = shop()
+    del snapshot.entries["decision/policy"]
+    snapshot.add(Record({"kind": "area", "id": "shop", "area": "shop", "says": "Shop."}))
+    snapshot.add(Record({"kind": "pain", "id": "slow", "area": "shop", "says": "Holds run long.", "wanted": "Short holds."}))
+    snapshot.entries["parameter/hold"].write("because", ["pain/slow"])
+    for name, fields in entries.items():
+        kind = {"old": "parameter", "copy": "parameter"}[name]
+        base_fields: dict[str, Value] = {"kind": kind, "id": name, "area": "shop", "says": f"Number {name}.", "value": 1, "unit": "days"}
+        snapshot.add(Record(base_fields | fields))
+    for name, fields in decisions.items():
+        options: list[Value] = [{"id": "a", "label": f"A of {name}."}, {"id": "b", "label": f"B of {name}."}]
+        defaults: dict[str, Value] = {"because": ["pain/slow"], "options": options}
+        snapshot.add(Record({"kind": "decision", "id": name, "area": "shop", "says": f"Question {name}?", **defaults, **fields}))
+    root = tmp_path / "entries"
+    persist_snapshot(root, snapshot)
+    return root
+
+
+def setting(*effects):
+    """Options a, b, ... that each set what is given."""
+    return [{"id": key, "label": f"{key.upper()} option.", "sets": sets} for key, sets in zip("abc", effects, strict=False)]
+
+
+def test_the_view_still_prints_once_a_removing_option_is_in_force(tmp_path, capsys):
+    root = built(tmp_path, {"d": {"options": setting({}, {"parameter/old": None})}}, old={"because": ["pain/slow"]})
+    answer(root, capsys, "d=a")
+    before = preview(root, capsys, "d", "b")
+    assert 'removes 1 entry (parameter/old); a later "A option." will not bring it back' in before
+
+    answer(root, capsys, "d=b")
+
+    for option in (None, "a", "b"):
+        assert "reasons:" in preview(root, capsys, "d", option)
+    assert "cannot be chosen" in preview(root, capsys, "d")
+
+
+def test_a_choice_that_answer_refuses_is_shown_as_not_choosable_with_the_reason(tmp_path, capsys):
+    one, two, three = ({"parameter/hold": {"value": value}} for value in (1, 2, 3))
+    root = built(tmp_path, {"k": {"options": setting(one, two)}, "y": {"options": setting({}, three)}})
+    answer(root, capsys, "k=a", "y=a")
+
+    text = preview(root, capsys, "y")
+
+    refused = r'cannot be chosen: it would overwrite parameter/hold, set by the answer to "Question k\?" \[decision/k\]'
+    assert re.search(rf'^  "B option." \[b\]: {refused}', text, re.MULTILINE), text
+    assert command_answer(root, "decision/y", "b") == 3
+
+
+def test_dependants_through_another_entry_or_applies_to_are_listed_as_may_be_affected(tmp_path, capsys):
+    decisions = {"d": {}, "v": {"uses": ["parameter/copy"]}, "t": {"applies_to": ["decision/d"]}}
+    root = built(tmp_path, decisions, copy={"because": ["decision/d"]})
+    answer(root, capsys, "d=a", "v=a", "t=a")
+
+    text = preview(root, capsys, "d", "b")
+
+    assert "rest on it: 0, and 0 more only if one of their answers changes; may be affected, not asked: 2" in text
+    assert block(text, "may be affected, not asked") == ["t", "v"]
+    assert "decision/d -> parameter/copy (because) -> decision/v (uses)" in text
+    assert "decision/d -> decision/t (applies_to)" in text
+    answer(root, capsys, "d=b")
+    assert open_rows(root, capsys) == set()
+
+
+def test_bare_review_lists_what_to_confirm_and_why(tmp_path, capsys):
+    root = built(tmp_path, {"d": {}, "c": {"because": ["decision/d"]}})
+    answer(root, capsys, "d=a", "c=a", "d=b")
+
+    capsys.readouterr()
+    assert run(["review", str(root)]) == 0
+    out = capsys.readouterr().out
+
+    assert "No questions awaiting review." not in out
+    assert out.splitlines()[1] == "To confirm now (1):"  # under the snapshot header
+    assert '"Question c?" [decision/c], answered while [decision/d] was "A of d."; it is now "B of d."' in out
+    assert "ogy review --cards decision/c" in out
+
+
+def test_the_preview_says_a_pending_answer_applies_nothing_yet(tmp_path, capsys):
+    root = built(tmp_path, {"d": {}, "c": {"because": ["decision/d"]}})
+    answer(root, capsys, "d=a", "c=a")
+    assert "With --pending, none of this applies yet." in preview(root, capsys, "d", "b")
+    seen = review_cards(load(root), ["decision/d"]).fingerprint
+
+    assert run(["answer", str(root), "decision/d", "b", "--pending", "--seen", seen, "--said", "If.", "--by", "owner"]) == 0
+
+    said = capsys.readouterr().out
+    assert "Recorded as pending: nothing it sets applies yet" in said
+    assert "To confirm now" not in said
+    assert 'Pending: "B of d." is recorded and does not apply yet.' in preview(root, capsys, "d")

@@ -13,6 +13,8 @@ from verb_cli import MANY, POSITIONAL
 from ogy.adapters.refusals import UsageRefusedError
 from ogy.adapters.verb_run import execute, locate
 from ogy.events.history_events import require
+from ogy.review.impact import open_rows
+from ogy.review.impact_words import to_confirm
 from ogy.review.review_cards import review_cards
 from ogy.review.review_history import review_selection
 from ogy.review.review_output import render_review
@@ -34,7 +36,12 @@ def review(out: Out, snapshot: Snapshot, shown: Snapshot, cards: list[str] | Non
             if everything
             else review_selection(snapshot)
         )
+    rows = open_rows(snapshot) if cards is None and not everything else {}
+    if rows:  # said above the cards, outside what the display fingerprint covers
+        out.write("\n".join([*to_confirm(snapshot, rows), f"  each card: ogy review --cards {' '.join(rows)}"]) + "\n")
     if not addresses:
+        if rows:
+            return 0
         out.write("No questions awaiting review.\n")
         return 0
     try:

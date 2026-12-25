@@ -1,9 +1,10 @@
 # snapshot: . | format: ogy-v3
-answering decision/hold-policy (in force: short)
-  rest on it: 0 directly, 0 further on (those only if an answer before them changes)
-  short: cannot be answered: parameter/hold: content changed outside the chain (a merge or edit not recorded as an event); nothing was changed
-  long: cannot be answered: parameter/hold: content changed outside the chain (a merge or edit not recorded as an event); nothing was changed
-  not seen: a decision that depends on this one only in prose
+"How long should the shop hold an animal?" now: "Hold for three calendar days." [decision/hold-policy]
+  rest on it: 0, and 0 more only if one of their answers changes
+  "Hold for three calendar days." [short]: cannot be chosen: parameter/hold: content changed outside the chain (a merge or edit not recorded as an event); nothing was changed
+  "Hold for five calendar days." [long]: cannot be chosen: parameter/hold: content changed outside the chain (a merge or edit not recorded as an event); nothing was changed
+  With --pending, none of this applies yet.
+  Not checked: what depends on this only in its wording. Search: ogy find <words>
   details: ogy show decision/hold-policy --view impact --option <id>
 reasons:
   pain/abandoned-reservations

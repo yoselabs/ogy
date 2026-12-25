@@ -105,15 +105,22 @@ def answer_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAnswer
     return reasons | dependency_changes(snapshot, active, answer)
 
 
+def permission_source(snapshot: Snapshot, answer: EffectiveAnswer) -> tuple[str, str] | None:
+    """The decision and option whose permission this answer was given under, if it was."""
+    event = snapshot.history.events.get(answer.id)
+    source = snapshot.history.events.get(event.text("delegated")) if event and event.has("delegated") else None
+    return None if source is None else (source.child("choice").text("decision"), source.child("choice").text("option"))
+
+
 def permission_changes(snapshot: Snapshot, answer: EffectiveAnswer) -> set[str]:
     """An answer given under a permission rests on the answer that granted it: asked again once that decision holds another option.
 
     The grant is compared, not its event: confirming or flipping back the granting decision keeps the permission."""
     event = snapshot.history.events.get(answer.id)
-    source = snapshot.history.events.get(event.text("delegated")) if event and event.has("delegated") else None
-    if event is None or source is None:
+    granted = permission_source(snapshot, answer)
+    if event is None or granted is None:
         return set()
-    decision, option = source.child("choice").text("decision"), source.child("choice").text("option")
+    decision, option = granted
     given = event.child("receipt").child("authority").child(answer.decision).child("grants").child(event.text("delegated"))
     held = next((a for a in effective_answers(snapshot) if a.decision == decision), None)
     if held and held.option.text("id") == option and fingerprint(held.option.child("delegates").data) == given.text("fingerprint"):

@@ -14,7 +14,7 @@ from ogy.entries.values import binding_marker
 from ogy.review.transitions import answer_transition
 
 if TYPE_CHECKING:
-    from ogy.entries.model import Record
+    from ogy.entries.model import Record, Value
     from ogy.storage.snapshot import Snapshot
 
 
@@ -24,9 +24,7 @@ def relevant_targets(snapshot: Snapshot, entry: Record, options: tuple[Record, .
         condition = option.child("delegates").child("when")
         targets.update(condition.strings("uses"))
         targets.update(condition.strings("reads"))
-        effects = thaw_value(option.sets())
-        if isinstance(effects, dict) and not binding_marker(effects):
-            targets.update(effects)
+        targets.update(set_effects(option))
         for acceptance in option.records("accepts"):
             targets.add(acceptance.text("call"))
             targets.update(
@@ -35,6 +33,12 @@ def relevant_targets(snapshot: Snapshot, entry: Record, options: tuple[Record, .
             for outcome in acceptance.child("reviewed").records("outcomes"):
                 targets.update(target for target in (destination(snapshot, outcome), outcome.text("after")) if target)
     return targets - {""}
+
+
+def set_effects(option: Record) -> dict[str, Value]:
+    """What an option sets, by entry; nothing while the whole map is still to be filled."""
+    effects = thaw_value(option.sets())
+    return effects if isinstance(effects, dict) and not binding_marker(effects) else {}
 
 
 def call_targets(snapshot: Snapshot, targets: set[str]) -> set[str]:

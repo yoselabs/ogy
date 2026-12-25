@@ -80,9 +80,9 @@ Then, before your next action:
 
 ## 5b. Rounds after an answer (untested)
 An answer that changes something asks its direct dependants again; `answer` prints `next round:`.
-1. The round = every `decision/<id>#reason-changed/...` and `#reopened` row of `ogy check <base>`.
+1. The round = bare `ogy review <base>`, "To confirm now": the `#reason-changed/...` and `#reopened` rows of `ogy check`.
 2. Ask the whole round at once: `ogy review <base> --cards <all of them>`, one numbered question per card with your recommendation and its preview's counts (section 5); wait. Owner wants one by one → one card per turn.
-3. A card that rests on another card of this round → next round.
+3. A card that rests on another card of this round → next round (`ogy show --view impact decision/<id> <base> --option <id>` prints each path).
 4. Record each as in section 5. Same option again → that branch ends. Another option → its dependants join the next round.
 5. Done: no such row left. A dependence written only in prose is in no row: `ogy find <base> <words>` for the changed decision, and name what you find.
 
