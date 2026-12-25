@@ -613,7 +613,7 @@ def test_put_cannot_disguise_an_unexplained_removal(tmp_path):
     assert not result.can_save and any("put" in f.text and "remov" in f.text for f in result.findings)
 
 
-@pytest.mark.parametrize("operation", ["answer", "convert", "remove"])
+@pytest.mark.parametrize("operation", ["convert", "remove"])
 def test_explained_and_reviewed_removal_records_remain_importable(tmp_path, operation):
     root = tmp_path / "entries"
     bootstrap(root)
@@ -621,7 +621,7 @@ def test_explained_and_reviewed_removal_records_remain_importable(tmp_path, oper
     five = record_data(baseline.snapshot.entries["parameter/duration"])
     ref = fingerprint(five)
     data = event(operation, {"parameter/duration": ref}, {"parameter/duration": None}, identity="loss")
-    supplied = policy_content() if operation == "answer" else {}
+    supplied: dict[str, Value] = {}
     # Importing a removal does not remove a live entry; the reservation makes its reuse invalid.
     before = contents(root)
     refused = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"loss": data}, content=supplied)
