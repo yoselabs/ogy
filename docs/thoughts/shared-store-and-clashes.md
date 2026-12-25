@@ -32,6 +32,10 @@ answered decision in `docs/kb/`. Paraphrases, not quotes.
 | T23 | We may assume we own the repository to a degree; it is the same kind of system with a different configuration | Holds for syncing, see section 4 |
 | T24 | Which copy is the truth may not matter: the first decision published is in force, and whoever writes on top of it challenges it | Leading model in the sync design; not recorded as an answer |
 | T25 | The hardest part is that an overridden decision is respected in every entry that rested on it. Test: change one decision forward and back several times; is its impact found, and undone? Exact undo is ideal, not required | Tested on today's ogy, section 6 |
+| T26 | When a decision changes, everything resting on it should be challenged; show and ask rather than undo. In a graph, unlike a tree, the depth is unclear | Card `revert-reach`: ask step by step, going further only where an answer changes |
+| T27 | Removing or rewriting because of a decision is fine. What was removed must be recoverable, perhaps by commit or pull request, then decided with an AI; A2K may need the same | Card `answer-change-returns-removed`. ogy keeps the full text and reason of a removal, but not where it happened, and cannot show it |
+| T28 | Only the main branch matters for now: each time we decide, check whether main changed and ask to fetch it | Answered: `look-before-answer-save`, main only |
+| T29 | Anyone may answer; later a RACI matrix (who is responsible, accountable, consulted, informed) bound to key roles | Answered: `who-may-answer-shared-kb`, anyone |
 
 ## 2. What was measured
 
@@ -157,10 +161,7 @@ kept per machine, so two machines can each pay for the same job (inferred from t
 
 ## 5. Waiting on the owner
 
-- Three `resolve` rulings: `resolve-discard-only-answer`, `writer-retains-live-after-images`,
-  `resolve-discarded-line-touches-other-entry`.
-- Five concurrency cards, being written as proposals.
-- The split itself, once section 4 is filled.
+`ogy review` lists the open cards; this file does not repeat them.
 
 ## 6. What the tests showed (2026-12-25)
 
@@ -182,7 +183,8 @@ Reports and scripts were kept outside the repository.
 
 ### Two people, one base
 
-- A clean Git merge proves nothing. Two different decisions that set one value can merge into a base that does not load.
+- A clean Git merge proves nothing. Two different decisions that set different fields of one entry can merge
+  into a base that does not load. Keeping a copy of every version makes it load, but leaves a needless fork (prototype).
 - If one person answers a decision twice before the other's answer is merged, ogy can report no fork at all and show the decision
   settled twice. So the count of zero real forks in section 2 is weaker than it looked: the detector could have missed some.
 - Redoing the later answer on top of the earlier one was refused whenever something had changed underneath it.
@@ -190,6 +192,6 @@ Reports and scripts were kept outside the repository.
 ### Where this leads
 
 1. Repair ogy first: the missed fork, and the reason rule that was decided but is not in the code. Both matter with one person.
-2. Before an answer is saved, look at main and the pushed branches and say who already answered. No new place in Git is needed.
+2. Before an answer is saved, look at main and say who already answered. No new place in Git is needed.
 3. The shared sync piece waits until a second person answers, or one person answers from two machines. The reviewer found ways the
    design loses or publishes the wrong thing without a word; the simpler candidate is knowledge on its own ordinary branch.

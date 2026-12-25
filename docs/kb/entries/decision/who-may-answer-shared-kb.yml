@@ -16,6 +16,6 @@ options:
 - id: not-now
   label: 'Not now: ogy keeps recording only owner or agent.'
 proposal:
-  chose: owner-per-area
-  why: Ogy knows only owner and agent today; an owner per area is the smallest step and mirrors CODEOWNERS.
+  chose: anyone
+  why: The owner wants anyone to be able to answer; roles such as business owner or architect may come later.
   heard: In a brainstorm the owner thought aloud about several people deciding in one knowledge base at once. Who answers when several people work in it was one of the questions.

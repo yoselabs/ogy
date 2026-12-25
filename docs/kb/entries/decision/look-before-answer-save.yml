@@ -14,6 +14,6 @@ options:
 - id: not-now
   label: 'Not now: ogy saves without looking at answers others have pushed.'
 proposal:
-  chose: every-pushed
-  why: Being told before answering leaves nothing to undo. It misses answers nobody has pushed yet.
+  chose: main-only
+  why: The owner cares about the main branch for now; reading every branch would be noise.
   heard: In a brainstorm the owner thought aloud about several people deciding in one knowledge base at once. He saw the harm in neither side knowing that the other had already answered.

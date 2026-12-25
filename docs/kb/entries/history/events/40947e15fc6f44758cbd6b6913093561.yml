@@ -1,0 +1,98 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator session 2026-12-25
+by: owner
+before:
+  decision/who-may-answer-shared-kb: acd84cdfcbb72e4f54beb7b15ff8d29b0d40057196436ae3ba3140ae8cadddf5
+after:
+  decision/who-may-answer-shared-kb: acd84cdfcbb72e4f54beb7b15ff8d29b0d40057196436ae3ba3140ae8cadddf5
+choice:
+  decision: decision/who-may-answer-shared-kb
+  option: anyone
+said: 'owner: anyone may answer'
+receipt:
+  cards:
+  - decision/who-may-answer-shared-kb
+  - decision/look-before-answer-save
+  targets: {}
+  effects:
+    decision/who-may-answer-shared-kb#owner-per-area: 9840b3e08a2fc213065c838f7819696be2d825fc09c4677ffcc841e5bbbfd311
+    decision/who-may-answer-shared-kb#owner-per-card: 34a5c3cb39fcff67332c2547f885ffc53bc12417a74a0c9d8c5dee88516cd396
+    decision/who-may-answer-shared-kb#anyone: 0627b70ee148fd65d00c1d4d625518f464ed98af81061d8f5b1c877f59c9c424
+    decision/who-may-answer-shared-kb#not-now: 5746d1dd95eabf042e3b71332ed7df635790ae07740eb151d25dfcc711572454
+    decision/look-before-answer-save#every-pushed: b111fe151bbcd5c6e327dac58e41e60ec92723422c812d86383bbca45f388898
+    decision/look-before-answer-save#main-only: f0c8087b79648cd91b55f54210cc276f55b746a1b7aafede8ce0bf2d0387037f
+    decision/look-before-answer-save#not-now: 7f2c18fd8ebc5e3485c85ea1c12c6570a396922814c32eb78c2d298c9515b3ce
+  authority:
+    decision/who-may-answer-shared-kb:
+      owner: owner
+      grants: {}
+    decision/look-before-answer-save:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/who-may-answer-shared-kb
+      lines:
+      - '"When several people share one knowledge base, who may answer a card?"'
+      - '  - "One named owner per area answers its cards."'
+      - '  - "Each card names its own owner."'
+      - "  - \"Any person may answer any card, and the answer records that person's name.\" [proposed]"
+      - '  - "Not now: ogy keeps recording only owner or agent."'
+      - '  Why: "The owner wants anyone to be able to answer; roles such as business owner or architect may come later."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/who-may-answer-shared-kb'
+      - '  Common effects: none'
+      - '  Option owner-per-area: "One named owner per area answers its cards."'
+      - '    Reviewed option: {"id": "owner-per-area", "label": "One named owner per area answers its cards."}'
+      - '    Additional effects: none'
+      - '  Option owner-per-card: "Each card names its own owner."'
+      - '    Reviewed option: {"id": "owner-per-card", "label": "Each card names its own owner."}'
+      - '    Additional effects: none'
+      - "  Option anyone: \"Any person may answer any card, and the answer records that person's name.\" [proposed]"
+      - '    Proposal: {"chose": "anyone", "heard": "In a brainstorm the owner thought aloud about several people deciding in one knowledge base at once. Who answers when several people work in it was one of the questions.", "why": "The owner wants anyone to be able to answer; roles such as business owner or architect may come later."}'
+      - "    Reviewed option: {\"id\": \"anyone\", \"label\": \"Any person may answer any card, and the answer records that person's name.\"}"
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: ogy keeps recording only owner or agent."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: ogy keeps recording only owner or agent."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/v3-answer-speaker", "decision/who-may-say-yes", "pain/agents-collide"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/look-before-answer-save
+      lines:
+      - '"Before an answer is saved, does ogy look for answers to that card that others already pushed?"'
+      - '  - "Look at main and every pushed branch, and show who answered what before saving."'
+      - '  - "Look at main only, and show who answered what before saving." [proposed]'
+      - '  - "Not now: ogy saves without looking at answers others have pushed."'
+      - '  Why: "The owner cares about the main branch for now; reading every branch would be noise."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/look-before-answer-save'
+      - '  Common effects: none'
+      - '  Option every-pushed: "Look at main and every pushed branch, and show who answered what before saving."'
+      - '    Reviewed option: {"id": "every-pushed", "label": "Look at main and every pushed branch, and show who answered what before saving."}'
+      - '    Additional effects: none'
+      - '  Option main-only: "Look at main only, and show who answered what before saving." [proposed]'
+      - '    Proposal: {"chose": "main-only", "heard": "In a brainstorm the owner thought aloud about several people deciding in one knowledge base at once. He saw the harm in neither side knowing that the other had already answered.", "why": "The owner cares about the main branch for now; reading every branch would be noise."}'
+      - '    Reviewed option: {"id": "main-only", "label": "Look at main only, and show who answered what before saving."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: ogy saves without looking at answers others have pushed."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: ogy saves without looking at answers others have pushed."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/resolve-history-fork", "decision/deterministic-first", "pain/agents-collide"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 24788acf45884e4b76d35b5e923a99284c771753b162dc976d129c4ffc922bb2
+note: Roles bound to key positions, such as business owner or architect, may come later.
+at: '2026-12-25T19:13:38.512420+00:00'
+binding: 288144c85a3dca2742f8668028fdc068a573100346b83fee2d766f511932806f
