@@ -61,16 +61,22 @@ def refused_words(snapshot: Snapshot, finding: Finding) -> str:
 
 
 def refusal(snapshot: Snapshot, decision: str, option: Record, error: ValueError) -> str:
-    """The refusal in words; an id an earlier answer removed is named, since no answer brings it back."""
+    """The refusal in words. Two concern a removed entry: an answer that did the removing cannot be recorded again, and any
+    other that names the entry would bring it back, which nothing does."""
     text = str(error)
     reserved = {collision_key(name) for name in snapshot.reserved_ids}
-    chosen = [option, *impact_options(snapshot, decision)]
+    again = "target missing from transition" in text
+    if not again and "retired identity" not in text:
+        return text
+    chosen = [option] if again else [option, *impact_options(snapshot, decision)]
     gone = sorted(
         {t for item in chosen for t in set_effects(item) if t not in snapshot.entries and collision_key(t.partition("/")[2]) in reserved}
     )
-    if gone and ("retired identity" in text or "target missing from transition" in text):
-        return f"it would bring back {', '.join(gone)}, removed by an earlier answer; a removed entry never returns"
-    return text
+    if not gone:
+        return text
+    if again:
+        return f"it already removed {', '.join(gone)}, and ogy cannot record it a second time"
+    return f"it would bring back {', '.join(gone)}, removed by an earlier answer; a removed entry never returns"
 
 
 def impact_options(snapshot: Snapshot, decision: str) -> tuple[Record, ...]:

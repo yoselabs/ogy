@@ -79,7 +79,7 @@ Then, before your next action:
 - Delegation: the owner answers a decision whose option has `delegates` (targets, `when`). Then you answer a covered decision without `--by owner`, with `--delegated <EVENT>`: the `event:` of that owner answer in the read-back. List every such answer at the end as "decided by AI for you".
 
 ## 5b. Rounds after an answer (untested)
-An answer that changes something asks its direct dependants again; `answer` prints `next round:`.
+An answer that changes something asks its direct dependants again; `answer` prints them under "To confirm now".
 1. The round = bare `ogy review <base>`, "To confirm now": the `#reason-changed/...` and `#reopened` rows of `ogy check`.
 2. Ask the whole round at once: `ogy review <base> --cards <all of them>`, one numbered question per card with your recommendation and its preview's counts (section 5); wait. Owner wants one by one → one card per turn.
 3. A card that rests on another card of this round → next round (`ogy show --view impact decision/<id> <base> --option <id>` prints each path).
