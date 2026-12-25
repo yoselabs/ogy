@@ -7,6 +7,7 @@ from enum import StrEnum
 from typing import TYPE_CHECKING
 
 from ogy.check.approvals import current_content, matches
+from ogy.check.reason_changes import reason_changes
 from ogy.effective.agreement import subject_agreement
 from ogy.effective.assignments import duplicate_answer_ids, effective_answers, effective_snapshot, pending_answers, prescriptions
 from ogy.effective.candidates import proposal_options
@@ -35,6 +36,7 @@ class WorkItem:
     labels: tuple[Status, ...]
     finding: Finding | None = None
     scope: str = ""
+    note: str = ""
 
     @property
     def headline(self) -> Status | None:
@@ -48,7 +50,8 @@ class WorkItem:
         action = f" | {party}: {self.finding.next_action}" if self.finding else ""
         detail = f" | {self.finding.variant.value} {self.finding.field_path}" if self.finding else ""
         agreed = subject_agreement(snapshot, self.subject) if snapshot is not None else ""
-        return f"{self.subject}: {labels or 'separate claim'}{detail}{action}{agreed}"
+        note = f" | {self.note}" if self.note else ""
+        return f"{self.subject}: {labels or 'separate claim'}{detail}{action}{note}{agreed}"
 
 
 @dataclass(frozen=True)
@@ -152,10 +155,28 @@ def decision_work(snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...]) -> l
     return items
 
 
-def settled_work(snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...], findings: list[Finding], deferred: set[str]) -> list[WorkItem]:
+def asked_again(snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...], reopened: tuple[str, ...]) -> list[WorkItem]:
+    """Answered decisions to ask again: each changed reason, and each card review reopened over its recorded answer."""
+    items = [
+        WorkItem(
+            f"{change.decision}#reason-changed/{change.cited}",
+            (Status.TO_ASK,),
+            note=f"owner: {change.cited} is now {change.now}, was {change.was}; `ogy review` this card (--cards), then answer",
+        )
+        for change in reason_changes(snapshot, answers)
+    ]
+    items.extend(WorkItem(f"{decision}#reopened", (Status.TO_ASK,), note="owner: `ogy review` shows why") for decision in reopened)
+    return items
+
+
+def settled_work(
+    snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...], findings: list[Finding], deferred: set[str], unsettled: set[str]
+) -> list[WorkItem]:
     items = []
     prescribed = prescriptions(snapshot)
     for answer in answers:
+        if answer.decision in unsettled:
+            continue
         fields = [item for item in prescribed if item.answer == answer.id]
         if not fields and answer.option.sets():
             continue
@@ -178,14 +199,19 @@ def settled_work(snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...], findi
     return items
 
 
-def computed_work(snapshot: Snapshot, findings: list[Finding]) -> WorkReport:
-    """Classify one check result and effective decision facts, without adding findings."""
+def computed_work(snapshot: Snapshot, findings: list[Finding], reopened: tuple[str, ...] = ()) -> WorkReport:
+    """Classify one check result and effective decision facts, without adding findings.
+
+    `reopened` is review's own computation (`changed_cards`), which this layer cannot run: such a card is not settled."""
     # Duplicate ids already have an integrity finding; their effective view is undefined.
     if duplicate_answer_ids(snapshot.answers or ()):
         return WorkReport(tuple(WorkItem(f.subject, (), f) for f in findings))
     answers = effective_answers(snapshot)
     deferred = {target for answer in answers for target in answer.option.strings("defers")}
     decisions = decision_work(snapshot, answers)
+    again = asked_again(snapshot, answers, reopened)
+    unsettled = {item.subject.partition("#")[0] for item in again}
+    decisions += again
     items = []
     for finding in findings:
         labels = set()
@@ -205,7 +231,7 @@ def computed_work(snapshot: Snapshot, findings: list[Finding]) -> WorkReport:
         else item
         for item in decisions
     )
-    items.extend(settled_work(snapshot, answers, findings, deferred))
+    items.extend(settled_work(snapshot, answers, findings, deferred, unsettled))
     named = {item.subject for item in items if Status.PARKED in item.labels}
     items.extend(WorkItem(target, (Status.PARKED,)) for target in sorted(deferred) if not any(names_work(target, name) for name in named))
     return WorkReport(tuple(items))

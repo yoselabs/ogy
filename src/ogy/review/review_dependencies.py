@@ -78,6 +78,8 @@ def question_targets(snapshot: Snapshot, entry: Record, options: tuple[Record, .
         if answer.decision == entry.address and event is not None:
             targets.update(retained_targets(event, entry.address))
     related = call_targets(snapshot, targets)
+    if not any(target.startswith("flow/") for target in targets):
+        return related  # call_targets reaches further only from a flow, so projecting the options would add nothing
     for option in alternatives:
         try:
             projected = answer_transition(snapshot, entry.address, option).snapshot
