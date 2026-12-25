@@ -99,10 +99,12 @@ def test_merged_forks_are_readable_and_writes_refuse(tmp_path, variant, capsys):
         ["show", str(root), "--view", "readback"],
         ["find", str(root), TARGET],
         ["review", str(root)],
-        ["check", str(root)],
     ):
         assert run(arguments) == 0, capsys.readouterr().out
         assert "fork" in capsys.readouterr().out
+    # The commit hook and the gate run plain check: a fork fails them, while every read above still works.
+    assert run(["check", str(root)]) == 1
+    assert "fork" in capsys.readouterr().out
     assert run(["check", str(root), "--ready", "area/work"]) == 3
     capsys.readouterr()
     assert_writes_refuse(root, snapshot, "unavailable")

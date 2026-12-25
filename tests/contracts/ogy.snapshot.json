@@ -109,7 +109,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Check a directory of v3 entries: findings and the work that remains. Exit 0 clean, 1 findings.",
+      "description": "Check a directory of v3 entries: findings and the work that remains. Exit 0 clean, 1 findings or a history fork.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -582,7 +582,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Check a directory of v3 entries: findings and the work that remains. Exit 0 clean, 1 findings.",
+      "description": "Check a directory of v3 entries: findings and the work that remains. Exit 0 clean, 1 findings or a history fork.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {

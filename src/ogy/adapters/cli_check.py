@@ -64,7 +64,8 @@ def body(out: Out, snapshot: Snapshot, ready: str | None, since: str | None = No
         out.write(f"backlog since {since}: {backlog} older findings (not shown)\n")
     with snapshot.trusted_index() as indexed:  # only reads from here: review's comparison projects every answered card (ogy-e9kc)
         out.write(computed_work(indexed, findings, changed_cards(indexed)).render(indexed))
-    return 1 if since and any(finding.variant.blocking for finding in findings) else 0
+    # A fork is a clash nobody settled: it fails the commit hook and the gate (both run plain check), backlog or not.
+    return 1 if snapshot.forks or (since and any(finding.variant.blocking for finding in findings)) else 0
 
 
 class Check:
@@ -78,7 +79,7 @@ class Check:
             str | None, Field(description="report only findings this revision did not have; older ones are counted as backlog")
         ] = None,
     ) -> verbs.Outcome:
-        """Check a directory of v3 entries: findings and the work that remains. Exit 0 clean, 1 findings."""
+        """Check a directory of v3 entries: findings and the work that remains. Exit 0 clean, 1 findings or a history fork."""
         if since is not None and (not since.strip() or ready is not None):
             message = "--since: expected a revision, and not together with --ready"
             raise UsageRefusedError(message)
