@@ -140,6 +140,11 @@ class History:
     def images(self, address: str, entries: Mapping[str, Record]) -> Callable[[str], Value]:
         return partial(self.resolve, address, entries=entries)
 
+    def held(self, key: str, target: str, entries: Mapping[str, Record]) -> dict[FieldPath, Value]:
+        """The fields of `target` the option the answer `key` chose holds there."""
+        patch = record_data(self.reviewed_option(self.events[key], entries)).get("sets")
+        return leaf_fields(patch[target]) if isinstance(patch, dict) and target in patch else {}
+
     def head(self, target: str, entries: Mapping[str, Record]) -> tuple[tuple[str, ...], Value] | None:
         """The chain head (or the merged heads) of `target`; raises on a fork."""
         return head(self.events, target, partial(merged_lines, self.events, target, images=self.images(target, entries)))
@@ -150,7 +155,7 @@ class History:
             "content": {key: record_data(entry) for key, entry in self.stored_content.items()},
         }
 
-    def reviewed_option(self, event: Record, entries: dict[str, Record]) -> Record:
+    def reviewed_option(self, event: Record, entries: Mapping[str, Record]) -> Record:
         """Resolve and bind the selected option from its immutable before-image."""
         choice = event.child("choice")
         decision = choice.text("decision")
@@ -304,12 +309,9 @@ def validate_history(history: History, entries: dict[str, Record], *, forks: dic
         image = Unresolved.MISSING if live is None else record_data(live)
         return merged_heads(history.events, target, history.images(target, entries), image)
 
-    def holds(key: str, target: str) -> dict[FieldPath, Value]:
-        patch = record_data(history.reviewed_option(history.events[key], entries)).get("sets")
-        return leaf_fields(patch[target]) if isinstance(patch, dict) and target in patch else {}
-
     events = {key: indexed.record for key, indexed in index.events.items()}
-    overruled = partial(overruled_answer, events, holds=holds, images=partial(history.images, entries=entries))
+    held, images = partial(history.held, entries=entries), partial(history.images, entries=entries)
+    overruled = partial(overruled_answer, events, holds=held, images=images)
     validate_order(events, index.participants, closure, merged=merged, overruled=overruled, forks=forks)
     validate_chains(history.events, closure, merged, forks=forks)
     validate_resolves(history.events)

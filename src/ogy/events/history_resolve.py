@@ -4,18 +4,20 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ogy.entries.fields import prescribed_fields
+from ogy.entries.fields import Path, prescribed_fields
 from ogy.entries.fingerprints import entry_image
 from ogy.entries.forks import fork_seen
 from ogy.entries.model import record_data, same_literal
 from ogy.events.history_chain import ancestry
 from ogy.events.history_events import require
+from ogy.events.history_losses import set_aside_changes, undisputed
 from ogy.events.set_aside import order
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
     from ogy.entries.model import Record, Value
+    from ogy.events.history_losses import Change
 
 SETTLED = frozenset({"put", "convert", "resolve", "answer"})  # a withdrawal or a move on a discarded line is not set aside here
 
@@ -99,6 +101,24 @@ def kept_versions(
     return kept
 
 
+def refuse_losses(
+    events: Mapping[str, Record],
+    changes: list[Change],
+    keep: str,
+    *,
+    target: str,
+    version: Callable[[str, str], Value],
+    holds: Callable[[str, str], dict[Path, Value]],
+) -> None:
+    lost = undisputed(events, changes, keep, version=version, holds=holds)
+    named = "; ".join(f"{change.words()} (edit {change.key}, made in {events[change.key].text('where')})" for change in lost)
+    require(
+        not lost,
+        f"cannot resolve {target}: keeping {keep} would drop changes nobody disputed: {named}. For now, undo the merge in Git and"
+        " make the change again on top; choosing each change by itself is not built yet; nothing was changed",
+    )
+
+
 def plan_resolve(
     events: Mapping[str, Record],
     entries: Mapping[str, Record],
@@ -110,6 +130,7 @@ def plan_resolve(
     said: str,
     where: str,
     version: Callable[[str, str], Value],
+    holds: Callable[[str, str], dict[Path, Value]],
 ) -> dict[str, Value]:
     """The resolve event for one fork and every target it connects, or the reason it cannot be made; nothing is written here."""
     require(target in forks, f"no history fork for {target}")
@@ -129,6 +150,7 @@ def plan_resolve(
     lines = Lines(events, tips, keep)
     refuse_discarded(lines, set(connected), target)
     kept = kept_versions(events, entries, connected, keep, version)
+    refuse_losses(events, set_aside_changes(events, lines.discarded, kept, version), keep, target=target, version=version, holds=holds)
     bases = {}
     for name in connected:
         if any(name in events[tip].child("base").data for tip in leading[name]):

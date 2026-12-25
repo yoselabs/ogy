@@ -14,6 +14,7 @@ from ogy.adapters.refusals import UsageRefusedError
 from ogy.adapters.verb_run import execute, locate
 from ogy.effective.assignments import effective_answers
 from ogy.events import speaker
+from ogy.events.history_losses import set_aside_changes
 from ogy.write.resolve import resolve_fork
 lazy from ogy.storage.snapshot import Snapshot
 lazy from ogy.storage.storage import StorageBaseline
@@ -29,16 +30,30 @@ def resolve(out: Out, snapshot: Snapshot, directory: Path, *, target: str, keep:
     if not result.can_save:
         return 3
     out.write(f"resolved {target}: kept the line of {keep}; the other line stays stored and uncounted\n")
-    if result.snapshot is not None and (reopened := dropped_cards(snapshot, result.snapshot)):
-        out.write(f"open again, the only answer was set aside: {', '.join(reopened)}\n")
+    if result.snapshot is not None:
+        for line in report(snapshot, result.snapshot):
+            out.write(f"{line}\n")
     return 0
 
 
-def dropped_cards(before: Snapshot, after: Snapshot) -> list[str]:
-    """The cards this resolve set an answer of aside and left with none in force."""
-    events = [after.history.events[key] for key in after.history.set_aside - before.history.set_aside]
-    dropped = {event.child("choice").text("decision") for event in events if event.text("operation") == "answer"}
-    return sorted(dropped - {answer.decision for answer in effective_answers(after)})
+def report(before: Snapshot, after: Snapshot) -> list[str]:
+    """What this resolve set aside: each answer, each value that went back, and the cards left open."""
+    history = after.history
+    fresh = [event for key, event in history.events.items() if key not in before.history.events]
+    event = next(item for item in fresh if item.text("operation") == "resolve")
+    discarded = event.child("resolve").strings("discarded")
+    answers = [history.events[key] for key in discarded if history.events[key].text("operation") == "answer"]
+    lines = [
+        f"set aside: the answer {item.child('choice').text('option')} to {item.child('choice').text('decision')} ({item.text('said')})"
+        for item in answers
+    ]
+    kept = {name: str(ref) for name, ref in event.child("after").data.items()}
+    version = lambda name, ref: history.resolve(name, ref, after.entries)  # noqa: E731
+    lines += [f"went back: {change.words()} is undone" for change in set_aside_changes(history.events, discarded, kept, version)]
+    cards = {item.child("choice").text("decision") for item in answers}
+    if reopened := sorted(cards - {answer.decision for answer in effective_answers(after)}):
+        lines.append(f"open again, the only answer was set aside: {', '.join(reopened)}")
+    return lines
 
 
 class Resolve:

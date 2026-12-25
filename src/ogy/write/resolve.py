@@ -48,6 +48,7 @@ def resolve_fork(
                 said=said,
                 where=where,
                 version=lambda name, ref: images(name, ref, current.entries),
+                holds=lambda key, name: current.history.held(key, name, current.entries),
             )
             identity, event = new_event(data)
             targets = set(event.child("resolve").strings("targets"))

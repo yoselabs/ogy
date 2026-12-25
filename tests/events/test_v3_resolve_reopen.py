@@ -9,6 +9,7 @@ from shutil import copytree
 import pytest
 from git_porcelain import run_git
 from tests.conftest import commit
+from tests.events.test_v3_base_evidence import create
 from tests.events.test_v3_merge import TARGET, answer, base, edit, merged
 from tests.write.test_v3_switches import choose
 from tests.write.test_v3_writer import contents
@@ -128,8 +129,7 @@ def test_the_answer_the_discarded_one_replaced_does_not_return(tmp_path):
     assert answered(root) == [CONFIRM]
 
 
-@pytest.mark.parametrize("kept", ["edit", CONFIRM])
-def test_a_side_that_wrote_again_is_kept_or_dropped_whole(tmp_path, kept, capsys):
+def test_a_side_that_wrote_again_is_dropped_only_when_nothing_of_it_would_be_lost_unasked(tmp_path, capsys):
     root = base(tmp_path)
 
     def confirm_then_write(there):
@@ -137,18 +137,18 @@ def test_a_side_that_wrote_again_is_kept_or_dropped_whole(tmp_path, kept, capsys
         edit(there, {"avoid": ["creature"]})
 
     assert not merged(tmp_path, confirm_then_write, other_value)
-    snapshot = load(root)
-    by_value = {
-        snapshot.history.resolve(TARGET, snapshot.history.events[key].child("after").text(TARGET), snapshot.entries)["says"]: key
-        for key in snapshot.forks[TARGET]
-        if snapshot.history.events[key].text("operation") == "put"
-    }
-    key = by_value["Other." if kept == "edit" else "Animal."]
-    result = keep(root, key)
+    by_value = {value: next(leaving(root, value)) for value in ("Other.", "Animal.")}
+    saved = contents(root)
+    refused = keep(root, by_value["Other."])
+    assert not refused.can_save
+    text = refused.findings[0].text
+    assert 'term/animal avoid: from ["pet"] to ["creature"]' in text, text
+    assert "undo the merge in Git" in text
+    assert contents(root) == saved
+    result = keep(root, by_value["Animal."])
     assert result.can_save, result.findings
     entry = load(root).entries[TARGET]
-    assert (entry.text("says"), entry.strings("avoid")) == (("Other.", ["pet"]) if kept == "edit" else ("Animal.", ["creature"]))
-    assert not load(root).errors
+    assert (entry.text("says"), entry.strings("avoid")) == ("Animal.", ["creature"])
     assert run(["check", str(root)]) == 0, capsys.readouterr().out
 
 
@@ -318,22 +318,18 @@ def test_two_rewrites_after_one_unjoined_merge_end_by_either(tmp_path, value):
     assert [item for item in outcomes(root, tmp_path) if item[0] == value] == [(value, "Size.", 1)]  # only the other rewrite goes
 
 
-def test_a_third_rewrite_from_the_base_settles_only_with_a_loss(tmp_path):
-    """Keeping any tip drops a field nobody else wrote: one line stays whole (ogy-9x9wu)."""
+def test_a_third_rewrite_from_the_base_is_refused_whichever_is_kept(tmp_path):
+    """Keeping any tip would drop a field nobody else wrote, so none is accepted (ogy-9x9wu)."""
     root = base(tmp_path)
     assert not merged(tmp_path, lambda r: edit(r, {"says": "One."}), size("Size."))
     branch(tmp_path, "ivy", "alice~1", merge="bob")
     branch(tmp_path, "jon", "main", write=size("J."))
     join(tmp_path, "ivy", "jon")
-    assert outcomes(root, tmp_path) == [
-        ("Animal.", "J.", 2),  # jon's line: alice's "One." and bob's size are set aside
-        ("Animal.", "Size.", 2),
-        ("One.", None, 2),
-    ]
+    assert outcomes(root, tmp_path) == []
 
 
 @pytest.mark.parametrize("value", ["A.", "B."])
-def test_a_settlement_merged_by_the_side_that_lost_and_wrote_on_ends_by_either_with_a_loss(tmp_path, value):
+def test_a_settlement_merged_by_the_side_that_lost_and_wrote_on_keeps_only_the_later_write(tmp_path, value):
     root = base(tmp_path)
     assert merged(tmp_path, lambda r: edit(r, {"says": "A."}), lambda r: edit(r, {"says": "B."}))
     run_git_ours(tmp_path)
@@ -343,5 +339,60 @@ def test_a_settlement_merged_by_the_side_that_lost_and_wrote_on_ends_by_either_w
     size("Size.")(root)
     commit(tmp_path, "bob writes on")
     join(tmp_path, "bob", "alice")
-    expected = {"A.": ("A.", None, 1), "B.": ("B.", "Size.", 2)}  # keeping the settlement drops bob's later size
-    assert [item for item in outcomes(root, tmp_path) if item[0] == value] == [expected[value]]
+    expected = {"A.": [], "B.": [("B.", "Size.", 2)]}  # keeping the settlement would drop bob's later size
+    assert [item for item in outcomes(root, tmp_path) if item[0] == value] == expected[value]
+
+
+def test_an_amount_and_a_unit_on_adjacent_lines_are_both_kept_or_neither_side_is(tmp_path):
+    root = base(tmp_path)
+    limit = "parameter/limit"
+    create(root, {limit: {"area": "shop", "says": "Refund limit.", "value": 100, "unit": "usd"}})
+    raise_it = {"id": "apply", "sets": {limit: {"value": 300}}}
+    create(root, {"decision/refunds": {"area": "shop", "options": [raise_it, {"id": "omit"}]}})
+    answer(root, "refunds")  # the entry's history starts with its first answer
+    assert choose(root, "omit", decision="decision/refunds").can_save
+    commit(tmp_path, "limit")
+    assert merged(tmp_path, lambda r: edit(r, {"value": 200}, target=limit), lambda r: edit(r, {"unit": "eur"}, target=limit))
+    run_git(tmp_path, "checkout", "-q", "--ours", "--", "entries", ambient=os.environ)
+    commit(tmp_path, "ours")
+    saved = contents(root)
+    snapshot = load(root)
+    seen = fork_seen(limit, snapshot.forks[limit])
+    texts = []
+    for key in snapshot.forks[limit]:
+        result = resolve_fork(root, limit, key, seen, said="Keep it.", where="test", by="owner")
+        assert not result.can_save
+        texts.append(result.findings[0].text)
+    assert contents(root) == saved
+    assert sorted(text.split("nobody disputed: ")[1].split(" (edit")[0] for text in texts) == [
+        'parameter/limit unit: from "usd" to "eur"',
+        "parameter/limit value: from 100 to 200",
+    ]
+
+
+def test_the_same_field_with_another_beside_it_keeps_only_the_side_that_wrote_both(tmp_path):
+    root = base(tmp_path)
+    assert merged(tmp_path, lambda r: edit(r, {"says": "One.", "avoid": ["beast"]}), lambda r: edit(r, {"says": "Other."}))
+    run_git_ours(tmp_path)
+    saved = contents(root)
+    only_says = next(leaving(root, "Other."))
+    refused = keep(root, only_says)
+    assert not refused.can_save
+    assert 'term/animal avoid: from ["pet"] to ["beast"]' in refused.findings[0].text, refused.findings
+    assert contents(root) == saved
+    assert keep(root, next(leaving(root, "One."))).can_save
+    assert load(root).entries[TARGET].strings("avoid") == ["beast"]
+
+
+def test_the_resolve_command_lists_the_answer_it_set_aside_and_the_value_that_went_back(tmp_path, capsys):
+    root = base(tmp_path)
+    assert merged(tmp_path, other_card, other_value)
+    run_git_ours(tmp_path)
+    snapshot = load(root)
+    seen = fork_seen(TARGET, snapshot.forks[TARGET])
+    args = ["resolve", str(root), TARGET, "--keep", lines(root)["edit"], "--seen", seen, "--said", "Keep the edit.", "--by", "owner"]
+    assert run(args) == 0, capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert "set aside: the answer apply to decision/says" in output, output
+    assert 'went back: term/animal says: from "Animal." to "A living one." is undone' in output, output
+    assert "open again, the only answer was set aside: decision/says" in output

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import random
+from shutil import copytree
 
 import pytest
 from git_porcelain import run_git
@@ -13,6 +14,7 @@ from tests.write.test_v3_mutations import inspected
 
 from ogy.adapters.cli import run
 from ogy.effective.assignments import effective_answers
+from ogy.entries.forks import fork_seen
 from ogy.entries.model import Value, record_data
 from ogy.review.review_cards import review_cards
 from ogy.storage.snapshot import load
@@ -89,17 +91,19 @@ def random_write(rng, root):
 def side(repo, name, rng):
     root = repo / "entries"
     run_git(repo, "checkout", "-q", "-b", name, "main", ambient=os.environ)
-    touched, cards, log, held = set(), set(), [], set()
+    touched, cards, log, held, edited = set(), set(), [], set(), set()
     for _ in range(rng.randint(1, 3)):
         before = state(root)
         what, card, holds = random_write(rng, root)
         held |= holds
         after = state(root)
-        touched |= {key for key in before.keys() | after.keys() if before.get(key) != after.get(key)}
+        changed = {key for key in before.keys() | after.keys() if before.get(key) != after.get(key)}
+        touched |= changed
+        edited |= changed if what.startswith("edit") else set()
         cards |= {card} - {None}
         log.append(what)
     commit_any(repo, name)
-    return touched, cards, log, state(root), {a.id for a in effective_answers(load(root))}, held
+    return touched, cards, log, state(root), {a.id for a in effective_answers(load(root))}, held, edited
 
 
 def commit_any(repo, name):
@@ -123,6 +127,12 @@ def test_two_random_branches_never_lose_a_change_silently(tmp_path, seed, capsys
         run_git(tmp_path, "-c", "user.name=t", "-c", "user.email=t@t", "merge", "--no-edit", "-q", "bob", ambient=os.environ)
     except Exception:  # noqa: BLE001 - a Git text conflict is one of the three allowed ends
         assert run_git(tmp_path, "diff", "--name-only", "--diff-filter=U", ambient=os.environ).strip(), story
+        # The owner takes one side's files; what ogy lets him settle then loses nothing unasked.
+        run_git(tmp_path, "checkout", "-q", "--ours", "--", "entries", ambient=os.environ)
+        commit_any(tmp_path, "ours")
+        picked = load(root)
+        if not picked.errors and picked.forks:
+            every_accepted_resolve_loses_nothing_unasked(tmp_path, (alice, bob), story, capsys)
         return
     snapshot = load(root)
     assert not snapshot.errors, f"{story}: unloadable: {snapshot.errors}"
@@ -130,6 +140,7 @@ def test_two_random_branches_never_lose_a_change_silently(tmp_path, seed, capsys
     output = capsys.readouterr().out
     if snapshot.forks:
         assert code == 1 and "history fork for" in output, f"{story}: {code}"
+        every_accepted_resolve_loses_nothing_unasked(tmp_path, (alice, bob), story, capsys)
         return
     assert code == 0, f"{story}: {output}"
     assert "incompatible effective prescriptions" not in output, f"{story}: two answers apart and no fork: {output}"
@@ -137,7 +148,7 @@ def test_two_random_branches_never_lose_a_change_silently(tmp_path, seed, capsys
         assert not overlap(one[0], other[0] | other[5]), f"{story}: a field changed on one side, written on both, without a fork"
     assert not alice[1] & bob[1], f"{story}: one card answered on both sides without a fork"
     now = state(root)
-    for touched, _, _, theirs, _, _ in (alice, bob):
+    for touched, _, _, theirs, *_ in (alice, bob):
         assert {key: now.get(key) for key in touched} == {key: theirs.get(key) for key in touched}, f"{story}: a change is lost"
     assert (alice[4] | bob[4]) <= {a.id for a in effective_answers(snapshot)} | superseded(snapshot), f"{story}: an answer is lost"
     baseline = read_baseline(root)
@@ -147,6 +158,35 @@ def test_two_random_branches_never_lose_a_change_silently(tmp_path, seed, capsys
     random_write(rng, root)
     after = load(root)
     assert not after.errors and not after.forks, f"{story}: the next write: {after.errors} {after.forks}"
+
+
+def every_accepted_resolve_loses_nothing_unasked(repo, sides, story, capsys):
+    """Try every event of every fork: an accepted resolve keeps each edited field, unless the other side disputed it, and names
+    each answer it set aside."""
+    forked = load(repo / "entries")
+    for number, (target, key) in enumerate((target, key) for target, keys in forked.forks.items() for key in keys):
+        copy = repo.parent / f"{repo.name}-{number}"
+        copytree(repo, copy)
+        root = copy / "entries"
+        seen = fork_seen(target, forked.forks[target])
+        args = ["resolve", str(root), target, "--keep", key, "--seen", seen, "--said", "Keep it.", "--by", "owner"]
+        if run(args) != 0:
+            capsys.readouterr()
+            continue
+        output = capsys.readouterr().out
+        after = load(root)
+        assert not after.errors, f"{story}: resolved {key} into errors: {after.errors}"
+        event = next(e for k, e in after.history.events.items() if k not in forked.history.events)
+        settled = set(event.child("resolve").strings("targets"))
+        now = state(root)
+        for one, other in (sides, sides[::-1]):
+            for field in {item for item in one[6] if item[0] in settled}:
+                kept = now.get(field) == one[3].get(field)
+                assert kept or overlap({field}, other[0] | other[5]), f"{story}: keep {key} dropped {field} unasked\n{output}"
+        for name in after.history.set_aside - forked.history.set_aside:
+            gone = after.history.events[name]
+            if gone.text("operation") == "answer":
+                assert gone.child("choice").text("decision") in output, f"{story}: an answer set aside is not named"
 
 
 def superseded(snapshot) -> set[str]:
