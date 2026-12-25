@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import pytest
 
 from ogy.entries import records
 from ogy.entries.records import Record, record_data
+
+if TYPE_CHECKING:
+    from ogy.entries.values import Value
 
 
 @pytest.fixture
@@ -22,7 +27,7 @@ def copies(monkeypatch: pytest.MonkeyPatch) -> list[object]:
 
 
 def sample() -> Record:
-    data = {"id": "x", "flag": True, "inner": {"a": "b", "deep": {"n": 1}}, "rows": [{"k": "v"}, {"k": "w"}]}
+    data: dict[str, Value] = {"id": "x", "flag": True, "inner": {"a": "b", "deep": {"n": 1}}, "rows": [{"k": "v"}, {"k": "w"}]}
     return Record(data, readonly=True)
 
 
