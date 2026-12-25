@@ -1,0 +1,126 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator session 2026-12-25
+by: owner
+before:
+  decision/resolve-history-fork: e3642c57230cf07fe6942fefdca82cd05ddc0b59f79088ee88b2a4b09d05052f
+after:
+  decision/resolve-history-fork: e3642c57230cf07fe6942fefdca82cd05ddc0b59f79088ee88b2a4b09d05052f
+choice:
+  decision: decision/resolve-history-fork
+  option: resolve-command
+said: 'owner: add one resolve command that records which side of a history split is kept'
+receipt:
+  cards:
+  - decision/new-blocking-check-has-a-baseline
+  - decision/preview-lists-reopened-cards
+  - decision/resolve-history-fork
+  targets: {}
+  effects:
+    decision/new-blocking-check-has-a-baseline#baseline-mode: 12a9d55aa62c35ed24dea3657564a960a07fe9ed39b40ddfeb0975ac0bd24d8c
+    decision/new-blocking-check-has-a-baseline#land-after-cleanup: 15c0c779d74ba40b362e9c67d6853ed6bc5b64e30062952a489602926b6e5766
+    decision/new-blocking-check-has-a-baseline#not-now: b08cba753a44bad5849e3797b3f75b9f08a70bd0d9a3625a624d2c78fccb61eb
+    decision/preview-lists-reopened-cards#list-reopened: 1a6daca1dbe69cf19818fee01bc50fe26170610dd16c8a4f9f83d3a556477354
+    decision/preview-lists-reopened-cards#refuse-reopening: cc87a31830e88f3c3896ef600325788ad6ffa9b9a57fe933deb5266bd43862f7
+    decision/preview-lists-reopened-cards#not-now: 6656aa237767dadf264de62f11d6b84059a4ff8f53c4df783bf019f2803e36d8
+    decision/resolve-history-fork#resolve-command: 879446710eb828ca744fa03d96e604110b75600827db367a657cfe37fe9f9ae1
+    decision/resolve-history-fork#revert-with-git: 5401cb1b9670d3ba741dec82fe28e12abcfdb13c14dcbb8bd402b5975111e9fa
+    decision/resolve-history-fork#not-now: 7ac15062d106247d8eea59f82d228aad801a61cc17b796442857b03e0bda92fa
+  authority:
+    decision/new-blocking-check-has-a-baseline:
+      owner: owner
+      grants: {}
+    decision/preview-lists-reopened-cards:
+      owner: owner
+      grants: {}
+    decision/resolve-history-fork:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/new-blocking-check-has-a-baseline
+      lines:
+      - '"When a new check blocks on a base that already holds a backlog, is the known backlog counted without blocking work?"'
+      - '  - "Yes: check can compare to a revision and report only new findings, and the work list counts older ones as backlog." [proposed]'
+      - '  - "A new blocking check lands only after its backlog is repaired, in the same change."'
+      - '  - "Not now: the separate cleanup step owns each backlog, as today."'
+      - '  Why: "Landing a check should not need a clean base first; a baseline is a fact in Git that a program computes (deterministic-first). It adds a flag to check and no field to any entry. Landing after cleanup stays possible. Proposed by the agent; the owner has not answered."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/new-blocking-check-has-a-baseline'
+      - '  Common effects: none'
+      - '  Option baseline-mode: "Yes: check can compare to a revision and report only new findings, and the work list counts older ones as backlog." [proposed]'
+      - '    Proposal: {"chose": "baseline-mode", "heard": "Ledger 110: the source check put 111 dead citations in the work list (holes 181 to 292) before the base was repaired.", "why": "Landing a check should not need a clean base first; a baseline is a fact in Git that a program computes (deterministic-first). It adds a flag to check and no field to any entry. Landing after cleanup stays possible. Proposed by the agent; the owner has not answered."}'
+      - '    Reviewed option: {"id": "baseline-mode", "label": "Yes: check can compare to a revision and report only new findings, and the work list counts older ones as backlog."}'
+      - '    Additional effects: none'
+      - '  Option land-after-cleanup: "A new blocking check lands only after its backlog is repaired, in the same change."'
+      - '    Reviewed option: {"id": "land-after-cleanup", "label": "A new blocking check lands only after its backlog is repaired, in the same change."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the separate cleanup step owns each backlog, as today."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the separate cleanup step owns each backlog, as today."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "checks", "because": ["pain/design-errors-pass-checks"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/preview-lists-reopened-cards
+      lines:
+      - '"Does the preview of a write list the answered cards that write would reopen, before it is saved?"'
+      - '  - "Yes: the preview prints each answered card the batch would reopen and the member that does it, and the write still happens." [proposed]'
+      - '  - "A batch that would reopen an answered card is refused unless it names each card it may reopen."'
+      - '  - "Not now: a lane runs the review after each batch and counts, as today."'
+      - '  Why: "A program can compute the reopened set, because the review state is already computed, so a reader need not find it by running review after the write (deterministic-first). It adds no field and asks the owner nothing new; only the preview prints more. Refusal would block edits that rightly reopen a card, so the print comes first. Proposed by the agent; the owner has not answered."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/preview-lists-reopened-cards'
+      - '  Common effects: none'
+      - '  Option list-reopened: "Yes: the preview prints each answered card the batch would reopen and the member that does it, and the write still happens." [proposed]'
+      - '    Proposal: {"chose": "list-reopened", "heard": "Ledger 111 and 114: repairing citations through put reopened 41 owner cards that nothing showed beforehand.", "why": "A program can compute the reopened set, because the review state is already computed, so a reader need not find it by running review after the write (deterministic-first). It adds no field and asks the owner nothing new; only the preview prints more. Refusal would block edits that rightly reopen a card, so the print comes first. Proposed by the agent; the owner has not answered."}'
+      - '    Reviewed option: {"id": "list-reopened", "label": "Yes: the preview prints each answered card the batch would reopen and the member that does it, and the write still happens."}'
+      - '    Additional effects: none'
+      - '  Option refuse-reopening: "A batch that would reopen an answered card is refused unless it names each card it may reopen."'
+      - '    Reviewed option: {"id": "refuse-reopening", "label": "A batch that would reopen an answered card is refused unless it names each card it may reopen."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: a lane runs the review after each batch and counts, as today."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: a lane runs the review after each batch and counts, as today."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "checks", "because": ["pain/flooded-with-questions"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/resolve-history-fork
+      lines:
+      - "\"When merged branches leave one entry's history in two competing lines, how does the owner pick the line to keep?\""
+      - "  - \"Add one resolve command that records the owner's choice of line, keeps the other line uncounted, and refuses a stale choice.\" [proposed]"
+      - '  - "Add no command: the owner reverts one side with Git, and ogy only names both sides in its finding."'
+      - '  - "Not now: a fork stays a finding that says to resolve it first, and nothing is built."'
+      - "  Why: \"A fork now arises only when two branches write one entry and are merged. The only way out is a Git revert that discards one side's answers; the check text itself says until resolve exists. A recorded keep loses nothing and names the owner. It is the bigger build (bead ogy-kpd6m), so the smaller path stays a real option.\""
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/resolve-history-fork'
+      - '  Common effects: none'
+      - "  Option resolve-command: \"Add one resolve command that records the owner's choice of line, keeps the other line uncounted, and refuses a stale choice.\" [proposed]"
+      - "    Proposal: {\"chose\": \"resolve-command\", \"heard\": \"The owner wants one command to pick a side when merged branches leave an entry's history in two competing lines, not an undo by hand.\", \"why\": \"A fork now arises only when two branches write one entry and are merged. The only way out is a Git revert that discards one side's answers; the check text itself says until resolve exists. A recorded keep loses nothing and names the owner. It is the bigger build (bead ogy-kpd6m), so the smaller path stays a real option.\"}"
+      - "    Reviewed option: {\"id\": \"resolve-command\", \"label\": \"Add one resolve command that records the owner's choice of line, keeps the other line uncounted, and refuses a stale choice.\"}"
+      - '    Additional effects: none'
+      - '  Option revert-with-git: "Add no command: the owner reverts one side with Git, and ogy only names both sides in its finding."'
+      - '    Reviewed option: {"id": "revert-with-git", "label": "Add no command: the owner reverts one side with Git, and ogy only names both sides in its finding."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: a fork stays a finding that says to resolve it first, and nothing is built."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: a fork stays a finding that says to resolve it first, and nothing is built."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["pain/agents-collide", "decision/error-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 6d4854ac3c3d83e6a01a6607a40f0a166a2a6a106b459e52193e79f29459a9fa
+at: '2026-12-25T11:49:28.093583+00:00'
+binding: 104ab704d34407efd808b2c592826ae958d266d0a089db32b9101e2cdaa674ae
