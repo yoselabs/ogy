@@ -2,7 +2,7 @@ usage: ogy resolve [-h] --keep KEEP --seen SEEN --said SAID [--where WHERE] [--b
                    [--repo REPO] [--rev REV]
                    directory target
 
-Keep one line of a history fork of one entry; the other line stays stored but uncounted. Single-target forks only.
+Keep one line of a history fork (every connected entry settles together); the other stays stored but uncounted.
 
 positional arguments:
   directory           the directory of entries to resolve in

@@ -21,6 +21,7 @@ from ogy.events.history_events import content_key, read_event, references, requi
 from ogy.events.history_keys import HISTORY_GROUPS
 from ogy.events.history_moves import followed, rewritten_content
 from ogy.events.receipt_records import reviewed_area_members, validate_receipt
+from ogy.events.set_aside import set_aside, validate_resolves
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -59,6 +60,14 @@ class History:
     @property
     def content(self) -> Mapping[str, Record]:
         return self.view()[1]
+
+    @property
+    def set_aside(self) -> frozenset[str]:
+        """The events a resolve set aside: kept in the history, counted by no answer and no creation."""
+        found = self.memo.get("set_aside")
+        if found is None:
+            found = self.memo["set_aside"] = set_aside(self.events)
+        return cast("frozenset[str]", found)
 
     def event_references(self, key: str) -> tuple[dict[str, Value], dict[str, Value]]:
         """The validated before and after address-to-fingerprint maps of one event, parsed once per History."""
@@ -279,6 +288,7 @@ def validate_history(history: History, entries: dict[str, Record], *, forks: dic
     closure = {key: reachable({key}, edges) for key in edges}
     validate_order(index, closure, forks)
     validate_chains(history.events, closure, forks=forks)
+    validate_resolves(history.events)
     validate_bases(history.events, entries, history.resolve)
     validate_retirements(history, entries, index, closure)
 

@@ -46,7 +46,7 @@ class Resolve:
         where: Annotated[str, Field(description="session identity, or explicit unknown")] = "unknown",
         by: Annotated[Literal["owner", "agent"] | None, Field(description="only the owner resolves: pass owner")] = None,
     ) -> verbs.Outcome:
-        """Keep one line of a history fork of one entry; the other line stays stored but uncounted. Single-target forks only."""
+        """Keep one line of a history fork (every connected entry settles together); the other stays stored but uncounted."""
         shared = verbs.shared()
         if (shared.rev or ".") != ".":
             message = "only the working copy can be resolved"

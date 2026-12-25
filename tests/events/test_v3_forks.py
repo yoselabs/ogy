@@ -45,12 +45,14 @@ def merged_fork(tmp_path, variant):
     seed(root, {}, effect)
     if variant == "heads":
         patch(root, "decision/policy", {"options": [{"id": option, "sets": {TARGET: effect}} for option in ("apply", "omit")]})
+    if variant == "decisions":  # competing answers whose options set nothing: only the decision forks
+        patch(root, "decision/policy", {"options": [{"id": option} for option in ("apply", "omit")]})
     create(root, {"area/work": {"area": "work", "says": "Work."}})
     if variant == "successors":
         patch(root, TARGET, {"says": "Independent."})
     copytree(root, session)
-    if variant == "heads":
-        # Identical images preserve both accounts while the choices differ.
+    if variant in {"heads", "decisions", "differ"}:
+        # "heads": identical images preserve both accounts while the choices differ; "differ": the images differ, so one dangles.
         assert choose(root, "omit").can_save
         assert choose(session, "apply").can_save
     elif variant == "roots":
