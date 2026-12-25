@@ -9,7 +9,6 @@ from ogy.effective.candidates import option_snapshot
 from ogy.entries.model import Record, Value, parse_fields, record_data
 from ogy.entries.schema import IDENTITY
 from ogy.entries.values import same_literal
-from ogy.events.history_chain import head
 from ogy.events.history_events import require
 
 if TYPE_CHECKING:
@@ -21,14 +20,14 @@ def require_bases(snapshot: Snapshot, targets: set[str]) -> None:
     answered = {item.target for item in prescriptions(snapshot)}
     for target in sorted(targets & answered):
         require(
-            head(snapshot.history.events, target) is not None,
+            snapshot.history.head(target, snapshot.entries) is not None,
             f"answered target {target} has no stored independent base; it predates base tracking",
         )
     require_current_bases(snapshot, targets)
 
 
 def require_current_bases(snapshot: Snapshot, targets: set[str]) -> None:
-    based = {target for target in targets if head(snapshot.history.events, target) is not None}
+    based = {target for target in targets if snapshot.history.head(target, snapshot.entries) is not None}
     projected = projected_entries(snapshot, "", based, {})
     for target in sorted(based):
         contents: list[Value] = []
@@ -55,7 +54,7 @@ def projected_entries(snapshot: Snapshot, predecessor: str, targets: set[str], i
     }
     entries = dict(snapshot.entries)
     for target in sorted(targets):
-        current = head(snapshot.history.events, target)
+        current = snapshot.history.head(target, snapshot.entries)
         if current is None:
             continue
         _, base = current

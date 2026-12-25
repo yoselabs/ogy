@@ -15,6 +15,7 @@ from ogy.effective.candidates import (
 from ogy.effective.links import Finding, walked
 from ogy.entries.check_scope import per_record, per_snapshot
 from ogy.entries.directed_graph import cyclic_components
+from ogy.entries.fields import prescribed_fields
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.forks import implicated
 from ogy.entries.identities import collision_key
@@ -142,16 +143,6 @@ def answer_states(snapshot: Snapshot) -> Callable[[str], str]:
         if key in effective
         else "superseded"
     )
-
-
-def prescribed_fields(value: Value, path: tuple[str, ...] = ()) -> Iterator[tuple[tuple[str, ...], Value]]:
-    if isinstance(value, dict):
-        # A mapping requires an object, but says nothing about unmentioned members.
-        yield path, {}
-        for key, child in value.items():
-            yield from prescribed_fields(child, (*path, key))
-    else:
-        yield path, value
 
 
 def supersession_cycles(answers: tuple[EffectiveAnswer, ...]) -> set[frozenset[str]]:

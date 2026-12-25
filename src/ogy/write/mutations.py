@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ogy.effective.assignments import prescribed_fields, prescriptions
+from ogy.effective.assignments import prescriptions
+from ogy.entries.fields import changed_values
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import ShapeError, record_data, same_literal, shape_error
 from ogy.entries.qualified_ids import retired_keys
 from ogy.events.bases import operation_base
-from ogy.events.history_chain import head
 from ogy.events.history_events import new_event, references
 from ogy.events.history_moves import move_aliases
 from ogy.write.allocation import MemberError
@@ -92,14 +92,8 @@ def preview_losses(source: Snapshot, candidate: Snapshot, members: tuple[BatchMe
 
 def changed_fields(before: Value, after: Value) -> list[Value]:
     """Use the prescription owner's field boundaries; untouched prescriptions survive."""
-    old, new = dict(prescribed_fields(before)), dict(prescribed_fields(after))
-    paths: list[Value] = []
-    for path in sorted(old.keys() | new.keys()):
-        if (path in old) != (path in new) or not same_literal(old.get(path), new.get(path)):
-            if not path:
-                return []  # Whole-entry loss.
-            paths.append([*path])
-    return paths
+    paths = sorted(changed_values(before, after))
+    return [] if () in paths else [[*path] for path in paths]  # The root path is a whole-entry loss.
 
 
 def operation_events(
@@ -110,10 +104,12 @@ def operation_events(
     targets = retained_targets(source, candidate, members)
     possible = [answerable(snapshot) for snapshot in (source, candidate)]
     eligible = {member.address for member in members if any(items is None or member.address in items for items in possible)}
-    legacy = {item.target for item in prescriptions(source) if head(source.history.events, item.target) is None}
+    legacy = {item.target for item in prescriptions(source) if source.history.head(item.target, source.entries) is None}
     initializes = eligible - legacy
     for member in members:
-        if head(source.history.events, member.address) is not None or (member.address in initializes and member.operation != "move"):
+        if source.history.head(member.address, source.entries) is not None or (
+            member.address in initializes and member.operation != "move"
+        ):
             targets.setdefault(member.address, member)
     for address, member in targets.items():
         operation = "remove" if lost_keys(source, candidate, address) else "put"

@@ -13,7 +13,6 @@ from ogy.entries.identities import collision_key
 from ogy.entries.model import KINDS, Record, Value, record_data, same_literal, shape_error, text_matches, validate_entry
 from ogy.entries.records import thaw_value
 from ogy.events.history import History
-from ogy.events.history_chain import head
 from ogy.events.history_events import read_event
 from ogy.events.history_moves import rewritten_content
 from ogy.storage.history_write import resolve_history
@@ -168,7 +167,7 @@ def rewritten_forms(snapshot: Snapshot, rules: Rules) -> tuple[dict[str, Value],
 
 
 def with_rewrites(
-    source: Snapshot, candidate: Snapshot, data: dict[str, Value], heads: dict[str, tuple[str, Value]], key: str
+    source: Snapshot, candidate: Snapshot, data: dict[str, Value], heads: dict[str, tuple[tuple[str, ...], Value]], key: str
 ) -> dict[str, Value]:
     """The event also names each rewritten entry that already has a history chain, with its base (the view reads refs as rewritten).
 
@@ -179,12 +178,12 @@ def with_rewrites(
     for address, entry in candidate.entries.items():
         if entry is source.entries[address]:
             continue
-        if (previous := heads.get(address) or head(source.history.events, address)) is None:
+        if (previous := heads.get(address) or source.history.head(address, source.entries)) is None:
             continue
-        heads[address] = (key, previous[1])
+        heads[address] = ((key,), previous[1])
         before[address] = after[address] = fingerprint(record_data(entry))
         base[address] = previous[1]
-        follows.append({"event": previous[0], "target": address})
+        follows.extend({"event": parent, "target": address} for parent in previous[0])
     return {**data, "before": before, "after": after, "base": base, **({"follows": follows} if follows else {})}
 
 
@@ -194,7 +193,7 @@ def withdrawn_snapshot(snapshot: Snapshot, rules: Rules) -> Snapshot:
     rewritten, forms = rewritten_forms(snapshot, rules)
     members = tuple(BatchMember(rule, "withdraw", {}, (), reason) for rule, (_, reason) in rules.items())
     drafts = operation_events(snapshot, candidate, members)
-    heads: dict[str, tuple[str, Value]] = {}
+    heads: dict[str, tuple[tuple[str, ...], Value]] = {}
     events = {
         key: read_event(key, with_rewrites(snapshot, candidate, {**mapping(data), "content": rewritten}, heads, key))
         for key, data in sorted(drafts.items())

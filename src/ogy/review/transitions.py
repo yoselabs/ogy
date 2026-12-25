@@ -5,8 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
-from ogy.effective.assignments import effective_answers, effective_snapshot, pending_answers, prescribed_fields, prescriptions
+from ogy.effective.assignments import effective_answers, effective_snapshot, pending_answers, prescriptions
 from ogy.effective.candidates import option_snapshot, reviewed_history
+from ogy.entries.fields import prescribed_fields
 from ogy.entries.identities import collision_key
 from ogy.entries.model import EffectiveAnswer, Record, Value, record_data
 from ogy.entries.records import thaw_value

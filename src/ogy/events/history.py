@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from functools import cache, partial
 from itertools import combinations
 from types import MappingProxyType
 from typing import TYPE_CHECKING, cast
@@ -15,16 +16,18 @@ from ogy.entries.fingerprints import fingerprint
 from ogy.entries.identities import collision_key, validate_identity
 from ogy.entries.model import Record, Value, record_data, same_literal, validate_entry
 from ogy.entries.qualified_ids import entry_keys, part_address, retired_keys
+from ogy.entries.values import Unresolved
 from ogy.events.base_validation import validate_bases
-from ogy.events.history_chain import loose_observations, rival_answers, validate_chains
+from ogy.events.history_chain import head, loose_observations, rival_answers, validate_chains
 from ogy.events.history_events import content_key, read_event, references, require
 from ogy.events.history_keys import HISTORY_GROUPS
+from ogy.events.history_merge import merged_heads, merged_lines
 from ogy.events.history_moves import followed, rewritten_content
 from ogy.events.receipt_records import reviewed_area_members, validate_receipt
 from ogy.events.set_aside import set_aside, validate_resolves
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
     from pathlib import Path
 
 
@@ -132,6 +135,13 @@ class History:
             return record_data(live)
         message = f"dangling history reference {address} at {ref}"
         raise ValueError(message)
+
+    def images(self, address: str, entries: dict[str, Record]) -> Callable[[str], Value]:
+        return partial(self.resolve, address, entries=entries)
+
+    def head(self, target: str, entries: dict[str, Record]) -> tuple[tuple[str, ...], Value] | None:
+        """The chain head (or the merged heads) of `target`; raises on a fork."""
+        return head(self.events, target, partial(merged_lines, self.events, target, images=self.images(target, entries)))
 
     def data(self) -> Value:
         return {
@@ -286,14 +296,26 @@ def validate_history(history: History, entries: dict[str, Record], *, forks: dic
     edges = precedence(index)
     require(not cyclic_components(edges), "history conflict: ambiguous before/after fork cycle")
     closure = {key: reachable({key}, edges) for key in edges}
-    validate_order(index, closure, forks)
-    validate_chains(history.events, closure, forks=forks)
+
+    @cache
+    def merged(target: str) -> bool:
+        live = entries.get(target)
+        image = Unresolved.MISSING if live is None else record_data(live)
+        return merged_heads(history.events, target, history.images(target, entries), image)
+
+    validate_order(index, closure, merged, forks)
+    validate_chains(history.events, closure, merged, forks=forks)
     validate_resolves(history.events)
     validate_bases(history.events, entries, history.resolve)
     validate_retirements(history, entries, index, closure)
 
 
-def validate_order(index: HistoryIndex, closure: dict[str, set[str]], forks: dict[str, tuple[str, ...]] | None) -> None:
+def validate_order(
+    index: HistoryIndex,
+    closure: dict[str, set[str]],
+    merged: Callable[[str], bool],
+    forks: dict[str, tuple[str, ...]] | None,
+) -> None:
     events = {key: indexed.record for key, indexed in index.events.items()}
     for target, participants in sorted(index.participants.items()):
         loose = loose_observations(events, target)
@@ -304,6 +326,8 @@ def validate_order(index: HistoryIndex, closure: dict[str, set[str]], forks: dic
                 and right not in closure[left]
                 and left not in closure[right]
                 and not any(key in closure[left] & closure[right] for key in joins)
+                # Two answers to one card stay a fork however little they share.
+                and not (merged(target) and all(target in events[key].child("base").data for key in (left, right)))
             ):
                 require(forks is not None, f"history conflict: fork for {target}: {left} and {right} need explicit supersession")
                 if forks is not None:

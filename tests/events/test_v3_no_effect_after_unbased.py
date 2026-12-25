@@ -30,7 +30,7 @@ def test_no_effect_answer_after_unbased_history_is_not_a_fork(tmp_path):
     assert not snapshot.forks
     current = head(snapshot.history.events, DECISION)
     assert current is not None
-    event = snapshot.history.events[current[0]]
+    event = snapshot.history.events[current[0][0]]
     assert {edge.text("event") for edge in event.records("follows")} >= unbased
 
 

@@ -24,7 +24,8 @@ from ogy.write.writer import save_batch
 def stored(root, target: str = TARGET) -> tuple[str, Value]:
     current = head(load(root).history.events, target)
     assert current is not None
-    return current
+    (key,), base = current
+    return key, base
 
 
 def test_put_over_prescribed_leaf_is_refused_and_noop_writes_no_event(tmp_path):

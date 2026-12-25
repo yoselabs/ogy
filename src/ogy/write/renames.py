@@ -9,7 +9,6 @@ from ogy.entries.fingerprints import fingerprint
 from ogy.entries.identities import validate_identity
 from ogy.entries.model import KINDS, Record, Value, literal_data, record_data, same_literal, shape_error, text_matches, validate_entry
 from ogy.events.history import History
-from ogy.events.history_chain import head
 from ogy.events.history_events import new_event, read_event
 from ogy.events.history_moves import follow_mapping, moved_address
 from ogy.storage.history_write import resolve_history
@@ -82,18 +81,19 @@ def move_events(snapshot: Snapshot, renames: dict[str, str], entries: dict[str, 
             }
         )
         drafts[key] = event
-    seen = History({**snapshot.history.stored_events, **drafts}, snapshot.history.stored_content).events
+    drafted = History({**snapshot.history.stored_events, **drafts}, snapshot.history.stored_content)
+    seen = drafted.events
     events = {}
     for key, event in drafts.items():
         new = next(iter(event.child("before").data))
-        previous = head(seen, new)
+        previous = drafted.head(new, entries)
         unbased: list[Value] = [
             {"event": other, "target": new}
             for other, item in seen.items()
             if other != key and new in item.child("before").data and new not in item.child("base").data
         ]
         base = previous[1] if previous else literal_data(record_data(entries[new]))
-        follows: list[Value] = [{"event": previous[0], "target": new}] if previous else unbased
+        follows: list[Value] = [{"event": parent, "target": new} for parent in previous[0]] if previous else unbased
         data = record_data(event)
         data["base"] = {new: base}
         if follows:

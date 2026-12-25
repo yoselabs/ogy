@@ -21,7 +21,7 @@ worktree) and a base directory.
 
 | Verb | Does |
 |---|---|
-| `check <base> [--since <revision>]` | every finding and the work left (holes, waiting, repairs); exit 0 unless the base is malformed. `--since` reports only findings that revision did not have, counts the older ones as backlog, and exits 1 on a new blocking finding |
+| `check <base> [--since <revision>]` | every finding and the work left (holes, waiting, repairs); exit 1 on a history fork (a clash of two merged branches, so the commit hook and the gate stop it), 3 on a malformed base, else 0; reading verbs work on a forked base. Branches that changed different fields of one entry are no fork: both changes stand. `--since` reports only findings that revision did not have, counts the older ones as backlog, and exits 1 on a new blocking finding |
 | `show [--view entry\|context\|schema\|impact\|diff\|readback] [target] <base>` | one entry, the constitution and glossary with work counts, a kind's fields with a real example, reasons and reverse impact, a diff against a revision, or the owner's answers read back |
 | `find <base> <words>` | search live and removed entries; search before you propose |
 | `put <base> --file batch.json [--preview]` | create, patch, move (to another area, or to a new id) and withdraw entries in one checked batch, written whole or not at all (`--preview` also lists each answered card the batch would reopen and the member that does it); a patch names the `seen` fingerprint it read |
