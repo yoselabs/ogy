@@ -9,13 +9,9 @@ because:
 options:
 - id: side-ref-at-once
   label: At once, to a side ref used only to spot clashes.
-- id: on-push
-  label: When the person pushes.
-- id: with-the-pr
-  label: Only with the pull request.
 - id: not-now
-  label: 'Not now: answers stay local until merged.'
+  label: 'Not now: as today, others see an answer once its branch is pushed.'
 proposal:
-  chose: on-push
-  why: Immediate sync needs a speaker check ogy lacks; push is the step Git already has.
+  chose: side-ref-at-once
+  why: The owner leaned towards syncing almost at once so clashes show early. The side ref only serves to spot clashes. It has not been tried yet.
   heard: In a brainstorm the owner thought aloud about several people deciding in one knowledge base at once. He first wanted decisions synchronized almost at once, clashes settled in place.

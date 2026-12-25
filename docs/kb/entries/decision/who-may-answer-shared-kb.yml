@@ -12,9 +12,9 @@ options:
 - id: owner-per-card
   label: Each card names its own owner.
 - id: anyone
-  label: Any person may answer any card.
+  label: Any person may answer any card, and the answer records that person's name.
 - id: not-now
-  label: 'Not now: ogy keeps the two names owner and agent.'
+  label: 'Not now: ogy keeps recording only owner or agent.'
 proposal:
   chose: owner-per-area
   why: Ogy knows only owner and agent today; an owner per area is the smallest step and mirrors CODEOWNERS.
