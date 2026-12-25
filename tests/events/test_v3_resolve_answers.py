@@ -3,6 +3,7 @@
 from shutil import copytree
 
 import pytest
+from tests.events.test_v3_concurrent_observers import answered_apart
 from tests.events.test_v3_forks import merged_fork
 from tests.events.test_v3_resolve import withdraw
 from tests.write.test_v3_switches import choose
@@ -76,6 +77,42 @@ def test_competing_answers_on_options_that_set_nothing_settle_the_decision_alone
     assert after.history.set_aside == {loser}
     assert [answer.id for answer in effective_answers(after)] == [keep]
     assert choose(root, "omit" if option_of(after, keep) == "apply" else "apply").can_save
+
+
+@pytest.mark.parametrize("sets", [False, True], ids=["sets-nothing", "sets-a-value"])
+def test_a_side_that_answered_twice_resolves_to_its_latest_answer_and_names_it(tmp_path, sets):
+    merged = answered_apart(tmp_path, ("apply", "omit"), ("apply",), sets=sets)
+    root = tmp_path / "entries"
+    tips = [key for key in fork_tips(merged, DECISION) if not any(edge.text("event") == key for edge in edges(merged))]
+    again = next(key for key in tips if option_of(merged, key) == "omit")
+    once = next(key for key in tips if key != again)
+    before = contents(root)
+    refusal = resolve(root, DECISION, once)
+    assert not refusal.can_save and f"keep {again} instead" in refusal.findings[0].text, refusal.findings
+    assert contents(root) == before
+    assert_resolves(root, again)
+
+
+@pytest.mark.parametrize("which", [0, 1])
+def test_two_sides_that_both_answered_twice_resolve_to_either(tmp_path, which):
+    merged = answered_apart(tmp_path, ("apply", "omit"), ("omit", "apply"), sets=False)
+    tips = [key for key in fork_tips(merged, DECISION) if not any(edge.text("event") == key for edge in edges(merged))]
+    assert_resolves(tmp_path / "entries", tips[which])
+
+
+def assert_resolves(root, keep):
+    result = resolve(root, DECISION, keep)
+    assert result.can_save, result.findings
+    after = load(root)
+    assert not after.errors and not after.forks, (after.errors, after.forks)
+    assert [answer.id for answer in effective_answers(after)] == [keep]
+    assert choose(root, "third").can_save
+    assert not load(root).forks
+    assert [option_of(load(root), answer.id) for answer in effective_answers(load(root))] == ["third"]
+
+
+def edges(snapshot):
+    return [edge for event in snapshot.history.events.values() for name in ("follows", "supersedes") for edge in event.records(name)]
 
 
 def test_two_answer_resolutions_made_apart_resolve_again_without_losing_the_kept_answer(tmp_path):

@@ -108,7 +108,12 @@ def plan_resolve(
     for name in connected:
         if any(name in events[tip].child("base").data for tip in leading[name]):
             base = events[keep].child("base").value(name)
-            require(isinstance(base, dict), f"cannot resolve {name}: the kept line has no content to keep")
+            based = ", ".join(sorted(tip for tip in leading[name] if name in events[tip].child("base").data))
+            require(
+                isinstance(base, dict),
+                f"cannot resolve {name}: the line of --keep {keep} carries no content of {name} to keep (a side's first answer"
+                f" records none); keep {based} instead, then give the answer you want with ogy answer",
+            )
             bases[name] = base
     return {
         "operation": "resolve",
