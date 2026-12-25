@@ -109,7 +109,7 @@ def unrelated(root: Path) -> tuple[StorageBaseline, Value, dict[str, Value], dic
         ("fork", Rule.BATCH_SHAPE, "history conflict: fork"),
         ("stale", Rule.DISPLAYED_BINDING, "displayed binding is missing or stale"),
         ("updated", None, ""),
-        ("second", Rule.SUBJECT_ID, "area cannot be written through sets"),
+        ("second", Rule.BATCH_SHAPE, "answer changes more than its option sets"),
         ("value", Rule.PROTECTED_MEANING, "direct replacement of approved meaning"),
         ("valid", None, ""),
     ],
