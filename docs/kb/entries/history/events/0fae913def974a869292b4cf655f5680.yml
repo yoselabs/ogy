@@ -1,0 +1,11 @@
+condition: effective
+supersedes: []
+operation: remove
+where: unknown
+by: agent
+before:
+  decision/src-outside-question-image: 801b80dde5a33283df19ad3573be945966368e4f5f03a2c5a3aab268d628364f
+after:
+  decision/src-outside-question-image:
+reason: Repeats the answered decision src-leaves-the-question; one version only.
+at: '2026-12-25T11:35:43.071304+00:00'
