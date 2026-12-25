@@ -1,0 +1,17 @@
+kind: decision
+id: new-blocking-check-has-a-baseline
+area: checks
+says: When a new check blocks on a base that already holds a backlog, is the known backlog counted without blocking work?
+because:
+- pain/design-errors-pass-checks
+options:
+- id: baseline-mode
+  label: 'Yes: check can compare to a revision and report only new findings, and the work list counts older ones as backlog.'
+- id: land-after-cleanup
+  label: A new blocking check lands only after its backlog is repaired, in the same change.
+- id: not-now
+  label: 'Not now: the separate cleanup step owns each backlog, as today.'
+proposal:
+  chose: baseline-mode
+  heard: 'Ledger 110: the source check put 111 dead citations in the work list (holes 181 to 292) before the base was repaired.'
+  why: Landing a check should not need a clean base first; a baseline is a fact in Git that a program computes (deterministic-first). It adds a flag to check and no field to any entry. Landing after cleanup stays possible. Proposed by the agent; the owner has not answered.
