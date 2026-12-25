@@ -12,5 +12,5 @@ options:
   label: 'Not now: the writer stays as it is, and two different live versions after a merge keep failing as a missing history reference.'
 proposal:
   chose: retain-images
-  why: 'Today that case is not even named a fork: it fails as a broken reference, so resolve cannot help. One stored file per write is the smallest change that keeps every version, at the cost of a format change for all bases.'
+  why: 'Today that case is not even named a fork: it fails as a broken reference, so resolve cannot help. In a trial, two different decisions setting fields of one parameter merged cleanly into a base that did not load. One stored file per write is the smallest change that keeps every version, at the cost of a format change for all bases.'
   heard: The owner has not yet ruled whether the writer should keep every written version of an entry so a split between two different live versions can be resolved instead of breaking.

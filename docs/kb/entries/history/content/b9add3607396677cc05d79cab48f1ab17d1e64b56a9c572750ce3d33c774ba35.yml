@@ -1,0 +1,19 @@
+kind: decision
+id: duplicate-check-reach
+area: writes
+says: Where does the duplicate-question check look for a card that asks the same thing?
+because:
+- decision/duplicate-decisions
+- decision/deterministic-first
+- pain/duplicate-decisions-by-reading
+options:
+- id: also-main
+  label: This copy and the main branch.
+- id: every-branch
+  label: Every published branch.
+- id: not-now
+  label: 'Not now: the check keeps looking at this working copy only.'
+proposal:
+  chose: also-main
+  why: Main is one revision ogy already loads; every branch needs a fetch ogy does not do yet.
+  heard: In a brainstorm the owner thought aloud about several people deciding in one knowledge base at once. Two people could ask the same question on different branches without knowing.

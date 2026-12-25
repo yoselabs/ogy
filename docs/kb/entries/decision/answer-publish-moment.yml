@@ -12,6 +12,6 @@ options:
 - id: not-now
   label: 'Not now: as today, others see an answer once its branch is pushed.'
 proposal:
-  chose: side-ref-at-once
-  why: The owner leaned towards syncing almost at once so clashes show early. The side ref only serves to spot clashes. It has not been tried yet.
+  chose: not-now
+  why: A review found ways the side ref silently loses or publishes the wrong thing. One person answers today, and looking before saving needs no new ref. Revisit when a second person answers, or one person answers from two machines.
   heard: In a brainstorm the owner thought aloud about several people deciding in one knowledge base at once. He first wanted decisions synchronized almost at once, clashes settled in place.

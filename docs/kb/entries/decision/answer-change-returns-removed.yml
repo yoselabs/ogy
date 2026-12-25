@@ -1,0 +1,19 @@
+kind: decision
+id: answer-change-returns-removed
+area: writes
+says: When an answer removed an entry or a named part, may changing that answer bring it back?
+because:
+- decision/removed-ledger-store
+- decision/no-restore-command
+- pain/silent-drops
+options:
+- id: same-id
+  label: Yes, under its old id, and only by changing the answer that removed it.
+- id: new-id
+  label: Yes, but as a new one with a new id.
+- id: not-now
+  label: 'Not now: the id stays retired, and such a change of answer stays refused.'
+proposal:
+  chose: same-id
+  why: Today a decision that creates or withdraws something cannot be changed back and forth. The same thing returning under its old id keeps old citations true.
+  heard: In a brainstorm the owner said he plans to test by changing one decision back and forth, and hopes its effects are undone.
