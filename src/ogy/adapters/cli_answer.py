@@ -14,6 +14,7 @@ from ogy.adapters.command_output import Out, plain_value, print_findings, read_b
 from ogy.adapters.refusals import UsageRefusedError
 from ogy.adapters.verb_run import contain_batch, execute, locate
 from ogy.events import speaker
+from ogy.review.impact import round_text
 from ogy.write.answers import answer_batch
 lazy from ogy.entries.model import Value
 lazy from ogy.storage.snapshot import Snapshot
@@ -73,6 +74,9 @@ def answer(
         for event in result.snapshot.history.events.values():
             if event.text("operation") == "answer" and event.child("receipt").text("meaning") == seen:
                 out.write(f"Recorded {event.child('choice').text('decision')}: {event.text('said')}\n")
+        with snapshot.trusted_index() as before, result.snapshot.trusted_index() as after:
+            if line := round_text(before, after):
+                out.write(line + "\n")
     return 0
 
 

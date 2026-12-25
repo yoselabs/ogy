@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from ogy.effective.candidates import reviewed_history
 
 if TYPE_CHECKING:
-    from ogy.entries.model import EffectiveAnswer
+    from ogy.entries.model import EffectiveAnswer, Record
     from ogy.storage.snapshot import Snapshot
 
 
@@ -51,11 +51,16 @@ def reason_changes(snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...]) -> 
         if not mine or decision not in snapshot.entries:
             continue
         since = mine[-1].at
-        for cited in sorted({reason.partition("#")[0] for reason in snapshot.entries[decision].strings("because")} - {decision}):
-            theirs = current.get(cited)
+        for reason in sorted(cited(snapshot.entries[decision]) - {decision}):
+            theirs = current.get(reason)
             if not theirs:
                 continue
-            was = next((item for item in reversed(history[cited]) if item.at <= since), history[cited][0]).option
+            was = next((item for item in reversed(history[reason]) if item.at <= since), history[reason][0]).option
             if theirs[-1].option != was:
-                changes.append(ReasonChange(decision, cited, was, theirs[-1].option))
+                changes.append(ReasonChange(decision, reason, was, theirs[-1].option))
     return changes
+
+
+def cited(entry: Record) -> set[str]:
+    """The entries an entry's `because` names, an option or a member counting as its entry."""
+    return {reason.partition("#")[0] for reason in entry.strings("because")}
