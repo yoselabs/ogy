@@ -36,19 +36,20 @@ def resolve_fork(
                 return refused(current, "; ".join(error.text for error in current.errors))
             data = plan_resolve(current.history.events, current.entries, current.forks, target, keep, seen=seen, said=said, where=where)
             identity, event = new_event(data)
+            targets = set(event.child("resolve").strings("targets"))
             history = extend_history(current.history, {identity: record_data(event)}, {})
             forks: dict[str, tuple[str, ...]] = {}
             validate_history(history, current.entries, forks=forks)
-            if target in forks:
-                return refused(current, f"cannot resolve {target}: it is still forked after the choice ({', '.join(forks[target])})")
+            if left := sorted(targets & forks.keys()):
+                return refused(current, f"cannot resolve {target}: {', '.join(left)} is still forked after the choice")
             changes = history_documents(root, history)
 
             def verify() -> Snapshot:
                 reloaded = load_locked(root, repository=repository, recover=False)
-                if reloaded.errors or reloaded.forks.get(target):
+                if reloaded.errors or targets & reloaded.forks.keys():
                     message = "the written resolve does not settle the fork: " + "; ".join(error.text for error in reloaded.errors)
                     raise ReloadRefusedError(message)
-                require_current_bases(reloaded, {target})
+                require_current_bases(reloaded, targets)
                 return reloaded
 
             return BatchPreview(publish(root, changes, set(), verify), (), preview_only=False)

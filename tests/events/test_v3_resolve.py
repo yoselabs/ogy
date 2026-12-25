@@ -1,4 +1,4 @@
-"""One resolve command ends a single-target fork by the owner's choice of line (decision/resolve-history-fork, slice 1)."""
+"""One resolve command ends a fork by the owner's choice of line (decision/resolve-history-fork); answers: test_v3_resolve_answers."""
 
 from shutil import copytree
 
@@ -11,12 +11,15 @@ from tests.write.test_v3_writer import contents
 
 from ogy.adapters.cli import run
 from ogy.check.checks import check
+from ogy.entries.fingerprints import fingerprint
 from ogy.entries.forks import fork_seen
-from ogy.entries.model import record_data
+from ogy.entries.model import Value, record_data
 from ogy.entries.rules import Rule
 from ogy.events.history_chain import chain_shape, head
 from ogy.storage.snapshot import load
+from ogy.storage.storage import read_baseline
 from ogy.write.resolve import resolve_fork
+from ogy.write.writer import save_batch
 
 
 def tips(snapshot):
@@ -30,6 +33,16 @@ def seen(snapshot):
 def resolve(root, keep, *, shown=None, by="owner"):
     snapshot = load(root)
     return resolve_fork(root, TARGET, keep, shown or seen(snapshot), said="Keep that line.", where="test", by=by)
+
+
+def withdraw(root, address):
+    baseline = read_baseline(root)
+    seen = fingerprint(record_data(baseline.snapshot.entries[address]))
+    batch: Value = {
+        "members": [{"address": address, "withdraw": {"reason": "Retire it."}}],
+        "inspection": {"targets": [{"address": address, "seen": seen}]},
+    }
+    return save_batch(root, baseline, batch)
 
 
 def operation(snapshot, key):
@@ -58,6 +71,8 @@ def test_a_fork_of_successors_ends_by_either_choice_and_the_writes_resume(tmp_pa
     assert not load(root).forks
     assert choose(root, "apply").can_save
     assert not load(root).errors
+    assert withdraw(root, "area/work").can_save
+    assert "area/work" not in load(root).entries
 
 
 def test_a_stale_fingerprint_changes_nothing(tmp_path):
@@ -79,30 +94,6 @@ def test_only_the_owner_resolves_and_only_a_competing_tip_is_kept(tmp_path):
     assert not agent.can_save and "--by owner" in agent.findings[0].text
     elsewhere = resolve(root, next(key for key in snapshot.history.events if key not in tips(snapshot)))
     assert not elsewhere.can_save and tips(snapshot)[0] in elsewhere.findings[0].text
-    assert contents(root) == saved
-
-
-def test_a_line_holding_an_answer_is_not_set_aside_here(tmp_path):
-    root = merged_fork(tmp_path, "roots")
-    snapshot = load(root)
-    answer = next(key for key in tips(snapshot) if operation(snapshot, key) == "answer")
-    put = next(key for key in tips(snapshot) if key != answer)
-    saved = contents(root)
-    refused = resolve(root, put)
-    assert not refused.can_save
-    assert "answer" in refused.findings[0].text and answer in refused.findings[0].text
-    assert contents(root) == saved
-    assert resolve(root, answer).can_save  # the put line is set aside; the assent stays
-    assert not load(root).forks
-
-
-def test_competing_answers_are_listed_as_not_yet_resolvable(tmp_path):
-    root = merged_fork(tmp_path, "heads")
-    snapshot = load(root)
-    assert TARGET in snapshot.forks
-    saved = contents(root)
-    result = resolve(root, tips(snapshot)[0])
-    assert not result.can_save
     assert contents(root) == saved
 
 

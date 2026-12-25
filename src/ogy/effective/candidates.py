@@ -108,7 +108,8 @@ class CreationConflictError(ValueError):
 
 def creations(history: History, *, excluded: set[str] | frozenset[str] = frozenset()) -> dict[str, tuple[str, str]]:
     """Map each created target to its effective creating answer event and decision."""
-    memo_key = ("creations", frozenset(excluded))
+    excluded = frozenset(excluded) | history.set_aside
+    memo_key = ("creations", excluded)
     if (cached := history.memo.get(memo_key)) is not None:
         return dict(cast("dict[str, tuple[str, str]]", cached))
     found: dict[str, tuple[str, str]] = {}
