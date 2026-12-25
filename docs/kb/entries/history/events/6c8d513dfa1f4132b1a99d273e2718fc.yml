@@ -1,0 +1,118 @@
+condition: effective
+supersedes:
+- event: 03a858c82ec746b79ba939cde6d2671a
+  target: decision/moving-entries
+  fields:
+  - - options
+    - move-by-kind-and-id
+operation: answer
+where: coordinator session 2026-12-25
+by: owner
+before:
+  decision/moving-entries: 2007f6bd98138dd6c51abd3b392b3e39b8ade0d16286b2b5705aa168132e8f6a
+after:
+  decision/moving-entries: 2007f6bd98138dd6c51abd3b392b3e39b8ade0d16286b2b5705aa168132e8f6a
+choice:
+  decision: decision/moving-entries
+  option: move-by-kind-and-id
+said: 'owner confirms the reworded move rule: one sentence, build ogy move, Git keeps history'
+receipt:
+  cards:
+  - decision/moving-entries
+  targets:
+    decision/move-keeps-history:
+  effects:
+    decision/moving-entries#move-command: 0a76ce8d854b4b28ecf8d7e7d2442ff878c8f808bf255b033f28a61cce23c5dd
+    decision/moving-entries#stay: 543d6527ad91e21dc1c856f2c0973b82a7a69c11a6772f471f64b85689a9abf2
+    decision/moving-entries#move-leaves-no-record: a374c3cd685901b5277239fd26da262505a3723d980af448b3baab3b785d5892
+    decision/moving-entries#move-by-kind-and-id: 464e19e39ef2d12f95dbfc80bb7d0a7ec6e4056685f8839f8b27bd433602b694
+  authority:
+    decision/moving-entries:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/moving-entries
+      lines:
+      - '"Does an id change only by a move, with every citation following, nothing removed, and area a plain field?"'
+      - '  - "Build `ogy move`: keeps the id, rewrites links and decision sets, carries agreements and history"'
+      - '  - "The entries stay in the area ogy; only new entries go to topic areas"'
+      - '  - "Build `ogy move`, which records nothing: it rewrites every address in the same write, and Git keeps the history"'
+      - '  - "An id changes only by a move; every citation follows, nothing is removed, and area is a plain field." [proposed]'
+      - "  Why: \"Executes the owner's 2026-12-19 answer to move-and-rename-one-entry: one entry holds the move and rename rule; permanent-ids, id-is-permanent, move-keeps-history and rename-is-a-move are withdrawn.\""
+      - '  Agreed by: owner'
+      - '  Details:'
+      - '  Card: decision/moving-entries'
+      - '  Reopened:'
+      - '    "option move-by-kind-and-id differs from recorded choice 03a858c82ec746b79ba939cde6d2671a"'
+      - '    "question meaning differs from 03a858c82ec746b79ba939cde6d2671a"'
+      - '  Common effects: none'
+      - '  Option move-command: "Build `ogy move`: keeps the id, rewrites links and decision sets, carries agreements and history"'
+      - '    Reviewed option: {"id": "move-command", "label": "Build `ogy move`: keeps the id, rewrites links and decision sets, carries agreements and history"}'
+      - '    Additional effects: none'
+      - '    Displaces 03a858c82ec746b79ba939cde6d2671a option move-by-kind-and-id:'
+      - '      Displaced paths: {}'
+      - '  Option stay: "The entries stay in the area ogy; only new entries go to topic areas"'
+      - '    Reviewed option: {"id": "stay", "label": "The entries stay in the area ogy; only new entries go to topic areas"}'
+      - '    Additional effects: none'
+      - '    Displaces 03a858c82ec746b79ba939cde6d2671a option move-by-kind-and-id:'
+      - '      Displaced paths: {}'
+      - '  Option move-leaves-no-record: "Build `ogy move`, which records nothing: it rewrites every address in the same write, and Git keeps the history"'
+      - '    Reviewed option: {"id": "move-leaves-no-record", "label": "Build `ogy move`, which records nothing: it rewrites every address in the same write, and Git keeps the history"}'
+      - '    Additional effects: none'
+      - '    Displaces 03a858c82ec746b79ba939cde6d2671a option move-by-kind-and-id:'
+      - '      Displaced paths: {}'
+      - '  Option move-by-kind-and-id: "An id changes only by a move; every citation follows, nothing is removed, and area is a plain field." [proposed]'
+      - "    Proposal: {\"chose\": \"move-by-kind-and-id\", \"heard\": \"Migrations never cause removals\", \"why\": \"Executes the owner's 2026-12-19 answer to move-and-rename-one-entry: one entry holds the move and rename rule; permanent-ids, id-is-permanent, move-keeps-history and rename-is-a-move are withdrawn.\"}"
+      - '    Reviewed option: {"id": "move-by-kind-and-id", "label": "An id changes only by a move; every citation follows, nothing is removed, and area is a plain field."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "storage", "because": ["pain/silent-drops"]}'
+      - '  Current effective answers:'
+      - '    03a858c82ec746b79ba939cde6d2671a: {"id": "move-by-kind-and-id", "label": "Build `ogy move`, which records nothing; check --base tells a move by kind and id, and the fingerprint only breaks ties"}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-18T18:06:10.323340+00:00"'
+      - '        base: {"decision/move-keeps-history": {"area": "storage", "id": "move-keeps-history", "kind": "decision", "options": [{"id": "keep", "label": "Keep the rule: A move keeps the kind and id, names the new address wherever the old one was in the same write, and is never a removal."}, {"id": "drop", "label": "No such rule."}], "says": "A move keeps the kind and id, names the new address wherever the old one was in the same write, and is never a removal."}}'
+      - '        binding: "8beece810c2df69704ce5cdf9b4e30d02ef4fd2159d736ce89bf4f500d6c699e"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/moving-entries", "option": "move-by-kind-and-id"}'
+      - '        condition: "effective"'
+      - '        follows: [{"event": "ab64c4d9f4dd42cc879b897965f7617f", "target": "decision/move-keeps-history"}]'
+      - '        operation: "answer"'
+      - '        said: "earlier answer stands: build ogy move, git keeps history"'
+      - '        supersedes: []'
+      - '        where: "coordinator-742f2ac6 guided round 8"'
+      - '      Receipt fingerprint: 641ea0d94f25d8042c7446393d875ac56756c9f69258ba0f2893a99679044ee7'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
+      - '    decision/move-keeps-history: absent'
+      targets:
+      - decision/move-keeps-history
+  meaning: 3f61d6655ff02d3f8e3a05ad74c134a10acf37e469e45f20d995b456aa5aa31d
+base:
+  decision/moving-entries:
+    id: moving-entries
+    kind: decision
+    area: storage
+    says: Does an id change only by a move, with every citation following, nothing removed, and area a plain field?
+    options:
+    - id: move-command
+      label: 'Build `ogy move`: keeps the id, rewrites links and decision sets, carries agreements and history'
+    - id: stay
+      label: The entries stay in the area ogy; only new entries go to topic areas
+    - id: move-leaves-no-record
+      label: 'Build `ogy move`, which records nothing: it rewrites every address in the same write, and Git keeps the history'
+    - id: move-by-kind-and-id
+      label: An id changes only by a move; every citation follows, nothing is removed, and area is a plain field.
+    proposal:
+      chose: move-by-kind-and-id
+      why: "Executes the owner's 2026-12-19 answer to move-and-rename-one-entry: one entry holds the move and rename rule; permanent-ids, id-is-permanent, move-keeps-history and rename-is-a-move are withdrawn."
+      heard: Migrations never cause removals
+    because:
+    - pain/silent-drops
+follows:
+- event: 03a858c82ec746b79ba939cde6d2671a
+  target: decision/moving-entries
+at: '2026-12-25T10:19:53.037616+00:00'
+binding: 0bde038fcf97351f4092f0c72faddcd520e78aaa076ceb8f623cdd5d95915dd3
