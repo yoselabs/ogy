@@ -3,8 +3,7 @@ kind: term
 area: viewing
 says: 'What one inspection returns: the entries, parts, links and findings of one state of the knowledge base; reproducible from that state and never kept in the knowledge base.'
 because:
-- decision/contextual-view-structure
-- decision/board-read-model-home
+- decision/projection-contract
 facts:
   snapshot: {}
   relations: {}
