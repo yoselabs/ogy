@@ -1,5 +1,7 @@
 # lab30 harness rerun against the current build (2026-11-28)
 
+Prototype code, screenshots and check scripts under `docs/design/board/{labs,qa,shots}` were removed on 2026-12-25. Paths to them below are read at [commit 69a00dab8420](https://github.com/yoselabs/ogy/tree/69a00dab8420/docs/design/board).
+
 Build: committed `src/ogy/web/static` (assets `index-DoRt1cJf.js`), tool-library fixture, board `lending`, viewports 1440x1000 and 1024x700,
 defect injection on (`--expect-hooks`). Chromium 156. Harness not edited. Raw output: `/var/tmp/harness.out` (as run),
 `/var/tmp/harness2.out` (diagnostic run on a copy of the build with `card-edge` renamed back to `outline`, `APP_DIR=/var/tmp/static-patched`, no defects, 1440x1000).

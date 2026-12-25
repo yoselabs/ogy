@@ -1,4 +1,7 @@
 # Layers POC: three ways to connect Product and Software on the board (throwaway, 2026-11-24)
+
+Prototype code, screenshots and check scripts under `docs/design/board/{labs,qa,shots}` were removed on 2026-12-25. Paths to them below are read at [commit 69a00dab8420](https://github.com/yoselabs/ogy/tree/69a00dab8420/docs/design/board).
+
 Tests the owner's hunch ("maybe it should be a 3D dimension"). Data: the tool-library snapshot of lab 29C (24 Map-level cards, 14 ontology links, 10 of them cross-layer: serves, performs, realizes, shows, allows). `node build.mjs` rebuilds the pages; `node qa/check.mjs` drives them with real mouse input in headless Chromium (screenshots in `shots/`).
 - **A `a-stacked-planes.html`**: two translucent planes in CSS 3D (rotateX 56, rotateZ -14), cards stand on them, links are real 3D lines. Drag the background to orbit (limited to rotateX 42..68, rotateZ -32..8), "Flatten to 2D" for the top view.
 - **B `b-pull-apart.html`**: one flat canvas. Slider or key `P`: at 0 software sits tucked under what it touches (one picture), at 100 it drops into its own band grouped by kind and the links stretch and thicken.

@@ -1,5 +1,7 @@
 # Security wipe: what the knowledge base still says
 
+Prototype code, screenshots and check scripts under `docs/design/board/{labs,qa,shots}` were removed on 2026-12-25. Paths to them below are read at [commit 69a00dab8420](https://github.com/yoselabs/ogy/tree/69a00dab8420/docs/design/board).
+
 Owner, 2026-11-28 (see `docs/thoughts/owner-inputs.md`): the security part goes from the knowledge base and from the code; ogy is
 local only, and a security strategy will arrive later as a shelf package. The code side is done on this branch (`ogy serve` binds
 127.0.0.1, prints `ogy board: http://127.0.0.1:<port>/`, has no token, cookie, Host/Origin check, CSP or security headers; `any-local-service`

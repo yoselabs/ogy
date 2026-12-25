@@ -1,5 +1,7 @@
 # Lab 30A: geometry core (bead ogy-uvd.3)
 
+Prototype code, screenshots and check scripts under `docs/design/board/{labs,qa,shots}` were removed on 2026-12-25. Paths to them below are read at [commit 69a00dab8420](https://github.com/yoselabs/ogy/tree/69a00dab8420/docs/design/board).
+
 Stage 30A of the board rendering rebuild. Contract: [CONTRACT.md](CONTRACT.md) (frozen). Strategy: `docs/research/2026-11-28-board-rendering-strategy.md`.
 Open `lab30a-standalone.html` in a browser (one file, tool-library data inline, no server). Rebuild: `node build.mjs --stage=A`.
 Eval: untested by the evals ledger (a design lab; its gate is the independent harness of bead .5, not written here).

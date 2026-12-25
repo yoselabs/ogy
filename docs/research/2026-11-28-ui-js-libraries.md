@@ -1,5 +1,7 @@
 # UI front end: JavaScript libraries, web-platform features and patterns that would delete code
 
+Prototype code, screenshots and check scripts under `docs/design/board/{labs,qa,shots}` were removed on 2026-12-25. Paths to them below are read at [commit 69a00dab8420](https://github.com/yoselabs/ogy/tree/69a00dab8420/docs/design/board).
+
 Date: 2026-11-28. Read-only review by Opus. No code, KB entry, vendored file or tool pin was changed. The only file
 written is this one.
 Eval: untested. This is research, not an ontology, skill or checker change.

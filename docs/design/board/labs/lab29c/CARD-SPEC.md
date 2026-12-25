@@ -1,5 +1,7 @@
 # Lab 29C card spec: what each kind shows at each level
 
+Prototype code, screenshots and check scripts under `docs/design/board/{labs,qa,shots}` were removed on 2026-12-25. Paths to them below are read at [commit 69a00dab8420](https://github.com/yoselabs/ogy/tree/69a00dab8420/docs/design/board).
+
 Written by Fable (read-only advisor), 2026-11-23, answering the owner's "what do you expect to see for every example entity; ask on each level what actually is important". Field names verified against `just ogy kinds --map`; example data is `tests/fixtures/tool-library`. Not checked against the `software/viewing` entries or the `product/inspection` board decisions beyond their titles.
 
 ## 0. What is wrong in lab 29B
