@@ -1,0 +1,20 @@
+usage: ogy resolve [-h] --keep KEEP --seen SEEN --said SAID [--where WHERE] [--by {owner,agent}]
+                   [--repo REPO] [--rev REV]
+                   directory target
+
+Keep one line of a history fork of one entry; the other line stays stored but uncounted. Single-target forks only.
+
+positional arguments:
+  directory           the directory of entries to resolve in
+  target              the forked entry address, as check or review printed it
+
+options:
+  -h, --help          show this help message and exit
+  --keep KEEP         the event whose line stays: one competing tip of the fork
+  --seen SEEN         the fork fingerprint check or review printed as `seen`; a fork that grew
+                      since is refused
+  --said SAID         the owner's choice in one plain line
+  --where WHERE       session identity, or explicit unknown
+  --by {owner,agent}  only the owner resolves: pass owner
+  --repo REPO         discover from this directory (symlinks resolved); default: current directory
+  --rev REV           read this repository revision; default: working copy (.)

@@ -17,7 +17,7 @@ from ogy.adapters import cli as v3_cli
 from ogy.adapters.mcp_server import build_v3
 
 PET_SHOP = Path(__file__).parents[2] / "tests/fixtures/v3/pet-shop"
-VERBS = {"check", "show", "put", "review", "find", "answer"}
+VERBS = {"check", "show", "put", "review", "find", "answer", "resolve"}
 pytest_plugins = ("tests.show.test_v3_show_views",)
 
 
@@ -63,7 +63,7 @@ def test_tools_take_the_repository_and_revision_and_require_their_positionals() 
 def test_annotations_mark_put_and_answer_as_writing() -> None:
     tools = asyncio.run(build_v3().list_tools())
     assert all(tool.annotations is not None for tool in tools)
-    assert {tool.name for tool in tools if tool.annotations and not tool.annotations.readOnlyHint} == {"put", "answer"}
+    assert {tool.name for tool in tools if tool.annotations and not tool.annotations.readOnlyHint} == {"put", "answer", "resolve"}
 
 
 def test_show_answers_like_the_cli(tmp_path: Path) -> None:

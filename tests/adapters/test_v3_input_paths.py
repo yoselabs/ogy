@@ -23,11 +23,12 @@ from ogy.review.review_cards import review_cards
 from ogy.storage.snapshot import load
 
 SHOP = Path("tests/fixtures/v3/pet-shop/entries")
-TESTED_FILE_OPTIONS = {"put": {"--file"}, "review": set(), "answer": {"--file"}}
-TESTED_STANDARD_INPUT = {"put": False, "review": False, "answer": False}
+TESTED_FILE_OPTIONS = {"put": {"--file"}, "review": set(), "answer": {"--file"}, "resolve": set()}
+TESTED_STANDARD_INPUT = {"put": False, "review": False, "answer": False, "resolve": False}
 # Every argument of a verb, classified: input paths are tested below; the rest read no batch. A new argument fails the tripwire until
 # it is added here, on one side or the other.
 BATCH_FREE_ARGUMENTS = {
+    "resolve": {"-h", "--help", "--repo", "--rev", "directory", "target", "--keep", "--seen", "--said", "--where", "--by"},
     "put": {"-h", "--help", "--preview", "--repo", "--rev", "directory"},
     "review": {"-h", "--help", "--repo", "--rev", "directory", "--cards", "--all", "--fills"},
     "answer": {
@@ -123,7 +124,7 @@ def test_a_path_the_help_documents_is_tested(capsys):
     assert "stdin" not in " ".join(subparser("find").format_help().lower().split())
     assert not file_options("locks")  # Account metadata is selected by OGY_V3_LOCK_HOME, never by an input file.
     assert "stdin" not in " ".join(subparser("locks").format_help().lower().split())
-    assert {tool.name for tool in cli.app().build_tools()} == {"check", "show", "put", "review", "find", "answer", "locks"}, (
+    assert {tool.name for tool in cli.app().build_tools()} == {"check", "show", "put", "review", "find", "answer", "resolve", "locks"}, (
         "a verb was added: test every input path its help documents here (answer: ogy-tk6v)"
     )
 

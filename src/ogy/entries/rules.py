@@ -99,7 +99,12 @@ class Rule(StrEnum):
     @property
     def policy(self) -> DiagnosticPolicy:
         if self == Rule.HISTORY_FORK:
-            return DiagnosticPolicy("integrity", "owner", "Resolve the history fork; until resolve exists, revert one side with Git.")
+            return DiagnosticPolicy(
+                "integrity",
+                "owner",
+                "Resolve the history fork: ogy resolve <directory> <target> --keep <event> --seen <fingerprint> --by owner;"
+                " a fork it refuses is reverted on one side with Git.",
+            )
         return POLICIES[self.check]
 
     @property

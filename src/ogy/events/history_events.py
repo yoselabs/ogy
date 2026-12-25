@@ -20,6 +20,7 @@ SPECIFIC = {
     "remove": frozenset({"reason", "content"}),
     "convert": frozenset({"reason"}),
     "move": frozenset({"from", "content"}),
+    "resolve": frozenset({"resolve", "said", "binding"}),
 }
 DEFAULTS: dict[str, Value] = {"condition": "effective", "supersedes": []}
 
@@ -29,7 +30,7 @@ def new_event(data: dict[str, Value], *, at: str | None = None) -> tuple[str, Re
     for an event that records something said earlier, as the converter does with a v1 answer; it is sealed into the binding."""
     identity = uuid4().hex
     data = {**data, "at": datetime.now(UTC).isoformat() if at is None else at}
-    if data.get("operation") == "answer":
+    if data.get("operation") in {"answer", "resolve"}:
         data = seal_answer(identity, data)
     return identity, read_event(identity, data)
 
@@ -145,6 +146,36 @@ def read_base(value: dict[str, Value], before: dict[str, Value]) -> None:
             targets.add((key, target))
 
 
+def read_resolve(identity: str, data: dict[str, Value]) -> None:
+    """A resolve names one target, the competing tips it joins and the line kept; only the owner makes it, sealed like an answer."""
+    require(nonempty(data.get("said")), "resolve requires the owner's paraphrase in said")
+    require(data["by"] == "owner", "only the owner resolves a history fork")
+    require(data.get("binding") == answer_binding(identity, data), "resolve binding mismatch: completed event differs from its fingerprint")
+    claim = data.get("resolve")
+    require(isinstance(claim, dict) and set(claim) == {"target", "tips", "keep", "seen"}, "resolve requires target, tips, keep and seen")
+    if not isinstance(claim, dict):
+        return
+    target, tips, keep = claim["target"], claim["tips"], claim["keep"]
+    require(isinstance(target, str) and address_key(target), "invalid resolve target")
+    require(
+        isinstance(tips, list) and len(tips) >= 2 and tips == sorted(set(map(str, tips))),
+        "resolve joins two or more tips, sorted and unique",
+    )
+    require(isinstance(tips, list) and all(event_key(str(tip)) for tip in tips) and keep in tips, "resolve keeps one of its tips")
+    require(isinstance(claim["seen"], str) and bool(claim["seen"]), "resolve requires the fork fingerprint it was shown")
+    before, after = references(data["before"]), references(data["after"])
+    require(
+        list(before) == [target] and before == after and isinstance(before.get(str(target)), str), "a resolve restates its one live target"
+    )
+    follows = data.get("follows")
+    require(
+        isinstance(follows, list) and sorted(map(str, (edge.get("event") for edge in follows if isinstance(edge, dict)))) == tips,
+        "resolve follows exactly its tips",
+    )
+    bases = data.get("base")
+    require(isinstance(bases, dict) and isinstance(bases.get(str(target)), dict), "resolve carries the kept line's content as its base")
+
+
 def read_move(value: dict[str, Value], before: dict[str, Value], after: dict[str, Value]) -> None:
     """A move names the entry's new address, once, and the old address it came from; its content is the same on both sides."""
     target = next(iter(before), "")
@@ -169,7 +200,7 @@ def read_event(identity: str, value: Value) -> Record:
     if not isinstance(value, dict):
         return Record({})
     operation = value.get("operation")
-    require(isinstance(operation, str) and operation in SPECIFIC, "event operation must be put, answer, remove, convert or move")
+    require(isinstance(operation, str) and operation in SPECIFIC, "event operation must be put, answer, remove, convert, move or resolve")
     if not isinstance(operation, str):
         return Record({})
     require(set(value) <= COMMON | SPECIFIC[operation], "unknown or inapplicable event member (id belongs only in the filename)")
@@ -199,6 +230,8 @@ def read_event(identity: str, value: Value) -> Record:
         require(nonempty(value.get("reason")), "removal or conversion requires reason")
     if operation == "move":
         read_move(value, before, after)
+    if operation == "resolve":
+        read_resolve(identity, value)
     if operation == "put":
         require(all(ref is not None for ref in after.values()), "put cannot encode a whole-entry removal; use remove, answer or convert")
     if operation == "remove":
