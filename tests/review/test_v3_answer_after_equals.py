@@ -26,8 +26,8 @@ def forged(snapshot, changes: dict[str, dict[str, Value]]):
         original = record_data(snapshot.entries[target])
         before[target] = fingerprint(original)
         changed = {**original, **({"value": 5} if target == "parameter/duration" else {}), **extra}
-        after[target] = fingerprint(changed)
-        content[after[target]] = changed
+        key = after[target] = fingerprint(changed)
+        content[key] = changed
     body = {key: value for key, value in event.items() if key != "binding"}
     return seal_answer("forged", {**body, "before": before, "after": after}), content
 
