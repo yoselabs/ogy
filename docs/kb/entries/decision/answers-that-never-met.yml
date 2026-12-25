@@ -8,7 +8,7 @@ because:
 - decision/error-first
 options:
 - id: owner-picks
-  label: The card shows both answers first, in plain words, and its owner picks one.
+  label: The card shows both answers first, in plain words; whoever merges second settles it in their branch, and review follows.
 - id: first-stands
   label: The first published answer stands; the later is refused.
 - id: newest-wins

@@ -1,0 +1,223 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator session 2026-12-25
+by: owner
+before:
+  decision/duplicate-check-reach: 8c2b0cd63a5cdfdb862b302bf8f7cee9b87d4b85957ea4f589c2c18842adb700
+after:
+  decision/duplicate-check-reach: 8c2b0cd63a5cdfdb862b302bf8f7cee9b87d4b85957ea4f589c2c18842adb700
+choice:
+  decision: decision/duplicate-check-reach
+  option: also-main
+said: 'owner: look in your copy and main'
+receipt:
+  cards:
+  - decision/answers-that-never-met
+  - decision/resolve-discarded-line-touches-other-entry
+  - decision/resolve-discard-only-answer
+  - decision/duplicate-check-reach
+  - decision/answer-publish-moment
+  targets: {}
+  effects:
+    decision/answers-that-never-met#owner-picks: eb099af4e0f30f659a1ef02b6f6a2068ccd9f6a87fe1dd3ff6f7b20bb7ff0450
+    decision/answers-that-never-met#first-stands: 9a242f4dfd68d71200c4a9008f3ba9ac47cfd3c4c3f594d35ba6823d4549e7d1
+    decision/answers-that-never-met#newest-wins: 14bc29f93fbbd7ae8f8f1d72d67d87152e28719fbfbc50c00d7fec78338e6bba
+    decision/answers-that-never-met#not-now: bf3ac511f404060e67a8f583f3308082c32641d314964cdc59f1637ad6ec171e
+    decision/resolve-discarded-line-touches-other-entry#revert-entry: 6c479295c231ce0f328aba68e3703ad3a3a0fa7ab7fcf7f4fe9a79c8ce5ac46c
+    decision/resolve-discarded-line-touches-other-entry#keep-entry: b4d36bfc156470b215d52802f9a9e0ced09b7c13d22947c675128cdceea4c8dc
+    decision/resolve-discarded-line-touches-other-entry#ask-each: fcc64b881ad886c0398bc7ee9ed9829e12726a3854f356a7ce5754a91cc283b4
+    decision/resolve-discarded-line-touches-other-entry#not-now: a9365e17ad86c9c083e030661737b2cb8a4aeb1ee35df175e7e5a75fc173dd1a
+    decision/resolve-discard-only-answer#reopen-card: f7ab171d0743d0dfca0539c4e3ceacef971e1b828b1049b794ec9169cb5b2dee
+    decision/resolve-discard-only-answer#earlier-answer-returns: 329f70638eec3080396600e9ef906fec77f888012d15537fa977ce39cdd42bbc
+    decision/resolve-discard-only-answer#not-now: 3877f57e3d4736c0ce21f42ec91f9e4754799ba804ddafe719cd1ff7969e9864
+    decision/duplicate-check-reach#also-main: 6adab8e9b2ad24a0913d6dffed87a38769a813068fda9d5af3986fae97804ac5
+    decision/duplicate-check-reach#every-branch: 60548f6218dea655c7ff02837b3d1502866931cf6aec2acb845b6a32bce49631
+    decision/duplicate-check-reach#not-now: 5e991bd39a3c275ed3ed88f6594a0340c35478f3fe48fd47e3e2c6c299737dbf
+    decision/answer-publish-moment#side-ref-at-once: ffce02a5c13cb4d8d1c7cb62c132a3bec2e268679557512c3e628689f43f4425
+    decision/answer-publish-moment#not-now: 02dd6173a9dc19a2a2b269e287ce70fa7fb8b883108dc979be2857c158719646
+  authority:
+    decision/answers-that-never-met:
+      owner: owner
+      grants: {}
+    decision/resolve-discarded-line-touches-other-entry:
+      owner: owner
+      grants: {}
+    decision/resolve-discard-only-answer:
+      owner: owner
+      grants: {}
+    decision/duplicate-check-reach:
+      owner: owner
+      grants: {}
+    decision/answer-publish-moment:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/answers-that-never-met
+      lines:
+      - '"When two answers to one card were given without seeing each other, which stands?"'
+      - '  - "The card shows both answers first, in plain words; whoever merges second settles it in their branch, and review follows." [proposed]'
+      - '  - "The first published answer stands; the later is refused."'
+      - '  - "The newest answer wins."'
+      - "  - \"Not now: as today, both answers stay in the card's details and the owner resolves by event id.\""
+      - "  Why: \"Today the card's details already print both answers; showing them first makes the pick readable. Newest wins would pick an answer nobody chose.\""
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/answers-that-never-met'
+      - '  Common effects: none'
+      - '  Option owner-picks: "The card shows both answers first, in plain words; whoever merges second settles it in their branch, and review follows." [proposed]'
+      - "    Proposal: {\"chose\": \"owner-picks\", \"heard\": \"In a brainstorm the owner thought aloud about several people deciding in one knowledge base at once. He wanted clashes between decisions made apart to be sorted out, not lost.\", \"why\": \"Today the card's details already print both answers; showing them first makes the pick readable. Newest wins would pick an answer nobody chose.\"}"
+      - '    Reviewed option: {"id": "owner-picks", "label": "The card shows both answers first, in plain words; whoever merges second settles it in their branch, and review follows."}'
+      - '    Additional effects: none'
+      - '  Option first-stands: "The first published answer stands; the later is refused."'
+      - '    Reviewed option: {"id": "first-stands", "label": "The first published answer stands; the later is refused."}'
+      - '    Additional effects: none'
+      - '  Option newest-wins: "The newest answer wins."'
+      - '    Reviewed option: {"id": "newest-wins", "label": "The newest answer wins."}'
+      - '    Additional effects: none'
+      - "  Option not-now: \"Not now: as today, both answers stay in the card's details and the owner resolves by event id.\""
+      - "    Reviewed option: {\"id\": \"not-now\", \"label\": \"Not now: as today, both answers stay in the card's details and the owner resolves by event id.\"}"
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/resolve-history-fork", "pain/agents-collide", "decision/error-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/resolve-discarded-line-touches-other-entry
+      lines:
+      - '"When the line a resolve discards also changed an entry that no fork joins, what should resolve do with that entry?"'
+      - '  - "Revert that entry to the version before the discarded change, and record it in the resolve."'
+      - '  - "Keep that entry as the discarded line left it, and record that it was kept on purpose."'
+      - '  - "Show both answers with everything each one changed; the owner says for each extra change whether it stays or goes back." [proposed]'
+      - '  - "Not now: resolve keeps refusing until the owner has dealt with that entry by hand."'
+      - '  Why: "A test found that ogy refuses to keep either side when the dropped answer also changed something else. A dropped answer can hold a change worth keeping, so neither rule fits every case."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/resolve-discarded-line-touches-other-entry'
+      - '  Common effects: none'
+      - '  Option revert-entry: "Revert that entry to the version before the discarded change, and record it in the resolve."'
+      - '    Reviewed option: {"id": "revert-entry", "label": "Revert that entry to the version before the discarded change, and record it in the resolve."}'
+      - '    Additional effects: none'
+      - '  Option keep-entry: "Keep that entry as the discarded line left it, and record that it was kept on purpose."'
+      - '    Reviewed option: {"id": "keep-entry", "label": "Keep that entry as the discarded line left it, and record that it was kept on purpose."}'
+      - '    Additional effects: none'
+      - '  Option ask-each: "Show both answers with everything each one changed; the owner says for each extra change whether it stays or goes back." [proposed]'
+      - '    Proposal: {"chose": "ask-each", "heard": "The whole context should be available. If a changed limit does not contradict the decision, assess what to do with it; something from the alternative decision may be worth using.", "why": "A test found that ogy refuses to keep either side when the dropped answer also changed something else. A dropped answer can hold a change worth keeping, so neither rule fits every case."}'
+      - '    Reviewed option: {"id": "ask-each", "label": "Show both answers with everything each one changed; the owner says for each extra change whether it stays or goes back."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: resolve keeps refusing until the owner has dealt with that entry by hand."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: resolve keeps refusing until the owner has dealt with that entry by hand."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/resolve-history-fork", "pain/agents-collide"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/resolve-discard-only-answer
+      lines:
+      - '"When the line a resolve discards holds the only answer to a card, may the owner discard it, and what then happens to the card?"'
+      - '  - "Allow it: the card has no answer after the resolve and returns to review as a question the owner answers again." [proposed]'
+      - '  - "Allow it: the earlier answer that the discarded one replaced, if there is one, is in force again; otherwise the card reopens."'
+      - '  - "Not now: resolve keeps refusing to discard the only answer to a card, and nothing is built."'
+      - '  Why: "Reopening is the one outcome that never invents an answer the owner did not just give; bringing an old answer back would count a stale choice as current. It stays a real choice because an old answer may still be what the owner means."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/resolve-discard-only-answer'
+      - '  Common effects: none'
+      - '  Option reopen-card: "Allow it: the card has no answer after the resolve and returns to review as a question the owner answers again." [proposed]'
+      - '    Proposal: {"chose": "reopen-card", "heard": "The owner has not yet ruled whether a resolve may throw away the only answer to a card, and if so whether the card then asks again or the earlier answer comes back.", "why": "Reopening is the one outcome that never invents an answer the owner did not just give; bringing an old answer back would count a stale choice as current. It stays a real choice because an old answer may still be what the owner means."}'
+      - '    Reviewed option: {"id": "reopen-card", "label": "Allow it: the card has no answer after the resolve and returns to review as a question the owner answers again."}'
+      - '    Additional effects: none'
+      - '  Option earlier-answer-returns: "Allow it: the earlier answer that the discarded one replaced, if there is one, is in force again; otherwise the card reopens."'
+      - '    Reviewed option: {"id": "earlier-answer-returns", "label": "Allow it: the earlier answer that the discarded one replaced, if there is one, is in force again; otherwise the card reopens."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: resolve keeps refusing to discard the only answer to a card, and nothing is built."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: resolve keeps refusing to discard the only answer to a card, and nothing is built."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/resolve-history-fork", "pain/agents-collide"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/duplicate-check-reach
+      lines:
+      - '"Where does the duplicate-question check look for a card that asks the same thing?"'
+      - '  - "This copy and the main branch." [proposed]'
+      - '  - "Every published branch."'
+      - '  - "Not now: the check keeps looking at this working copy only."'
+      - '  Why: "One look at main before an answer is saved can serve this check too. The owner finds reading other branches annoying."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/duplicate-check-reach'
+      - '  Common effects: none'
+      - '  Option also-main: "This copy and the main branch." [proposed]'
+      - '    Proposal: {"chose": "also-main", "heard": "In a brainstorm the owner thought aloud about several people deciding in one knowledge base at once. Two people could ask the same question on different branches without knowing.", "why": "One look at main before an answer is saved can serve this check too. The owner finds reading other branches annoying."}'
+      - '    Reviewed option: {"id": "also-main", "label": "This copy and the main branch."}'
+      - '    Additional effects: none'
+      - '  Option every-branch: "Every published branch."'
+      - '    Reviewed option: {"id": "every-branch", "label": "Every published branch."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the check keeps looking at this working copy only."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the check keeps looking at this working copy only."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/duplicate-decisions", "decision/deterministic-first", "pain/duplicate-decisions-by-reading"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/answer-publish-moment
+      lines:
+      - '"When is an answer made visible to other people?"'
+      - '  - "At once, to a side ref used only to spot clashes."'
+      - '  - "Not now: as today, others see an answer once its branch is pushed." [proposed]'
+      - '  Why: "A review found ways the side ref silently loses or publishes the wrong thing. One person answers today, and looking before saving needs no new ref. Revisit when a second person answers, or one person answers from two machines."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/answer-publish-moment'
+      - '  Common effects: none'
+      - '  Option side-ref-at-once: "At once, to a side ref used only to spot clashes."'
+      - '    Reviewed option: {"id": "side-ref-at-once", "label": "At once, to a side ref used only to spot clashes."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: as today, others see an answer once its branch is pushed." [proposed]'
+      - '    Proposal: {"chose": "not-now", "heard": "In a brainstorm the owner thought aloud about several people deciding in one knowledge base at once. He first wanted decisions synchronized almost at once, clashes settled in place.", "why": "A review found ways the side ref silently loses or publishes the wrong thing. One person answers today, and looking before saving needs no new ref. Revisit when a second person answers, or one person answers from two machines."}'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: as today, others see an answer once its branch is pushed."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/v3-answer-speaker", "decision/earned-on-a-real-case", "pain/agents-collide"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 8a7f3e7ed2cafa5ecf26866b1eac69706f5ee5b9f16f0f120754eba9bf29b22b
+base:
+  decision/duplicate-check-reach:
+    kind: decision
+    id: duplicate-check-reach
+    area: writes
+    says: Where does the duplicate-question check look for a card that asks the same thing?
+    because:
+    - decision/duplicate-decisions
+    - decision/deterministic-first
+    - pain/duplicate-decisions-by-reading
+    options:
+    - id: also-main
+      label: This copy and the main branch.
+    - id: every-branch
+      label: Every published branch.
+    - id: not-now
+      label: 'Not now: the check keeps looking at this working copy only.'
+    proposal:
+      chose: also-main
+      why: One look at main before an answer is saved can serve this check too. The owner finds reading other branches annoying.
+      heard: In a brainstorm the owner thought aloud about several people deciding in one knowledge base at once. Two people could ask the same question on different branches without knowing.
+follows:
+- event: ae5d69c25bd542a483d5a405b7080988
+  target: decision/duplicate-check-reach
+at: '2026-12-25T20:05:49.438888+00:00'
+binding: 659bf3651b3944e3da080ced6226704c78903a43cfb061cde0b614ac288e9c91

@@ -32,10 +32,15 @@ answered decision in `docs/kb/`. Paraphrases, not quotes.
 | T23 | We may assume we own the repository to a degree; it is the same kind of system with a different configuration | Holds for syncing, see section 4 |
 | T24 | Which copy is the truth may not matter: the first decision published is in force, and whoever writes on top of it challenges it | Leading model in the sync design; not recorded as an answer |
 | T25 | The hardest part is that an overridden decision is respected in every entry that rested on it. Test: change one decision forward and back several times; is its impact found, and undone? Exact undo is ideal, not required | Tested on today's ogy, section 6 |
-| T26 | When a decision changes, everything resting on it should be challenged; show and ask rather than undo. In a graph, unlike a tree, the depth is unclear | Card `revert-reach`: ask step by step, going further only where an answer changes |
-| T27 | Removing or rewriting because of a decision is fine. What was removed must be recoverable, perhaps by commit or pull request, then decided with an AI; A2K may need the same | Card `answer-change-returns-removed`. ogy keeps the full text and reason of a removal, but not where it happened, and cannot show it |
+| T26 | When a decision changes, everything resting on it should be challenged; show and ask rather than undo. In a graph, unlike a tree, the depth is unclear | Answered: `revert-reach`, step by step, going further only where an answer changes |
+| T27 | Removing or rewriting because of a decision is fine. What was removed must be recoverable, perhaps by commit or pull request, then decided with an AI; A2K may need the same | Answered: `answer-change-returns-removed`, show the kept copy. ogy keeps the full text and reason of a removal, but not where it happened, and cannot show it |
 | T28 | Only the main branch matters for now: each time we decide, check whether main changed and ask to fetch it | Answered: `look-before-answer-save`, main only |
 | T29 | Anyone may answer; later a RACI matrix (who is responsible, accountable, consulted, informed) bound to key roles | Answered: `who-may-answer-shared-kb`, anyone |
+| T30 | Show the likely impact at a high level the moment a decision is made, then go one by one, sometimes in batches, the way the grilling skill asks: each round holds every question that can be asked now | Answered: `revert-reach`, ask in steps |
+| T31 | In a clash, see everything the other answer held, because parts of it may be useful; decide on each change | Answered: `resolve-discarded-line-touches-other-entry` |
+| T32 | Whoever merges second sees both answers and sorts it out in their branch; then it is reviewed | Answered: `answers-that-never-met` |
+| T33 | When a question changes, check again that its answer stands; the same when duplicates are merged | Answered: `resolve-discard-only-answer` |
+| T34 | An unsettled clash must be fixed before moving on, but perhaps only what depends on it should be blocked. Postponing a decision is itself a decision | Open: advice asked from Fable |
 
 ## 2. What was measured
 
@@ -176,22 +181,23 @@ Reports and scripts were kept outside the repository.
 | An option that withdraws an entry | cannot be changed back; ogy refuses, because a retired id is never reused |
 | An option that creates an entry or adds a state | changes back once, then never forward again |
 | Decisions that name the changed entry | reopened, and closed again on the way back |
-| Decisions that cite the decision as their reason | stay in force, nobody is told, although `reason-changed-is-work` was answered `computed-row` |
+| Decisions that cite the decision as their reason | stayed in force and nobody was told; repaired since, the citing decision comes back as work |
 | Answers given under a permission the decision granted | stay in force, nobody is told |
 | Decisions that mention it only in prose | not found, except by a word search |
-| `ogy check` after a change | calls a card settled that `ogy review` shows reopened |
+| `ogy check` after a change | called a card settled that `ogy review` shows reopened; repaired since |
 
 ### Two people, one base
 
 - A clean Git merge proves nothing. Two different decisions that set different fields of one entry can merge
   into a base that does not load. Keeping a copy of every version makes it load, but leaves a needless fork (prototype).
-- If one person answers a decision twice before the other's answer is merged, ogy can report no fork at all and show the decision
-  settled twice. So the count of zero real forks in section 2 is weaker than it looked: the detector could have missed some.
+- If one person answered a decision twice before the other's answer was merged, ogy reported no fork at all and showed the decision
+  settled twice. Repaired since; the repaired check finds no such case in `docs/kb`.
+- A reported fork can be stuck: when the dropped answer also changed something else, ogy refuses to keep either side.
 - Redoing the later answer on top of the earlier one was refused whenever something had changed underneath it.
 
 ### Where this leads
 
-1. Repair ogy first: the missed fork, and the reason rule that was decided but is not in the code. Both matter with one person.
+1. Repaired on 2026-12-25: the missed fork, and the reason rule that was decided but never built.
 2. Before an answer is saved, look at main and say who already answered. No new place in Git is needed.
 3. The shared sync piece waits until a second person answers, or one person answers from two machines. The reviewer found ways the
    design loses or publishes the wrong thing without a word; the simpler candidate is knowledge on its own ordinary branch.
