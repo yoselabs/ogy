@@ -99,6 +99,16 @@ def loose_observations(events: Mapping[str, Record], target: str) -> set[str]:
     return hanging | unbased
 
 
+def rival_answers(left: Record, right: Record, target: str) -> bool:
+    """Two effective answers to the decision `target`: each one is a choice, so neither is ever a loose observation of the other.
+
+    Their images of the decision are unchanged, which makes them look like observations to everything else that changes it."""
+    return all(
+        event.text("operation") == "answer" and event.text("condition") != "pending" and event.child("choice").text("decision") == target
+        for event in (left, right)
+    )
+
+
 def head(events: Mapping[str, Record], target: str) -> tuple[str, Value] | None:
     nodes, _, tips, competing, split = chain_shape(events, target)
     if not nodes:
