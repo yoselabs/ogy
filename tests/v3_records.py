@@ -39,13 +39,13 @@ def fixture_event(data, identity):
 
 
 def record_answer(snapshot, address, chose, *, identity="reviewed", pending=False, synthetic=False):
-    """Ordinary effective fixtures use the live builder; pending and synthetic history are explicit."""
-    if pending or synthetic:
+    """Effective and pending fixtures use the live builder; only synthetic history (superseded, incomplete) is built by hand."""
+    if synthetic:
         return synthetic_answer(snapshot, address, chose, identity=identity, pending=pending)
     receipt = build_receipt(review_cards(snapshot, [address]))
     data, content = answers.answer_data(
         snapshot,
-        Record({"decision": address, "option": chose}),
+        Record({"decision": address, "option": chose, **({"condition": "pending"} if pending else {})}),
         receipt,
         said="Use the selected option.",
         where="unknown",
