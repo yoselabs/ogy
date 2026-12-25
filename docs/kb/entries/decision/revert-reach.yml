@@ -13,9 +13,11 @@ options:
   label: Only show everything resting on it.
 - id: undo-downstream
   label: Undo everything downstream.
+- id: ask-in-steps
+  label: Show everything affected, then ask again about what rests on it directly, going further only where an answer changes.
 - id: not-now
   label: 'Not now: a revert is one new answer, as today.'
 proposal:
-  chose: preview-undo-reopen
-  why: A flip test found its own fields undone exactly, while cards citing it and answers under its permission stayed in force, unreported. Undoing downstream would overwrite later work. What only prose says stays unfound.
-  heard: In a brainstorm the owner thought aloud about several people deciding in one knowledge base at once. He asked how the impact of a decision, such as automatic refunds, is found so it can be reverted.
+  chose: ask-in-steps
+  why: Each entry is visited once, so links that run in circles do no harm, and the asking stops where nothing changes. Only the values the decision set itself follow its new answer.
+  heard: When a decision changes, everything resting on it should be challenged. Nothing needs undoing; show what was affected and ask. How deep to go is unclear when the links form a graph.
