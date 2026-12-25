@@ -1,10 +1,13 @@
 """A reason is not the question: `because` changes leave an answered card closed; the question's words reopen it."""
 
+from pathlib import Path
 from typing import cast
 
+import any_yaml
 import pytest
 from tests.review.test_v3_history_review import account, seed
 
+from ogy.adapters.cli import run
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Value, record_data
 from ogy.events.history_events import seal_answer
@@ -163,3 +166,30 @@ def test_a_cited_entry_whose_receipt_form_is_not_stored_reopens_the_card(tmp_pat
     snapshot = load(root)
     event = snapshot.history.events["approved"]
     assert not reason_only_change(snapshot, event, "pain/need", "0" * 64, dict(snapshot.entries["pain/need"].data))
+
+
+def preview(tmp_path, root, capsys, **fields):
+    seen = fingerprint(record_data(load(root).entries["decision/policy"]))
+    batch = {
+        "members": [{"address": "decision/policy", "patch": fields}],
+        "inspection": {"targets": [{"address": "decision/policy", "seen": seen}]},
+    }
+    file = Path(tmp_path) / "batch.yml"
+    any_yaml.replace(file, batch)
+    capsys.readouterr()
+    assert run(["put", str(root), "--file", str(file), "--preview"]) == 0
+    return capsys.readouterr().out
+
+
+def test_preview_names_the_answered_card_and_member_it_would_reopen(tmp_path, capsys):
+    root = tmp_path / "entries"
+    answered(root)
+    out = preview(tmp_path, root, capsys, says="Which hold policy?")
+    assert "reopens decision/policy by decision/policy patch: question meaning differs from approved" in out
+    assert not reasons(root)  # a preview saves nothing
+
+
+def test_preview_of_a_batch_that_reopens_nothing_prints_no_reopened_line(tmp_path, capsys):
+    root = tmp_path / "entries"
+    answered(root)
+    assert "reopens" not in preview(tmp_path, root, capsys, because=[])
