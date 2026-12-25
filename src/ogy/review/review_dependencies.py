@@ -8,9 +8,9 @@ from ogy.check.flows import mode
 from ogy.check.graph import destination
 from ogy.effective.assignments import effective_answers, pending_answers, prescribed_options
 from ogy.effective.candidates import option_snapshot
+from ogy.entries.model import address_key
 from ogy.entries.records import thaw_value
 from ogy.entries.values import binding_marker
-from ogy.events.history_keys import address_key
 from ogy.review.transitions import answer_transition
 
 if TYPE_CHECKING:

@@ -10,7 +10,7 @@ from ogy.effective.candidates import option_snapshot, reviewed_history
 from ogy.entries.identities import collision_key
 from ogy.entries.model import EffectiveAnswer, Record, Value, record_data
 from ogy.entries.records import thaw_value
-from ogy.entries.values import Unresolved, same_literal
+from ogy.entries.values import Unresolved, at, same_literal
 from ogy.events.history_events import require
 from ogy.review.base_projection import projected_entries, require_bases
 
@@ -48,12 +48,6 @@ class AnswerTransition:
             else:
                 entries.pop(target, None)
         return replace(snapshot, entries=entries)
-
-
-def at(value: Value, path: tuple[str, ...]) -> Value:
-    for key in path:
-        value = value.get(key, Unresolved.MISSING) if isinstance(value, dict) else Unresolved.MISSING
-    return value
 
 
 def content(snapshot: Snapshot, target: str) -> Value:

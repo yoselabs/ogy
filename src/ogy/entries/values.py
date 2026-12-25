@@ -27,6 +27,13 @@ def is_missing(value: Value) -> bool:
     return value is Unresolved.MISSING
 
 
+def at(value: Value, path: tuple[str, ...]) -> Value:
+    """The value under a nested field path; `Unresolved.MISSING` where a step is absent or not a mapping."""
+    for key in path:
+        value = value.get(key, Unresolved.MISSING) if isinstance(value, dict) else Unresolved.MISSING
+    return value
+
+
 def typed_literal(value: Value) -> Value:
     """JSON-compatible tagged meaning, keeping marker syntax distinct from literal data."""
     if isinstance(value, Unresolved):

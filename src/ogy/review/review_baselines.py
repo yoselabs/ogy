@@ -6,8 +6,8 @@ from typing import TYPE_CHECKING
 
 from ogy.check.flows import mode
 from ogy.check.readiness import exact
+from ogy.entries.model import address_key
 from ogy.entries.records import record_data
-from ogy.events.history_keys import address_key
 from ogy.review.inspections import binding_value
 
 if TYPE_CHECKING:

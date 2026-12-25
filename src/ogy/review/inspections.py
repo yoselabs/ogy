@@ -11,7 +11,7 @@ from ogy.entries.fingerprints import fingerprint
 from ogy.entries.identities import collision_key
 from ogy.entries.model import Record, record_data, shape_error
 from ogy.entries.rules import Rule
-from ogy.entries.values import Unresolved, Value, is_missing
+from ogy.entries.values import Unresolved, Value, at, is_missing
 from ogy.review.inspection_records import DisplayedBinding, InspectedTarget, Inspection
 
 if TYPE_CHECKING:
@@ -25,10 +25,7 @@ def binding_value(snapshot: Snapshot, address: str, path: tuple[str, ...] = (), 
         if len(selected) != 1:
             return Unresolved.MISSING
         snapshot = selected[0]
-    value = effective_content(snapshot, address)
-    for key in path:
-        value = value.get(key, Unresolved.MISSING) if isinstance(value, dict) else Unresolved.MISSING
-    return value
+    return at(effective_content(snapshot, address), path)
 
 
 def inspection_record(value: Value, fields: set[str]) -> Record:

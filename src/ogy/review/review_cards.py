@@ -15,7 +15,7 @@ from ogy.entries.forks import fork_lines, implicated
 from ogy.entries.model import Record
 from ogy.entries.records import record_data, thaw_value
 from ogy.entries.schema import fields_of
-from ogy.entries.values import Unresolved, Value, binding_marker, is_missing, same_literal
+from ogy.entries.values import Unresolved, Value, at, binding_marker, is_missing, same_literal
 from ogy.events.authority import authority
 from ogy.events.receipt_records import area_member_lines
 from ogy.review.inspections import binding_value
@@ -49,9 +49,7 @@ class Effect:
 def field_value(snapshot: Snapshot, target: str, path: tuple[str, ...]) -> Value:
     entry = snapshot.entries.get(target)
     value: Value = record_data(entry) if entry else Unresolved.MISSING
-    for key in path:
-        value = value.get(key, Unresolved.MISSING) if isinstance(value, dict) else Unresolved.MISSING
-    return value
+    return at(value, path)
 
 
 def patch_fields(value: Value, shape: str, path: tuple[str, ...] = ()) -> Iterator[tuple[tuple[str, ...], Value, str]]:
