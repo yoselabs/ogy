@@ -1,5 +1,7 @@
 # Vision review of the ogy UI: are we building the right thing?
 
+Prototype code, screenshots and check scripts under `docs/design/board/{labs,qa,shots}` were removed on 2026-12-25. Paths to them below are read at [commit 69a00dab8420](https://github.com/yoselabs/ogy/tree/69a00dab8420/docs/design/board).
+
 2026-12-01. A consult for the owner. Research only: nothing in the knowledge base or the code was changed, no answer was
 recorded. Every ruling below is a **recommendation**; the owner decides, and each one is to be put to him as a decision
 through `ogy review`, not acted on from this page.

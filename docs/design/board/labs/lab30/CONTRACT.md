@@ -1,5 +1,7 @@
 # Board rendering rebuild: frozen contract (stages 30A to 30E)
 
+Prototype code, screenshots and check scripts under `docs/design/board/{labs,qa,shots}` were removed on 2026-12-25. Paths to them below are read at [commit 69a00dab8420](https://github.com/yoselabs/ogy/tree/69a00dab8420/docs/design/board).
+
 Bead ogy-uvd.2. Source: `docs/research/2026-11-28-board-rendering-strategy.md` (the "strategy"), the owner's answer "let the text scale inside a band" (D3 decided), and lab 29D (`docs/design/board/labs/lab29d/src/`). Two authors work in parallel from this file alone: the renderer builder (30A) and the check-harness builder (W2). If the two disagree, this file wins; change it only by the owner's word. Items marked **DECIDED BY CONTRACT AUTHOR** are listed again in section 10.
 
 Conventions. All lengths are **world units** unless written `px`. A screen length is world length times `scale`. `u` is the band unit (section 2): world units per layout pixel. "Local" coordinates have their origin at the card's top-left; "world" coordinates are the board's. Every address is the KB address as in the data (`product/lending/workflow/borrow`).

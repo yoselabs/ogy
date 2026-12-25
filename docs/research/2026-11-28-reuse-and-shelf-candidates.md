@@ -1,5 +1,7 @@
 # Reuse and shelf candidates: what our code should not be writing
 
+Prototype code, screenshots and check scripts under `docs/design/board/{labs,qa,shots}` were removed on 2026-12-25. Paths to them below are read at [commit 69a00dab8420](https://github.com/yoselabs/ogy/tree/69a00dab8420/docs/design/board).
+
 Date: 2026-11-28. Read-only assessment. Nothing was adopted, promoted, or changed in the shelf or in `pyproject.toml`.
 The shelf was read at the pinned tag `blueprint-v0.12.1` (`git show blueprint-v0.12.1:...`). The local checkout is older than that tag.
 Method: four independent read-only reviews, one per area: Python core, Python surfaces and tests, web, and lab30. This file merges their reports.

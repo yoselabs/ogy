@@ -2,6 +2,8 @@
 
 # The ogy UI as a visualization framework: architecture review and refactor plan
 
+Prototype code, screenshots and check scripts under `docs/design/board/{labs,qa,shots}` were removed on 2026-12-25. Paths to them below are read at [commit 69a00dab8420](https://github.com/yoselabs/ogy/tree/69a00dab8420/docs/design/board).
+
 This review is read-only. It changed no code, wrote nothing to the KB and created no beads. This file is the only file written. Every architecture choice below is a **proposal** for the owner; section 8 lists them so they can be recorded as decisions. Untested by the evals ledger: this is a design review, not an eval.
 
 **Scope, and how deeply each part was read.** I list it so the depth of each claim is clear.

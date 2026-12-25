@@ -1,4 +1,7 @@
 # Lab 28 redraw: the board as a canvas (throwaway prototype, tool library data)
+
+Prototype code, screenshots and check scripts under `docs/design/board/{labs,qa,shots}` were removed on 2026-12-25. Paths to them below are read at [commit 69a00dab8420](https://github.com/yoselabs/ogy/tree/69a00dab8420/docs/design/board).
+
 Owner said: the canvas was more interesting than the page-per-kind board; workflows were clear and familiar, like screens in Figma or Sketch; he wants Figma for product people.
 Owner said: Product and Software are not connected; an interface page shows nothing; a decision page does not say what it impacts or where.
 Owner said (lab 28 era): too many words on a state change, wants a compact mark; show titles, not keys; kind as a small corner word; one word per relation ("serves goal" vs "realizes" was wrong), ontology words only.

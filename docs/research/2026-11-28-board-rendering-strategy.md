@@ -2,6 +2,8 @@
 
 # Board rendering strategy: one geometry, ports, perspectives, checks
 
+Prototype code, screenshots and check scripts under `docs/design/board/{labs,qa,shots}` were removed on 2026-12-25. Paths to them below are read at [commit 69a00dab8420](https://github.com/yoselabs/ogy/tree/69a00dab8420/docs/design/board).
+
 Read-only design; nothing was written to the repo or the KB. Every design choice is a **proposal** for the owner (list in section 7).
 
 How it was checked: I read the lab 29C and 29D sources and drove both standalone files in headless Chromium at nine zoom values (throwaway probes, not in the repo). "Measured" means that.

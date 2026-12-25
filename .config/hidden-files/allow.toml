@@ -3,8 +3,3 @@
 "skills/_fixtures/**" = { reason = "sample products the skill cases run against, written sloppy on purpose; fixture data, not source" }
 "tests/fixtures/**" = { reason = "recorded fixture data the tests compare against; not source" }
 "*.md" = { reason = "ruff format does not format markdown prose; the pattern keeps documentation out of the formatter" }
-"docs/design/board/labs/**" = { reason = "one-off research lab scripts and data kept as evidence for a design decision; not shipped code (decided by agent, owner delegation 2026-12-20)", until = 2027-01-31 }
-"docs/design/board/labs/lab29c/extract.py" = { reason = "one-off research lab script (decided by agent, owner delegation 2026-12-20)", until = 2027-01-31 }
-"docs/design/board/labs/lab29d/extract.py" = { reason = "one-off research lab script (decided by agent, owner delegation 2026-12-20)", until = 2027-01-31 }
-"docs/design/board/labs/lab30/data/extract.py" = { reason = "one-off research lab script (decided by agent, owner delegation 2026-12-20)", until = 2027-01-31 }
-"docs/design/board/labs/lab30/data/generate_synthetic.py" = { reason = "one-off research lab script (decided by agent, owner delegation 2026-12-20)", until = 2027-01-31 }
