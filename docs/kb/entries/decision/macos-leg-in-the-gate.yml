@@ -1,0 +1,17 @@
+kind: decision
+id: macos-leg-in-the-gate
+area: setup
+says: Does the gate get a macOS run, and where does it run?
+because:
+- decision/fix-the-class
+options:
+- id: hosted-mac-scheduled
+  label: A hosted macOS runner runs the whole gate weekly and on every release tag, documented, adding one workflow file because this repo has no CI.
+- id: own-mac-before-release
+  label: The owner runs the whole gate on their own Mac before each release from one recipe, and no CI is added.
+- id: not-now
+  label: 'Not now: macOS failures stay found by whoever runs the gate on a Mac, and nothing is added.'
+proposal:
+  chose: hosted-mac-scheduled
+  why: "Every macOS failure so far was found by hand on a Mac; a scheduled run catches the next at a bounded cost, and a hosted run needs no person. Cost and where it runs are the owner's call. Close second: own-mac-before-release. Prior art not searched; recalled only."
+  heard: Every macOS failure was found by someone running the gate on a Mac; nothing catches the next. Asks whether to add a macOS run and who pays for it. Found by agents, not said by the owner as a task.

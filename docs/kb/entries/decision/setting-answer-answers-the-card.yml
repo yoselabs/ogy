@@ -1,0 +1,18 @@
+kind: decision
+id: setting-answer-answers-the-card
+area: review
+says: When an effective owner answer sets a principle, does that answer count as answering the principle's own card?
+because:
+- decision/one-owner-per-fact
+- decision/fix-the-class
+options:
+- id: own-answer
+  label: "No: a principle's card is answered only by an answer to that card, and review and check follow."
+- id: setting-counts
+  label: "Yes: an effective owner answer whose option sets the principle's text answers its card, and the card shows that answer's event."
+- id: not-now
+  label: 'Not now: nothing changes and a card stays as review shows it today.'
+proposal:
+  chose: own-answer
+  why: "The setting answer was asked of a different question with different options; the principle's own card asks keep or drop. One question per card keeps one owner per fact, and the cost is one card a plain yes clears. Close second: setting-counts. Prior art not searched; recalled only."
+  heard: After a carried owner answer set the fix-the-class principle, its card still read unanswered. Asks whether a setting answer counts as answering the principle. Found by a principle ruling, not said by the owner as a task.
