@@ -17,6 +17,7 @@ from ogy.check.readiness import Readiness, unbuilt_checks
 from ogy.check.work import computed_work
 from ogy.effective.links import Finding
 from ogy.entries.rules import Rule
+from ogy.review.review_history import changed_cards
 lazy from ogy.storage.snapshot import Snapshot
 lazy from ogy.storage.storage import StorageBaseline
 
@@ -61,7 +62,7 @@ def body(out: Out, snapshot: Snapshot, ready: str | None, since: str | None = No
         return 3
     if since:
         out.write(f"backlog since {since}: {backlog} older findings (not shown)\n")
-    out.write(computed_work(snapshot, findings).render(snapshot))
+    out.write(computed_work(snapshot, findings, changed_cards(snapshot)).render(snapshot))
     return 1 if since and any(finding.variant.blocking for finding in findings) else 0
 
 

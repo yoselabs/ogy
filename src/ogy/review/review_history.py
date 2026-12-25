@@ -52,8 +52,13 @@ def review_base(snapshot: Snapshot) -> ReviewBase:
 def review_changes(snapshot: Snapshot, address: str, base: ReviewBase | None = None) -> tuple[str, ...]:
     """Explain reopened meaning using current work, reviewed choices and receipt baselines."""
     base = base or review_base(snapshot)
+    return tuple(sorted({*base.reasons.get(address, ()), *recorded_changes(snapshot, address, base)}))
+
+
+def recorded_changes(snapshot: Snapshot, address: str, base: ReviewBase) -> set[str]:
+    """Why the recorded answers no longer hold, apart from the decision's own work rows."""
     answers, active = base.answers, base.active
-    reasons = set(base.reasons.get(address, ()))
+    reasons: set[str] = set()
     for answer in answers:
         if answer.decision == address:
             reasons.update(answer_changes(snapshot, active, answer))
@@ -62,7 +67,14 @@ def review_changes(snapshot: Snapshot, address: str, base: ReviewBase | None = N
             present, candidate_value = current_content(snapshot, item.target, item.path)
             location = item.target + ("." + ".".join(item.path) if item.path else "")
             reasons.add(f"{location}: recorded {exact(item.value)}; candidate {exact(candidate_value) if present else 'absent'}")
-    return tuple(sorted(reasons))
+    return reasons
+
+
+def changed_cards(snapshot: Snapshot) -> tuple[str, ...]:
+    """The answered cards of the review selection that are open because their recorded answer no longer holds."""
+    base = review_base(snapshot)
+    answered = sorted({answer.decision for answer in base.answers} & snapshot.entries.keys())
+    return tuple(address for address in answered if recorded_changes(snapshot, address, base))
 
 
 def answer_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAnswer) -> set[str]:
