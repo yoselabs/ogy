@@ -62,7 +62,8 @@ def body(out: Out, snapshot: Snapshot, ready: str | None, since: str | None = No
         return 3
     if since:
         out.write(f"backlog since {since}: {backlog} older findings (not shown)\n")
-    out.write(computed_work(snapshot, findings, changed_cards(snapshot)).render(snapshot))
+    with snapshot.trusted_index() as indexed:  # only reads from here: review's comparison projects every answered card (ogy-e9kc)
+        out.write(computed_work(indexed, findings, changed_cards(indexed)).render(indexed))
     return 1 if since and any(finding.variant.blocking for finding in findings) else 0
 
 
