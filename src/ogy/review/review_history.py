@@ -62,6 +62,7 @@ def recorded_changes(snapshot: Snapshot, address: str, base: ReviewBase) -> set[
     for answer in answers:
         if answer.decision == address:
             reasons.update(answer_changes(snapshot, active, answer))
+            reasons.update(permission_changes(snapshot, answer))
     for item in base.prescribed:
         if item.decision == address and not matches(current_content(snapshot, item.target, item.path), item.value):
             present, candidate_value = current_content(snapshot, item.target, item.path)
@@ -102,6 +103,23 @@ def answer_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAnswer
     if not same_literal(old, new) or not same_literal(old_options, new_options):
         reasons.add(f"question meaning differs from {answer.id}")
     return reasons | dependency_changes(snapshot, active, answer)
+
+
+def permission_changes(snapshot: Snapshot, answer: EffectiveAnswer) -> set[str]:
+    """An answer given under a permission rests on the answer that granted it: asked again once that decision holds another option.
+
+    The grant is compared, not its event: confirming or flipping back the granting decision keeps the permission."""
+    event = snapshot.history.events.get(answer.id)
+    source = snapshot.history.events.get(event.text("delegated")) if event and event.has("delegated") else None
+    if event is None or source is None:
+        return set()
+    decision, option = source.child("choice").text("decision"), source.child("choice").text("option")
+    given = event.child("receipt").child("authority").child(answer.decision).child("grants").child(event.text("delegated"))
+    held = next((a for a in effective_answers(snapshot) if a.decision == decision), None)
+    if held and held.option.text("id") == option and fingerprint(held.option.child("delegates").data) == given.text("fingerprint"):
+        return set()
+    now = held.option.text("id") if held else "unanswered"
+    return {f"permission from {decision}={option} is gone: {decision} is now {now}"}
 
 
 def reviewed_inputs(snapshot: Snapshot) -> Callable[[EffectiveAnswer], bool]:

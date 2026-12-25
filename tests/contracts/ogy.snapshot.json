@@ -422,9 +422,13 @@
             "format": "path",
             "type": "string"
           },
+          "option": {
+            "description": "with view impact of a decision: preview this answer in detail, saving nothing",
+            "type": "string"
+          },
           "view": {
             "default": "entry",
-            "description": "entry: print one entry; context: constitution, glossary and work counts (target: directory); schema: generated schema of one kind or `all`; impact: reasons and reverse impact of an entry; diff: entries and answers added, removed or changed since `against` (target: directory); readback: every recorded answer with its paraphrase, speaker, delegation and note (target: directory)",
+            "description": "entry: print one entry; context: constitution, glossary and work counts (target: directory); schema: generated schema of one kind or `all`; impact: reasons and reverse impact of an entry, and for a decision who each answer would ask again; diff: entries and answers added, removed or changed since `against` (target: directory); readback: every recorded answer with its paraphrase, speaker, delegation and note (target: directory)",
             "enum": [
               "entry",
               "context",
@@ -950,6 +954,10 @@
             "format": "path",
             "type": "string"
           },
+          "option": {
+            "description": "with view impact of a decision: preview this answer in detail, saving nothing",
+            "type": "string"
+          },
           "repo": {
             "description": "discover from this directory (symlinks resolved); default: current directory",
             "format": "path",
@@ -963,7 +971,7 @@
           },
           "view": {
             "default": "entry",
-            "description": "entry: print one entry; context: constitution, glossary and work counts (target: directory); schema: generated schema of one kind or `all`; impact: reasons and reverse impact of an entry; diff: entries and answers added, removed or changed since `against` (target: directory); readback: every recorded answer with its paraphrase, speaker, delegation and note (target: directory)",
+            "description": "entry: print one entry; context: constitution, glossary and work counts (target: directory); schema: generated schema of one kind or `all`; impact: reasons and reverse impact of an entry, and for a decision who each answer would ask again; diff: entries and answers added, removed or changed since `against` (target: directory); readback: every recorded answer with its paraphrase, speaker, delegation and note (target: directory)",
             "enum": [
               "entry",
               "context",

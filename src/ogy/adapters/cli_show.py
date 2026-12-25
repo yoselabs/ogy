@@ -10,6 +10,7 @@ import verbs
 from pydantic import Field
 from verb_cli import POSITIONAL
 
+from ogy.adapters.cli_impact import preview_text
 from ogy.adapters.refusals import UsageRefusedError
 from ogy.adapters.verb_run import EarlierError, PinnedTarget, Target, execute, explicit, load_earlier, locate
 from ogy.entries.fingerprints import fingerprint
@@ -27,20 +28,22 @@ View = Literal["entry", "context", "schema", "impact", "diff", "readback"]
 DIRECTORY_ONLY = ("context", "diff", "readback")
 
 
-def option_usage(view: str, where: str | None, against: str | None) -> str | None:
+def option_usage(view: str, where: str | None, against: str | None, option: str | None) -> str | None:
     """`--against` belongs to diff and `--where` to readback; each needs a non-empty value."""
     if (view == "diff") != (against is not None) or against == "":
         return "--against belongs to --view diff, which needs a revision"
+    if option is not None and view != "impact":
+        return "--option belongs to --view impact and names an option id"
     if where is not None and (view != "readback" or where == ""):
         return "--where belongs to --view readback and needs a session text"
     return None
 
 
 def normalize(
-    address: str | None, directory: Path | None, view: View, where: str | None, against: str | None, *, pinned: bool
+    address: str | None, directory: Path | None, view: View, where: str | None, against: str | None, *, option: str | None, pinned: bool
 ) -> tuple[str | None, Path | None]:
     """The address and directory the view reads, or its usage error; a directory-only view takes it in the first position."""
-    if usage := option_usage(view, where, against):
+    if usage := option_usage(view, where, against, option):
         raise UsageRefusedError(usage)
     if address == "" and view in {"entry", "impact", "schema"}:
         message = f"--view {view} needs a non-empty selection"
@@ -75,12 +78,28 @@ def diff_command(out: Out, snapshot: Snapshot, directory: Path, against: str) ->
     return 0
 
 
-def render(snapshot: Snapshot, view: View, address: str | None, where: str | None) -> str | None:
+def impact(snapshot: Snapshot, address: str, option: str | None) -> str | None:
+    """The preview of answering first (a decision only), then what names the entry."""
+    references = show_views.impact_view(snapshot, address)
+    entry = snapshot.entries.get(address)
+    decision = entry is not None and entry.text("kind") == "decision"
+    if option is not None and not decision and references is not None:
+        message = "--option belongs to --view impact of a decision"
+        raise UsageRefusedError(message)
+    if references is None or not decision:
+        return references
+    try:
+        return preview_text(snapshot, address, option) + references
+    except ValueError as error:
+        raise UsageRefusedError(str(error)) from error
+
+
+def render(snapshot: Snapshot, view: View, address: str | None, where: str | None, option: str | None) -> str | None:
     match view:
         case "context":
             return show_views.context_view(snapshot)
         case "impact":
-            return show_views.impact_view(snapshot, str(address))
+            return impact(snapshot, str(address), option)
         case "readback":
             return show_readback.readback_view(snapshot, where)
         case "schema":
@@ -113,17 +132,21 @@ class Show:
             View,
             Field(
                 description="entry: print one entry; context: constitution, glossary and work counts (target: directory); "
-                "schema: generated schema of one kind or `all`; impact: reasons and reverse impact of an entry; "
+                "schema: generated schema of one kind or `all`; impact: reasons and reverse impact of an entry, "
+                "and for a decision who each answer would ask again; "
                 "diff: entries and answers added, removed or changed since `against` (target: directory); "
                 "readback: every recorded answer with its paraphrase, speaker, delegation and note (target: directory)"
             ),
         ] = "entry",
         where: Annotated[str | None, Field(description="with view readback: only answers recorded in this session text")] = None,
         against: Annotated[str | None, Field(description="with view diff: the earlier revision to compare with")] = None,
+        option: Annotated[
+            str | None, Field(description="with view impact of a decision: preview this answer in detail, saving nothing")
+        ] = None,
     ) -> verbs.Outcome:
         """Print one v3 entry, or a builder view of the snapshot."""
         target = verbs.shared()
-        address, directory = normalize(address, directory, view, where, against, pinned=isinstance(target, PinnedTarget))
+        address, directory = normalize(address, directory, view, where, against, option=option, pinned=isinstance(target, PinnedTarget))
         if (text := static(target, view, address)) is not None:
             return verbs.Outcome(exit_code=0, output=text.removesuffix("\n"))
         where_to = locate(target, directory)
@@ -134,7 +157,7 @@ class Show:
                 return diff_command(out, snapshot, where_to, str(against))
             # show only reads: every projection indexes just what it changes, not the whole base again per decision
             with snapshot.trusted_index() as indexed:
-                text = render(indexed, view, address, where)
+                text = render(indexed, view, address, where, option)
             out.write(f"not found: {address}\n" if text is None else text)
             return 4 if text is None else 0
 

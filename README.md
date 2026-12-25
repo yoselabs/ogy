@@ -22,7 +22,7 @@ worktree) and a base directory.
 | Verb | Does |
 |---|---|
 | `check <base> [--since <revision>]` | every finding and the work left (holes, waiting, repairs); exit 0 unless the base is malformed. `--since` reports only findings that revision did not have, counts the older ones as backlog, and exits 1 on a new blocking finding |
-| `show [--view entry\|context\|schema\|impact\|diff\|readback] [target] <base>` | one entry, the constitution and glossary with work counts, a kind's fields with a real example, reasons and reverse impact, a diff against a revision, or the owner's answers read back |
+| `show [--view entry\|context\|schema\|impact\|diff\|readback] [target] <base>` | one entry, the constitution and glossary with work counts, a kind's fields with a real example, reasons and reverse impact (for a decision, who each answer would ask again; `--option` names them), a diff against a revision, or the owner's answers read back |
 | `find <base> <words>` | search live and removed entries; search before you propose |
 | `put <base> --file batch.json [--preview]` | create, patch, move (to another area, or to a new id) and withdraw entries in one checked batch, written whole or not at all (`--preview` also lists each answered card the batch would reopen and the member that does it); a patch names the `seen` fingerprint it read |
 | `review <base> [--cards decision/id ...]` | the open decision cards, each with its display fingerprint |

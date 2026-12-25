@@ -1,4 +1,10 @@
 # snapshot: . | format: ogy-v3
+answering decision/hold-policy (in force: short)
+  rest on it: 0 directly, 0 further on (those only if an answer before them changes)
+  short: cannot be answered: parameter/hold: content changed outside the chain (a merge or edit not recorded as an event); nothing was changed
+  long: cannot be answered: parameter/hold: content changed outside the chain (a merge or edit not recorded as an event); nothing was changed
+  not seen: a decision that depends on this one only in prose
+  details: ogy show decision/hold-policy --view impact --option <id>
 reasons:
   pain/abandoned-reservations
 impact:
