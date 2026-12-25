@@ -1,0 +1,126 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator session 2026-12-25
+by: owner
+before:
+  decision/macos-leg-in-the-gate: 0d389b964e91fec75a668f5b0026cc44c6068e0bad46dcf9c36e6e91f1db2104
+after:
+  decision/macos-leg-in-the-gate: 0d389b964e91fec75a668f5b0026cc44c6068e0bad46dcf9c36e6e91f1db2104
+choice:
+  decision: decision/macos-leg-in-the-gate
+  option: not-now
+said: 'owner: not now, no macOS run of the gate'
+receipt:
+  cards:
+  - decision/answer-after-matches-its-sets
+  - decision/setting-answer-answers-the-card
+  - decision/macos-leg-in-the-gate
+  targets: {}
+  effects:
+    decision/answer-after-matches-its-sets#equal-on-set-targets: 33bad6efd2358ca37c0f28afece5a2b73301fc9d97a6368b39e39d5f0bab7641
+    decision/answer-after-matches-its-sets#omitted-free: a901dbe5183eb64ba928805f7b90ba5cc3d16c0c7dc5575212a044da4283311e
+    decision/answer-after-matches-its-sets#not-now: c143348cf1ccc45d9cb703b59419ba01c4c8e68bd441f6bebb4994e2f064c7f6
+    decision/setting-answer-answers-the-card#own-answer: 06a4359b2f0a6bdf6900c9f523dbcec7f976ac13cf4279014589d202eae84bdf
+    decision/setting-answer-answers-the-card#setting-counts: f1820000f113a339596f034b0fc821d021cd35fe70d4ca362483f9eb3f1cc587
+    decision/setting-answer-answers-the-card#not-now: 749b996472d4570c68e24ce463f27807a6c3459e090d88a2036ac2dded2d6613
+    decision/macos-leg-in-the-gate#hosted-mac-scheduled: 2df3cdf98e0dbef1948d51691f9a59777db9858f7740b0c01c7c64c0d5ecc94c
+    decision/macos-leg-in-the-gate#own-mac-before-release: bf3742e616ff18f2b4b0af1c5b3606ec58950fc310f1cbd73b22c73b7b5d4ffd
+    decision/macos-leg-in-the-gate#not-now: 09a94ef00b7077cd4249c0da9d3342588155da98305623928fa63c67f536ed74
+  authority:
+    decision/answer-after-matches-its-sets:
+      owner: owner
+      grants: {}
+    decision/setting-answer-answers-the-card:
+      owner: owner
+      grants: {}
+    decision/macos-leg-in-the-gate:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/answer-after-matches-its-sets
+      lines:
+      - '"Must the entry state an answer records equal the state before it, changed only by what the chosen option sets?"'
+      - '  - "Refuse a history whose answer changes anything beyond what the chosen option sets, tested in both history layouts." [proposed]'
+      - "  - \"Keep today's rule: members the chosen option omits are unconstrained, so an answer may change a field the option never set.\""
+      - '  - "Not now: the gap is only written down and history validates as it does today."'
+      - "  Why: \"Today an answer can change three days into three years on a field its option never set, and history still validates. Checking only set targets keeps design-v3's reason against whole-entry comparison. Close second: omitted-free. Prior art not searched; recalled only.\""
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/answer-after-matches-its-sets'
+      - '  Common effects: none'
+      - '  Option equal-on-set-targets: "Refuse a history whose answer changes anything beyond what the chosen option sets, tested in both history layouts." [proposed]'
+      - "    Proposal: {\"chose\": \"equal-on-set-targets\", \"heard\": \"Found by review of the answer receipts (slice 21): an answer's recorded after-state may differ from before-plus-sets without any refusal. Asks whether it must equal. Not said by the owner as a task.\", \"why\": \"Today an answer can change three days into three years on a field its option never set, and history still validates. Checking only set targets keeps design-v3's reason against whole-entry comparison. Close second: omitted-free. Prior art not searched; recalled only.\"}"
+      - '    Reviewed option: {"id": "equal-on-set-targets", "label": "Refuse a history whose answer changes anything beyond what the chosen option sets, tested in both history layouts."}'
+      - '    Additional effects: none'
+      - "  Option omitted-free: \"Keep today's rule: members the chosen option omits are unconstrained, so an answer may change a field the option never set.\""
+      - "    Reviewed option: {\"id\": \"omitted-free\", \"label\": \"Keep today's rule: members the chosen option omits are unconstrained, so an answer may change a field the option never set.\"}"
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the gap is only written down and history validates as it does today."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the gap is only written down and history validates as it does today."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/claims-name-what-was-shown", "decision/deterministic-first", "decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/setting-answer-answers-the-card
+      lines:
+      - "\"When an effective owner answer sets a principle, does that answer count as answering the principle's own card?\""
+      - "  - \"No: a principle's card is answered only by an answer to that card, and review and check follow.\" [proposed]"
+      - "  - \"Yes: an effective owner answer whose option sets the principle's text answers its card, and the card shows that answer's event.\""
+      - '  - "Not now: nothing changes and a card stays as review shows it today."'
+      - "  Why: \"The setting answer was asked of a different question with different options; the principle's own card asks keep or drop. One question per card keeps one owner per fact, and the cost is one card a plain yes clears. Close second: setting-counts. Prior art not searched; recalled only.\""
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/setting-answer-answers-the-card'
+      - '  Common effects: none'
+      - "  Option own-answer: \"No: a principle's card is answered only by an answer to that card, and review and check follow.\" [proposed]"
+      - "    Proposal: {\"chose\": \"own-answer\", \"heard\": \"After a carried owner answer set the fix-the-class principle, its card still read unanswered. Asks whether a setting answer counts as answering the principle. Found by a principle ruling, not said by the owner as a task.\", \"why\": \"The setting answer was asked of a different question with different options; the principle's own card asks keep or drop. One question per card keeps one owner per fact, and the cost is one card a plain yes clears. Close second: setting-counts. Prior art not searched; recalled only.\"}"
+      - "    Reviewed option: {\"id\": \"own-answer\", \"label\": \"No: a principle's card is answered only by an answer to that card, and review and check follow.\"}"
+      - '    Additional effects: none'
+      - "  Option setting-counts: \"Yes: an effective owner answer whose option sets the principle's text answers its card, and the card shows that answer's event.\""
+      - "    Reviewed option: {\"id\": \"setting-counts\", \"label\": \"Yes: an effective owner answer whose option sets the principle's text answers its card, and the card shows that answer's event.\"}"
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: nothing changes and a card stays as review shows it today."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: nothing changes and a card stays as review shows it today."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "review", "because": ["decision/one-owner-per-fact", "decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/macos-leg-in-the-gate
+      lines:
+      - '"Does the gate get a macOS run, and where does it run?"'
+      - '  - "A hosted macOS runner runs the whole gate weekly and on every release tag, documented, adding one workflow file because this repo has no CI." [proposed]'
+      - '  - "The owner runs the whole gate on their own Mac before each release from one recipe, and no CI is added."'
+      - '  - "Not now: macOS failures stay found by whoever runs the gate on a Mac, and nothing is added."'
+      - "  Why: \"Every macOS failure so far was found by hand on a Mac; a scheduled run catches the next at a bounded cost, and a hosted run needs no person. Cost and where it runs are the owner's call. Close second: own-mac-before-release. Prior art not searched; recalled only.\""
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/macos-leg-in-the-gate'
+      - '  Common effects: none'
+      - '  Option hosted-mac-scheduled: "A hosted macOS runner runs the whole gate weekly and on every release tag, documented, adding one workflow file because this repo has no CI." [proposed]'
+      - "    Proposal: {\"chose\": \"hosted-mac-scheduled\", \"heard\": \"Every macOS failure was found by someone running the gate on a Mac; nothing catches the next. Asks whether to add a macOS run and who pays for it. Found by agents, not said by the owner as a task.\", \"why\": \"Every macOS failure so far was found by hand on a Mac; a scheduled run catches the next at a bounded cost, and a hosted run needs no person. Cost and where it runs are the owner's call. Close second: own-mac-before-release. Prior art not searched; recalled only.\"}"
+      - '    Reviewed option: {"id": "hosted-mac-scheduled", "label": "A hosted macOS runner runs the whole gate weekly and on every release tag, documented, adding one workflow file because this repo has no CI."}'
+      - '    Additional effects: none'
+      - '  Option own-mac-before-release: "The owner runs the whole gate on their own Mac before each release from one recipe, and no CI is added."'
+      - '    Reviewed option: {"id": "own-mac-before-release", "label": "The owner runs the whole gate on their own Mac before each release from one recipe, and no CI is added."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: macOS failures stay found by whoever runs the gate on a Mac, and nothing is added."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: macOS failures stay found by whoever runs the gate on a Mac, and nothing is added."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "setup", "because": ["decision/fix-the-class"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 231fc66c19e02f0bd676e9286ce6c7c0a7b0c5e5551b1557dd8fa060b5630f9f
+at: '2026-12-25T13:57:06.369062+00:00'
+binding: f5705ac4424bab970ca026991b141eacd091710dd2c1ec77d19469b84e6ec397
