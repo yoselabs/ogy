@@ -1,4 +1,4 @@
-usage: ogy check [-h] [--ready READY] [--repo REPO] [--rev REV] directory
+usage: ogy check [-h] [--ready READY] [--since SINCE] [--repo REPO] [--rev REV] directory
 
 Check a directory of v3 entries: findings and the work that remains. Exit 0 clean, 1 findings.
 
@@ -8,5 +8,7 @@ positional arguments:
 options:
   -h, --help     show this help message and exit
   --ready READY  claim readiness of this flow and its dependencies (flow/id)
+  --since SINCE  report only findings this revision did not have; older ones are counted as
+                 backlog
   --repo REPO    discover from this directory (symlinks resolved); default: current directory
   --rev REV      read this repository revision; default: working copy (.)

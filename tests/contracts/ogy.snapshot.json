@@ -121,6 +121,10 @@
           "ready": {
             "description": "claim readiness of this flow and its dependencies (flow/id)",
             "type": "string"
+          },
+          "since": {
+            "description": "report only findings this revision did not have; older ones are counted as backlog",
+            "type": "string"
           }
         },
         "required": [
@@ -522,6 +526,10 @@
           "rev": {
             "description": "read this repository revision; default: working copy (.)",
             "title": "Rev",
+            "type": "string"
+          },
+          "since": {
+            "description": "report only findings this revision did not have; older ones are counted as backlog",
             "type": "string"
           }
         },
