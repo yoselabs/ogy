@@ -1,0 +1,11 @@
+condition: effective
+supersedes: []
+operation: remove
+where: unknown
+by: agent
+before:
+  term/inspection-request: 072696644a2875b7aaafdc7a700cc476d31239f62eb3eb2aa7319e04fd61a592
+after:
+  term/inspection-request:
+reason: Describes the board's request (context, detail); the board is deleted and nothing uses the term.
+at: '2026-12-25T13:33:26.713592+00:00'

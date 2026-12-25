@@ -1,0 +1,11 @@
+condition: effective
+supersedes: []
+operation: remove
+where: unknown
+by: agent
+before:
+  parameter/inspection-context: f5f39310fa10af07eea5bc423aad20638bd278ac107cbad8c8a5c0719e3a3b35
+after:
+  parameter/inspection-context:
+reason: Lists the board's places (tooltip, pinned, walk, legend); the board is deleted and nothing reads it.
+at: '2026-12-25T13:33:26.701694+00:00'

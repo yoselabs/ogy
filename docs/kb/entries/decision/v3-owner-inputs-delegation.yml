@@ -3,7 +3,7 @@ kind: decision
 area: kind-model
 says: May the coordinator, with Fable's ruling, answer the v3 conversion and retirement decisions waiting on 2026-12-16 for the owner?
 because:
-- decision/v3-retire-sync-board
+- decision/named-delegation
 options:
 - id: owner-decides
   label: The owner answers each of the three decisions in review

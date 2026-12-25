@@ -1,0 +1,11 @@
+condition: effective
+supersedes: []
+operation: remove
+where: unknown
+by: agent
+before:
+  parameter/inspection-detail: ed761b57335952e5340740548edeb2fc0bbb2659da7c77c43a1934fea40e1897
+after:
+  parameter/inspection-detail:
+reason: Lists detail levels of the deleted board's views; nothing reads it.
+at: '2026-12-25T13:33:26.707563+00:00'
