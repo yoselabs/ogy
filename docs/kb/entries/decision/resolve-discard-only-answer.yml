@@ -1,0 +1,18 @@
+kind: decision
+id: resolve-discard-only-answer
+area: writes
+says: When the line a resolve discards holds the only answer to a card, may the owner discard it, and what then happens to the card?
+because:
+- decision/resolve-history-fork
+- pain/agents-collide
+options:
+- id: reopen-card
+  label: 'Allow it: the card has no answer after the resolve and returns to review as a question the owner answers again.'
+- id: earlier-answer-returns
+  label: 'Allow it: the earlier answer that the discarded one replaced, if there is one, is in force again; otherwise the card reopens.'
+- id: not-now
+  label: 'Not now: resolve keeps refusing to discard the only answer to a card, and nothing is built.'
+proposal:
+  chose: reopen-card
+  why: Reopening is the one outcome that never invents an answer the owner did not just give; bringing an old answer back would count a stale choice as current. It stays a real choice because an old answer may still be what the owner means.
+  heard: The owner has not yet ruled whether a resolve may throw away the only answer to a card, and if so whether the card then asks again or the earlier answer comes back.

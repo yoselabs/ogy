@@ -1,0 +1,16 @@
+kind: decision
+id: writer-retains-live-after-images
+area: writes
+says: Should each live write keep its entry as its own stored file, so a split between two versions can be resolved?
+because:
+- decision/resolve-history-fork
+- pain/agents-collide
+options:
+- id: retain-images
+  label: 'Yes: each live write stores one file with the entry as written, a storage-format change, so such a fork resolves like any other.'
+- id: not-now
+  label: 'Not now: the writer stays as it is, and two different live versions after a merge keep failing as a missing history reference.'
+proposal:
+  chose: retain-images
+  why: 'Today that case is not even named a fork: it fails as a broken reference, so resolve cannot help. One stored file per write is the smallest change that keeps every version, at the cost of a format change for all bases.'
+  heard: The owner has not yet ruled whether the writer should keep every written version of an entry so a split between two different live versions can be resolved instead of breaking.
