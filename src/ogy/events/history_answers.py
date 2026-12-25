@@ -14,7 +14,7 @@ def reviewed_answers(history: History, entries: dict[str, Record]) -> tuple[Effe
     """Select from the immutable pre-choice decision, never its current options."""
     answers = []
     for key, event in history.events.items():
-        if event.text("operation") != "answer":
+        if event.text("operation") != "answer" or key in history.set_aside:
             continue
         choice = event.child("choice")
         decision = choice.text("decision")

@@ -127,11 +127,21 @@ def pending_answers(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
 
 
 def answer_states(snapshot: Snapshot) -> Callable[[str], str]:
-    """An answer event's state: forked, pending, effective or superseded; callers word it for their reader."""
+    """An answer event's state: forked, set aside by a resolve, pending, effective or superseded; callers word it for their reader."""
     effective = {answer.id for answer in effective_answers(snapshot)}
     pending = {answer.id for answer in pending_answers(snapshot)}
-    forked = implicated(snapshot)[1]
-    return lambda key: "forked" if key in forked else "pending" if key in pending else "effective" if key in effective else "superseded"
+    forked, aside = implicated(snapshot)[1], snapshot.history.set_aside
+    return lambda key: (
+        "forked"
+        if key in forked
+        else "set aside"
+        if key in aside
+        else "pending"
+        if key in pending
+        else "effective"
+        if key in effective
+        else "superseded"
+    )
 
 
 def prescribed_fields(value: Value, path: tuple[str, ...] = ()) -> Iterator[tuple[tuple[str, ...], Value]]:

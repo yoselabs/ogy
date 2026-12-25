@@ -270,7 +270,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Keep one line of a history fork of one entry; the other line stays stored but uncounted. Single-target forks only.",
+      "description": "Keep one line of a history fork (every connected entry settles together); the other stays stored but uncounted.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -776,7 +776,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Keep one line of a history fork of one entry; the other line stays stored but uncounted. Single-target forks only.",
+      "description": "Keep one line of a history fork (every connected entry settles together); the other stays stored but uncounted.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {

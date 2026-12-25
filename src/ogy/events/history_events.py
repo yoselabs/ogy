@@ -140,40 +140,50 @@ def read_base(value: dict[str, Value], before: dict[str, Value]) -> None:
             continue
         key, target = edge["event"], edge["target"]
         require(isinstance(key, str) and event_key(key), "invalid followed event id")
-        require(isinstance(target, str) and target in before and target in bases, "followed target must be touched and based")
+        based = target in bases or value.get("operation") == "resolve"  # a resolve also orders the unbased decision it settles
+        require(isinstance(target, str) and target in before and based, "followed target must be touched and based")
         require(isinstance(target, str) and (key, target) not in targets, "duplicate follows edge")
         if isinstance(target, str):
             targets.add((key, target))
 
 
 def read_resolve(identity: str, data: dict[str, Value]) -> None:
-    """A resolve names one target, the competing tips it joins and the line kept; only the owner makes it, sealed like an answer."""
+    """A resolve names the targets of one fork, the competing tips it joins, the line kept and the events it sets aside;
+    only the owner makes it, sealed like an answer."""
     require(nonempty(data.get("said")), "resolve requires the owner's paraphrase in said")
     require(data["by"] == "owner", "only the owner resolves a history fork")
     require(data.get("binding") == answer_binding(identity, data), "resolve binding mismatch: completed event differs from its fingerprint")
     claim = data.get("resolve")
-    require(isinstance(claim, dict) and set(claim) == {"target", "tips", "keep", "seen"}, "resolve requires target, tips, keep and seen")
+    require(
+        isinstance(claim, dict) and set(claim) == {"targets", "tips", "keep", "seen", "discarded"},
+        "resolve requires targets, tips, keep, seen and discarded",
+    )
     if not isinstance(claim, dict):
         return
-    target, tips, keep = claim["target"], claim["tips"], claim["keep"]
-    require(isinstance(target, str) and address_key(target), "invalid resolve target")
+    targets, tips, keep, discarded = claim["targets"], claim["tips"], claim["keep"], claim["discarded"]
     require(
-        isinstance(tips, list) and len(tips) >= 2 and tips == sorted(set(map(str, tips))),
-        "resolve joins two or more tips, sorted and unique",
+        all(isinstance(item, list) and item == sorted(set(map(str, item))) for item in (targets, tips, discarded)),
+        "resolve lists are sorted and unique",
     )
-    require(isinstance(tips, list) and all(event_key(str(tip)) for tip in tips) and keep in tips, "resolve keeps one of its tips")
+    if not (isinstance(targets, list) and isinstance(tips, list) and isinstance(discarded, list)):
+        return
+    require(bool(targets) and all(address_key(str(item)) for item in targets), "invalid resolve targets")
+    require(len(tips) >= 2 and all(event_key(str(tip)) for tip in tips), "resolve joins two or more tips")
+    require(bool(discarded) and all(event_key(str(key)) for key in discarded), "resolve sets events aside")
+    require(keep in tips and keep not in discarded, "resolve keeps one of its tips")
     require(isinstance(claim["seen"], str) and bool(claim["seen"]), "resolve requires the fork fingerprint it was shown")
     before, after = references(data["before"]), references(data["after"])
     require(
-        list(before) == [target] and before == after and isinstance(before.get(str(target)), str), "a resolve restates its one live target"
+        list(before) == targets and before == after and all(isinstance(ref, str) for ref in before.values()),
+        "a resolve restates its live targets",
     )
     follows = data.get("follows")
     require(
-        isinstance(follows, list) and sorted(map(str, (edge.get("event") for edge in follows if isinstance(edge, dict)))) == tips,
+        isinstance(follows, list) and sorted({str(edge.get("event")) for edge in follows if isinstance(edge, dict)}) == tips,
         "resolve follows exactly its tips",
     )
     bases = data.get("base")
-    require(isinstance(bases, dict) and isinstance(bases.get(str(target)), dict), "resolve carries the kept line's content as its base")
+    require(isinstance(bases, dict) and bases.keys() <= before.keys(), "resolve carries the kept line's content as its base")
 
 
 def read_move(value: dict[str, Value], before: dict[str, Value], after: dict[str, Value]) -> None:
