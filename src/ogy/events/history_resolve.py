@@ -4,14 +4,16 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from ogy.entries.fields import prescribed_fields
 from ogy.entries.fingerprints import entry_image
 from ogy.entries.forks import fork_seen
+from ogy.entries.model import record_data, same_literal
 from ogy.events.history_chain import ancestry
 from ogy.events.history_events import require
 from ogy.events.set_aside import order
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
 
     from ogy.entries.model import Record, Value
 
@@ -46,18 +48,9 @@ def refuse_discarded(lines: Lines, connected: set[str], target: str) -> None:
             f"cannot resolve {target}: the discarded line holds {operation} event {key};"
             " only put, convert, answer and resolve events are set aside",
         )
-        if operation == "answer":
-            decision = event.child("choice").text("decision")
-            held = any(
-                events[name].text("operation") == "answer" and events[name].child("choice").text("decision") == decision
-                for name in lines.kept
-            )
-            require(
-                held,
-                f"cannot resolve {target}: the discarded line holds the only answer to {decision} (event {key}); setting it aside would"
-                " reopen the card, and what the owner wants then is not decided",
-            )
-        extra = set(event.child("before").data) - connected
+        # A target an event only restates (the card of an answer) is not changed by setting that event aside.
+        before, after = event.child("before").data, event.child("after").data
+        extra = {name for name, ref in before.items() if not same_literal(ref, after[name])} - connected
         require(
             not extra,
             f"cannot resolve {target}: discarded event {key} also changes {', '.join(sorted(extra))}, which no fork joins;"
@@ -71,6 +64,41 @@ def refuse_discarded(lines: Lines, connected: set[str], target: str) -> None:
     )
 
 
+def unrecorded(entry: Record, versions: list[Value]) -> list[str]:
+    """The fields of a live entry that no recorded version holds: writing over the file would lose them."""
+    known = [dict(prescribed_fields(version)) for version in versions]
+    return sorted(
+        ".".join(path)
+        for path, value in prescribed_fields(record_data(entry))
+        if path and not any(path in version and same_literal(version[path], value) for version in known)
+    )
+
+
+def kept_versions(
+    events: Mapping[str, Record],
+    entries: Mapping[str, Record],
+    connected: list[str],
+    keep: str,
+    version: Callable[[str, str], Value],
+) -> dict[str, str]:
+    """The version of each connected entry that the kept line leaves; the resolve writes the file from it."""
+    kept = {}
+    for name in connected:
+        ref = events[keep].child("after").value(name)
+        require(isinstance(ref, str), f"cannot resolve {name}: the line of --keep {keep} removed it; a removed target is not settled here")
+        live = entries.get(name)
+        if live is not None and entry_image(entries, name) != ref:
+            cited = {side.value(name) for event in events.values() for side in (event.child("before"), event.child("after"))}
+            lost = unrecorded(live, [version(name, other) for other in cited if isinstance(other, str)])
+            require(
+                not lost,
+                f"cannot resolve {name}: the entry file matches no version either line recorded ({', '.join(lost)});"
+                " put one side's file back; nothing was changed",
+            )
+        kept[name] = str(ref)
+    return kept
+
+
 def plan_resolve(
     events: Mapping[str, Record],
     entries: Mapping[str, Record],
@@ -81,6 +109,7 @@ def plan_resolve(
     seen: str,
     said: str,
     where: str,
+    version: Callable[[str, str], Value],
 ) -> dict[str, Value]:
     """The resolve event for one fork and every target it connects, or the reason it cannot be made; nothing is written here."""
     require(target in forks, f"no history fork for {target}")
@@ -99,11 +128,7 @@ def plan_resolve(
     tips = sorted(set().union(*leading.values()))
     lines = Lines(events, tips, keep)
     refuse_discarded(lines, set(connected), target)
-    live = {name: entry_image(entries, name) for name in connected}
-    missing = sorted(name for name, image in live.items() if image is None)
-    require(
-        not missing, f"cannot resolve {target}: {', '.join(missing)} is not a live entry; a withdrawn target needs the later resolve slice"
-    )
+    kept = kept_versions(events, entries, connected, keep, version)
     bases = {}
     for name in connected:
         if any(name in events[tip].child("base").data for tip in leading[name]):
@@ -119,8 +144,8 @@ def plan_resolve(
         "operation": "resolve",
         "where": where,
         "by": "owner",
-        "before": dict(live),
-        "after": dict(live),
+        "before": dict(kept),
+        "after": dict(kept),
         "base": bases,
         "follows": [{"event": tip, "target": name} for name in connected for tip in sorted(leading[name])],
         "resolve": {"targets": list(connected), "tips": list(tips), "keep": keep, "seen": seen, "discarded": [*sorted(lines.discarded)]},

@@ -103,8 +103,8 @@ class Rule(StrEnum):
                 "integrity",
                 "owner",
                 "Resolve the history fork: ogy resolve <directory> <target> --keep <event> --seen <fingerprint> --by owner;"
-                " it refuses a discarded line that holds a withdrawal or a move, the only answer to a card, an entry no fork joins,"
-                " or a live entry that fits neither line; those are reverted on one side with Git.",
+                " a card whose only answer was on the discarded line opens again; it refuses a discarded line that holds a withdrawal"
+                " or a move, or changes an entry no fork joins, and an entry file holding a value neither line recorded.",
             )
         return POLICIES[self.check]
 

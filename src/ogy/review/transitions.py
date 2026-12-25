@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from ogy.effective.assignments import effective_answers, effective_snapshot, pending_answers, prescriptions
 from ogy.effective.candidates import option_snapshot, reviewed_history
-from ogy.entries.fields import prescribed_fields
+from ogy.entries.fields import prescribed_fields, same_field_changed
 from ogy.entries.identities import collision_key
 from ogy.entries.model import EffectiveAnswer, Record, Value, record_data
 from ogy.entries.records import thaw_value
@@ -69,9 +69,8 @@ def classified_effects(
             a, b = at(before, path), at(after, path)
             if path in {("id",), ("kind",)}:
                 continue
-            prescribed = target in incoming and any(
-                p == path or (v is None and path[: len(p)] == p) for p, v in prescribed_fields(incoming[target])
-            )
+            named = dict(prescribed_fields(incoming[target])) if target in incoming else {}
+            prescribed = path in named or same_field_changed({path: b}, named)
             classification = "retained" if same_literal(a, b) else "replaced" if prescribed else "reverted"
             effects.append(TransitionEffect(target, path, a, b, classification))
     return tuple(effects)

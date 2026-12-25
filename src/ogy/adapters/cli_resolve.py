@@ -12,6 +12,7 @@ from verb_cli import POSITIONAL
 from ogy.adapters.command_output import Out, print_findings
 from ogy.adapters.refusals import UsageRefusedError
 from ogy.adapters.verb_run import execute, locate
+from ogy.effective.assignments import effective_answers
 from ogy.events import speaker
 from ogy.write.resolve import resolve_fork
 lazy from ogy.storage.snapshot import Snapshot
@@ -28,7 +29,16 @@ def resolve(out: Out, snapshot: Snapshot, directory: Path, *, target: str, keep:
     if not result.can_save:
         return 3
     out.write(f"resolved {target}: kept the line of {keep}; the other line stays stored and uncounted\n")
+    if reopened := dropped_cards(snapshot, result.snapshot):
+        out.write(f"open again, the only answer was set aside: {', '.join(reopened)}\n")
     return 0
+
+
+def dropped_cards(before: Snapshot, after: Snapshot) -> list[str]:
+    """The cards this resolve set an answer of aside and left with none in force."""
+    events = [after.history.events[key] for key in after.history.set_aside - before.history.set_aside]
+    dropped = {event.child("choice").text("decision") for event in events if event.text("operation") == "answer"}
+    return sorted(dropped - {answer.decision for answer in effective_answers(after)})
 
 
 class Resolve:

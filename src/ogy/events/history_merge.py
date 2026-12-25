@@ -147,4 +147,6 @@ def validate_order(
             if (unordered and not added_up) or overruled(target, (left, right)):
                 require(forks is not None, f"history conflict: fork for {target}: {left} and {right} need explicit supersession")
                 if forks is not None:
-                    forks[target] = tuple(sorted({*forks.get(target, ()), left, right}))
+                    # What either side wrote on afterwards belongs to its line: the owner keeps or drops the line whole.
+                    later = (closure[left] ^ closure[right]) & keys
+                    forks[target] = tuple(sorted({*forks.get(target, ()), left, right, *later}))
