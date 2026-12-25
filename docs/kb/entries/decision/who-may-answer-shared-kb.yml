@@ -1,0 +1,21 @@
+kind: decision
+id: who-may-answer-shared-kb
+area: writes
+says: When several people share one knowledge base, who may answer a card?
+because:
+- decision/v3-answer-speaker
+- decision/who-may-say-yes
+- pain/agents-collide
+options:
+- id: owner-per-area
+  label: One named owner per area answers its cards.
+- id: owner-per-card
+  label: Each card names its own owner.
+- id: anyone
+  label: Any person may answer any card.
+- id: not-now
+  label: 'Not now: ogy keeps the two names owner and agent.'
+proposal:
+  chose: owner-per-area
+  why: Ogy knows only owner and agent today; an owner per area is the smallest step and mirrors CODEOWNERS.
+  heard: In a brainstorm the owner thought aloud about several people deciding in one knowledge base at once. Who answers when several people work in it was one of the questions.

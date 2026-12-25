@@ -1,0 +1,21 @@
+kind: decision
+id: revert-reach
+area: writes
+says: When a decision is reverted, what happens to what rests on it?
+because:
+- decision/rigid-where-checked
+- decision/reason-changed-is-work
+- pain/agents-collide
+options:
+- id: preview-undo-reopen
+  label: Show everything resting on it, undo its own untouched fields, reopen the rest.
+- id: preview-only
+  label: Only show everything resting on it.
+- id: undo-downstream
+  label: Undo everything downstream.
+- id: not-now
+  label: 'Not now: a revert is one new answer, as today.'
+proposal:
+  chose: preview-undo-reopen
+  why: Ogy records most impact already but shows one hop; undoing downstream would overwrite later work.
+  heard: In a brainstorm the owner thought aloud about several people deciding in one knowledge base at once. He asked how the impact of a decision, such as automatic refunds, is found so it can be reverted.
