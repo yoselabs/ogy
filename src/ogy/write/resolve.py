@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import record_data
 from ogy.events.history import extend_history, validate_history
 from ogy.events.history_events import new_event
@@ -37,7 +38,9 @@ def resolve_fork(
             data = plan_resolve(current.history.events, current.entries, current.forks, target, keep, seen=seen, said=said, where=where)
             identity, event = new_event(data)
             targets = set(event.child("resolve").strings("targets"))
-            history = extend_history(current.history, {identity: record_data(event)}, {})
+            # The resolve cites the live entries, which may be merged versions no file holds yet.
+            live = [record_data(current.entries[name]) for name in targets]
+            history = extend_history(current.history, {identity: record_data(event)}, {fingerprint(data): data for data in live})
             forks: dict[str, tuple[str, ...]] = {}
             validate_history(history, current.entries, forks=forks)
             if left := sorted(targets & forks.keys()):

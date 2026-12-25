@@ -64,7 +64,7 @@ def event(operation, before, after, *, identity="pending", **extra):
     return seal_answer(identity, data) if operation == "answer" else data
 
 
-def test_successive_precommit_snapshots_are_recoverable_without_live_duplication(tmp_path):
+def test_successive_precommit_snapshots_are_recoverable_and_every_cited_version_is_filed(tmp_path):
     root = tmp_path / "entries"
     bootstrap(root)
     first = read_baseline(root)
@@ -82,7 +82,8 @@ def test_successive_precommit_snapshots_are_recoverable_without_live_duplication
     assert loaded.history.resolve("parameter/duration", fingerprint(three), loaded.entries) == three
     history = root / "history"
     assert len(list((history / "events").glob("*.yml"))) == 2
-    assert {p.stem for p in (history / "content").glob("*.yml")} == {fingerprint(five), fingerprint(three)}
+    two = {**three, "value": 2}
+    assert {p.stem for p in (history / "content").glob("*.yml")} == {fingerprint(five), fingerprint(three), fingerprint(two)}
     for path in (history / "events").glob("*.yml"):
         raw = any_yaml.load_plain(path.read_text(encoding="utf-8"))
         assert isinstance(raw, dict) and "id" not in raw
@@ -205,7 +206,7 @@ def test_revised_t1_retains_meaning_and_evidence_for_answerable_drafts(tmp_path)
     event = next(iter(loaded.history.events.values()))
     assert event.text("operation") == "put"
     assert set(event.child("base").data) == set(event.child("after").data)
-    assert not loaded.history.content
+    assert set(loaded.history.content) == set(event.child("after").data.values())
 
 
 @pytest.mark.parametrize("when", ["content", "event", "verify"])
@@ -240,14 +241,14 @@ def test_history_and_entries_rollback_together(tmp_path, monkeypatch, when):
     assert contents(tmp_path) == before
 
 
-def test_put_files_referenced_five_days_only_when_it_stops_being_live(tmp_path):
+def test_a_cited_version_is_filed_while_live_and_stays_after(tmp_path):
     root = tmp_path / "entries"
     bootstrap(root)
     baseline = read_baseline(root)
     five = record_data(baseline.snapshot.entries["parameter/duration"])
     data = event("answer", {"parameter/duration": fingerprint(five)}, {"parameter/duration": fingerprint(five)}, condition="pending")
     assert save_batch(root, baseline, {"members": [], "inspection": {}}, events={"pending": data}, content=policy_content()).can_save
-    assert not (root / "history/content" / f"{fingerprint(five)}.yml").exists()
+    assert (root / "history/content" / f"{fingerprint(five)}.yml").exists()
     baseline = read_baseline(root)
     assert save_batch(root, baseline, edit(baseline.snapshot, 3)).can_save
     loaded = load(root)
@@ -415,7 +416,7 @@ def test_pet_shop_pending_three_days_retains_the_five_day_baseline(tmp_path):
     assert loaded.history.events["pending-three"].text("condition") == "pending"
 
 
-def test_content_import_reuses_live_content_and_existing_files_are_never_replaced(tmp_path, monkeypatch):
+def test_a_live_cited_version_is_filed_and_existing_files_are_never_replaced(tmp_path, monkeypatch):
     root = tmp_path / "entries"
     bootstrap(root)
     baseline = read_baseline(root)
@@ -423,7 +424,7 @@ def test_content_import_reuses_live_content_and_existing_files_are_never_replace
     ref = fingerprint(five)
     data = event("put", {"parameter/duration": ref}, {"parameter/duration": ref})
     assert save_batch(root, baseline, {"members": [], "inspection": {}}, events={"kept": data}, content={ref: five}).can_save
-    assert not (root / "history/content" / f"{ref}.yml").exists()
+    assert (root / "history/content" / f"{ref}.yml").exists()
     baseline = read_baseline(root)
     assert save_batch(root, baseline, edit(baseline.snapshot, 3)).can_save
     immutable = {path: path.read_bytes() for path in (root / "history").rglob("*.yml")}

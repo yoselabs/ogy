@@ -400,6 +400,8 @@ def merged_answer_fixture(tmp_path, capsys):
     assert run(answer_hold(root, "long", capsys)) == 0
     original = load(root)
     ref = fingerprint(record_data(original.entries["parameter/hold"]))
+    # A base written before cited versions were filed while live: the next write files it, so both sides' writes share that file.
+    (root / "history/content" / f"{ref}.yml").unlink()
     copy_base(root, other)
     before = {path.name for path in (other / "history/events").iterdir()}
 

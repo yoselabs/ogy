@@ -147,12 +147,15 @@ def test_the_only_answer_on_a_discarded_line_is_not_set_aside(tmp_path):
     assert contents(root) == saved
 
 
-def test_images_that_differ_leave_a_dangling_reference_resolve_cannot_reach(tmp_path):
+def test_images_that_differ_load_as_a_fork_resolve_cannot_yet_settle(tmp_path):
+    """Each side's version is filed, so nothing dangles; the dropped answer's own change waits for a decision per change (ogy-9x9wu)."""
     root = merged_fork(tmp_path, "differ")
     snapshot = load(root)
-    assert any("dangling history reference" in error.text for error in snapshot.errors)
-    assert not snapshot.forks
+    assert not snapshot.errors
+    assert snapshot.forks.keys() == {DECISION}
+    keep = next(key for key in fork_tips(snapshot, DECISION) if option_of(snapshot, key) == "omit")
     saved = contents(root)
-    result = resolve_fork(root, ANIMAL, "0" * 32, "x", said="Keep that.", where="test", by="owner")
+    result = resolve(root, DECISION, keep)
     assert not result.can_save
+    assert "which no fork joins" in result.findings[0].text
     assert contents(root) == saved
