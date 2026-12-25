@@ -1,5 +1,7 @@
 """An effective answer's recorded after-state is the before-state patched by what its option sets, and nothing else."""
 
+from typing import cast
+
 import pytest
 from tests.review.test_v3_history_review import account, seed
 from tests.write.test_v3_writer import contents
@@ -17,8 +19,8 @@ NOTHING: dict[str, Value] = {"members": [], "inspection": {}}
 def forged(snapshot, changes: dict[str, dict[str, Value]]):
     """An answer to the five-day option; each target in `changes` is recorded with those fields added on top of what it should hold."""
     event = account(snapshot, chose="five")
-    before = dict(event["before"])
-    after = dict(event["after"])
+    before: dict[str, Value] = dict(cast("dict[str, Value]", event["before"]))
+    after: dict[str, Value] = dict(cast("dict[str, Value]", event["after"]))
     content: dict[str, Value] = {}
     for target, extra in changes.items():
         original = record_data(snapshot.entries[target])
