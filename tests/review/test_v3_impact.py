@@ -88,7 +88,9 @@ def block(text, title):
         return []
     found = re.search(rf"^  {title}:\n((?:    .*\n)*)", text, re.MULTILINE)
     assert found, (title, text)
-    return [re.search(r"\[decision/(\w+)\]", line)[1] for line in found[1].splitlines()]
+    names = [re.findall(r"\[decision/(\w+)\]", line) for line in found[1].splitlines()]
+    assert all(names), (title, text)  # every line names its decision
+    return [line[0] for line in names]
 
 
 def test_the_summary_names_the_question_and_each_options_label_before_any_address(base, capsys):
