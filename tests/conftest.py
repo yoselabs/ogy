@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
 
-pytest_plugins = ["tests.v3_protection", "tests.session_timing", "tests.xdist_groups"]
+pytest_plugins = ["tests.v3_protection", "tests.session_timing", "tests.session_basetemp", "tests.xdist_groups"]
 
 
 @pytest.fixture(autouse=True)
