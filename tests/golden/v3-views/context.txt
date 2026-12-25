@@ -1,0 +1,9 @@
+# snapshot: . | format: ogy-v3
+constitution: area/constitution
+  not present
+principles:
+  none
+glossary:
+  term/animal: An animal awaiting placement. (avoid: stock)
+    Entry fingerprint: 8b3083297739f5a5de76943c578a1afd3878c03a1819bf4f13d8bb22509cbe85
+work (counts overlap): hole: 0, to ask: 0, waiting: 0, parked: 0, settled: 0

@@ -11,14 +11,13 @@ from verb_cli import POSITIONAL
 
 from ogy.adapters.command_output import Out, print_findings
 from ogy.adapters.refusals import UsageRefusedError, refusal
-from ogy.adapters.verb_run import execute, locate
+from ogy.adapters.verb_run import EarlierError, execute, load_earlier, locate
 from ogy.check.checks import check as run_checks
 from ogy.check.readiness import Readiness, unbuilt_checks
 from ogy.check.work import computed_work
 from ogy.effective.links import Finding
 from ogy.entries.rules import Rule
-from ogy.storage.git_reader import GitError, SnapshotUsageError
-lazy from ogy.storage.snapshot import Snapshot, load
+lazy from ogy.storage.snapshot import Snapshot
 lazy from ogy.storage.storage import StorageBaseline
 
 __all__ = ["NAME", "Check"]
@@ -31,11 +30,10 @@ def backlog_of(snapshot: Snapshot, since: str) -> frozenset[Finding]:
     if snapshot.storage_root is None:
         raise refusal(2, f"--since {since}: this base has no directory to read at that revision\n")
     try:
-        older = load(snapshot.storage_root, revision=since, repository=snapshot.repository)
-    except (OSError, ValueError, GitError, SnapshotUsageError) as error:
-        raise refusal(2, f"--since {since}: {error}\n") from error
-    if older.errors:
-        raise refusal(2, f"--since {since}: no readable base at that revision: {older.errors[0].text}\n")
+        older = load_earlier(snapshot.storage_root, since, snapshot.repository)
+    except EarlierError as error:
+        reason = f"no readable base at that revision: {error.errors[0].text}" if error.errors else error.detail
+        raise refusal(2, f"--since {since}: {reason}\n") from error
     return frozenset(run_checks(older))
 
 

@@ -1,0 +1,10 @@
+# snapshot: . | format: ogy-v3
+reasons:
+  none
+impact:
+  (direct references only)
+  grounds:
+    none
+  referenced by:
+    none
+  implicit area members: 7

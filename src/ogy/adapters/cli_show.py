@@ -11,14 +11,13 @@ from pydantic import Field
 from verb_cli import POSITIONAL
 
 from ogy.adapters.refusals import UsageRefusedError
-from ogy.adapters.verb_run import PinnedTarget, Target, execute, explicit, locate
+from ogy.adapters.verb_run import EarlierError, PinnedTarget, Target, execute, explicit, load_earlier, locate
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import KINDS, literal_data, record_data
 from ogy.review.review_output import show_review
 from ogy.show import show_readback, show_views
-from ogy.storage.git_reader import GitError, SnapshotUsageError
-from ogy.storage.snapshot import Snapshot, load
 lazy from ogy.adapters.command_output import Out
+lazy from ogy.storage.snapshot import Snapshot
 lazy from ogy.storage.storage import StorageBaseline
 
 __all__ = ["NAME", "Show"]
@@ -65,15 +64,12 @@ def normalize(
 
 def diff_command(out: Out, snapshot: Snapshot, directory: Path, against: str) -> int:
     try:
-        earlier = load(directory, revision=against, repository=snapshot.repository)
-    except SnapshotUsageError as error:
-        out.write(f"{error}\n")
-        return 2
-    except (OSError, ValueError, GitError) as error:
-        out.write(f"revision unavailable: {against}: {error}\n")
-        return 3
-    if earlier.errors:
-        out.write("".join(f"{error.subject}: {error.text}\n" for error in earlier.errors))
+        earlier = load_earlier(directory, against, snapshot.repository)
+    except EarlierError as error:
+        if error.usage:
+            out.write(f"{error.detail}\n")
+            return 2
+        out.write("".join(f"{e.subject}: {e.text}\n" for e in error.errors) or f"revision unavailable: {against}: {error.detail}\n")
         return 3
     out.write(f"# since: {earlier.context.revision}\n" + show_views.diff_view(earlier, snapshot))
     return 0

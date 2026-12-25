@@ -1,0 +1,9 @@
+# snapshot: . | format: ogy-v3
+reasons:
+  pain/abandoned-reservations
+impact:
+  (direct references only)
+  grounds:
+    parameter/hold
+  referenced by:
+    none
