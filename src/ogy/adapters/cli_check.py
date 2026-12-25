@@ -28,6 +28,8 @@ NAME = "check"
 
 def backlog_of(snapshot: Snapshot, since: str) -> frozenset[Finding]:
     """The findings of the same base at revision `since`, computed by the same program."""
+    if snapshot.storage_root is None:
+        raise refusal(2, f"--since {since}: this base has no directory to read at that revision\n")
     try:
         older = load(snapshot.storage_root, revision=since, repository=snapshot.repository)
     except (OSError, ValueError, GitError, SnapshotUsageError) as error:
