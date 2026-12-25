@@ -1,0 +1,18 @@
+kind: decision
+id: resolve-history-fork
+area: writes
+says: When merged branches leave one entry's history in two competing lines, how does the owner pick the line to keep?
+because:
+- pain/agents-collide
+- decision/error-first
+options:
+- id: resolve-command
+  label: Add one resolve command that records the owner's choice of line, keeps the other line uncounted, and refuses a stale choice.
+- id: revert-with-git
+  label: 'Add no command: the owner reverts one side with Git, and ogy only names both sides in its finding.'
+- id: not-now
+  label: 'Not now: a fork stays a finding that says to resolve it first, and nothing is built.'
+proposal:
+  chose: resolve-command
+  why: A fork now arises only when two branches write one entry and are merged. The only way out is a Git revert that discards one side's answers; the check text itself says until resolve exists. A recorded keep loses nothing and names the owner. It is the bigger build (bead ogy-kpd6m), so the smaller path stays a real option.
+  heard: The owner wants one command to pick a side when merged branches leave an entry's history in two competing lines, not an undo by hand.
