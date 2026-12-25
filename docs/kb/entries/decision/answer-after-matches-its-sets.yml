@@ -1,0 +1,19 @@
+kind: decision
+id: answer-after-matches-its-sets
+area: writes
+says: Must the entry state an answer records equal the state before it, changed only by what the chosen option sets?
+because:
+- decision/claims-name-what-was-shown
+- decision/deterministic-first
+- decision/fix-the-class
+options:
+- id: equal-on-set-targets
+  label: Refuse a history whose answer changes anything beyond what the chosen option sets, tested in both history layouts.
+- id: omitted-free
+  label: "Keep today's rule: members the chosen option omits are unconstrained, so an answer may change a field the option never set."
+- id: not-now
+  label: 'Not now: the gap is only written down and history validates as it does today.'
+proposal:
+  chose: equal-on-set-targets
+  why: "Today an answer can change three days into three years on a field its option never set, and history still validates. Checking only set targets keeps design-v3's reason against whole-entry comparison. Close second: omitted-free. Prior art not searched; recalled only."
+  heard: "Found by review of the answer receipts (slice 21): an answer's recorded after-state may differ from before-plus-sets without any refusal. Asks whether it must equal. Not said by the owner as a task."
