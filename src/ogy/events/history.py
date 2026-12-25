@@ -16,7 +16,7 @@ from ogy.entries.identities import collision_key, validate_identity
 from ogy.entries.model import Record, Value, record_data, same_literal, validate_entry
 from ogy.entries.qualified_ids import entry_keys, part_address, retired_keys
 from ogy.events.base_validation import validate_bases
-from ogy.events.history_chain import validate_chains
+from ogy.events.history_chain import loose_observations, validate_chains
 from ogy.events.history_events import content_key, read_event, references, require
 from ogy.events.history_keys import HISTORY_GROUPS
 from ogy.events.history_moves import followed, rewritten_content
@@ -284,8 +284,10 @@ def validate_history(history: History, entries: dict[str, Record], *, forks: dic
 
 
 def validate_order(index: HistoryIndex, closure: dict[str, set[str]], forks: dict[str, tuple[str, ...]] | None) -> None:
+    events = {key: indexed.record for key, indexed in index.events.items()}
     for target, participants in sorted(index.participants.items()):
-        for left, right in combinations(sorted(participants), 2):
+        loose = loose_observations(events, target)
+        for left, right in combinations(sorted(participants - loose), 2):
             if right not in closure[left] and left not in closure[right]:
                 require(forks is not None, f"history conflict: fork for {target}: {left} and {right} need explicit supersession")
                 if forks is not None:

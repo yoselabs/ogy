@@ -247,6 +247,7 @@ def load_locked(
         snapshot.history = history
         snapshot.reserved_ids, snapshot.reserved_parts = reserved, parts
     except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
+        snapshot.forks.clear()  # forks name events of a history that was not kept
         snapshot.errors.append(LoadError("history", str(error)))
     return snapshot
 
