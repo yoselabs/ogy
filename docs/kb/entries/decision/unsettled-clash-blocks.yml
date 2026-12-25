@@ -1,0 +1,19 @@
+kind: decision
+id: unsettled-clash-blocks
+area: writes
+says: What does a clash between two answers stop until it is settled?
+because:
+- decision/answers-that-never-met
+- decision/error-first
+- pain/agents-collide
+options:
+- id: main-and-touched
+  label: It cannot be merged into main, and only the clashing decision and the entries it changed are frozen.
+- id: main-and-all
+  label: It cannot be merged into main, and nothing else changes on that branch until it is settled.
+- id: as-today
+  label: Every write on the branch stops, and nothing keeps the clash out of main.
+proposal:
+  chose: main-and-all
+  why: Today every write stops, but the check passes, so a clash can still reach main. Freezing only what it touches is a later refinement.
+  heard: A clash is a conflict that must be resolved before moving on. Perhaps later only what depends on the decision should be blocked.
