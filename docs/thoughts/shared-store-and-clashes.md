@@ -40,7 +40,9 @@ answered decision in `docs/kb/`. Paraphrases, not quotes.
 | T31 | In a clash, see everything the other answer held, because parts of it may be useful; decide on each change | Answered: `resolve-discarded-line-touches-other-entry` |
 | T32 | Whoever merges second sees both answers and sorts it out in their branch; then it is reviewed | Answered: `answers-that-never-met` |
 | T33 | When a question changes, check again that its answer stands; the same when duplicates are merged | Answered: `resolve-discard-only-answer` |
-| T34 | An unsettled clash must be fixed before moving on, but perhaps only what depends on it should be blocked. Postponing a decision is itself a decision | Open: advice asked from Fable |
+| T34 | An unsettled clash must be fixed before moving on, but perhaps only what depends on it should be blocked. Postponing a decision is itself a decision | Answered: `unsettled-clash-blocks`, strict for now; blocking only what depends on it may come later |
+| T35 | A postponed decision names a date or time; at worst it is asked again after a couple of days, and may be postponed again | Answered: `postponed-comes-back` |
+| T36 | Two different decisions that change one entry do not clash, but if the meaning may change, whoever merges second should confirm that everything still stands | Answered: `writer-retains-live-after-images` |
 
 ## 2. What was measured
 
