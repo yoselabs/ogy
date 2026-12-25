@@ -41,6 +41,20 @@ class Record:
         object.__setattr__(self, "_Record__stored", deepcopy(data) if readonly else data)
         object.__setattr__(self, "_Record__readonly", readonly)
 
+    @classmethod
+    def _shared(cls, data: dict[str, Value], *, readonly: bool) -> Record:
+        """A sub-record of this record's own store: a read-only parent never changes and copies on every way out, so its children may
+        share its parts instead of copying them again."""
+        record = cls.__new__(cls)
+        object.__setattr__(record, "_Record__stored", data)
+        object.__setattr__(record, "_Record__readonly", readonly)
+        return record
+
+    def _part(self, key: str) -> Value:
+        """One key as stored, uncopied: for building children of a record, never for callers."""
+        found = self.__stored.get(key, Unresolved.MISSING) if key not in {"options", "sets"} else Unresolved.MISSING
+        return found if self.__readonly else self.value(key)
+
     @property
     def frozen(self) -> bool:
         """A read-only record never changes, so holders may share it instead of copying it."""
@@ -73,7 +87,7 @@ class Record:
         if key in {"options", "sets"} or key not in self.__stored:
             return Unresolved.MISSING
         found = self.__stored[key]
-        return deepcopy(found) if self.__readonly else found
+        return deepcopy(found) if self.__readonly and isinstance(found, (dict, list)) else found
 
     def has(self, key: str) -> bool:
         return key in self.__stored
@@ -87,7 +101,11 @@ class Record:
 
     def build_options(self) -> tuple[Record, ...]:
         value = self.__stored.get("options", [])
-        return tuple(Record(item, readonly=True) for item in value if isinstance(item, dict)) if isinstance(value, list) else ()
+        if not isinstance(value, list):
+            return ()
+        if self.__readonly:
+            return tuple(Record._shared(item, readonly=True) for item in value if isinstance(item, dict))
+        return tuple(Record(item, readonly=True) for item in value if isinstance(item, dict))
 
     def known(self) -> bool:
         return is_known(self.__stored)
@@ -104,20 +122,19 @@ class Record:
         return [item for item in value if isinstance(item, str)] if isinstance(value, list) else []
 
     def records(self, key: str) -> list[Record]:
-        value = self.value(key)
-        return [Record(item, readonly=self.__readonly) for item in value if isinstance(item, dict)] if isinstance(value, list) else []
+        value = self._part(key)
+        return [self.__child(item) for item in value if isinstance(item, dict)] if isinstance(value, list) else []
 
     def mapping(self, key: str) -> dict[str, Record]:
-        value = self.value(key)
-        return (
-            {name: Record(item, readonly=self.__readonly) for name, item in value.items() if isinstance(item, dict)}
-            if isinstance(value, dict)
-            else {}
-        )
+        value = self._part(key)
+        return {name: self.__child(item) for name, item in value.items() if isinstance(item, dict)} if isinstance(value, dict) else {}
 
     def child(self, key: str) -> Record:
-        value = self.value(key)
-        return Record(value if isinstance(value, dict) else {}, readonly=self.__readonly)
+        value = self._part(key)
+        return self.__child(value if isinstance(value, dict) else {})
+
+    def __child(self, data: dict[str, Value]) -> Record:
+        return Record._shared(data, readonly=True) if self.__readonly else Record(data)
 
     def selected(self, field: str = "proposal") -> list[Record]:
         chosen = self.child(field).value("chose")
