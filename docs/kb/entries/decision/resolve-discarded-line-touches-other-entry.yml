@@ -10,9 +10,11 @@ options:
   label: Revert that entry to the version before the discarded change, and record it in the resolve.
 - id: keep-entry
   label: Keep that entry as the discarded line left it, and record that it was kept on purpose.
+- id: ask-each
+  label: Show both answers with everything each one changed; the owner says for each extra change whether it stays or goes back.
 - id: not-now
   label: 'Not now: resolve keeps refusing until the owner has dealt with that entry by hand.'
 proposal:
-  chose: revert-entry
-  why: Discarding a line should discard what it did; keeping a half of it leaves changes the owner never chose. Keeping stays an option because the entry may be right on its own.
-  heard: 'The owner has not yet ruled what a resolve does with an entry changed by the discarded line that no fork joins: revert it, keep it, or keep refusing.'
+  chose: ask-each
+  why: A test found that ogy refuses to keep either side when the dropped answer also changed something else. A dropped answer can hold a change worth keeping, so neither rule fits every case.
+  heard: The whole context should be available. If a changed limit does not contradict the decision, assess what to do with it; something from the alternative decision may be worth using.

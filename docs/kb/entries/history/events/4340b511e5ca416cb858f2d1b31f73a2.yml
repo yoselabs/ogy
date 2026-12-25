@@ -1,0 +1,107 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator session 2026-12-25
+by: owner
+before:
+  decision/answer-change-returns-removed: 5b6577c23666d8df31f413d80bfa558ce7a6cc4c8c7d0a6d707c536c3802242e
+after:
+  decision/answer-change-returns-removed: 5b6577c23666d8df31f413d80bfa558ce7a6cc4c8c7d0a6d707c536c3802242e
+choice:
+  decision: decision/answer-change-returns-removed
+  option: kept-copy
+said: 'owner: show me the old copy'
+receipt:
+  cards:
+  - decision/revert-reach
+  - decision/answer-change-returns-removed
+  targets: {}
+  effects:
+    decision/revert-reach#preview-undo-reopen: 81aeeffd7e29d814a62f774665ba17035951fb27f851841a46e5677d1aa78656
+    decision/revert-reach#preview-only: 13712645db51011ff629bcb085b7dc486dd2e904428d70b1e486a711da81da77
+    decision/revert-reach#undo-downstream: 953f2cbc9c8b3c6c367fcd56e50c72a043b5da630ea731c64452fa55c5f8dfa9
+    decision/revert-reach#ask-in-steps: 530cb7c4c5f260977b95b4d7a700fdecc4d091520a4d82f587a8e8dc9bcdb8c9
+    decision/revert-reach#not-now: eb1ae4f475b90514c97e8e8ac1e72033b19ddd94633d92dff7f4336cd7f3c450
+    decision/answer-change-returns-removed#same-id: e2d250a446b43b22a68dfb08f03ef93f051caca78ba4b24cfc2917b1d699228b
+    decision/answer-change-returns-removed#new-id: 6e013541d64d8bd50227291ba02ac8eec434f80f6937372473bfa18f43e87701
+    decision/answer-change-returns-removed#kept-copy: 73aa0be6ad8fb6aa064964d30d6c0a2e226cdbe7482354e2d4589b345a8c1b68
+    decision/answer-change-returns-removed#not-now: 1ae4670da1c9a6c15cf7bfac4630b281becee254e29df713d0c97e554aa46322
+  authority:
+    decision/revert-reach:
+      owner: owner
+      grants: {}
+    decision/answer-change-returns-removed:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/revert-reach
+      lines:
+      - '"When a decision is reverted, what happens to what rests on it?"'
+      - '  - "Show everything resting on it, undo its own untouched fields, reopen the rest, including answers given under its permission."'
+      - '  - "Only show everything resting on it."'
+      - '  - "Undo everything downstream."'
+      - '  - "Show everything affected, then ask again about what rests on it directly, going further only where an answer changes." [proposed]'
+      - '  - "Not now: a revert is one new answer, as today."'
+      - '  Why: "Each entry is visited once, so links that run in circles do no harm, and the asking stops where nothing changes. Only the values the decision set itself follow its new answer."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/revert-reach'
+      - '  Common effects: none'
+      - '  Option preview-undo-reopen: "Show everything resting on it, undo its own untouched fields, reopen the rest, including answers given under its permission."'
+      - '    Reviewed option: {"id": "preview-undo-reopen", "label": "Show everything resting on it, undo its own untouched fields, reopen the rest, including answers given under its permission."}'
+      - '    Additional effects: none'
+      - '  Option preview-only: "Only show everything resting on it."'
+      - '    Reviewed option: {"id": "preview-only", "label": "Only show everything resting on it."}'
+      - '    Additional effects: none'
+      - '  Option undo-downstream: "Undo everything downstream."'
+      - '    Reviewed option: {"id": "undo-downstream", "label": "Undo everything downstream."}'
+      - '    Additional effects: none'
+      - '  Option ask-in-steps: "Show everything affected, then ask again about what rests on it directly, going further only where an answer changes." [proposed]'
+      - '    Proposal: {"chose": "ask-in-steps", "heard": "When a decision changes, everything resting on it should be challenged. Nothing needs undoing; show what was affected and ask. How deep to go is unclear when the links form a graph.", "why": "Each entry is visited once, so links that run in circles do no harm, and the asking stops where nothing changes. Only the values the decision set itself follow its new answer."}'
+      - '    Reviewed option: {"id": "ask-in-steps", "label": "Show everything affected, then ask again about what rests on it directly, going further only where an answer changes."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: a revert is one new answer, as today."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: a revert is one new answer, as today."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/rigid-where-checked", "decision/reason-changed-is-work", "pain/agents-collide"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/answer-change-returns-removed
+      lines:
+      - '"When an answer removed an entry or a named part, may changing that answer bring it back?"'
+      - '  - "Yes, under its old id, and only by changing the answer that removed it."'
+      - '  - "Yes, but as a new one with a new id."'
+      - '  - "The change goes through; what was removed stays out, and ogy shows its kept copy, reason and place so a new one can be proposed." [proposed]'
+      - '  - "Not now: the id stays retired, and such a change of answer stays refused."'
+      - '  Why: "History already keeps the full text and the reason of a removal, and the owner ruled earlier that an agent proposes a restore and a person decides. Still missing are the place of removal and a way to show the copy."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/answer-change-returns-removed'
+      - '  Common effects: none'
+      - '  Option same-id: "Yes, under its old id, and only by changing the answer that removed it."'
+      - '    Reviewed option: {"id": "same-id", "label": "Yes, under its old id, and only by changing the answer that removed it."}'
+      - '    Additional effects: none'
+      - '  Option new-id: "Yes, but as a new one with a new id."'
+      - '    Reviewed option: {"id": "new-id", "label": "Yes, but as a new one with a new id."}'
+      - '    Additional effects: none'
+      - '  Option kept-copy: "The change goes through; what was removed stays out, and ogy shows its kept copy, reason and place so a new one can be proposed." [proposed]'
+      - '    Proposal: {"chose": "kept-copy", "heard": "Bringing it back by itself is not needed. It must be possible to recover what was removed, perhaps from the commit or pull request, and then decide together with an AI.", "why": "History already keeps the full text and the reason of a removal, and the owner ruled earlier that an agent proposes a restore and a person decides. Still missing are the place of removal and a way to show the copy."}'
+      - '    Reviewed option: {"id": "kept-copy", "label": "The change goes through; what was removed stays out, and ogy shows its kept copy, reason and place so a new one can be proposed."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: the id stays retired, and such a change of answer stays refused."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: the id stays retired, and such a change of answer stays refused."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/removed-ledger-store", "decision/no-restore-command", "pain/silent-drops"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 6f1b703921c75e4c5bf6cbe321af01239a1d4057e9cca9cbfddb1c9639501ed0
+at: '2026-12-25T19:50:58.890643+00:00'
+binding: 2d352a5d3dc54ba934c0f2f60a4d643202bc4fd847c4f2e22c7787422ec6a030
