@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import partial
 from typing import Annotated, Literal
 lazy from pathlib import Path
 
@@ -48,7 +49,7 @@ def report(before: Snapshot, after: Snapshot) -> list[str]:
         for item in answers
     ]
     kept = {name: str(ref) for name, ref in event.child("after").data.items()}
-    version = lambda name, ref: history.resolve(name, ref, after.entries)  # noqa: E731
+    version = partial(history.resolve, entries=after.entries)
     lines += [f"went back: {change.words()} is undone" for change in set_aside_changes(history.events, discarded, kept, version)]
     cards = {item.child("choice").text("decision") for item in answers}
     if reopened := sorted(cards - {answer.decision for answer in effective_answers(after)}):
