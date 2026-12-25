@@ -142,7 +142,7 @@ def test_preview_refuses_second_answer_placement_like_writer(tmp_path):
     written = save(root, baseline, batch, events={"second": event})
     assert not written.can_save, written.findings
     assert not preview.can_save, preview.findings
-    assert any("area cannot be written through sets" in finding.text for finding in preview.findings), preview.findings
+    assert any("answer changes more than its option sets" in finding.text for finding in preview.findings), preview.findings
 
 
 def test_preview_refuses_incoming_creation_over_authored_value_like_writer(tmp_path):

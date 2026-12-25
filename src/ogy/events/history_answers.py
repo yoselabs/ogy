@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import cast
 
-from ogy.entries.model import EffectiveAnswer, Record, Supersession
+from ogy.entries.model import EffectiveAnswer, Record, Supersession, Value
 from ogy.entries.records import thaw_value
 from ogy.events.history_events import references, require
 lazy from ogy.events.history import History
@@ -55,3 +55,23 @@ def validate_effects(history: History, event: Record, option: Record, entries: d
             if isinstance(ref, str) and isinstance(patch, dict):
                 recorded = Record(history.resolve(target, ref, entries))
                 require(recorded.patched(Record(patch)) == recorded, f"answer effect contradicts recorded result: {target}")
+
+    require_only_set_changes(history, event, effects, after, entries)
+
+
+def require_only_set_changes(history: History, event: Record, effects: object, after: dict[str, Value], entries: dict[str, Record]) -> None:
+    """An answer changes what its option sets, its own decision and what it supersedes; nothing else (answer-after-matches-its-sets)."""
+    before = references(event.value("before"))
+    sets = effects if isinstance(effects, dict) else {}
+    supersedes = event.records("supersedes")
+    allowed = {*sets, event.child("choice").text("decision"), *(item.text("target") for item in supersedes)}
+    for target in sorted({*before, *after}):
+        if target not in entries and target not in sets:
+            continue  # a set rule withdrawn later left the option's sets; the history keeps what the answer then changed
+        changed = before.get(target) != after.get(target)
+        require(not changed or target in allowed, f"answer changes more than its option sets: {target}")
+        patch, was, now = sets.get(target), before.get(target), after.get(target)
+        if supersedes or not isinstance(patch, dict) or not isinstance(was, str) or not isinstance(now, str):
+            continue
+        expected = Record(history.resolve(target, was, entries)).patched(Record(patch))
+        require(expected == Record(history.resolve(target, now, entries)), f"answer changes more than its option sets: {target}")
