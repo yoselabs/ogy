@@ -1,0 +1,18 @@
+kind: decision
+id: resolve-discarded-line-touches-other-entry
+area: writes
+says: When the line a resolve discards also changed an entry that no fork joins, what should resolve do with that entry?
+because:
+- decision/resolve-history-fork
+- pain/agents-collide
+options:
+- id: revert-entry
+  label: Revert that entry to the version before the discarded change, and record it in the resolve.
+- id: keep-entry
+  label: Keep that entry as the discarded line left it, and record that it was kept on purpose.
+- id: not-now
+  label: 'Not now: resolve keeps refusing until the owner has dealt with that entry by hand.'
+proposal:
+  chose: revert-entry
+  why: Discarding a line should discard what it did; keeping a half of it leaves changes the owner never chose. Keeping stays an option because the entry may be right on its own.
+  heard: 'The owner has not yet ruled what a resolve does with an entry changed by the discarded line that no fork joins: revert it, keep it, or keep refusing.'
