@@ -16,7 +16,7 @@ from ogy.events.history_events import require
 from ogy.review.impact import open_rows
 from ogy.review.impact_words import to_confirm
 from ogy.review.review_cards import review_cards
-from ogy.review.review_history import review_selection
+from ogy.review.review_history import review_base, review_selection
 from ogy.review.review_output import render_review
 lazy from ogy.adapters.command_output import Out
 lazy from ogy.entries.values import Value
@@ -30,13 +30,13 @@ NAME = "review"
 
 def review(out: Out, snapshot: Snapshot, shown: Snapshot, cards: list[str] | None, *, everything: bool, fills: str | None) -> int:
     addresses = cards
-    if addresses is None:
-        addresses = (
-            sorted(address for address, entry in snapshot.entries.items() if entry.text("kind") == "decision")
-            if everything
-            else review_selection(snapshot)
-        )
-    rows = open_rows(snapshot) if cards is None and not everything else {}
+    rows: dict[str, str] = {}
+    if addresses is None and everything:
+        addresses = sorted(address for address, entry in snapshot.entries.items() if entry.text("kind") == "decision")
+    elif addresses is None:
+        base = review_base(snapshot)
+        addresses = review_selection(snapshot, base)
+        rows = open_rows(snapshot, base, addresses)
     if rows:  # said above the cards, outside what the display fingerprint covers
         out.write("\n".join([*to_confirm(snapshot, rows), f"  each card: ogy review --cards {' '.join(rows)}"]) + "\n")
     if not addresses:

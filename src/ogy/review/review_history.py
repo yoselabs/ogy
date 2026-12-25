@@ -197,8 +197,8 @@ def reason_only_change(snapshot: Snapshot, event: Record, target: str, expected_
     return fingerprint(restored) == expected_ref
 
 
-def review_selection(snapshot: Snapshot) -> tuple[str, ...]:
-    base = review_base(snapshot)
+def review_selection(snapshot: Snapshot, base: ReviewBase | None = None) -> tuple[str, ...]:
+    base = base or review_base(snapshot)
     return tuple(
         address
         for address, entry in sorted(snapshot.entries.items())

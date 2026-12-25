@@ -16,7 +16,7 @@ from ogy.entries.values import same_literal
 from ogy.review import impact_words as words
 from ogy.review.inspections import binding_value
 from ogy.review.review_dependencies import retained_targets, set_effects
-from ogy.review.review_history import ReviewBase, changed_cards, permission_changes, permission_source, recorded_changes, review_base
+from ogy.review.review_history import ReviewBase, permission_changes, permission_source, recorded_changes, review_base
 
 if TYPE_CHECKING:
     from ogy.entries.model import EffectiveAnswer, Record, Value
@@ -158,11 +158,14 @@ def effects_of(decisions: dict[str, Record]) -> tuple[dict[str, set[str]], set[s
     return setters, content
 
 
-def open_rows(snapshot: Snapshot) -> dict[str, str]:
-    """The answered decisions `check` says to ask again, each with why: its two kinds of row, from the same functions."""
-    base = review_base(snapshot)
+def open_rows(snapshot: Snapshot, base: ReviewBase, selection: tuple[str, ...]) -> dict[str, str]:
+    """The answered decisions `check` says to ask again, each with why: its two kinds of row, from the same functions.
+
+    `selection` is review's own (`review_selection`): every reopened card is in it, so no other card is compared again."""
     changes = reason_changes(snapshot, base.answers)
-    reopened = {address: recorded_changes(snapshot, address, base) for address in changed_cards(snapshot)}
+    answered = {answer.decision for answer in base.answers}
+    compared = {address: recorded_changes(snapshot, address, base) for address in selection if address in answered}
+    reopened = {address: reasons for address, reasons in compared.items() if reasons}
     return {
         address: words.why(snapshot, [c for c in changes if c.decision == address], reopened.get(address, ()))
         for address in sorted({c.decision for c in changes} | reopened.keys())
