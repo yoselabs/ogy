@@ -25,20 +25,49 @@ def chain_parents(events: Mapping[str, Record], event: Record, target: str) -> l
     return parents
 
 
+def observation(event: Record, target: str) -> bool:
+    """An event that restates the target without changing it (a confirmation or a pending answer) adds no content."""
+    before, after = event.child("before").value(target), event.child("after").value(target)
+    return isinstance(before, str) and before == after
+
+
 def chain_shape(events: Mapping[str, Record], target: str) -> tuple[dict[str, Record], set[str], set[str], set[str]]:
-    nodes = {key: event for key, event in events.items() if target in event.child("base").data}
+    """Chain members, roots, tips and competing siblings; an observation that nothing follows hangs off the chain without forking it."""
+    based = {key: event for key, event in events.items() if target in event.child("base").data}
+    parents = {key: chain_parents(events, event, target) for key, event in based.items()}
+    for key, edges in parents.items():
+        require(len(edges) <= 1, f"history conflict: fork for {target}: multiple predecessors in {key}")
+    followed = {parent for edges in parents.values() for parent in edges}
+    hanging = {key for key, event in based.items() if parents[key] and key not in followed and observation(event, target)}
+    nodes = {key: event for key, event in based.items() if key not in hanging}
     successors: dict[str, set[str]] = {}
     roots = set()
-    for key, event in nodes.items():
-        parents = chain_parents(events, event, target)
-        require(len(parents) <= 1, f"history conflict: fork for {target}: multiple predecessors in {key}")
-        if not parents:
+    for key in nodes:
+        if not parents[key]:
             roots.add(key)
-        for parent in parents:
+        for parent in parents[key]:
             require(parent in nodes and parent != key, f"invalid follows reference {parent} for {target}")
             successors.setdefault(parent, set()).add(key)
     competing = {key for children in successors.values() if len(children) > 1 for key in children}
     return nodes, roots, nodes.keys() - successors.keys(), competing
+
+
+def loose_observations(events: Mapping[str, Record], target: str) -> set[str]:
+    """Observations written beside the chain, not in it: unordered with the rest by design, never a competing successor.
+
+    One that hangs off the chain as a leaf is based; one written before the first base saw the state the root started from."""
+    nodes, roots, _, _ = chain_shape(events, target)
+    hanging = {key for key, event in events.items() if target in event.child("base").data and key not in nodes}
+    started = {events[key].child("before").value(target) for key in roots}
+    unbased = {
+        key
+        for key, event in events.items()
+        if target in event.child("before").data
+        and target not in event.child("base").data
+        and observation(event, target)
+        and event.child("before").value(target) in started
+    }
+    return hanging | unbased
 
 
 def head(events: Mapping[str, Record], target: str) -> tuple[str, Value] | None:
@@ -72,6 +101,7 @@ def validate_chains(events: Mapping[str, Record], closure: dict[str, set[str]], 
             if competing:
                 forks[target] = tuple(sorted({*forks.get(target, ()), *competing}))
         roots = [key for key, event in events.items() if target in event.child("base").data and not chain_parents(events, event, target)]
+        loose = loose_observations(events, target)
         for key, event in events.items():
-            if target in event.child("before").data and target not in event.child("base").data:
+            if key not in loose and target in event.child("before").data and target not in event.child("base").data:
                 require(all(root in closure[key] for root in roots), f"based target {target} is missing its base in {key}")

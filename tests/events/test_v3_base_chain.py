@@ -188,9 +188,9 @@ def test_pending_omit_follows_head_without_changing_base(tmp_path):
     assert result.can_save, result.findings
     loaded = load(root)
     current, value = stored(root)
-    event = loaded.history.events[current]
-    assert current != previous and same_literal(value, base)
-    assert event.text("condition") == "pending"
+    # The observation hangs off the head instead of becoming it, so a concurrent edit of the head does not fork.
+    assert current == previous and same_literal(value, base)
+    (event,) = (e for e in loaded.history.events.values() if e.text("condition") == "pending")
     follows = event.value("follows")
     assert isinstance(follows, list) and {"event": previous, "target": TARGET} in follows
 
