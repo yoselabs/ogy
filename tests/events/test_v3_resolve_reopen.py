@@ -294,8 +294,8 @@ def settled(tmp_path, key):
     after = load(copy)
     assert not after.errors and not after.forks
     entry = after.entries[TARGET]
-    facts = entry.child("facts").data
-    return entry.text("says"), facts.get("size", {}).get("says"), len(after.history.set_aside - before)
+    size = entry.child("facts").child("size").text("says") or None
+    return entry.text("says"), size, len(after.history.set_aside - before)
 
 
 def outcomes(root, tmp_path):
