@@ -1,0 +1,17 @@
+kind: decision
+id: preview-lists-reopened-cards
+area: checks
+says: Does the preview of a write list the answered cards that write would reopen, before it is saved?
+because:
+- pain/flooded-with-questions
+options:
+- id: list-reopened
+  label: 'Yes: the preview prints each answered card the batch would reopen and the member that does it, and the write still happens.'
+- id: refuse-reopening
+  label: A batch that would reopen an answered card is refused unless it names each card it may reopen.
+- id: not-now
+  label: 'Not now: a lane runs the review after each batch and counts, as today.'
+proposal:
+  chose: list-reopened
+  heard: 'Ledger 111 and 114: repairing citations through put reopened 41 owner cards that nothing showed beforehand.'
+  why: A program can compute the reopened set, because the review state is already computed, so a reader need not find it by running review after the write (deterministic-first). It adds no field and asks the owner nothing new; only the preview prints more. Refusal would block edits that rightly reopen a card, so the print comes first. Proposed by the agent; the owner has not answered.

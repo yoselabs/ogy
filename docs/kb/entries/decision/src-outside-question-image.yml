@@ -1,0 +1,17 @@
+kind: decision
+id: src-outside-question-image
+area: checks
+says: Does a changed code citation on a decision reopen its answered card, or is it outside the question?
+because:
+- pain/flooded-with-questions
+options:
+- id: src-leaves-image
+  label: 'It is outside the question: a citation says where a rule is built, not what it asks, so a change never reopens a card.'
+- id: src-stays
+  label: 'As today: a changed citation reopens the card, since the owner answered the entry as it stood.'
+- id: not-now
+  label: 'Not now: lanes count the cards a repair reopens and accept them.'
+proposal:
+  chose: src-leaves-image
+  heard: 'Ledger 114: 41 of 64 reopened cards came from repairing dead citations on 5 entries.'
+  why: The owner answers a question and its options; where the code lives is not part of them, the same reason a reason (because) and a proposal are outside the image. A citation repair is then silent for the owner. Needs a test that changing a citation leaves an answered card closed, like the one for because. Proposed by the agent; the owner has not answered.
