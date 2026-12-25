@@ -72,7 +72,7 @@ def assert_settled(root, capsys, *, dropped):
         assert "Display fingerprint" in capsys.readouterr().out
         assert run(["review", str(root)]) == 0
         assert decision in capsys.readouterr().out  # waiting for the owner again
-        assert choose(root, "omit", decision=decision).can_save  # an option that sets nothing fits whatever was kept
+        assert choose(root, "omit", decision=decision).can_save  # an option that sets the held field again is refused as any other is
         assert decision in answered(root)
     edit(root, {"facts": {"age": {"says": "Age in years."}}})
     assert not load(root).forks
@@ -283,36 +283,65 @@ def leaving(root, value):
             yield key
 
 
-def settles_by(root, value, tmp_path):
-    for number, key in enumerate(leaving(root, value)):
-        copytree(tmp_path, tmp_path.parent / f"{tmp_path.name}-{number}")
-        copy = tmp_path.parent / f"{tmp_path.name}-{number}" / "entries"
-        if keep(copy, key).can_save:
-            assert says(copy) == value
-            assert not load(copy).forks
-            return True
-    return False
+def settled(tmp_path, key):
+    """Resolve a copy of the repository by `key`: what the entry then says and how many events were set aside, or None."""
+    name = f"{tmp_path.name}-{key}"
+    copytree(tmp_path, tmp_path.parent / name)
+    copy = tmp_path.parent / name / "entries"
+    before = load(copy).history.set_aside
+    if not keep(copy, key).can_save:
+        return None
+    after = load(copy)
+    assert not after.errors and not after.forks
+    entry = after.entries[TARGET]
+    facts = entry.child("facts").data
+    return entry.text("says"), facts.get("size", {}).get("says"), len(after.history.set_aside - before)
+
+
+def outcomes(root, tmp_path):
+    """What each event of the fork leaves when kept, without the events that are no competing tip."""
+    found = (settled(tmp_path, key) for key in load(root).forks[TARGET])
+    return sorted((item for item in found if item), key=str)
+
+
+def size(text):
+    return lambda root: edit(root, {"facts": {"size": {"says": text}}})
 
 
 @pytest.mark.parametrize("value", ["E.", "F."])
 def test_two_rewrites_after_one_unjoined_merge_end_by_either(tmp_path, value):
     root = base(tmp_path)
-    assert not merged(tmp_path, lambda r: edit(r, {"says": "One."}), lambda r: edit(r, {"facts": {"size": {"says": "Size."}}}))
+    assert not merged(tmp_path, lambda r: edit(r, {"says": "One."}), size("Size."))
     branch(tmp_path, "erin", "alice~1", merge="bob", write=lambda r: edit(r, {"says": "E."}))
     branch(tmp_path, "frank", "bob", merge="alice~1", write=lambda r: edit(r, {"says": "F."}))
     join(tmp_path, "erin", "frank")
-    assert settles_by(root, value, tmp_path)
+    assert [item for item in outcomes(root, tmp_path) if item[0] == value] == [(value, "Size.", 1)]  # only the other rewrite goes
+
+
+def test_a_third_rewrite_from_the_base_settles_only_with_a_loss(tmp_path):
+    """Keeping any tip drops a field nobody else wrote: one line stays whole (ogy-9x9wu)."""
+    root = base(tmp_path)
+    assert not merged(tmp_path, lambda r: edit(r, {"says": "One."}), size("Size."))
+    branch(tmp_path, "ivy", "alice~1", merge="bob")
+    branch(tmp_path, "jon", "main", write=size("J."))
+    join(tmp_path, "ivy", "jon")
+    assert outcomes(root, tmp_path) == [
+        ("Animal.", "J.", 2),  # jon's line: alice's "One." and bob's size are set aside
+        ("Animal.", "Size.", 2),
+        ("One.", None, 2),
+    ]
 
 
 @pytest.mark.parametrize("value", ["A.", "B."])
-def test_a_settlement_merged_by_the_side_that_lost_and_wrote_on_ends_by_either(tmp_path, value):
+def test_a_settlement_merged_by_the_side_that_lost_and_wrote_on_ends_by_either_with_a_loss(tmp_path, value):
     root = base(tmp_path)
     assert merged(tmp_path, lambda r: edit(r, {"says": "A."}), lambda r: edit(r, {"says": "B."}))
     run_git_ours(tmp_path)
     assert keep(root, next(leaving(root, "A."))).can_save
     commit(tmp_path, "settled")
     run_git(tmp_path, "checkout", "-q", "bob", ambient=os.environ)
-    edit(root, {"facts": {"size": {"says": "Size."}}})
+    size("Size.")(root)
     commit(tmp_path, "bob writes on")
     join(tmp_path, "bob", "alice")
-    assert settles_by(root, value, tmp_path)
+    expected = {"A.": ("A.", None, 1), "B.": ("B.", "Size.", 2)}  # keeping the settlement drops bob's later size
+    assert [item for item in outcomes(root, tmp_path) if item[0] == value] == [expected[value]]
