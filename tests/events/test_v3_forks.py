@@ -1,6 +1,5 @@
 """Merged session histories remain readable and refuse every ordinary write (ogy-fbnnc)."""
 
-import re
 from pathlib import Path
 from shutil import copytree
 from types import SimpleNamespace
@@ -91,9 +90,9 @@ def test_merged_forks_are_readable_and_writes_refuse(tmp_path, variant, capsys):
     assert not display.history_backed
     with pytest.raises(ValueError, match="receipt displays require durable history"):
         build_receipt(display)
-    assert "history-fork" in computed_work(snapshot, findings).render()
+    assert "history-fork" not in computed_work(snapshot, findings).render()
     if variant != "successors":
-        assert "forked" in readback_view(snapshot)
+        assert "in a clash" in readback_view(snapshot)
     for arguments in (
         ["show", TARGET, str(root)],
         ["show", str(root), "--view", "context"],
@@ -102,7 +101,7 @@ def test_merged_forks_are_readable_and_writes_refuse(tmp_path, variant, capsys):
         ["review", str(root)],
     ):
         assert run(arguments) == 0, capsys.readouterr().out
-        assert re.search("clash|forked", capsys.readouterr().out)
+        assert "clash" in capsys.readouterr().out
     # The commit hook and the gate run plain check: a fork fails them, while every read above still works.
     assert run(["check", str(root)]) == 1
     assert "clash on" in capsys.readouterr().out

@@ -103,6 +103,7 @@ def execute(
     baseline: bool = False,
     unbuilt: str = "",
     hint: str = "",
+    clash_notice: bool = True,
 ) -> verbs.Outcome:
     """Read the snapshot the target names, run `body` on it and answer what it wrote with its exit code.
 
@@ -132,7 +133,7 @@ def execute(
         )
         raise refusal(3, out.text() + unbuilt)
     out.write(snapshot.context.header())
-    if snapshot.forks:
+    if snapshot.forks and clash_notice:
         out.write(f"{len(snapshot.forks)} {'clash' if len(snapshot.forks) == 1 else 'clashes'}: see check\n")
     return answer(out, body(out, snapshot, read), hint)
 

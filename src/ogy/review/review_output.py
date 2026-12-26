@@ -25,7 +25,7 @@ def show_review(snapshot: Snapshot, address: str) -> dict[str, Value]:
     conflict: dict[str, Value] = (
         {
             "state": "unanswered [clash]",
-            "forks": list(fork_lines(snapshot)),
+            "clash": list(fork_lines(snapshot)),
             "competing": {key: record_data(snapshot.history.events[key]) for key in sorted(implicated(snapshot)[1])},
         }
         if address in implicated(snapshot)[0]

@@ -97,13 +97,13 @@ def answered(root, capsys, decision: str, *arguments: str, said: str, name: str 
     assert run([*command, "--name", name]) == 0, capsys.readouterr()
 
 
-def printed(repo, capsys, *arguments: str) -> str:
+def printed(repo, capsys, *arguments: str, keep_days: bool = False) -> str:
     """The command's screen, with what differs between runs replaced: the day, the time and the fingerprint."""
     capsys.readouterr()
     run(["resolve", str(repo / "entries"), *arguments])
     shown = capsys.readouterr().out
-    shown = shown.split("\n", 2)[2] if shown.startswith("# snapshot") else shown
-    shown = re.sub(r"\b\d{1,2} [A-Z][a-z]{2}\b", "DAY", shown)
+    shown = re.sub(r"\A# snapshot.*\n(\d+ clash(es)?: see check\n)?", "", shown)
+    shown = shown if keep_days else re.sub(r"\b\d{1,2} [A-Z][a-z]{2}\b", "DAY", shown)
     shown = re.sub(r"(?<=seen: )\w+", "SEEN", shown)
     return shown.replace(str(repo / "entries"), "KB")
 
@@ -121,7 +121,7 @@ Nothing is written yet. To write it: ogy resolve KB --file <file>, with this in 
   by: owner
   where: <session>
   choices:
-    - {choice: "1", option: a, said: <the owner's words>}   # one line per question answered
+    - {choice: "1", option: a, said: "<the owner's words>"}   # one line per question answered
 """
 
 
@@ -143,7 +143,7 @@ Which one counts?
 
 2 of 2, asked only if 1 is a or c.
 "Support lead" no longer counts. It had set the refund limit to 100; before it was 50.
-  a. Keep 100
+  a. Keep 100   "Who approves refunds?" will be asked again, if 1 is a
   b. Back to 50
 """
         + HOW
@@ -153,6 +153,7 @@ Which one counts?
         == """Settled, 2 choices.
   Who approves refunds? Manager (Alice). Bob's answer stays in the history, not counted.
   Refund limit: 100 usd. The history shows: kept by Carol, taken from Bob's answer "Support lead".
+  Open again: "Who approves refunds?" What it rests on changed since Alice answered "Manager".
 Next: git add the entries and git commit, then ogy review.
 """
     )
@@ -232,13 +233,16 @@ def test_a_postponement_without_an_option_says_so_on_every_screen(shop, capsys):
     answered(root, capsys, "approver", "--until", until, said="later")
     committed(shop, "Bob")
     words = f"postponed until {until}T00:00:00+00:00, no option named"
+    day = datetime.fromisoformat(until)
+    year = "" if day.year == datetime.now(UTC).year else f" {day.year}"
     for arguments in (["show", "--view", "readback"], ["check"], ["find"]):
         capsys.readouterr()
         run([*arguments, str(root), *(["decision/approver"] if arguments == ["find"] else [])])
         shown = capsys.readouterr().out
         assert words.removeprefix("postponed ") in shown and "no option named" in shown, (arguments, shown)
     merge(shop, "bob", "alice")
-    assert words in printed(shop, capsys)
+    shown = printed(shop, capsys, keep_days=True)
+    assert f"postponed until {day.day} {day:%b}{year}, no option named" in shown, shown
 
 
 def test_two_settlements_merged_say_whether_each_answer_counts(shop, capsys):

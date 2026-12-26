@@ -4,37 +4,45 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from datetime import datetime, time, timedelta
 from typing import TYPE_CHECKING
 
-from ogy.effective.postponement import postponed_words
+from ogy.effective.postponement import now, postponed_words
 from ogy.entries.values import Value, is_missing
 from ogy.events.history_writes import is_answer
 from ogy.events.speaker import made_by, made_on, person
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Iterable, Mapping
 
     from ogy.entries.fields import Path
     from ogy.entries.model import Record
     from ogy.storage.snapshot import Snapshot
 
 OPERATIONS = {"put": "edit", "remove": "removal", "resolve": "settlement"}
+NAME_WORDS = 3
 
 
 def entry_title(address: str) -> str:
     return address.rsplit("/", 1)[-1].replace("-", " ").capitalize()
 
 
-def field_title(address: str, path: Path) -> str:
-    """The entry's name; a field other than the value is named after it."""
-    if path in {(), ("value",)}:
-        return entry_title(address)
-    return f"{entry_title(address)}, {' / '.join('description' if name == 'says' else name for name in path)}"
+def short_name(says: str) -> str:
+    """A description that is only a name ("Refund limit.") is what the entry is called; a sentence is not."""
+    words = says.strip().removesuffix(".").split()
+    if words[:1] and words[0].lower() in {"a", "an", "the"}:
+        words = words[1:]
+    name = " ".join(words)
+    return name[:1].upper() + name[1:] if 0 < len(words) <= NAME_WORDS and not set(name) & set(",;:.!?") else ""
 
 
-def the_field(address: str, path: Path) -> str:
-    title = field_title(address, path)
-    return f"the {title[0].lower()}{title[1:]}"
+def short_date(text: str) -> str:
+    """ "27 Dec", with the year only when it is another one and the time only when it is not midnight."""
+    at = datetime.fromisoformat(text)
+    day = f"{at.day} {at:%b}" + ("" if at.year == now().year else f" {at.year}")
+    if at.time() == time(0):
+        return day
+    return f"{day} {at:%H:%M}" + ("" if at.utcoffset() in {None, timedelta(0)} else f"{at:%:z}")
 
 
 def value_words(value: Value) -> str:
@@ -61,6 +69,28 @@ class Telling:
     def event(self, key: str) -> Record:
         return self.snapshot.history.events[key]
 
+    def in_order(self, keys: Iterable[str]) -> list[str]:
+        """Oldest first."""
+        return sorted(keys, key=lambda key: (self.event(key).text("at"), key))
+
+    def title(self, address: str, path: Path) -> str:
+        """The entry's name; a field other than the value is named after it."""
+        entry = self.snapshot.entries.get(address)
+        # A description that is itself in question names nothing.
+        named = short_name(entry.text("says")) if entry is not None and path[:1] != ("says",) and entry.has("says") else ""
+        name = named or entry_title(address)
+        if path in {(), ("value",)}:
+            return name
+        return f"{name}, {' / '.join('description' if part == 'says' else part for part in path)}"
+
+    def the(self, address: str, path: Path) -> str:
+        title = self.title(address, path)
+        return f"the {title[0].lower()}{title[1:]}"
+
+    def postponed(self, event: Record) -> str:
+        words = postponed_words(event)
+        return words.replace(event.text("until"), short_date(event.text("until"))) if event.has("until") else words
+
     def name(self, key: str) -> str:
         return made_by(self.event(key), self.authors.get(key))
 
@@ -80,13 +110,13 @@ class Telling:
         event = self.event(key)
         choice = event.child("choice")
         if not choice.text("option"):
-            return postponed_words(event)
+            return self.postponed(event)
         chosen = self.snapshot.history.reviewed_option(event, self.snapshot.entries)
         words = " ".join((chosen.text("label") or chosen.text("says") or choice.text("option")).split())
         fills = choice.value("fills")
         if isinstance(fills, dict) and fills:
             words += f" with {', '.join(f'{name} {value_words(value)}' for name, value in fills.items())}"
-        return f"{words}, {postponed_words(event)}" if event.text("condition") == "pending" else words
+        return f"{words}, {self.postponed(event)}" if event.text("condition") == "pending" else words
 
     def answered(self, key: str) -> str:
         """Whose answer it is, to start a sentence with."""

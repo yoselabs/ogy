@@ -10,13 +10,14 @@ from string import ascii_lowercase
 from typing import TYPE_CHECKING
 
 from ogy.entries.fields import changed_values
-from ogy.entries.model import same_literal
+from ogy.entries.model import literal_data, same_literal
 from ogy.entries.values import Unresolved, Value, is_missing
 from ogy.events.history_events import require
 from ogy.events.history_merge import applied, aside_within, common_to, competing, fold, structural, touching, with_history
 from ogy.events.history_writes import (
     CARD,
     at,
+    card_value,
     choices_of,
     event_writes,
     field_path,
@@ -44,6 +45,11 @@ class Option:
     set_aside: tuple[str, ...]  # what choosing it sets aside, for this field only
     as_before: bool = False
     stays: bool = False
+    also: tuple[str, ...] = ()  # later answers that said the same: one letter; the first alone counts, a card has one answer
+
+    @property
+    def said_by(self) -> tuple[str, ...]:
+        return (*self.events, *self.also)
 
 
 @dataclass(frozen=True)
@@ -149,6 +155,34 @@ def before_aside(ledger: Ledger, target: str, path: Path, history: Collection[st
     return found
 
 
+def carried(ledger: Ledger, key: str) -> list[tuple[str, Path, str]]:
+    """What the answer set beside itself, to tell whether two same answers also did the same."""
+    found = []
+    for target in sorted(ledger.events[key].child("before").data):
+        for path in carried_paths(ledger, key, target):
+            value = at(ledger.version(key, target, "after"), path)
+            found.append((target, path, "" if is_missing(value) else json.dumps(literal_data(value), sort_keys=True)))
+    return found
+
+
+def one_letter(ledger: Ledger, options: list[Option]) -> list[Option]:
+    """The same answer given again is offered once, as the first one, with the others named beside it."""
+    found: list[tuple[Value, list[tuple[str, Path, str]], Option]] = []
+    for option in options:
+        # An option with nobody behind it (a settlement left the card open) is like no other.
+        value = card_value(ledger.events[option.events[0]]) if option.events else None
+        did = carried(ledger, option.events[0]) if option.events else []
+        same = next(
+            (index for index, (held, done, _) in enumerate(found) if value is not None and same_literal(held, value) and done == did), None
+        )
+        if same is None:
+            found.append((value, did, option))
+        else:
+            first = found[same][2]
+            found[same] = (value, did, replace(first, also=(*first.also, *option.events)))
+    return [option for _, _, option in found]
+
+
 def question(ledger: Ledger, target: str, group: list[Write]) -> Choice:
     path = min((write.path for write in group), key=len)
     values = written_values(ledger, target, path, group)
@@ -167,6 +201,8 @@ def question(ledger: Ledger, target: str, group: list[Write]) -> Choice:
         kept = with_history(ledger, holders) if holders else set()
         options.append(Option(value, tuple(sorted(holders)), tuple(sorted((wrote - kept) | (settled - holders)))))
     options.sort(key=lambda option: [(ledger.events[name].text("at"), name) for name in option.events])
+    if path == CARD:
+        options = one_letter(ledger, options)
     gone = wrote | settled
     before = Unresolved.MISSING
     if path != CARD:
@@ -282,14 +318,14 @@ def following(choice: Choice, cards: Collection[Choice]) -> Choice:
     """A field that only the rival answers to one card set follows the answer picked: two questions could contradict each other."""
     if choice.path == CARD:
         return choice
-    holders = {name for _, option in choice.options for name in option.events}
+    holders = {name for _, option in choice.options for name in option.said_by}
     back = next((name for name, option in choice.options if option.as_before), None)
     for card in cards:
-        if not holders <= {name for _, option in card.options for name in option.events}:
+        if not holders <= {name for _, option in card.options for name in option.said_by}:
             continue
         tied = []
         for name, option in card.options:
-            matches = [own for own, held in choice.options if set(held.events) & set(option.events)] or ([back] if back else [])
+            matches = [own for own, held in choice.options if set(held.said_by) & set(option.said_by)] or ([back] if back else [])
             if len(matches) != 1:
                 break
             tied.append((card.id, name, matches[0]))

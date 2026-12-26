@@ -10,7 +10,8 @@ import verbs
 from pydantic import Field
 from verb_cli import POSITIONAL
 
-from ogy.adapters.clash_screens import asked, settled
+from ogy.adapters.clash_report import settled
+from ogy.adapters.clash_screens import asked
 from ogy.adapters.clash_words import Telling
 from ogy.adapters.command_output import Out, read_batch
 from ogy.adapters.refusals import UsageRefusedError
@@ -86,4 +87,5 @@ class Resolve:
             del baseline
             return show(out, snapshot, str(directory)) if batch is None else settle(out, snapshot, where_to, batch, name)
 
-        return execute(shared, where_to, run)
+        # A file settles every clash at once, so the line that counts the ones just settled would be untrue.
+        return execute(shared, where_to, run, clash_notice=batch is None)

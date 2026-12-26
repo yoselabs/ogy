@@ -15,6 +15,7 @@ from ogy.effective.postponement import not_yet_due, postponements
 from ogy.entries.field_fills import bind_options
 from ogy.entries.model import ShapeError
 from ogy.entries.records import thaw_value
+from ogy.entries.rules import Rule
 from ogy.entries.values import is_known, same_literal
 
 if TYPE_CHECKING:
@@ -50,7 +51,9 @@ class WorkItem:
         if party == "agent" and self.finding and self.finding.check in {"C4a", "C4b"}:
             party = "agent research"
         action = f" | {party}: {self.finding.next_action}" if self.finding else ""
-        detail = f" | {self.finding.variant.value} {self.finding.field_path}" if self.finding else ""
+        # A clash is said in words; the name of the rule behind it tells a person nothing.
+        named = self.finding and self.finding.variant != Rule.HISTORY_FORK
+        detail = f" | {self.finding.variant.value} {self.finding.field_path}" if self.finding and named else ""
         agreed = subject_agreement(snapshot, self.subject) if snapshot is not None else ""
         note = f" | {self.note}" if self.note else ""
         return f"{self.subject}: {labels or 'separate claim'}{detail}{action}{note}{agreed}"
