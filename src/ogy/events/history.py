@@ -358,9 +358,9 @@ def validate_retirements(history: History, entries: dict[str, Record], index: Hi
                 presence.setdefault(identity, set()).add((key, True))
     require_absences(index, {identity for scope, identity in retirements if scope == "entries"})
     for identity, retired in sorted(retirements.items()):
-        returns = legal_returns(history, entries, identity)
         for event, in_after in sorted(presence[identity]):
             for removed in sorted(retired):
+                returns = legal_returns(history, entries, identity, removed)
                 # A part's removal is a field of one entry: a line that never saw it resurrects nothing, and the two merge or fork.
                 apart = identity[0] != "entries" and event not in closure[removed]
                 back = any(v in closure[removed] and (event == v or event in closure[v]) for v in returns)

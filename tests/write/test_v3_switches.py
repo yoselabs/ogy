@@ -621,7 +621,9 @@ KEPT = [("removes-entry", FLOW, "The desk lends a pet."), ("removes-part", f"{TE
 def test_show_prints_the_kept_copy_and_the_answer_says_it_stays_out(tmp_path, capsys, shape, address, kept):
     # Given b removed something
     root = switchable(tmp_path, shape)
-    assert command_answer(root, "decision/policy", "b") == 0
+    display = review_cards(load(root), ["decision/policy"])
+    spoken = ["--seen", display.fingerprint, "--said", "Use this choice.", "--by", "owner", "--where", "the desk"]
+    assert run(["answer", str(root), "decision/policy", "b", *spoken]) == 0
     capsys.readouterr()
     # When the person asks what the way back would do
     assert run(["show", "decision/policy", str(root), "--view", "impact"]) == 0
@@ -634,7 +636,7 @@ def test_show_prints_the_kept_copy_and_the_answer_says_it_stays_out(tmp_path, ca
     assert story in said
     assert run(["show", address, str(root)]) == 0
     shown = capsys.readouterr().out
-    for text in (kept, "removed by: decision/policy -> b", "where: unknown", "reason: Use this choice."):
+    for text in (kept, "removed by: decision/policy -> b", "where: the desk", "reason: Use this choice."):
         assert text in shown, shown
 
 
@@ -682,3 +684,38 @@ def test_what_a_null_removed_stays_out_and_its_id_is_never_given_out_again(tmp_p
     assert not save_batch(root, baseline, again).can_save
     edit(root, "parameter/hold", "says", "Still editable.")
     assert run(["check", str(root)]) == 0
+
+
+@pytest.mark.parametrize("removal", ["null", "set_by"])
+def test_what_came_back_can_still_be_removed_for_good(tmp_path, capsys, removal):
+    # Given b created an entry, was undone and chosen again
+    root = tmp_path / "entries"
+    snapshot = shop()
+    created: dict[str, Value] = {CAP: {"area": "shop", "value": 9, "unit": "days"}}
+    options: list[Value] = [{"id": "a"}, {"id": "b", "sets": created}, {"id": "c", "sets": {CAP: None}}]
+    snapshot.entries["decision/policy"].write("options", options)
+    persist_snapshot(root, snapshot)
+    for option in ("b", "a"):
+        assert choose(root, option).can_save
+    assert run(["show", "decision/policy", str(root), "--view", "impact", "--option", "b"]) == 0
+    assert choose(root, "b").can_save
+    assert run(["show", "decision/policy", str(root), "--view", "impact"]) == 0
+    out = capsys.readouterr().out
+    assert "brings it back" in out, out
+    # When it is then removed by name, by an option or by withdrawing the rule
+    if removal == "null":
+        assert choose(root, "c").can_save
+    else:
+        live = load(root)
+        seen: list[Value] = [{"address": a, "seen": fingerprint(record_data(live.entries[a]))} for a in (CAP, "decision/policy")]
+        member: Value = {"address": CAP, "withdraw": {"reason": "No cap.", "set_by": "decision/policy"}}
+        batch: Value = {"members": [member], "inspection": {"targets": seen}}
+        result = save_batch(root, read_baseline(root), batch)
+        assert result.can_save, result.findings
+    # Then the base loads with its history, and it stays out from now on
+    for option in ("a", "b"):
+        result = choose(root, option)
+        assert result.can_save, result.findings
+        snapshot = load(root)
+        assert not snapshot.errors
+        assert CAP not in snapshot.entries

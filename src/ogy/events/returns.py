@@ -128,7 +128,13 @@ def removed_identities(history: History, entries: dict[str, Record]) -> tuple[fr
     )
 
 
-def legal_returns(history: History, entries: dict[str, Record], key: PartKey) -> set[str]:
-    """The answer events that may follow a loss of `key` with it present again."""
+def legal_returns(history: History, entries: dict[str, Record], key: PartKey, removed: str) -> set[str]:
+    """The answer events that may follow the loss of `key` in `removed` with it present again. A later, permanent loss does not
+    void an earlier return."""
     found = ledger(history, entries)
-    return found.created.get((owner, key), set()) if (owner := found.returnable(key)) else set()
+    return {
+        event
+        for loss in found.losses.get(key, ())
+        if loss.event == removed and loss.undone
+        for event in found.created.get((loss.decision, key), ())
+    }
