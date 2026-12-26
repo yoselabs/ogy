@@ -75,6 +75,19 @@ def follow(value: Value, aliases: Mapping[str, str]) -> Value:
     return follow_mapping(value, aliases) if isinstance(value, dict) else value
 
 
+def followed_entries(entries: Mapping[str, Record], events: Mapping[str, Record]) -> dict[str, Record]:
+    """Each live entry that still cites a renamed one by its old id, read with the new id: one branch wrote the citation while
+    another renamed, and a clean merge keeps both. The file stays as written until the entry is next saved."""
+    aliases = {old: new for old, new in move_aliases(events).items() if old not in entries and new in entries}
+    found: dict[str, Record] = {}
+    for address, entry in entries.items() if aliases else ():
+        data = record_data(entry)
+        moved = follow_mapping(data, aliases)
+        if not same_literal(moved, data):
+            found[address] = Record(moved, readonly=True)
+    return found
+
+
 def followed_content(content: Mapping[str, Record], aliases: Mapping[str, str]) -> tuple[dict[str, Record], dict[str, str]]:
     result: dict[str, Record] = {}
     keys: dict[str, str] = {}

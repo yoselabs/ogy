@@ -134,7 +134,10 @@ def creations(history: History, *, excluded: set[str] | frozenset[str] = frozens
                 if target in found:
                     first = history.event_references(found[target][0])[1].get(target)
                     if first == after[target] and settled(history, target):
-                        continue  # two questions created it alike, and the person kept it
+                        # Two questions created it alike and the person kept it: the same one is named whatever the order in time.
+                        pair = (holder, event.child("choice").text("decision"))
+                        found[target] = min(found[target], pair, key=lambda item: (item[1], item[0]))
+                        continue
                     raise CreationConflictError(target)
                 found[target] = (holder, event.child("choice").text("decision"))
     history.memo[memo_key] = found
@@ -245,6 +248,14 @@ def answer_creators(history: History) -> dict[str, frozenset[str]]:
                 found[target] = found.get(target, frozenset()) | {event.child("choice").text("decision")}
     history.memo["creators"] = found
     return found
+
+
+def created_by(history: History, decision: str, excluded: set[str] | frozenset[str]) -> set[str]:
+    """The entries that leave with `decision`'s answer if no other answer holds them: those it is recorded to have created, and each
+    one that another question creates too (an entry stays while any chosen answer writes it, whoever wrote it first)."""
+    made = {target for target, (_, owner) in creations(history, excluded=excluded).items() if owner == decision}
+    shared = {target for target, makers in answer_creators(history).items() if len(makers) > 1 and decision in makers}
+    return made | {target for target in shared if settled(history, target)}
 
 
 def patched_entries(snapshot: Snapshot, effects: dict[str, Value]) -> Iterator[tuple[str, Record, Record | None]]:

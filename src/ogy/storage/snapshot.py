@@ -30,6 +30,7 @@ from ogy.entries.qualified_ids import part_address, reused_part_keys, subject_it
 from ogy.events.history import History, decode_history, validate_history
 from ogy.events.history_answers import reviewed_answers
 from ogy.events.history_keys import HISTORY_DIRECTORY
+from ogy.events.history_moves import followed_entries
 from ogy.events.returns import removed_identities
 from ogy.storage.git_reader import GitError, RevisionReader, containing_repository, head_event_files, repository_path, repository_root
 from ogy.storage.path_inspection import (
@@ -256,6 +257,7 @@ def load_locked(
             snapshot.errors.append(LoadError(subject, f"{path}: {error}", field_path))
     try:
         history = decode_history(history_files, root)
+        snapshot.entries.update(followed_entries(snapshot.entries, history.stored_events))
         validate_history(history, snapshot.entries, forks=snapshot.forks)
         history = history.reviewed(snapshot.entries)
         reviewed_answers(history, snapshot.entries)
