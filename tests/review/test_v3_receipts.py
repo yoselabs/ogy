@@ -443,7 +443,7 @@ def test_target_decision_review_survives_reversed_history_discovery(tmp_path, mo
         displays.append(review_cards(loaded, ["decision/reviewer"]))
     assert displays[0].cards[0].lines == displays[1].cards[0].lines
     assert displays[0].fingerprint == displays[1].fingerprint
-    monkeypatch.setattr(receipts_module, "load_locked", lambda root: snapshots[1])
+    monkeypatch.setattr(receipts_module, "load_locked", lambda root, **_: snapshots[1])
     with locked_review(root, ["decision/reviewer"], displays[0].fingerprint, by="owner"):
         pass
 

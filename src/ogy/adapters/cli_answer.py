@@ -71,6 +71,7 @@ def answer(
             delegated=delegated,
             name=name,
             repository=snapshot.repository,
+            known=snapshot,
         )
     except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
         hint = "; quote the date in --file" if "unsupported YAML value: date" in str(error) else ""

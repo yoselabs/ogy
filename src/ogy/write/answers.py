@@ -149,6 +149,7 @@ def answer_batch(
     delegated: str | None = None,
     name: str | None = None,
     repository: Path | None = None,
+    known: Snapshot | None = None,
 ) -> BatchPreview:
     """Reject any stale member before generating final events; publish all or none."""
     try:
@@ -157,10 +158,8 @@ def answer_batch(
         fills = {choice.text("decision"): record_data(choice.child("fills")) for choice in selected}
         root = working_copy_root(root, repository)
         name = person_name(by, name, lambda: configured_user_name(root))
-        with reviewed_under_lock(root, addresses, meaning, by=by, delegated=delegated, fills=fills, repository=repository) as (
-            current,
-            receipt,
-        ):
+        review = reviewed_under_lock(root, addresses, meaning, by=by, delegated=delegated, fills=fills, repository=repository, known=known)
+        with review as (current, receipt):
             events: dict[str, Value] = {}
             content: dict[str, Value] = {}
             prepared = []

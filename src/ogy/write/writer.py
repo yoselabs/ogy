@@ -93,7 +93,7 @@ def prepare_locked(
 
 
 def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Value], content: dict[str, Value]) -> BatchPreview:
-    current = load_locked(root, repository=source.repository, bootstrap=True)
+    current = load_locked(root, repository=source.repository, bootstrap=True, known=source)
     findings = refuse_forks(current)
     if findings or current.errors:
         return BatchPreview(None, findings) if findings else prepare_save(current, batch)
