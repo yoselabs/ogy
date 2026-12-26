@@ -16,7 +16,7 @@ from ogy.entries.fields import leaf_fields
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.identities import collision_key, validate_identity
 from ogy.entries.model import Record, Value, record_data, same_literal, validate_entry
-from ogy.entries.qualified_ids import entry_keys, part_address, retired_keys
+from ogy.entries.qualified_ids import retired_keys
 from ogy.entries.values import Unresolved
 from ogy.events.base_validation import validate_bases
 from ogy.events.history_chain import head, validate_chains
@@ -24,9 +24,10 @@ from ogy.events.history_events import content_key, read_event, references, requi
 from ogy.events.history_keys import HISTORY_GROUPS
 from ogy.events.history_merge import mark_lagging, merged_heads, merged_lines, validate_order, with_strays
 from ogy.events.history_moves import followed, rewritten_content
+from ogy.events.history_retirements import validate_retirements
 from ogy.events.history_writes import Ledger
 from ogy.events.receipt_records import reviewed_area_members, validate_receipt
-from ogy.events.set_aside import had_again, put_back, restored, set_aside, validate_resolves
+from ogy.events.set_aside import set_aside, validate_resolves
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -373,7 +374,7 @@ def validate_history(history: History, entries: dict[str, Record], *, forks: dic
         mark_lagging(ledger, images_now, forks)
     validate_resolves(history.events, ledger.ancestors)
     validate_bases(ledger, entries, history.resolve)
-    validate_retirements(history, entries, index, closure)
+    validate_retirements(history, entries, index.events, closure)
 
 
 def validate_area_members(event: Record, option: Record, history: History, entries: dict[str, Record]) -> None:
@@ -394,41 +395,6 @@ def validate_area_members(event: Record, option: Record, history: History, entri
     }
     for target in members.data:
         require(set(members.strings(target)) <= known, "invalid area grant membership: unknown decision")
-
-
-def validate_retirements(history: History, entries: dict[str, Record], index: HistoryIndex, closure: dict[str, set[str]]) -> None:
-    retirements: dict[tuple[str, str], set[str]] = {}
-    presence: dict[tuple[str, str], set[tuple[str, bool]]] = {}
-
-    def images(address: str, ref: str) -> dict[str, Value]:
-        return history.resolve(address, ref, entries)
-
-    back, revived = restored(history.events, history.set_aside, images), put_back(history.events, images)
-    for key, event in index.events.items():
-        if event.record.text("condition") == "pending":
-            continue
-        for address, before in event.before.items():
-            after = event.after[address]
-            old = history.resolve(address, before, entries) if isinstance(before, str) else None
-            new = history.resolve(address, after, entries) if isinstance(after, str) else None
-            for identity in retired_keys(address, old, new):
-                if (key, identity) not in back:
-                    retirements.setdefault(identity, set()).add(key)
-            for identity in entry_keys(address, old):
-                presence.setdefault(identity, set()).add((key, False))
-            for identity in entry_keys(address, new):
-                presence.setdefault(identity, set()).add((key, True))
-    for identity, retired in sorted(retirements.items()):
-        for event, in_after in sorted(presence[identity]):
-            for removed in sorted(retired):
-                # A part's removal is a field of one entry: a line that never saw it resurrects nothing, and the two merge or fork.
-                apart = identity[0] != "entries" and event not in closure[removed]
-                require(
-                    (event == removed and not in_after)
-                    or (event != removed and (apart or removed in closure[event]))
-                    or had_again(history.events, closure, revived.get((removed, identity), set()), event),
-                    f"history resurrects retired identity {part_address(*identity)} in {event} after {removed}",
-                )
 
 
 def require_import_mappings(events: object, content: object) -> None:

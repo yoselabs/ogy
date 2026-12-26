@@ -6,13 +6,16 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from ogy.effective.assignments import effective_answers, effective_snapshot, pending_answers, prescriptions
-from ogy.effective.candidates import option_snapshot, reviewed_history
+from ogy.effective.candidates import creations, option_snapshot, reviewed_history
 from ogy.entries.fields import prescribed_fields, same_field_changed
+from ogy.entries.forks import implicated
 from ogy.entries.identities import collision_key
-from ogy.entries.model import EffectiveAnswer, Record, Value, record_data
+from ogy.entries.model import EffectiveAnswer, Record, Value, parse_fields, record_data
 from ogy.entries.records import thaw_value
+from ogy.entries.schema import IDENTITY
 from ogy.entries.values import Unresolved, at, same_literal
 from ogy.events.history_events import require
+from ogy.events.returns import verdict
 from ogy.review.base_projection import projected_entries, require_bases
 
 if TYPE_CHECKING:
@@ -40,6 +43,7 @@ class AnswerTransition:
     predecessor: str = ""
     previous_option: str = ""
     displaced_paths: tuple[tuple[str, tuple[str, ...]], ...] = ()
+    returned: frozenset[tuple[str, str]] = frozenset()  # identities this change brings back
 
     def apply(self, snapshot: Snapshot) -> Snapshot:
         entries = dict(snapshot.entries)
@@ -48,7 +52,24 @@ class AnswerTransition:
                 entries[target] = self.snapshot.entries[target]
             else:
                 entries.pop(target, None)
-        return replace(snapshot, entries=entries)
+        ids = snapshot.reserved_ids - {identity for scope, identity in self.returned if scope == "entries"}
+        return replace(snapshot, entries=entries, reserved_ids=ids, reserved_parts=snapshot.reserved_parts - self.returned)
+
+
+def base_of(snapshot: Snapshot, target: str) -> Value:
+    head = snapshot.history.head(target, snapshot.entries)
+    return None if head is None else head[1]
+
+
+def edited(base: Value) -> dict[str, Value]:
+    """What was written by hand into an entry an answer created: its independent base, identity and emptied mappings aside."""
+    if not isinstance(base, dict):
+        return {}
+    return {key: value for key, value in base.items() if key not in IDENTITY and holds_text(value)}
+
+
+def holds_text(value: Value) -> bool:
+    return any(holds_text(child) for child in value.values()) if isinstance(value, dict) else value is not None
 
 
 def content(snapshot: Snapshot, target: str) -> Value:
@@ -106,8 +127,11 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
     if prior.option.text("id") == option.text("id"):
         confirmed = confirmation(snapshot, decision, option, prior)
         return replace(confirmed, supersedes=(*confirmed.supersedes, *supersedes))
+    back, out = verdict(snapshot.history, snapshot.entries, decision, option.text("id"))
+    known = {identity for scope, identity in back | out if scope == "entries"}
+    reserved = {collision_key(name) for name in snapshot.reserved_ids} - known
     require(
-        not any(t not in snapshot.entries and collision_key(t.partition("/")[2]) in snapshot.reserved_ids for t in targets),
+        not any(t not in snapshot.entries and collision_key(t.partition("/")[2]) in reserved for t in incoming),
         f"restoring a retired identity: {decision}",
     )
     require(
@@ -116,6 +140,7 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
     )
     restored = projected_entries(snapshot, prior.id, targets, incoming)
     projected = option_snapshot(restored, option, decision)
+    projected = created_entries(snapshot, projected, decision, predecessor=prior.id, incoming=incoming, back=back)
     displaced = {item.target for item in fields}
     ordinary: list[dict[str, Value]] = [
         {"event": prior.id, "target": target, "fields": [] if target in displaced else [["options", prior.option.text("id")]]}
@@ -129,7 +154,39 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
         prior.id,
         prior.option.text("id"),
         tuple(sorted((item.target, item.path) for item in fields)),
+        back,
     )
+
+
+def created_entries(
+    snapshot: Snapshot,
+    projected: Snapshot,
+    decision: str,
+    *,
+    predecessor: str,
+    incoming: dict[str, Value],
+    back: frozenset[tuple[str, str]],
+) -> Snapshot:
+    """An entry this decision created leaves whole when the new option no longer writes it, hand edits included (they stay in its
+    kept copy), and comes back with those edits (ogy-hsyb3)."""
+    made = {target for target, (_, owner) in creations(snapshot.history, excluded=implicated(snapshot)[1]).items() if owner == decision}
+    others = {item.target for item in prescriptions(snapshot) if item.answer != predecessor}
+    settled = {t for event in snapshot.history.events.values() if event.text("operation") == "resolve" for t in event.child("before").data}
+    leaving = {
+        target
+        for target in made - others - incoming.keys()
+        # Settled "as before", a stub holding only its identity would stay and could never be created again.
+        if target in projected.entries
+        and (edited(base_of(snapshot, target)) or (target in settled and record_data(projected.entries[target]).keys() <= IDENTITY))
+    }
+    entries = {target: entry for target, entry in projected.entries.items() if target not in leaving}
+    for target in incoming:
+        kind, _, identity = target.partition("/")
+        if target in snapshot.entries or target not in entries or ("entries", collision_key(identity)) not in back:
+            continue
+        if edits := edited(base_of(snapshot, target)):
+            entries[target] = entries[target].patched(Record(parse_fields(edits, kind, patch=True)))
+    return projected.derive(entries, leaving | incoming.keys())
 
 
 def confirmation(snapshot: Snapshot, decision: str, option: Record, prior: EffectiveAnswer) -> AnswerTransition:
@@ -140,10 +197,9 @@ def confirmation(snapshot: Snapshot, decision: str, option: Record, prior: Effec
     require(decision not in targets, f"option prescribes its own decision: {decision}#{option.text('id')}; answer it as a new choice")
     restored = projected_entries(snapshot, prior.id, targets, incoming)
     projected = option_snapshot(restored, option, decision)
-    present = {target for target in targets if target in snapshot.entries}
     unchanged = all(same_literal(content(projected, target), content(snapshot, target)) for target in targets)
     require(unchanged, f"option changed since it was answered: {decision}#{option.text('id')}; answer it as a new choice")
-    covered = sorted({decision, *present})
+    covered = sorted({decision, *targets})  # an entry it removed is absent before and after, and still its own
     ordinary: list[dict[str, Value]] = [
         {"event": prior.id, "target": target, "fields": [["options", prior.option.text("id")]] if target == decision else []}
         for target in covered

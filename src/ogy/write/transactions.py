@@ -26,7 +26,7 @@ from ogy.entries.model import (
 )
 from ogy.entries.rules import Rule
 from ogy.entries.values import Value, same_literal
-from ogy.events.reservations import removed_identities
+from ogy.events.returns import removed_identities
 from ogy.review.inspections import check_coverage, check_inspection, unpack_batch
 from ogy.review.transitions import transition_projection
 from ogy.storage.history_write import resolve_history

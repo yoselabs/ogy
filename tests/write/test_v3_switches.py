@@ -11,12 +11,14 @@ from tests.v3_records import choose, command_answer, files, record_answer
 from tests.write.test_v3_answer_creation import CREATED, FRESH, resealed, saved_creation
 from tests.write.test_v3_mutations import inspected
 
+from ogy.adapters.cli import run
 from ogy.effective.assignments import effective_answers
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Record, Value, record_data
 from ogy.events.history import History
 from ogy.events.history_events import answer_binding
 from ogy.review.review_cards import review_cards
+from ogy.review.review_history import review_base, review_changes
 from ogy.storage.snapshot import load
 from ogy.storage.storage import read_baseline
 from ogy.write import answers
@@ -172,11 +174,12 @@ def test_switch_null_removes_exactly_its_target_and_reserves_once(tmp_path, remo
         assert "parameter/hold" not in snapshot.entries
         assert snapshot.reserved_ids == frozenset({"hold"})
         assert len(snapshot.history.events) == 2
-        before = files(root)
-        result = choose(root, "old")
-        assert not result.can_save
-        assert any("restoring a retired identity" in f.text for f in result.findings)
-        assert files(root) == before
+        result = choose(root, "old")  # the change goes through and the entry stays out (ogy-hsyb3)
+        assert result.can_save, result.findings
+        snapshot = load(root)
+        assert not snapshot.errors
+        assert "parameter/hold" not in snapshot.entries
+        assert snapshot.reserved_ids == frozenset({"hold"})
 
 
 def test_unconditional_choice_closes_pending_answer(tmp_path):
@@ -524,3 +527,194 @@ def test_card_discloses_restoration_of_empty_mapping_presence(tmp_path, independ
     assert load(root).entries["term/animal"].has("facts") is independent
     if independent:
         assert load(root).entries["term/animal"].value("facts") == {}
+
+
+# One decision changed forward and back, again and again (ogy-hsyb3, decision/answer-change-returns-removed).
+
+FLOW = "flow/desk"
+CAP = "parameter/cap"
+TERM = "term/animal"
+ROUNDS = ("b", "a", "b", "a", "b")
+
+#: (what option a sets, what option b sets)
+SHAPES: dict[str, tuple[dict[str, Value], dict[str, Value]]] = {
+    "removes-entry": ({"parameter/hold": {"value": 3}}, {"parameter/hold": {"value": 7}, FLOW: None}),
+    "removes-part": ({"parameter/hold": {"value": 3}}, {"parameter/hold": {"value": 7}, TERM: {"facts": {"age": None}}}),
+    "creates-entry": ({"parameter/hold": {"value": 3}}, {CAP: {"area": "shop", "value": 9, "unit": "days"}}),
+    "creates-part": ({"parameter/hold": {"value": 3}}, {TERM: {"facts": {"size": {"says": "Its size."}}}}),
+    "sets-value": ({"parameter/hold": {"value": 3}}, {"parameter/hold": {"value": 7}}),
+}
+
+
+def switchable(tmp_path, shape):
+    root = tmp_path / "entries"
+    snapshot = shop()
+    snapshot.add(Record({"kind": "flow", "id": "desk", "area": "shop", "says": "The desk lends a pet."}))
+    snapshot.add(Record({"kind": "term", "id": "animal", "area": "shop", "facts": {"age": {"says": "Its age."}}}))
+    first, second = SHAPES[shape]
+    snapshot.entries["decision/policy"].write("options", [{"id": "a", "sets": first}, {"id": "b", "sets": second}])
+    persist_snapshot(root, snapshot)
+    assert choose(root, "a").can_save
+    return root
+
+
+def others(root) -> dict[str, Value]:
+    return {address: record_data(entry) for address, entry in load(root).entries.items() if address != "decision/policy"}
+
+
+def settled(root) -> None:
+    snapshot = load(root)
+    assert not snapshot.errors
+    assert len([a for a in effective_answers(snapshot) if a.decision == "decision/policy"]) == 1
+    assert run(["check", str(root)]) == 0
+
+
+def flip(root, option) -> None:
+    result = choose(root, option)
+    assert result.can_save, result.findings
+    settled(root)
+
+
+@pytest.mark.parametrize("shape", SHAPES)
+def test_one_decision_goes_forward_and_back_as_often_as_wanted(tmp_path, shape):
+    # Given option a in force
+    root = switchable(tmp_path, shape)
+    start = others(root)
+    # When the person changes to b and back several times
+    seen: dict[str, list[dict[str, Value]]] = {"a": [], "b": []}
+    for option in ROUNDS:
+        flip(root, option)
+        seen[option].append(others(root))
+    # Then each option gives the same state every time, and undoing is complete except for what an answer removed
+    assert all(later == seen["a"][0] for later in seen["a"])
+    assert all(later == seen["b"][0] for later in seen["b"])
+    if shape in ("removes-entry", "removes-part"):
+        kept = dict(start)
+        if shape == "removes-entry":
+            del kept[FLOW]
+        else:
+            kept[TERM] = record_data(load(root).entries[TERM])
+            assert "age" not in str(kept[TERM])
+        assert seen["a"][0] == kept
+    else:
+        assert seen["a"][0] == start
+
+
+@pytest.mark.parametrize("shape", ["removes-entry", "removes-part"])
+def test_an_answer_that_removed_something_is_confirmed_as_it_stands(tmp_path, shape):
+    root = switchable(tmp_path, shape)
+    flip(root, "b")
+    removed = others(root)
+    for _ in range(2):
+        flip(root, "b")
+        assert others(root) == removed
+    flip(root, "a")
+    flip(root, "b")
+    assert others(root) == removed
+
+
+KEPT = [("removes-entry", FLOW, "The desk lends a pet."), ("removes-part", f"{TERM}#facts/age", "Its age.")]
+
+
+@pytest.mark.parametrize(("shape", "address", "kept"), KEPT)
+def test_show_prints_the_kept_copy_and_the_answer_says_it_stays_out(tmp_path, capsys, shape, address, kept):
+    # Given b removed something
+    root = switchable(tmp_path, shape)
+    display = review_cards(load(root), ["decision/policy"])
+    spoken = ["--seen", display.fingerprint, "--said", "Use this choice.", "--by", "owner", "--where", "the desk"]
+    assert run(["answer", str(root), "decision/policy", "b", *spoken]) == 0
+    capsys.readouterr()
+    # When the person asks what the way back would do
+    assert run(["show", "decision/policy", str(root), "--view", "impact"]) == 0
+    preview = capsys.readouterr().out
+    # Then the preview and the saved answer tell the same story
+    assert command_answer(root, "decision/policy", "a") == 0
+    said = capsys.readouterr().out
+    story = f"{address} stays out; its kept copy: ogy show {address}"
+    assert story in preview
+    assert story in said
+    assert run(["show", address, str(root)]) == 0
+    shown = capsys.readouterr().out
+    for text in (kept, "removed by: decision/policy -> b", "where: the desk", "reason: Use this choice."):
+        assert text in shown, shown
+
+
+@pytest.mark.parametrize("shape", ["creates-entry", "removes-entry"])
+def test_cards_resting_on_it_are_asked_again_and_settle_when_it_is_undone(tmp_path, shape):
+    # Given a second decision answered while its input is there
+    root = switchable(tmp_path, shape)
+    rest = "b" if shape == "creates-entry" else "a"
+    target = CAP if shape == "creates-entry" else FLOW
+    if rest == "b":
+        flip(root, "b")
+    snapshot = load(root)
+    snapshot.add(Record({"kind": "decision", "id": "other", "area": "shop", "uses": [target], "options": [{"id": "keep"}]}))
+    persist_snapshot(root, snapshot, history=False)
+    assert choose(root, "keep", decision="decision/other").can_save
+    assert "decision/other" not in reopened(root)
+    # When the input goes
+    flip(root, "a" if rest == "b" else "b")
+    assert "decision/other" in reopened(root)
+    if shape == "creates-entry":
+        flip(root, "b")
+        assert "decision/other" not in reopened(root)
+
+
+def reopened(root) -> set[str]:
+    snapshot = load(root)
+    closed = review_base(snapshot)
+    return {a.decision for a in closed.answers if review_changes(snapshot, a.decision, closed)}
+
+
+def test_what_a_null_removed_stays_out_and_its_id_is_never_given_out_again(tmp_path):
+    # Given b creates an entry that a removes by name
+    root = tmp_path / "entries"
+    snapshot = shop()
+    options: list[Value] = [{"id": "a", "sets": {CAP: None}}, {"id": "b", "sets": {CAP: {"area": "shop", "value": 9, "unit": "days"}}}]
+    snapshot.entries["decision/policy"].write("options", options)
+    persist_snapshot(root, snapshot)
+    # When the person goes b, a, b
+    for option in ("b", "a", "b"):
+        flip(root, option)
+    # Then it stays out, nothing else can take its id, and other work still saves
+    assert CAP not in load(root).entries
+    baseline = read_baseline(root)
+    again: Value = {"members": [{"address": CAP, "create": {"area": "shop", "value": 1, "unit": "days"}}], "inspection": {"absent": [CAP]}}
+    assert not save_batch(root, baseline, again).can_save
+    edit(root, "parameter/hold", "says", "Still editable.")
+    assert run(["check", str(root)]) == 0
+
+
+@pytest.mark.parametrize("removal", ["null", "set_by"])
+def test_what_came_back_can_still_be_removed_for_good(tmp_path, capsys, removal):
+    # Given b created an entry, was undone and chosen again
+    root = tmp_path / "entries"
+    snapshot = shop()
+    created: dict[str, Value] = {CAP: {"area": "shop", "value": 9, "unit": "days"}}
+    options: list[Value] = [{"id": "a"}, {"id": "b", "sets": created}, {"id": "c", "sets": {CAP: None}}]
+    snapshot.entries["decision/policy"].write("options", options)
+    persist_snapshot(root, snapshot)
+    for option in ("b", "a"):
+        assert choose(root, option).can_save
+    assert run(["show", "decision/policy", str(root), "--view", "impact", "--option", "b"]) == 0
+    assert choose(root, "b").can_save
+    assert run(["show", "decision/policy", str(root), "--view", "impact"]) == 0
+    out = capsys.readouterr().out
+    assert "brings it back" in out, out
+    # When it is then removed by name, by an option or by withdrawing the rule
+    if removal == "null":
+        assert choose(root, "c").can_save
+    else:
+        live = load(root)
+        seen: list[Value] = [{"address": a, "seen": fingerprint(record_data(live.entries[a]))} for a in (CAP, "decision/policy")]
+        member: Value = {"address": CAP, "withdraw": {"reason": "No cap.", "set_by": "decision/policy"}}
+        batch: Value = {"members": [member], "inspection": {"targets": seen}}
+        result = save_batch(root, read_baseline(root), batch)
+        assert result.can_save, result.findings
+    # Then the base loads with its history, and it stays out from now on
+    for option in ("a", "b"):
+        result = choose(root, option)
+        assert result.can_save, result.findings
+        snapshot = load(root)
+        assert not snapshot.errors
+        assert CAP not in snapshot.entries
