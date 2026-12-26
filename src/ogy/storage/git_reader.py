@@ -160,6 +160,20 @@ def event_authors(root: Path) -> dict[str, str]:
     return found
 
 
+def brought_together(root: Path, events: Sequence[str]) -> bool:
+    """Whether no commit before HEAD holds all of these events, so the merge at hand is the first to. True without Git."""
+    repository = containing_repository(root)
+    if repository is None:
+        return True
+    repo = git_state(repository)
+    folder = (root.resolve() / "history/events").relative_to(repository.resolve()).as_posix()
+    names = [f"{folder}/{key}.yml" for key in events]
+    listed = repo.try_run(repository, "rev-list", "--parents", "-n", "1", "HEAD")
+    parents = [] if listed.rc else listed.out.split()[1:]
+    held = (repo.run(repository, "ls-tree", "--name-only", parent, "--", *names).out.split() for parent in parents)
+    return not any(len(found) == len(names) for found in held)
+
+
 @dataclass(frozen=True)
 class RevisionReader:
     root: Path

@@ -15,7 +15,7 @@ from tests.events.test_v3_base_evidence import create
 from tests.write.test_v3_mutations import inspected
 
 from ogy.adapters.cli import run
-from ogy.effective.assignments import effective_answers
+from ogy.effective.assignments import effective_answers, given_as
 from ogy.entries.model import Value, record_data
 from ogy.review.review_cards import review_cards
 from ogy.storage.snapshot import load
@@ -113,6 +113,17 @@ def commit_any(repo, name):
         commit(repo, name)
 
 
+def counted(snapshot) -> set[str]:
+    """The answers in force, a repeat of one with it."""
+    return {key for answer in effective_answers(snapshot) for key in given_as(snapshot, answer.id)}
+
+
+def same_answers(left: list[str], right: list[str]) -> set[str]:
+    """The cards whose last answer is the same on both sides."""
+    last = [{line.split()[1]: line.split()[2] for line in log if line.startswith("answer ")} for log in (left, right)]
+    return {card for card, option in last[0].items() if last[1].get(card) == option}
+
+
 def overlap(left, right) -> bool:
     return any(a == b and (p == q[: len(p)] or q == p[: len(q)]) for a, p in left for b, q in right)
 
@@ -154,13 +165,17 @@ def test_two_random_branches_never_lose_a_change_silently(tmp_path, seed, capsys
         return
     assert code == 0, f"{story}: {output}"
     assert "incompatible effective prescriptions" not in output, f"{story}: two answers apart and no fork: {output}"
+    # One answer given on both sides counts once: what it wrote alike on both is no change made apart.
+    both = same_answers(alice[2], bob[2])
+    alike = {key for key in alice[3].keys() | bob[3].keys() if both and alice[3].get(key) == bob[3].get(key)}
     for one, other in ((alice, bob), (bob, alice)):
-        assert not overlap(one[0], other[0] | other[5]), f"{story}: a field changed on one side, written on both, without a fork"
-    assert not alice[1] & bob[1], f"{story}: one card answered on both sides without a fork"
+        written = (other[0] | other[5]) - alike
+        assert not overlap(one[0] - alike, written), f"{story}: a field changed on one side, written on both, without a fork"
+    assert alice[1] & bob[1] <= both, f"{story}: one card answered on both sides without a fork"
     now = state(root)
     for touched, _, _, theirs, *_ in (alice, bob):
         assert {key: now.get(key) for key in touched} == {key: theirs.get(key) for key in touched}, f"{story}: a change is lost"
-    assert (alice[4] | bob[4]) <= {a.id for a in effective_answers(snapshot)} | superseded(snapshot), f"{story}: an answer is lost"
+    assert (alice[4] | bob[4]) <= counted(snapshot) | superseded(snapshot), f"{story}: an answer is lost"
     baseline = read_baseline(root)
     fresh = inspected(baseline.snapshot, "term/animal", "patch", {"facts": {"later": {"says": "Later."}}})
     result = save_batch(root, baseline, fresh)
@@ -249,7 +264,7 @@ def nothing_lost(root, story):
             later = any(name in ancestors[other] and other != name and overlap({(target, path)}, set(changes[other])) for other in events)
             dropped = any(n == name and t == target and overlap({(target, path)}, {(target, field)}) for n, t, field in named)
             assert later or dropped, f"{story}: {event.text('operation')} {target} {path}={value} is gone and nobody was asked"
-    standing = {answer.id for answer in effective_answers(snapshot)} | superseded(snapshot) | snapshot.history.set_aside
+    standing = counted(snapshot) | superseded(snapshot) | snapshot.history.set_aside
     for name, event in events.items():
         if event.text("operation") == "answer" and event.text("condition") != "pending":
             assert name in standing, f"{story}: an answer is gone and nobody was asked"

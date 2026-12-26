@@ -13,6 +13,7 @@ from ogy.entries.identities import collision_key
 from ogy.entries.model import record_data
 from ogy.entries.qualified_ids import entry_keys
 from ogy.events.history_moves import move_aliases
+from ogy.events.history_writes import bound_option, same_answer
 from ogy.events.reservations import retirements
 
 if TYPE_CHECKING:
@@ -91,12 +92,27 @@ def build(history: History, entries: dict[str, Record]) -> Losses:
     return result
 
 
+def given_twice(history: History, first: str, other: str) -> bool:
+    """Whether two creating answers are one answer given twice: neither saw the other, both chose alike over the same option."""
+    seen = history.ancestors()
+    if first in seen[other] or other in seen[first]:
+        return False
+    events = history.events[first], history.events[other]
+    card = events[0].child("choice").text("decision")
+    refs = [event.child("before").text(card) for event in events]
+    shown = [history.retained(card, ref) for ref in refs] if len(set(refs)) > 1 else [None, None]
+    if len(set(refs)) > 1 and None in shown:
+        return False
+    return len({same_answer(event, bound_option(event, entry)) for event, entry in zip(events, shown, strict=True)}) == 1
+
+
 def stays_out(history: History, result: Losses, key: PartKey) -> bool:
     """Out unless its decision created it more often than it was lost; a line that lost a resolved fork counts on neither side."""
     if not (owner := result.returnable(key)):
         return True
-    created = result.created[owner, key] - history.set_aside
-    return len(created) <= sum(loss.event not in history.set_aside for loss in result.losses[key])
+    created = sorted(result.created[owner, key] - history.set_aside)
+    once = [event for number, event in enumerate(created) if not any(given_twice(history, other, event) for other in created[:number])]
+    return len(once) <= sum(loss.event not in history.set_aside for loss in result.losses[key])
 
 
 def carry_parts(result: Losses, decision: str, address: str, retired: set[PartKey]) -> None:

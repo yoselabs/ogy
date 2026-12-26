@@ -11,6 +11,7 @@ from verb_cli import POSITIONAL
 
 from ogy.adapters.command_output import Out, print_findings
 from ogy.adapters.refusals import UsageRefusedError, refusal
+from ogy.adapters.same_answers import told
 from ogy.adapters.verb_run import EarlierError, execute, load_earlier, locate
 from ogy.check.checks import check as run_checks
 from ogy.check.readiness import Readiness, unbuilt_checks
@@ -60,6 +61,8 @@ def body(out: Out, snapshot: Snapshot, ready: str | None, since: str | None = No
     print_findings(findings, out, corrupt=corrupt)
     if corrupt:
         return 3
+    for line in told(snapshot):
+        out.write(line)
     if since:
         out.write(f"backlog since {since}: {backlog} older findings (not shown)\n")
     with snapshot.trusted_index() as indexed:  # only reads from here: review's comparison projects every answered card (ogy-e9kc)

@@ -6,6 +6,7 @@ equal exactly that. The next event that touches it follows every head (several `
 besides a resolve that may), so its `before` names the merged version and its base is the merged base. A resolve is one more
 writer: it writes what the owner chose on each disputed field, after every event it saw. Lines that changed one field (with the
 same value too), answered one card, or withdraw, move or convert the entry while the other line writes it stay a fork.
+One answer given twice is no such line: what its two events wrote is one change (history_writes.agreed).
 """
 
 from __future__ import annotations
@@ -215,7 +216,9 @@ def summed(ledger: Ledger, target: str, keys: Collection[str]) -> Merged | None:
         firsts = [key for key in rest if not chain_parents(ledger.events, ledger.events[key], target)]
         # An event that saw a change starts nothing, also where what it saw had no base to chain to.
         starts = [version(ledger, key, target, "before") for key in firsts if not lines[key] - {key}]
-        if not starts or (len(starts) > 1 and is_missing(starts[0])) or not all(same_literal(starts[0], other) for other in starts):
+        twice = len({ledger.same(key) for key in firsts if ledger.events[key].text("operation") == "answer"}) == 1
+        born_apart = len(starts) > 1 and is_missing(starts[0]) and not (twice and len(firsts) == len(starts))
+        if not starts or born_apart or not all(same_literal(starts[0], other) for other in starts):
             return None
         image = base = starts[0]
     for key in rest:
@@ -245,7 +248,9 @@ def consistent(ledger: Ledger, target: str, keys: Collection[str]) -> bool:
 
 def merged_lines(ledger: Ledger, target: str, keys: Collection[str]) -> Merged | None:
     """The one version the events `keys` (with everything they follow) add up to, or None when their lines do not merge."""
-    if competing(ledger, target, keys) or structural(ledger, target, keys) or not consistent(ledger, target, keys):
+    # A later answer beside the chain can have written over two that look apart within `keys`: over every event they are not.
+    apart = competing(ledger, target, keys) and competing(ledger, target, touching(ledger, target))
+    if apart or structural(ledger, target, keys) or not consistent(ledger, target, keys):
         return None
     return fold(ledger, target, keys)
 

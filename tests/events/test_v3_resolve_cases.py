@@ -189,9 +189,9 @@ def test_two_confirmations_of_one_card_and_an_edit_end_by_any(shop, take_side, c
     branch(shop, "bob", patch({"value": 9}))
     merge(shop, "bob", "alice", "carol", take_side=take_side)
     root = shop / "entries"
-    assert set(offers(root)) == {"decision/keep-five#answer", VALUE}
+    assert set(offers(root)) == {VALUE}  # the two confirmations are one answer
     every_path_settles(shop, capsys)
-    after = take(root, {"decision/keep-five#answer": "keep", VALUE: 9})
+    after = take(root, {VALUE: 9})
     assert after.entries[HOLD].data["value"] == 9
     assert answered(root) == set()  # its value went, so no confirmation counts
 

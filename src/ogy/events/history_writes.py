@@ -3,16 +3,17 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import partial
 from typing import TYPE_CHECKING, NamedTuple, cast
 
+from ogy.entries.field_fills import bind_options
 from ogy.entries.fields import Path, changed_values, same_field_changed
-from ogy.entries.model import same_literal
+from ogy.entries.fingerprints import fingerprint
+from ogy.entries.model import Record, literal_data, record_data, same_literal
 from ogy.entries.values import Unresolved, Value, is_missing
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Mapping
-
-    from ogy.entries.model import Record
 
 CARD: Path = ("#answer",)  # the answer a decision holds: no entry content, one field all the same
 OPTIONS: Path = ("options",)
@@ -26,6 +27,7 @@ class Write(NamedTuple):
     originals: tuple[str, ...] = ()  # the events that wrote the value: a resolve restates those its choice kept
     needs: str = ""  # the option an answer chose: its decision must go on offering it
     settlement: tuple[str, ...] = ()  # what a resolve set aside here: two that agree are no clash
+    answer: Callable[[], str] | None = None  # which answer an answer's write is part of (`same_answer`), asked only of a pair
 
 
 @dataclass
@@ -41,6 +43,22 @@ class Ledger:
     def version(self, key: str, target: str, side: str) -> Value:
         ref = self.events[key].child(side).value(target)
         return self.images(target, ref) if isinstance(ref, str) else Unresolved.MISSING
+
+    def same(self, key: str) -> str:
+        """`same_answer` of a stored answer, over the option as its author was shown it."""
+        found = self.memo.get(("same", key))
+        if found is None:
+            event = self.events[key]
+            shown = self.version(key, event.child("choice").text("decision"), "before")
+            found = self.memo[("same", key)] = same_answer(event, bound_option(event, Record(shown) if isinstance(shown, dict) else None))
+        return cast("str", found)
+
+
+def bound_option(event: Record, decision: Record | None) -> Record:
+    """The option the answer chose on `decision`, its fills bound; empty when there is none to read."""
+    choice = event.child("choice")
+    options = bind_options(decision, record_data(choice.child("fills"))) if decision is not None else []
+    return next((option for option in options if option.text("id") == choice.text("option")), Record({}))
 
 
 def at(value: Value, path: Path) -> Value:
@@ -117,6 +135,9 @@ def overlap(left: Write, right: Write) -> bool:
 
 
 def agreed(left: Write, right: Write) -> bool:
+    """Whether two changes made apart are one: settlements that chose alike, or one answer given twice."""
+    if left.answer and right.answer:
+        return same_literal(left.value, right.value) and left.answer() == right.answer()
     return bool(left.settlement and right.settlement) and same_literal(left.value, right.value) and left.settlement == right.settlement
 
 
@@ -131,6 +152,18 @@ def card_value(event: Record) -> Value:
     if event.has("until"):  # two postponements differ by their date, with or without a leaning
         value["until"] = event.value("until")
     return value
+
+
+def same_answer(event: Record, option: Record) -> str:
+    """Equal for two answers that are one answer given twice (decision/same-answer-twice): the card, the option, its fills and
+    date, and the option itself as each person was shown it."""
+    card = event.child("choice").text("decision")
+    return fingerprint([card, event.text("condition"), literal_data(card_value(event)), literal_data(record_data(option))])
+
+
+def counting_order(event: Record, key: str) -> tuple[bool, str, str]:
+    """Which of one answer given twice is the counted one: a person's before an agent's, then the oldest."""
+    return event.text("by") != "owner", event.text("at"), key
 
 
 def legacy(event: Record) -> bool:
@@ -215,16 +248,17 @@ def read_writes(ledger: Ledger, key: str, target: str) -> list[Write]:
     if target not in event.child("before").data:
         return []
     answer = is_answer(event)
+    part_of = partial(ledger.same, key) if event.text("operation") == "answer" else None
     # A pending answer holds nothing yet, but it is what the owner said to the card: apart from another answer, the owner picks.
     deciding = event.text("operation") == "answer" and event.child("choice").text("decision") == target
-    result = [Write(key, CARD, card_value(event), originals=(key,))] if deciding else []
+    result = [Write(key, CARD, card_value(event), originals=(key,), answer=part_of)] if deciding else []
     changes: dict[Path, Value] = {}
     if in_chain(event, target):
         changes = reduced(changed_values(ledger.version(key, target, "before"), ledger.version(key, target, "after")))
-        result += [Write(key, path, value, originals=(key,)) for path, value in sorted(changes.items())]
+        result += [Write(key, path, value, originals=(key,), answer=part_of) for path, value in sorted(changes.items())]
         if answer:
             result += [
-                Write(key, path, value, changed=False, originals=(key,))
+                Write(key, path, value, changed=False, originals=(key,), answer=part_of)
                 for path, value in sorted(ledger.held(key, target).items())
                 if not any(related(path, other) for other in changes)
             ]

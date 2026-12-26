@@ -13,6 +13,7 @@ from ogy.effective.candidates import (
     reviewed_history,
 )
 from ogy.effective.links import Finding, walked
+from ogy.effective.repeats import counted_once
 from ogy.entries.check_scope import per_record, per_snapshot
 from ogy.entries.directed_graph import cyclic_components
 from ogy.entries.fields import prescribed_fields
@@ -44,14 +45,20 @@ if TYPE_CHECKING:
 def build_effective_view(snapshot: Snapshot) -> EffectiveView:
     """Own answer selection, supersession and surviving option reconstruction."""
     targets, events = implicated(snapshot)
-    reviewed = tuple(answer for answer in reviewed_history(snapshot) if answer.id not in events and answer.decision not in targets)
+    standing = tuple(answer for answer in reviewed_history(snapshot) if answer.id not in events and answer.decision not in targets)
+    reviewed, repeats = counted_once(snapshot.history.events, standing)
     answers = read_answers(reviewed)
     cycles = supersession_cycles(answers)
     fields = surviving_prescriptions(answers, cycles, placed(snapshot))
     pending = surviving_choices(tuple(answer for answer in reviewed if not answer.effective), cycles, [], successors=reviewed)
     answers = surviving_choices(answers, cycles, fields)
     return EffectiveView(
-        answers, frozenset(cycles), tuple(fields), tuple(reconstruct_options(answers, fields)), tuple(sorted(pending, key=lambda a: a.id))
+        answers,
+        frozenset(cycles),
+        tuple(fields),
+        tuple(reconstruct_options(answers, fields)),
+        tuple(sorted(pending, key=lambda a: a.id)),
+        repeats,
     )
 
 
@@ -125,6 +132,11 @@ def effective_answers(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
 
 def pending_answers(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
     return projection(snapshot).pending
+
+
+def given_as(snapshot: Snapshot, answer: str) -> tuple[str, ...]:
+    """The counted answer `answer` with each answer that gave the same one."""
+    return answer, *projection(snapshot).repeats.get(answer, ())
 
 
 def answer_states(snapshot: Snapshot) -> Callable[[str], str]:

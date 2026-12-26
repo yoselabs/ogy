@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ogy.effective.assignments import effective_answers, pending_answers
+from ogy.effective.assignments import effective_answers, given_as, pending_answers
 from ogy.effective.postponement import postponed_words
 from ogy.events.speaker import display_name
 
@@ -19,13 +19,16 @@ def agreement_text(snapshot: Snapshot, address: str) -> str:
         for answer in answers:
             if answer.decision != address:
                 continue
-            event = snapshot.history.events.get(answer.id)
-            by = display_name(event) if event is not None else "unknown"
-            grant = event.text("delegated") if event is not None and event.has("delegated") else ""
-            parts.append(
-                (f"agent under delegation {grant}" if by == "agent" and grant else by)
-                + (f" ({postponed_words(event)})" if postponed else "")
-            )
+            names: list[str] = []
+            for key in given_as(snapshot, answer.id):
+                event = snapshot.history.events.get(key)
+                by = display_name(event) if event is not None else "unknown"
+                grant = event.text("delegated") if event is not None and event.has("delegated") else ""
+                names.append(
+                    (f"agent under delegation {grant}" if by == "agent" and grant else by)
+                    + (f" ({postponed_words(event)})" if postponed else "")
+                )
+            parts.extend(dict.fromkeys(names))  # one person who gave it twice is named once
     return ", ".join(parts) or "nobody yet (proposal only)"
 
 

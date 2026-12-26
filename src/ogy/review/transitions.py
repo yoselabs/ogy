@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
-from ogy.effective.assignments import effective_answers, effective_snapshot, pending_answers, prescriptions
+from ogy.effective.assignments import effective_answers, effective_snapshot, given_as, pending_answers, prescriptions
 from ogy.effective.candidates import creations, option_snapshot, reviewed_history
 from ogy.entries.fields import prescribed_fields, same_field_changed
 from ogy.entries.forks import implicated
@@ -112,8 +112,9 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
     held = {item.target for a in predecessors for item in prescriptions(snapshot) if item.answer == a.id}
     require_bases(snapshot, set(incoming) | held)
     supersedes: list[dict[str, Value]] = [
-        {"event": a.id, "target": decision, "fields": [["options", a.option.text("id")] if a.option.has("id") else ["options"]]}
+        {"event": key, "target": decision, "fields": [["options", a.option.text("id")] if a.option.has("id") else ["options"]]}
         for a in ((*predecessors, *waiting) if pending else waiting)
+        for key in given_as(snapshot, a.id)
     ]
     if pending:
         # A postponement also observes the targets its effective answer holds: it shows what was edited meanwhile.
@@ -143,7 +144,8 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
     projected = created_entries(snapshot, projected, decision, predecessor=prior.id, incoming=incoming, back=back)
     displaced = {item.target for item in fields}
     ordinary: list[dict[str, Value]] = [
-        {"event": prior.id, "target": target, "fields": [] if target in displaced else [["options", prior.option.text("id")]]}
+        {"event": key, "target": target, "fields": [] if target in displaced else [["options", prior.option.text("id")]]}
+        for key in given_as(snapshot, prior.id)
         for target in sorted({decision, *displaced})
     ]
     return AnswerTransition(
@@ -201,7 +203,8 @@ def confirmation(snapshot: Snapshot, decision: str, option: Record, prior: Effec
     require(unchanged, f"option changed since it was answered: {decision}#{option.text('id')}; answer it as a new choice")
     covered = sorted({decision, *targets})  # an entry it removed is absent before and after, and still its own
     ordinary: list[dict[str, Value]] = [
-        {"event": prior.id, "target": target, "fields": [["options", prior.option.text("id")]] if target == decision else []}
+        {"event": key, "target": target, "fields": [["options", prior.option.text("id")]] if target == decision else []}
+        for key in given_as(snapshot, prior.id)
         for target in covered
     ]
     return AnswerTransition(snapshot, frozenset(covered), tuple(ordinary))
