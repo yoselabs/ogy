@@ -1,0 +1,17 @@
+kind: decision
+id: every-entry-keeps-history
+area: writes
+says: Does every entry keep a history of its changes, or only the entries that an answer or a decision touches?
+because:
+- decision/writer-retains-live-after-images
+- decision/answers-that-never-met
+- pain/agents-collide
+options:
+- id: every-entry
+  label: Every entry keeps its history, so two people changing any entry apart are always noticed.
+- id: as-today
+  label: 'As today: some entries keep none, and two changes to one of them stop in Git or merge unnoticed.'
+proposal:
+  chose: every-entry
+  why: Without a history ogy cannot see that two people changed the entry. The cost is one more stored file for each change.
+  heard: Every record should keep a history.
