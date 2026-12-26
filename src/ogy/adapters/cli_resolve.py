@@ -18,6 +18,7 @@ from ogy.effective.assignments import effective_answers
 from ogy.entries.fields import changed_values
 from ogy.entries.model import record_data
 from ogy.entries.values import Unresolved, is_missing
+from ogy.events.history_plan import WAY_OUT
 from ogy.events.history_resolve import heads, shown_value
 from ogy.events.history_writes import CARD, at, chosen_option, in_chain, is_answer, reduced
 from ogy.events.speaker import display_name
@@ -146,7 +147,7 @@ def view(snapshot: Snapshot, clash: Clash) -> dict[str, Value]:
         if choice.when:
             item["when"] = [{name: option} for name, option in choice.when]
         if choice.withheld:
-            item["not_yet"] = list(choice.withheld)
+            item["not_yet"] = [*choice.withheld, f"{WAY_OUT}."]
         choices.append(item)
     return {"fingerprint": clash.fingerprint, "stands": list(stands(clash, snapshot)), "choices": choices}
 

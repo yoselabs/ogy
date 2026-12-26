@@ -117,7 +117,15 @@ def overlap(left, right) -> bool:
     return any(a == b and (p == q[: len(p)] or q == p[: len(q)]) for a, p in left for b, q in right)
 
 
-@pytest.mark.parametrize("seed", range(int(os.environ.get("OGY_MERGE_SEEDS", "60"))))
+# Seeds beyond the default range that once broke an invariant.
+PAIR_PINNED, GRAPH_PINNED = (209, 265), (31, 38, 57, 76, 221, 272, 319, 375)
+
+
+def seeds(variable: str, count: int, pinned: tuple[int, ...]):
+    return range(int(os.environ[variable])) if variable in os.environ else (*range(count), *pinned)
+
+
+@pytest.mark.parametrize("seed", seeds("OGY_MERGE_SEEDS", 50, PAIR_PINNED))
 def test_two_random_branches_never_lose_a_change_silently(tmp_path, seed, capsys):
     rng = random.Random(seed)  # noqa: S311 - a reproducible story, not a secret
     root = base(tmp_path)
@@ -261,7 +269,7 @@ def joined(repo, names, target: str, take_side: str, story: str):
     assert not snapshot.errors, f"{story}: unloadable after the merge: {snapshot.errors}"
 
 
-@pytest.mark.parametrize("seed", range(int(os.environ.get("OGY_SETTLEMENT_SEEDS", "25"))))
+@pytest.mark.parametrize("seed", seeds("OGY_SETTLEMENT_SEEDS", 20, GRAPH_PINNED))
 def test_a_random_merge_graph_with_settlements_on_the_way_stays_sound(tmp_path, seed, capsys):
     """Three or four branches, merged in a random graph with resolves at random points, on branches apart and stale ones merged
     again: the four parts of the invariant (function of the event set, sum, never stuck, nothing invented or lost)."""
@@ -286,6 +294,9 @@ def test_a_random_merge_graph_with_settlements_on_the_way_stays_sound(tmp_path, 
         snapshot = load(root)
         assert not snapshot.errors, f"{story}: unloadable: {snapshot.errors}"
         found = clash(root)
+        red, open_now = bool(run(["check", str(root)])), bool(load(root).forks)  # part 2: red exactly when something is open
+        assert red == open_now, f"{story}: check {'red' if red else 'green'} with {load(root).forks}"
+        capsys.readouterr()
         if found.choices and rng.random() < 0.7:
             picks = rng.choice(paths(found))
             story += f"; resolve {picks}"

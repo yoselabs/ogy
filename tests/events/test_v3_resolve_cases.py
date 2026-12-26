@@ -272,7 +272,7 @@ def test_a_merged_version_rewritten_by_a_third_person_is_asked_on_that_field_alo
 @BOTH
 @pytest.mark.parametrize("kept", ["removed", "answer"])
 def test_an_option_removed_against_the_answer_that_chose_it_ends_by_either(shop, take_side, kept, capsys):
-    """r15."""
+    """r15, r18."""
     trimmed = patch({"options": [option("a"), option("b")]}, "decision/v-term")
     root = sides(shop, [trimmed], [says("v-term", "c")], take_side=take_side)
     every_path_settles(shop, capsys)
@@ -400,3 +400,60 @@ def test_patches_of_a_removed_part_that_dispute_each_other_are_each_a_way_it_sta
     assert question in {"term/reservation facts.until", "term/reservation facts.until.says"}
     assert len(values) == 4
     assert every_path_settles(shop, capsys) == 4
+
+
+def test_a_dropped_answers_other_change_is_asked_with_its_condition_and_never_decided_alone(shop, capsys):
+    create(shop / "entries", {"decision/v-two": card(option("a", {HOLD: {"value": 9, "unit": "weeks"}}), option("b"))})
+    commit(shop, "a card that sets two fields")
+    root = sides(shop, [says("v-two", "a")], [patch({"value": 8})])
+    found = clash(root)
+    first, later = found.choices
+    assert (first.path, later.path) == (("value",), ("unit",))
+    [(name, _), (dropped, _)] = [pair for pair in first.options if pair[1].value == 9] + [
+        pair for pair in first.options if pair[1].value == 8
+    ]
+    assert dict(later.when) and (first.id, name) not in later.when and (first.id, dropped) in later.when
+    assert run(["resolve", str(root)]) == 1
+    assert "when:" in capsys.readouterr().out
+    saved = contents(root)
+    missing = settle(root, {first.id: dropped})
+    assert not missing.can_save and f"choice {later.id} is missing" in missing.findings[0].text
+    extra = settle(root, {first.id: name, later.id: "a"})
+    assert not extra.can_save and f"choice {later.id} is not asked" in extra.findings[0].text
+    assert contents(root) == saved
+    assert every_path_settles(shop, capsys) == 5  # the answer stays, or each other value with the unit staying or going back
+    after = take(root, {VALUE: 8, f"{HOLD} unit": BEFORE})
+    assert (after.entries[HOLD].data["value"], after.entries[HOLD].data["unit"]) == (8, "days")
+
+
+def test_patches_of_different_members_of_a_removed_part_are_one_way_it_stays(shop, capsys):
+    create(shop / "entries", {"actor/keeper": {"area": "shop", "says": "Keeps the animals.", "nature": "human"}})
+    commit(shop, "an actor")
+    root = sides(
+        shop,
+        [patch({"facts": {"until": None}}, TERM)],
+        [patch({"facts": {"until": {"says": "The final day."}}}, TERM), patch({"facts": {"until": {"source": "actor/keeper"}}}, TERM)],
+    )
+    [(_, values)] = offers(root).items()
+    assert len(values) == 3, values  # removed, stays with both patches, as before
+    assert every_path_settles(shop, capsys) == 3
+
+
+def test_two_cards_two_settlements_and_an_edit_converge_again(shop, capsys):
+    """l-converge b: a settled card clash meets a branch that edited the value and one that answered another card."""
+    branch(shop, "carol", says("v-set", "c"))
+    root = sides(shop, [says("hold-policy", "short")], [says("hold-policy", "long")])
+    take(root, {"decision/hold-policy#answer": "short"})
+    commit(shop, "settled")
+    merge(shop, "alice", "carol")
+    assert list(offers(root)) == [VALUE]
+    every_path_settles(shop, capsys)
+
+
+def test_an_option_that_is_not_offered_yet_says_the_way_out(shop, capsys):
+    limit = {"area": "shop", "says": "Most holds in a day.", "value": 20, "unit": "holds"}
+    create(shop / "entries", {"decision/v-cap": card(option("a"), option("c", {"parameter/cap": limit}))})
+    commit(shop, "cap card")
+    root = sides(shop, [says("v-cap", "a")], [says("v-cap", "c")])
+    assert run(["resolve", str(root)]) == 1
+    assert "Undo the merge in Git" in capsys.readouterr().out
