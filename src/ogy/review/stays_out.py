@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from ogy.effective.assignments import effective_answers
 from ogy.entries.qualified_ids import part_address
 from ogy.events.returns import ledger, verdict
+from ogy.review.transitions import base_of, edited
 
 if TYPE_CHECKING:
     from ogy.storage.snapshot import Snapshot
@@ -39,10 +40,20 @@ def returning(after: Snapshot, decision: str, option: str) -> set[str]:
     return {loss.address for key in back if key[0] == "entries" for loss in found.losses[key]}
 
 
+def came_back(before: Snapshot, after: Snapshot) -> str:
+    """Says which entries returned with what had been edited in them; empty when none was edited."""
+    lines = []
+    for target in sorted(after.entries.keys() - before.entries.keys()):
+        removed = target.partition("/")[2] in before.reserved_ids
+        if removed and (edits := edited(base_of(after, target))):
+            lines.append(f"{target} is back, with what was edited in it: {', '.join(sorted(edits))}")
+    return "; ".join(lines)
+
+
 def switched_stories(before: Snapshot, after: Snapshot) -> list[str]:
     """One line for each answer that switched away from a removal."""
     held = {answer.decision: answer.option.text("id") for answer in effective_answers(after)}
-    lines = []
+    lines = [back] if (back := came_back(before, after)) else []
     for answer in effective_answers(before):
         option = answer.option.text("id")
         if held.get(answer.decision, option) != option and (line := story(left_out(after, answer.decision, option))):

@@ -27,7 +27,7 @@ def chain_parents(events: Mapping[str, Record], event: Record, target: str) -> l
             continue
         key = edge.text("event")
         require(key in events, f"invalid follows reference {key} for {target}")
-        if target in events[key].child("base").data:
+        if events[key].holds("base", target):
             parents.append(key)
     return parents
 
@@ -50,7 +50,7 @@ class Shape(NamedTuple):
 
 def chain_shape(events: Mapping[str, Record], target: str) -> Shape:
     """Chain members, roots, tips and unsettled forks; an observation that nothing follows hangs off the chain without forking it."""
-    based = {key: event for key, event in events.items() if target in event.child("base").data}
+    based = {key: event for key, event in events.items() if event.holds("base", target)}
     parents = {key: chain_parents(events, event, target) for key, event in based.items()}
     for key, edges in parents.items():
         # Only a resolve, or the write that joins lines which never saw each other, follows several events.
@@ -96,13 +96,13 @@ def loose_observations(events: Mapping[str, Record], target: str) -> set[str]:
 
     One that hangs off the chain as a leaf is based; one written before the first base saw the state the root started from."""
     nodes, roots, *_ = chain_shape(events, target)
-    hanging = {key for key, event in events.items() if target in event.child("base").data and key not in nodes}
+    hanging = {key for key, event in events.items() if event.holds("base", target) and key not in nodes}
     started = {events[key].child("before").value(target) for key in roots}
     unbased = {
         key
         for key, event in events.items()
-        if target in event.child("before").data
-        and target not in event.child("base").data
+        if event.holds("before", target)
+        and not event.holds("base", target)
         and observation(event, target)
         and event.child("before").value(target) in started
     }
@@ -152,8 +152,8 @@ def validate_chains(
                 competing |= split | (tips if len(tips) > 1 else set())
                 if competing:
                     forks[target] = tuple(sorted({*forks.get(target, ()), *competing}))
-        roots = [key for key, event in events.items() if target in event.child("base").data and not chain_parents(events, event, target)]
+        roots = [key for key, event in events.items() if event.holds("base", target) and not chain_parents(events, event, target)]
         loose = loose_observations(events, target)
         for key, event in events.items():
-            if key not in loose and target in event.child("before").data and target not in event.child("base").data:
+            if key not in loose and event.holds("before", target) and not event.holds("base", target):
                 require(all(root in closure[key] for root in roots), f"based target {target} is missing its base in {key}")

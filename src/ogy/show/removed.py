@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 import any_yaml
 
-from ogy.entries.model import literal_data
+from ogy.entries.model import literal_data, record_data
 from ogy.entries.qualified_ids import part_address, part_values
 from ogy.events.returns import ledger
 from ogy.events.speaker import display_name
@@ -15,6 +15,17 @@ if TYPE_CHECKING:
     from ogy.entries.model import Value
     from ogy.events.returns import Loss
     from ogy.storage.snapshot import Snapshot
+
+
+def part_view(snapshot: Snapshot, address: str) -> str | None:
+    """A live named part, such as `term/reservation#facts/until`; None when the base holds none at `address`."""
+    owner = address.partition("#")[0]
+    if owner == address or (entry := snapshot.entries.get(owner)) is None:
+        return None
+    for key, value in part_values(record_data(entry), entry.text("kind"), owner, effects=False):
+        if part_address(*key) == address:
+            return f"part: {address}\n" + any_yaml.dump(literal_data(value))
+    return None
 
 
 def removed_view(snapshot: Snapshot, address: str) -> str | None:

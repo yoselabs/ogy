@@ -9,6 +9,7 @@ from ogy.check.context_budget import context_text
 from ogy.check.graph import live_references
 from ogy.check.work import computed_work
 from ogy.effective.assignments import answer_links, effective_answers, pending_answers, prescribed_links
+from ogy.effective.postponement import postponed_words
 from ogy.entries.model import KINDS, REQUIRED, SHAPES, record_data
 from ogy.entries.schema import IDENTITY, fields_of
 from ogy.entries.values import Value, is_known, same_literal
@@ -121,14 +122,16 @@ def diff_view(before: Snapshot, after: Snapshot) -> str:
 
 
 def answer_states(snapshot: Snapshot) -> dict[str, tuple[str, str]]:
-    """Each recorded answer by its event id: what it chose, and whether it is effective or pending."""
+    """Each recorded answer by its event id: what it chose, and whether it is effective or postponed."""
     states = {answer.id: (f"{answer.decision} -> {answer.option.text('id')}", "effective") for answer in effective_answers(snapshot)}
-    states.update({answer.id: (f"{answer.decision} -> {answer.option.text('id')}", "pending") for answer in pending_answers(snapshot)})
+    for answer in pending_answers(snapshot):
+        words = postponed_words(snapshot.history.events.get(answer.id))
+        states[answer.id] = (f"{answer.decision} -> {answer.option.text('id')}", words)
     return states
 
 
 def answer_differences(before: Snapshot, after: Snapshot) -> str:
-    """Answers recorded, taken out or moved between pending and effective; they live in history, not in entries."""
+    """Answers recorded, taken out or moved between postponed and effective; they live in history, not in entries."""
     old, new = answer_states(before), answer_states(after)
     blocks = {
         "added": [f"{key}: {new[key][0]} [{new[key][1]}]" for key in sorted(new.keys() - old.keys())],

@@ -18,7 +18,7 @@ from ogy.review.impact_words import question
 from ogy.review.review_cards import review_cards
 from ogy.review.review_dependencies import set_effects
 from ogy.review.review_display import build_receipt
-from ogy.review.stays_out import left_out, returning, story
+from ogy.review.stays_out import came_back, left_out, returning, story
 from ogy.review.transitions import answer_transition, classified_effects
 from ogy.write.answers import answer_data
 from ogy.write.protection import check_history, protect_batch
@@ -106,7 +106,8 @@ def preview(impact: Impact, decision: str, option: Record, receipt: dict[str, Va
             held = impact.answers.get(decision)
             if held is not None and (old := held.option.text("id")) != name:
                 back = tuple(sorted(returning(saved, decision, old)))
-                changed = replace(changed, returning=back, stays=story(left_out(saved, decision, old)))
+                told = "; ".join(filter(None, (story(left_out(saved, decision, old)), came_back(snapshot, saved))))
+                changed = replace(changed, returning=back, stays=told)
             return replace(changed, option=name, asked=tuple(impact.asked(saved, saved).items()))
     except ValueError as error:
         return Choice(name, refused=refusal(snapshot, option, error))

@@ -549,7 +549,6 @@ def test_pending_create_preserves_absence_through_reload(tmp_path):
 
 def consequence_option(field: str) -> dict[str, Value]:
     consequences: dict[str, Value] = {
-        "defers": ["decision/policy"],
         "delegates": {"targets": ["area/other"], "when": {"text": "Only reversible changes."}},
         "accepts": [
             {"call": "flow/worker#steps/work", "reviewed": {"id": "work"}, "obligations": [{"kind": "description", "result": "results"}]}
@@ -558,7 +557,7 @@ def consequence_option(field: str) -> dict[str, Value]:
     return {"id": "later", field: consequences[field]}
 
 
-@pytest.mark.parametrize("field", ["defers", "accepts", "delegates"])
+@pytest.mark.parametrize("field", ["accepts", "delegates"])
 def test_new_effective_decision_consequence_refuses_a_stale_review(tmp_path, field):
     snapshot = shop()
     snapshot.add(Record({"kind": "area", "id": "shop", "area": "shop", "says": "Shop."}))
@@ -569,20 +568,11 @@ def test_new_effective_decision_consequence_refuses_a_stale_review(tmp_path, fie
     before = load(root)
     original = review_cards(before, ["decision/policy"])
     initial_labels = next(item.labels for item in computed_work(before, []).items if item.subject == "decision/policy#proposal/three")
-    assert Status.WAITING in initial_labels and Status.PARKED not in initial_labels
-    baseline = read_baseline(root)
-    event = record_answer(before, "decision/schedule", "later", identity="scheduled")
-    if field == "defers":
-        content: dict[str, Value] = {ref: record_data(entry) for ref, entry in before.history.content.items()}
-        imported = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"scheduled": record_data(event)}, content=content)
-        assert imported.can_save, imported.findings
-    else:
-        persist_snapshot(root, before)
+    assert Status.WAITING in initial_labels
+    record_answer(before, "decision/schedule", "later", identity="scheduled")
+    persist_snapshot(root, before)
     after = load(root)
     assert not after.errors
-    if field == "defers":
-        labels = next(item.labels for item in computed_work(after, []).items if item.subject == "decision/policy#proposal/three")
-        assert Status.WAITING in labels and Status.PARKED in labels
     with (
         pytest.raises(ReceiptError, match="R2: review changed; display it again"),
         locked_review(root, ["decision/policy"], original.fingerprint, by="owner"),
@@ -595,7 +585,7 @@ def test_new_effective_decision_consequence_refuses_a_stale_review(tmp_path, fie
         pass
 
 
-@pytest.mark.parametrize("field", ["defers", "accepts", "delegates"])
+@pytest.mark.parametrize("field", ["accepts", "delegates"])
 def test_effective_decision_consequences_have_one_discovery_order(tmp_path, field):
     snapshot = shop()
     snapshot.entries["decision/policy"].write("applies_to", ["decision/schedule"])

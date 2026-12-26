@@ -10,7 +10,7 @@ from tests.v3_records import load_fixture
 
 from ogy.adapters.cli import run
 from ogy.check.checks import check
-from ogy.entries.model import EffectiveAnswer, Record, Value, literal_data, parse_fields
+from ogy.entries.model import Record, Value, literal_data, parse_fields
 from ogy.entries.records import record_data
 from ogy.storage.snapshot import Snapshot, load
 
@@ -32,26 +32,10 @@ def test_pain_needs_a_linked_response_or_effective_named_deferral(response):
         add(snapshot, "flow", "work", because=["pain/delay"])
     elif response == "proposal":
         add(snapshot, "decision", "policy", because=["pain/delay"], options=[{"id": "keep"}], proposal={"chose": "keep"})
-    elif response in {"deferred", "pending", "unselected"}:
-        add(snapshot, "decision", "policy", options=[{"id": "later", "defers": ["pain/delay"]}, {"id": "keep"}])
-        snapshot.answers = (
-            (
-                EffectiveAnswer(
-                    "reviewed",
-                    "decision/policy",
-                    Record({"id": "later" if response != "unselected" else "keep", "defers": ["pain/delay"]}),
-                    effective=response == "deferred",
-                ),
-            )
-            if response != "unselected"
-            else (EffectiveAnswer("reviewed", "decision/policy", Record({"id": "keep"})),)
-        )
     elif response == "text":
         add(snapshot, "term", "note", says="We defer pain/delay; unknown is a local choice.")
     findings = [f for f in check(snapshot) if f.check == "C7a"]
-    assert {f.subject for f in findings} == (
-        {"pain/other"} if response in {"flow", "proposal", "deferred"} else {"pain/delay", "pain/other"}
-    )
+    assert {f.subject for f in findings} == ({"pain/other"} if response in {"flow", "proposal"} else {"pain/delay", "pain/other"})
     assert all(f.hint and f.field_path and f.subject in f.addresses for f in findings)
 
 
@@ -62,7 +46,7 @@ def test_pain_needs_a_linked_response_or_effective_named_deferral(response):
         ([{"id": "only"}], 1),
         ([{"id": "a", "label": "Yes"}, {"id": "b", "label": "No"}], 0),
         ([{"id": "a", "sets": {"parameter/hold": {"value": 3}}}, {"id": "b", "sets": {"parameter/hold": {"value": 5}}}], 0),
-        ([{"id": "a", "defers": ["pain/delay"]}, {"id": "b"}], 0),
+        ([{"id": "a", "delegates": {"targets": ["area/shop"], "when": {"text": "x"}}}, {"id": "b"}], 0),
         ([{"id": "a", "sets": {"parameter/hold": None}}, {"id": "b"}], 0),
     ],
 )
@@ -158,16 +142,6 @@ def test_t1_adds_five_single_option_hints_without_changing_blockers():
     assert all(f.hint and "single option" in f.text for f in hints)
     assert sum(f.check in {"C5d", "C5f"} and not f.hint for f in findings) == 14
     assert sum(f.check.startswith(("C4", "C6")) and not f.hint for f in findings) == 32
-
-
-def test_effective_deferral_survives_candidate_edits():
-    """A pending removal cannot rewrite a reviewed deferral's named pain."""
-    snapshot = Snapshot()
-    add(snapshot, "pain", "delay")
-    add(snapshot, "pain", "other")
-    add(snapshot, "decision", "policy", options=[{"id": "later", "defers": ["pain/other"]}])
-    snapshot.answers = (EffectiveAnswer("reviewed", "decision/policy", Record({"id": "later", "defers": ["pain/delay"]})),)
-    assert {f.subject for f in check(snapshot) if f.check == "C7a"} == {"pain/other"}
 
 
 @pytest.mark.parametrize("destination", ["unknown", {"fill": "next"}])

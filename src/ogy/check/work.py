@@ -11,6 +11,7 @@ from ogy.check.reason_changes import reason_changes
 from ogy.effective.agreement import subject_agreement
 from ogy.effective.assignments import duplicate_answer_ids, effective_answers, effective_snapshot, pending_answers, prescriptions
 from ogy.effective.candidates import proposal_options
+from ogy.effective.postponement import not_yet_due, postponements
 from ogy.entries.field_fills import bind_options
 from ogy.entries.model import ShapeError
 from ogy.entries.records import thaw_value
@@ -18,6 +19,7 @@ from ogy.entries.values import is_known, same_literal
 
 if TYPE_CHECKING:
     from ogy.effective.links import Finding
+    from ogy.effective.postponement import Postponed
     from ogy.entries.model import EffectiveAnswer, Record, Value
     from ogy.storage.snapshot import Snapshot
 
@@ -26,7 +28,7 @@ class Status(StrEnum):
     HOLE = "hole"
     TO_ASK = "to ask"
     WAITING = "waiting"
-    PARKED = "parked"
+    POSTPONED = "postponed"
     SETTLED = "settled"
 
 
@@ -107,7 +109,6 @@ def effects(option: Record) -> Value:
     return {
         "sets": thaw_value(option.sets()),
         "delegates": option.child("delegates").data,
-        "defers": option.value("defers") if "defers" in option.data else [],
         "accepts": option.value("accepts") if "accepts" in option.data else [],
     }
 
@@ -126,6 +127,15 @@ def proposal_matches(entry: Record, answer: EffectiveAnswer, supplied: Value = N
     )
 
 
+def postponed_item(item: Postponed) -> WorkItem:
+    """Until its date a postponed card is only listed; from then on it is asked again."""
+    label, note = Status.POSTPONED, f"until {item.until}"
+    if item.due:
+        since = f"postponed until {item.until}, which has come" if item.until else "postponed without a date"
+        label, note = Status.TO_ASK, f"owner: {since}; `ogy review` asks it again"
+    return WorkItem(f"{item.decision}#postponed/{item.answer}", (label,), scope=f"{item.decision}#options/{item.option}", note=note)
+
+
 def decision_work(snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...]) -> list[WorkItem]:
     active = effective_snapshot(snapshot)
     items = []
@@ -136,20 +146,22 @@ def decision_work(snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...]) -> l
         pending = [answer for answer in pending_answers(snapshot) if answer.decision == address]
         proposal = entry.child("proposal").value("chose")
         proposed = is_known(proposal) and isinstance(proposal, str) and bool(proposal)
-        if proposed and not any(
-            proposal_matches(
-                entry,
-                answer,
-                snapshot.history.events[answer.id].child("choice").value("fills") if answer.id in snapshot.history.events else None,
+        held = [item for item in postponements(snapshot) if item.decision == address]
+        if (
+            proposed
+            and not held
+            and not any(
+                proposal_matches(
+                    entry,
+                    answer,
+                    snapshot.history.events[answer.id].child("choice").value("fills") if answer.id in snapshot.history.events else None,
+                )
+                for answer in (*effective, *pending)
             )
-            for answer in (*effective, *pending)
         ):
             items.append(WorkItem(f"{address}#proposal/{proposal}", (Status.WAITING,), scope=f"{address}#options/{proposal}"))
-        if pending:
-            items.extend(
-                WorkItem(f"{address}#pending/{answer.id}", (Status.WAITING,), scope=f"{address}#options/{answer.option.text('id')}")
-                for answer in pending
-            )
+        if held:
+            items.extend(postponed_item(item) for item in held)
         elif not effective and not any(item.subject.startswith(address + "#proposal/") for item in items):
             items.append(WorkItem(f"{address}#question", (Status.TO_ASK,)))
     return items
@@ -169,9 +181,7 @@ def asked_again(snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...], reopen
     return items
 
 
-def settled_work(
-    snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...], findings: list[Finding], deferred: set[str], unsettled: set[str]
-) -> list[WorkItem]:
+def settled_work(snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...], findings: list[Finding], unsettled: set[str]) -> list[WorkItem]:
     items = []
     prescribed = prescriptions(snapshot)
     for answer in answers:
@@ -185,8 +195,6 @@ def settled_work(
         ):
             continue
         targets = {answer.decision, *(item.target for item in fields)}
-        if any(names_work(target, subject) for target in deferred for subject in targets):
-            continue
         if any(
             unresolved(finding)
             and any(address in targets or any(names_work(target, address) for target in targets) for address in finding.addresses)
@@ -207,11 +215,11 @@ def computed_work(snapshot: Snapshot, findings: list[Finding], reopened: tuple[s
     if duplicate_answer_ids(snapshot.answers or ()):
         return WorkReport(tuple(WorkItem(f.subject, (), f) for f in findings))
     answers = effective_answers(snapshot)
-    deferred = {target for answer in answers for target in answer.option.strings("defers")}
+    quiet = not_yet_due(snapshot)
     decisions = decision_work(snapshot, answers)
     again = asked_again(snapshot, answers, reopened)
     unsettled = {item.subject.partition("#")[0] for item in again}
-    decisions += again
+    decisions += [item for item in again if item.subject.partition("#")[0] not in quiet]
     items = []
     for finding in findings:
         labels = set()
@@ -222,16 +230,7 @@ def computed_work(snapshot: Snapshot, findings: list[Finding], reopened: tuple[s
                 labels.add(Status.TO_ASK)
         if any(item.scope and names_work(item.scope, finding.subject) for item in decisions):
             labels.add(Status.WAITING)
-        if any(names_work(target, finding.subject) for target in deferred):
-            labels.add(Status.PARKED)
         items.append(WorkItem(finding.subject, tuple(status for status in Status if status in labels), finding))
-    items.extend(
-        WorkItem(item.subject, (*item.labels, Status.PARKED), scope=item.scope)
-        if any(names_work(target, item.subject) for target in deferred)
-        else item
-        for item in decisions
-    )
-    items.extend(settled_work(snapshot, answers, findings, deferred, unsettled))
-    named = {item.subject for item in items if Status.PARKED in item.labels}
-    items.extend(WorkItem(target, (Status.PARKED,)) for target in sorted(deferred) if not any(names_work(target, name) for name in named))
+    items.extend(decisions)
+    items.extend(settled_work(snapshot, answers, findings, unsettled))
     return WorkReport(tuple(items))

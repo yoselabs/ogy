@@ -4,7 +4,7 @@ import re
 
 import pytest
 from tests.review.test_v3_receipts import persist_snapshot, shop
-from tests.v3_records import command_answer
+from tests.v3_records import command_answer, tomorrow
 
 from ogy.adapters.cli import run
 from ogy.entries.model import Record, Value
@@ -291,12 +291,12 @@ def test_bare_review_lists_what_to_confirm_and_why(tmp_path, capsys):
 def test_the_preview_says_a_pending_answer_applies_nothing_yet(tmp_path, capsys):
     root = built(tmp_path, {"d": {}, "c": {"because": ["decision/d"]}})
     answer(root, capsys, "d=a", "c=a")
-    assert "With --pending, none of this applies yet." in preview(root, capsys, "d", "b")
+    assert "With --until, none of this applies yet." in preview(root, capsys, "d", "b")
     seen = review_cards(load(root), ["decision/d"]).fingerprint
 
-    assert run(["answer", str(root), "decision/d", "b", "--pending", "--seen", seen, "--said", "If.", "--by", "owner"]) == 0
+    assert run(["answer", str(root), "decision/d", "b", "--until", tomorrow(), "--seen", seen, "--said", "If.", "--by", "owner"]) == 0
 
     said = capsys.readouterr().out
-    assert "Recorded as pending: nothing it sets applies yet" in said
+    assert "Recorded as postponed: nothing it sets applies yet" in said
     assert "To confirm now" not in said
-    assert 'Pending: "B of d." is recorded and does not apply yet.' in preview(root, capsys, "d")
+    assert 'Postponed: "B of d." is recorded and does not apply yet.' in preview(root, capsys, "d")

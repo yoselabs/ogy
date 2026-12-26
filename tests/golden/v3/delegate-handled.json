@@ -7,7 +7,7 @@
     "stdout": [
       "# snapshot: @REV@ | format: ogy-v3\n",
       "computed work (proposed; counts overlap)\n",
-      "hole: 0, to ask: 0, waiting: 0, parked: 0, settled: 0\n",
+      "hole: 0, to ask: 0, waiting: 0, postponed: 0, settled: 0\n",
       "waiting:\n",
       "  none\n",
       "owner questions (to ask):\n",

@@ -17,7 +17,7 @@
     proposal before it reports; the owner is asked from `ogy review`, never from a pasted list.
   - Live capture: ogy stores no messages and no quotes. When the owner speaks, record the answer at once with a short
     paraphrase in your words: `ogy answer <base> <decision> <option> --seen <Display fingerprint> --said "<one plain line>" --where <session>`
-    (`--seen`: the fingerprint `ogy review` printed for the card you showed the owner; `--pending` for a conditional answer, `--note` for a hedge).
+    (`--seen`: the fingerprint `ogy review` printed for the card you showed the owner; `--until <date or time>` to postpone, at most two days ahead, `--note` for a hedge).
     Show each paraphrase in the read-back (`ogy show --view readback`). Never rebuild answers from a transcript later.
     Words that fit two options, or a bare `no`: ask at once.
   - Search before proposing (`ogy find`). Deleting a mechanism lists its jobs and where each one goes.

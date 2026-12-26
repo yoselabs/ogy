@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from ogy.effective.agreement import subject_agreement
 from ogy.effective.assignments import answer_states
+from ogy.effective.postponement import postponed_words
 from ogy.entries.forks import fork_lines, implicated
 from ogy.entries.identities import collision_key
 from ogy.entries.model import record_data
@@ -81,14 +82,16 @@ def parts_of(address: str, data: dict[str, Value]) -> set[str]:
 
 
 def removed_entries(snapshot: Snapshot) -> list[tuple[str, str, dict[str, Value]]]:
-    """Entries any effective event retired as a whole: (event, address, old content)."""
+    """Entries out of the base that an effective event retired as a whole, each once, as it last was: (event, address, old content)."""
     out = {collision_key(name) for name in snapshot.reserved_ids}  # one that was brought back is not listed
-    found = []
+    last: dict[str, tuple[str, str, dict[str, Value]]] = {}
     for key, address, old, retired in retirements(snapshot.history, snapshot.entries):
         identity = collision_key(address.partition("/")[2])
         if ("entries", identity) in retired and identity in out:
-            found.append((key, address, old))
-    return sorted(found)
+            at = snapshot.history.events[key].text("at")
+            if address not in last or (at, key) > last[address][:2]:
+                last[address] = at, key, old
+    return sorted((key, address, old) for address, (_, key, old) in last.items())
 
 
 def content_texts(address: str, data: dict[str, Value]) -> list[str]:
@@ -142,9 +145,10 @@ def search(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
         decision, option = str(choice.get("decision", "")), str(choice.get("option", ""))
         said, note = event.text("said"), event.text("note")
         if matches(words, decision, option, said, note, key):
-            state = state_of(key).replace("superseded", "not effective")
-            if event.text("condition") == "pending" and state != "pending":
-                state += "; condition: pending (superseded)"
+            raw = state_of(key)
+            state = raw.replace("superseded", "not effective").replace("pending", postponed_words(event))
+            if event.text("condition") == "pending" and raw != "pending":
+                state += f"; {postponed_words(event)} (superseded)"
             detail = f"option {option} ({state}, {event.text('at')}, by {display_name(event)}, event {key})" + (
                 f" note: {note}" if note else ""
             )

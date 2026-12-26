@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import cast
 lazy from collections.abc import Callable, Iterator
 
@@ -116,15 +117,7 @@ def creations(history: History, *, excluded: set[str] | frozenset[str] = frozens
     if (cached := history.memo.get(memo_key)) is not None:
         return dict(cast("dict[str, tuple[str, str]]", cached))
     found: dict[str, tuple[str, str]] = {}
-    displaced = {
-        (item.text("event"), item.text("target"))
-        for key, event in history.events.items()
-        if key not in excluded
-        if (event.text("operation") == "answer" and event.text("condition") != "pending")
-        or (event.text("operation") == "remove" and event.child("content").data)  # a withdrawal that names its question
-        for item in event.records("supersedes")
-        if item.value("fields") in ([], [[]])
-    }
+    displaced, heirs = root_supersessions(history, excluded)
     for key, event in history.events.items():
         if key in excluded:
             continue
@@ -132,12 +125,63 @@ def creations(history: History, *, excluded: set[str] | frozenset[str] = frozens
             continue
         before, after = history.event_references(key)
         for target, ref in before.items():
-            if ref is None and after.get(target) is not None and (key, target) not in displaced:
+            if ref is None and after.get(target) is not None:
+                holder = key
+                while (holder, target) in heirs:
+                    holder = heirs[holder, target]
+                if (holder, target) in displaced:
+                    continue
                 if target in found:
                     raise CreationConflictError(target)
-                found[target] = (key, event.child("choice").text("decision"))
+                found[target] = (holder, event.child("choice").text("decision"))
     history.memo[memo_key] = found
     return dict(found)
+
+
+def root_supersessions(history: History, excluded: frozenset[str]) -> tuple[set[tuple[str, str]], dict[tuple[str, str], str]]:
+    """The (event, target) pairs a later event replaced whole, and those an answer merely confirmed: the confirming answer then
+    holds what the confirmed one created."""
+    displaced: set[tuple[str, str]] = set()
+    heirs: dict[tuple[str, str], str] = {}
+    for key, event in history.events.items():
+        answered = event.text("operation") == "answer" and event.text("condition") != "pending"
+        withdrawn = event.text("operation") == "remove" and event.child("content").data  # a withdrawal that names its question
+        if key in excluded or not (answered or withdrawn):
+            continue
+        for item in event.records("supersedes"):
+            if item.value("fields") not in ([], [[]]):
+                continue
+            prior, target = item.text("event"), item.text("target")
+            if answered and confirms(history, key, prior, target):
+                heirs[prior, target] = key
+            else:
+                displaced.add((prior, target))
+    return displaced, heirs
+
+
+def confirms(history: History, key: str, prior: str, target: str) -> bool:
+    """Whether the answer `key` repeated the answer `prior` and left `target` as it was."""
+    if prior not in history.events or history.events[prior].text("operation") != "answer":
+        return False
+    before, after = history.event_references(key)
+    was = before.get(target)
+    chosen, earlier = history.events[key].child("choice"), history.events[prior].child("choice")
+    same = all(chosen.text(name) == earlier.text(name) for name in ("decision", "option"))
+    return same and was is not None and was == after.get(target)
+
+
+def meets_reservations(snapshot: Snapshot, effects: dict[str, Value]) -> bool:
+    """Whether an option writes an absent entry under a reserved id, or into an entry that holds a reserved part."""
+    owners, identities = reservations_index(snapshot.reserved_ids, snapshot.reserved_parts)
+    if not owners.isdisjoint(effects):
+        return True
+    return any(target not in snapshot.entries and collision_key(target.partition("/")[2]) in identities for target in effects)
+
+
+@lru_cache(maxsize=8)
+def reservations_index(ids: frozenset[str], parts: frozenset[tuple[str, str]]) -> tuple[frozenset[str], frozenset[str]]:
+    """(entries that hold a reserved part, reserved ids folded): asked once per option of every card."""
+    return frozenset(scope.partition("#")[0] for scope, _ in parts), frozenset(map(collision_key, ids))
 
 
 def replay_patch(
@@ -191,7 +235,8 @@ def option_snapshot(
         else patch
         for target, patch in effects.items()
     }
-    back, out = verdict(placement_history, snapshot.entries, owner, option.text("id")) if owner else (frozenset(), frozenset())
+    asks = owner and meets_reservations(snapshot, effects)  # the loss calculation reads the whole history: only when it can matter
+    back, out = verdict(placement_history, snapshot.entries, owner, option.text("id")) if asks else (frozenset(), frozenset())
     reserved = set(snapshot.reserved_ids) - {identity for scope, identity in back if scope == "entries"}
     parts = snapshot.reserved_parts - back
     origins = dict(snapshot.selection_origins)

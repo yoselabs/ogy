@@ -6,11 +6,13 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from ogy.effective.assignments import effective_answers, effective_snapshot, pending_answers, prescriptions
-from ogy.effective.candidates import option_snapshot, reviewed_history
+from ogy.effective.candidates import creations, option_snapshot, reviewed_history
 from ogy.entries.fields import prescribed_fields, same_field_changed
+from ogy.entries.forks import implicated
 from ogy.entries.identities import collision_key
-from ogy.entries.model import EffectiveAnswer, Record, Value, record_data
+from ogy.entries.model import EffectiveAnswer, Record, Value, parse_fields, record_data
 from ogy.entries.records import thaw_value
+from ogy.entries.schema import IDENTITY
 from ogy.entries.values import Unresolved, at, same_literal
 from ogy.events.history_events import require
 from ogy.events.returns import verdict
@@ -54,6 +56,22 @@ class AnswerTransition:
         return replace(snapshot, entries=entries, reserved_ids=ids, reserved_parts=snapshot.reserved_parts - self.returned)
 
 
+def base_of(snapshot: Snapshot, target: str) -> Value:
+    head = snapshot.history.head(target, snapshot.entries)
+    return None if head is None else head[1]
+
+
+def edited(base: Value) -> dict[str, Value]:
+    """What was written by hand into an entry an answer created: its independent base, identity and emptied mappings aside."""
+    if not isinstance(base, dict):
+        return {}
+    return {key: value for key, value in base.items() if key not in IDENTITY and holds_text(value)}
+
+
+def holds_text(value: Value) -> bool:
+    return any(holds_text(child) for child in value.values()) if isinstance(value, dict) else value is not None
+
+
 def content(snapshot: Snapshot, target: str) -> Value:
     entry = snapshot.entries.get(target)
     return record_data(entry) if entry is not None else Unresolved.MISSING
@@ -82,10 +100,7 @@ def classified_effects(
 def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pending: bool = False) -> AnswerTransition:
     """Compute the card and activation result without adding history or permanent prescriptions."""
     waiting = [a for a in pending_answers(snapshot) if a.decision == decision]
-    require(len(waiting) <= 1, f"ambiguous pending answers: {decision}")
-    if pending and waiting:
-        message = f"pending answer already exists: {decision} {waiting[0].id}"
-        raise ValueError(message)
+    require(len(waiting) <= 1, f"ambiguous postponed answers: {decision}")
     predecessors = [a for a in effective_answers(snapshot) if a.decision == decision]
     require(len(predecessors) <= 1, f"ambiguous effective predecessor: {decision}")
     require(
@@ -94,15 +109,14 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
     )
     raw = thaw_value(option.sets())
     incoming = raw if isinstance(raw, dict) else {}
-    if predecessors and pending:
-        require(predecessors[0].option.text("id") != option.text("id"), f"same option: {decision}#{option.text('id')}")
     held = {item.target for a in predecessors for item in prescriptions(snapshot) if item.answer == a.id}
     require_bases(snapshot, set(incoming) | held)
     supersedes: list[dict[str, Value]] = [
-        {"event": a.id, "target": decision, "fields": [["options", a.option.text("id")]]} for a in (predecessors if pending else waiting)
+        {"event": a.id, "target": decision, "fields": [["options", a.option.text("id")]]}
+        for a in ((*predecessors, *waiting) if pending else waiting)
     ]
     if pending:
-        # A pending account also observes the targets its effective answer holds: it shows what was edited meanwhile.
+        # A postponement also observes the targets its effective answer holds: it shows what was edited meanwhile.
         return AnswerTransition(snapshot, frozenset({decision, *incoming, *held}), tuple(supersedes))
     if not predecessors:
         projected = option_snapshot(snapshot, option, decision)
@@ -111,7 +125,8 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
     fields = [item for item in prescriptions(snapshot) if item.answer == prior.id]
     targets = {item.target for item in fields} | set(incoming)
     if prior.option.text("id") == option.text("id"):
-        return confirmation(snapshot, decision, option, prior)
+        confirmed = confirmation(snapshot, decision, option, prior)
+        return replace(confirmed, supersedes=(*confirmed.supersedes, *supersedes))
     back, out = verdict(snapshot.history, snapshot.entries, decision, option.text("id"))
     known = {identity for scope, identity in back | out if scope == "entries"}
     reserved = {collision_key(name) for name in snapshot.reserved_ids} - known
@@ -125,6 +140,7 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
     )
     restored = projected_entries(snapshot, prior.id, targets, incoming)
     projected = option_snapshot(restored, option, decision)
+    projected = created_entries(snapshot, projected, decision, predecessor=prior.id, incoming=incoming, back=back)
     displaced = {item.target for item in fields}
     ordinary: list[dict[str, Value]] = [
         {"event": prior.id, "target": target, "fields": [] if target in displaced else [["options", prior.option.text("id")]]}
@@ -142,8 +158,32 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
     )
 
 
+def created_entries(
+    snapshot: Snapshot,
+    projected: Snapshot,
+    decision: str,
+    *,
+    predecessor: str,
+    incoming: dict[str, Value],
+    back: frozenset[tuple[str, str]],
+) -> Snapshot:
+    """An entry this decision created leaves whole when the new option no longer writes it, hand edits included (they stay in its
+    kept copy), and comes back with those edits (ogy-hsyb3)."""
+    made = {target for target, (_, owner) in creations(snapshot.history, excluded=implicated(snapshot)[1]).items() if owner == decision}
+    others = {item.target for item in prescriptions(snapshot) if item.answer != predecessor}
+    leaving = {t for t in made - others - incoming.keys() if t in projected.entries and edited(base_of(snapshot, t))}
+    entries = {target: entry for target, entry in projected.entries.items() if target not in leaving}
+    for target in incoming:
+        kind, _, identity = target.partition("/")
+        if target in snapshot.entries or target not in entries or ("entries", collision_key(identity)) not in back:
+            continue
+        if edits := edited(base_of(snapshot, target)):
+            entries[target] = entries[target].patched(Record(parse_fields(edits, kind, patch=True)))
+    return projected.derive(entries, leaving | incoming.keys())
+
+
 def confirmation(snapshot: Snapshot, decision: str, option: Record, prior: EffectiveAnswer) -> AnswerTransition:
-    """The owner repeats the option in force: nothing is restored or displaced, and a pending answer stays pending."""
+    """The owner repeats the option in force: nothing is restored or displaced."""
     raw = thaw_value(option.sets())
     incoming = raw if isinstance(raw, dict) else {}
     targets = {item.target for item in prescriptions(snapshot) if item.answer == prior.id} | set(incoming)

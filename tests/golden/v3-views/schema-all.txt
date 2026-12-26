@@ -73,7 +73,6 @@ shape Option (required: id):
   label: text
   sets: patches
   delegates: Grant
-  defers: links
   accepts: list:Acceptance
 shape Proposal:
   chose: text?

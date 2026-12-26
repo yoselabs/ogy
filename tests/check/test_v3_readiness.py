@@ -242,7 +242,7 @@ def generated_entries(depth, variant, defect):
             ],
         )
         if index <= depth:
-            grant: dict[str, Value] = {"id": "grant", "defers": [f"flow/{name}"]}
+            grant: dict[str, Value] = {"id": "grant"}
             if index < depth:
                 grant["delegates"] = {"targets": [f"decision/grant-{index + 1}"]}
             choice = {} if variant == "unanswered" else {"reviewed_choice": {"chose": "skip" if variant == "rejected" else "grant"}}
@@ -265,7 +265,7 @@ def oracle_relations(owner, value, relations, areas):
         for field, content in value.items():
             if field == "area":
                 areas.add((owner, f"area/{content}"))
-            elif field in {"because", "who", "source", "to", "uses", "defers", "targets", "applies_to"}:
+            elif field in {"because", "who", "source", "to", "uses", "targets", "applies_to"}:
                 targets = content if isinstance(content, list) else [content]
                 relations.update((owner, target.split("#")[0]) for target in targets if isinstance(target, str) and "/" in target)
                 oracle_relations(owner, content, relations, areas)

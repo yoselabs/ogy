@@ -25,12 +25,14 @@ from ogy.events.history_keys import HISTORY_GROUPS
 from ogy.events.history_merge import merged_heads, merged_lines, overruled_answer, validate_order
 from ogy.events.history_moves import followed, rewritten_content
 from ogy.events.receipt_records import reviewed_area_members, validate_receipt
-from ogy.events.returns import legal_returns
+from ogy.events.returns import ledger, legal_returns
 from ogy.events.set_aside import set_aside, validate_resolves
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
     from pathlib import Path
+
+    from ogy.events.returns import Ledger
 
 
 @dataclass(frozen=True)
@@ -128,9 +130,22 @@ class History:
                 baseline[ref] = Record(record_data(live), readonly=True)
         return replace(self, baseline=baseline) if len(baseline) != len(self.baseline) else self
 
-    def resolve(self, address: str, ref: str, entries: Mapping[str, Record]) -> dict[str, Value]:
+    def retained(self, address: str, ref: str) -> Record | None:
+        """The content `ref` names as this History holds it: the same whatever the live entries are."""
         saved = self.content.get(ref) or self.baseline.get(ref)
-        if saved is not None and saved.address == address:
+        return saved if saved is not None and saved.address == address else None
+
+    @property
+    def self_contained(self) -> bool:
+        """Every state the events cite is retained, so what is computed from them holds for any live entries."""
+        found = self.memo.get("self_contained")
+        if found is None:
+            found = self.memo["self_contained"] = all(self.retained(*pair) is not None for pair in self.unretained_references())
+        return cast("bool", found)
+
+    def resolve(self, address: str, ref: str, entries: Mapping[str, Record]) -> dict[str, Value]:
+        saved = self.retained(address, ref)
+        if saved is not None:
             return record_data(saved)
         live = entries.get(address)
         if live is not None and fingerprint(record_data(live)) == ref:
@@ -158,6 +173,9 @@ class History:
 
     def reviewed_option(self, event: Record, entries: Mapping[str, Record]) -> Record:
         """Resolve and bind the selected option from its immutable before-image."""
+        found = self.memo.get(("option", id(event)))
+        if found is not None:
+            return cast("tuple[Record, Record]", found)[1]
         choice = event.child("choice")
         decision = choice.text("decision")
         ref = references(event.value("before")).get(decision)
@@ -169,6 +187,9 @@ class History:
         supplied: dict[str, Value] = fills if isinstance(fills, dict) else {}
         options = [option for option in bind_options(baseline, supplied) if option.text("id") == choice.text("option")]
         require(len(options) == 1, "dangling answer choice option")
+        if self.retained(decision, ref) is not None:
+            # The event is kept beside its option so that its id is never reused.
+            self.memo[("option", id(event))] = event, options[0]
         return options[0]
 
 
@@ -357,17 +378,29 @@ def validate_retirements(history: History, entries: dict[str, Record], index: Hi
             for identity in entry_keys(address, new):
                 presence.setdefault(identity, set()).add((key, True))
     require_absences(index, {identity for scope, identity in retirements if scope == "entries"})
+    found: Ledger | None = None  # built only for a presence that needs a legal return, and only once
     for identity, retired in sorted(retirements.items()):
         for event, in_after in sorted(presence[identity]):
             for removed in sorted(retired):
-                returns = legal_returns(history, entries, identity, removed)
+                if renamed_before(index.events[event].record, removed, closure):
+                    continue
                 # A part's removal is a field of one entry: a line that never saw it resurrects nothing, and the two merge or fork.
                 apart = identity[0] != "entries" and event not in closure[removed]
-                back = any(v in closure[removed] and (event == v or event in closure[v]) for v in returns)
+                if (event == removed and not in_after) or (event != removed and (apart or removed in closure[event])):
+                    continue
+                found = found or ledger(history, entries)
+                returns = legal_returns(found, identity, removed)
                 require(
-                    (event == removed and not in_after) or (event != removed and (apart or back or removed in closure[event])),
+                    event != removed and any(v in closure[removed] and (event == v or event in closure[v]) for v in returns),
                     f"history resurrects retired identity {part_address(*identity)} in {event} after {removed}",
                 )
+
+
+def renamed_before(event: Record, removed: str, closure: dict[str, set[str]]) -> bool:
+    """A move renames what its parents already held and nothing is ordered after it, so it brings nothing back when they all
+    came before the removal."""
+    parents = [edge.text("event") for edge in event.records("follows")]
+    return event.text("operation") == "move" and bool(parents) and all(removed in closure[parent] for parent in parents)
 
 
 def require_absences(index: HistoryIndex, removed: set[str]) -> None:
