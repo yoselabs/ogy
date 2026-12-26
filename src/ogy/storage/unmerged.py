@@ -10,14 +10,15 @@ import any_yaml
 
 from ogy.entries.model import Record, record_data, same_literal, validate_entry
 from ogy.events.history_events import require
+from ogy.events.history_keys import HISTORY_DIRECTORY
 from ogy.events.history_merge import touching
 from ogy.events.history_resolve import heads, unrecorded
 from ogy.events.history_writes import in_chain
-from ogy.storage.git_reader import GitError, containing_repository, continuing_command, stage_written, unmerged_paths
+from ogy.storage.git_reader import GitError, containing_repository, one_sided, stopped_operation, unmerged_paths
 from ogy.storage.path_inspection import base_path, entry_path
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Mapping
     from pathlib import Path
 
     from ogy.entries.model import Value
@@ -35,11 +36,57 @@ def unmerged_in(root: Path) -> frozenset[Path]:
         return frozenset()
 
 
-def left_unmerged(root: Path) -> list[str]:
-    """One line per unmerged file of a base that could not be read at all."""
+def one_side(root: Path, path: Path) -> tuple[str | None, str | None]:
+    """The stopped operation and what it met in this entry (`removed`, `created` or neither)."""
+    try:
+        repository = containing_repository(root)
+        operation = None if repository is None else stopped_operation(repository)
+        if repository is None or operation is None:
+            return None, None
+        return operation, one_sided(repository, operation, path)
+    except OSError, ValueError, GitError:
+        return None, None
+
+
+def cannot_settle(path: Path, operation: str, met: str) -> str:
+    """The line for an entry ogy cannot settle yet, with the way that does work."""
+    what = {
+        "removed": "one side removed this entry and the other changed it",
+        "created": "both sides created this entry, each with its own content",
+    }[met]
+    return (
+        f"Git left {path} unmerged: {what}, and ogy cannot settle that yet."
+        f" `git {operation} --abort` puts the base back as it was before the {operation}"
+    )
+
+
+def unmerged_causes(root: Path) -> list[str]:
+    """Why a base could not be read at all, when the reason is a file Git left unmerged. `base.yml` alone, else the history files,
+    else the entries removed or created on one side: each is what to do before anything else can be read."""
     base = base_path(root)
-    ours = (path for path in unmerged_in(root) if path == base or path.is_relative_to(root))
-    return [f"Git left {path} unmerged: {BY_HAND}" for path in sorted(ours)]
+    unmerged = unmerged_in(root)
+    if base in unmerged:
+        return [f"Git left {base} unmerged: settle it by hand, then git add it; ogy reads the rest of the base after that"]
+    history = sorted(path for path in unmerged if path.is_relative_to(root / HISTORY_DIRECTORY))
+    if history:
+        return [f"Git left {path} unmerged, a history file: {BY_HAND}" for path in history]
+    causes = []
+    for path in sorted(path for path in unmerged if path.is_relative_to(root)):
+        operation, met = one_side(root, path)
+        if operation is not None and met is not None:
+            causes.append(cannot_settle(path, operation, met))
+    return causes
+
+
+def unreadable_line(root: Path, path: Path, reason: Exception, history: History, entries: Mapping[str, Record]) -> str:
+    """What to say of an unmerged entry that cannot be read from its history."""
+    address = path.relative_to(root).with_suffix("").as_posix()
+    if touching(history.ledger(entries), address) or one_side(root, path)[1] != "created":
+        return f"Git left {path} unmerged and ogy cannot read it from its history, as {reason}: {BY_HAND}"
+    return (
+        f"Git left {path} unmerged: both sides created this entry, each with its own content, and ogy cannot settle that yet."
+        f" Keep one side's file (`git checkout --ours -- {path}`, or `--theirs`), then `git add {path}`"
+    )
 
 
 def conflict_sides(content: bytes) -> tuple[bytes, bytes] | None:
@@ -94,22 +141,3 @@ def from_history(root: Path, path: Path, content: bytes, history: History, entri
     entry = Record(cast("dict[str, Value]", chosen), readonly=True)
     require(path == entry_path(root, entry.address), "its history names another file")
     return entry, tips
-
-
-def stage(root: Path, repository: Path | None, written: Sequence[Path]) -> str:
-    """Stage what was written and say what is left to the person; empty outside a repository."""
-    try:
-        repository = repository or containing_repository(root)
-        if repository is None:
-            return ""
-        try:
-            stage_written(repository, written)
-        except GitError as error:
-            return f"written but not staged ({error}); git add it, then {continuing_command(repository)}"
-        command = continuing_command(repository)
-        left = sorted(str(path.relative_to(repository)) for path in unmerged_paths(repository))
-    except (OSError, ValueError, GitError) as error:
-        return f"written; Git could not be asked what is left ({error})"
-    if left:
-        return f"staged what was written; next: fix by hand and git add {', '.join(left)}; then {command}"
-    return f"staged what was written; next: {command}"

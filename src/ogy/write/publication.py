@@ -33,6 +33,7 @@ from ogy.storage.publication_recovery import (
 )
 from ogy.storage.snapshot import Snapshot, base_path, entry_path, load_locked, working_paths
 from ogy.storage.storage_lock import lock_path, working_root
+from ogy.write.staging import Stage, index_for, stage
 lazy from ogy.effective.links import Finding
 
 if TYPE_CHECKING:
@@ -134,7 +135,13 @@ def stage_candidate(root: Path, changes: dict[Path, Value], removed: set[Path], 
 
 
 def publish(
-    root: Path, changes: dict[Path, Value], removed: set[Path], verify: Callable[[], Snapshot], *, required: set[Path] | None = None
+    root: Path,
+    changes: dict[Path, Value],
+    removed: set[Path],
+    verify: Callable[[], Snapshot],
+    *,
+    required: set[Path] | None = None,
+    staging: Stage = Stage.WHILE_STOPPED,
 ) -> Snapshot:
     root = working_root(root)
     refuse_legacy(root, lambda path: inspect_path(path, follow_symlinks=False) is not None)
@@ -155,6 +162,8 @@ def publish(
     }
     parents = {parent for path in paths for parent in path.parents} | {root, *root.parents}
     missing = {parent for parent in parents if parent.is_relative_to(base_path(root).parent) and inspect_path(parent) is None}
+    written = sorted(serialized.keys() | immutable | removed)
+    index = index_for(root, written, staging) if written else None
     journal = journal_path(root)
     created = ImmutableFiles(immutable)
     created.persist = lambda: retain_undo(
@@ -174,6 +183,8 @@ def publish(
             validate_destinations(root, {path})
             path.unlink()
         reloaded = verify()
+        if index is not None:
+            stage(index, written)  # last: a refusal here still takes every file back
         validate_destinations(root, {Path(temporary.name) for temporary in created.temporaries})
         created.cleanup()
     except BaseException as error:

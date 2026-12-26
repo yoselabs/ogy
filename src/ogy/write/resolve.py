@@ -16,8 +16,8 @@ from ogy.storage.history_write import cited_by, history_documents
 from ogy.storage.publication_journal import ReloadRefusedError
 from ogy.storage.snapshot import Snapshot, entry_path, load_locked, working_copy_root
 from ogy.storage.storage_lock import BusyError, acquire
-from ogy.storage.unmerged import stage
 from ogy.write.publication import publish
+from ogy.write.staging import Stage, left_in_git
 from ogy.write.transactions import BatchPreview
 from ogy.write.writer import refused
 
@@ -92,8 +92,8 @@ def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: P
         require_current_bases(reloaded, targets)
         return reloaded
 
-    result = BatchPreview(publish(root, changes, set(), verify), (), preview_only=False)
-    return result, stage(root, repository, sorted(changes))
+    written = publish(root, changes, set(), verify, staging=Stage.ALWAYS)
+    return BatchPreview(written, (), preview_only=False), left_in_git(root)
 
 
 def resolve_clash(

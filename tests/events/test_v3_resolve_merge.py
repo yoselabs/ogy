@@ -9,7 +9,7 @@ import os
 import pytest
 from git_porcelain import GitError, run_git
 from tests.conftest import commit
-from tests.events.settling import answered, branch, clash, picked, write
+from tests.events.settling import answer, answered, branch, clash, picked, write
 from tests.events.test_v3_base_evidence import create
 from tests.events.test_v3_resolve_cases import HOLD, TERM, card, option, patch, says, shop
 
@@ -262,16 +262,182 @@ def test_two_answers_that_set_the_conflicted_field_are_asked_and_either_is_kept(
     assert said_by(["check", str(root)], capsys)[0] == 0 and not status(shop)
 
 
-def test_an_entry_removed_on_one_side_waits_and_its_file_is_named(shop, capsys):
+def choices_file(repo, wants: dict):
+    found = clash(repo / "entries")
+    choices = [{"choice": name, "option": chosen, "said": "As said."} for name, chosen in picked(found, wants).items()]
+    file = repo / "choices.json"
+    file.write_text(json.dumps({"seen": found.fingerprint, "by": "owner", "where": "test", "choices": choices}))
+    return ["resolve", str(repo / "entries"), "--file", str(file), "--repo", str(repo)]
+
+
+def lock_held(repo):
+    (repo / ".git" / "index.lock").write_text("")
+
+
+def events_ignored(repo):
+    (repo / ".git" / "info" / "exclude").write_text("entries/history/events/*\n")
+
+
+def adding_fails(repo):
+    """Git takes every question and then refuses the add itself: it cannot write the new file into its object store."""
+    for folder in [repo / ".git" / "objects", *(repo / ".git" / "objects").iterdir()]:
+        folder.chmod(0o500)
+
+
+def removed_obstacles(repo):
+    for left in ("index.lock", "info/exclude"):
+        (repo / ".git" / left).unlink(missing_ok=True)
+    for folder in [repo / ".git" / "objects", *(repo / ".git" / "objects").iterdir()]:
+        folder.chmod(0o755)
+
+
+def clean(repo) -> bool:
+    """Nothing of the merge or of ogy is left; the server entry some reads add is not theirs."""
+    return not [line for line in status(repo) if ".mcp.json" not in line]
+
+
+def held(repo) -> tuple:
+    files = {path: path.read_bytes() for path in sorted((repo / "entries").rglob("*.yml"))}
+    return files, status(repo)
+
+
+@pytest.mark.parametrize(
+    ("obstacle", "reason"),
+    [(lock_held, "index.lock exists"), (events_ignored, "Git ignores"), (adding_fails, "could not be staged, so it was taken back")],
+    ids=["index-lock", "ignored-path", "git-add-fails"],
+)
+def test_a_settlement_that_cannot_be_staged_leaves_nothing_behind(shop, obstacle, reason, capsys):
+    root = apart(shop, *SAME_FIELD)
+    command = choices_file(shop, {f"{HOLD} value": 8})
+    before = held(shop)
+    obstacle(shop)
+    code, out = said_by(command, capsys)
+    assert code == 3 and reason in out, out
+    removed_obstacles(shop)
+    after = held(shop)
+    assert after[0] == before[0]
+    assert sorted(line for line in set(after[1]) ^ set(before[1]) if ".mcp.json" not in line) == []
+    (shop / "choices.json").unlink()
+    git(shop, "merge", "--abort")
+    assert said_by(["check", str(root)], capsys)[0] == 0 and clean(shop)
+
+
+def test_what_is_written_after_the_settlement_leaves_with_an_abandoned_merge(shop, capsys):
+    root = apart(shop, *SAME_FIELD)
+    resolve(shop, {f"{HOLD} value": 8}, capsys)
+    answer(root, "deposit", "yes")
+    write(root, "area/shop", {"says": "Written during the merge."})
+    create(root, {"parameter/cap": {"area": "shop", "says": "Most holds.", "value": 20, "unit": "holds"}})
+    assert not [line for line in status(shop) if line[1] != " "], status(shop)
+    git(shop, "merge", "--abort")
+    assert not status(shop)
+    assert said_by(["check", str(root)], capsys)[0] == 0
+
+
+def test_a_write_over_work_an_abort_would_lose_is_refused(shop, capsys):
+    branch(shop, "alice", patch({"value": 9}))
+    branch(shop, "bob", patch({"says": "B."}, TERM))
+    git(shop, "checkout", "-q", "alice")
+    root = shop / "entries"
+    write(root, "area/shop", {"says": "Not committed yet."})
+    git(shop, "merge", "--no-commit", "--no-ff", "-q", "bob")
+    before = held(shop)
+    with pytest.raises(AssertionError, match="Git has not staged"):
+        write(root, "area/shop", {"says": "Written during the merge."})
+    assert held(shop) == before
+    git(shop, "merge", "--abort")
+    assert data(root, "area/shop")["says"] == "Not committed yet."
+
+
+def test_history_files_a_cancelled_merge_left_behind_are_named_and_not_deleted(shop, capsys):
+    root = apart(shop, *SAME_FIELD)
+    theirs = set(status(shop))
+    resolve(shop, {f"{HOLD} value": 8}, capsys)
+    written = [line[3:] for line in status(shop) if line not in theirs and "/history/" in line]
+    git(shop, "reset", "-q", "--", *written)
+    git(shop, "merge", "--abort")
+    left = sorted(shop / line[3:] for line in status(shop))
+    assert left and all(line.startswith("?? ") for line in status(shop))
+    code, out = said_by(["check", str(root)], capsys)
+    first = out.splitlines()[0]
+    assert code == 3 and "left from a cancelled merge and can be deleted" in first, out
+    named = [path for path in left if str(path) in first]
+    assert named and all(path.exists() for path in left)
+    for path in named:
+        path.unlink()
+    assert said_by(["check", str(root)], capsys)[0] == 0
+
+
+@pytest.mark.parametrize(
+    ("command", "operation"), [(("merge", "--no-edit", "-q", "bob"), "merge"), (("rebase", "-q", "bob"), "rebase")], ids=["merge", "rebase"]
+)
+def test_an_entry_removed_on_one_side_is_said_to_wait_and_the_advice_works(shop, command, operation, capsys):
     """Whole-entry changes are slice 5: the base does not open yet, as after a committed merge."""
     cap = "parameter/cap"
     create(shop / "entries", {cap: {"area": "shop", "says": "Most holds.", "value": 20, "unit": "holds"}})
     create(shop / "entries", {"decision/drop-cap": card(option("drop", {cap: None}), option("keep"))})
     write(shop / "entries", cap, {"value": 21})
     commit(shop, "cap")
-    root = apart(shop, [says("drop-cap", "drop")], [patch({"says": "B."}, cap)])
-    held = status(shop)
+    root = apart(shop, [says("drop-cap", "drop")], [patch({"says": "B."}, cap)], *command)
+    before = status(shop)
     code, out = said_by(["check", str(root)], capsys)
-    assert code == 3 and f"Git left {root / f'{cap}.yml'} unmerged" in out, out
+    assert code == 3 and f"Git left {root / f'{cap}.yml'} unmerged: one side removed this entry" in out, out
+    assert "cannot settle that yet" in out and f"`git {operation} --abort`" in out and "git add" not in out, out
     assert said_by(["resolve", str(root)], capsys)[0] == 3
-    assert status(shop) == held
+    assert status(shop) == before
+    git(shop, operation, "--abort")
+    assert said_by(["check", str(root)], capsys)[0] == 0 and not status(shop)
+
+
+def made(says_text: str):
+    cap = {"area": "shop", "says": says_text, "value": 20, "unit": "holds"}
+    return lambda root: create(root, {"parameter/cap": cap})
+
+
+def test_an_entry_both_sides_created_is_said_to_be_so_and_keeping_one_side_works(shop, capsys):
+    root = apart(shop, [made("Most holds in a day.")], [made("Most holds at once.")])
+    code, out = said_by(["check", str(root)], capsys)
+    file = root / "parameter/cap.yml"
+    assert code == 3 and "both sides created this entry" in out and "has no history" not in out, out
+    assert f"git checkout --ours -- {file}" in out, out
+    git(shop, "checkout", "--theirs", "--", str(file))
+    git(shop, "add", str(file))
+    assert said_by(["check", str(root)], capsys)[0] == 0
+
+
+def test_an_unmerged_base_yml_is_named_first_and_alone(shop, capsys):
+    one, two = (base_yml(f"format: ogy-v3\nconstitution: area/{name}\n") for name in ("one", "two"))
+    root = apart(shop, [*SAME_FIELD[0], one], [*SAME_FIELD[1], two])
+    code, out = said_by(["check", str(root), "--repo", str(shop)], capsys)
+    assert code == 3 and str(shop / "base.yml") in out.splitlines()[0], out
+    assert f"{HOLD}.yml" not in out, out
+
+
+def test_an_unmerged_history_file_is_named_as_unmerged(shop, capsys):
+    event = "entries/history/events/0123456789abcdef0123456789abcdef.yml"
+    text = lambda word: lambda root: (root.parent / event).write_text(f"said: {word}\n")  # noqa: E731
+    root = apart(shop, [*SAME_FIELD[0], text("one")], [*SAME_FIELD[1], text("two")])
+    code, out = said_by(["check", str(root)], capsys)
+    assert code == 3 and f"Git left {shop / event} unmerged, a history file" in out.splitlines()[0], out
+    assert f"{HOLD}.yml" not in out, out
+
+
+def limit_card(shop):
+    made_by = {
+        name: {"parameter/cap": {"area": "shop", "says": f"Most holds in a {name}.", "value": count, "unit": "holds"}}
+        for name, count in (("day", 20), ("week", 90))
+    }
+    create(shop / "entries", {"decision/limit": card(option("day", made_by["day"]), option("week", made_by["week"]))})
+    commit(shop, "limit")
+
+
+def test_an_entry_two_answers_created_waits_for_the_merge_to_be_undone(shop, capsys):
+    """Whole-entry changes are slice 5: `resolve` says so, and the way it names works."""
+    limit_card(shop)
+    root = apart(shop, [says("limit", "day")], [says("limit", "week")])
+    before = status(shop)
+    code, out = said_by(["resolve", str(root)], capsys)
+    assert code == 3 and "Undo the merge in Git" in out, out
+    assert status(shop) == before
+    git(shop, "merge", "--abort")
+    assert said_by(["check", str(root)], capsys)[0] == 0

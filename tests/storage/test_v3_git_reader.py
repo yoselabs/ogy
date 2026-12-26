@@ -630,9 +630,11 @@ def git_access(source):
 
 
 def test_git_access_stays_in_adapter():
-    """ogy-az1i: Every v3 Git import and raw access belongs to one adapter."""
+    """ogy-az1i: Every v3 Git read and raw access belongs to one adapter; the staging module imports the library to stage, no more."""
     adapter = Path("src/ogy/storage/git_reader.py")
+    staging = Path("src/ogy/write/staging.py")
     violations = {str(path): list(git_access(path.read_text())) for path in Path("src/ogy").rglob("*.py") if path != adapter}
+    assert set(violations.pop(str(staging))) <= {"git_porcelain"}
     assert not {name: calls for name, calls in violations.items() if calls}
 
 

@@ -32,6 +32,7 @@ from ogy.events.history_answers import reviewed_answers
 from ogy.events.history_keys import HISTORY_DIRECTORY
 from ogy.events.returns import removed_identities
 from ogy.storage.git_reader import GitError, RevisionReader, containing_repository, head_event_files, repository_path, repository_root
+from ogy.storage.leftovers import leftovers
 from ogy.storage.path_inspection import (
     MissingRootError,
     base_path,
@@ -48,7 +49,7 @@ from ogy.storage.path_inspection import (
 from ogy.storage.publication_recovery import recover_publication
 from ogy.storage.reuse import remember, reuse
 from ogy.storage.storage_lock import reading, working_root
-from ogy.storage.unmerged import BY_HAND, from_history, left_unmerged, unmerged_in
+from ogy.storage.unmerged import from_history, unmerged_causes, unmerged_in, unreadable_line
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable
@@ -233,8 +234,9 @@ def load_locked(
         return snapshot
     except (OSError, UnicodeError, ValueError, GitError, any_yaml.YAMLError) as error:
         snapshot.errors.append(LoadError(str(root), str(error)))
-        if revision == "." and isinstance(error, any_yaml.YAMLError):
-            snapshot.errors.extend(LoadError(str(root), line) for line in left_unmerged(root))
+        # Only a file that does not read is put to Git: a base of another format is what it says it is.
+        if revision == "." and isinstance(error, (ShapeError, any_yaml.YAMLError)) and (causes := unmerged_causes(root)):
+            snapshot.errors = [LoadError(str(root), line) for line in causes]
         return snapshot
     if reuse(snapshot, known, files):
         return snapshot
@@ -287,8 +289,11 @@ def read_history(
         snapshot.forks.clear()  # forks name events of a history that was not kept
         snapshot.errors.extend(found for _, found in unread.values() if found not in snapshot.errors)
         snapshot.errors.append(LoadError("history", str(error)))
-        if working:
-            snapshot.errors.extend(LoadError("history", line) for line in left_unmerged(root))
+        if working and (causes := unmerged_causes(root)):
+            snapshot.errors = [LoadError("history", line) for line in causes]
+        elif working and (left := leftovers(root, history_files, snapshot.entries)):
+            line = f"these files are left from a cancelled merge and can be deleted: {', '.join(map(str, left))}"
+            snapshot.errors.insert(0, LoadError("history", line))
 
 
 def add_entry(snapshot: Snapshot, entry: Record, path: Path, identities: dict[str, Path]) -> None:
@@ -311,8 +316,7 @@ def stand_in(
             entry, tips = from_history(root, path, unread[path], history, snapshot.entries)
             add_entry(snapshot, entry, path, identities)
         except (UnicodeError, ValueError, any_yaml.YAMLError) as error:
-            line = f"Git left {path} unmerged and ogy cannot read it from its history, as {error}: {BY_HAND}"
-            snapshot.errors.append(LoadError(address, line))
+            snapshot.errors.append(LoadError(address, unreadable_line(root, path, error, history, snapshot.entries)))
             continue
         opened[address] = tips
     return opened
