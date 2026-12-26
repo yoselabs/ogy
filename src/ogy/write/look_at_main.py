@@ -41,7 +41,7 @@ def read_main(snapshot: Snapshot, folder: str, wanted: Callable[[str], bool]) ->
     try:
         root = root.resolve()
         main = remote_main(root)
-        files = {} if main.merged else committed_files(main.reader, root, folder, wanted)
+        files: dict[Path, bytes] = {} if main.merged else committed_files(main.reader, root, folder, wanted)
         return main, {path: cast("Value", any_yaml.load_plain(content.decode("utf-8"))) for path, content in files.items()}
     except (GitError, OSError, ValueError, any_yaml.YAMLError) as error:
         message = "main could not be read"
@@ -97,7 +97,7 @@ def similar_on_main(before: Snapshot, after: Snapshot) -> str:
         theirs = Snapshot(entries={f"decision/{path.stem}": validate_entry(value) for path, value in files.items()})
     except (NoLookError, ValueError) as error:
         return missed(error)
-    lines = []
+    lines: list[str] = []
     for address in created:
         # No address to skip: main's card under the very same id is judged like any other.
         found = similar_decisions(theirs, after.entries[address], "")

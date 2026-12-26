@@ -26,6 +26,8 @@ from ogy.write.writer import save_batch
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from ogy.entries.model import Value
+
 POLICY = "decision/policy"
 
 
@@ -128,7 +130,7 @@ def test_without_a_main_to_look_at_ogy_says_so_in_one_line_and_saves(two, tmp_pa
 def test_an_answer_main_holds_under_the_decision_new_id_is_found(two, capsys):
     mine, theirs, _ = two
     baseline = read_baseline(theirs)
-    move = {
+    move: Value = {
         "members": [{"address": POLICY, "move": {"id": "hold-days"}}],
         "inspection": {"targets": [{"address": POLICY, "seen": fingerprint(record_data(baseline.snapshot.entries[POLICY]))}]},
     }
