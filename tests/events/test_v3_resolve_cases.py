@@ -20,6 +20,7 @@ from tests.events.settling import (
     write,
 )
 from tests.events.test_v3_base_evidence import create
+from tests.write.test_v3_switches import choose
 from tests.write.test_v3_writer import contents
 
 from ogy.adapters.cli import run
@@ -338,3 +339,16 @@ def test_a_side_that_created_an_entry_cannot_be_dropped_yet_and_is_not_offered(s
     assert every_path_settles(shop, capsys) == 1
     take(root, {"decision/v-cap#answer": "c"})
     assert "parameter/cap" in load(root).entries
+
+
+@BOTH
+def test_a_pending_answer_and_a_counting_one_made_apart_are_one_question_about_the_card(shop, take_side, capsys):
+    """A pending answer holds nothing yet, but which of the two the owner meant is still theirs to say."""
+
+    def waiting(root):
+        result = choose(root, "yes", decision="decision/deposit", pending=True)
+        assert result.can_save, result.findings
+
+    sides(shop, [waiting], [says("deposit", "no")], take_side=take_side)
+    assert list(offers(shop / "entries")) == ["decision/deposit#answer"]
+    every_path_settles(shop, capsys)

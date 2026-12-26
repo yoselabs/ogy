@@ -50,10 +50,14 @@ class Merged(NamedTuple):
 
 
 def touching(ledger: Ledger, target: str) -> set[str]:
+    """The events that wrote on the entry: a pending answer only to its own card, where it is what the owner said."""
     found = ledger.memo.get(("touching", target))
     if found is None:
         found = ledger.memo[("touching", target)] = {
-            key for key, event in ledger.events.items() if target in event.child("before").data and event.text("condition") != "pending"
+            key
+            for key, event in ledger.events.items()
+            if target in event.child("before").data
+            and (event.text("condition") != "pending" or event.child("choice").text("decision") == target)
         }
     assert isinstance(found, set)  # noqa: S101 - the memo holds what was stored above
     return found

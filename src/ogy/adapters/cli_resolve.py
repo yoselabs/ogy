@@ -17,7 +17,7 @@ from ogy.adapters.verb_run import contain_batch, execute, locate
 from ogy.effective.assignments import effective_answers
 from ogy.entries.fields import changed_values
 from ogy.entries.model import record_data
-from ogy.entries.values import Unresolved
+from ogy.entries.values import Unresolved, is_missing
 from ogy.events.history_resolve import heads, shown_value
 from ogy.events.history_writes import CARD, at, chosen_option, in_chain, is_answer, reduced
 from ogy.write.resolve import open_clash, resolve_clash
@@ -36,7 +36,7 @@ NAME = "resolve"
 
 
 def text(value: Value) -> str:
-    return "nothing" if value is Unresolved.MISSING else json.dumps(value, ensure_ascii=False, sort_keys=True)
+    return "nothing" if is_missing(value) else json.dumps(value, ensure_ascii=False, sort_keys=True)
 
 
 def asks(snapshot: Snapshot, choice: Choice) -> str:

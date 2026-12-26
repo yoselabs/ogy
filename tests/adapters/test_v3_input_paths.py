@@ -23,12 +23,12 @@ from ogy.review.review_cards import review_cards
 from ogy.storage.snapshot import load
 
 SHOP = Path("tests/fixtures/v3/pet-shop/entries")
-TESTED_FILE_OPTIONS = {"put": {"--file"}, "review": set(), "answer": {"--file"}, "resolve": set()}
+TESTED_FILE_OPTIONS = {"put": {"--file"}, "review": set(), "answer": {"--file"}, "resolve": {"--file"}}
 TESTED_STANDARD_INPUT = {"put": False, "review": False, "answer": False, "resolve": False}
 # Every argument of a verb, classified: input paths are tested below; the rest read no batch. A new argument fails the tripwire until
 # it is added here, on one side or the other.
 BATCH_FREE_ARGUMENTS = {
-    "resolve": {"-h", "--help", "--repo", "--rev", "directory", "target", "--keep", "--seen", "--said", "--where", "--by"},
+    "resolve": {"-h", "--help", "--repo", "--rev", "directory"},
     "put": {"-h", "--help", "--preview", "--repo", "--rev", "directory"},
     "review": {"-h", "--help", "--repo", "--rev", "directory", "--cards", "--all", "--fills"},
     "answer": {

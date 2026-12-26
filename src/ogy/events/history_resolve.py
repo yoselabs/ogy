@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from ogy.entries.fields import prescribed_fields
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Record, literal_data, record_data, same_literal
-from ogy.entries.values import Unresolved, Value, is_missing
+from ogy.entries.values import Value, is_missing
 from ogy.events.history_events import require
 from ogy.events.history_merge import aside_within, competing, fold, touching, with_history
 from ogy.events.history_plan import active, open_choices
@@ -204,4 +204,4 @@ def settle(clash: Clash, entries: Mapping[str, Record], picks: Mapping[str, Pick
 
 
 def shown_value(value: Value) -> Value:
-    return "nothing" if value is Unresolved.MISSING else literal_data(value)
+    return "nothing" if is_missing(value) else literal_data(value)

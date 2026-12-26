@@ -95,7 +95,7 @@ def test_reading_writes_nothing_and_the_command_settles_from_a_file(tmp_path, ca
         "choices": [{"choice": item["id"], "option": "a", "said": "The first."} for item in shown["choices"] if "when" not in item],
     }
     file = tmp_path / "choices.json"
-    file.write_text(any_yaml.dump(request))
+    any_yaml.replace(file, request)
     assert run(["resolve", str(root), "--file", str(file)]) == 0, capsys.readouterr()
     assert "next: git add" in capsys.readouterr().out
     assert not load(root).forks
@@ -184,7 +184,7 @@ def kept_line(root, keep_first: bool):
         "said": "Keep that line.",
     }
     identity, event = new_event(data)
-    (root / "history" / "events" / f"{identity}.yml").write_text(any_yaml.dump(literal_data(record_data(event))))
+    any_yaml.replace(root / "history" / "events" / f"{identity}.yml", literal_data(record_data(event)))
     return lost, snapshot.history.resolve(TARGET, ref, snapshot.entries)
 
 
@@ -198,7 +198,7 @@ def test_an_old_resolve_that_kept_one_line_still_reads(tmp_path, keep_first):
         root = merged_fork(tmp_path / "plain", "successors")
     lost, kept = kept_line(root, keep_first)
     live = root / "term" / "animal.yml"
-    live.write_text(any_yaml.dump(literal_data(kept)))
+    any_yaml.replace(live, literal_data(kept))
     after = load(root)
     assert not after.errors and not after.forks, (after.errors, after.forks)
     assert after.history.set_aside == {lost}

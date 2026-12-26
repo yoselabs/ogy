@@ -270,51 +270,23 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Keep one line of a history fork (every connected entry settles together); the other stays stored but uncounted.",
+      "description": "Show every open choice of the base's clashes and their fingerprint; with a file of the owner's choices, settle them all.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
-          "by": {
-            "description": "only the owner resolves: pass owner",
-            "enum": [
-              "owner",
-              "agent"
-            ],
-            "type": "string"
-          },
           "directory": {
             "description": "the directory of entries to resolve in",
             "format": "path",
             "type": "string"
           },
-          "keep": {
-            "description": "the event whose line stays: one competing tip of the fork",
-            "type": "string"
-          },
-          "said": {
-            "description": "the owner's choice in one plain line",
-            "type": "string"
-          },
-          "seen": {
-            "description": "the fork fingerprint check or review printed as `seen`; a fork that grew since is refused",
-            "type": "string"
-          },
-          "target": {
-            "description": "the forked entry address, as check or review printed it",
-            "type": "string"
-          },
-          "where": {
-            "default": "unknown",
-            "description": "session identity, or explicit unknown",
+          "file": {
+            "description": "YAML or JSON choices file: seen, by: owner, where, choices [{choice, option, said}]; without it, only read",
+            "format": "path",
             "type": "string"
           }
         },
         "required": [
-          "directory",
-          "target",
-          "keep",
-          "seen",
-          "said"
+          "directory"
         ],
         "type": "object"
       },
@@ -780,25 +752,18 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Keep one line of a history fork (every connected entry settles together); the other stays stored but uncounted.",
+      "description": "Show every open choice of the base's clashes and their fingerprint; with a file of the owner's choices, settle them all.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
-          "by": {
-            "description": "only the owner resolves: pass owner",
-            "enum": [
-              "owner",
-              "agent"
-            ],
-            "type": "string"
-          },
           "directory": {
             "description": "the directory of entries to resolve in",
             "format": "path",
             "type": "string"
           },
-          "keep": {
-            "description": "the event whose line stays: one competing tip of the fork",
+          "file": {
+            "description": "YAML or JSON choices file: seen, by: owner, where, choices [{choice, option, said}]; without it, only read",
+            "format": "path",
             "type": "string"
           },
           "repo": {
@@ -811,31 +776,10 @@
             "description": "read this repository revision; default: working copy (.)",
             "title": "Rev",
             "type": "string"
-          },
-          "said": {
-            "description": "the owner's choice in one plain line",
-            "type": "string"
-          },
-          "seen": {
-            "description": "the fork fingerprint check or review printed as `seen`; a fork that grew since is refused",
-            "type": "string"
-          },
-          "target": {
-            "description": "the forked entry address, as check or review printed it",
-            "type": "string"
-          },
-          "where": {
-            "default": "unknown",
-            "description": "session identity, or explicit unknown",
-            "type": "string"
           }
         },
         "required": [
-          "directory",
-          "target",
-          "keep",
-          "seen",
-          "said"
+          "directory"
         ],
         "type": "object"
       },

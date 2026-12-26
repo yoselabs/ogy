@@ -208,7 +208,8 @@ def read_writes(ledger: Ledger, key: str, target: str) -> list[Write]:
     if target not in event.child("before").data:
         return []
     answer = is_answer(event)
-    deciding = answer and event.child("choice").text("decision") == target
+    # A pending answer holds nothing yet, but it is what the owner said to the card: apart from another answer, the owner picks.
+    deciding = event.text("operation") == "answer" and event.child("choice").text("decision") == target
     result = [Write(key, CARD, card_value(event), originals=(key,))] if deciding else []
     changes: dict[Path, Value] = {}
     if in_chain(event, target):
