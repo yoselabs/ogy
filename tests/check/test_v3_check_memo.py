@@ -70,10 +70,10 @@ def test_check_reuses_validation_and_walks_for_unchanged_records(monkeypatch: py
 
 def test_check_discards_its_memo_and_sees_in_place_edits(monkeypatch: pytest.MonkeyPatch) -> None:
     snapshot = grown_shop(2)
-    snapshot.add(Record({"id": "item", "kind": "term", "area": "shop", "says": "An item.", "facts": {"old": {"says": "Its old fact."}}}))
+    snapshot.add(Record({"id": "extra", "kind": "decision", "area": "shop"}))
     decision = snapshot.entries["decision/hold-policy"]
     options = listed(decision, "options")
-    options[0]["defers"] = ["term/item#facts/old"]
+    options[0]["delegates"] = {"targets": ["decision/extra"], "when": {"text": "Small."}}
     store(decision, "options", options)
     retained: list[Snapshot] = []
     derive = Snapshot.derive
@@ -84,21 +84,21 @@ def test_check_discards_its_memo_and_sees_in_place_edits(monkeypatch: pytest.Mon
         return result
 
     monkeypatch.setattr(Snapshot, "derive", keep)
-    assert not any("term/item#facts/old" in finding.addresses for finding in check(snapshot))
+    assert not any(finding.check == "C1" and "decision/extra" in finding.addresses for finding in check(snapshot))
     assert retained
     scope = retained[0].index_trust
     assert scope is not None and not scope.valid
     assert not scope.memo
     assert not deepcopy(scope).memo
-    snapshot.entries["term/item"].drop("facts")
+    del snapshot.entries["decision/extra"]
     options = listed(decision, "options")
-    options[0]["defers"] = ["term/item#facts/old", "pain/absent"]
+    options[0]["delegates"] = {"targets": ["decision/extra", "decision/absent"], "when": {"text": "Small."}}
     store(decision, "options", options)
     findings = check(snapshot)
-    for target in ("term/item#facts/old", "pain/absent"):
+    for target in ("decision/extra", "decision/absent"):
         assert any(finding.check == "C1" and target in finding.addresses for finding in findings)
-    snapshot.entries["term/item"].write("kind", "invalid")
-    assert any(finding.subject == "term/item" and finding.check == "R1" for finding in check(snapshot))
+    snapshot.entries["term/animal"].write("kind", "invalid")
+    assert any(finding.subject == "term/animal" and finding.check == "R1" for finding in check(snapshot))
 
 
 def test_reference_work_outside_a_live_check_is_computed_directly() -> None:

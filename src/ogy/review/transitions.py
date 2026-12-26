@@ -80,9 +80,6 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
     """Compute the card and activation result without adding history or permanent prescriptions."""
     waiting = [a for a in pending_answers(snapshot) if a.decision == decision]
     require(len(waiting) <= 1, f"ambiguous pending answers: {decision}")
-    if pending and waiting:
-        message = f"pending answer already exists: {decision} {waiting[0].id}"
-        raise ValueError(message)
     predecessors = [a for a in effective_answers(snapshot) if a.decision == decision]
     require(len(predecessors) <= 1, f"ambiguous effective predecessor: {decision}")
     require(
@@ -91,15 +88,14 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
     )
     raw = thaw_value(option.sets())
     incoming = raw if isinstance(raw, dict) else {}
-    if predecessors and pending:
-        require(predecessors[0].option.text("id") != option.text("id"), f"same option: {decision}#{option.text('id')}")
     held = {item.target for a in predecessors for item in prescriptions(snapshot) if item.answer == a.id}
     require_bases(snapshot, set(incoming) | held)
     supersedes: list[dict[str, Value]] = [
-        {"event": a.id, "target": decision, "fields": [["options", a.option.text("id")]]} for a in (predecessors if pending else waiting)
+        {"event": a.id, "target": decision, "fields": [["options", a.option.text("id")]]}
+        for a in ((*predecessors, *waiting) if pending else waiting)
     ]
     if pending:
-        # A pending account also observes the targets its effective answer holds: it shows what was edited meanwhile.
+        # A postponement also observes the targets its effective answer holds: it shows what was edited meanwhile.
         return AnswerTransition(snapshot, frozenset({decision, *incoming, *held}), tuple(supersedes))
     if not predecessors:
         projected = option_snapshot(snapshot, option, decision)
@@ -108,7 +104,8 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
     fields = [item for item in prescriptions(snapshot) if item.answer == prior.id]
     targets = {item.target for item in fields} | set(incoming)
     if prior.option.text("id") == option.text("id"):
-        return confirmation(snapshot, decision, option, prior)
+        confirmed = confirmation(snapshot, decision, option, prior)
+        return replace(confirmed, supersedes=(*confirmed.supersedes, *supersedes))
     require(
         not any(t not in snapshot.entries and collision_key(t.partition("/")[2]) in snapshot.reserved_ids for t in targets),
         f"restoring a retired identity: {decision}",
@@ -136,7 +133,7 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
 
 
 def confirmation(snapshot: Snapshot, decision: str, option: Record, prior: EffectiveAnswer) -> AnswerTransition:
-    """The owner repeats the option in force: nothing is restored or displaced, and a pending answer stays pending."""
+    """The owner repeats the option in force: nothing is restored or displaced."""
     raw = thaw_value(option.sets())
     incoming = raw if isinstance(raw, dict) else {}
     targets = {item.target for item in prescriptions(snapshot) if item.answer == prior.id} | set(incoming)

@@ -1,22 +1,25 @@
-"""Conditional accounts wait without changing policy; clarification appends assent (ogy-ihzq)."""
+"""Postponed (stored `pending`) answers change no policy; a date names when the card is asked again (ogy-ihzq, ogy-uit1k)."""
 
+from datetime import UTC, datetime, timedelta
 from functools import partial
 
+import any_yaml
 import pytest
 from tests.adapters import test_v3_capture as capture
 from tests.review.test_v3_receipts import granted_shop, persist_snapshot, shop
 from tests.v3_records import choose as choose_answer
-from tests.v3_records import files
+from tests.v3_records import files, tomorrow
 from tests.write.test_v3_answer_creation import CREATED, FRESH
 from tests.write.test_v3_mutations import inspected
 
 from ogy.adapters.cli import run
 from ogy.check.checks import check
-from ogy.check.work import computed_work
+from ogy.check.work import Status, computed_work
+from ogy.effective import postponement
 from ogy.effective.assignments import effective_answers, pending_answers, prescriptions
 from ogy.entries.model import Record, Value, record_data
 from ogy.review.review_cards import review_cards
-from ogy.review.review_history import recorded_choices
+from ogy.review.review_history import recorded_choices, review_selection
 from ogy.show.find import search
 from ogy.show.show_readback import readback_view
 from ogy.storage.snapshot import base_path, load
@@ -56,9 +59,9 @@ def test_first_pending_then_unconditional_closes_immutable_account(tmp_path, cla
     assert not effective_answers(snapshot)
     assert not prescriptions(snapshot)
     assert snapshot.entries["parameter/hold"].value("value") == 5
-    waiting = computed_work(snapshot, check(snapshot)).waiting
-    assert any(item.subject == f"decision/policy#pending/{identity}" for item in waiting)
-    assert any("#proposal/" in item.subject for item in waiting)
+    listed = computed_work(snapshot, check(snapshot)).items
+    assert any(item.subject == f"decision/policy#postponed/{identity}" and item.labels == (Status.POSTPONED,) for item in listed)
+    assert not any("#proposal/" in item.subject for item in listed)
     rendered = review_cards(snapshot, ["decision/policy"]).render()
     for text in (identity, "Reminders must work first.", "Use the selected policy.", "Closes pending"):
         assert text in rendered
@@ -75,7 +78,7 @@ def test_first_pending_then_unconditional_closes_immutable_account(tmp_path, cla
     assert len(effective_answers(snapshot)) == 1
     assert snapshot.entries["parameter/hold"].value("value") == (3 if clarification == "three" else 5)
     assert record_data(snapshot.history.events[identity]) == original
-    assert not any("#pending/" in item.subject for item in computed_work(snapshot, check(snapshot)).items)
+    assert not any("#postponed/" in item.subject for item in computed_work(snapshot, check(snapshot)).items)
     closed = next(
         Record(item) for item in recorded_choices(snapshot, ("decision/policy",)) if isinstance(item, dict) and item.get("id") == identity
     )
@@ -99,31 +102,7 @@ def test_five_pending_three_three_five_never_resurrects_closed_pending(tmp_path)
             assert record_data(snapshot.history.events[key]) == event
         retained = {key: record_data(event) for key, event in snapshot.history.events.items()}
         assert bool(pending_answers(snapshot)) == pending
-    assert not any("#pending/" in item.subject for item in computed_work(snapshot, check(snapshot)).items)
-
-
-@pytest.mark.parametrize("option", ["three", "five"])
-def test_second_pending_including_correction_is_named_and_atomic(tmp_path, option):
-    root = tmp_path / "entries"
-    persist_snapshot(root, shop())
-    assert_saved(choose(root, pending=True))
-    identity = pending_id(root)
-    before = files(root)
-    result = choose(root, option, pending=True)
-    assert not result.can_save
-    assert any(f"pending answer already exists: decision/policy {identity}" in f.text for f in result.findings)
-    assert files(root) == before
-
-
-def test_a_pending_same_option_answer_is_refused(tmp_path):
-    root = tmp_path / "entries"
-    persist_snapshot(root, shop())
-    assert_saved(choose(root, "five"))
-    before = files(root)
-    result = choose(root, "five", pending=True)
-    assert not result.can_save
-    assert any("same option" in f.text for f in result.findings)
-    assert files(root) == before
+    assert not any("#postponed/" in item.subject for item in computed_work(snapshot, check(snapshot)).items)
 
 
 def test_a_delegated_same_option_answer_is_refused(tmp_path):
@@ -137,14 +116,14 @@ def test_a_delegated_same_option_answer_is_refused(tmp_path):
     assert files(root) == before
 
 
-def test_owner_confirmation_while_a_pending_answer_exists_keeps_it_pending(tmp_path):
+def test_owner_confirmation_closes_a_postponement(tmp_path):
     root = tmp_path / "entries"
     persist_snapshot(root, shop())
     assert_saved(choose(root, "five"))
     assert_saved(choose(root, pending=True))
     assert_saved(choose(root, "five"))
     assert [a.decision for a in effective_answers(load(root))] == ["decision/policy"]
-    assert [a.decision for a in pending_answers(load(root))] == ["decision/policy"]  # the confirmation did not close it
+    assert not pending_answers(load(root))
 
 
 @pytest.mark.parametrize("pending", [False, True])
@@ -222,7 +201,7 @@ def test_mixed_effective_and_pending_batch_is_atomic(tmp_path, invalid):
     result = answer_batch(
         root,
         [
-            {"decision": "decision/policy", "option": "three", "condition": "pending"},
+            {"decision": "decision/policy", "option": "three", "until": tomorrow()},
             {"decision": "decision/other", "option": "missing" if invalid else "keep"},
         ],
         display.fingerprint,
@@ -301,11 +280,11 @@ def test_cli_pending_note_and_file_exclusion(tmp_path, capsys):
     persist_snapshot(root, shop())
     seen = review_cards(load(root), ["decision/policy"]).fingerprint
     args = ["answer", str(root), "--seen", seen, "--said", "Three days if reminders work.", "--by", "owner"]
-    for flag in (["--pending"], ["--note", "Hesitant."]):
+    for flag in (["--until", tomorrow()], ["--note", "Hesitant."]):
         before = files(root)
         assert run([*args, "--file", str(tmp_path / "unused.yml"), *flag]) == 2
         assert files(root) == before
-    assert run([*args, "decision/policy", "three", "--pending", "--note", "Reminders first."]) == 0
+    assert run([*args, "decision/policy", "three", "--until", tomorrow(), "--note", "Reminders first."]) == 0
     snapshot = load(root)
     assert snapshot.entries["parameter/hold"].value("value") == 5
     assert "Reminders first." in readback_view(snapshot)
@@ -340,9 +319,9 @@ def test_independent_pending_accounts_survive_another_decision_clarification(tmp
     assert_saved(choose(root))
     snapshot = load(root)
     assert {a.id for a in pending_answers(snapshot)} == {other}
-    waiting = {item.subject for item in computed_work(snapshot, check(snapshot)).waiting}
-    assert f"decision/other#pending/{other}" in waiting
-    assert f"decision/policy#pending/{first}" not in waiting
+    waiting = {item.subject for item in computed_work(snapshot, check(snapshot)).items if Status.POSTPONED in item.labels}
+    assert f"decision/other#postponed/{other}" in waiting
+    assert f"decision/policy#postponed/{first}" not in waiting
     assert "not effective" in search(snapshot, (first,))[0].detail
     assert "pending" in search(snapshot, (other,))[0].detail
 
@@ -377,7 +356,7 @@ def test_fresh_shop_cli_conditional_answer_and_unconditional_clarification(captu
     root, command = captured_shop
     for option, pending, value in (("long", False, 5), ("short", True, 5), ("short", False, 3), ("long", False, 5)):
         seen = capture.displayed_fingerprint(command("review", str(root), "--cards", "decision/hold-policy"))
-        flags = ["--pending", "--note", "Reminders must work first."] if pending else []
+        flags = ["--until", tomorrow(), "--note", "Reminders must work first."] if pending else []
         command(
             "answer",
             str(root),
@@ -396,4 +375,144 @@ def test_fresh_shop_cli_conditional_answer_and_unconditional_clarification(captu
     assert "Recorded today: 4 answers, 1 with a note" in readback
     assert "condition: pending (superseded)" in readback
     assert "Reminders must work first." in readback
-    assert "#pending/" not in command("check", str(root))
+    assert "#postponed/" not in command("check", str(root))
+
+
+NOW = datetime(2030, 3, 4, 12, 0, tzinfo=UTC)
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """Set the one clock; call with a number of days after NOW."""
+
+    def at(days: float = 0) -> None:
+        monkeypatch.setattr(postponement, "now", lambda: NOW + timedelta(days=days))
+
+    at()
+    return at
+
+
+@pytest.fixture
+def root(tmp_path, clock):
+    directory = tmp_path / "entries"
+    snapshot = shop()
+    snapshot.entries["decision/policy"].write("proposal", {"chose": "five", "why": "Keep the longer holding period."})
+    persist_snapshot(directory, snapshot)
+    return directory
+
+
+def give(root, option="three", **member):
+    meaning = review_cards(load(root), ["decision/policy"]).fingerprint
+    return answer_batch(root, [{"decision": "decision/policy", "option": option, **member}], meaning, said="Later.", by="owner", name="Ada")
+
+
+def rows(root):
+    snapshot = load(root)
+    return [item for item in computed_work(snapshot, check(snapshot)).items if item.subject.startswith("decision/policy#")]
+
+
+def test_until_its_date_a_postponed_card_is_only_listed_and_then_asked_again(root, clock, capsys):
+    assert give(root, until="2030-03-06").can_save
+    (item,) = rows(root)
+    assert item.labels == (Status.POSTPONED,)
+    assert item.note == "until 2030-03-06T00:00:00+00:00"
+    assert "| agreed by: Ada (pending)" in item.line(load(root))
+    assert "decision/policy" not in review_selection(load(root))
+    capsys.readouterr()
+    assert run(["check", str(root)]) == 0
+    assert "postponed: 1" in capsys.readouterr().out
+    clock(1.5)  # 2030-03-06T00:00Z
+    (item,) = rows(root)
+    assert item.labels == (Status.TO_ASK,)
+    assert "2030-03-06T00:00:00+00:00, which has come" in item.note
+    assert "decision/policy" in review_selection(load(root))
+    assert run(["review", str(root)]) == 0
+    assert "Card: decision/policy" in capsys.readouterr().out
+
+
+def test_a_card_postponed_again_keeps_both_postponements_in_history(root, clock):
+    assert give(root, until="2030-03-05").can_save
+    clock(1)
+    assert give(root, until="2030-03-06T09:30").can_save
+    snapshot = load(root)
+    assert not snapshot.errors
+    (waiting,) = pending_answers(snapshot)
+    choices = [choice for choice in recorded_choices(snapshot, ("decision/policy",)) if isinstance(choice, dict)]
+    assert sorted((str(choice["until"]), str(choice["status"])) for choice in choices) == [
+        ("2030-03-05T00:00:00+00:00", "superseded"),
+        ("2030-03-06T09:30:00+00:00", "pending"),
+    ]
+    assert [item.subject for item in rows(root)] == [f"decision/policy#postponed/{waiting.id}"]
+
+
+@pytest.mark.parametrize(
+    "until,reason",
+    [
+        ("", "not a date or time"),
+        (None, "not a date or time"),
+        ("next week", "not a date or time"),
+        ("2030-03-04", "is not after now"),
+        ("2030-03-04T12:00:00+00:00", "is not after now"),
+        ("2030-03-06T12:00:01Z", "more than two days after now"),
+        ("2030-03-07", "more than two days after now"),
+    ],
+)
+def test_a_postponement_without_an_acceptable_date_is_refused_with_the_reason(root, until, reason):
+    before = files(root)
+    result = give(root, until=until)
+    assert not result.can_save
+    (finding,) = result.findings
+    assert reason in finding.text
+    assert "at most two days ahead" in finding.text
+    assert files(root) == before
+
+
+@pytest.mark.parametrize(
+    "until,stored",
+    [
+        ("2030-03-06T12:00:00+00:00", "2030-03-06T12:00:00+00:00"),
+        ("2030-03-05", "2030-03-05T00:00:00+00:00"),
+        ("2030-03-05 08:00", "2030-03-05T08:00:00+00:00"),
+        ("2030-03-05T08:00+02:00", "2030-03-05T08:00:00+02:00"),
+    ],
+)
+def test_a_date_or_a_time_without_a_zone_means_utc(root, until, stored):
+    assert give(root, until=until).can_save
+    (item,) = postponement.postponements(load(root))
+    assert item.until == stored
+
+
+def test_a_conditional_answer_without_a_date_is_refused_and_says_how_to_postpone(root):
+    result = give(root, condition="pending")
+    assert not result.can_save
+    assert "give `until`" in result.findings[0].text
+
+
+def test_an_empty_date_on_the_command_line_is_refused_with_the_reason(root, capsys):
+    meaning = review_cards(load(root), ["decision/policy"]).fingerprint
+    capsys.readouterr()
+    assert run(["answer", str(root), "decision/policy", "three", "--until", "", "--seen", meaning, "--said", "x", "--by", "owner"]) == 3
+    assert "name a date or time" in capsys.readouterr().err
+
+
+def test_an_answered_card_postponed_with_the_option_in_force_is_quiet_until_its_date(root, clock):
+    assert give(root, "five").can_save
+    path = root / "decision/policy.yml"
+    any_yaml.replace(path, {**record_data(load(root).entries["decision/policy"]), "says": "Which holding period now?"})
+    assert "decision/policy" in review_selection(load(root))
+    assert give(root, "five", until="2030-03-06").can_save
+    assert [answer.option.text("id") for answer in effective_answers(load(root))] == ["five"]
+    assert "decision/policy" not in review_selection(load(root))
+    assert not [item for item in rows(root) if Status.TO_ASK in item.labels]
+    clock(2)
+    assert "decision/policy" in review_selection(load(root))
+
+
+def test_check_of_a_base_without_postponed_cards_does_not_depend_on_the_day(root, clock, capsys):
+    capsys.readouterr()
+    outputs = []
+    for days in (0, 4000):
+        clock(days)
+        assert run(["check", str(root)]) == 0
+        outputs.append(capsys.readouterr().out)
+    assert outputs[0] == outputs[1]

@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import UTC, date, datetime
 from typing import TYPE_CHECKING
 
+from ogy.effective import postponement
 from ogy.effective.assignments import answer_states
 from ogy.events.speaker import display_name
 
@@ -40,7 +41,7 @@ def answer_lines(snapshot: Snapshot, key: str, event: Record, state_of: Callable
 
 
 def current_day() -> date:
-    return datetime.now(UTC).date()
+    return postponement.now().date()
 
 
 def readback_view(snapshot: Snapshot, where: str | None = None, today: date | None = None) -> str:

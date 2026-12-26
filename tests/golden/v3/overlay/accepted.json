@@ -12,7 +12,7 @@
       "C5f flow/launch#steps/spawn accepted gap (decision/no-follow-up) supply a known silence duration; execution timeout does not time caller silence | category: structure | snapshot: @REV@ | responsible: owner | next: ask: Should decision/no-follow-up's accepted limitation be retained or replaced?\n",
       "C6b parameter/deadline declare a consumer | category: hint | snapshot: @REV@ | responsible: owner | next: ask: What choice should govern parameter/deadline (C6b)?\n",
       "computed work (proposed; counts overlap)\n",
-      "hole: 0, to ask: 0, waiting: 0, parked: 0, settled: 1\n",
+      "hole: 0, to ask: 0, waiting: 0, postponed: 0, settled: 1\n",
       "decision/no-follow-up#effective/accept: settled on this snapshot | agreed by: owner\n",
       "waiting:\n",
       "  none\n",

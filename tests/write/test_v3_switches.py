@@ -391,7 +391,7 @@ def test_incoming_switch_cannot_hide_or_forge_displacement(tmp_path, monkeypatch
     assert files(root) == before
 
 
-def test_card_discloses_lost_accepts_defers_and_delegates(tmp_path):
+def test_card_discloses_lost_accepts_and_delegates(tmp_path):
     root = tmp_path / "entries"
     snapshot = shop()
     companion = delegate()
@@ -406,7 +406,6 @@ def test_card_discloses_lost_accepts_defers_and_delegates(tmp_path):
                 "id": "old",
                 "sets": {"parameter/hold": {"value": 3}},
                 "accepts": accepts,
-                "defers": ["parameter/hold"],
                 "delegates": {"targets": ["area/shop"], "when": {"text": "Reversible work."}},
             },
             {"id": "new"},
@@ -416,7 +415,7 @@ def test_card_discloses_lost_accepts_defers_and_delegates(tmp_path):
     result = choose(root, "old")
     assert result.can_save, result.findings
     rendered = review_cards(load(root), ["decision/policy"]).render()
-    for word in ("accepts", "defers", "delegates"):
+    for word in ("accepts", "delegates"):
         assert f"lost {word}:" in rendered
     assert "reverted: parameter/hold.value: 3 -> 5" in rendered
     assert "retained: parameter/hold.unit:" in rendered
@@ -424,7 +423,7 @@ def test_card_discloses_lost_accepts_defers_and_delegates(tmp_path):
     result = choose(root, "new")
     assert result.can_save, result.findings
     answer = next(a for a in effective_answers(load(root)) if a.decision == "decision/policy")
-    assert not any(answer.option.has(name) for name in ("accepts", "defers", "delegates"))
+    assert not any(answer.option.has(name) for name in ("accepts", "delegates"))
 
 
 def test_superseded_creator_does_not_conflict_with_a_recreation(tmp_path):

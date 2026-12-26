@@ -16,7 +16,7 @@ lazy from ogy.entries.values import Value
 COMMON = frozenset({"operation", "at", "where", "by", "before", "after", "note", "supersedes", "condition", "base", "follows"})
 SPECIFIC = {
     "put": frozenset(),
-    "answer": frozenset({"receipt", "choice", "said", "delegated", "binding", "area_members", "name"}),
+    "answer": frozenset({"receipt", "choice", "said", "delegated", "binding", "area_members", "name", "until"}),
     "remove": frozenset({"reason", "content"}),
     "convert": frozenset({"reason"}),
     "move": frozenset({"from", "content"}),
@@ -204,6 +204,12 @@ def read_content_map(value: dict[str, Value]) -> None:
     )
 
 
+def read_until(value: Value, *, pending: bool) -> None:
+    require(pending, "only a postponed answer names until")
+    named = datetime.fromisoformat(value) if isinstance(value, str) else None
+    require(named is not None and named.utcoffset() is not None, "until must be an instant with a timezone")
+
+
 def read_event(identity: str, value: Value) -> Record:
     require(event_key(identity), "invalid event file identity")
     require(isinstance(value, dict), "event must be a mapping")
@@ -238,6 +244,8 @@ def read_event(identity: str, value: Value) -> Record:
     read_base(value, before)
     if operation == "answer":
         read_answer(identity, value)
+    if "until" in value:  # after the seal is checked: an edited condition is reported as tampering
+        read_until(value["until"], pending=pending)
     if operation in {"remove", "convert"}:
         require(nonempty(value.get("reason")), "removal or conversion requires reason")
     if operation == "move":

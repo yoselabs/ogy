@@ -58,7 +58,7 @@
       "C8a decision/selection single option without a fill-in; provide alternatives | category: hint | snapshot: @REV@ | responsible: owner | next: ask: What choice should govern decision/selection (options)?@REQUESTED@\n",
       "C8a decision/worker-restrictions single option without a fill-in; provide alternatives | category: hint | snapshot: @REV@ | responsible: owner | next: ask: What choice should govern decision/worker-restrictions (options)?@REQUESTED@\n",
       "computed work (proposed; counts overlap)\n",
-      "hole: 46, to ask: 18, waiting: 5, parked: 0, settled: 0\n",
+      "hole: 46, to ask: 18, waiting: 5, postponed: 0, settled: 0\n",
       "decision/late-and-concurrent-results: hole | C4a.known-reason because | agent research: Recover the reason; propose any remaining choice. | agreed by: nobody yet (proposal only)\n",
       "decision/live-access: hole | C4a.known-reason because | agent research: Recover the reason; propose any remaining choice. | agreed by: nobody yet (proposal only)\n",
       "decision/refresh-policy: hole | C4a.known-reason because | agent research: Recover the reason; propose any remaining choice. | agreed by: nobody yet (proposal only)\n",

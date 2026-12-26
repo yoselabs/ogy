@@ -217,7 +217,7 @@ def switch_lines(snapshot: Snapshot, address: str, option: Record) -> tuple[list
         location = item.target + ("." + ".".join(item.path) if item.path else "")
         lines.append(f"      {item.classification}: {location}: {exact(item.before)} -> {exact(item.after)}")
     prior = predecessors[0]
-    for name in ("accepts", "defers", "delegates"):
+    for name in ("accepts", "delegates"):
         if prior.option.has(name) and not same_literal(prior.option.value(name), option.value(name)):
             lines.append(f"      {'replaced' if option.has(name) else 'lost'} {name}:")
             lines.extend(metadata_lines({name: prior.option.value(name)}, "        "))
