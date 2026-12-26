@@ -12,6 +12,7 @@ from git_porcelain import run_git
 from tests.conftest import commit, init_repo
 from tests.events import whole
 from tests.events.settling import branch, clash, commit_all, paths, settle
+from tests.events.test_v3_base_evidence import create
 
 from ogy.adapters.cli import run
 from ogy.effective.assignments import effective_answers
@@ -66,6 +67,7 @@ def resolved(repo, picks, story):
     assert result.can_save, f"{story}: {picks} refused: {[finding.text for finding in result.findings]}"
     after = load(root)
     assert not after.errors and not after.forks, f"{story}: {picks}: {[error.text for error in after.errors]} {dict(after.forks)}"
+    assert run(["check", str(root)]) == 0, f"{story}: {picks}: check fails after settling"
     for choice in found.choices:
         if not choice.path and choice.id in picks and choice.target.startswith("term/"):
             removed = is_missing(dict(choice.options)[picks[choice.id]].value)
@@ -151,3 +153,51 @@ def test_an_entry_renamed_on_one_side_and_edited_on_the_other_stands_once_with_t
     snapshot = opened(repo, "rename x patch", capsys)
     assert "term/noise" not in snapshot.entries
     assert snapshot.entries["term/din"].strings("avoid") == ["roar"]
+
+
+def settled_every_way(tmp_path, repo, story):
+    """Each set of offered options on its own copy, each settling to a base `check` accepts."""
+    for index, picks in enumerate(paths(clash(repo / "entries"))):
+        copy = tmp_path / f"{story}-{index}"
+        copytree(repo, copy)
+        resolved(copy, picks, f"{story}: {picks}")
+        yield copy
+
+
+def test_a_question_withdrawn_and_answered_apart_stays_open_to_a_branch_from_before(tmp_path, capsys):
+    withdrawn = whole.withdraw("decision/mk", "decision/keep")
+    repo = built(tmp_path, [whole.flips("keep", "a")], withdrawn, whole.flips("mk", "c", "a"), whole.flips("mk", "c"))
+    assert merged(repo, "a", "b")
+    for number, once in enumerate(settled_every_way(tmp_path, repo, "first")):
+        if not merged(once, "a", "c"):
+            continue
+        opened(once, "the branch from before", capsys)
+        if clash(once / "entries").targets:
+            for copy in settled_every_way(tmp_path, once, f"second-{number}"):
+                flips_still_load(copy, "setter", "withdrawn, settled twice", capsys)
+
+
+def test_a_question_that_sets_a_renamed_entry_follows_the_rename(tmp_path, capsys):
+    def asks_about_the_old_name(root) -> None:
+        options = [{"id": "a"}, {"id": "c", "sets": {"term/noise": {"says": "Loud."}}}]
+        fields = {"area": "shop", "says": "Louder?", "because": ["pain/lost"], "options": options}
+        create(root, {"decision/louder": fields})
+
+    renamed = whole.rename("term/noise", "din")
+    repo = built(tmp_path, [whole.flips("keep", "a")], renamed, asks_about_the_old_name, renamed)
+    assert merged(repo, "a", "b")
+    opened(repo, "rename x a question about the old name", capsys)
+
+
+def test_an_entry_two_questions_create_stays_while_either_answer_creates_it(tmp_path, capsys):
+    born, twin = whole.asked_anew("term/fresh", "born"), whole.asked_anew("term/fresh", "twin")
+    repo = built(tmp_path, [], born, twin, born)
+    assert merged(repo, "a", "b")
+    if clash(repo / "entries").targets:
+        repo = next(settled_every_way(tmp_path, repo, "twins"))
+    chosen = {"born": "c", "twin": "c"}
+    for name, option in zip(("born", "twin") * 2 + ("born",) * 2 + ("twin",) * 2, "aaccacac", strict=True):
+        whole.flips(name, option)(repo / "entries")
+        chosen[name] = option
+        snapshot = opened(repo, f"{name}={option}", capsys)
+        assert ("term/fresh" in snapshot.entries) == ("c" in chosen.values()), f"{name}={option}: {chosen}"
