@@ -1,9 +1,9 @@
 usage: ogy answer [-h] --seen SEEN [--file FILE] [--said SAID] [--where WHERE] [--fills FILLS]
                   [--pending | --no-pending] [--note NOTE] [--delegated DELEGATED]
-                  [--by {owner,agent}] [--repo REPO] [--rev REV]
+                  [--by {owner,agent}] [--name NAME] [--repo REPO] [--rev REV]
                   directory [decision] [option]
 
-Answer a displayed decision or ordered review batch atomically (reply is merged here).
+Answer a displayed decision or ordered review batch atomically.
 
 positional arguments:
   directory             the directory of entries to answer in
@@ -23,7 +23,8 @@ options:
   --note NOTE           hedge or qualification for a single choice
   --delegated DELEGATED
                         displayed grant event permitting an agent answer
-  --by {owner,agent}    explicit answer speaker; omission records the agent
+  --by {owner,agent}    who answered; omitted: agent
+  --name NAME           person's name; default git user.name
   --repo REPO           discover from this directory (symlinks resolved); default: current
                         directory
   --rev REV             read this repository revision; default: working copy (.)
