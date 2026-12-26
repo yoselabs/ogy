@@ -1,0 +1,18 @@
+kind: decision
+id: faster-file-reader
+area: writes
+says: Should ogy read its files with a faster compiled reader, at the price of one more dependency?
+because:
+- decision/one-copy-of-the-base
+- decision/error-first
+options:
+- id: compiled-reader
+  label: 'Yes: use the compiled reader; it adds a compiled dependency and refuses a few unusual spellings that are read today.'
+- id: saved-copy
+  label: Keep a saved, already read copy of the files beside them; it is fastest, but it is a second copy of the data.
+- id: not-now
+  label: 'Not now: keep the present reader and accept the wait.'
+proposal:
+  chose: compiled-reader
+  why: In a trial, showing one entry took about 5 seconds against 14 with the present reader. Every file of this knowledge base read the same.
+  heard: The owner agreed to work on the loading time. He has not said which price he accepts for it.
