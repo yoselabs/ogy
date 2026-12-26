@@ -174,7 +174,7 @@ def test_fresh_capture_review_answer_and_readback(captured_shop: tuple[Path, Cal
         delegated,
     )
     assert "answers saved atomically" in accepted
-    assert "Answer recorded by agent; use --by owner to explicitly name the owner." in accepted
+    assert "Answer recorded by agent; use --by owner to record a person's answer." in accepted
     assert "value: 3" in command("show", "parameter/hold", str(root))
     assert_capture_handoff(root, command, delegated)
 

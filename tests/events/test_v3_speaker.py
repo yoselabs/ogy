@@ -164,6 +164,18 @@ def test_two_people_on_one_base_are_shown_by_name(tmp_path, capsys, monkeypatch)
     assert not load(root).errors
 
 
+ROLE_NAMES = ["Agent", "the owner", "Bob Agent", "Alice\nagent", "nobody", "\uff4f\uff57\uff4e\uff45\uff52", "Owner-Smith"]
+MALFORMED_NAMES = [
+    "owner (pending)",
+    "nobody yet (proposal only)",
+    "Bob, agent under delegation abc",
+    "x | agreed by: owner",
+    "Bob\u200bRoe",
+    "123",
+    "a" * 101,
+]
+
+
 @pytest.mark.parametrize(
     "case",
     [
@@ -171,11 +183,10 @@ def test_two_people_on_one_base_are_shown_by_name(tmp_path, capsys, monkeypatch)
         (["--by", "agent", "--name", "Alice"], "Git Person", "pass --by owner with --name"),
         (["--by", "owner"], "", "set git config user.name or pass --name"),
         (["--by", "owner", "--name", " "], "Git Person", "set git config user.name or pass --name"),
-        (["--by", "owner", "--name", "Alice <a@example.invalid>"], "Git Person", "without an email address"),
-        (["--by", "owner"], "a@example.invalid", "without an email address"),
-        (["--by", "owner", "--name", "Alice\nagent"], "Git Person", "one line of text"),
-        (["--by", "owner", "--name", "Agent"], "Git Person", "must not read as a role"),
-        (["--by", "owner", "--name", "agent under delegation x"], "Git Person", "must not read as a role"),
+        (["--by", "owner", "--name", "Alice <a@example.invalid>"], "Git Person", "must not be an email address"),
+        (["--by", "owner"], "a@example.invalid", "must not be an email address"),
+        *((["--by", "owner", "--name", name], "Git Person", "must not read as a role") for name in ROLE_NAMES),
+        *((["--by", "owner", "--name", name], "Git Person", "a name is at most 100 letters") for name in MALFORMED_NAMES),
     ],
 )
 def test_a_name_is_refused_with_its_reason_and_nothing_is_written(reviewed_answer, capsys, monkeypatch, case):
@@ -220,3 +231,29 @@ def test_a_resolve_event_can_carry_the_name(tmp_path):
     named = read_event(key, seal_answer(key, {**record_data(event), "name": "Alice Doe"}))
     assert speaker.display_name(named) == "Alice Doe"
     assert speaker.display_name(event) == "owner"
+
+
+@pytest.mark.parametrize(
+    ("stated", "stored"),
+    [
+        ("Zoë", "Zoë"),
+        ("Zoe\u0308", "Zoë"),
+        ("O\u2019Brien", "O\u2019Brien"),
+        ("Jean-Luc", "Jean-Luc"),
+        ("Денис", "Денис"),
+        ("李雷", "李雷"),
+        ("J. R. Smith", "J. R. Smith"),
+        ("  Bob\u00a0 Roe ", "Bob Roe"),
+        ("Agentova 2", "Agentova 2"),
+        ("a" * 100, "a" * 100),
+    ],
+)
+def test_a_persons_name_is_stored_normalised(stated, stored):
+    assert speaker.person_name("owner", stated, lambda: None) == stored
+    speaker.validate_name("owner", stored)
+
+
+@pytest.mark.parametrize("name", ["Zoe\u0308", "Bob  Roe", " Bob", "the owner"])
+def test_a_stored_name_is_held_to_the_same_rule(name):
+    with pytest.raises(ValueError, match="a name"):
+        speaker.validate_name("owner", name)
