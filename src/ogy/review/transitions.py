@@ -91,7 +91,7 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
     held = {item.target for a in predecessors for item in prescriptions(snapshot) if item.answer == a.id}
     require_bases(snapshot, set(incoming) | held)
     supersedes: list[dict[str, Value]] = [
-        {"event": a.id, "target": decision, "fields": [["options", a.option.text("id")]]}
+        {"event": a.id, "target": decision, "fields": [["options", a.option.text("id")] if a.option.has("id") else ["options"]]}
         for a in ((*predecessors, *waiting) if pending else waiting)
     ]
     if pending:

@@ -191,6 +191,8 @@ class History:
         if found is not None:
             return cast("tuple[Record, Record]", found)[1]
         choice = event.child("choice")
+        if not choice.has("option"):
+            return Record({})  # a postponement that named no option
         decision = choice.text("decision")
         ref = references(event.value("before")).get(decision)
         require(isinstance(ref, str), "answer choice requires its retained decision baseline")

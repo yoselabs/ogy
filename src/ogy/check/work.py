@@ -133,7 +133,8 @@ def postponed_item(item: Postponed) -> WorkItem:
     if item.due:
         since = f"postponed until {item.until}, which has come" if item.until else "postponed without a date"
         label, note = Status.TO_ASK, f"owner: {since}; `ogy review` asks it again"
-    return WorkItem(f"{item.decision}#postponed/{item.answer}", (label,), scope=f"{item.decision}#options/{item.option}", note=note)
+    scope = f"{item.decision}#options/{item.option}" if item.option else item.decision
+    return WorkItem(f"{item.decision}#postponed/{item.answer}", (label,), scope=scope, note=note)
 
 
 def decision_work(snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...]) -> list[WorkItem]:

@@ -123,7 +123,8 @@ def answer_lines(snapshot: Snapshot, address: str) -> list[str]:
     lines.append("  Postponed answers:" + ("" if pending else " none"))
     for answer in pending:
         data = record_data(answer.option)
-        lines.append(f"    {answer.id}: {exact({key: value for key, value in data.items() if key != 'accepts'})}")
+        content = exact({key: value for key, value in data.items() if key != "accepts"}) if data else "no option named"
+        lines.append(f"    {answer.id}: {content}")
         lines.extend(metadata_lines({"accepts": data["accepts"]}, "      ") if "accepts" in data else [])
         lines.extend(interaction_lines(snapshot, answer.id))
     current = {answer.id for answer in (*effective_answers(snapshot), *pending)}
@@ -139,7 +140,7 @@ def answer_lines(snapshot: Snapshot, address: str) -> list[str]:
                 if record.text("condition") == "pending"
                 else ""
             )
-            lines.append(f"  Earlier recorded choice {record.text('id')}{state}: {exact(content)}")
+            lines.append(f"  Earlier recorded choice {record.text('id')}{state}: {exact(content) if option.data else 'no option named'}")
             lines.extend(metadata_lines({"sets": thaw_value(option.sets())}, "    ") if option.has("sets") else [])
             lines.extend(metadata_lines({"accepts": option.value("accepts")}, "    ") if option.has("accepts") else [])
             lines.extend(interaction_lines(snapshot, record.text("id")))
@@ -210,7 +211,7 @@ def switch_lines(snapshot: Snapshot, address: str, option: Record) -> tuple[list
     except ValueError as error:
         return [f"    Switch unavailable: {error}"], snapshot
     lines = [
-        f"    Closes {answer.id} option {answer.option.text('id')}, "
+        f"    Closes {answer.id}{' option ' + answer.option.text('id') if answer.option.has('id') else ''}, "
         f"{postponed_words(snapshot.history.events.get(answer.id))}, on unconditional choice."
         for answer in pending
     ]

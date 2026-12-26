@@ -38,7 +38,7 @@
             "type": "string"
           },
           "file": {
-            "description": "YAML/JSON ordered choices: decision, option, optional fills, said, until and note",
+            "description": "YAML/JSON choices: decision, option, fills, said, until, note",
             "format": "path",
             "type": "string"
           },
@@ -55,7 +55,7 @@
             "type": "string"
           },
           "option": {
-            "description": "the option to choose",
+            "description": "chosen option; optional with until",
             "type": "string"
           },
           "said": {
@@ -484,7 +484,7 @@
             "type": "string"
           },
           "file": {
-            "description": "YAML/JSON ordered choices: decision, option, optional fills, said, until and note",
+            "description": "YAML/JSON choices: decision, option, fills, said, until, note",
             "format": "path",
             "type": "string"
           },
@@ -501,7 +501,7 @@
             "type": "string"
           },
           "option": {
-            "description": "the option to choose",
+            "description": "chosen option; optional with until",
             "type": "string"
           },
           "repo": {
