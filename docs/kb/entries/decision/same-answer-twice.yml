@@ -1,0 +1,17 @@
+kind: decision
+id: same-answer-twice
+area: writes
+says: When two people gave one card the same answer without seeing each other, is that a clash?
+because:
+- decision/answers-that-never-met
+- decision/unsettled-clash-blocks
+- pain/agents-collide
+options:
+- id: counts-once
+  label: "No: the answer counts once, both people's answers stay in the history, and whoever merges is told."
+- id: settle-it
+  label: 'Yes: somebody settles it like any other clash before work goes on.'
+proposal:
+  chose: counts-once
+  why: Nobody disagrees, so there is nothing to choose. Today the check fails on it.
+  heard: Two people picking the same option should not be treated as a clash.
