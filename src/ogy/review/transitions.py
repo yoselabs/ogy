@@ -139,7 +139,10 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
             isinstance(patch, dict)
             and "area" in patch
             and target in snapshot.entries
-            and not writes_its_own(snapshot, snapshot.history, target, patch, decision)
+            and not (
+                snapshot.entries[target].value("area") == patch["area"]
+                and writes_its_own(snapshot, snapshot.history, target, patch, decision)
+            )
             for target, patch in incoming.items()
         ),
         f"sibling option would move placement: {decision}; only move owns placement",

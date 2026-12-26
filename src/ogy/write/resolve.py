@@ -19,7 +19,8 @@ from ogy.storage.path_inspection import inspect_path
 from ogy.storage.publication_journal import ReloadRefusedError
 from ogy.storage.snapshot import Snapshot, entry_path, load_locked, working_copy_root
 from ogy.storage.storage_lock import BusyError, acquire
-from ogy.write.publication import publish
+from ogy.storage.unmerged import unmerged_in
+from ogy.write.publication import publish, require_opens
 from ogy.write.staging import git_holds_a_conflict, left_in_git
 from ogy.write.transactions import BatchPreview
 from ogy.write.writer import refused
@@ -124,10 +125,14 @@ def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: P
     validate_history(history, entries, forks=forks)
     require(not forks, f"cannot resolve: {', '.join(sorted(forks))} would still be forked after these choices; nothing was changed")
     changes = history_documents(root, history)
+    left_unmerged = unmerged_in(root)  # also an entry one side removed: its file reads as it is and Git still waits for it
     changes |= {
         entry_path(root, name): literal_data(value)
         for name, value in kept.items()
-        if name in current.unmerged or name not in current.entries or not same_literal(value, record_data(current.entries[name]))
+        if name in current.unmerged
+        or entry_path(root, name) in left_unmerged
+        or name not in current.entries
+        or not same_literal(value, record_data(current.entries[name]))
     }
 
     def verify() -> Snapshot:
@@ -140,8 +145,9 @@ def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: P
 
     # An entry Git left unmerged by a removal has a file and no reading: choosing it removed takes the file.
     removed = {path for name in gone if inspect_path(path := entry_path(root, name)) is not None}
+    require_opens(root, changes, removed, repository=repository)
     held = git_holds_a_conflict(root)
-    written = publish(root, changes, removed, verify)
+    written = publish(root, changes, removed, verify, unmerged=left_unmerged)
     return BatchPreview(written, (), preview_only=False), left_in_git(root) if held else ""
 
 

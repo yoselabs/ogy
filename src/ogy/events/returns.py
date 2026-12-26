@@ -12,8 +12,10 @@ from typing import TYPE_CHECKING, cast
 from ogy.entries.identities import collision_key
 from ogy.entries.model import record_data
 from ogy.entries.qualified_ids import entry_keys
+from ogy.events.history_chain import ancestry
 from ogy.events.history_moves import move_aliases
 from ogy.events.reservations import retirements
+from ogy.events.set_aside import order
 
 if TYPE_CHECKING:
     from ogy.entries.model import Record, Value
@@ -103,15 +105,22 @@ def build(history: History, entries: dict[str, Record]) -> Losses:
 
 
 def stays_out(history: History, result: Losses, key: PartKey, live: set[PartKey]) -> bool:
-    """Out unless its decision created it more often than it was lost; a line that lost a resolved fork counts on neither side.
+    """Out unless its decision created it more often than it was lost; a removal a settlement set aside counts on neither side.
     Two questions that create one entry count apart, so there the base itself says whether it is back."""
     if not (owners := result.returnable(key)):
         return True
     if len(owners) > 1 and key[0] == "entries":
         return key not in live
     [owner] = owners if len(owners) == 1 else [min(owners)]
-    created = result.created[owner, key] - history.set_aside
-    return len(created) <= sum(loss.event not in history.set_aside for loss in result.losses[key])
+    events = result.created[owner, key]
+    lost = {loss.event for loss in result.losses[key]} - history.set_aside
+    if not events & history.set_aside:
+        return len(events) <= len(lost)
+    # A settlement set creations aside, so counting no longer pairs them with losses: it is back if each loss that stays was
+    # followed by a creation on its own line.
+    parents = order(history.events)
+    followed = set().union(*(ancestry(parents, event) for event in events))
+    return not events - history.set_aside or bool(lost - followed)
 
 
 def carry_parts(result: Losses, decision: str, address: str, retired: set[PartKey]) -> None:

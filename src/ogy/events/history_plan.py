@@ -206,7 +206,8 @@ def question(ledger: Ledger, target: str, group: list[Write]) -> Choice:
             for write in event_writes(ledger, key, target)
         )
     }
-    settled = before_aside(ledger, target, path, with_history(ledger, {write.event for write in group}))
+    # Every earlier settlement of this field, also one only another line saw: the new one replaces it and must carry what it set aside.
+    settled = before_aside(ledger, target, path, ledger.events.keys())
     options = []
     for value, holders in values:
         kept = with_history(ledger, holders) if holders else set()

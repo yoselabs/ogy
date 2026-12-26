@@ -50,7 +50,7 @@ from ogy.storage.path_inspection import (
 from ogy.storage.publication_recovery import recover_publication
 from ogy.storage.reuse import remember, reuse
 from ogy.storage.storage_lock import reading, working_root
-from ogy.storage.unmerged import from_history, unmerged_causes, unmerged_in, unreadable_line
+from ogy.storage.unmerged import from_history, same_content, unmerged_causes, unmerged_in, unreadable_line
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable
@@ -273,7 +273,7 @@ def read_history(
     """Read and validate the history, first adding from it the entries Git left unmerged."""
     working = snapshot.context.revision == "."  # a commit read is left as it is
     try:
-        history = decode_history(history_files, root)
+        history = decode_history({path: same_content(path, content) for path, content in history_files.items()}, root)
         conflicts = {path: content for path, (content, _) in unread.items()} if working else {}
         opened = stand_in(snapshot, root, conflicts, history, identities)
         snapshot.errors.extend(error for _, error in unread.values() if error.subject not in opened)

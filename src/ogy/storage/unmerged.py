@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, cast
 
 import any_yaml
 
+from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Record, record_data, same_literal, validate_entry
 from ogy.events.history_events import require
 from ogy.events.history_keys import HISTORY_DIRECTORY
@@ -132,6 +133,19 @@ def conflict_sides(content: bytes) -> tuple[bytes, bytes] | None:
             if state in {"both", "theirs"}:
                 sides[1].append(line)
     return (b"".join(sides[0]), b"".join(sides[1])) if found and state == "both" else None
+
+
+def same_content(path: Path, content: bytes) -> bytes:
+    """A content file is named by what it holds. Two versions of ogy write the same content in different bytes, so Git may leave
+    one unmerged; when both sides hold what the name stands for there is nothing to ask, and one side is read."""
+    sides = conflict_sides(content) if b"<<<<<<< " in content else None
+    if sides is None:
+        return content
+    try:
+        named = all(fingerprint(cast("Value", any_yaml.load_plain(side.decode("utf-8")))) == path.stem for side in sides)
+    except UnicodeError, ValueError, any_yaml.YAMLError:
+        return content
+    return sides[0] if named else content
 
 
 def read_side(content: bytes) -> Record:
