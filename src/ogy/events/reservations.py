@@ -16,7 +16,8 @@ if TYPE_CHECKING:
 class History(Protocol):
     """What the loss calculations read of the retained history (the history module imports them, never the reverse)."""
 
-    memo: dict[object, object]
+    @property
+    def memo(self) -> dict[object, object]: ...
 
     @property
     def events(self) -> Mapping[str, Record]: ...

@@ -680,7 +680,7 @@ def test_what_a_null_removed_stays_out_and_its_id_is_never_given_out_again(tmp_p
     # Then it stays out, nothing else can take its id, and other work still saves
     assert CAP not in load(root).entries
     baseline = read_baseline(root)
-    again = {"members": [{"address": CAP, "create": {"area": "shop", "value": 1, "unit": "days"}}], "inspection": {"absent": [CAP]}}
+    again: Value = {"members": [{"address": CAP, "create": {"area": "shop", "value": 1, "unit": "days"}}], "inspection": {"absent": [CAP]}}
     assert not save_batch(root, baseline, again).can_save
     edit(root, "parameter/hold", "says", "Still editable.")
     assert run(["check", str(root)]) == 0
