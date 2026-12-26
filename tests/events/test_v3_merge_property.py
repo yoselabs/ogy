@@ -10,7 +10,7 @@ from shutil import copytree
 import pytest
 from git_porcelain import run_git
 from tests.conftest import commit, init_repo
-from tests.events.settling import clash, paths, settle
+from tests.events.settling import answer, clash, paths, settle, write
 from tests.events.test_v3_base_evidence import create
 from tests.write.test_v3_mutations import inspected
 
@@ -323,3 +323,59 @@ def test_a_random_merge_graph_with_settlements_on_the_way_stays_sound(tmp_path, 
     assert run(["check", str(root)]) == 0, f"{story}: {capsys.readouterr().out}"
     nothing_lost(root, story)
     assert set(one.items()) <= written, f"{story}: a value nobody wrote: {set(one.items()) - written}"
+
+
+OPTIONS = [{"id": "a"}, {"id": "b"}, {"id": "c", "sets": {"term/hold": {"says": "Kept aside."}}}]
+
+
+def part(value):
+    return lambda root: write(root, "term/hold", {"facts": {"until": value}})
+
+
+# What one branch does: take a part or an option away, change inside them, or answer the card.
+MOVES = {
+    "drop part": part(None),
+    "part says": part({"says": "B."}),
+    "part says other": part({"says": "C."}),
+    "term says": lambda root: write(root, "term/hold", {"says": "Booked."}),
+    "drop option": lambda root: write(root, "decision/word", {"options": OPTIONS[:2]}),
+    "answer it": lambda root: answer(root, "word", "c"),
+    "answer other": lambda root: answer(root, "word", "b"),
+}
+
+
+@pytest.mark.parametrize("seed", seeds("OGY_REMOVAL_SEEDS", 30, (32, 40, 78, 84, 93, 103)))
+def test_a_removal_settled_before_a_third_branch_arrives_loses_nothing(tmp_path, seed, capsys):
+    """The card has no history before the branches part. Two branches meet and are settled, then a third, which saw neither."""
+    rng = random.Random(seed)  # noqa: S311 - a reproducible story, not a secret
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    init_repo(repo)
+    root = repo / "entries"
+    create(root, {"area/shop": {"area": "shop", "says": "Shop."}})
+    create(root, {"term/hold": {"area": "shop", "says": "A hold.", "facts": {"age": {"says": "Age."}, "until": {"says": "A."}}}})
+    create(root, {"decision/word": {"area": "shop", "says": "Which word?", "options": OPTIONS}})
+    commit(repo, "base")
+    chosen = [rng.choice(["drop part", "drop option"]), rng.choice(list(MOVES)), rng.choice(list(MOVES))]
+    for name, move in zip(("alice", "bob", "carol"), chosen, strict=True):
+        run_git(repo, "checkout", "-q", "-b", name, "main", ambient=os.environ)
+        MOVES[move](root)
+        commit_any(repo, name)
+    story = f"seed {seed}: {chosen}"
+    run_git(repo, "checkout", "-q", "alice", ambient=os.environ)
+    for other in ("bob", "carol"):
+        take_side = rng.choice(["ours", "theirs"])
+        merge_taking(repo, other, take_side)
+        assert not load(root).errors, f"{story}: unloadable: {load(root).errors}"
+        found = clash(root)
+        story += f"; merged {other} ({take_side})"
+        if found.choices or run(["check", str(root)]):
+            picks = rng.choice(paths(found))
+            story += f"; resolve {picks}"
+            resolve(root, picks, story)
+        commit_any(repo, other)
+    capsys.readouterr()
+    assert run(["check", str(root)]) == 0, f"{story}: {capsys.readouterr().out}"
+    nothing_lost(root, story)
+    write(root, "decision/word", {"says": "Which, at last?"})  # the next write is accepted
+    assert not load(root).errors, f"{story}: the next write: {load(root).errors}"

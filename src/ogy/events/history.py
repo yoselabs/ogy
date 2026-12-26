@@ -22,7 +22,7 @@ from ogy.events.base_validation import validate_bases
 from ogy.events.history_chain import head, validate_chains
 from ogy.events.history_events import content_key, read_event, references, require
 from ogy.events.history_keys import HISTORY_GROUPS
-from ogy.events.history_merge import mark_lagging, merged_heads, merged_lines, validate_order
+from ogy.events.history_merge import mark_lagging, merged_heads, merged_lines, validate_order, with_strays
 from ogy.events.history_moves import followed, rewritten_content
 from ogy.events.history_writes import Ledger
 from ogy.events.receipt_records import reviewed_area_members, validate_receipt
@@ -163,7 +163,8 @@ class History:
 
     def head(self, target: str, entries: Mapping[str, Record]) -> tuple[tuple[str, ...], Value] | None:
         """The chain head (or the merged heads) of `target`; raises on a fork."""
-        return head(self.events, target, partial(merged_lines, self.ledger(entries), target))
+        ledger = self.ledger(entries)
+        return with_strays(ledger, target, head(self.events, target, partial(merged_lines, ledger, target)))
 
     def data(self) -> Value:
         return {
@@ -344,10 +345,11 @@ def validate_history(history: History, entries: dict[str, Record], *, forks: dic
             found[target] = merged_heads(ledger, target, image)
         return found[target]
 
-    validate_order(ledger, index.participants, forks=forks)
+    images_now: dict[str, Value] = {target: record_data(entries[target]) for target in index.participants if target in entries}
+    validate_order(ledger, index.participants, images_now, forks=forks)
     validate_chains(history.events, closure, merged, forks=forks)
     if forks is not None:
-        mark_lagging(ledger, {target: record_data(entries[target]) for target in index.participants if target in entries}, forks)
+        mark_lagging(ledger, images_now, forks)
     validate_resolves(history.events, ledger.ancestors)
     validate_bases(ledger, entries, history.resolve)
     validate_retirements(history, entries, index, closure)

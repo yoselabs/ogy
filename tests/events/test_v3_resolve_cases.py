@@ -39,7 +39,7 @@ def option(name: str, sets: dict | None = None) -> dict:
 
 
 def card(*options: dict) -> dict:
-    return {"area": "shop", "options": list(options)}
+    return {"area": "shop", "says": "Which way?", "options": list(options)}
 
 
 CARDS = {
@@ -458,6 +458,30 @@ def test_a_reopened_card_then_another_card_answered_by_someone_who_saw_no_settle
     merge(shop, "carol", "bob")
     assert list(offers(shop / "entries")) == [VALUE]
     every_path_settles(shop, capsys)
+
+
+@BOTH
+@pytest.mark.parametrize("removals", [1, 2])
+def test_a_part_settled_as_before_is_asked_again_when_an_unseen_change_inside_it_arrives(shop, take_side, removals, capsys):
+    """The settlement wrote the whole part back; a third person's change inside it is never dropped by that."""
+    removed = patch({"facts": {"until": None}}, TERM)
+    other = removed if removals == 2 else patch({"facts": {"until": {"says": "B."}}}, TERM)
+    root = shop / "entries"
+    branch(shop, "alice", removed)
+    branch(shop, "bob", other)
+    branch(shop, "carol", patch({"facts": {"until": {"says": "C."}}}, TERM))
+    merge(shop, "alice", "bob", take_side=take_side)
+    take(root, {"term/reservation facts.until": BEFORE})
+    commit(shop, "settled")
+    merge(shop, "alice", "carol", take_side=take_side)
+    assert run(["check", str(root)]) == 1
+    capsys.readouterr()
+    found = offers(root)
+    assert "term/reservation facts.until" in found
+    kept = next(value for value in found["term/reservation facts.until"] if value != BEFORE and "C." in str(value))
+    take(root, {"term/reservation facts.until": kept})
+    assert field(root, TERM, "facts.until.says") == "C."
+    assert run(["check", str(root)]) == 0
 
 
 def test_an_option_that_is_not_offered_yet_says_the_way_out(shop, capsys):

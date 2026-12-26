@@ -109,6 +109,10 @@ def overlap(left: Write, right: Write) -> bool:
             return not other.needs and other.path == OPTIONS and held.needs not in option_ids(other.value)
     if (left.path == CARD) != (right.path == CARD):
         return False
+    # A settlement that chose a whole part chose everything inside it: the part is written back over a change it did not see.
+    for held, other in ((left, right), (right, left)):
+        if held.settlement and isinstance(held.value, dict) and other.path[: len(held.path)] == held.path:
+            return True
     return same_field_changed({left.path: left.value}, {right.path: right.value})
 
 

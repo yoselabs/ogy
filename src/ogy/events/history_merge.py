@@ -203,10 +203,14 @@ def summed(ledger: Ledger, target: str, keys: Collection[str]) -> Merged | None:
     rest = sorted(chain - lines.get(origin, set()) if origin else chain, key=lambda key: (len(ledger.ancestors[key]), key))
     if origin:
         image = version(ledger, origin, target, "after")
-        base = ledger.events[origin].child("base").value(target)
+        stored = ledger.events[origin].child("base")
+        # An entry nothing tracked yet has no base: all of what it held is its own content.
+        base = stored.value(target) if target in stored.data else image
         base = Unresolved.MISSING if base is None else base
     else:
-        starts = [version(ledger, key, target, "before") for key in rest if not chain_parents(ledger.events, ledger.events[key], target)]
+        firsts = [key for key in rest if not chain_parents(ledger.events, ledger.events[key], target)]
+        # An event that saw a change starts nothing, also where what it saw had no base to chain to.
+        starts = [version(ledger, key, target, "before") for key in firsts if not lines[key] - {key}]
         if not starts or (len(starts) > 1 and is_missing(starts[0])) or not all(same_literal(starts[0], other) for other in starts):
             return None
         image = base = starts[0]
@@ -255,7 +259,48 @@ def merged_heads(ledger: Ledger, target: str, live: Value) -> bool:
     return found is not None and (len(shape.tips) == 1 or same_literal(found.image, live))
 
 
-def validate_order(ledger: Ledger, participants: Mapping[str, set[str]], *, forks: dict[str, tuple[str, ...]] | None) -> None:
+def follows_on(event: Record, target: str) -> bool:
+    return any(edge.text("target") == target for edge in event.records("follows"))
+
+
+def untracked_tips(ledger: Ledger, target: str, found: tuple[tuple[str, ...], Value] | None) -> set[str]:
+    """What the next write must follow besides the chain: changes made apart while nothing tracked the entry."""
+    changing = {key for key in touching(ledger, target) if any_change(ledger, target, (key, key))}
+    if found is None:
+        tops = {key for key in changing if not any(key != other and key in ledger.ancestors[other] for other in changing)}
+        return tops if len(tops) > 1 else set()
+    seen = with_history(ledger, found[0])
+    began = any(
+        target in ledger.events[key].child("base").data
+        and follows_on(ledger.events[key], target)
+        and not chain_parents(ledger.events, ledger.events[key], target)
+        for key in seen
+    )
+    strays = changing - seen if began else set()
+    return {*found[0], *strays} if strays else set()
+
+
+def with_strays(ledger: Ledger, target: str, found: tuple[tuple[str, ...], Value] | None) -> tuple[tuple[str, ...], Value] | None:
+    """The chain head, joined with the changes made apart while the entry was untracked."""
+    tips = untracked_tips(ledger, target, found)
+    if not tips:
+        return found
+    joined = merged_lines(ledger, target, with_history(ledger, tips) & touching(ledger, target))
+    return found if joined is None else (tuple(sorted(tips)), joined.base)
+
+
+def unadded(ledger: Ledger, target: str, keys: Collection[str], pair: tuple[str, str], live: Value) -> bool:
+    """Whether the file lost one of two changes made apart: with one of them unchanging, only the other can be lost."""
+    changed = [key for key in pair if any_change(ledger, target, (key, key))]
+    if len(changed) == 1:
+        return same_literal(version(ledger, changed[0], target, "before"), live)
+    found = fold(ledger, target, keys)
+    return found is None or not same_literal(found.image, live)
+
+
+def validate_order(
+    ledger: Ledger, participants: Mapping[str, set[str]], live: Mapping[str, Value], *, forks: dict[str, tuple[str, ...]] | None
+) -> None:
     """Two events on one entry, neither after the other, are a fork unless they share no field and their lines add up."""
     for target, keys in sorted(participants.items()):
         loose = loose_observations(ledger.events, target)
@@ -268,11 +313,20 @@ def validate_order(ledger: Ledger, participants: Mapping[str, set[str]], *, fork
             continue
         clashing = {write.event for group in competing(ledger, target, keys) for write in group} | structural(ledger, target, keys)
         based = {key for key in keys if target in ledger.events[key].child("base").data}
-        joins = [ledger.ancestors[key] for key in keys if ledger.events[key].text("operation") == "resolve"]
+        joins = [
+            ledger.ancestors[key]
+            for key in keys
+            if ledger.events[key].text("operation") == "resolve" or (key in based and follows_on(ledger.events[key], target))
+        ]
         for left, right in apart:
             # Unordered and outside the chain: nothing adds them up, unless a resolve saw both.
             joined = any({left, right} <= seen for seen in joins)
-            if not joined and not (loose | based) & {left, right} and any_change(ledger, target, (left, right)):
+            if (
+                not joined
+                and not (loose | based) & {left, right}
+                and any_change(ledger, target, (left, right))
+                and unadded(ledger, target, keys, (left, right), live.get(target, Unresolved.MISSING))
+            ):
                 clashing |= {left, right}
         if clashing:
             require(forks is not None, f"history conflict: fork for {target}: {', '.join(sorted(clashing))} need the owner's choice")
