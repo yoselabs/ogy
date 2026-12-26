@@ -1,6 +1,6 @@
 usage: ogy answer [-h] --seen SEEN [--file FILE] [--said SAID] [--where WHERE] [--fills FILLS]
-                  [--pending | --no-pending] [--note NOTE] [--delegated DELEGATED]
-                  [--by {owner,agent}] [--name NAME] [--repo REPO] [--rev REV]
+                  [--until UNTIL] [--note NOTE] [--delegated DELEGATED] [--by {owner,agent}]
+                  [--name NAME] [--repo REPO] [--rev REV]
                   directory [decision] [option]
 
 Answer a displayed decision or ordered review batch atomically.
@@ -13,13 +13,12 @@ positional arguments:
 options:
   -h, --help            show this help message and exit
   --seen SEEN           display fingerprint printed by review or focused show
-  --file FILE           YAML/JSON ordered choices: decision, option, optional fills, said,
-                        condition and note
+  --file FILE           YAML/JSON ordered choices: decision, option, optional fills, said, until
+                        and note
   --said SAID           live paraphrase; required for each choice here or in --file
   --where WHERE         session identity, or explicit unknown
   --fills FILLS         YAML/JSON fill-name mapping for a single choice
-  --pending, --no-pending
-                        record a conditional choice without activating effects
+  --until UNTIL         postpone: date or time, <=2 days on
   --note NOTE           hedge or qualification for a single choice
   --delegated DELEGATED
                         displayed grant event permitting an agent answer

@@ -70,9 +70,9 @@ Words that fit two options, or a bare `no`, are not an answer: ask at once, whil
 `ogy show --view impact decision/<id> <base>` (per option: what it sets, how many it asks again; `--option <id>`: each one with its path; saves nothing).
 Show the owner the question, every option and the preview's counts, its "not seen" line included; **STOP and wait for their own words.**
 Then, before your next action:
-`ogy answer <base> decision/<id> <option> --seen '<Display fingerprint>' --by owner --said '<one plain line, your paraphrase>' --where ai:claude/<session-id> [--note '<their hedge, paraphrased>'] [--pending]`
+`ogy answer <base> decision/<id> <option> --seen '<Display fingerprint>' --by owner --said '<one plain line, your paraphrase>' --where ai:claude/<session-id> [--note '<their hedge, paraphrased>'] [--until <date or time>]`
 - `--by owner` records the person's name from Git's `user.name`; when another person said it, state theirs with `--name '<name>'`.
-- `--pending` records a conditional answer that activates nothing; a fresh unconditional answer closes it.
+- Postponing is a decision too: record it with `--until <date or time>`, at most two days ahead, naming the option they lean to. A date means 00:00 UTC, as does a time without a zone. It activates nothing; `ogy check` lists the card as postponed until then, then `ogy review` asks it again. Postponing again is fine; an unconditional answer closes it.
 - One sentence that decides several questions → one choice per decision, each with its own paraphrase (`--file` takes an ordered batch).
 - Refused as stale → review again, show the new display, get assent to it. Never reuse assent to an older display.
 - Show every paraphrase in the read-back: `ogy show --view readback <base> [--where <session>]`.

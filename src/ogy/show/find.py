@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from ogy.effective.agreement import subject_agreement
 from ogy.effective.assignments import answer_states
+from ogy.effective.postponement import postponed_words
 from ogy.entries.forks import fork_lines, implicated
 from ogy.entries.identities import collision_key
 from ogy.entries.model import record_data
@@ -140,9 +141,10 @@ def search(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
         decision, option = str(choice.get("decision", "")), str(choice.get("option", ""))
         said, note = event.text("said"), event.text("note")
         if matches(words, decision, option, said, note, key):
-            state = state_of(key).replace("superseded", "not effective")
-            if event.text("condition") == "pending" and state != "pending":
-                state += "; condition: pending (superseded)"
+            raw = state_of(key)
+            state = raw.replace("superseded", "not effective").replace("pending", postponed_words(event))
+            if event.text("condition") == "pending" and raw != "pending":
+                state += f"; {postponed_words(event)} (superseded)"
             detail = f"option {option} ({state}, {event.text('at')}, by {display_name(event)}, event {key})" + (
                 f" note: {note}" if note else ""
             )

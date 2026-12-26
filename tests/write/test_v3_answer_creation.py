@@ -270,7 +270,7 @@ def test_direct_link_checks_receive_incoming_creation_history(tmp_path, monkeypa
         tmp_path / "entries" / "decision/policy.yml",
         {
             **record_data(baseline.snapshot.entries["decision/policy"]),
-            "options": [{"id": "choose", "sets": {FRESH: CREATED}, "defers": [FRESH]}],
+            "options": [{"id": "choose", "sets": {FRESH: CREATED}, "delegates": {"targets": [FRESH], "when": {"text": "Small."}}}],
         },
     )
     baseline = read_baseline(tmp_path / "entries")

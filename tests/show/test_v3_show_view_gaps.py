@@ -9,7 +9,7 @@ import pytest
 from tests.adapters.test_mcp_v3 import PET_SHOP, build_v3, pinned_repo
 from tests.conftest import commit, init_repo
 from tests.mcp_calls import refused
-from tests.v3_records import write_answer
+from tests.v3_records import tomorrow, write_answer
 
 from ogy.adapters.cli import run
 from ogy.show import show_views
@@ -107,7 +107,7 @@ def test_context_names_pending_options_by_id_when_they_have_no_label(tmp_path, c
     write_answer(root, "decision/be-kind", "yes", identity="effective-kindness")
     write_answer(root, "decision/be-kind", "no", identity="pending-kindness", pending=True)
     assert run(["show", "--view", "context", str(root)]) == 0
-    assert "decision/be-kind: Be kind? (pending: no; yes; agreed by " in capsys.readouterr().out
+    assert f"decision/be-kind: Be kind? (postponed until {tomorrow()}T00:00:00+00:00: no; yes; agreed by " in capsys.readouterr().out
 
 
 @pytest.mark.parametrize(

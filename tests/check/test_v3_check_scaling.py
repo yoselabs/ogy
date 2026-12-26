@@ -97,15 +97,15 @@ def test_check_of_a_grown_base_stays_within_four_times_its_measured_time():
 
 
 def test_check_sees_a_reference_broken_by_editing_a_record_in_place():
-    """Records are mutable: an option that defers to a fact the term has since dropped is found, as when every option was rebuilt."""
+    """Records are mutable: an option that names a decision since removed is found, as when every option was rebuilt."""
     snapshot = load_fixture(SHOP)
-    snapshot.add(Record({"id": "item", "kind": "term", "area": "shop", "says": "An item.", "facts": {"old": {"says": "Its old fact."}}}))
+    snapshot.add(Record({"id": "extra", "kind": "decision", "area": "shop"}))
     options = listed(snapshot.entries["decision/hold-policy"], "options")
-    options[0]["defers"] = ["term/item#facts/old"]
+    options[0]["delegates"] = {"targets": ["decision/extra"], "when": {"text": "Small."}}
     store(snapshot.entries["decision/hold-policy"], "options", options)
-    snapshot.entries["term/item"].drop("facts")
+    del snapshot.entries["decision/extra"]
     assert any(
-        finding.check == "C1" and finding.subject == "decision/hold-policy#options/short" and "term/item#facts/old" in finding.addresses
+        finding.check == "C1" and finding.subject == "decision/hold-policy#options/short" and "decision/extra" in finding.addresses
         for finding in check(snapshot)
     )
 
@@ -156,7 +156,7 @@ def test_projecting_from_the_index_finds_what_rebuilding_every_option_finds(monk
     elif case == "removal":
         options[0]["sets"] = {"parameter/hold": None}
     elif case == "fact dropped":
-        options[0]["defers"] = ["term/animal#facts/contact"]
+        options[0]["sets"] = {"term/animal#facts/contact": {}}
         snapshot.entries["term/animal"].drop("facts")
     store(snapshot.entries["decision/hold-policy"], "options", options)
     incremental = [finding.identity for finding in check(snapshot)]

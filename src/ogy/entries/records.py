@@ -5,7 +5,7 @@ from __future__ import annotations
 from copy import deepcopy
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import ClassVar
+from typing import ClassVar, cast
 
 from ogy.entries.check_scope import record_options
 from ogy.entries.values import FillValue, Unresolved, Value, is_known, same_literal
@@ -13,6 +13,17 @@ from ogy.entries.values import FillValue, Unresolved, Value, is_known, same_lite
 type ReadOnlyValue = (
     str | int | float | bool | MappingProxyType[str, ReadOnlyValue] | tuple[ReadOnlyValue, ...] | Unresolved | FillValue | None
 )
+
+
+def copy_value[T](value: T) -> T:
+    """A detached copy of stored content. `deepcopy` keeps a memo of every node, which plain trees never need."""
+    if type(value) is str:
+        return value
+    if type(value) is dict:
+        return cast("T", {key: item if type(item) is str else copy_value(item) for key, item in value.items()})
+    if type(value) is list:
+        return cast("T", [item if type(item) is str else copy_value(item) for item in value])
+    return deepcopy(value)
 
 
 def freeze_value(value: Value) -> ReadOnlyValue:
@@ -38,7 +49,7 @@ class Record:
     __hash__: ClassVar[None] = None
 
     def __init__(self, data: dict[str, Value], *, readonly: bool = False) -> None:
-        object.__setattr__(self, "_Record__stored", deepcopy(data) if readonly else data)
+        object.__setattr__(self, "_Record__stored", copy_value(data) if readonly else data)
         object.__setattr__(self, "_Record__readonly", readonly)
 
     @classmethod
@@ -64,7 +75,7 @@ class Record:
     def data(self) -> dict[str, Value]:
         """Generic metadata only; decision content has typed readers and an explicit codec."""
         data = {key: value for key, value in self.__stored.items() if key not in {"options", "sets"}}
-        return deepcopy(data) if self.__readonly else data
+        return copy_value(data) if self.__readonly else data
 
     def require_writable(self) -> None:
         if self.__readonly:
@@ -87,10 +98,15 @@ class Record:
         if key in {"options", "sets"} or key not in self.__stored:
             return Unresolved.MISSING
         found = self.__stored[key]
-        return deepcopy(found) if self.__readonly and isinstance(found, (dict, list)) else found
+        return copy_value(found) if self.__readonly and isinstance(found, (dict, list)) else found
 
     def has(self, key: str) -> bool:
         return key in self.__stored
+
+    def holds(self, key: str, name: str) -> bool:
+        """`child(key).has(name)` without building the child: history checks ask it of every event for every target."""
+        found = self.__stored.get(key)
+        return isinstance(found, dict) and key not in {"options", "sets"} and name in found
 
     def sets(self) -> ReadOnlyValue:
         """Read option effects without erasing an unresolved whole-map value."""
@@ -162,4 +178,4 @@ class Record:
 
 def record_data(record: Record) -> dict[str, Value]:
     """Serialize complete stored content at validation, display and fingerprint boundaries."""
-    return deepcopy(record._Record__stored)
+    return copy_value(record._Record__stored)

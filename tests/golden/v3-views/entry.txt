@@ -51,7 +51,7 @@ history:
       value: 3
       unit: calendar days
   at: '2026-12-14T12:00:00+00:00'
-  binding: cb7785085e2f5fad9a5c49059fc05b77591b8f141341c9b87dad93160c97ebe5
+  binding: 04463e1d122b8db8fd37854ef55ee558cc559552a41615b19fda9d55f36695fa
   id: chosen
   status: effective
   option:
@@ -62,7 +62,7 @@ history:
         value: 3
         unit: calendar days
   receipt:
-    meaning: 610f6979c6dcdd8392df01c5c77b2cdf87a299ece2e72900ac78f3e4516e717e
+    meaning: 37780ab317bbb3002abd9b25d8983b498177a2ce2cabfe3b3bf2ebf1eae5c88a
     cards:
     - decision/hold-policy
 review:
@@ -94,7 +94,7 @@ review:
 - '      Recorded interaction:'
 - '        at: "2026-12-14T12:00:00+00:00"'
 - '        base: {"parameter/hold": {"area": "shop", "because": ["decision/hold-policy"], "id": "hold", "kind": "parameter", "says": "Reservation duration.", "unit": "calendar days", "value": 3}}'
-- '        binding: "cb7785085e2f5fad9a5c49059fc05b77591b8f141341c9b87dad93160c97ebe5"'
+- '        binding: "04463e1d122b8db8fd37854ef55ee558cc559552a41615b19fda9d55f36695fa"'
 - '        by: "owner"'
 - '        choice: {"decision": "decision/hold-policy", "option": "short"}'
 - '        condition: "effective"'
@@ -102,11 +102,11 @@ review:
 - '        said: "Use the selected option."'
 - '        supersedes: []'
 - '        where: "unknown"'
-- '      Receipt fingerprint: 610f6979c6dcdd8392df01c5c77b2cdf87a299ece2e72900ac78f3e4516e717e'
-- '  Pending answers: none'
+- '      Receipt fingerprint: 37780ab317bbb3002abd9b25d8983b498177a2ce2cabfe3b3bf2ebf1eae5c88a'
+- '  Postponed answers: none'
 - '  Authority: {"grants": {}, "owner": "owner"}'
 - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged):'
 - '    flow/launch: {"area": "shop", "because": ["pain/abandoned-reservations"], "entries": [{"id": "desk", "kind": "start", "source": "actor/clerk", "to": "flow/launch#steps/reserve", "via": "Reservation desk"}, {"id": "pickup", "kind": "interaction", "source": "actor/clerk", "to": "flow/launch#steps/wait", "via": "Collection desk"}], "id": "launch", "kind": "flow", "says": "Reserve an animal until collection or expiry.", "steps": [{"does": "Record the adopter’s contact and reserve the animal.", "id": "reserve", "mode": "automatic", "outcomes": [{"id": "held", "label": "Reservation made", "moves": [{"from": ["term/animal#states/available"], "to": "term/animal#states/reserved"}], "to": {"step": "flow/launch#steps/wait"}}], "who": "actor/clerk", "writes": ["term/animal#facts/contact"]}, {"does": "Use the contact to identify the adopter at collection.", "id": "wait", "mode": "choice", "outcomes": [{"id": "collect", "label": "Collect before expiry", "moves": [{"from": ["term/animal#states/reserved"],
   "to": "term/animal#states/adopted"}], "to": {"complete": "Adopted"}, "when": {"text": "The adopter arrives within the hold.", "uses": ["parameter/hold"]}}, {"after": "parameter/hold", "id": "expire", "label": "Release an uncollected animal", "moves": [{"from": ["term/animal#states/reserved"], "to": "term/animal#states/available"}], "to": {"complete": "Released"}}], "reads": ["term/animal#facts/contact"], "who": "actor/clerk"}]}'
 - '    parameter/hold: {"area": "shop", "because": ["decision/hold-policy"], "id": "hold", "kind": "parameter", "says": "Reservation duration.", "unit": "calendar days", "value": 3}'
-- 'Display fingerprint: cb21aa3131e55032bf8ec7113afc04c48915828244f767a492c41dd35bf36509'
+- 'Display fingerprint: c78e9cd653fe839250f770e5c7bf5332aaf5f83b006329fa9e1ff2822788af4c'

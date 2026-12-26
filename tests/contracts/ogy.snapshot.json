@@ -38,7 +38,7 @@
             "type": "string"
           },
           "file": {
-            "description": "YAML/JSON ordered choices: decision, option, optional fills, said, condition and note",
+            "description": "YAML/JSON ordered choices: decision, option, optional fills, said, until and note",
             "format": "path",
             "type": "string"
           },
@@ -58,10 +58,6 @@
             "description": "the option to choose",
             "type": "string"
           },
-          "pending": {
-            "description": "record a conditional choice without activating effects",
-            "type": "boolean"
-          },
           "said": {
             "default": "",
             "description": "live paraphrase; required for each choice here or in --file",
@@ -69,6 +65,10 @@
           },
           "seen": {
             "description": "display fingerprint printed by review or focused show",
+            "type": "string"
+          },
+          "until": {
+            "description": "postpone: date or time, <=2 days on",
             "type": "string"
           },
           "where": {
@@ -484,7 +484,7 @@
             "type": "string"
           },
           "file": {
-            "description": "YAML/JSON ordered choices: decision, option, optional fills, said, condition and note",
+            "description": "YAML/JSON ordered choices: decision, option, optional fills, said, until and note",
             "format": "path",
             "type": "string"
           },
@@ -504,10 +504,6 @@
             "description": "the option to choose",
             "type": "string"
           },
-          "pending": {
-            "description": "record a conditional choice without activating effects",
-            "type": "boolean"
-          },
           "repo": {
             "description": "discover from this directory (symlinks resolved); default: current directory",
             "format": "path",
@@ -526,6 +522,10 @@
           },
           "seen": {
             "description": "display fingerprint printed by review or focused show",
+            "type": "string"
+          },
+          "until": {
+            "description": "postpone: date or time, <=2 days on",
             "type": "string"
           },
           "where": {

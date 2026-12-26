@@ -13,7 +13,7 @@ from shutil import copytree
 import any_yaml
 import pytest
 from tests.review.test_v3_receipts import persist_snapshot, shop
-from tests.v3_records import load_fixture
+from tests.v3_records import load_fixture, tomorrow
 
 from ogy.adapters import cli
 from ogy.adapters.cli import run
@@ -45,7 +45,8 @@ BATCH_FREE_ARGUMENTS = {
         "--fills",
         "--by",
         "--delegated",
-        "--pending",
+        "--until",
+        tomorrow(),
         "--note",
         "--name",
     },

@@ -144,7 +144,7 @@ def test_tool_library_findings_and_work_are_written_down(tmp_path: Path) -> None
     expected: set[tuple[str, tuple[Status, ...]]] = {(subject, (Status.HOLE, Status.TO_ASK)) for _, subject in holes}
     expected.add(("decision/loan-policy#proposal/delegate", (Status.WAITING,)))
     expected.add(("decision/loan-policy", ()))
-    assert report.counts == {Status.HOLE: 4, Status.TO_ASK: 4, Status.WAITING: 1, Status.PARKED: 0, Status.SETTLED: 0}
+    assert report.counts == {Status.HOLE: 4, Status.TO_ASK: 4, Status.WAITING: 1, Status.POSTPONED: 0, Status.SETTLED: 0}
     assert sum(finding.hint for finding in findings) == 1
     assert len(report.waiting) == 1
     assert len(report.agent_repairs) == 0
