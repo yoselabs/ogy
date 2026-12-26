@@ -75,7 +75,6 @@ just ogy show --view readback "$base"
 just ogy check "$base"
 ```
 Read back both paraphrases and speakers; check must have no holes, waiting or repairs.
-Use `--pending` for a conditional answer and `--note TEXT` for a hedge. A fresh
-unconditional choice closes the pending account; switching effective choices is supported.
-Pending-to-pending corrections remain refused. Source inspection and verification
-are not built. Script: `tests/test_v3_capture.py`.
+Use `--until <date or time>` to postpone (at most two days ahead) and `--note TEXT` for a hedge.
+Postponing again replaces the date; a fresh unconditional choice closes the postponement; switching
+effective choices is supported. Source inspection and verification are not built. Script: `tests/test_v3_capture.py`.

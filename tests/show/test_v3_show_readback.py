@@ -4,7 +4,7 @@ from datetime import date
 
 import pytest
 from tests.review.test_v3_receipts import granted_shop, persist_snapshot
-from tests.v3_records import record_answer
+from tests.v3_records import record_answer, tomorrow
 
 from ogy.adapters.cli import run
 from ogy.entries.model import record_data
@@ -58,7 +58,7 @@ def test_readback_lists_every_answer_with_speaker_paraphrase_delegation_and_note
     assert "said: Let the agent pick reversible changes." in text
     assert "note: Only while I am away." in text
     assert "2026-12-14T13:00:00+00:00 agent: decision/policy -> three (" in text
-    assert text.count("[pending]") == 1
+    assert text.count(f"[postponed until {tomorrow()}T00:00:00+00:00]") == 1
     assert "delegated: permission" in text
     assert "where: ai:claude/s2" in text
     assert text.index("decision/grant") < text.index("decision/policy")

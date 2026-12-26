@@ -48,7 +48,7 @@ def build_effective_view(snapshot: Snapshot) -> EffectiveView:
     answers = read_answers(reviewed)
     cycles = supersession_cycles(answers)
     fields = surviving_prescriptions(answers, cycles, placed(snapshot))
-    pending = surviving_choices(tuple(answer for answer in reviewed if not answer.effective), cycles, [], successors=answers)
+    pending = surviving_choices(tuple(answer for answer in reviewed if not answer.effective), cycles, [], successors=reviewed)
     answers = surviving_choices(answers, cycles, fields)
     return EffectiveView(
         answers, frozenset(cycles), tuple(fields), tuple(reconstruct_options(answers, fields)), tuple(sorted(pending, key=lambda a: a.id))
@@ -76,7 +76,7 @@ def surviving_choices(
         choice = ("options", answer.option.text("id"))
         if answer.id not in prescribed and any(choice[: len(parent)] == parent for parent in parents):
             continue
-        for field in ("accepts", "defers", "delegates"):
+        for field in ("accepts", "delegates"):
             path = ("options", answer.option.text("id"), field)
             if any(path[: len(parent)] == parent for parent in parents):
                 option.pop(field, None)
@@ -110,7 +110,7 @@ def effective_content(snapshot: Snapshot, address: str) -> Value:
         {"answer": answer.id, "field": field, "value": answer.option.value(field)}
         for answer in effective_answers(snapshot)
         if answer.decision == address
-        for field in ("defers", "accepts", "delegates")
+        for field in ("accepts", "delegates")
         if answer.option.has(field)
     )
     return {

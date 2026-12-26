@@ -11,7 +11,7 @@ from fastmcp import Client, FastMCP
 from fastmcp.client.transports import StdioTransport
 from fastmcp.exceptions import ToolError
 from tests.conftest import commit, init_repo
-from tests.v3_records import files
+from tests.v3_records import files, tomorrow
 
 from ogy.adapters import cli as v3_cli
 from ogy.adapters.mcp_server import build_v3
@@ -199,7 +199,8 @@ def test_effective_and_pending_principle_matches_cli(
     output = capsys.readouterr().out.rstrip("\n")
     assert call(verb, arguments) == {"exit_code": code, "output": output}
     if verb == "show":
-        assert "decision/be-kind: Be kind? (Yes.; pending: No.; agreed by owner, owner (pending))" in output
+        words = f"postponed until {tomorrow()}T00:00:00+00:00"
+        assert f"decision/be-kind: Be kind? (Yes.; {words}: No.; agreed by owner, owner ({words}))" in output
 
 
 def test_not_found_and_usage_are_tool_errors_and_the_server_goes_on(tmp_path: Path) -> None:

@@ -2,7 +2,7 @@
 
 import json
 from dataclasses import replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from shutil import copy2, copytree
 from tempfile import TemporaryDirectory
@@ -11,6 +11,7 @@ from unittest.mock import patch as mock_patch
 import any_yaml
 
 from ogy.adapters.cli import run
+from ogy.effective import postponement
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Record, Value, literal_data
 from ogy.entries.records import record_data, thaw_value
@@ -38,6 +39,11 @@ def fixture_event(data, identity):
     return event
 
 
+def tomorrow() -> str:
+    """A date a postponement accepts."""
+    return (postponement.now() + timedelta(days=1)).date().isoformat()
+
+
 def record_answer(snapshot, address, chose, *, identity="reviewed", pending=False, synthetic=False):
     """Effective and pending fixtures use the live builder; only synthetic history (superseded, incomplete) is built by hand."""
     if synthetic:
@@ -45,7 +51,7 @@ def record_answer(snapshot, address, chose, *, identity="reviewed", pending=Fals
     receipt = build_receipt(review_cards(snapshot, [address]))
     data, content = answers.answer_data(
         snapshot,
-        Record({"decision": address, "option": chose, **({"condition": "pending"} if pending else {})}),
+        Record({"decision": address, "option": chose, **({"until": tomorrow()} if pending else {})}),
         receipt,
         said="Use the selected option.",
         where="unknown",
@@ -164,8 +170,8 @@ def choose(
     root, option="three", *, decision="decision/policy", seen=None, pending=None, note=None, by="owner", delegated=None, review_always=True
 ):
     choice = {"decision": decision, "option": option}
-    if pending is not None:
-        choice["condition"] = "pending" if pending else "effective"
+    if pending:
+        choice["until"] = tomorrow()
     if note is not None:
         choice["note"] = note
     display = review_cards(load(root), [decision]) if review_always or not seen else None

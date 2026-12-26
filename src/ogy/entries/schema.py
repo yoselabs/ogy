@@ -79,7 +79,6 @@ SHAPES: dict[str, dict[str, str]] = {
         "label": "text",
         "sets": Reference("patches", role="patch"),
         "delegates": "Grant",
-        "defers": Reference("links"),
         "accepts": "list:Acceptance",
     },
     "Acceptance": {"call": Reference("link:flow:steps"), "reviewed": "Step", "obligations": "list:Obligation"},

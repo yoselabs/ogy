@@ -15,8 +15,8 @@ if TYPE_CHECKING:
     from ogy.storage.snapshot import Snapshot
 
 NOT_CHECKED = "Not checked: what depends on this only in its wording. Search: ogy find <words>"
-PENDING_PREVIEW = "With --pending, none of this applies yet."
-PENDING_SAVED = "Recorded as pending: nothing it sets applies yet, and no one is asked to confirm."
+PENDING_PREVIEW = "With --until, none of this applies yet."
+PENDING_SAVED = "Recorded as postponed: nothing it sets applies yet, and no one is asked to confirm."
 NAMED = 3  # questions spelled out on one summary line
 
 

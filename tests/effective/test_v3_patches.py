@@ -76,7 +76,8 @@ def test_option_snapshot_recurses_into_replacement_with_same_id(v3_root, capsys)
             {
                 "decision/new": {
                     "area": "shop",
-                    "options": [{"id": "drop", "sets": {"parameter/deadline": None}, "defers": ["parameter/deadline"]}],
+                    "uses": ["parameter/deadline"],
+                    "options": [{"id": "drop", "sets": {"parameter/deadline": None}}],
                 }
             },
             "parameter/deadline",
@@ -157,7 +158,6 @@ def test_option_snapshot_recurses_with_sibling_creations(v3_root, capsys):
                         "sets": {
                             "parameter/new": {"area": "shop", "because": ["pain/work-needed"], "value": 5, "unit": "days"},
                         },
-                        "defers": ["parameter/new"],
                     }
                 ],
             },
@@ -188,13 +188,13 @@ def test_unrelated_option_findings_do_not_leak_into_projection_readiness(v3_root
         "id": "policy",
         "kind": "decision",
         "area": "shop",
-        "options": [{"id": "keep", "defers": ["parameter/missing"]}],
+        "options": [{"id": "keep", "delegates": {"targets": ["decision/missing"], "when": {"text": "Small."}}}],
     }
     any_yaml.replace((v3_root / "decision/policy.yml"), policy)
     write_answer(v3_root, "decision/policy", "keep", identity="policy")
     assert run(["check", str(v3_root)]) == 0
     output = capsys.readouterr().out
-    assert output.count("target parameter/missing") == 1
+    assert output.count("target decision/missing") == 1
     assert "#options/handle" not in output
     assert run(["check", str(v3_root), "--ready", "flow/launch"]) == 0
     assert capsys.readouterr().out.endswith("ready\n")
@@ -206,11 +206,17 @@ def test_created_nested_option_is_diffed_against_parent_projection(v3_root):
         {
             "decision/policy": {
                 "area": "shop",
-                "options": [{"id": "adjust", "defers": ["parameter/missing"], "sets": {"parameter/deadline": {"value": 4}}}],
+                "options": [
+                    {
+                        "id": "adjust",
+                        "delegates": {"targets": ["decision/missing"], "when": {"text": "Small."}},
+                        "sets": {"parameter/deadline": {"value": 4}},
+                    }
+                ],
             }
         },
     )
-    findings = [finding for finding in check(load(v3_root)) if "target parameter/missing" in finding.text]
+    findings = [finding for finding in check(load(v3_root)) if "target decision/missing" in finding.text]
     assert len(findings) == 1
     assert findings[0].subject == "decision/no-follow-up#options/handle/decision/policy#options/adjust"
 
@@ -287,7 +293,7 @@ def test_removal_by_an_unpicked_option_is_not_checked_against_unchanged_decision
         "id": "policy",
         "kind": "decision",
         "area": "shop",
-        "options": [{"id": "keep", "defers": ["parameter/deadline"]}],
+        "options": [{"id": "keep", "sets": {"parameter/deadline": {"value": 4}}}],
     }
     any_yaml.replace((v3_root / "decision/policy.yml"), policy)
     write_answer(v3_root, "decision/policy", "keep", identity="policy")

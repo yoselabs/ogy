@@ -10,7 +10,7 @@ import random
 
 import pytest
 from tests.review.test_v3_receipts import persist_snapshot
-from tests.v3_records import choose
+from tests.v3_records import choose, tomorrow
 from tests.write.test_v3_mutations import inspected
 
 from ogy.entries.model import Record, Value, record_data
@@ -190,7 +190,7 @@ def ask(root, name: str, *, pending: bool):
     if not pending:
         return choose(root, option, decision=f"decision/{decision}")
     display = review_cards(load(root), [f"decision/{decision}"])
-    choice: Value = [{"decision": f"decision/{decision}", "option": option, "condition": "pending"}]
+    choice: Value = [{"decision": f"decision/{decision}", "option": option, "until": tomorrow()}]
     return answer_batch(root, choice, display.fingerprint, said="Not yet.", by="owner")
 
 

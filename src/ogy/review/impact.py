@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 from ogy.check.graph import live_references
 from ogy.check.reason_changes import cited, reason_changes
 from ogy.effective.assignments import effective_answers, effective_snapshot, pending_answers, prescriptions
+from ogy.effective.postponement import not_yet_due
 from ogy.entries.records import record_data
 from ogy.entries.values import same_literal
 from ogy.review import impact_words as words
@@ -153,7 +154,7 @@ def effects_of(decisions: dict[str, Record]) -> tuple[dict[str, set[str]], set[s
             effects = set_effects(option)
             for target in effects:
                 setters.setdefault(target, set()).add(address)
-            if effects or any(option.has(name) for name in ("defers", "accepts", "delegates")):
+            if effects or any(option.has(name) for name in ("accepts", "delegates")):
                 content.add(address)
     return setters, content
 
@@ -162,7 +163,8 @@ def open_rows(snapshot: Snapshot, base: ReviewBase, selection: tuple[str, ...]) 
     """The answered decisions `check` says to ask again, each with why: its two kinds of row, from the same functions.
 
     `selection` is review's own (`review_selection`): every reopened card is in it, so no other card is compared again."""
-    changes = reason_changes(snapshot, base.answers)
+    quiet = not_yet_due(snapshot)
+    changes = [change for change in reason_changes(snapshot, base.answers) if change.decision not in quiet]
     answered = {answer.decision for answer in base.answers}
     compared = {address: recorded_changes(snapshot, address, base) for address in selection if address in answered}
     reopened = {address: reasons for address, reasons in compared.items() if reasons}
@@ -217,7 +219,7 @@ def impact_text(impact: Impact, decision: str, choices: list[Choice], *, detail:
         counts + (f"; may be affected, not asked: {len(affected)}" if affected else ""),
     ]
     lines.extend(
-        f"  Pending: {words.label(snapshot, decision, a.option.text('id'))} is recorded and does not apply yet."
+        f"  Postponed: {words.label(snapshot, decision, a.option.text('id'))} is recorded and does not apply yet."
         for a in pending_answers(snapshot)
         if a.decision == decision
     )

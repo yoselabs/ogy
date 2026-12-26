@@ -10,6 +10,7 @@ from tests.adapters.test_mcp_v3 import PET_SHOP, build_v3, pinned_repo, v3_verbs
 from tests.conftest import commit, init_repo
 from tests.mcp_calls import refusal_of, refused
 from tests.review.test_v3_receipts import persist_snapshot, shop
+from tests.v3_records import tomorrow
 
 from ogy.adapters import cli
 from ogy.review.review_cards import review_cards
@@ -83,7 +84,7 @@ def test_attached_options_and_separator_match_every_verb_cli(tmp_path: Path, cap
         elif verb == "answer":
             positions += ["decision/policy", "three"]
             options.update(seen=review_cards(load(root), ["decision/policy"]).fingerprint, said="Use three days.", by="owner")
-            options["pending"] = flags
+            options["until"] = tomorrow() if flags else False
         positions += FORKLESS.get(verb, ([], {}))[0]  # resolve: no fork here, a refusal the same through both encodings
         options.update(FORKLESS.get(verb, ([], {}))[1])
         encoded = []

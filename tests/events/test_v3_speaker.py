@@ -166,7 +166,7 @@ def test_two_people_on_one_base_are_shown_by_name(tmp_path, capsys, monkeypatch)
 
 ROLE_NAMES = ["Agent", "the owner", "Bob Agent", "Alice\nagent", "nobody", "\uff4f\uff57\uff4e\uff45\uff52", "Owner-Smith"]
 MALFORMED_NAMES = [
-    "owner (pending)",
+    "owner (postponed)",
     "nobody yet (proposal only)",
     "Bob, agent under delegation abc",
     "x | agreed by: owner",

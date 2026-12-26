@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from ogy.effective.assignments import effective_answers
 from ogy.effective.links import Finding
+from ogy.effective.postponement import NAME_A_DATE, until_instant
 from ogy.entries.field_fills import bind_options
 from ogy.entries.fingerprints import entry_image
 from ogy.entries.model import Record, Value, record_data
@@ -39,14 +40,14 @@ def selections(value: Value, said: str) -> list[Record]:
         require(isinstance(member, dict), "ambiguous reply: name a decision and option for each card")
         if not isinstance(member, dict):
             continue
+        require("condition" not in member, f"`condition` is gone: to postpone, give `until` and {NAME_A_DATE}")
         require(
-            {"decision", "option"} <= member.keys() <= {"decision", "option", "fills", "said", "condition", "note"},
+            {"decision", "option"} <= member.keys() <= {"decision", "option", "fills", "said", "until", "note"},
             "invalid answer choice members",
         )
         choice = Record(member)
         require(bool(choice.text("decision")) and bool(choice.text("option")), "ambiguous reply: name a decision and option")
         require(isinstance(choice.data.get("fills", {}), dict), "choice fills must be a mapping")
-        require(choice.data.get("condition", "effective") in ("effective", "pending"), "invalid answer condition")
         if "note" in choice.data:
             require(isinstance(choice.value("note"), str) and bool(choice.text("note").strip()), "note must be nonempty text")
         paraphrase = choice.data.get("said", said)
@@ -65,7 +66,8 @@ def answer_data(
     selected = [option for option in options if option.text("id") == choice.text("option")]
     require(len(selected) == 1, f"unknown option for {address}: {choice.text('option')}")
     option = selected[0]
-    pending = choice.text("condition") == "pending"
+    pending = "until" in choice.data
+    until = until_instant(choice.value("until")) if pending else ""
     require(pending or option.known(), "effective answer requires a fully resolved reviewed option")
     effects = thaw_value(option.sets())
     require(isinstance(effects, dict) and not binding_marker(effects), "answer requires resolved target effects")
@@ -97,6 +99,8 @@ def answer_data(
         "condition": "pending" if pending else "effective",
         "supersedes": list(transition.supersedes),
     }
+    if pending:
+        data["until"] = until
     if "note" in choice.data:
         data["note"] = choice.value("note")
     area_members = reviewed_area_members(Record(receipt), address, option.text("id"))
