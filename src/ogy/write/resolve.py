@@ -16,6 +16,7 @@ from ogy.storage.history_write import cited_by, history_documents
 from ogy.storage.publication_journal import ReloadRefusedError
 from ogy.storage.snapshot import Snapshot, entry_path, load_locked, working_copy_root
 from ogy.storage.storage_lock import BusyError, acquire
+from ogy.storage.unmerged import stage
 from ogy.write.publication import publish
 from ogy.write.transactions import BatchPreview
 from ogy.write.writer import refused
@@ -59,7 +60,7 @@ def require_owner(request: Value) -> tuple[str, str, dict[str, Pick]]:
     return str(seen), str(where), read_picks(request.get("choices"))
 
 
-def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: Path | None) -> BatchPreview:
+def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: Path | None) -> tuple[BatchPreview, str]:
     targets = set(settlement.results)
     entries = {
         **current.entries,
@@ -80,7 +81,7 @@ def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: P
     changes |= {
         entry_path(root, name): literal_data(value)
         for name, value in settlement.results.items()
-        if name not in current.entries or not same_literal(value, record_data(current.entries[name]))
+        if name in current.unmerged or name not in current.entries or not same_literal(value, record_data(current.entries[name]))
     }
 
     def verify() -> Snapshot:
@@ -91,20 +92,22 @@ def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: P
         require_current_bases(reloaded, targets)
         return reloaded
 
-    return BatchPreview(publish(root, changes, set(), verify), (), preview_only=False)
+    result = BatchPreview(publish(root, changes, set(), verify), (), preview_only=False)
+    return result, stage(root, repository, sorted(changes))
 
 
 def resolve_clash(
     root: Path, request: Value, *, name: str | None = None, repository: Path | None = None
-) -> tuple[BatchPreview, Mapping[str, Value]]:
-    """Record the owner's choices and write the settled entries; a stale, partial or unsettleable request changes nothing."""
+) -> tuple[BatchPreview, Mapping[str, Value], str]:
+    """Record the owner's choices, write the settled entries and stage what was written; a stale, partial or unsettleable request
+    changes nothing. The text says what is left to do in Git."""
     try:
         seen, where, picks = require_owner(request)
         root = working_copy_root(root, repository)
         with acquire(root, "ogy v3 resolve"):
             current = load_locked(root, repository=repository, bootstrap=True)
             if current.errors:
-                return refused(current, "; ".join(error.text for error in current.errors)), {}
+                return refused(current, "; ".join(error.text for error in current.errors)), {}, ""
             clash = open_clash(current)
             require(seen == clash.fingerprint, "stale seen: the clash changed or was not shown; run ogy resolve and read it again")
             require(bool(clash.targets), "nothing to resolve")
@@ -112,6 +115,7 @@ def resolve_clash(
             if settlement.data is not None:  # who made it, as an answer records it; inside before new_event, so the seal covers it
                 person = person_name("owner", name, lambda: configured_user_name(root))
                 settlement.data["name"] = person
-            return save(root, current, settlement, repository=repository), settlement.results
+            result, left = save(root, current, settlement, repository=repository)
+            return result, settlement.results, left
     except (ValueError, BusyError) as error:
-        return refused(Snapshot(), str(error)), {}
+        return refused(Snapshot(), str(error)), {}, ""

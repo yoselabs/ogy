@@ -95,7 +95,8 @@ def test_reading_writes_nothing_and_the_command_settles_from_a_file(tmp_path, ca
     file = tmp_path / "choices.json"
     any_yaml.replace(file, request)
     assert run(["resolve", str(root), "--file", str(file)]) == 0, capsys.readouterr()
-    assert "next: git add" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "settled, 1 choices" in out and "next:" not in out, "outside a Git repository there is nothing to stage"
     assert not load(root).forks
     assert run(["resolve", str(root)]) == 0
     assert "nothing to resolve" in capsys.readouterr().out

@@ -1,4 +1,4 @@
-"""The v3 boundary for immutable Git reads, including lazy and batch blob reads."""
+"""The v3 boundary with Git: immutable reads, the state of an unfinished merge, and staging the files ogy wrote."""
 
 from __future__ import annotations
 
@@ -56,6 +56,35 @@ def configured_user_name(root: Path) -> str | None:
     except GitError as error:
         message = f"Git's user.name could not be read, pass --name: {error}"
         raise ValueError(message) from error
+
+
+# The operations that stop on a conflict, each with its pseudo-ref and the command that goes on with it.
+STOPPED = (("CHERRY_PICK_HEAD", "git cherry-pick --continue"), ("REVERT_HEAD", "git revert --continue"))
+
+
+def unmerged_paths(repository: Path) -> frozenset[Path]:
+    """The files Git stopped on, whatever operation left them."""
+    worktree = RealRepo(repository, ambient=os.environ).worktree(repository)
+    return frozenset(repository / name for name in worktree.unmerged())
+
+
+def stage_written(repository: Path, paths: Sequence[Path]) -> None:
+    """Stage exactly these files; nothing else in the index moves."""
+    RealRepo(repository, ambient=os.environ).worktree(repository).stage([path.relative_to(repository).as_posix() for path in paths])
+
+
+def continuing_command(repository: Path) -> str:
+    """What the person runs once nothing is unmerged."""
+    repo = RealRepo(repository, ambient=os.environ)
+    if repo.worktree(repository).rebasing():
+        return "git rebase --continue"
+    for name, command in STOPPED:
+        try:
+            repo.commit(name)
+        except MissingRevision:
+            continue
+        return command
+    return "git commit"
 
 
 @dataclass(frozen=True)

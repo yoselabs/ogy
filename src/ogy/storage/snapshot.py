@@ -48,6 +48,7 @@ from ogy.storage.path_inspection import (
 from ogy.storage.publication_recovery import recover_publication
 from ogy.storage.reuse import remember, reuse
 from ogy.storage.storage_lock import reading, working_root
+from ogy.storage.unmerged import BY_HAND, from_history, left_unmerged, unmerged_in
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable
@@ -90,6 +91,7 @@ class Snapshot:
     selection_origins: dict[str, Record | None] = field(default_factory=dict)
     history: History = field(default_factory=History)
     forks: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    unmerged: frozenset[str] = frozenset()  # read from history, their files still hold conflict markers
     hypothetical: bool = False
     recovery_notices: tuple[str, ...] = field(default=(), repr=False, compare=False)
     observed_files: frozenset[Path] = field(default_factory=frozenset, repr=False, compare=False)
@@ -231,11 +233,14 @@ def load_locked(
         return snapshot
     except (OSError, UnicodeError, ValueError, GitError, any_yaml.YAMLError) as error:
         snapshot.errors.append(LoadError(str(root), str(error)))
+        if revision == "." and isinstance(error, any_yaml.YAMLError):
+            snapshot.errors.extend(LoadError(str(root), line) for line in left_unmerged(root))
         return snapshot
     if reuse(snapshot, known, files):
         return snapshot
     identities: dict[str, Path] = {}
     history_files = {path: content for path, content in files.items() if path.relative_to(root).parts[0] == HISTORY_DIRECTORY}
+    unread: dict[Path, LoadError] = {}
     for path, content in sorted(files.items()):
         if path in history_files:
             continue
@@ -245,18 +250,34 @@ def load_locked(
                 shape_error("legacy removed.yml requires version-specific conversion to history events")
             # Plain values are a subset of v3 Value; mutable containers are invariant.
             data = cast("Value", any_yaml.load_plain(content.decode("utf-8")))
-            entry = read_entry(data, path, root)
-            identity = entry.text("id")
-            unique_identity(identity, identities)
-            identities[identity] = path
-            snapshot.add(entry)
+            add_entry(snapshot, read_entry(data, path, root), path, identities)
         except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
             field_path = error.field_path if isinstance(error, ShapeError) else ""
             subject = path.relative_to(root).with_suffix("").as_posix()
-            snapshot.errors.append(LoadError(subject, f"{path}: {error}", field_path))
+            unread[path] = LoadError(subject, f"{path}: {error}", field_path)
+    read_history(snapshot, root, history_files, {path: (files[path], error) for path, error in unread.items()}, identities)
+    remember(snapshot, files)
+    return snapshot
+
+
+def read_history(
+    snapshot: Snapshot,
+    root: Path,
+    history_files: dict[Path, bytes],
+    unread: dict[Path, tuple[bytes, LoadError]],
+    identities: dict[str, Path],
+) -> None:
+    """Read and validate the history, first adding from it the entries Git left unmerged."""
+    working = snapshot.context.revision == "."  # a commit read is left as it is
     try:
         history = decode_history(history_files, root)
+        conflicts = {path: content for path, (content, _) in unread.items()} if working else {}
+        opened = stand_in(snapshot, root, conflicts, history, identities)
+        snapshot.errors.extend(error for _, error in unread.values() if error.subject not in opened)
         validate_history(history, snapshot.entries, forks=snapshot.forks)
+        for address, tips in opened.items():
+            snapshot.forks.setdefault(address, tips)
+        snapshot.unmerged = frozenset(opened)
         history = history.reviewed(snapshot.entries)
         reviewed_answers(history, snapshot.entries)
         reserved, parts = removed_identities(history, snapshot.entries)
@@ -264,9 +285,37 @@ def load_locked(
         snapshot.reserved_ids, snapshot.reserved_parts = reserved, parts
     except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
         snapshot.forks.clear()  # forks name events of a history that was not kept
+        snapshot.errors.extend(found for _, found in unread.values() if found not in snapshot.errors)
         snapshot.errors.append(LoadError("history", str(error)))
-    remember(snapshot, files)
-    return snapshot
+        if working:
+            snapshot.errors.extend(LoadError("history", line) for line in left_unmerged(root))
+
+
+def add_entry(snapshot: Snapshot, entry: Record, path: Path, identities: dict[str, Path]) -> None:
+    identity = entry.text("id")
+    unique_identity(identity, identities)
+    identities[identity] = path
+    snapshot.add(entry)
+
+
+def stand_in(
+    snapshot: Snapshot, root: Path, unread: dict[Path, bytes], history: History, identities: dict[str, Path]
+) -> dict[str, tuple[str, ...]]:
+    """Add the entries Git left unmerged from their history; each with the events its settlement follows."""
+    marked = {path for path, content in unread.items() if b"<<<<<<< " in content}
+    conflicted = unmerged_in(root) if marked else frozenset()
+    opened: dict[str, tuple[str, ...]] = {}
+    for path in sorted(conflicted & marked):
+        address = path.relative_to(root).with_suffix("").as_posix()
+        try:
+            entry, tips = from_history(root, path, unread[path], history, snapshot.entries)
+            add_entry(snapshot, entry, path, identities)
+        except (UnicodeError, ValueError, any_yaml.YAMLError) as error:
+            line = f"Git left {path} unmerged and ogy cannot read it from its history, as {error}: {BY_HAND}"
+            snapshot.errors.append(LoadError(address, line))
+            continue
+        opened[address] = tips
+    return opened
 
 
 def read_context(content: bytes | None, revision: str) -> Context:

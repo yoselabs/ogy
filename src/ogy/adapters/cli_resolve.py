@@ -205,7 +205,7 @@ def settled_lines(before: Snapshot, after: Snapshot, results: Mapping[str, Value
     cards |= {choice.text("target") for choice in choices if tuple(choice.strings("field")) == CARD}
     if reopened := sorted(cards - {answer.decision for answer in effective_answers(after)}):
         lines.append(f"open again: {', '.join(reopened)}")
-    return [*lines, "next: git add the entries and git commit"]
+    return lines
 
 
 def settle(out: Out, snapshot: Snapshot, directory: Path, file: Path, name: str | None) -> int:
@@ -214,15 +214,16 @@ def settle(out: Out, snapshot: Snapshot, directory: Path, file: Path, name: str 
     except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
         out.write(f"invalid choices file: {error}\n")
         return 3
-    result, results = resolve_clash(directory, request, name=name, repository=snapshot.repository)
+    result, results, left = resolve_clash(directory, request, name=name, repository=snapshot.repository)
     if not result.can_save:
         # Every refusal here is the person's to settle: the text says how, so no policy line for an agent follows it.
         for finding in result.findings:
             out.write(f"{finding.text}\n")
         return 3
     if result.snapshot is not None:
-        for line in settled_lines(snapshot, result.snapshot, results):
-            out.write(f"{line}\n")
+        for line in [*settled_lines(snapshot, result.snapshot, results), left]:
+            if line:
+                out.write(f"{line}\n")
     return 0
 
 
