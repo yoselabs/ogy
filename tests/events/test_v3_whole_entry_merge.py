@@ -145,7 +145,8 @@ def flips_still_load(repo, group, story, capsys):
 @pytest.mark.parametrize(("into", "other"), [("a", "b"), ("b", "a")])
 def test_an_entry_renamed_on_one_side_and_edited_on_the_other_stands_once_with_the_edit(tmp_path, capsys, into, other):
     renamed, edited = whole.rename("term/noise", "din"), whole.patch("term/noise", {"avoid": ["roar"]})
-    repo = built(tmp_path, [whole.flips("keep", "a")], renamed, edited, edited)
+    long = whole.patch("term/noise", {"says": "\n".join(f"Line {n} of a long description of the noise." for n in range(40))})
+    repo = built(tmp_path, [whole.flips("keep", "a"), long], renamed, edited, edited)
     assert merged(repo, into, other)
     snapshot = opened(repo, "rename x patch", capsys)
     assert "term/noise" not in snapshot.entries
