@@ -75,6 +75,7 @@ Then, before your next action:
 - One sentence that decides several questions → one choice per decision, each with its own paraphrase (`--file` takes an ordered batch).
 - Refused as stale → review again, show the new display, get assent to it. Never reuse assent to an older display.
 - Show every paraphrase in the read-back: `ogy show --view readback <base> [--where <session>]`.
+- `answer` looks at the remote's main first. When main already answered the decision it saves nothing: tell the owner who answered what, fetch and merge main, then show the card again. `could not look at main` means it saved without looking: say so.
 - Never rebuild answers from a transcript later. Never answer or agree for the owner.
 - Delegation: the owner answers a decision whose option has `delegates` (targets, `when`). Then you answer a covered decision without `--by owner`, with `--delegated <EVENT>`: the `event:` of that owner answer in the read-back. List every such answer at the end as "decided by AI for you".
 
