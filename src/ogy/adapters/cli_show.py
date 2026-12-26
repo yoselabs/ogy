@@ -17,6 +17,7 @@ from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import KINDS, literal_data, record_data
 from ogy.review.review_output import show_review
 from ogy.show import show_readback, show_views
+from ogy.show.removed import part_view, removed_view
 lazy from ogy.adapters.command_output import Out
 lazy from ogy.storage.snapshot import Snapshot
 lazy from ogy.storage.storage import StorageBaseline
@@ -109,7 +110,7 @@ def render(snapshot: Snapshot, view: View, address: str | None, where: str | Non
             pass
     entry = snapshot.entries.get(str(address))
     if entry is None:
-        return None
+        return part_view(snapshot, str(address)) or removed_view(snapshot, str(address))
     return f"Entry fingerprint: {fingerprint(record_data(entry))}\n" + any_yaml.dump(
         literal_data({**record_data(entry), **show_review(snapshot, str(address))})
     )

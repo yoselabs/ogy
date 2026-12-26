@@ -2,17 +2,21 @@
 
 The oracle shares no code and no representation with `ogy.review.transitions`. It keeps the real timeline of one target as
 operations (answers and independent edits), then asks what the target would be had the answer chain never happened:
-start from the state before the first answer and replay every independent edit as the change it made.
+start from the state before the first answer and replay every independent edit as the change it made. A removed fact is
+the one thing never replayed back (ogy-hsyb3): see `Removed`.
 """
 
 import copy
 import random
 
 import pytest
-from tests.review.test_v3_receipts import persist_snapshot
-from tests.v3_records import choose, tomorrow
+from tests.review.test_v3_receipts import persist_snapshot, shop
+from tests.v3_records import choose, command_answer, tomorrow
 from tests.write.test_v3_mutations import inspected
+from tests.write.test_v3_switches import CAP, edit
 
+from ogy.adapters.cli import run
+from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Record, Value, record_data
 from ogy.entries.records import thaw_value
 from ogy.review.review_cards import review_cards
@@ -221,6 +225,57 @@ def replayed(start: Tree | None, entries: list[tuple], current: dict[str, int], 
     return state
 
 
+def facts(tree: Tree | None) -> set[str]:
+    found = (tree or {}).get("facts")
+    return set(found) if isinstance(found, dict) else set()
+
+
+def nulls(patch: Tree | None, name: str) -> bool:
+    """Whether a patch removes the fact by `null`, at it or above it."""
+    if patch is None:
+        return True
+    if "facts" not in patch:
+        return False
+    found = patch["facts"]
+    return found is None or (isinstance(found, dict) and name in found and found[name] is None)
+
+
+class Removed:
+    """Which facts are out. One a `null` or an edit took stays out. One a decision's change of answer undid comes back when the
+    decision chooses an option that had it."""
+
+    def __init__(self) -> None:
+        self.dead: set[str] = set()
+        self.undone: dict[str, str] = {}  # fact -> the decision that may bring it back
+        self.holders: dict[tuple[str, str], set[str]] = {}
+        self.created: set[tuple[str, str]] = set()
+
+    def answer(self, decision: str, option: str, patch: Tree | None, before: Tree | None, expected: Tree | None) -> Tree | None:
+        """`expected` from the replay, without what stays out."""
+        for name, owner in list(self.undone.items()):
+            if owner == decision and option in self.holders.get((decision, name), ()) and not nulls(patch, name):
+                del self.undone[name]
+        out = self.dead | self.undone.keys()
+        if expected is not None and isinstance(found := expected.get("facts"), dict) and found.keys() & out:
+            kept = {name: value for name, value in found.items() if name not in out}
+            expected = {key: value for key, value in expected.items() if key != "facts"}
+            # An empty mapping stays where one was, or where the option writes one without writing what is out.
+            wrote = patch.get("facts") if patch else None
+            empty = isinstance(wrote, dict) and all(wrote[name] is None for name in wrote.keys() & out)
+            if kept or empty or (before is not None and "facts" in before):
+                expected["facts"] = kept
+        for name in facts(before) - facts(expected):
+            if (decision, name) in self.created and not nulls(patch, name):
+                self.undone[name] = decision
+            else:
+                self.dead.add(name)
+        for name in facts(expected):
+            self.holders.setdefault((decision, name), set()).add(option)
+            if name not in facts(before):
+                self.created.add((decision, name))
+        return expected
+
+
 def run_ops(
     root, start: Tree | None, patches: dict[str, Tree | None], ops: list[tuple[str, str | Tree]], *, strict: bool = False
 ) -> list[str]:
@@ -233,6 +288,7 @@ def run_ops(
     log: list[str] = []
     entries: list[tuple] = []  # ("put", diff) or ("answer", decision, qualified option)
     current: dict[str, int] = {}
+    removed = Removed()
     for step, (kind, argument) in enumerate(ops):
         if kind == "put":
             assert isinstance(argument, dict)
@@ -245,6 +301,7 @@ def run_ops(
             after = merged(actual, argument)
             assert content(root) == after, (log, "put", argument, "expected", after, "got", content(root))
             entries.append(("put", change(actual, after)))
+            removed.dead |= facts(actual) - facts(after)
             actual = after
             log.append(f"{step} put {argument}")
             continue
@@ -262,7 +319,8 @@ def run_ops(
             continue
         entries.append(("answer", decision, f"{decision}:{option}"))
         current[decision] = len(entries) - 1
-        expected = replayed(start, entries, current, patches)
+        replay = replayed(start, entries, current, patches)
+        expected = removed.answer(decision, option, patches[f"{decision}:{option}"], actual, replay)
         log.append(f"{step} answer {argument}")
         assert content(root) == expected, (log, "expected", expected, "got", content(root))
         actual = expected
@@ -422,3 +480,86 @@ def test_switches_match_the_replay_oracle(tmp_path, block):
     for seed in range(block * 8, block * 8 + 8):
         covered += reconstructions(run_case(tmp_path / str(seed) / "entries", seed, 10))
     assert covered >= 4, "the generator no longer reaches switches after independent edits"
+
+
+def switching(tmp_path, *options: dict[str, Value]):
+    """A shop whose decision/policy offers `options` as a, b, c, with a in force."""
+    root = tmp_path / "entries"
+    snapshot = shop()
+    offered: list[Value] = [{"id": name, "sets": sets} if sets else {"id": name} for name, sets in zip("abc", options, strict=False)]
+    snapshot.entries["decision/policy"].write("options", offered)
+    persist_snapshot(root, snapshot)
+    assert choose(root, "a").can_save
+    return root
+
+
+CREATES: dict[str, Value] = {CAP: {"area": "shop", "value": 9, "unit": "days"}}
+
+
+def test_what_something_else_removed_is_not_written_back_by_another_decision(tmp_path, capsys):
+    # Given an option writes into an entry, and another decision removed that entry
+    root = switching(tmp_path, {}, {"parameter/hold": {"value": 4}})
+    snapshot = load(root)
+    snapshot.add(Record({"kind": "decision", "id": "drop", "area": "shop", "options": [{"id": "gone", "sets": {"parameter/hold": None}}]}))
+    persist_snapshot(root, snapshot, history=False)
+    assert choose(root, "b").can_save
+    assert choose(root, "a").can_save
+    assert choose(root, "gone", decision="decision/drop").can_save
+    capsys.readouterr()
+    # When the person asks for that option again
+    assert run(["show", "decision/policy", str(root), "--view", "impact"]) == 0
+    preview = capsys.readouterr().out
+    result = choose(root, "b")
+    # Then it is refused, and the preview said so
+    assert "cannot be chosen" in preview, preview
+    assert not result.can_save
+    assert "parameter/hold" not in load(root).entries
+
+
+@pytest.mark.parametrize("moved", [False, True])
+def test_an_edited_created_entry_leaves_whole_and_comes_back_with_the_edit(tmp_path, capsys, moved):
+    # Given b created an entry that was then edited by hand, or moved
+    root = switching(tmp_path, {}, CREATES)
+    assert choose(root, "b").can_save
+    address = CAP
+    if moved:
+        live = load(root)
+        member: Value = {"address": CAP, "move": {"id": "cap2"}}
+        seen: list[Value] = [{"address": CAP, "seen": fingerprint(record_data(live.entries[CAP]))}]
+        result = save_batch(root, read_baseline(root), {"members": [member], "inspection": {"targets": seen}})
+        assert result.can_save, result.findings
+        address = "parameter/cap2"
+    else:
+        edit(root, CAP, "says", "Edited by hand.")
+    # When the person confirms it, changes away and back, twice
+    for round_ in range(2):
+        for option in ("b", "a"):
+            result = choose(root, option)
+            assert result.can_save, (round_, option, result.findings)
+        # Then it is out whole, its kept copy holds the edit, and nothing else can take its id
+        assert address not in load(root).entries
+        capsys.readouterr()
+        assert run(["show", address, str(root)]) == 0
+        assert moved or "Edited by hand." in capsys.readouterr().out
+        assert run(["show", "decision/policy", str(root), "--view", "impact", "--option", "b"]) == 0
+        preview = capsys.readouterr().out
+        assert moved or "is back, with what was edited in it: says" in preview, preview
+        assert command_answer(root, "decision/policy", "b") == 0, (round_, capsys.readouterr().out)
+        assert moved or load(root).entries[address].value("says") == "Edited by hand."
+        assert not load(root).errors
+        assert run(["check", str(root)]) == 0
+
+
+def test_find_lists_a_removed_entry_once_and_show_prints_a_live_part(tmp_path, capsys):
+    root = switching(tmp_path, {}, CREATES)
+    for option in ("b", "a", "b", "a"):
+        assert choose(root, option).can_save
+    capsys.readouterr()
+    assert run(["find", str(root), "cap"]) == 0
+    found = capsys.readouterr().out
+    assert found.count(f"removed: {CAP}:") == 1, found
+    snapshot = load(root)
+    snapshot.add(Record({"kind": "term", "id": "animal", "area": "shop", "facts": {"age": {"says": "Its age."}}}))
+    persist_snapshot(root, snapshot, history=False)
+    assert run(["show", "term/animal#facts/age", str(root)]) == 0
+    assert "Its age." in capsys.readouterr().out

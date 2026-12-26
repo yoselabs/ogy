@@ -18,6 +18,7 @@ from ogy.review.impact_words import question
 from ogy.review.review_cards import review_cards
 from ogy.review.review_dependencies import set_effects
 from ogy.review.review_display import build_receipt
+from ogy.review.stays_out import came_back, left_out, returning, story
 from ogy.review.transitions import answer_transition, classified_effects
 from ogy.write.answers import answer_data
 from ogy.write.protection import check_history, protect_batch
@@ -60,22 +61,15 @@ def refused_words(snapshot: Snapshot, finding: Finding) -> str:
     return f"it would overwrite {finding.subject}, set by the answer to {', '.join(question(snapshot, a) for a in holders)}"
 
 
-def refusal(snapshot: Snapshot, decision: str, option: Record, error: ValueError) -> str:
-    """The refusal in words. Two concern a removed entry: an answer that did the removing cannot be recorded again, and any
-    other that names the entry would bring it back, which nothing does."""
+def refusal(snapshot: Snapshot, option: Record, error: ValueError) -> str:
+    """The refusal in words. One concerns a removed entry: an answer that never had it names it, and would bring it back."""
     text = str(error)
     reserved = {collision_key(name) for name in snapshot.reserved_ids}
-    again = "target missing from transition" in text
-    if not again and "retired identity" not in text:
+    if "retired identity" not in text:
         return text
-    chosen = [option] if again else [option, *impact_options(snapshot, decision)]
-    gone = sorted(
-        {t for item in chosen for t in set_effects(item) if t not in snapshot.entries and collision_key(t.partition("/")[2]) in reserved}
-    )
+    gone = sorted(t for t in set_effects(option) if t not in snapshot.entries and collision_key(t.partition("/")[2]) in reserved)
     if not gone:
         return text
-    if again:
-        return f"it already removed {', '.join(gone)}, and ogy cannot record it a second time"
     return f"it would bring back {', '.join(gone)}, removed by an earlier answer; a removed entry never returns"
 
 
@@ -109,9 +103,14 @@ def preview(impact: Impact, decision: str, option: Record, receipt: dict[str, Va
         targets = set(answer_transition(snapshot, decision, option).targets) - {decision}
         changed = writes(impact.base.active, after, targets, set_effects(option))
         with after.trusted_index() as saved:  # only read from here
+            held = impact.answers.get(decision)
+            if held is not None and (old := held.option.text("id")) != name:
+                back = tuple(sorted(returning(saved, decision, old)))
+                told = "; ".join(filter(None, (story(left_out(saved, decision, old)), came_back(snapshot, saved))))
+                changed = replace(changed, returning=back, stays=told)
             return replace(changed, option=name, asked=tuple(impact.asked(saved, saved).items()))
     except ValueError as error:
-        return Choice(name, refused=refusal(snapshot, decision, option, error))
+        return Choice(name, refused=refusal(snapshot, option, error))
 
 
 def preview_text(snapshot: Snapshot, decision: str, option: str | None) -> tuple[str, frozenset[str]]:

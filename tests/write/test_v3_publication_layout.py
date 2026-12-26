@@ -179,7 +179,7 @@ def test_established_entries_ignores_unrelated_siblings(tmp_path, monkeypatch, s
     else:
         any_yaml.replace(batch, edit(baseline.snapshot, 3) if operation == "edit" else withdrawal(baseline.snapshot))
         assert run(["put", str(root), "--file", str(batch)]) == 0
-        assert run(["show", "parameter/duration", str(root)]) == (0 if operation == "edit" else 4)
+        assert run(["show", "parameter/duration", str(root)]) == 0  # the entry, or the kept copy of the withdrawn one
     assert run(["show", "area/work", str(root)]) == 0
 
 

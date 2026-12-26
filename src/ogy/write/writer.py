@@ -13,7 +13,7 @@ from ogy.effective.links import Finding
 from ogy.entries.model import shape_error
 from ogy.entries.rules import Rule
 from ogy.events.history import extend_history, require_import_mappings
-from ogy.events.reservations import removed_identities
+from ogy.events.returns import removed_identities
 from ogy.review.transitions import transition_projection
 from ogy.storage.history_write import resolve_history, retained_history
 from ogy.storage.part_ids import identity_registry, normalize_allocations
