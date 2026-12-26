@@ -119,6 +119,7 @@ def test_a_confirmation_against_an_edit_of_the_value_ends_by_any(shop, take_side
 
 @BOTH
 def test_two_cards_that_set_one_field_end_by_either_or_neither(shop, take_side, capsys):
+    """r18."""
     root = sides(shop, [says("hold-policy", "short")], [says("v-set", "c")], take_side=take_side)
     assert every_path_settles(shop, capsys) == 3
     take(root, {VALUE: 9})
@@ -272,7 +273,7 @@ def test_a_merged_version_rewritten_by_a_third_person_is_asked_on_that_field_alo
 @BOTH
 @pytest.mark.parametrize("kept", ["removed", "answer"])
 def test_an_option_removed_against_the_answer_that_chose_it_ends_by_either(shop, take_side, kept, capsys):
-    """r15, r18."""
+    """r15."""
     trimmed = patch({"options": [option("a"), option("b")]}, "decision/v-term")
     root = sides(shop, [trimmed], [says("v-term", "c")], take_side=take_side)
     every_path_settles(shop, capsys)
@@ -439,14 +440,16 @@ def test_patches_of_different_members_of_a_removed_part_are_one_way_it_stays(sho
     assert every_path_settles(shop, capsys) == 3
 
 
-def test_two_cards_two_settlements_and_an_edit_converge_again(shop, capsys):
-    """l-converge b: a settled card clash meets a branch that edited the value and one that answered another card."""
-    branch(shop, "carol", says("v-set", "c"))
-    root = sides(shop, [says("hold-policy", "short")], [says("hold-policy", "long")])
-    take(root, {"decision/hold-policy#answer": "short"})
-    commit(shop, "settled")
-    merge(shop, "alice", "carol")
-    assert list(offers(root)) == [VALUE]
+def test_a_reopened_card_then_another_card_answered_by_someone_who_saw_no_settlement(shop, capsys):
+    """l-converge b: the settlement meets an answer to another card on the same value, made without seeing it."""
+    branch(shop, "alice", says("keep-five", "keep"))
+    branch(shop, "bob", patch({"value": 9}))
+    merge(shop, "bob", "alice")
+    take(shop / "entries", {VALUE: 9})
+    commit(shop, "bob kept his edit")
+    branch(shop, "carol", says("hold-policy", "short"), start="main")
+    merge(shop, "carol", "bob")
+    assert list(offers(shop / "entries")) == [VALUE]
     every_path_settles(shop, capsys)
 
 
