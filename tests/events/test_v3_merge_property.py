@@ -346,7 +346,7 @@ MOVES = {
 
 @pytest.mark.parametrize("seed", seeds("OGY_REMOVAL_SEEDS", 30, (32, 40, 78, 84, 93, 103)))
 def test_a_removal_settled_before_a_third_branch_arrives_loses_nothing(tmp_path, seed, capsys):
-    """The card has no history before the branches part. Two branches meet and are settled, then a third, which saw neither."""
+    """The card has no history before the branches part, the term has one for every other seed. Two meet, then a third."""
     rng = random.Random(seed)  # noqa: S311 - a reproducible story, not a secret
     repo = tmp_path / "repo"
     repo.mkdir()
@@ -355,6 +355,8 @@ def test_a_removal_settled_before_a_third_branch_arrives_loses_nothing(tmp_path,
     create(root, {"area/shop": {"area": "shop", "says": "Shop."}})
     create(root, {"term/hold": {"area": "shop", "says": "A hold.", "facts": {"age": {"says": "Age."}, "until": {"says": "A."}}}})
     create(root, {"decision/word": {"area": "shop", "says": "Which word?", "options": OPTIONS}})
+    if seed % 2:
+        write(root, "term/hold", {"says": "The hold."})  # the term has a history before the branches part
     commit(repo, "base")
     chosen = [rng.choice(["drop part", "drop option"]), rng.choice(list(MOVES)), rng.choice(list(MOVES))]
     for name, move in zip(("alice", "bob", "carol"), chosen, strict=True):

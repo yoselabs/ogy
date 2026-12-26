@@ -165,6 +165,8 @@ class Snapshot:
         return [
             LoadError(part_address(scope, identity), "removed qualified identity cannot be reused")
             for scope, identity in reused_part_keys(self)
+            # While an entry is open its file is whichever side Git kept: the choice, not the file, says whether the part is back.
+            if part_address(scope, identity).partition("#")[0] not in self.forks
         ]
 
     def completions(self, address: str) -> set[str]:
