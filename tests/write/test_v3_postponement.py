@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime, timedelta
 from functools import partial
+from shutil import copytree
 
 import any_yaml
 import pytest
@@ -17,15 +18,19 @@ from ogy.check.checks import check
 from ogy.check.work import Status, computed_work
 from ogy.effective import postponement
 from ogy.effective.assignments import effective_answers, pending_answers, prescriptions
+from ogy.entries.forks import fork_seen
 from ogy.entries.model import Record, Value, record_data
+from ogy.events.history_events import read_event, seal_answer
 from ogy.review.review_cards import review_cards
 from ogy.review.review_history import recorded_choices, review_selection
+from ogy.show import show_views
 from ogy.show.find import search
 from ogy.show.show_readback import readback_view
 from ogy.storage.snapshot import base_path, load
 from ogy.storage.storage import read_baseline
 from ogy.write import answers
 from ogy.write.answers import answer_batch
+from ogy.write.resolve import resolve_fork
 from ogy.write.writer import save_batch
 
 captured_shop = capture.captured_shop
@@ -218,14 +223,15 @@ def test_mixed_effective_and_pending_batch_is_atomic(tmp_path, invalid):
         assert snapshot.entries["parameter/hold"].value("value") == 5
 
 
+@pytest.mark.parametrize("option", ["three", None])
 @pytest.mark.parametrize("authority", ["grant", "absent", "owner"])
-def test_pending_agent_uses_existing_authority(tmp_path, authority):
+def test_pending_agent_uses_existing_authority(tmp_path, authority, option):
     root = tmp_path / "entries"
     persist_snapshot(root, granted_shop() if authority != "absent" else shop())
     if authority == "owner":
         assert_saved(choose(root, "five"))
     before = files(root)
-    result = choose(root, pending=True, by="agent", delegated="permission" if authority != "absent" else None)
+    result = choose(root, option, pending=True, by="agent", delegated="permission" if authority != "absent" else None)
     if authority == "grant":
         assert_saved(result)
         assert load(root).history.events[pending_id(root)].text("delegated") == "permission"
@@ -403,7 +409,8 @@ def root(tmp_path, clock):
 
 def give(root, option="three", **member):
     meaning = review_cards(load(root), ["decision/policy"]).fingerprint
-    return answer_batch(root, [{"decision": "decision/policy", "option": option, **member}], meaning, said="Later.", by="owner", name="Ada")
+    choice = {"decision": "decision/policy", **({} if option is None else {"option": option}), **member}
+    return answer_batch(root, [choice], meaning, said="Later.", by="owner", name="Ada")
 
 
 def rows(root):
@@ -529,3 +536,166 @@ def test_an_unquoted_date_in_a_batch_file_is_refused_and_says_to_quote_it(root, 
     capsys.readouterr()
     assert run(["answer", str(root), "--file", str(batch), "--seen", meaning, "--said", "x", "--by", "owner"]) == 3
     assert "quote the date in --file" in capsys.readouterr().err
+
+
+def command_date_only(root, *more, until="2030-03-05"):
+    seen = review_cards(load(root), ["decision/policy"]).fingerprint
+    args = ["answer", str(root), "decision/policy", "--until", until, "--seen", seen, "--said", "Ask me later.", "--by", "owner"]
+    return run([*args, "--name", "Ada", *more])
+
+
+def printed(capsys, *args):
+    capsys.readouterr()
+    assert run(list(args)) == 0, capsys.readouterr()
+    return capsys.readouterr().out
+
+
+def test_a_date_alone_postpones_and_no_view_names_a_leaning(root, clock, capsys):
+    """ogy-pyahk: listed until the date, then asked again; every view says postponed and names no option."""
+    before = load(root)
+    assert command_date_only(root) == 0
+    snapshot = load(root)
+    assert not snapshot.errors
+    ((identity, event),) = snapshot.history.events.items()
+    assert event.value("choice") == {"decision": "decision/policy"}
+    until = "postponed until 2030-03-05T00:00:00+00:00"
+    (item,) = rows(root)
+    assert item.labels == (Status.POSTPONED,)
+    assert f"| agreed by: Ada ({until})" in item.line(snapshot)
+    card = review_cards(snapshot, ["decision/policy"]).render()
+    assert f"{identity}: no option named" in card
+    assert "Unavailable" not in card
+    assert f"Ada: decision/policy [{until}]" in readback_view(snapshot, today=datetime.now(UTC).date())
+    (hit,) = search(snapshot, (identity,))
+    assert hit.detail.startswith(f"({until}, ")
+    (recorded,) = recorded_choices(snapshot, ("decision/policy",))
+    assert isinstance(recorded, dict) and "option" not in recorded
+    assert f"{identity}: decision/policy [{until}]" in show_views.diff_view(before, snapshot)
+    impact = printed(capsys, "show", "decision/policy", str(root), "--view", "impact")
+    assert "Postponed: no option was named; nothing applies yet." in impact
+    context = printed(capsys, "show", "--view", "context", str(root))
+    assert f"{until}:" not in context
+    assert "decision/policy" not in review_selection(load(root))
+    clock(1)
+    (item,) = rows(root)
+    assert item.labels == (Status.TO_ASK,)
+    assert "decision/policy" in review_selection(load(root))
+
+
+@pytest.mark.parametrize("then", ["five", None])
+@pytest.mark.parametrize("first", ["three", None])
+def test_a_card_is_postponed_again_with_or_without_a_leaning_and_a_later_answer_closes_it(root, clock, first, then):
+    assert give(root, first, until="2030-03-05").can_save
+    clock(1)
+    assert_saved(give(root, then, until="2030-03-06"))
+    (waiting,) = postponement.postponements(load(root))
+    assert (waiting.option, waiting.until) == (then or "", "2030-03-06T00:00:00+00:00")
+    assert_saved(give(root, "three"))
+    snapshot = load(root)
+    assert not snapshot.errors and not snapshot.forks
+    assert not pending_answers(snapshot)
+    assert snapshot.entries["parameter/hold"].value("value") == 3
+    assert len(recorded_choices(snapshot, ("decision/policy",))) == 3
+    assert "(superseded)" in readback_view(snapshot, today=datetime.now(UTC).date())
+    assert review_cards(snapshot, ["decision/policy"]).render()
+
+
+def test_a_date_alone_postpones_an_answered_card_and_leaves_its_answer_in_force(root):
+    entry = load(root).entries["decision/policy"]
+    path = root / "decision/policy.yml"
+    any_yaml.replace(path, {**record_data(entry), "options": [{"id": "three", "sets": {"parameter/hold": {"value": 3}}}, {"id": "five"}]})
+    assert_saved(give(root, "three"))
+    assert_saved(give(root, None, until="2030-03-05"))
+    snapshot = load(root)
+    assert not snapshot.errors
+    assert [answer.option.text("id") for answer in effective_answers(snapshot)] == ["three"]
+    assert [item.option for item in postponement.postponements(snapshot)] == [""]
+    assert_saved(give(root, "three"))
+    assert not pending_answers(load(root))
+
+
+@pytest.mark.parametrize(
+    "members,reason",
+    [
+        ({}, "only `until` may omit the option"),
+        ({"option": "", "until": "2030-03-05"}, "only `until` may omit the option"),
+        ({"until": "2030-03-05", "fills": {"duration": 3}}, "fills belong to an option"),
+    ],
+)
+def test_the_option_is_left_out_only_to_postpone(root, members, reason):
+    before = files(root)
+    result = give(root, members.get("option"), **{key: value for key, value in members.items() if key != "option"})
+    assert not result.can_save
+    assert reason in result.findings[0].text
+    assert files(root) == before
+
+
+@pytest.mark.parametrize("flags,code", [([], 2), (["--fills", '{"duration": 3}', "--until", "2030-03-05"], 3)])
+def test_the_command_line_asks_for_an_option_unless_postponing(root, flags, code):
+    seen = review_cards(load(root), ["decision/policy"]).fingerprint
+    before = files(root)
+    assert run(["answer", str(root), "decision/policy", "--seen", seen, "--said", "x", "--by", "owner", *flags]) == code
+    assert files(root) == before
+
+
+def test_a_file_of_answers_may_name_only_a_date(root):
+    batch = root.parent / "choices.yml"
+    batch.write_text("- decision: decision/policy\n  until: '2030-03-05'\n", encoding="utf-8")
+    seen = review_cards(load(root), ["decision/policy"]).fingerprint
+    assert run(["answer", str(root), "--file", str(batch), "--seen", seen, "--said", "Later.", "--by", "owner"]) == 0
+    assert [item.option for item in postponement.postponements(load(root))] == [""]
+
+
+@pytest.mark.parametrize(
+    "condition,until,accepted",
+    [("pending", True, True), ("pending", False, False), ("effective", False, False), ("effective", True, False)],
+)
+def test_a_stored_answer_names_no_option_only_when_it_is_postponed(root, condition, until, accepted):
+    assert_saved(give(root, None, until="2030-03-05"))
+    ((identity, event),) = load(root).history.events.items()
+    data = {**record_data(event), "condition": condition}
+    if not until:
+        data.pop("until")
+    data = seal_answer(identity, data)
+    if accepted:
+        assert read_event(identity, data)
+    else:
+        with pytest.raises(ValueError, match="may name no option"):
+            read_event(identity, data)
+
+
+def test_a_postponement_stored_before_dates_still_reads(root):
+    assert_saved(give(root, "three", until="2030-03-05"))
+    ((identity, event),) = load(root).history.events.items()
+    data = {key: value for key, value in record_data(event).items() if key != "until"}
+    assert read_event(identity, seal_answer(identity, data))
+
+
+@pytest.mark.parametrize(
+    "mine,theirs",
+    [
+        ((None, "2030-03-05"), (None, "2030-03-06")),
+        ((None, "2030-03-05"), ("three", "2030-03-06")),
+        # `five` is the value already held: resolve cannot take back a changed one, with a leaning or without.
+        ((None, "2030-03-05"), ("five", None)),
+    ],
+    ids=["two-dates", "date-and-leaning", "date-and-answer"],
+)
+@pytest.mark.parametrize("kept", [0, 1])
+def test_a_date_given_apart_from_another_word_is_a_clash_that_resolve_settles(root, mine, theirs, kept):
+    session = root.parent / "session" / root.name
+    copytree(root, session)
+    for side, (option, until) in ((root, mine), (session, theirs)):
+        assert_saved(give(side, option, **({"until": until} if until else {})))
+    copytree(session / "history", root / "history", dirs_exist_ok=True)
+    snapshot = load(root)
+    assert not snapshot.errors, snapshot.errors
+    keys = snapshot.forks["decision/policy"]
+    assert len(keys) == 2
+    seen = fork_seen("decision/policy", keys)
+    assert_saved(resolve_fork(root, "decision/policy", keys[kept], seen, said="That one.", where="test", by="owner"))
+    after = load(root)
+    assert not after.errors and not after.forks
+    assert after.history.set_aside == {keys[1 - kept]}
+    assert review_cards(after, ["decision/policy"]).render()
+    assert readback_view(after, today=datetime.now(UTC).date())

@@ -173,9 +173,8 @@ def validate_receipt(event: Record, option: Record, *, events: Mapping[str, Reco
     require(decision in identities, "answer decision is outside reviewed cards")
     effects = thaw_value(option.sets())
     expected = fingerprint(record_data(option))
-    require(
-        receipt.child("effects").value(f"{decision}#{choice.text('option')}") == expected, "receipt effect differs from reviewed option"
-    )
+    reviewed = receipt.child("effects").value(f"{decision}#{choice.text('option')}")
+    require(not choice.has("option") or reviewed == expected, "receipt effect differs from reviewed option")
     before = event.child("before").data
     targets = receipt.child("targets").data
     for target in effects if isinstance(effects, dict) else ():

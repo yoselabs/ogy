@@ -240,7 +240,11 @@ def recorded_choices(snapshot: Snapshot, decisions: tuple[str, ...]) -> list[Val
                 **{key: value for key, value in event.data.items() if key not in {"before", "after", "receipt"}},
                 "id": identity,
                 "status": state_of(identity),
-                "option": record_data(snapshot.history.reviewed_option(event, snapshot.entries)),
+                **(
+                    {"option": record_data(snapshot.history.reviewed_option(event, snapshot.entries))}
+                    if event.child("choice").has("option")
+                    else {}
+                ),
                 "receipt": {"meaning": receipt.value("meaning"), "cards": receipt.value("cards")},
             }
         )

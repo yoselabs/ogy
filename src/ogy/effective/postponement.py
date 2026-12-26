@@ -45,6 +45,11 @@ def until_instant(value: object) -> str:
     return named.isoformat()
 
 
+def chose(decision: str, option: str) -> str:
+    """`decision -> option`; a postponement that named no option leans to none, so only the decision."""
+    return f"{decision} -> {option}" if option else decision
+
+
 def postponed_words(event: Record | None) -> str:
     """How every view words an answer stored as `pending`; one recorded without a date names none."""
     until = event.text("until") if event is not None and event.has("until") else ""

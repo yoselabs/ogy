@@ -96,10 +96,14 @@ def read_answer(identity: str, data: dict[str, Value]) -> None:
     choice = data.get("choice")
     require(isinstance(choice, dict), "answer requires choice")
     if isinstance(choice, dict):
-        require({"decision", "option"} <= set(choice) <= {"decision", "option", "fills"}, "invalid choice members")
+        require({"decision"} <= set(choice) <= {"decision", "option", "fills"}, "invalid choice members")
         decision, option = choice.get("decision"), choice.get("option")
         require(isinstance(decision, str) and decision.startswith("decision/") and address_key(decision), "invalid choice decision")
-        require(isinstance(option, str) and text_matches(option, "id"), "invalid choice option")
+        if "option" in choice:
+            require(isinstance(option, str) and text_matches(option, "id"), "invalid choice option")
+        else:
+            postponed = data.get("condition") == "pending" and "until" in data
+            require(postponed and "fills" not in choice, "only a postponed answer may name no option")
         require(isinstance(choice.get("fills", {}), dict), "choice fills must be a mapping")
     if data["by"] == "agent":
         require(nonempty(data.get("delegated")), "every agent answer requires delegated authority")
