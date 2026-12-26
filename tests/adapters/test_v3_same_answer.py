@@ -23,6 +23,7 @@ __all__ = ["shop"]
 
 APPROVER = "decision/approver"
 QUEUE = "parameter/queue-length"
+SPARE = "parameter/spare-room"
 TOLD = 'the same answer twice, counted once: "Who approves refunds?" Support lead (Alice and Bob); nothing to settle'
 
 
@@ -87,6 +88,7 @@ def test_the_same_answer_twice_counts_once_and_the_merge_is_told_until_the_next_
     assert run(["show", APPROVER, str(shop / "entries")]) == 0
     history = capsys.readouterr().out
     assert "lead, yes" in history and "the lead" in history
+    assert history.count("status: effective") == 2 and "superseded" not in history, history
     patch("area/shop", {"says": "Written after."})(shop / "entries")
     committed(shop, "Bob")
     assert "same answer" not in checked(shop, capsys)
@@ -116,7 +118,6 @@ def test_a_flip_one_person_made_before_the_merge_is_still_asked(shop, capsys):
 def test_two_people_who_changed_their_minds_to_the_same_answer_give_it_once(shop, capsys):
     on(shop, "Seeded", says(capsys, "approver", "manager", "the manager"))
     on(shop, "Alice", lead(capsys), says(capsys, "approver", "manager", "the manager again"), start="seeded")
-    on(shop, "Bob", says(capsys, "approver", "manager", "still the manager"), lead(capsys), start="seeded")
     on(shop, "Carol", says(capsys, "approver", "manager", "manager"), start="seeded")
     merge(shop, "carol", "alice")
     assert counted(shop) == ["manager"] and limit(shop) == 50
@@ -215,6 +216,21 @@ def test_an_answer_that_creates_an_entry_given_twice_creates_it_once(shop, capsy
     checked(shop, capsys)
     answered(shop / "entries", capsys, "queue", "yes", said="yes again", name="Carol")
     assert QUEUE in load(shop / "entries").entries
+    checked(shop, capsys)
+
+
+@pytest.mark.xfail(strict=True, reason="two removals of one entry made apart do not load until PR 372 (events/history_retirements)")
+def test_an_answer_that_withdraws_an_entry_given_twice_withdraws_it_once(shop, capsys):
+    options = (option("yes", "Yes", {SPARE: None}), option("no", "No"))
+    create(shop / "entries", {SPARE: {"area": "shop", "says": "Spare room.", "value": 1, "unit": "days"}})
+    drop = {"kind": "decision", "id": "drop", **card("Drop the spare room?", *options)}
+    any_yaml.replace(shop / "entries" / "decision" / "drop.yml", drop)
+    committed(shop, "Seed", "a card that withdraws")
+    on(shop, "Alice", says(capsys, "drop", "yes", "yes"))
+    on(shop, "Bob", says(capsys, "drop", "yes", "yes please"))
+    merge(shop, "bob", "alice")
+    assert counted(shop, "decision/drop") == ["yes"]
+    assert SPARE not in load(shop / "entries").entries
     checked(shop, capsys)
 
 

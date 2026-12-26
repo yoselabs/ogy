@@ -141,8 +141,8 @@ def given_as(snapshot: Snapshot, answer: str) -> tuple[str, ...]:
 
 def answer_states(snapshot: Snapshot) -> Callable[[str], str]:
     """An answer event's state: in a clash, set aside by a resolve, pending, effective or superseded; callers word it for their reader."""
-    effective = {answer.id for answer in effective_answers(snapshot)}
-    pending = {answer.id for answer in pending_answers(snapshot)}
+    effective = {key for answer in effective_answers(snapshot) for key in given_as(snapshot, answer.id)}
+    pending = {key for answer in pending_answers(snapshot) for key in given_as(snapshot, answer.id)}
     forked, aside = implicated(snapshot)[1], snapshot.history.set_aside
     return lambda key: (
         "in a clash"

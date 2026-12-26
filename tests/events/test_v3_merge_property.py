@@ -167,7 +167,8 @@ def test_two_random_branches_never_lose_a_change_silently(tmp_path, seed, capsys
     assert "incompatible effective prescriptions" not in output, f"{story}: two answers apart and no fork: {output}"
     # One answer given on both sides counts once: what it wrote alike on both is no change made apart.
     both = same_answers(alice[2], bob[2])
-    alike = {key for key in alice[3].keys() | bob[3].keys() if both and alice[3].get(key) == bob[3].get(key)}
+    theirs = {(CARDS[card][0], path) for card in both for path, _ in fields(CARDS[card][1])}
+    alike = {key for key in theirs if alice[3].get(key) == bob[3].get(key)}
     for one, other in ((alice, bob), (bob, alice)):
         written = (other[0] | other[5]) - alike
         assert not overlap(one[0] - alike, written), f"{story}: a field changed on one side, written on both, without a fork"

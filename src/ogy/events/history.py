@@ -11,7 +11,6 @@ import any_yaml
 
 from ogy.entries.check_scope import per_active_record
 from ogy.entries.directed_graph import cyclic_components, reachable
-from ogy.entries.field_fills import bind_options
 from ogy.entries.fields import Path as FieldPath
 from ogy.entries.fields import leaf_fields
 from ogy.entries.fingerprints import fingerprint
@@ -26,7 +25,7 @@ from ogy.events.history_keys import HISTORY_GROUPS
 from ogy.events.history_merge import mark_lagging, merged_heads, merged_lines, validate_order, with_strays
 from ogy.events.history_moves import followed, rewritten_content
 from ogy.events.history_retirements import validate_retirements
-from ogy.events.history_writes import Ledger
+from ogy.events.history_writes import Ledger, bound_option
 from ogy.events.receipt_records import reviewed_area_members, validate_receipt
 from ogy.events.set_aside import set_aside, validate_resolves
 
@@ -212,15 +211,12 @@ class History:
         require(isinstance(ref, str), "answer choice requires its retained decision baseline")
         if not isinstance(ref, str):
             return Record({})
-        baseline = Record(self.resolve(decision, ref, entries))
-        fills = choice.value("fills")
-        supplied: dict[str, Value] = fills if isinstance(fills, dict) else {}
-        options = [option for option in bind_options(baseline, supplied) if option.text("id") == choice.text("option")]
-        require(len(options) == 1, "dangling answer choice option")
+        option = bound_option(event, Record(self.resolve(decision, ref, entries)))
+        require(option.text("id") == choice.text("option"), "dangling answer choice option")
         if self.retained(decision, ref) is not None:
             # The event is kept beside its option so that its id is never reused.
-            self.memo[("option", id(event))] = event, options[0]
-        return options[0]
+            self.memo[("option", id(event))] = event, option
+        return option
 
 
 def read_content(key: str, value: Value) -> Record:
