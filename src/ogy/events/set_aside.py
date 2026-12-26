@@ -63,19 +63,41 @@ def replaced_by(events: Mapping[str, Record], aside: set[str]) -> set[str]:
 def restored(
     events: Mapping[str, Record], aside: frozenset[str], images: Callable[[str, str], dict[str, Value]]
 ) -> frozenset[tuple[str, tuple[str, str]]]:
-    """(event, identity) of each removal a resolve set aside: the content it left holds that identity again, so nothing retired it."""
-    found: set[tuple[str, tuple[str, str]]] = set()
-    for event in events.values():
+    """(event, identity) of each removal now set aside: the content holds that identity again, so nothing retired it."""
+    return frozenset((name, identity) for name, identity in put_back(events, images) if name in aside)
+
+
+def set_aside_by(event: Record) -> set[str]:
+    claim = event.child("resolve")
+    return set(claim.strings("discarded")) | {name for choice in claim.records("choices") for name in choice.strings("set_aside")}
+
+
+def put_back(events: Mapping[str, Record], images: Callable[[str, str], dict[str, Value]]) -> dict[tuple[str, tuple[str, str]], set[str]]:
+    """(removal, identity) to each resolve that set the removal aside and left the identity in place: its content had it again from
+    there on, whatever a later settlement chose."""
+    found: dict[tuple[str, tuple[str, str]], set[str]] = {}
+    for key, event in events.items():
         if event.text("operation") != "resolve":
             continue
-        claim = event.child("resolve")
-        gone = set(claim.strings("discarded"))
-        gone |= {name for choice in claim.records("choices") for name in choice.strings("set_aside")}
         for address, ref in event.child("after").data.items():
-            if gone & aside and isinstance(ref, str):
-                present = entry_keys(address, images(address, ref))
-                found |= {(name, identity) for name in gone & aside for identity in present}
-    return frozenset(found)
+            if isinstance(ref, str):
+                for identity in entry_keys(address, images(address, ref)):
+                    for name in set_aside_by(event):
+                        found.setdefault((name, identity), set()).add(key)
+    return found
+
+
+def had_again(events: Mapping[str, Record], closure: Mapping[str, set[str]], resolves: set[str], event: str) -> bool:
+    """Whether `event` saw a settlement that put the identity back, and none after it that set that settlement aside."""
+    return any(
+        event in closure[name]
+        and not any(
+            later != name and later in closure[name] and event in closure[later] and name in set_aside_by(events[later])
+            for later in closure
+            if later in events and events[later].text("operation") == "resolve"
+        )
+        for name in resolves
+    )
 
 
 def validate_resolves(events: Mapping[str, Record], ancestors: Mapping[str, frozenset[str]]) -> None:

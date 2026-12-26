@@ -26,7 +26,7 @@ from ogy.events.history_merge import mark_lagging, merged_heads, merged_lines, v
 from ogy.events.history_moves import followed, rewritten_content
 from ogy.events.history_writes import Ledger
 from ogy.events.receipt_records import reviewed_area_members, validate_receipt
-from ogy.events.set_aside import restored, set_aside, validate_resolves
+from ogy.events.set_aside import had_again, put_back, restored, set_aside, validate_resolves
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -376,7 +376,8 @@ def validate_area_members(event: Record, option: Record, history: History, entri
 def validate_retirements(history: History, entries: dict[str, Record], index: HistoryIndex, closure: dict[str, set[str]]) -> None:
     retirements: dict[tuple[str, str], set[str]] = {}
     presence: dict[tuple[str, str], set[tuple[str, bool]]] = {}
-    back = restored(history.events, history.set_aside, lambda address, ref: history.resolve(address, ref, entries))
+    images = lambda address, ref: history.resolve(address, ref, entries)  # noqa: E731
+    back, revived = restored(history.events, history.set_aside, images), put_back(history.events, images)
     for key, event in index.events.items():
         if event.record.text("condition") == "pending":
             continue
@@ -397,7 +398,9 @@ def validate_retirements(history: History, entries: dict[str, Record], index: Hi
                 # A part's removal is a field of one entry: a line that never saw it resurrects nothing, and the two merge or fork.
                 apart = identity[0] != "entries" and event not in closure[removed]
                 require(
-                    (event == removed and not in_after) or (event != removed and (apart or removed in closure[event])),
+                    (event == removed and not in_after)
+                    or (event != removed and (apart or removed in closure[event]))
+                    or had_again(history.events, closure, revived.get((removed, identity), set()), event),
                     f"history resurrects retired identity {part_address(*identity)} in {event} after {removed}",
                 )
 
