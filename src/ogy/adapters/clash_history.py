@@ -31,6 +31,8 @@ __all__ = ["Notes", "earlier_changes", "reopened_cards", "reopenings", "rivals"]
 
 COMBINATIONS = 64  # more ways to choose than this are not tried one by one; the report still says what was asked again
 
+UNTRIED = "Some choices may ask an answered question again; the report after settling says which."
+
 type Picks = frozenset[tuple[str, str]]
 
 
@@ -118,10 +120,9 @@ class Notes:
 
 
 def outcomes(snapshot: Snapshot, clash: Clash) -> dict[Picks, frozenset[str]]:
-    """Every complete way to choose, to the cards it asks again; a way ogy would refuse is left out."""
+    """Every complete way to choose, to the cards it would newly ask again; a way ogy would refuse is left out."""
     questions = [choice for choice in clash.choices if not choice.tied]
-    if not questions or prod(len(choice.options) for choice in questions) > COMBINATIONS:
-        return {}
+    standing = reopened_cards(snapshot)  # asked again already, whatever is chosen: no choice causes it
     found: dict[Picks, frozenset[str]] = {}
     for names in product(*([name for name, _ in choice.options] for choice in questions)):
         every = {choice.id: name for choice, name in zip(questions, names, strict=True)}
@@ -130,7 +131,7 @@ def outcomes(snapshot: Snapshot, clash: Clash) -> dict[Picks, frozenset[str]]:
             continue
         try:
             settlement = settle(clash, snapshot.entries, {number: Pick(name, "-") for number, name in picks}, where="-")
-            found[picks] = reopened_cards(preview(snapshot, settlement))
+            found[picks] = reopened_cards(preview(snapshot, settlement)) - standing
         except ValueError:
             continue
     return found
@@ -154,6 +155,8 @@ def least(found: Mapping[Picks, frozenset[str]], card: str) -> list[Picks]:
 
 def reopenings(snapshot: Snapshot, clash: Clash) -> Notes:
     """Which option asks which answered card again, said under the last question that decides it."""
+    if prod(len(choice.options) for choice in clash.choices if not choice.tied) > COMBINATIONS:
+        return Notes({}, (UNTRIED,))
     found = outcomes(snapshot, clash)
     conditions: dict[tuple[tuple[str, str], str], dict[str, None]] = {}
     always = []

@@ -52,6 +52,20 @@ def test_the_report_says_what_it_asks_again_and_counts_no_clash_it_ended(shop, c
     assert "decision/approver#reopened" in capsys.readouterr().out
 
 
+def test_a_card_that_was_asked_again_before_the_clash_is_not_the_settlements_news(shop, capsys):
+    answered(shop / "entries", capsys, "how-long", "three", said="three", name="Dan")
+    patch(HOLD, {"says": "Hold length, in the shop."})(shop / "entries")
+    committed(shop, "Dan")
+    two_answers(shop, capsys)
+    question = "How long should the shop hold an animal?"
+    assert question not in printed(shop, capsys)
+    shown = settling(shop, capsys, one("1", "a") + one("2", "a"))
+    assert question not in shown and 'Open again: "Who approves refunds?"' in shown, shown
+    capsys.readouterr()
+    run(["check", str(shop / "entries")])
+    assert "decision/how-long#reopened" in capsys.readouterr().out
+
+
 def test_nothing_is_asked_again_when_the_value_goes_back(shop, capsys):
     two_answers(shop, capsys)
     assert "Open again" not in settling(shop, capsys, one("1", "a") + one("2", "b"))

@@ -84,7 +84,8 @@ def settled(before: Telling, clash: Clash, after: Telling) -> list[str]:
         said |= set(lost)
         kept = "".join(f" {name}'s answer stays in the history, not counted." for name in dict.fromkeys(map(before.name, lost)))
         lines.append(f'  Open again: "{after.question(card)}"{kept}')
-    lines += changed_under(after, reopened_cards(after.snapshot))
+    # Only what this settlement causes: a card review was asking again before it is not its news.
+    lines += changed_under(after, reopened_cards(after.snapshot) - reopened_cards(before.snapshot))
     lines += [
         f"  {before.answered(key)} stays in the history, not counted."
         for key in unseated
