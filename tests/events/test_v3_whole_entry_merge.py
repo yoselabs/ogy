@@ -201,3 +201,16 @@ def test_an_entry_two_questions_create_stays_while_either_answer_creates_it(tmp_
         chosen[name] = option
         snapshot = opened(repo, f"{name}={option}", capsys)
         assert ("term/fresh" in snapshot.entries) == ("c" in chosen.values()), f"{name}={option}: {chosen}"
+
+
+@pytest.mark.parametrize("apart", [True, False], ids=["withdrawn apart", "withdrawn after"])
+def test_a_settlement_still_adds_up_after_the_rule_it_was_about_is_withdrawn(tmp_path, capsys, apart):
+    moved, withdrawn = whole.move("term/cap"), whole.withdraw("term/cap", "decision/mk")
+    repo = built(tmp_path, [whole.flips("mk", "c")], moved, moved, withdrawn)
+    assert merged(repo, "a", "b")
+    for number, once in enumerate(settled_every_way(tmp_path, repo, "moved")):
+        if not apart:
+            withdrawn(once / "entries")
+        elif not merged(once, "a", "c"):
+            continue
+        opened(once, f"withdrawn, pick {number}", capsys)

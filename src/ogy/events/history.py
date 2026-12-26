@@ -24,7 +24,7 @@ from ogy.events.history_chain import head, validate_chains
 from ogy.events.history_events import content_key, read_event, references, require
 from ogy.events.history_keys import HISTORY_GROUPS
 from ogy.events.history_merge import mark_lagging, merged_heads, merged_lines, validate_order, with_strays
-from ogy.events.history_moves import followed, rewritten_content
+from ogy.events.history_moves import followed, rewritten_content, withdrawn_with_content
 from ogy.events.history_retirements import validate_retirements
 from ogy.events.history_writes import Ledger
 from ogy.events.receipt_records import reviewed_area_members, validate_receipt
@@ -186,7 +186,22 @@ class History:
     def held(self, key: str, target: str, entries: Mapping[str, Record]) -> dict[FieldPath, Value]:
         """The fields of `target` the option the answer `key` chose holds there."""
         patch = record_data(self.reviewed_option(self.events[key], entries)).get("sets")
+        if not (isinstance(patch, dict) and target in patch) and target in withdrawn_with_content(self.stored_events):
+            # A later withdrawal took the rule out of the question; what the answer held when it was given still counts for the
+            # changes made before, or a settlement written then would no longer add up.
+            patch = self.offered_then(self.stored_events[key]).get("sets")
         return leaf_fields(patch[target]) if isinstance(patch, dict) and target in patch else {}
+
+    def offered_then(self, event: Record) -> dict[str, Value]:
+        """The option an answer chose, as its question stood then; nothing where that version is not retained."""
+        choice = event.child("choice")
+        ref = references(event.value("before")).get(choice.text("decision"))
+        question = self.stored_content.get(ref) if isinstance(ref, str) else None
+        if question is None or not choice.has("option"):
+            return {}
+        fills = choice.value("fills")
+        options = bind_options(question, fills if isinstance(fills, dict) else {})
+        return next((record_data(option) for option in options if option.text("id") == choice.text("option")), {})
 
     def head(self, target: str, entries: Mapping[str, Record]) -> tuple[tuple[str, ...], Value] | None:
         """The chain head (or the merged heads) of `target`; raises on a fork."""
