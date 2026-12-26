@@ -12,12 +12,12 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Answer a displayed decision or ordered review batch atomically (reply is merged here).",
+      "description": "Answer a displayed decision or ordered review batch atomically.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
           "by": {
-            "description": "explicit answer speaker; omission records the agent",
+            "description": "who answered; omitted: agent",
             "enum": [
               "owner",
               "agent"
@@ -44,6 +44,10 @@
           },
           "fills": {
             "description": "YAML/JSON fill-name mapping for a single choice",
+            "type": "string"
+          },
+          "name": {
+            "description": "person's name; default git user.name",
             "type": "string"
           },
           "note": {
@@ -282,6 +286,10 @@
           "file": {
             "description": "YAML or JSON choices file: seen, by: owner, where, choices [{choice, option, said}]; without it, only read",
             "format": "path",
+            "type": "string"
+          },
+          "name": {
+            "description": "name of the person who chose; default git user.name",
             "type": "string"
           }
         },
@@ -450,12 +458,12 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Answer a displayed decision or ordered review batch atomically (reply is merged here).",
+      "description": "Answer a displayed decision or ordered review batch atomically.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
           "by": {
-            "description": "explicit answer speaker; omission records the agent",
+            "description": "who answered; omitted: agent",
             "enum": [
               "owner",
               "agent"
@@ -482,6 +490,10 @@
           },
           "fills": {
             "description": "YAML/JSON fill-name mapping for a single choice",
+            "type": "string"
+          },
+          "name": {
+            "description": "person's name; default git user.name",
             "type": "string"
           },
           "note": {
@@ -764,6 +776,10 @@
           "file": {
             "description": "YAML or JSON choices file: seen, by: owner, where, choices [{choice, option, said}]; without it, only read",
             "format": "path",
+            "type": "string"
+          },
+          "name": {
+            "description": "name of the person who chose; default git user.name",
             "type": "string"
           },
           "repo": {

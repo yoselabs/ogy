@@ -6,12 +6,14 @@ from inspect import signature
 import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
-from tests.review.test_v3_receipts import granted_shop, persist_snapshot
-from tests.v3_records import files
+from tests.review.test_v3_receipts import granted_shop, persist_snapshot, shop
+from tests.v3_records import files, record_answer
 
 from ogy.adapters import cli
 from ogy.adapters.mcp_server import build_v3
+from ogy.entries.model import Record, record_data
 from ogy.events import speaker
+from ogy.events.history_events import read_event, seal_answer
 from ogy.review.receipts import locked_review
 from ogy.review.review_cards import review_cards
 from ogy.storage.snapshot import load
@@ -119,3 +121,92 @@ def test_owner_answer_cannot_claim_delegation(reviewed_answer, capsys, surface):
 def test_locked_review_requires_an_explicit_speaker(tmp_path):
     with pytest.raises(TypeError, match="by"):
         signature(locked_review).bind(tmp_path, [], "unseen")
+
+
+def answer_as(root, card, option, *flags):
+    seen = review_cards(load(root), [card]).fingerprint
+    return cli.run(["answer", str(root), card, option, "--seen", seen, "--said", f"Choose {option}.", *flags])
+
+
+def printed(capsys, *args):
+    capsys.readouterr()
+    assert cli.run(list(args)) == 0
+    return capsys.readouterr().out
+
+
+def test_two_people_on_one_base_are_shown_by_name(tmp_path, capsys, monkeypatch):
+    """ogy-5q3kz: an older unnamed answer stays `owner`; Git's name is the default and --name states another person."""
+    root = tmp_path / "entries"
+    snapshot = shop()
+    for name in ("other", "old"):
+        snapshot.add(Record({"kind": "decision", "id": name, "area": "shop", "options": [{"id": "keep"}]}))
+    record_answer(snapshot, "decision/old", "keep", identity="unnamed")
+    persist_snapshot(root, snapshot)
+    old = {path: data for path, data in files(root).items() if "history" in path}
+
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+    monkeypatch.setenv("GIT_CONFIG_KEY_0", "user.name")
+    monkeypatch.setenv("GIT_CONFIG_VALUE_0", "Alice Doe")
+    assert answer_as(root, "decision/policy", "three", "--by", "owner") == 0
+    assert "Recorded decision/policy by Alice Doe: " in capsys.readouterr().out
+    assert answer_as(root, "decision/other", "keep", "--by", "owner", "--name", "Bob Roe") == 0
+
+    readback = printed(capsys, "show", "--view", "readback", str(root))
+    assert " Alice Doe: decision/policy -> three" in readback
+    assert " Bob Roe: decision/other -> keep" in readback
+    for card, who in (("decision/policy", "Alice Doe"), ("decision/other", "Bob Roe"), ("decision/old", "owner")):
+        assert f"Agreed by: {who}" in printed(capsys, "review", str(root), "--cards", card)
+    assert 'name: "Alice Doe"' in printed(capsys, "review", str(root), "--cards", "decision/policy")
+    found = printed(capsys, "find", str(root), "Choose")
+    assert "by Alice Doe, event" in found and "by Bob Roe, event" in found
+    assert {path: data for path, data in files(root).items() if path in old} == old
+    assert not load(root).errors
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        (["--name", "Alice"], "Git Person", "pass --by owner with --name"),
+        (["--by", "agent", "--name", "Alice"], "Git Person", "pass --by owner with --name"),
+        (["--by", "owner"], "", "set git config user.name or pass --name"),
+        (["--by", "owner", "--name", " "], "Git Person", "set git config user.name or pass --name"),
+        (["--by", "owner", "--name", "Alice <a@example.invalid>"], "Git Person", "without an email address"),
+        (["--by", "owner"], "a@example.invalid", "without an email address"),
+        (["--by", "owner", "--name", "Alice\nagent"], "Git Person", "one line of text"),
+        (["--by", "owner", "--name", "Agent"], "Git Person", "must not read as a role"),
+        (["--by", "owner", "--name", "agent under delegation x"], "Git Person", "must not read as a role"),
+    ],
+)
+def test_a_name_is_refused_with_its_reason_and_nothing_is_written(reviewed_answer, capsys, monkeypatch, case):
+    flags, configured, refusal = case
+    root, seen = reviewed_answer
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+    monkeypatch.setenv("GIT_CONFIG_KEY_0", "user.name")
+    monkeypatch.setenv("GIT_CONFIG_VALUE_0", configured)
+    before = files(root)
+    delegated = [] if "owner" in flags else ["--delegated", "permission"]
+    args = ["answer", str(root), "decision/policy", "three", "--seen", seen, "--said", "Use three days.", *flags, *delegated]
+    assert cli.run(args) == 3
+    output = capsys.readouterr()
+    assert refusal in output.out + output.err
+    assert files(root) == before
+
+
+def test_an_agent_answer_records_no_name_and_needs_a_grant(reviewed_answer, capsys):
+    root, _ = reviewed_answer
+    before = files(root)
+    assert answer_as(root, "decision/policy", "three") == 3
+    assert files(root) == before
+    assert answer_as(root, "decision/policy", "three", "--delegated", "permission") == 0
+    assert " agent: decision/policy -> three" in printed(capsys, "show", "--view", "readback", str(root))
+    events = load(root).history.events.values()
+    assert all(not event.has("name") for event in events if event.text("by") == "agent")
+
+
+def test_a_name_on_an_agents_event_is_not_readable_even_resealed(reviewed_answer):
+    """An event that arrives by merge or hand edit, not through the answer verb, is held to the same rule."""
+    root, _ = reviewed_answer
+    assert answer_as(root, "decision/policy", "three", "--delegated", "permission") == 0
+    key, event = next((key, event) for key, event in load(root).history.events.items() if event.text("by") == "agent")
+    with pytest.raises(ValueError, match="only a person's answer carries a name"):
+        read_event(key, seal_answer(key, {**record_data(event), "name": "Alice Doe"}))

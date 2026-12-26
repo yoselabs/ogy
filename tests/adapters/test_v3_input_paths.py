@@ -28,7 +28,7 @@ TESTED_STANDARD_INPUT = {"put": False, "review": False, "answer": False, "resolv
 # Every argument of a verb, classified: input paths are tested below; the rest read no batch. A new argument fails the tripwire until
 # it is added here, on one side or the other.
 BATCH_FREE_ARGUMENTS = {
-    "resolve": {"-h", "--help", "--repo", "--rev", "directory"},
+    "resolve": {"-h", "--help", "--repo", "--rev", "directory", "--name"},
     "put": {"-h", "--help", "--preview", "--repo", "--rev", "directory"},
     "review": {"-h", "--help", "--repo", "--rev", "directory", "--cards", "--all", "--fills"},
     "answer": {
@@ -47,6 +47,7 @@ BATCH_FREE_ARGUMENTS = {
         "--delegated",
         "--pending",
         "--note",
+        "--name",
     },
 }
 

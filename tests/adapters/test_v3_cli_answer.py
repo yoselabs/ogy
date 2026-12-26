@@ -124,5 +124,5 @@ def test_answer_command_publishes_and_reads_back_at_owner_boundary(tmp_path, cap
     assert run(args) == 0
     output = capsys.readouterr().out
     assert "answers saved atomically" in output
-    assert "Recorded decision/policy: Use three days." in output
+    assert "Recorded decision/policy by ogy-test: Use three days." in output
     assert len(effective_answers(load(root))) == len(choices)

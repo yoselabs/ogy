@@ -1,4 +1,4 @@
-usage: ogy resolve [-h] [--file FILE] [--repo REPO] [--rev REV] directory
+usage: ogy resolve [-h] [--file FILE] [--name NAME] [--repo REPO] [--rev REV] directory
 
 Show every open choice of the base's clashes and their fingerprint; with a file of the owner's choices, settle them all.
 
@@ -9,5 +9,6 @@ options:
   -h, --help   show this help message and exit
   --file FILE  YAML or JSON choices file: seen, by: owner, where, choices [{choice, option,
                said}]; without it, only read
+  --name NAME  name of the person who chose; default git user.name
   --repo REPO  discover from this directory (symlinks resolved); default: current directory
   --rev REV    read this repository revision; default: working copy (.)

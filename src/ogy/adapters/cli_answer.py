@@ -41,6 +41,7 @@ def answer(
     note: str | None,
     delegated: str | None,
     by: Literal["owner", "agent"] | None,
+    name: str | None,
 ) -> int:
     try:
         records: Value
@@ -61,6 +62,7 @@ def answer(
             where=where,
             by=speaker.resolve(by),
             delegated=delegated,
+            name=name,
             repository=snapshot.repository,
         )
     except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
@@ -73,7 +75,8 @@ def answer(
     if result.snapshot is not None:
         for event in result.snapshot.history.events.values():
             if event.text("operation") == "answer" and event.child("receipt").text("meaning") == seen:
-                out.write(f"Recorded {event.child('choice').text('decision')}: {event.text('said')}\n")
+                who = f" by {event.text('name')}" if event.has("name") else ""
+                out.write(f"Recorded {event.child('choice').text('decision')}{who}: {event.text('said')}\n")
         with snapshot.trusted_index() as before, result.snapshot.trusted_index() as after:
             if line := round_text(before, after):
                 out.write(line + "\n")
@@ -109,9 +112,10 @@ class Answer:
         pending: Annotated[bool, Field(description="record a conditional choice without activating effects")] = False,
         note: Annotated[str | None, Field(description="hedge or qualification for a single choice")] = None,
         delegated: Annotated[str | None, Field(description="displayed grant event permitting an agent answer")] = None,
-        by: Annotated[Literal["owner", "agent"] | None, Field(description="explicit answer speaker; omission records the agent")] = None,
+        by: Annotated[Literal["owner", "agent"] | None, Field(description="who answered; omitted: agent")] = None,
+        name: Annotated[str | None, Field(description="person's name; default git user.name")] = None,
     ) -> verbs.Outcome:
-        """Answer a displayed decision or ordered review batch atomically (reply is merged here)."""
+        """Answer a displayed decision or ordered review batch atomically."""
         target = verbs.shared()
         if message := usage(file=file, decision=decision, option=option, fills=fills, pending=pending, note=note):
             raise UsageRefusedError(message)
@@ -138,6 +142,7 @@ class Answer:
                 note=note,
                 delegated=delegated,
                 by=by,
+                name=name,
             )
 
         return execute(target, where_to, run, hint=speaker.hint(by))

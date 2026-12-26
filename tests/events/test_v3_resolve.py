@@ -210,3 +210,21 @@ def test_a_value_no_recorded_version_holds_is_not_written_over(tmp_path):
     with pytest.raises(ValueError, match="matches no version"):
         clash(root)
     assert contents(root) == saved
+
+
+def test_a_settlement_records_who_made_it_as_an_answer_does(tmp_path, monkeypatch):
+    root = merged_fork(tmp_path, "heads")
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+    monkeypatch.setenv("GIT_CONFIG_KEY_0", "user.name")
+    monkeypatch.setenv("GIT_CONFIG_VALUE_0", "")
+    found = clash(root)
+    request = {"seen": found.fingerprint, "by": "owner", "choices": [{"choice": "1", "option": "a", "said": "The first."}]}
+    file = tmp_path / "choices.json"
+    any_yaml.replace(file, request)
+    saved = contents(root)
+    assert run(["resolve", str(root), "--file", str(file)]) == 3
+    assert contents(root) == saved  # no name to record: nothing is written
+    assert run(["resolve", str(root), "--file", str(file), "--name", "Ada Roe"]) == 0
+    [event] = resolves(root)
+    assert event.text("name") == "Ada Roe"
+    assert not load(root).errors

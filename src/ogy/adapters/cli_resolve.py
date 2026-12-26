@@ -20,6 +20,7 @@ from ogy.entries.model import record_data
 from ogy.entries.values import Unresolved, is_missing
 from ogy.events.history_resolve import heads, shown_value
 from ogy.events.history_writes import CARD, at, chosen_option, in_chain, is_answer, reduced
+from ogy.events.speaker import display_name
 from ogy.write.resolve import open_clash, resolve_clash
 lazy from ogy.entries.model import Value
 lazy from ogy.events.history_plan import Choice, Option
@@ -68,7 +69,7 @@ def answer_words(snapshot: Snapshot, key: str) -> str:
 def who(snapshot: Snapshot, key: str) -> str:
     event = snapshot.history.events[key]
     said = f': "{event.text("said")}"' if event.has("said") else ""
-    return f"{event.text('by')} in {event.text('where')}, {event.text('at')[:10]}, {event.text('operation')}{said}"
+    return f"{display_name(event)} in {event.text('where')}, {event.text('at')[:10]}, {event.text('operation')}{said}"
 
 
 def effects(clash: Clash, choice: Choice, name: str, option: Option) -> list[str]:
@@ -170,7 +171,8 @@ def settled_lines(before: Snapshot, after: Snapshot, results: Mapping[str, Value
     history = after.history
     fresh = [event for key, event in history.events.items() if key not in before.history.events]
     choices = [choice for event in fresh for choice in event.child("resolve").records("choices")]
-    lines = [f"settled, {len(choices)} choices" if fresh else "written; nothing was chosen, so nothing is recorded"]
+    by = "".join(f" by {display_name(event)}" for event in fresh)
+    lines = [f"settled, {len(choices)} choices{by}" if fresh else "written; nothing was chosen, so nothing is recorded"]
     for choice in choices:
         field = choice.strings("field")
         name = "the answer" if tuple(field) == CARD else ".".join(field) or "(the whole entry)"
@@ -194,13 +196,13 @@ def settled_lines(before: Snapshot, after: Snapshot, results: Mapping[str, Value
     return [*lines, "next: git add the entries and git commit"]
 
 
-def settle(out: Out, snapshot: Snapshot, directory: Path, file: Path) -> int:
+def settle(out: Out, snapshot: Snapshot, directory: Path, file: Path, name: str | None) -> int:
     try:
         request = read_batch(snapshot, file)
     except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
         out.write(f"invalid choices file: {error}\n")
         return 3
-    result, results = resolve_clash(directory, request, repository=snapshot.repository)
+    result, results = resolve_clash(directory, request, name=name, repository=snapshot.repository)
     if not result.can_save:
         # Every refusal here is the person's to settle: the text says how, so no policy line for an agent follows it.
         for finding in result.findings:
@@ -222,6 +224,7 @@ class Resolve:
             Path | None,
             Field(description="YAML or JSON choices file: seen, by: owner, where, choices [{choice, option, said}]; without it, only read"),
         ] = None,
+        name: Annotated[str | None, Field(description="name of the person who chose; default git user.name")] = None,
     ) -> verbs.Outcome:
         """Show every open choice of the base's clashes and their fingerprint; with a file of the owner's choices, settle them all."""
         shared = verbs.shared()
@@ -233,6 +236,6 @@ class Resolve:
 
         def run(out: Out, snapshot: Snapshot, baseline: StorageBaseline | None) -> int:
             del baseline
-            return show(out, snapshot) if batch is None else settle(out, snapshot, where_to, batch)
+            return show(out, snapshot) if batch is None else settle(out, snapshot, where_to, batch, name)
 
         return execute(shared, where_to, run)

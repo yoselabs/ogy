@@ -17,8 +17,10 @@ from ogy.events.bases import event_bases
 from ogy.events.history import extend_history
 from ogy.events.history_events import new_event, require
 from ogy.events.receipt_records import reviewed_area_members
+from ogy.events.speaker import person_name
 from ogy.review.receipts import ReceiptError, reviewed_under_lock
 from ogy.review.transitions import answer_transition
+from ogy.storage.git_reader import configured_user_name
 from ogy.storage.snapshot import Snapshot, working_copy_root
 from ogy.storage.storage_lock import BusyError
 from ogy.write.transactions import BatchPreview
@@ -131,6 +133,7 @@ def answer_batch(
     where: str = "unknown",
     by: str = "agent",
     delegated: str | None = None,
+    name: str | None = None,
     repository: Path | None = None,
 ) -> BatchPreview:
     """Reject any stale member before generating final events; publish all or none."""
@@ -139,6 +142,7 @@ def answer_batch(
         addresses = [choice.text("decision") for choice in selected]
         fills = {choice.text("decision"): record_data(choice.child("fills")) for choice in selected}
         root = working_copy_root(root, repository)
+        name = person_name(by, name, lambda: configured_user_name(root))
         with reviewed_under_lock(root, addresses, meaning, by=by, delegated=delegated, fills=fills, repository=repository) as (
             current,
             receipt,
@@ -152,6 +156,8 @@ def answer_batch(
                 content.update(retained)
             refuse_shared_targets(prepared)
             for _, data in prepared:
+                if name is not None:
+                    data["name"] = name  # before new_event, so the seal covers it
                 chained = replace(current, history=extend_history(current.history, events, {}))
                 bases = data.get("base", {})
                 completed = event_bases(chained, data, initializes=frozenset(bases) if isinstance(bases, dict) else frozenset())

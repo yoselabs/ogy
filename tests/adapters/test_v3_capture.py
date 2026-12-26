@@ -183,7 +183,7 @@ def assert_capture_handoff(root: Path, command: Callable[..., str], delegated: s
     """Both live answers survive reloading; built checks are clean and omissions explicit."""
     readback = command("show", "--view", "readback", str(root))
     assert "Recorded today: 2 answers, 0 with a note" in readback
-    assert "owner: decision/capture-grant -> allow" in readback
+    assert "ogy-test: decision/capture-grant -> allow" in readback
     assert "agent: decision/hold-policy -> short" in readback
     assert "said: Let the agent choose this holding period." in readback
     assert "said: Use three days for this capture." in readback

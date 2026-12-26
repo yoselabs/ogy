@@ -1,0 +1,111 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator session 2026-12-26
+by: owner
+before:
+  decision/every-entry-keeps-history: c02a23ac3901ce62800d74b744691b06d81f1a9c10857a29911df5c51a7c4c46
+after:
+  decision/every-entry-keeps-history: c02a23ac3901ce62800d74b744691b06d81f1a9c10857a29911df5c51a7c4c46
+choice:
+  decision: decision/every-entry-keeps-history
+  option: every-entry
+said: 'owner: ok to the rule that every record keeps a history'
+receipt:
+  cards:
+  - decision/same-answer-twice
+  - decision/every-entry-keeps-history
+  - decision/settle-each-change
+  targets: {}
+  effects:
+    decision/same-answer-twice#counts-once: 3d9a7443d31a9da9da03ea9853259c4259f6dc001badee42db539f4185b4e901
+    decision/same-answer-twice#settle-it: 6454779d53df125b5c7e30f74bf7e6296c39dde70611b09a436d5ede89132356
+    decision/every-entry-keeps-history#every-entry: 579209eff1b646c5ed811b09f7c873c86feb899b8006028e35688e999bd591ab
+    decision/every-entry-keeps-history#as-today: b16e15d843d411c405e76098454c60e6b3259236adcc91b60603b49af62cc420
+    decision/settle-each-change#each-change: 4632b07788ce201061bad7c82957cc0bec6411114728a04aab69fb1fe6029505
+    decision/settle-each-change#whole-side: 1eea4bfa95b3373579447b047e042232d15b90f0a115a657b17aea88ec7ab4f6
+  authority:
+    decision/same-answer-twice:
+      owner: owner
+      grants: {}
+    decision/every-entry-keeps-history:
+      owner: owner
+      grants: {}
+    decision/settle-each-change:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/same-answer-twice
+      lines:
+      - '"When two people gave one card the same answer without seeing each other, is that a clash?"'
+      - "  - \"No: the answer counts once, both people's answers stay in the history, and whoever merges is told.\" [proposed]"
+      - '  - "Yes: somebody settles it like any other clash before work goes on."'
+      - '  Why: "Nobody disagrees, so there is nothing to choose. Today the check fails on it."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/same-answer-twice'
+      - '  Common effects: none'
+      - "  Option counts-once: \"No: the answer counts once, both people's answers stay in the history, and whoever merges is told.\" [proposed]"
+      - '    Proposal: {"chose": "counts-once", "heard": "Two people picking the same option should not be treated as a clash.", "why": "Nobody disagrees, so there is nothing to choose. Today the check fails on it."}'
+      - "    Reviewed option: {\"id\": \"counts-once\", \"label\": \"No: the answer counts once, both people's answers stay in the history, and whoever merges is told.\"}"
+      - '    Additional effects: none'
+      - '  Option settle-it: "Yes: somebody settles it like any other clash before work goes on."'
+      - '    Reviewed option: {"id": "settle-it", "label": "Yes: somebody settles it like any other clash before work goes on."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/answers-that-never-met", "decision/unsettled-clash-blocks", "pain/agents-collide"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/every-entry-keeps-history
+      lines:
+      - '"Does every entry keep a history of its changes, or only the entries that an answer or a decision touches?"'
+      - '  - "Every entry keeps its history, so two people changing any entry apart are always noticed." [proposed]'
+      - '  - "As today: some entries keep none, and two changes to one of them stop in Git or merge unnoticed."'
+      - '  Why: "Without a history ogy cannot see that two people changed the entry. The cost is one more stored file for each change."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/every-entry-keeps-history'
+      - '  Common effects: none'
+      - '  Option every-entry: "Every entry keeps its history, so two people changing any entry apart are always noticed." [proposed]'
+      - '    Proposal: {"chose": "every-entry", "heard": "Every record should keep a history.", "why": "Without a history ogy cannot see that two people changed the entry. The cost is one more stored file for each change."}'
+      - '    Reviewed option: {"id": "every-entry", "label": "Every entry keeps its history, so two people changing any entry apart are always noticed."}'
+      - '    Additional effects: none'
+      - '  Option as-today: "As today: some entries keep none, and two changes to one of them stop in Git or merge unnoticed."'
+      - '    Reviewed option: {"id": "as-today", "label": "As today: some entries keep none, and two changes to one of them stop in Git or merge unnoticed."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/writer-retains-live-after-images", "decision/answers-that-never-met", "pain/agents-collide"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/settle-each-change
+      lines:
+      - '"When a clash is settled, does the person choose a whole side or each disputed change?"'
+      - '  - "Each disputed change, one question at a time, with every value and who wrote it; changes nobody disputes both stand." [proposed]'
+      - '  - "A whole side, as today: one line of history is kept and the other is set aside."'
+      - '  Why: "Keeping a whole side drops changes nobody disputed, so the command often refuses and sends the person back to Git."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/settle-each-change'
+      - '  Common effects: none'
+      - '  Option each-change: "Each disputed change, one question at a time, with every value and who wrote it; changes nobody disputes both stand." [proposed]'
+      - '    Proposal: {"chose": "each-change", "heard": "The example screens look right: both sides in plain words, one question for each disputed change.", "why": "Keeping a whole side drops changes nobody disputed, so the command often refuses and sends the person back to Git."}'
+      - '    Reviewed option: {"id": "each-change", "label": "Each disputed change, one question at a time, with every value and who wrote it; changes nobody disputes both stand."}'
+      - '    Additional effects: none'
+      - '  Option whole-side: "A whole side, as today: one line of history is kept and the other is set aside."'
+      - '    Reviewed option: {"id": "whole-side", "label": "A whole side, as today: one line of history is kept and the other is set aside."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/answers-that-never-met", "decision/resolve-discarded-line-touches-other-entry", "decision/resolve-history-fork", "decision/error-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: ced9a15ffe7c3c105ccdbf1206b6c8a7b1860be161d00b5ca1bfad367a352e65
+at: '2026-12-26T07:05:02.128396+00:00'
+binding: edea2a26c1afd18eb35de4a46f9285df025672933e07fbb9584c001bb635870a

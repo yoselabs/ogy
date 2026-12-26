@@ -9,7 +9,9 @@ from ogy.entries.model import Record, literal_data, record_data, same_literal
 from ogy.events.history import extend_history, validate_history
 from ogy.events.history_events import new_event, require
 from ogy.events.history_resolve import Pick, read_clash, settle
+from ogy.events.speaker import person_name
 from ogy.review.base_projection import require_current_bases
+from ogy.storage.git_reader import configured_user_name
 from ogy.storage.history_write import cited_by, history_documents
 from ogy.storage.publication_journal import ReloadRefusedError
 from ogy.storage.snapshot import Snapshot, entry_path, load_locked, working_copy_root
@@ -89,7 +91,9 @@ def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: P
     return BatchPreview(publish(root, changes, set(), verify), (), preview_only=False)
 
 
-def resolve_clash(root: Path, request: Value, *, repository: Path | None = None) -> tuple[BatchPreview, Mapping[str, Value]]:
+def resolve_clash(
+    root: Path, request: Value, *, name: str | None = None, repository: Path | None = None
+) -> tuple[BatchPreview, Mapping[str, Value]]:
     """Record the owner's choices and write the settled entries; a stale, partial or unsettleable request changes nothing."""
     try:
         seen, where, picks = require_owner(request)
@@ -102,6 +106,9 @@ def resolve_clash(root: Path, request: Value, *, repository: Path | None = None)
             require(seen == clash.fingerprint, "stale seen: the clash changed or was not shown; run ogy resolve and read it again")
             require(bool(clash.targets), "nothing to resolve")
             settlement = settle(clash, current.entries, picks, where=where)
+            if settlement.data is not None:  # who made it, as an answer records it; inside before new_event, so the seal covers it
+                person = person_name("owner", name, lambda: configured_user_name(root))
+                settlement.data["name"] = person
             return save(root, current, settlement, repository=repository), settlement.results
     except (ValueError, BusyError) as error:
         return refused(Snapshot(), str(error)), {}

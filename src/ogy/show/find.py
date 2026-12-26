@@ -13,6 +13,7 @@ from ogy.entries.model import record_data
 from ogy.entries.qualified_ids import entry_keys, part_address, retired_keys
 from ogy.entries.schema import IDENTITY
 from ogy.events.reservations import retirements, transitions
+from ogy.events.speaker import display_name
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -111,7 +112,7 @@ def earlier_wordings(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
         event = snapshot.history.events[key]
         what = f"retired {', '.join(gone)}" if part else "replaced"
         why = event.text("reason") or event.text("said") or event.text("note")
-        detail = f"{what} {event.text('at')} by {event.text('by')} ({event.text('operation')}): {why} (event {key})"
+        detail = f"{what} {event.text('at')} by {display_name(event)} ({event.text('operation')}): {why} (event {key})"
         hits.append(Hit("removed part" if part else "earlier", address, summary(old, words), detail))
     return hits
 
@@ -128,7 +129,7 @@ def search(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
         event = snapshot.history.events[key]
         why = event.text("reason") or event.text("said") or event.text("note")  # an answer explains itself by its paraphrase
         if matches(words, address, key, why, *sorted(parts_of(address, old)), *strings(old)):
-            detail = f"retired {event.text('at')} by {event.text('by')} ({event.text('operation')}): {why} (event {key})"
+            detail = f"retired {event.text('at')} by {display_name(event)} ({event.text('operation')}): {why} (event {key})"
             hits.append(Hit("removed", address, summary(old, words), detail))
     hits.extend(earlier_wordings(snapshot, words))
     state_of = answer_states(snapshot)
@@ -142,7 +143,7 @@ def search(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
             state = state_of(key).replace("superseded", "not effective")
             if event.text("condition") == "pending" and state != "pending":
                 state += "; condition: pending (superseded)"
-            detail = f"option {option} ({state}, {event.text('at')}, by {event.text('by')}, event {key})" + (
+            detail = f"option {option} ({state}, {event.text('at')}, by {display_name(event)}, event {key})" + (
                 f" note: {note}" if note else ""
             )
             hits.append(Hit("answer", decision, said, detail))

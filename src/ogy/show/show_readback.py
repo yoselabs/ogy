@@ -6,6 +6,7 @@ from datetime import UTC, date, datetime
 from typing import TYPE_CHECKING
 
 from ogy.effective.assignments import answer_states
+from ogy.events.speaker import display_name
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -25,7 +26,7 @@ def answer_lines(snapshot: Snapshot, key: str, event: Record, state_of: Callable
     state = state_of(key).replace("superseded", "not effective")
     choice = event.child("choice")
     lines = [
-        f"{event.text('at')} {event.text('by')}: {choice.text('decision')} -> {option_name(snapshot, event)} [{state}]",
+        f"{event.text('at')} {display_name(event)}: {choice.text('decision')} -> {option_name(snapshot, event)} [{state}]",
         f"  said: {event.text('said')}",
         f"  where: {event.text('where')}",
     ]

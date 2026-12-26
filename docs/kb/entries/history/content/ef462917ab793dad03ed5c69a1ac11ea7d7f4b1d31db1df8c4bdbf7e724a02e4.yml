@@ -1,0 +1,18 @@
+kind: decision
+id: settle-each-change
+area: writes
+says: When a clash is settled, does the person choose a whole side or each disputed change?
+because:
+- decision/answers-that-never-met
+- decision/resolve-discarded-line-touches-other-entry
+- decision/resolve-history-fork
+- decision/error-first
+options:
+- id: each-change
+  label: Each disputed change, one question at a time, with every value and who wrote it; changes nobody disputes both stand.
+- id: whole-side
+  label: 'A whole side, as today: one line of history is kept and the other is set aside.'
+proposal:
+  chose: each-change
+  why: Keeping a whole side drops changes nobody disputed, so the command often refuses and sends the person back to Git.
+  heard: 'The example screens look right: both sides in plain words, one question for each disputed change.'
