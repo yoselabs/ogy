@@ -71,7 +71,8 @@ def answer(
             repository=snapshot.repository,
         )
     except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
-        out.write(f"invalid answer: {error}\n")
+        hint = "; quote the date in --file" if "unsupported YAML value: date" in str(error) else ""
+        out.write(f"invalid answer: {error}{hint}\n")
         return 3
     print_findings(result.findings, out)
     if not result.can_save:

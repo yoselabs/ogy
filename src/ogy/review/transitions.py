@@ -79,7 +79,7 @@ def classified_effects(
 def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pending: bool = False) -> AnswerTransition:
     """Compute the card and activation result without adding history or permanent prescriptions."""
     waiting = [a for a in pending_answers(snapshot) if a.decision == decision]
-    require(len(waiting) <= 1, f"ambiguous pending answers: {decision}")
+    require(len(waiting) <= 1, f"ambiguous postponed answers: {decision}")
     predecessors = [a for a in effective_answers(snapshot) if a.decision == decision]
     require(len(predecessors) <= 1, f"ambiguous effective predecessor: {decision}")
     require(

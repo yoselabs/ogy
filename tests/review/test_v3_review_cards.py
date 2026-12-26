@@ -77,7 +77,7 @@ Local trust: history does not authenticate the speaker.
       Recorded interaction:
         at: "2026-12-14T12:00:00+00:00"
         base: {"parameter/hold": {"area": "shop", "id": "hold", "kind": "parameter", "unit": "days", "value": 5}}
-        binding: "d079c07ffd7ae7152d9214aa077daa873121410bea7b7dd33cfac1f37a8db730"
+        binding: "647d1d87706006606447a00b1e91a7d35f7ec56a3fc79b887aac712d5a7be8b6"
         by: "owner"
         choice: {"decision": "decision/hold", "option": "five"}
         condition: "effective"
@@ -85,8 +85,8 @@ Local trust: history does not authenticate the speaker.
         said: "Use the selected option."
         supersedes: []
         where: "unknown"
-      Receipt fingerprint: 73ba1faa14778fec159227812cead3452d28bf35884672d410c238570d26b9ea
-  Pending answers: none
+      Receipt fingerprint: 4cbff45c7fc36bf0604efbc1bcd2599d26c2537bd58ce8218b7ab31dec1acf5b
+  Postponed answers: none
   Authority: {"grants": {}, "owner": "owner"}
   Baselines (effective; switches restore displaced paths; independent fields stay unchanged):
     parameter/hold: {"area": "shop", "id": "hold", "kind": "parameter", "unit": "days", "value": 5}

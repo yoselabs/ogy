@@ -63,10 +63,10 @@ def test_first_pending_then_unconditional_closes_immutable_account(tmp_path, cla
     assert any(item.subject == f"decision/policy#postponed/{identity}" and item.labels == (Status.POSTPONED,) for item in listed)
     assert not any("#proposal/" in item.subject for item in listed)
     rendered = review_cards(snapshot, ["decision/policy"]).render()
-    for text in (identity, "Reminders must work first.", "Use the selected policy.", "Closes pending"):
+    for text in (identity, "Reminders must work first.", "Use the selected policy.", "on unconditional choice.", "postponed until "):
         assert text in rendered
-    assert "[pending]" in readback_view(snapshot)
-    assert "pending" in search(snapshot, (identity,))[0].detail
+    assert "[postponed until " in readback_view(snapshot)
+    assert "postponed" in search(snapshot, (identity,))[0].detail
     before = files(root)
     result = choose(root, clarification, seen=stale)
     assert not result.can_save
@@ -86,7 +86,7 @@ def test_first_pending_then_unconditional_closes_immutable_account(tmp_path, cla
     assert closed.text("condition") == "pending"
     assert "not effective" in search(snapshot, (identity,))[0].detail
     assert "[not effective]" in readback_view(snapshot)
-    assert "condition: pending" in readback_view(snapshot)
+    assert "(superseded)" in readback_view(snapshot)
     assert "Reminders must work first." in readback_view(snapshot)
 
 
@@ -323,7 +323,7 @@ def test_independent_pending_accounts_survive_another_decision_clarification(tmp
     assert f"decision/other#postponed/{other}" in waiting
     assert f"decision/policy#postponed/{first}" not in waiting
     assert "not effective" in search(snapshot, (first,))[0].detail
-    assert "pending" in search(snapshot, (other,))[0].detail
+    assert "postponed" in search(snapshot, (other,))[0].detail
 
 
 def test_pending_fill_can_wait_but_effective_choice_requires_resolution(tmp_path):
@@ -373,7 +373,7 @@ def test_fresh_shop_cli_conditional_answer_and_unconditional_clarification(captu
         assert f"value: {value}" in command("show", "parameter/hold", str(root))
     readback = command("show", "--view", "readback", str(root))
     assert "Recorded today: 4 answers, 1 with a note" in readback
-    assert "condition: pending (superseded)" in readback
+    assert "postponed until " in readback and " (superseded)" in readback
     assert "Reminders must work first." in readback
     assert "#postponed/" not in command("check", str(root))
 
@@ -416,7 +416,7 @@ def test_until_its_date_a_postponed_card_is_only_listed_and_then_asked_again(roo
     (item,) = rows(root)
     assert item.labels == (Status.POSTPONED,)
     assert item.note == "until 2030-03-06T00:00:00+00:00"
-    assert "| agreed by: Ada (pending)" in item.line(load(root))
+    assert "| agreed by: Ada (postponed until 2030-03-06T00:00:00+00:00)" in item.line(load(root))
     assert "decision/policy" not in review_selection(load(root))
     capsys.readouterr()
     assert run(["check", str(root)]) == 0
@@ -455,6 +455,10 @@ def test_a_card_postponed_again_keeps_both_postponements_in_history(root, clock)
         ("2030-03-04T12:00:00+00:00", "is not after now"),
         ("2030-03-06T12:00:01Z", "more than two days after now"),
         ("2030-03-07", "more than two days after now"),
+        ("20300305", "not a date or time"),
+        ("2030-W10-2", "not a date or time"),
+        ("2030-03-05T24:00", "not a date or time"),
+        ("2030-02-30", "not a date or time"),
     ],
 )
 def test_a_postponement_without_an_acceptable_date_is_refused_with_the_reason(root, until, reason):
@@ -516,3 +520,12 @@ def test_check_of_a_base_without_postponed_cards_does_not_depend_on_the_day(root
         assert run(["check", str(root)]) == 0
         outputs.append(capsys.readouterr().out)
     assert outputs[0] == outputs[1]
+
+
+def test_an_unquoted_date_in_a_batch_file_is_refused_and_says_to_quote_it(root, capsys):
+    batch = root.parent / "choices.yml"
+    batch.write_text("- decision: decision/policy\n  option: three\n  until: 2030-03-05\n", encoding="utf-8")
+    meaning = review_cards(load(root), ["decision/policy"]).fingerprint
+    capsys.readouterr()
+    assert run(["answer", str(root), "--file", str(batch), "--seen", meaning, "--said", "x", "--by", "owner"]) == 3
+    assert "quote the date in --file" in capsys.readouterr().err

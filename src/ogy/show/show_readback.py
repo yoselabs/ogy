@@ -24,7 +24,7 @@ def option_name(snapshot: Snapshot, event: Record) -> str:
 
 
 def answer_lines(snapshot: Snapshot, key: str, event: Record, state_of: Callable[[str], str]) -> list[str]:
-    state = state_of(key).replace("superseded", "not effective")
+    state = state_of(key).replace("superseded", "not effective").replace("pending", postponement.postponed_words(event))
     choice = event.child("choice")
     lines = [
         f"{event.text('at')} {display_name(event)}: {choice.text('decision')} -> {option_name(snapshot, event)} [{state}]",
@@ -36,7 +36,7 @@ def answer_lines(snapshot: Snapshot, key: str, event: Record, state_of: Callable
     if event.text("note"):
         lines.append(f"  note: {event.text('note')}")
     if event.text("condition") == "pending" and state_of(key) != "pending":
-        lines.append("  condition: pending (superseded)")
+        lines.append(f"  {postponement.postponed_words(event)} (superseded)")
     return [*lines, f"  event: {key}"]
 
 

@@ -11,6 +11,7 @@ from ogy.check.reasons import constitutional
 from ogy.effective.agreement import agreement_text
 from ogy.effective.assignments import effective_answers, pending_answers
 from ogy.effective.links import Finding
+from ogy.effective.postponement import postponed_words
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import record_data
 from ogy.entries.rules import Rule
@@ -44,7 +45,8 @@ def context_text(snapshot: Snapshot, work_line: str) -> str:
     for answer in effective_answers(snapshot):
         chosen.setdefault(answer.decision, []).append(answer.option.text("label") or answer.option.text("id"))
     for answer in pending_answers(snapshot):
-        chosen.setdefault(answer.decision, []).append("pending: " + (answer.option.text("label") or answer.option.text("id")))
+        words = postponed_words(snapshot.history.events.get(answer.id))
+        chosen.setdefault(answer.decision, []).append(f"{words}: {answer.option.text('label') or answer.option.text('id')}")
     principles = [
         f"{name}: {item.text('says')} ({'; '.join(sorted(chosen[name])) if name in chosen else 'unanswered'};"
         f" agreed by {agreement_text(snapshot, name)})"
