@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     from ogy.events.history_losses import Change
 
 SETTLED = frozenset({"put", "convert", "resolve", "answer"})  # a withdrawal or a move on a discarded line is not set aside here
+WAY_OUT = "Undo the merge in Git and make the change again on top; nothing was changed"
 
 
 class Lines:
@@ -47,16 +48,16 @@ def refuse_discarded(lines: Lines, connected: set[str], target: str) -> None:
         operation = event.text("operation")
         require(
             operation in SETTLED,
-            f"cannot resolve {target}: the discarded line holds {operation} event {key};"
-            " only put, convert, answer and resolve events are set aside",
+            f"cannot resolve {target}: the side that would be set aside removed, moved or withdrew something ({operation} {key},"
+            f" made in {event.text('where')}), and resolve cannot take that back yet. {WAY_OUT}",
         )
         # A target an event only restates (the card of an answer) is not changed by setting that event aside.
         before, after = event.child("before").data, event.child("after").data
         extra = {name for name, ref in before.items() if not same_literal(ref, after[name])} - connected
         require(
             not extra,
-            f"cannot resolve {target}: discarded event {key} also changes {', '.join(sorted(extra))}, which no fork joins;"
-            " what the owner wants for that change is not decided",
+            f"cannot resolve {target}: the side that would be set aside also changed {', '.join(sorted(extra))}, which is not part of"
+            f" this clash (event {key}), and resolve cannot take that change back yet. {WAY_OUT}",
         )
     delegating = {key for key, event in events.items() if event.has("delegated") and event.text("delegated") in lines.discarded}
     require(
@@ -119,6 +120,43 @@ def refuse_losses(
     )
 
 
+def joined(forks: Mapping[str, tuple[str, ...]], target: str) -> list[str]:
+    """The forked entries that share events with `target`'s, directly or through one another."""
+    found, events = {target}, set(forks[target])
+    while more := {name for name, keys in forks.items() if name not in found and events & set(keys)}:
+        found |= more
+        events.update(*(forks[name] for name in more))
+    return sorted(found)
+
+
+def settled_with(forks: Mapping[str, tuple[str, ...]], target: str) -> list[str]:
+    """What one resolve of `target` settles. A joined fork that shows every other one is resolved first; where none does, each
+    would send the owner to the next, so they settle together."""
+    connected = joined(forks, target)
+    every = set().union(*(forks[name] for name in connected))
+    if any(not set(forks[name]) <= set(forks[target]) for name in connected):
+        wider = [name for name in connected if set(forks[name]) == every]
+        require(
+            not wider,
+            f"cannot resolve {target}: it is joined to {', '.join(wider)}, whose fork shows events not shown with it; resolve"
+            f" {wider[0] if wider else target} first",
+        )
+    return connected
+
+
+def require_common_tip(leading: Mapping[str, set[str]], target: str, keep: str) -> None:
+    """One choice keeps one line everywhere: it must be a competing tip of every entry settled with `target`."""
+    require(keep in leading[target], f"--keep must name one of the competing tips of {target}: {', '.join(sorted(leading[target]))}")
+    missing = sorted(name for name, tips in leading.items() if keep not in tips)
+    common = sorted(set.intersection(*leading.values()))
+    choice = f"Keep {' or '.join(common)}; to keep that side instead, u" if common else "No one side covers them all. U"
+    require(
+        not missing,
+        f"cannot resolve {target} by keeping {keep}: that side took no part in the clash on {', '.join(missing)}, which settles"
+        f" together with it. {choice}{WAY_OUT[1:]}",
+    )
+
+
 def plan_resolve(
     events: Mapping[str, Record],
     entries: Mapping[str, Record],
@@ -135,17 +173,12 @@ def plan_resolve(
     """The resolve event for one fork and every target it connects, or the reason it cannot be made; nothing is written here."""
     require(target in forks, f"no history fork for {target}")
     require(seen == fork_seen(target, forks[target]), f"stale --seen: the fork of {target} changed or was not shown; read it again")
-    shown = set(forks[target])
-    connected = sorted(name for name, keys in forks.items() if shown & set(keys))
+    connected = settled_with(forks, target)
     parents = order(events)
     leading = {name: tips_of(set(forks[name]), parents) for name in connected}
     for name in connected:
-        require(
-            set(forks[name]) <= shown,
-            f"cannot resolve {target}: it is joined to {name}, whose fork shows events not shown with it; resolve {name} first",
-        )
         require(len(leading[name]) >= 2, f"cannot resolve {name}: its fork is not a split of the chain (events {', '.join(forks[name])})")
-        require(keep in leading[name], f"--keep must name one of the competing tips of {name}: {', '.join(sorted(leading[name]))}")
+    require_common_tip(leading, target, keep)
     tips = sorted(set().union(*leading.values()))
     lines = Lines(events, tips, keep)
     refuse_discarded(lines, set(connected), target)

@@ -159,5 +159,5 @@ def test_images_that_differ_load_as_a_fork_resolve_cannot_yet_settle(tmp_path):
     saved = contents(root)
     result = resolve(root, DECISION, keep)
     assert not result.can_save
-    assert "which no fork joins" in result.findings[0].text
+    assert "is not part of this clash" in result.findings[0].text and "Undo the merge in Git" in result.findings[0].text
     assert contents(root) == saved

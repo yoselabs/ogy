@@ -164,6 +164,7 @@ def every_accepted_resolve_loses_nothing_unasked(repo, sides, story, capsys):
     """Try every event of every fork: an accepted resolve keeps each edited field, unless the other side disputed it, and names
     each answer it set aside."""
     forked = load(repo / "entries")
+    accepted = []
     for number, (target, key) in enumerate((target, key) for target, keys in forked.forks.items() for key in keys):
         copy = repo.parent / f"{repo.name}-{number}"
         copytree(repo, copy)
@@ -173,6 +174,7 @@ def every_accepted_resolve_loses_nothing_unasked(repo, sides, story, capsys):
         if run(args) != 0:
             capsys.readouterr()
             continue
+        accepted.append((target, key))
         output = capsys.readouterr().out
         after = load(root)
         assert not after.errors, f"{story}: resolved {key} into errors: {after.errors}"
@@ -187,7 +189,90 @@ def every_accepted_resolve_loses_nothing_unasked(repo, sides, story, capsys):
             gone = after.history.events[name]
             if gone.text("operation") == "answer":
                 assert gone.child("choice").text("decision") in output, f"{story}: an answer set aside is not named"
+    return accepted
 
 
 def superseded(snapshot) -> set[str]:
     return {edge.text("event") for event in snapshot.history.events.values() for edge in event.records("supersedes")}
+
+
+def merge_taking_ours(repo, other):
+    """Git's merge, with this side's files where its line merge stops."""
+    try:
+        run_git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "merge", "--no-edit", "-q", other, ambient=os.environ)
+    except Exception:  # noqa: BLE001 - a Git text conflict
+        run_git(repo, "checkout", "-q", "--ours", "--", "entries", ambient=os.environ)
+        commit_any(repo, "ours")
+
+
+def settle(root, target, key, capsys) -> str | None:
+    """The output of an accepted resolve, or None when it is refused."""
+    seen = fork_seen(target, load(root).forks[target])
+    code = run(["resolve", str(root), target, "--keep", key, "--seen", seen, "--said", "Keep it.", "--by", "owner"])
+    output = capsys.readouterr().out
+    return output if code == 0 else None
+
+
+def names_every_change(repo, before_answers, story, capsys):
+    """Try every event of every fork: what an accepted resolve changes in the entries, and each answer it unseats, is printed."""
+    forked = load(repo / "entries")
+    was = state(repo / "entries")
+    for number, (target, key) in enumerate((target, key) for target, keys in forked.forks.items() for key in keys):
+        copy = repo.parent / f"{repo.name}-again-{number}"
+        copytree(repo, copy)
+        root = copy / "entries"
+        output = settle(root, target, key, capsys)
+        if output is None:
+            continue
+        after = load(root)
+        assert not after.errors, f"{story}: resolved {key} into errors: {after.errors}"
+        now = state(root)
+        for address, path in {field for field in was.keys() | now.keys() if was.get(field) != now.get(field)}:
+            assert f"{address} {'.'.join(path)}:" in output, f"{story}: keep {key} changed {address} {path} unnamed\n{output}"
+        settled = set().union(
+            *(set(event.child("resolve").strings("targets")) for k, event in after.history.events.items() if k not in forked.history.events)
+        )
+        standing = {answer.id for answer in effective_answers(after)}
+        for name, decision in before_answers:
+            if name not in standing and decision in settled:
+                assert decision in output, f"{story}: keep {key} unseated an answer to {decision} unnamed\n{output}"
+
+
+def answers_in_force(root) -> set[tuple[str, str]]:
+    return {(answer.id, answer.decision) for answer in effective_answers(load(root))}
+
+
+@pytest.mark.parametrize("seed", range(int(os.environ.get("OGY_SETTLEMENT_SEEDS", "12"))))
+def test_rival_settlements_and_a_third_branch_lose_nothing_unnamed(tmp_path, seed, capsys):
+    rng = random.Random(seed)  # noqa: S311 - a reproducible story, not a secret
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    root = base(repo)
+    story = f"seed {seed}: alice {side(repo, 'alice', rng)[2]} bob {side(repo, 'bob', rng)[2]} carol {side(repo, 'carol', rng)[2]}"
+    run_git(repo, "checkout", "-q", "alice", ambient=os.environ)
+    merge_taking_ours(repo, "bob")
+    merged = load(root)
+    if merged.errors:
+        return
+    keys = [(target, key) for target, found in merged.forks.items() for key in found]
+    rng.shuffle(keys)
+    run_git(repo, "branch", "-q", "unsettled", ambient=os.environ)
+    settled = []
+    for name in ("one", "two"):
+        run_git(repo, "checkout", "-q", "-B", name, "unsettled", ambient=os.environ)
+        while keys:
+            target, key = keys.pop()
+            if settle(root, target, key, capsys) is not None:
+                commit_any(repo, name)
+                settled.append(name)
+                break
+    before = set()
+    for name in settled:
+        run_git(repo, "checkout", "-q", name, ambient=os.environ)
+        before |= answers_in_force(root)
+    run_git(repo, "checkout", "-q", settled[0] if settled else "unsettled", ambient=os.environ)
+    for other in (*settled[1:], "carol"):
+        merge_taking_ours(repo, other)
+    joined = load(root)
+    if not joined.errors and joined.forks:
+        names_every_change(repo, before, story, capsys)

@@ -7,6 +7,7 @@ import json
 from typing import TYPE_CHECKING, NamedTuple
 
 from ogy.entries.fields import Path, changed_values, prescribed_fields, same_field_changed
+from ogy.entries.model import record_data
 from ogy.entries.values import Unresolved, Value, is_missing, same_literal
 from ogy.events.history_chain import ancestry
 from ogy.events.set_aside import order
@@ -89,3 +90,18 @@ def undisputed(events: Mapping[str, Record], changes: list[Change], keep: str, *
         return False
 
     return [change for change in changes if events[change.key].text("operation") != "answer" and not disputed(change)]
+
+
+def rewritten(before: Mapping[str, Record], after: Mapping[str, Record], targets: list[str]) -> list[Change]:
+    """Each field of `targets` whose value in the file the resolve changed."""
+    found = []
+    for target in targets:
+        old, new = (record_data(side[target]) if target in side else Unresolved.MISSING for side in (before, after))
+        changes = changed_values(old, new)
+        held = dict(prescribed_fields(old))
+        found.extend(
+            Change(target, path, held.get(path, Unresolved.MISSING), value, "")
+            for path, value in sorted(changes.items())
+            if not (value == {} and any(other != path and other[: len(path)] == path for other in changes))
+        )
+    return found
