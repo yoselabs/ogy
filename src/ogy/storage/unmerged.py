@@ -24,7 +24,7 @@ if TYPE_CHECKING:
     from ogy.entries.model import Value
     from ogy.events.history import History
 
-BY_HAND = "settle that file by hand, then git add it, or git rm it"
+BY_HAND = "settle that file by hand, then git add it"
 
 
 def unmerged_in(root: Path) -> frozenset[Path]:
@@ -60,6 +60,12 @@ def cannot_settle(path: Path, operation: str, met: str) -> str:
     )
 
 
+def history_line(root: Path, path: Path) -> str:
+    operation = one_side(root, path)[0]
+    way = BY_HAND if operation is None else f"`git {operation} --abort` puts the base back as it was before the {operation}"
+    return f"Git left {path} unmerged, a history file, which is written once and never edited: {way}"
+
+
 def unmerged_causes(root: Path) -> list[str]:
     """Why a base could not be read at all, when the reason is a file Git left unmerged. `base.yml` alone, else the history files,
     else the entries removed or created on one side: each is what to do before anything else can be read."""
@@ -69,7 +75,7 @@ def unmerged_causes(root: Path) -> list[str]:
         return [f"Git left {base} unmerged: settle it by hand, then git add it; ogy reads the rest of the base after that"]
     history = sorted(path for path in unmerged if path.is_relative_to(root / HISTORY_DIRECTORY))
     if history:
-        return [f"Git left {path} unmerged, a history file: {BY_HAND}" for path in history]
+        return [history_line(root, path) for path in history]
     causes = []
     for path in sorted(path for path in unmerged if path.is_relative_to(root)):
         operation, met = one_side(root, path)

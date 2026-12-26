@@ -183,10 +183,10 @@ def publish(
             validate_destinations(root, {path})
             path.unlink()
         reloaded = verify()
-        if index is not None:
-            stage(index, written)  # last: a refusal here still takes every file back
         validate_destinations(root, {Path(temporary.name) for temporary in created.temporaries})
         created.cleanup()
+        if index is not None:
+            stage(index, written)  # last: nothing after it can fail, and a refusal here still takes every file back
     except BaseException as error:
         notices = rollback(root, mutable, missing, error, created)
         if notices:

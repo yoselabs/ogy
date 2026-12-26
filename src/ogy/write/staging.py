@@ -24,6 +24,7 @@ from ogy.storage.publication_journal import ReloadRefusedError
 if TYPE_CHECKING:
     from collections.abc import Sequence
     from pathlib import Path
+    from typing import NoReturn
 
 
 class Stage(Enum):
@@ -31,7 +32,7 @@ class Stage(Enum):
     WHILE_STOPPED = "while stopped"
 
 
-def refuse(reason: str) -> None:
+def refuse(reason: str) -> NoReturn:
     message = f"{reason}; nothing was written"
     raise ReloadRefusedError(message)
 

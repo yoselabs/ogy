@@ -275,7 +275,8 @@ def lock_held(repo):
 
 
 def events_ignored(repo):
-    (repo / ".git" / "info" / "exclude").write_text("entries/history/events/*\n")
+    exclude = repo / ".git" / "info" / "exclude"
+    exclude.write_text(exclude.read_text() + "entries/history/events/*\n")
 
 
 def adding_fails(repo):
@@ -285,15 +286,11 @@ def adding_fails(repo):
 
 
 def removed_obstacles(repo):
-    for left in ("index.lock", "info/exclude"):
-        (repo / ".git" / left).unlink(missing_ok=True)
+    (repo / ".git" / "index.lock").unlink(missing_ok=True)
+    exclude = repo / ".git" / "info" / "exclude"
+    exclude.write_text(exclude.read_text().replace("entries/history/events/*\n", ""))
     for folder in [repo / ".git" / "objects", *(repo / ".git" / "objects").iterdir()]:
         folder.chmod(0o755)
-
-
-def clean(repo) -> bool:
-    """Nothing of the merge or of ogy is left; the server entry some reads add is not theirs."""
-    return not [line for line in status(repo) if ".mcp.json" not in line]
 
 
 def held(repo) -> tuple:
@@ -316,10 +313,10 @@ def test_a_settlement_that_cannot_be_staged_leaves_nothing_behind(shop, obstacle
     removed_obstacles(shop)
     after = held(shop)
     assert after[0] == before[0]
-    assert sorted(line for line in set(after[1]) ^ set(before[1]) if ".mcp.json" not in line) == []
+    assert after[1] == before[1]
     (shop / "choices.json").unlink()
     git(shop, "merge", "--abort")
-    assert said_by(["check", str(root)], capsys)[0] == 0 and clean(shop)
+    assert said_by(["check", str(root)], capsys)[0] == 0 and not status(shop)
 
 
 def test_what_is_written_after_the_settlement_leaves_with_an_abandoned_merge(shop, capsys):
@@ -411,6 +408,9 @@ def test_an_unmerged_base_yml_is_named_first_and_alone(shop, capsys):
     code, out = said_by(["check", str(root), "--repo", str(shop)], capsys)
     assert code == 3 and str(shop / "base.yml") in out.splitlines()[0], out
     assert f"{HOLD}.yml" not in out, out
+    (shop / "base.yml").write_text("format: ogy-v3\nconstitution: area/one\n")
+    git(shop, "add", "base.yml")
+    assert "history forks" in said_by(["check", str(root), "--repo", str(shop)], capsys)[1]
 
 
 def test_an_unmerged_history_file_is_named_as_unmerged(shop, capsys):
@@ -420,6 +420,10 @@ def test_an_unmerged_history_file_is_named_as_unmerged(shop, capsys):
     code, out = said_by(["check", str(root)], capsys)
     assert code == 3 and f"Git left {shop / event} unmerged, a history file" in out.splitlines()[0], out
     assert f"{HOLD}.yml" not in out, out
+    assert "`git merge --abort`" in out and "git rm" not in out, out
+    git(shop, "merge", "--abort")
+    git(shop, "reset", "-q", "--hard", "HEAD~1")
+    assert said_by(["check", str(root)], capsys)[0] == 0
 
 
 def limit_card(shop):

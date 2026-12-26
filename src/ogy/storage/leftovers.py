@@ -16,13 +16,17 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
     from pathlib import Path
 
-    from ogy.entries.model import Record, Value
+    from ogy.entries.model import Record
 
 
-def links(event: Value) -> tuple[set[str], set[str]]:
+def links(event: object) -> tuple[set[str], set[str]]:
     """The events an event follows and the versions it cites."""
     record = event if isinstance(event, dict) else {}
-    follows = {str(item.get("event")) for name in ("follows", "supersedes") for item in (record.get(name) or []) if isinstance(item, dict)}
+    follows: set[str] = set()
+    for name in ("follows", "supersedes"):
+        items = record.get(name)
+        if isinstance(items, list):
+            follows |= {str(item.get("event")) for item in items if isinstance(item, dict)}
     sides = (record.get("before"), record.get("after"))
     cited = {ref for side in sides if isinstance(side, dict) for ref in side.values() if isinstance(ref, str)}
     return follows, cited
