@@ -7,6 +7,7 @@ from typing import cast
 from ogy.entries.model import EffectiveAnswer, Record, Supersession, Value
 from ogy.entries.records import thaw_value
 from ogy.events.history_events import references, require
+from ogy.events.history_moves import withdrawn_with_content
 lazy from ogy.events.history import History
 
 
@@ -67,8 +68,11 @@ def require_only_set_changes(history: History, event: Record, effects: object, a
     sets = effects if isinstance(effects, dict) else {}
     supersedes = event.records("supersedes")
     allowed = {*sets, event.child("choice").text("decision"), *(item.text("target") for item in supersedes)}
+    freed = cast("frozenset[str] | None", history.memo.get("freed"))
+    if freed is None:  # one pass over the events, not one per answer
+        freed = history.memo["freed"] = withdrawn_with_content(history.stored_events)
     for target in sorted({*before, *after}):
-        if target not in entries and target not in sets:
+        if (target not in entries or target in freed) and target not in sets:
             continue  # a set rule withdrawn later left the option's sets; the history keeps what the answer then changed
         changed = before.get(target) != after.get(target)
         require(not changed or target in allowed, f"answer changes more than its option sets: {target}")

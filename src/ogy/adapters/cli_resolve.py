@@ -47,18 +47,31 @@ def asks(snapshot: Snapshot, choice: Choice) -> str:
     if choice.path == CARD:
         entry = snapshot.entries.get(choice.target)
         return f"{choice.target}: {entry.text('says') if entry is not None else 'which answer counts?'}"
-    return f"{choice.target} {'.'.join(choice.path) or '(the whole entry)'}"
+    return f"{choice.target} {'.'.join(choice.path)}" if choice.path else f"{choice.target}: keep the entry or remove it?"
+
+
+def whole_label(snapshot: Snapshot, option: Option) -> str:
+    """One way to have or not have an entry: "keep it as Bob changed it", "remove it as Alice did", "as before"."""
+    gone = is_missing(option.value)
+    if option.as_before:
+        return "as before: no such entry" if gone else "as before"
+    names = " and ".join(dict.fromkeys(display_name(snapshot.history.events[key]) for key in option.events))
+    return f"remove the entry as {names} did" if gone else f"keep the entry as {names} changed it"
 
 
 def label(snapshot: Snapshot, choice: Choice, option: Option) -> str:
+    if not choice.path:
+        return whole_label(snapshot, option)
     if option.as_before:
         if choice.when:
             return f"goes back to {text(option.value)}"
         return "as before: " + ("no answer, the question is open" if choice.path == CARD else text(option.value))
     if option.stays:
         return f"stays {text(option.value)}"
-    if choice.path != CARD:
-        return text(option.value)
+    return text(option.value) if choice.path != CARD else answer_label(snapshot, option)
+
+
+def answer_label(snapshot: Snapshot, option: Option) -> str:
     event = snapshot.history.events[option.events[0]]
     if not event.child("choice").text("option"):
         return postponed(event)

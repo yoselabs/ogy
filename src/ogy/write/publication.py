@@ -6,7 +6,6 @@ import tempfile
 from typing import TYPE_CHECKING
 lazy from pathlib import Path
 
-import any_yaml
 from atomic_io import atomic_replace_bytes, atomic_write_bytes
 from content_digest import digest_bytes
 
@@ -15,6 +14,7 @@ from ogy.check.src_inspection import work_tree
 from ogy.effective.assignments import prescriptions
 from ogy.entries.model import Value, literal_data, record_data, same_literal
 from ogy.events.history import validate_history
+from ogy.storage.documents import document_bytes
 from ogy.storage.history_write import history_documents
 from ogy.storage.part_ids import identity_registry, normalize_allocations
 from ogy.storage.path_inspection import refuse_legacy
@@ -121,7 +121,7 @@ def stage_candidate(root: Path, changes: dict[Path, Value], removed: set[Path], 
         for path in unchanged:
             atomic_write_bytes(staging / path.relative_to(owner), path.read_bytes())
         for path, value in changes.items():
-            any_yaml.replace(staging / path.relative_to(owner), value)
+            atomic_replace_bytes(staging / path.relative_to(owner), document_bytes(path, value))
         reload_candidate(staged_root, candidate, findings)
         cleanup.cleanup()
     except BaseException as error:
@@ -147,7 +147,7 @@ def publish(
     # Inspect observed documents before filtering; absence is never an unchanged file.
     required = removed | (required or set())
     before = {path: before_image(path, required=path in required) for path in sorted((paths | required) - immutable)}
-    serialized = {path: any_yaml.dump(value).encode("utf-8") for path, value in changes.items() if path not in immutable}
+    serialized = {path: document_bytes(path, value) for path, value in changes.items() if path not in immutable}
     serialized = {path: data for path, data in serialized.items() if (saved := before[path]) is None or saved[0] != data}
     mutable = {
         path: UndoImage(before[path], digest_bytes(serialized[path], length=64) if path in serialized else None)

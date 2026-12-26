@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, cast
 
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Record, literal_data, record_data, same_literal
+from ogy.entries.values import is_missing
 from ogy.events.history import extend_history, validate_history
 from ogy.events.history_events import new_event, require
 from ogy.events.history_resolve import Pick, read_clash, settle
@@ -61,16 +62,18 @@ def require_owner(request: Value) -> tuple[str, str, dict[str, Pick]]:
 
 def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: Path | None) -> BatchPreview:
     targets = set(settlement.results)
+    kept = {name: value for name, value in settlement.results.items() if not is_missing(value)}
+    gone = targets - kept.keys()
     entries = {
-        **current.entries,
-        **{name: Record(cast("dict[str, Value]", value), readonly=True) for name, value in settlement.results.items()},
+        **{name: entry for name, entry in current.entries.items() if name not in gone},
+        **{name: Record(cast("dict[str, Value]", value), readonly=True) for name, value in kept.items()},
     }
     history = current.history
     if settlement.data is not None:
         identity, event = new_event(settlement.data)
         # A cited version that only the live file holds (a merged one) is filed before the file is written over.
         cited = {ref for _, ref in cited_by({**history.events, identity: event})}
-        versions = [*settlement.results.values(), *(record_data(current.entries[name]) for name in targets if name in current.entries)]
+        versions = [*kept.values(), *(record_data(current.entries[name]) for name in targets if name in current.entries)]
         content: dict[str, Value] = {fingerprint(value): value for value in versions if fingerprint(value) in cited}
         history = extend_history(history, {identity: record_data(event)}, content)
     forks: dict[str, tuple[str, ...]] = {}
@@ -79,7 +82,7 @@ def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: P
     changes = history_documents(root, history)
     changes |= {
         entry_path(root, name): literal_data(value)
-        for name, value in settlement.results.items()
+        for name, value in kept.items()
         if name not in current.entries or not same_literal(value, record_data(current.entries[name]))
     }
 
@@ -91,7 +94,8 @@ def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: P
         require_current_bases(reloaded, targets)
         return reloaded
 
-    return BatchPreview(publish(root, changes, set(), verify), (), preview_only=False)
+    removed = {entry_path(root, name) for name in gone & current.entries.keys()}
+    return BatchPreview(publish(root, changes, removed, verify), (), preview_only=False)
 
 
 def resolve_clash(

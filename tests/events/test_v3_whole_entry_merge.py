@@ -1,0 +1,142 @@
+"""One branch creates, removes, moves or renames an entry, or changes the answer that does; the other writes it: after a clean
+Git merge the base opens, the clash is asked, and every choice settles it, also with a third branch and a later change of answer."""
+
+from __future__ import annotations
+
+import os
+import random
+from shutil import copytree
+
+import pytest
+from git_porcelain import run_git
+from tests.conftest import commit, init_repo
+from tests.events import whole
+from tests.events.settling import branch, clash, commit_all, paths, settle
+
+from ogy.adapters.cli import run
+from ogy.effective.assignments import effective_answers
+from ogy.entries.values import is_missing
+from ogy.events.history_writes import CARD
+from ogy.storage.snapshot import load
+
+PAIRS = list(whole.pairs())
+
+
+def built(tmp_path, first, left, right, third):
+    """A repository with the base on `main` and one branch per operation."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    init_repo(repo)
+    (repo / "entries").mkdir()
+    whole.base(repo / "entries")
+    for operation in first:
+        operation(repo / "entries")
+    commit(repo, "base")
+    for name, operation in (("a", left), ("b", right), ("c", third)):
+        branch(repo, name, operation)
+    return repo
+
+
+def merged(repo, into: str, other: str) -> bool:
+    """A clean Git merge; a conflict is undone and reported (an unfinished merge is not about whole entries)."""
+    run_git(repo, "checkout", "-q", into, ambient=os.environ)
+    try:
+        run_git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "merge", "--no-edit", "-q", other, ambient=os.environ)
+    except Exception:  # noqa: BLE001 - a Git text conflict
+        run_git(repo, "merge", "--abort", ambient=os.environ)
+        return False
+    return True
+
+
+def opened(repo, story, capsys):
+    """The base loads, `check` is red exactly when something is asked or not written."""
+    snapshot = load(repo / "entries")
+    assert not snapshot.errors, f"{story}: does not open: {[error.text for error in snapshot.errors]}"
+    code = run(["check", str(repo / "entries")])
+    output = capsys.readouterr().out
+    assert code == (1 if snapshot.forks else 0), f"{story}: check {code}: {output}"
+    return snapshot
+
+
+def resolved(repo, picks, story):
+    """A complete set of offered options is accepted, leaves nothing open, and an entry is absent exactly where that was chosen."""
+    root = repo / "entries"
+    found = clash(root)
+    result = settle(root, picks)
+    assert result.can_save, f"{story}: {picks} refused: {[finding.text for finding in result.findings]}"
+    after = load(root)
+    assert not after.errors and not after.forks, f"{story}: {picks}: {[error.text for error in after.errors]} {dict(after.forks)}"
+    for choice in found.choices:
+        if not choice.path and choice.id in picks and choice.target.startswith("term/"):
+            removed = is_missing(choice.option(picks[choice.id]).value)
+            assert (choice.target not in after.entries) == removed, f"{story}: {picks}: {choice.target} against the choice"
+    cards = [answer.decision for answer in effective_answers(after)]
+    assert len(cards) == len(set(cards)), f"{story}: {picks}: two answers to one card"
+    commit_all(repo, "settled")
+
+
+def reading(repo):
+    """What is asked, as data, to compare two merge orders."""
+    found = clash(repo / "entries")
+    return sorted(
+        (choice.target, choice.path, sorted((repr(option.value), sorted(option.events)) for _, option in choice.options))
+        for choice in found.choices
+        if choice.path != CARD or not choice.tied
+    )
+
+
+def every_retired_entry_is_readable(repo, story):
+    """What was removed keeps its last text in the history."""
+    snapshot = load(repo / "entries")
+    for event in snapshot.history.events.values():
+        for address, ref in event.child("before").data.items():
+            if isinstance(ref, str):
+                assert snapshot.history.resolve(address, ref, snapshot.entries), f"{story}: {address} at {ref} is unreadable"
+
+
+@pytest.mark.parametrize("number", range(len(PAIRS)), ids=[f"{group}: {left} x {right}" for group, _, (left, _), (right, _) in PAIRS])
+def test_a_clean_merge_of_changes_to_a_whole_entry_opens_and_settles(tmp_path, capsys, number):
+    group, first, (left_name, left), (right_name, right) = PAIRS[number]
+    rng = random.Random(number)  # noqa: S311 - a reproducible story, not a secret
+    third_name, third = rng.choice(list(next(moves for name, _, moves in whole.GROUPS if name == group).items()))
+    repo = built(tmp_path, first, left, right, third)
+    story = f"{group}: {left_name} x {right_name}, then {third_name}"
+    other = tmp_path / "other"
+    copytree(repo, other)
+    if not merged(repo, "a", "b"):
+        pytest.skip("Git stops on the text")
+    assert merged(other, "b", "a"), f"{story}: clean in one order only"
+    opened(repo, story, capsys)
+    opened(other, story, capsys)
+    found = clash(repo / "entries")
+    assert reading(repo) == reading(other), f"{story}: the other merge order asks another thing"
+    offered = paths(found) if found.targets else []
+    for index, picks in enumerate(rng.sample(offered, min(3, len(offered)))):
+        copy = tmp_path / f"pick-{index}"
+        copytree(repo, copy)
+        resolved(copy, picks, story)
+        every_retired_entry_is_readable(copy, story)
+    if offered:
+        picks = rng.choice(offered)
+        story += f"; {picks}"
+        resolved(repo, picks, story)
+    if merged(repo, "a", "c"):
+        opened(repo, f"{story}; the third branch", capsys)
+        found = clash(repo / "entries")
+        if found.targets:
+            picks = rng.choice(paths(found))
+            resolved(repo, picks, f"{story}; the third branch; {picks}")
+    flips_still_load(repo, group, story, capsys)
+
+
+def flips_still_load(repo, group, story, capsys):
+    """An answer changed after the settlement: saved or refused in words, and the base stays sound."""
+    decision = {"absent": "mk", "apart": "born", "created": "mk", "setter": "mk", "removable": "rm", "decision": "word"}[group]
+    for option in ("a", "c", "a"):
+        if f"decision/{decision}" not in load(repo / "entries").entries:
+            return
+        try:
+            whole.flips(decision, option)(repo / "entries")
+        except AssertionError:
+            continue  # refused: the writer changed nothing
+        opened(repo, f"{story}; flip {option}", capsys)

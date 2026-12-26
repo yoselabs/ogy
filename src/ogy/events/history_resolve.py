@@ -12,6 +12,7 @@ from ogy.entries.model import Record, literal_data, record_data, same_literal
 from ogy.entries.values import Value, is_missing
 from ogy.events.history_events import require
 from ogy.events.history_merge import aside_within, competing, fold, touching, with_history
+from ogy.events.history_moves import follow_mapping, move_aliases
 from ogy.events.history_plan import active, open_choices
 from ogy.events.history_writes import Ledger, in_chain
 
@@ -71,7 +72,8 @@ def require_recorded(ledger: Ledger, entries: Mapping[str, Record], target: str)
         for side in ("before", "after")
         if isinstance(ledger.events[key].child(side).value(target), str)
     ]
-    lost = unrecorded(live, versions)
+    # An entry written apart from a rename still cites the old id; the history reads it as the new one.
+    lost = unrecorded(Record(follow_mapping(record_data(live), move_aliases(ledger.events)), readonly=True), versions)
     require(
         not lost,
         f"cannot resolve {target}: the entry file matches no version either line recorded ({', '.join(lost)});"
@@ -194,13 +196,13 @@ def event_data(
         require(not competing(after, target, keys), f"cannot resolve {target}: these choices leave it in clash; nothing was changed")
         if target in based:
             merged = fold(after, target, keys)
-            require(merged is not None and not is_missing(merged.image), f"cannot resolve {target}: its lines do not add up to one entry")
+            require(merged is not None, f"cannot resolve {target}: its lines do not add up to one entry")
             assert merged is not None  # noqa: S101 - required above
             results[target], bases[target] = merged.image, merged.base
         else:
             require(target in entries, f"cannot resolve {target}: it is not in the base")
             results[target] = record_data(entries[target])
-    refs = {target: fingerprint(literal_data(value)) for target, value in results.items()}
+    refs = {target: None if is_missing(value) else fingerprint(literal_data(value)) for target, value in results.items()}
     return {**provisional, "before": refs, "after": dict(refs), "base": bases}, results
 
 
@@ -218,7 +220,7 @@ def settle(clash: Clash, entries: Mapping[str, Record], picks: Mapping[str, Pick
     results = {}
     for target in clash.targets:
         merged = fold(clash.ledger, target, touching(clash.ledger, target))
-        require(merged is not None and not is_missing(merged.image), f"cannot resolve {target}: its lines do not add up to one entry")
+        require(merged is not None, f"cannot resolve {target}: its lines do not add up to one entry")
         assert merged is not None  # noqa: S101 - required above
         results[target] = merged.image
     return Settlement(None, results)
