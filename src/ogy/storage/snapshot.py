@@ -46,10 +46,13 @@ from ogy.storage.path_inspection import (
     stray_files,
 )
 from ogy.storage.publication_recovery import recover_publication
+from ogy.storage.reuse import remember, reuse
 from ogy.storage.storage_lock import reading, working_root
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable
+
+    from ogy.storage.reuse import Parsed
 
 
 @dataclass(frozen=True)
@@ -92,6 +95,7 @@ class Snapshot:
     observed_files: frozenset[Path] = field(default_factory=frozenset, repr=False, compare=False)
     storage_root: Path | None = field(default=None, repr=False, compare=False)
     stray_files: tuple[str, ...] = field(default=(), repr=False, compare=False)
+    parsed: Parsed | None = field(default=None, repr=False, compare=False)
     mcp_problem: str = field(default="", repr=False, compare=False)
     index_trust: Trust | None = field(default=None, init=False, repr=False, compare=False)
     effective_view: EffectiveView | None = field(default=None, init=False, repr=False, compare=False)
@@ -200,9 +204,17 @@ def load(root: Path, *, revision: str = ".", repository: Path | None = None, boo
 
 
 def load_locked(
-    root: Path, *, revision: str = ".", repository: Path | None = None, bootstrap: bool = False, recover: bool = True
+    root: Path,
+    *,
+    revision: str = ".",
+    repository: Path | None = None,
+    bootstrap: bool = False,
+    recover: bool = True,
+    known: Snapshot | None = None,
 ) -> Snapshot:
-    """Internal reader: caller supplies the canonical working-copy root under its lock, or an isolated staging root."""
+    """Internal reader: caller supplies the canonical working-copy root under its lock, or an isolated staging root.
+
+    `known` is an earlier load in this command: files that are byte for byte what it read are not parsed again."""
     snapshot = Snapshot(
         context=Context(revision="." if revision == "." else None, requested_revision=revision), repository=repository, storage_root=root
     )
@@ -219,6 +231,8 @@ def load_locked(
         return snapshot
     except (OSError, UnicodeError, ValueError, GitError, any_yaml.YAMLError) as error:
         snapshot.errors.append(LoadError(str(root), str(error)))
+        return snapshot
+    if reuse(snapshot, known, files):
         return snapshot
     identities: dict[str, Path] = {}
     history_files = {path: content for path, content in files.items() if path.relative_to(root).parts[0] == HISTORY_DIRECTORY}
@@ -251,6 +265,7 @@ def load_locked(
     except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
         snapshot.forks.clear()  # forks name events of a history that was not kept
         snapshot.errors.append(LoadError("history", str(error)))
+    remember(snapshot, files)
     return snapshot
 
 
