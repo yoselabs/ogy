@@ -32,6 +32,8 @@ lazy from ogy.storage.storage import StorageBaseline
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
+    from ogy.entries.model import Record
+
 __all__ = ["NAME", "Resolve"]
 
 NAME = "resolve"
@@ -58,13 +60,22 @@ def label(snapshot: Snapshot, choice: Choice, option: Option) -> str:
     if choice.path != CARD:
         return text(option.value)
     event = snapshot.history.events[option.events[0]]
+    if not event.child("choice").text("option"):
+        return postponed(event)
     chosen = snapshot.history.reviewed_option(event, snapshot.entries)
     return chosen.text("says") or chosen.text("label") or event.child("choice").text("option")
 
 
+def postponed(event: Record) -> str:
+    """A postponement that named no leaning."""
+    return f"postponed until {event.value('until')}, no option named"
+
+
 def answer_words(snapshot: Snapshot, key: str) -> str:
     event = snapshot.history.events[key]
-    return f"the answer {event.child('choice').text('option')} to {event.child('choice').text('decision')} ({event.text('said')})"
+    chosen = event.child("choice").text("option")
+    words = f"the answer {chosen}" if chosen else f"the answer ({postponed(event)})"
+    return f"{words} to {event.child('choice').text('decision')} ({event.text('said')})"
 
 
 def who(snapshot: Snapshot, key: str) -> str:

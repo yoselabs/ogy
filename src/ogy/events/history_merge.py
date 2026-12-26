@@ -200,7 +200,11 @@ def summed(ledger: Ledger, target: str, keys: Collection[str]) -> Merged | None:
         return None
     lines = {key: ledger.ancestors[key] & chain for key in chain}
     origin = origin_of(ledger, lines)
-    rest = sorted(chain - lines.get(origin, set()) if origin else chain, key=lambda key: (len(ledger.ancestors[key]), key))
+    # Changes made apart apply in the order they were written, so that added members are stored in one order.
+    rest = sorted(
+        chain - lines.get(origin, set()) if origin else chain,
+        key=lambda key: (len(ledger.ancestors[key]), ledger.events[key].text("at"), key),
+    )
     if origin:
         image = version(ledger, origin, target, "after")
         stored = ledger.events[origin].child("base")

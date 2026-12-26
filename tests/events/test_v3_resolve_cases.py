@@ -484,6 +484,20 @@ def test_a_part_settled_as_before_is_asked_again_when_an_unseen_change_inside_it
     assert run(["check", str(root)]) == 0
 
 
+@BOTH
+def test_members_added_apart_are_stored_in_one_order_whichever_side_git_kept(shop, take_side, capsys):
+    root = shop / "entries"
+    branch(shop, "alice", patch({"facts": {"who": {"says": "Which adopter."}}}, TERM))
+    branch(shop, "bob", patch({"facts": {"why": {"says": "Why held."}}}, TERM))
+    merge(shop, "alice", "bob", take_side=take_side)
+    assert offers(root) == {}
+    if run(["check", str(root)]):
+        take(root, {})
+    capsys.readouterr()
+    facts = record_data(load(root).entries[TERM])["facts"]
+    assert list(cast("dict[str, object]", facts)) == ["animal", "until", "who", "why"]
+
+
 def test_an_option_that_is_not_offered_yet_says_the_way_out(shop, capsys):
     limit = {"area": "shop", "says": "Most holds in a day.", "value": 20, "unit": "holds"}
     create(shop / "entries", {"decision/v-cap": card(option("a"), option("c", {"parameter/cap": limit}))})

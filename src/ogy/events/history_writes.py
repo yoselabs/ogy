@@ -127,7 +127,10 @@ def is_answer(event: Record) -> bool:
 def card_value(event: Record) -> Value:
     choice = event.child("choice")
     fills = choice.value("fills")
-    return {"option": choice.text("option"), "fills": fills if isinstance(fills, dict) else {}}
+    value: dict[str, Value] = {"option": choice.text("option"), "fills": fills if isinstance(fills, dict) else {}}
+    if event.has("until"):  # two postponements differ by their date, with or without a leaning
+        value["until"] = event.value("until")
+    return value
 
 
 def legacy(event: Record) -> bool:
