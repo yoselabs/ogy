@@ -219,7 +219,7 @@ def test_an_answer_that_creates_an_entry_given_twice_creates_it_once(shop, capsy
     checked(shop, capsys)
 
 
-@pytest.mark.xfail(strict=True, reason="two removals of one entry made apart do not load until PR 372 (events/history_retirements)")
+@pytest.mark.xfail(strict=True, reason="two removals of one entry made apart do not load: events/history_retirements, which PR 372 owns")
 def test_an_answer_that_withdraws_an_entry_given_twice_withdraws_it_once(shop, capsys):
     options = (option("yes", "Yes", {SPARE: None}), option("no", "No"))
     create(shop / "entries", {SPARE: {"area": "shop", "says": "Spare room.", "value": 1, "unit": "days"}})
