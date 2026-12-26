@@ -1,0 +1,16 @@
+kind: decision
+id: postpone-with-no-lean
+area: writes
+says: May a person postpone a decision without naming the option they lean to?
+because:
+- decision/postponed-comes-back
+- decision/error-first
+options:
+- id: no-lean-needed
+  label: 'Yes: a date is enough, and naming an option they lean to is optional.'
+- id: option-needed
+  label: 'No: every postponement names a date and the option they lean to.'
+proposal:
+  chose: no-lean-needed
+  why: Someone who postpones often has no view yet. A forced option would record a lean nobody has.
+  heard: The person who built postponing asks whether a plain request to be asked later should be possible. The owner has not said.
