@@ -150,12 +150,18 @@ def one_each(telling: Telling, choice: Choice, counts: dict[str, set[str]]) -> b
     )
 
 
-def counting_words(telling: Telling, stake: list[str], counted: set[str]) -> list[str]:
+def still_open(clash: Clash, key: str) -> str:
+    """An answer a question about its card can still drop counts only if that question keeps it."""
+    asked = [choice.id for choice in clash.choices if choice.path == CARD and any(key in option.events for _, option in choice.options)]
+    return f", if question {asked[0]} keeps it" if asked else ""
+
+
+def counting_words(telling: Telling, clash: Clash, stake: list[str], counted: set[str]) -> list[str]:
     lines: dict[str, None] = {}  # one person's same answer given twice reads once
     for key in stake:
         card = telling.event(key).child("choice").text("decision")
         if key in counted:
-            lines[f"{telling.answered(key)} counts"] = None
+            lines[f"{telling.answered(key)} counts{still_open(clash, key)}"] = None
             continue
         open_again = not any(telling.event(other).child("choice").text("decision") == card for other in counted)
         lines[f"{telling.answered(key)} does not count" + (f'; "{telling.question(card)}" is open again' if open_again else "")] = None
@@ -243,7 +249,7 @@ def question_lines(telling: Telling, clash: Clash, choice: Choice, total: int) -
             footer = [f"The question whose answer loses is open again{f'; with {before}, {every}' if before else ''}."]
         else:
             rows = [
-                replace(row, details=(*row.details, *counting_words(telling, stake, counts[name])))
+                replace(row, details=(*row.details, *counting_words(telling, clash, stake, counts[name])))
                 for row, (name, _) in zip(rows, choice.options, strict=True)
             ]
     return [f"{number}. {heading(telling, choice)}", *laid_out(rows), *footer, *withheld]
