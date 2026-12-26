@@ -137,6 +137,8 @@ def isolate_git(monkeypatch: pytest.MonkeyPatch, ceiling: Path) -> None:
     )
     monkeypatch.setenv("GIT_CONFIG_SYSTEM", os.devnull)
     monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(ceiling))
+    # `answer` and `put` ask the remote where main is: a test reaches only repositories on disk, never the network.
+    monkeypatch.setenv("GIT_ALLOW_PROTOCOL", "file")
 
 
 @pytest.fixture(autouse=True)

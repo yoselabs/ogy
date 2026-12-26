@@ -17,6 +17,7 @@ from ogy.effective.links import Finding
 from ogy.entries.model import literal_data, record_data
 from ogy.entries.rules import Rule
 from ogy.review.reopened import reopened_lines
+from ogy.write.look_at_main import similar_on_main
 from ogy.write.mutations import preview_losses
 from ogy.write.transactions import preview_batch
 from ogy.write.writer import save_batch
@@ -55,6 +56,7 @@ def preview_command(out: Out, snapshot: Snapshot, path: Path, *, root: Path | No
     if result.snapshot is None:
         return 3
     print_similar(snapshot, result.snapshot, out)
+    out.write(similar_on_main(snapshot, result.snapshot))
     if root is not None:
         if not result.can_save:
             out.write("batch remains a preview; saving requires an inspected envelope\n")

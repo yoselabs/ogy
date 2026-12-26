@@ -13,9 +13,16 @@ from git_porcelain import GitError, MissingRevision, NotRegularFile, RealRepo, T
 from ogy.storage.path_inspection import InspectionError, inspect_path
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Callable, Sequence
 
-__all__ = ["GitError", "NonRegularBlobError", "RevisionReader", "SnapshotUsageError", "Tree", "blob_sha"]
+__all__ = ["GitError", "NoLookError", "NonRegularBlobError", "RevisionReader", "SnapshotUsageError", "Tree", "blob_sha"]
+
+# Each of the two calls that reach the network (where main is, then the fetch) is cut off after this long.
+NETWORK_SECONDS = 5.0
+
+
+class NoLookError(Exception):
+    """Why the remote's main branch could not be looked at, in a few words."""
 
 
 class SnapshotUsageError(Exception):
@@ -157,14 +164,85 @@ def head_event_files(root: Path, repository: Path | None) -> dict[Path, bytes]:
             if exists.rc == 1:
                 return {}  # A genuinely unborn branch has no committed events yet.
         raise
+    return committed_files(reader, root, "history/events")
+
+
+def committed_files(reader: RevisionReader, root: Path, folder: str, wanted: Callable[[str], bool] = lambda _: True) -> dict[Path, bytes]:
+    """The `.yml` files under `folder` of the base `root` in the reader's commit; `wanted` picks by file stem."""
     tree = reader.tree()
     relative = root.relative_to(reader.root)
-    prefix = (relative / "history" / "events").as_posix() + "/"
-    paths = [path for path in tree.files if path.startswith(prefix) and path.endswith(".yml")]
+    prefix = (relative / folder).as_posix() + "/"
+    paths = [path for path in tree.files if path.startswith(prefix) and path.endswith(".yml") and wanted(Path(path).stem)]
     result: dict[Path, bytes] = {}
     for path, content in tree.read_many(paths).items():
         if content is None:
-            message = f"HEAD history event unavailable: {path}"
+            message = f"committed file unavailable: {path}"
             raise ValueError(message)
         result[root / Path(path).relative_to(relative)] = content
     return result
+
+
+@dataclass(frozen=True)
+class RemoteMain:
+    """The main branch as the remote has it now: its default branch, whatever its name."""
+
+    remote: str
+    branch: str
+    reader: RevisionReader
+    merged: bool  # HEAD already holds it, so main has nothing this checkout lacks
+    others: bool  # there are more remotes, and they were not asked
+    shallow: bool  # this clone lacks old commits, so a merge needs them fetched first
+
+
+def asked_remote(repo: RealRepo, root: Path, remotes: Sequence[str]) -> str:
+    """The remote the current branch tracks, else the only one there is, else `origin`."""
+    branch = repo.try_run(root, "symbolic-ref", "--quiet", "--short", "HEAD").out.strip()
+    tracked = repo.try_run(root, "config", "--get", f"branch.{branch}.remote").out.strip() if branch else ""
+    remote = tracked if tracked in remotes else remotes[0] if len(remotes) == 1 else "origin"
+    if remote not in remotes:
+        message = "no remote" if not remotes else "several remotes, none tracked and none named origin"
+        raise NoLookError(message)
+    return remote
+
+
+def unprompted(root: Path) -> RealRepo:
+    """A repository whose Git calls never ask a person anything; stored credentials and keys still work."""
+    # An empty GIT_ASKPASS also silences `core.askPass` and SSH_ASKPASS. shelf turns terminal prompts off and, by default,
+    # sets ssh's BatchMode through GIT_SSH_COMMAND, which would hide the user's own `core.sshCommand`: that one is kept.
+    env = {"GIT_NO_REPLACE_OBJECTS": "1", "GIT_ASKPASS": "", "SSH_ASKPASS_REQUIRE": "never", "GCM_INTERACTIVE": "never"}
+    own_ssh = RealRepo(root, ambient=os.environ).try_run(root, "config", "--get", "core.sshCommand").out.strip()
+    if own_ssh and "GIT_SSH_COMMAND" not in os.environ:
+        env["GIT_SSH_COMMAND"] = own_ssh
+    return RealRepo(root, ambient=os.environ, env=env)
+
+
+def remote_main(start: Path) -> RemoteMain:
+    """Ask the remote where its main is and fetch it if it moved: only the remote-tracking ref changes."""
+    root = containing_repository(start)
+    if root is None:
+        message = "not in a Git repository"
+        raise NoLookError(message)
+    repo = unprompted(root)
+    remotes = repo.run(root, "remote").out.split()
+    remote = asked_remote(repo, root, remotes)
+    try:
+        advertised = repo.run(root, "ls-remote", "--symref", "--", remote, "HEAD", timeout=NETWORK_SECONDS).out
+        rows = [line.split("\t") for line in advertised.splitlines()]
+        head = next((name.removeprefix("ref: ") for name, of in rows if of == "HEAD" and name.startswith("ref: ")), None)
+        tip = next((name for name, of in rows if of == "HEAD" and not name.startswith("ref: ")), None)
+        if head is None or tip is None:
+            message = f"{remote} has no main branch"
+            raise NoLookError(message)
+        branch = head.removeprefix("refs/heads/")
+        tracking = f"refs/remotes/{remote}/{branch}"
+        if repo.try_run(root, "rev-parse", "--verify", "--quiet", tracking).out.strip() != tip:
+            # The empty refmap and no tags keep a configured refspec from writing any other ref.
+            flags = ("--quiet", "--no-tags", "--no-recurse-submodules", "--no-write-fetch-head", "--refmap=")
+            repo.run(root, "fetch", *flags, "--", remote, f"+{head}:{tracking}", timeout=NETWORK_SECONDS)
+    except GitError as error:
+        message = f"{remote} did not answer"
+        raise NoLookError(message) from error
+    reader = RevisionReader.open(tracking, start=root)
+    merged = not repo.try_run(root, "merge-base", "--is-ancestor", reader.commit, "HEAD").rc
+    shallow = repo.run(root, "rev-parse", "--is-shallow-repository").out.strip() == "true"
+    return RemoteMain(remote, branch, reader, merged, len(remotes) > 1, shallow)
