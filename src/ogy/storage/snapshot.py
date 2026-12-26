@@ -232,7 +232,7 @@ def load_locked(
     except (OSError, UnicodeError, ValueError, GitError, any_yaml.YAMLError) as error:
         snapshot.errors.append(LoadError(str(root), str(error)))
         return snapshot
-    if reuse(snapshot, known, files):
+    if reuse(snapshot, known, files, root):
         return snapshot
     identities: dict[str, Path] = {}
     history_files = {path: content for path, content in files.items() if path.relative_to(root).parts[0] == HISTORY_DIRECTORY}
@@ -265,7 +265,7 @@ def load_locked(
     except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
         snapshot.forks.clear()  # forks name events of a history that was not kept
         snapshot.errors.append(LoadError("history", str(error)))
-    remember(snapshot, files)
+    remember(snapshot, files, root)
     return snapshot
 
 
