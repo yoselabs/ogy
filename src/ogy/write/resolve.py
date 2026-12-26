@@ -15,10 +15,12 @@ from ogy.events.speaker import person_name
 from ogy.review.base_projection import require_current_bases
 from ogy.storage.git_reader import configured_user_name
 from ogy.storage.history_write import cited_by, history_documents
+from ogy.storage.path_inspection import inspect_path
 from ogy.storage.publication_journal import ReloadRefusedError
 from ogy.storage.snapshot import Snapshot, entry_path, load_locked, working_copy_root
 from ogy.storage.storage_lock import BusyError, acquire
 from ogy.write.publication import publish
+from ogy.write.staging import git_holds_a_conflict, left_in_git
 from ogy.write.transactions import BatchPreview
 from ogy.write.writer import refused
 
@@ -113,7 +115,7 @@ def preview(current: Snapshot, settlement: Settlement) -> Snapshot:
     return replace(current, entries=entries, history=history, forks={}, answers=None, parsed=None)
 
 
-def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: Path | None) -> BatchPreview:
+def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: Path | None) -> tuple[BatchPreview, str]:
     targets = set(settlement.results)
     kept = {name: value for name, value in settlement.results.items() if not is_missing(value)}
     gone = targets - kept.keys()
@@ -125,7 +127,7 @@ def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: P
     changes |= {
         entry_path(root, name): literal_data(value)
         for name, value in kept.items()
-        if name not in current.entries or not same_literal(value, record_data(current.entries[name]))
+        if name in current.unmerged or name not in current.entries or not same_literal(value, record_data(current.entries[name]))
     }
 
     def verify() -> Snapshot:
@@ -136,21 +138,25 @@ def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: P
         require_current_bases(reloaded, targets)
         return reloaded
 
-    removed = {entry_path(root, name) for name in gone & current.entries.keys()}
-    return BatchPreview(publish(root, changes, removed, verify), (), preview_only=False)
+    # An entry Git left unmerged by a removal has a file and no reading: choosing it removed takes the file.
+    removed = {path for name in gone if inspect_path(path := entry_path(root, name)) is not None}
+    held = git_holds_a_conflict(root)
+    written = publish(root, changes, removed, verify)
+    return BatchPreview(written, (), preview_only=False), left_in_git(root) if held else ""
 
 
 def resolve_clash(
     root: Path, request: Value, *, name: str | None = None, repository: Path | None = None
-) -> tuple[BatchPreview, Mapping[str, Value]]:
-    """Record the owner's choices and write the settled entries; a stale, partial or unsettleable request changes nothing."""
+) -> tuple[BatchPreview, Mapping[str, Value], str]:
+    """Record the owner's choices, write the settled entries and stage what was written; a stale, partial or unsettleable request
+    changes nothing. The text says what is left to do in Git."""
     try:
         seen, where, picks = require_owner(request)
         root = working_copy_root(root, repository)
         with acquire(root, "ogy v3 resolve"):
             current = load_locked(root, repository=repository, bootstrap=True)
             if current.errors:
-                return refused(current, "; ".join(error.text for error in current.errors)), {}
+                return refused(current, "; ".join(error.text for error in current.errors)), {}, ""
             clash = open_clash(current)
             require(seen == clash.fingerprint, "stale seen: the clash changed or was not shown; run ogy resolve and read it again")
             require(bool(clash.targets), "nothing to resolve")
@@ -158,6 +164,7 @@ def resolve_clash(
             if settlement.data is not None:  # who made it, as an answer records it; inside before new_event, so the seal covers it
                 person = person_name("owner", name, lambda: configured_user_name(root))
                 settlement.data["name"] = person
-            return save(root, current, settlement, repository=repository), settlement.results
+            result, left = save(root, current, settlement, repository=repository)
+            return result, settlement.results, left
     except (ValueError, BusyError) as error:
-        return refused(Snapshot(), str(error)), {}
+        return refused(Snapshot(), str(error)), {}, ""

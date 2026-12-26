@@ -51,14 +51,14 @@ def settle(out: Out, snapshot: Snapshot, directory: Path, file: Path, name: str 
     except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
         out.write(f"invalid choices file: {error}\n")
         return 3
-    result, _ = resolve_clash(directory, request, name=name, repository=snapshot.repository)
+    result, _, left = resolve_clash(directory, request, name=name, repository=snapshot.repository)
     if not result.can_save:
         # Every refusal here is the person's to settle: the text says how, so no policy line for an agent follows it.
         for finding in result.findings:
             out.write(f"{finding.text}\n")
         return 3
     if result.snapshot is not None:
-        for line in settled(telling(snapshot), open_clash(snapshot), telling(result.snapshot)):
+        for line in settled(telling(snapshot), open_clash(snapshot), telling(result.snapshot), left):
             out.write(f"{line}\n")
     return 0
 

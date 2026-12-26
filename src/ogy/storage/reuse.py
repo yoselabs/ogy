@@ -24,6 +24,7 @@ class Loadable(Protocol):
     reserved_ids: frozenset[str]
     reserved_parts: frozenset[tuple[str, str]]
     parsed: Parsed | None
+    unmerged: frozenset[str]
 
     @property
     def errors(self) -> Sized: ...
@@ -55,7 +56,7 @@ def relative(files: dict[Path, bytes], root: Path) -> dict[Path, bytes]:
 
 
 def remember(snapshot: Loadable, files: dict[Path, bytes], root: Path) -> None:
-    if not snapshot.errors:
+    if not snapshot.errors and not snapshot.unmerged:  # what stood in came from Git's index, which these bytes do not show
         snapshot.parsed = Parsed(
             MappingProxyType(relative(files, root)),
             snapshot.context,

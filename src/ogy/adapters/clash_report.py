@@ -54,12 +54,13 @@ def choice_words(before: Telling, after: Telling, record: Record, unseated: list
     return line
 
 
-def settled(before: Telling, clash: Clash, after: Telling) -> list[str]:
-    """What this settlement did: each choice as it now stands, and each question left to be asked again."""
+def settled(before: Telling, clash: Clash, after: Telling, closing: str = "") -> list[str]:
+    """What this settlement did: each choice as it now stands, and each question left to be asked again. `closing` says what is
+    left in Git when the settlement was staged; without it the files still need `git add`."""
     history, old = after.snapshot.history, before.snapshot.history
     fresh = {key: event for key, event in history.events.items() if key not in old.events}
     if not fresh:
-        return ["Written. Nothing was chosen, so nothing is recorded.", LAST]
+        return ["Written. Nothing was chosen, so nothing is recorded.", closing or LAST]
     [(identity, event)] = fresh.items()
     tied = {choice.id for choice in clash.choices if choice.tied}
     later = {choice.id for choice in clash.choices if choice.when}
@@ -91,7 +92,7 @@ def settled(before: Telling, clash: Clash, after: Telling) -> list[str]:
         for key in unseated
         if key not in said and not chosen.get(history.events[key].child("choice").text("decision"))
     ]
-    return [*lines, LAST]
+    return [*lines, closing or LAST]
 
 
 def changed_under(after: Telling, cards: frozenset[str]) -> list[str]:
