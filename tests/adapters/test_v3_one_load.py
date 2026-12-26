@@ -170,3 +170,34 @@ def test_a_file_changed_after_publication_is_still_caught(damage, tmp_path, monk
     assert damage is not alter_written or b"A lead." in after["term/leash.yml"]
     if damage in {alter_written, break_written}:
         assert {**after, "term/leash.yml": b""} == {**before, "term/leash.yml": b""}
+
+
+def added_event(root: Path) -> Path:
+    return next((root / "history").rglob("*.yml"))
+
+
+def base_file(root: Path) -> Path:
+    return root.parent / "base.yml"
+
+
+@pytest.mark.parametrize("find", [added_event, base_file])
+def test_history_or_base_changed_after_publication_is_still_caught(find, tmp_path, monkeypatch, capsys):
+    """Given an event or base.yml that is not what staging proved, the answer is refused (ogy-gdoa6)."""
+    root = copytree(POND, tmp_path / "shop" / "entries")
+    base_file(root).write_text("format: ogy-v3\nconstitution: area/shop\n")
+    argv = arguments("answer", root, tmp_path)
+    capsys.readouterr()
+    decision = (root / f"{POLICY}.yml").read_bytes()
+    publish = writer_module.publish
+
+    def damaged(at, changes, removed, verify, **kwargs):
+        def late():
+            path = find(root)
+            path.write_text(path.read_text() + "extra: 1\n")
+            return verify()
+
+        return publish(at, changes, removed, late, **kwargs)
+
+    monkeypatch.setattr(writer_module, "publish", damaged)
+    assert run(argv) == 3, capsys.readouterr()
+    assert (root / f"{POLICY}.yml").read_bytes() == decision
