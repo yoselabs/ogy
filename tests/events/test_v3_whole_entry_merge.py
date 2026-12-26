@@ -140,3 +140,13 @@ def flips_still_load(repo, group, story, capsys):
         except AssertionError:
             continue  # refused: the writer changed nothing
         opened(repo, f"{story}; flip {option}", capsys)
+
+
+@pytest.mark.parametrize(("into", "other"), [("a", "b"), ("b", "a")])
+def test_an_entry_renamed_on_one_side_and_edited_on_the_other_stands_once_with_the_edit(tmp_path, capsys, into, other):
+    renamed, edited = whole.rename("term/noise", "din"), whole.patch("term/noise", {"avoid": ["roar"]})
+    repo = built(tmp_path, [whole.flips("keep", "a")], renamed, edited, edited)
+    assert merged(repo, into, other)
+    snapshot = opened(repo, "rename x patch", capsys)
+    assert "term/noise" not in snapshot.entries
+    assert snapshot.entries["term/din"].strings("avoid") == ["roar"]
