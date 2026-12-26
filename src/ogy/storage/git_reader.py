@@ -110,6 +110,12 @@ def one_sided(repository: Path, operation: str, path: Path) -> str | None:
     return "created" if not before and ours and theirs else None
 
 
+def takes_away(repository: Path, folder: Path) -> bool:
+    """Whether the index or the working tree lacks a file under `folder` that HEAD holds."""
+    name = folder.relative_to(repository).as_posix()
+    return bool(git_state(repository).run(repository, "diff", "--name-only", "--diff-filter=D", "HEAD", "--", name).out.strip())
+
+
 def index_lock(repository: Path) -> Path | None:
     """The lock that keeps Git from staging, when some process holds it."""
     directory = git_state(repository).git_dir(repository)
@@ -133,6 +139,25 @@ def unaddable(repository: Path, paths: Sequence[Path]) -> list[Path]:
     tracked = frozenset(ls_files(repository, ambient=os.environ))
     names = [path.relative_to(repository).as_posix() for path in paths]
     return sorted(repository / name for name in check_ignore(repository, [n for n in names if n not in tracked], ambient=os.environ))
+
+
+def event_authors(root: Path) -> dict[str, str]:
+    """Event id -> the Git author of the oldest commit on any branch that added its file; nothing for an uncommitted one.
+    The person to name where an event records none."""
+    repository = containing_repository(root)
+    if repository is None:
+        return {}
+    repo = RealRepo(repository, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1"})
+    folder = (root.resolve() / "history/events").relative_to(repository.resolve()).as_posix()
+    log = repo.try_run(repository, "log", "--all", "--diff-filter=A", "--no-renames", "--format=%x01%an", "--name-only", "--", folder)
+    found: dict[str, str] = {}
+    author = ""
+    for line in log.out.splitlines() if not log.rc else ():
+        if line.startswith("\x01"):
+            author = line.removeprefix("\x01")
+        elif line.endswith(".yml"):
+            found[line.rsplit("/", 1)[-1].removesuffix(".yml")] = author  # newest first, so the oldest commit wins
+    return found
 
 
 @dataclass(frozen=True)

@@ -23,7 +23,7 @@ from ogy.check.states import check_states
 from ogy.effective.assignments import check_assignments, duplicate_answer_ids, effective_answers, projection_sources
 from ogy.effective.candidates import CreationConflictError, OptionProjection, creations
 from ogy.effective.links import Finding, check_links, entry_findings, once_per_snapshot
-from ogy.entries.forks import implicated
+from ogy.entries.forks import clash_line, implicated
 from ogy.entries.rules import Rule
 from ogy.storage.snapshot import LoadError, validate_context
 lazy from ogy.events.history import History
@@ -35,11 +35,11 @@ def refuse_forks(snapshot: Snapshot) -> tuple[Finding, ...]:
         Finding(
             Rule.HISTORY_FORK,
             target,
-            f"history fork for {target}: {', '.join(keys)}; resolve it first",
+            clash_line(target),
             occurrence=("history-fork", target),
             snapshot=snapshot.context,
         )
-        for target, keys in sorted(snapshot.forks.items())
+        for target in sorted(snapshot.forks)
     )
 
 

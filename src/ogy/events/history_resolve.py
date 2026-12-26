@@ -117,7 +117,13 @@ def read_clash(ledger: Ledger, entries: Mapping[str, Record], forked: Collection
 
 
 def chosen_questions(clash: Clash, picks: Mapping[str, Pick]) -> list[Choice]:
-    asked = active([choice for choice in clash.choices if not choice.tied], {name: pick.option for name, pick in picks.items()})
+    open_ones = [choice for choice in clash.choices if not choice.tied]
+    # A wrong letter first: with it, a follow-up that the right one raises would read as "not asked".
+    for choice in open_ones:
+        if choice.id in picks:
+            name, letters = picks[choice.id].option, ", ".join(key for key, _ in choice.options)
+            require(choice.option(name) is not None, f"choice {choice.id} has no option {name}: {letters}; nothing was changed")
+    asked = active(open_ones, {name: pick.option for name, pick in picks.items()})
     ids = {choice.id for choice in asked}
     missing, extra = sorted(ids - picks.keys()), sorted(picks.keys() - ids)
     require(not missing, f"choice {', '.join(missing)} is missing: every open question is settled at once; nothing was changed")
@@ -125,9 +131,6 @@ def chosen_questions(clash: Clash, picks: Mapping[str, Pick]) -> list[Choice]:
         not extra,
         f"choice {', '.join(extra)} is not asked: it does not exist, or the other options chosen do not raise it; nothing was changed",
     )
-    for choice in asked:
-        name = picks[choice.id].option
-        require(choice.option(name) is not None, f"choice {choice.id} has no option {name}: {', '.join(key for key, _ in choice.options)}")
     return asked
 
 
@@ -222,7 +225,3 @@ def settle(clash: Clash, entries: Mapping[str, Record], picks: Mapping[str, Pick
         assert merged is not None  # noqa: S101 - required above
         results[target] = merged.image
     return Settlement(None, results)
-
-
-def shown_value(value: Value) -> Value:
-    return "nothing" if is_missing(value) else literal_data(value)

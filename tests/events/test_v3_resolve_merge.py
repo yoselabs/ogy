@@ -111,13 +111,13 @@ def test_lines_git_cannot_merge_both_stand_and_only_the_commit_is_left(refunds, 
     assert unmerged(refunds) == [file]
 
     code, out = said_by(["check", str(root)], capsys)
-    assert code == 1 and f"history fork for {target}" in out, out
+    assert code == 1 and f"clash on {target}" in out, out
     code, out = said_by(["resolve", str(root)], capsys)
     assert code == 1 and "Nobody disagrees" in out, out
     assert "<<<<<<<" in (refunds / file).read_text(), "reading writes nothing"
 
     out = resolve(refunds, {}, capsys)
-    assert "next: git commit" in out, out
+    assert "Next: git commit, then ogy review." in out and "fork" not in out, out
     assert not unmerged(refunds)
     assert not [line for line in status(refunds) if line[1] != " "], "everything written is staged"
     assert {name: data(root, target)[name] for name in expected} == expected
@@ -187,14 +187,17 @@ def test_an_abandoned_merge_leaves_nothing_of_the_settlement_behind(shop, capsys
 
 @pytest.mark.parametrize(
     ("command", "next_step"),
-    [(("rebase", "-q", "bob"), "git rebase --continue"), (("cherry-pick", "bob"), "git cherry-pick --continue")],
+    [
+        (("rebase", "-q", "bob"), "git rebase --continue"),
+        (("cherry-pick", "bob"), "git cherry-pick --continue"),
+    ],
     ids=["rebase", "cherry-pick"],
 )
 def test_a_stopped_rebase_or_cherry_pick_is_settled_the_same_way(shop, command, next_step, capsys):
     root = apart(shop, *SAME_FIELD, *command)
     assert said_by(["check", str(root)], capsys)[0] == 1
     out = resolve(shop, {f"{HOLD} value": 9}, capsys)
-    assert f"next: {next_step}" in out, out
+    assert f"Next: {next_step}, then ogy review." in out, out
     git(shop, "-c", "core.editor=true", *next_step.split()[1:])
     assert said_by(["check", str(root)], capsys)[0] == 0
     assert data(root, HOLD)["value"] == 9 and not status(shop)
@@ -206,7 +209,7 @@ def test_an_unmerged_file_of_the_persons_own_is_named_with_the_commit(shop, caps
     change = lambda text: lambda root: (root.parent / "app.py").write_text(text)  # noqa: E731
     apart(shop, [*SAME_FIELD[0], change("code = 2\n")], [*SAME_FIELD[1], change("code = 3\n")])
     out = resolve(shop, {f"{HOLD} value": 9}, capsys)
-    assert "fix by hand and git add app.py; then git commit" in out, out
+    assert "Next: fix by hand and git add app.py; then git commit, then ogy review." in out, out
     assert unmerged(shop) == ["app.py"]
 
 
@@ -410,7 +413,7 @@ def test_an_unmerged_base_yml_is_named_first_and_alone(shop, capsys):
     assert f"{HOLD}.yml" not in out, out
     (shop / "base.yml").write_text("format: ogy-v3\nconstitution: area/one\n")
     git(shop, "add", "base.yml")
-    assert "history forks" in said_by(["check", str(root), "--repo", str(shop)], capsys)[1]
+    assert "clash" in said_by(["check", str(root), "--repo", str(shop)], capsys)[1]
 
 
 def test_an_unmerged_history_file_is_named_as_unmerged(shop, capsys):
@@ -445,3 +448,30 @@ def test_an_entry_two_answers_created_waits_for_the_merge_to_be_undone(shop, cap
     assert status(shop) == before
     git(shop, "merge", "--abort")
     assert said_by(["check", str(root)], capsys)[0] == 0
+
+
+def test_a_clash_no_merge_holds_open_is_written_and_left_for_the_person_to_add(shop, capsys):
+    """The merge was committed with both histories in it: nothing is unmerged, so ogy leaves the index alone."""
+    branch(shop, "alice", *SAME_FIELD[0])
+    branch(shop, "bob", *SAME_FIELD[1])
+    git(shop, "checkout", "-q", "alice")
+    stopped(shop, "merge", "--no-edit", "-q", "bob")
+    git(shop, "checkout", "--ours", "--", f"entries/{HOLD}.yml")
+    commit(shop, "merged")
+    out = resolve(shop, {f"{HOLD} value": 8}, capsys)
+    assert "Next: git add the entries and git commit, then ogy review." in out, out
+    assert status(shop) and not [line for line in status(shop) if line[0] not in " ?"], status(shop)
+
+
+def test_a_stopped_revert_says_ogy_cannot_settle_it_and_the_abort_works(shop, capsys):
+    """Reverting a commit ogy wrote removes its events, which history never allows."""
+    write(shop / "entries", HOLD, {"value": 9})
+    commit(shop, "nine")
+    write(shop / "entries", HOLD, {"value": 8})
+    commit(shop, "eight")
+    stopped(shop, "revert", "--no-edit", "HEAD~1")
+    root = shop / "entries"
+    code, out = said_by(["check", str(root)], capsys)
+    assert code == 3 and "takes history files away" in out and "`git revert --abort`" in out, out
+    git(shop, "revert", "--abort")
+    assert said_by(["check", str(root)], capsys)[0] == 0 and not status(shop)

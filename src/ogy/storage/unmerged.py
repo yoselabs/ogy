@@ -14,7 +14,7 @@ from ogy.events.history_keys import HISTORY_DIRECTORY
 from ogy.events.history_merge import touching
 from ogy.events.history_resolve import heads, unrecorded
 from ogy.events.history_writes import in_chain
-from ogy.storage.git_reader import GitError, containing_repository, one_sided, stopped_operation, unmerged_paths
+from ogy.storage.git_reader import GitError, containing_repository, one_sided, stopped_operation, takes_away, unmerged_paths
 from ogy.storage.path_inspection import base_path, entry_path
 
 if TYPE_CHECKING:
@@ -66,6 +66,22 @@ def history_line(root: Path, path: Path) -> str:
     return f"Git left {path} unmerged, a history file, which is written once and never edited: {way}"
 
 
+def history_taken_away(root: Path) -> str | None:
+    """A stopped revert of a commit that wrote history removes events, which no settlement can bring back."""
+    try:
+        repository = containing_repository(root)
+        if repository is None or stopped_operation(repository) != "revert":
+            return None
+        if not takes_away(repository, root.resolve() / HISTORY_DIRECTORY / "events"):
+            return None
+    except OSError, ValueError, GitError:
+        return None
+    return (
+        "the stopped revert takes history files away, and history is never removed, so ogy cannot settle this."
+        " `git revert --abort` puts the base back as it was before the revert"
+    )
+
+
 def unmerged_causes(root: Path) -> list[str]:
     """Why a base could not be read at all, when the reason is a file Git left unmerged. `base.yml` alone, else the history files,
     else the entries removed or created on one side: each is what to do before anything else can be read."""
@@ -73,6 +89,8 @@ def unmerged_causes(root: Path) -> list[str]:
     unmerged = unmerged_in(root)
     if base in unmerged:
         return [f"Git left {base} unmerged: settle it by hand, then git add it; ogy reads the rest of the base after that"]
+    if reverted := history_taken_away(root):
+        return [reverted]
     history = sorted(path for path in unmerged if path.is_relative_to(root / HISTORY_DIRECTORY))
     if history:
         return [history_line(root, path) for path in history]

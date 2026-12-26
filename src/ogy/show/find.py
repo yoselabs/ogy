@@ -150,7 +150,8 @@ def search(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
             if event.text("condition") == "pending" and raw != "pending":
                 state += f"; {postponed_words(event)} (superseded)"
             named = f"option {option} " if option else ""
-            detail = f"{named}({state}, {event.text('at')}, by {display_name(event)}, event {key})" + (f" note: {note}" if note else "")
+            traced = "" if raw == "in a clash" else f", event {key}"
+            detail = f"{named}({state}, {event.text('at')}, by {display_name(event)}{traced})" + (f" note: {note}" if note else "")
             hits.append(Hit("answer", decision, said, detail))
     return sorted(hits, key=lambda hit: (ORDER[hit.status], hit.address, hit.detail))
 

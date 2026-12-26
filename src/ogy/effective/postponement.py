@@ -52,8 +52,10 @@ def chose(decision: str, option: str) -> str:
 
 def postponed_words(event: Record | None) -> str:
     """How every view words an answer stored as `pending`; one recorded without a date names none."""
-    until = event.text("until") if event is not None and event.has("until") else ""
-    return f"postponed until {until}" if until else "postponed"
+    if event is None:
+        return "postponed"
+    leaning = "" if event.child("choice").text("option") else ", no option named"
+    return f"postponed until {event.text('until')}{leaning}" if event.has("until") else f"postponed{leaning}"
 
 
 @dataclass(frozen=True)

@@ -31,12 +31,12 @@ class Scoped(Protocol):
 active_trust: ContextVar[Trust | None] = ContextVar("check_trust", default=None)
 
 
-def record_options[T](record: object, compute: Callable[[], T]) -> T:
-    """All option readers share the active check's memo; aliases may change between checks."""
+def per_active_record[T](record: object, key: tuple[object, ...], compute: Callable[[], T]) -> T:
+    """`per_record` for readers that hold no snapshot: they share the active check's memo; aliases may change between checks."""
     scope = active_trust.get()
     if scope is None or not scope.valid:
         return compute()
-    return memoised(scope, record, ("options",), compute)
+    return memoised(scope, record, key, compute)
 
 
 def per_record[T](snapshot: Scoped, record: object, key: tuple[object, ...], compute: Callable[[], T]) -> T:

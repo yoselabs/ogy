@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import TYPE_CHECKING, cast
 
 from ogy.entries.fingerprints import fingerprint
@@ -17,7 +18,7 @@ from ogy.storage.publication_journal import ReloadRefusedError
 from ogy.storage.snapshot import Snapshot, entry_path, load_locked, working_copy_root
 from ogy.storage.storage_lock import BusyError, acquire
 from ogy.write.publication import publish
-from ogy.write.staging import Stage, left_in_git
+from ogy.write.staging import git_holds_a_conflict, left_in_git
 from ogy.write.transactions import BatchPreview
 from ogy.write.writer import refused
 
@@ -26,7 +27,14 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from ogy.entries.model import Value
+    from ogy.events.history import History
     from ogy.events.history_resolve import Clash, Settlement
+
+
+# What the printed choices file leaves for the person to write; taken back unchanged, it would be recorded as their words.
+SAID_HOLE = "<the owner's words>"
+WHERE_HOLE = "<session>"
+MEMBERS = ("choice", "option", "said")
 
 
 def open_clash(snapshot: Snapshot) -> Clash:
@@ -34,16 +42,31 @@ def open_clash(snapshot: Snapshot) -> Clash:
     return read_clash(snapshot.history.ledger(snapshot.entries), snapshot.entries, snapshot.forks)
 
 
+def require_members(member: Value, number: int) -> dict[str, Value]:
+    """One line of `choices`, or what is wrong with it."""
+    shape = "each choice is {choice, option, said}"
+    require(isinstance(member, dict), f"choices line {number}: {shape}; nothing was changed")
+    assert isinstance(member, dict)  # noqa: S101 - required above
+    missing = [name for name in MEMBERS if name not in member]
+    extra = [repr(name) for name in member if name not in MEMBERS]
+    wrong = [f"{', '.join(missing)} is missing"] if missing else []
+    if extra:
+        wrong.append(f"{', '.join(extra)} is not a field; put said in quotes when it holds a comma or a colon")
+    require(not wrong, f"choices line {number}: {'; '.join(wrong)}; {shape}; nothing was changed")
+    return member
+
+
 def read_picks(choices: Value) -> dict[str, Pick]:
     require(isinstance(choices, list), "choices must be a list of {choice, option, said}")
     picks: dict[str, Pick] = {}
-    for member in choices if isinstance(choices, list) else []:
-        require(isinstance(member, dict) and set(member) == {"choice", "option", "said"}, "each choice is {choice, option, said}")
-        if not isinstance(member, dict):
-            continue
+    for number, line in enumerate(choices if isinstance(choices, list) else [], 1):
+        member = require_members(line, number)
         name, option, said = str(member["choice"]), member["option"], member["said"]
         require(isinstance(option, str) and bool(option), f"choice {name} names no option")
         require(isinstance(said, str) and bool(said.strip()), f"choice {name} needs the owner's words in said")
+        require(
+            str(said).strip() != SAID_HOLE, f"choice {name}: said still reads {SAID_HOLE}; write the owner's words; nothing was changed"
+        )
         require(name not in picks, f"choice {name} is given twice")
         picks[name] = Pick(str(option), str(said))
     return picks
@@ -57,11 +80,14 @@ def require_owner(request: Value) -> tuple[str, str, dict[str, Pick]]:
     seen, where = request.get("seen"), request.get("where", "unknown")
     require(isinstance(seen, str) and bool(seen), "the choices file needs seen: the fingerprint ogy resolve printed")
     require(isinstance(where, str) and bool(where.strip()), "where must be session text or explicit unknown")
+    require(
+        str(where).strip() != WHERE_HOLE, f"where still reads {WHERE_HOLE}: name the session, or leave the line out; nothing was changed"
+    )
     return str(seen), str(where), read_picks(request.get("choices"))
 
 
-def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: Path | None) -> tuple[BatchPreview, str]:
-    targets = set(settlement.results)
+def outcome(current: Snapshot, settlement: Settlement) -> tuple[dict[str, Record], History]:
+    """The entries and history as they would be once `settlement` is written; nothing is written here."""
     entries = {
         **current.entries,
         **{name: Record(cast("dict[str, Value]", value), readonly=True) for name, value in settlement.results.items()},
@@ -71,9 +97,22 @@ def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: P
         identity, event = new_event(settlement.data)
         # A cited version that only the live file holds (a merged one) is filed before the file is written over.
         cited = {ref for _, ref in cited_by({**history.events, identity: event})}
-        versions = [*settlement.results.values(), *(record_data(current.entries[name]) for name in targets if name in current.entries)]
+        written = settlement.results
+        versions = [*written.values(), *(record_data(current.entries[name]) for name in written if name in current.entries)]
         content: dict[str, Value] = {fingerprint(value): value for value in versions if fingerprint(value) in cited}
         history = extend_history(history, {identity: record_data(event)}, content)
+    return entries, history
+
+
+def preview(current: Snapshot, settlement: Settlement) -> Snapshot:
+    """The base a settlement would leave, for saying what a choice does before it is made."""
+    entries, history = outcome(current, settlement)
+    return replace(current, entries=entries, history=history, forks={}, answers=None, parsed=None)
+
+
+def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: Path | None) -> tuple[BatchPreview, str]:
+    targets = set(settlement.results)
+    entries, history = outcome(current, settlement)
     forks: dict[str, tuple[str, ...]] = {}
     validate_history(history, entries, forks=forks)
     require(not forks, f"cannot resolve: {', '.join(sorted(forks))} would still be forked after these choices; nothing was changed")
@@ -92,8 +131,9 @@ def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: P
         require_current_bases(reloaded, targets)
         return reloaded
 
-    written = publish(root, changes, set(), verify, staging=Stage.ALWAYS)
-    return BatchPreview(written, (), preview_only=False), left_in_git(root)
+    held = git_holds_a_conflict(root)
+    written = publish(root, changes, set(), verify)
+    return BatchPreview(written, (), preview_only=False), left_in_git(root) if held else ""
 
 
 def resolve_clash(

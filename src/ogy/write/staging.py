@@ -1,11 +1,10 @@
-"""The one place ogy changes Git's index, and only for files it wrote. `resolve` always stages; every other write stages while
-a merge, rebase, cherry-pick or revert is stopped, so that aborting it takes the write away. Whether staging can work is asked
-before anything is written."""
+"""The one place ogy changes Git's index, and only for files it wrote. A write stages them while Git holds a conflict (a merge,
+rebase, cherry-pick or revert that stopped, or any unmerged file), so that only the commit is left and an abort takes the write
+away. Otherwise the person adds them. Whether staging can work is asked before anything is written."""
 
 from __future__ import annotations
 
 import os
-from enum import Enum
 from typing import TYPE_CHECKING
 
 from git_porcelain import GitError, RealRepo
@@ -27,24 +26,34 @@ if TYPE_CHECKING:
     from typing import NoReturn
 
 
-class Stage(Enum):
-    ALWAYS = "always"
-    WHILE_STOPPED = "while stopped"
-
-
 def refuse(reason: str) -> NoReturn:
     message = f"{reason}; nothing was written"
     raise ReloadRefusedError(message)
 
 
-def index_for(root: Path, paths: Sequence[Path], when: Stage) -> Path | None:
+def holds_a_conflict(repository: Path) -> tuple[bool, str | None]:
+    """Whether this write is staged, and the operation that stopped, when one did."""
+    stopped = stopped_operation(repository)
+    return stopped is not None or bool(unmerged_paths(repository)), stopped
+
+
+def git_holds_a_conflict(root: Path) -> bool:
+    """Asked before writing: a settlement that empties the unmerged list still has to say what is left."""
+    try:
+        repository = containing_repository(root)
+        return repository is not None and holds_a_conflict(repository)[0]
+    except OSError, ValueError, GitError:
+        return False
+
+
+def index_for(root: Path, paths: Sequence[Path]) -> Path | None:
     """The repository to stage `paths` in once written, or none when this write stages nothing."""
     try:
         repository = containing_repository(root)
         if repository is None:
             return None
-        stopped = stopped_operation(repository)
-        if when is Stage.WHILE_STOPPED and stopped is None:
+        held, stopped = holds_a_conflict(repository)
+        if not held:
             return None
         if (lock := index_lock(repository)) is not None:
             refuse(f"Git cannot stage while {lock} exists: let the other Git command finish, or delete the file if none runs")
@@ -73,7 +82,7 @@ def stage(repository: Path, paths: Sequence[Path]) -> None:
 
 
 def left_in_git(root: Path) -> str:
-    """What the person still does in Git after a settlement; empty outside a repository."""
+    """The closing line after a staged settlement: what the person still does in Git."""
     try:
         repository = containing_repository(root)
         if repository is None:
@@ -82,7 +91,7 @@ def left_in_git(root: Path) -> str:
         command = "git commit" if operation in {None, "merge"} else f"git {operation} --continue"
         left = sorted(str(path.relative_to(repository)) for path in unmerged_paths(repository))
     except (OSError, ValueError, GitError) as error:
-        return f"staged what was written; Git could not be asked what is left ({error})"
+        return f"Next: see git status, as Git could not be asked what is left ({error}); then ogy review."
     if left:
-        return f"staged what was written; next: fix by hand and git add {', '.join(left)}; then {command}"
-    return f"staged what was written; next: {command}"
+        return f"Next: fix by hand and git add {', '.join(left)}; then {command}, then ogy review."
+    return f"Next: {command}, then ogy review."

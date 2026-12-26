@@ -147,13 +147,13 @@ def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Va
         for path in changes:
             require_contained(path, repository)
         removed = {entry_path(root, address) for address in current.entries.keys() - candidate.entries.keys()}
-        stage_candidate(root, changes, removed, candidate, findings)
+        verified = stage_candidate(root, changes, removed, candidate, findings)
         required = {entry_path(root, address) for address in current.entries} | set(current.observed_files)
         reloaded = publish(
             root,
             changes,
             removed,
-            lambda: reload_candidate(root, candidate, findings, repository=source.repository),
+            lambda: reload_candidate(root, candidate, findings, repository=source.repository, verified=verified),
             required=required,
         )
     except (ValueError, any_yaml.YAMLError) as error:

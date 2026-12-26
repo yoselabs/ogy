@@ -1,4 +1,4 @@
-"""A second load of the working copy within one command: unchanged files are read and compared, not parsed again."""
+"""A second load within one command: files that are byte for byte what an earlier load parsed are read and compared, not parsed again."""
 
 from __future__ import annotations
 
@@ -51,10 +51,14 @@ class Parsed:
         return self
 
 
-def remember(snapshot: Loadable, files: dict[Path, bytes]) -> None:
+def relative(files: dict[Path, bytes], root: Path) -> dict[Path, bytes]:
+    return {path.relative_to(root): content for path, content in files.items()}
+
+
+def remember(snapshot: Loadable, files: dict[Path, bytes], root: Path) -> None:
     if not snapshot.errors and not snapshot.unmerged:  # what stood in came from Git's index, which these bytes do not show
         snapshot.parsed = Parsed(
-            MappingProxyType(files),
+            MappingProxyType(relative(files, root)),
             snapshot.context,
             MappingProxyType(dict(snapshot.entries)),
             MappingProxyType(dict(snapshot.subjects)),
@@ -65,10 +69,11 @@ def remember(snapshot: Loadable, files: dict[Path, bytes]) -> None:
         )
 
 
-def reuse(snapshot: Loadable, known: Loadable | None, files: dict[Path, bytes]) -> bool:
-    """Fill `snapshot` from what `known` parsed when both read the same bytes under the same base; else leave it empty."""
+def reuse(snapshot: Loadable, known: Loadable | None, files: dict[Path, bytes], root: Path) -> bool:
+    """Fill `snapshot` from what `known` parsed when both read the same bytes under the same base, at the same paths below
+    their roots; else leave it empty."""
     parsed = known.parsed if known is not None else None
-    if parsed is None or parsed.context != snapshot.context or parsed.files != files:
+    if parsed is None or parsed.context != snapshot.context or parsed.files != relative(files, root):
         return False
     snapshot.entries, snapshot.subjects = dict(parsed.entries), dict(parsed.subjects)
     snapshot.history, snapshot.forks = parsed.history, dict(parsed.forks)

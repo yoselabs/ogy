@@ -75,8 +75,8 @@ def test_an_answer_main_already_holds_saves_nothing_and_says_who_answered_what(t
     capsys.readouterr()
     assert command_answer(mine, POLICY, "five") == 3
     said = capsys.readouterr().err
-    assert f"trunk already answered {POLICY}: option three, by ogy-test at " in said
-    assert "Three days is enough." in said
+    assert f"trunk already answered {POLICY}: option three (ogy-test, " in said
+    assert ': "Three days is enough.", in ' in said
     assert "nothing saved; fetch and merge trunk first (git fetch origin && git merge origin/trunk)" in said
     assert files(mine) == before
     tip = git(theirs.parent, "rev-parse", "HEAD")
@@ -98,7 +98,8 @@ def test_a_postponement_main_holds_with_no_option_is_named_by_its_date(two, caps
     publish(theirs)
     capsys.readouterr()
     assert command_answer(mine, POLICY, "five") == 3
-    assert f"trunk already answered {POLICY}: postponed until {until}T00:00:00+00:00, by " in capsys.readouterr().err
+    words = f"postponed until {until}T00:00:00+00:00, no option named"
+    assert f"trunk already answered {POLICY}: {words} (ogy-test, " in capsys.readouterr().err
 
 
 def test_an_unmoved_main_is_not_fetched_and_the_answer_saves(two, capsys, monkeypatch):

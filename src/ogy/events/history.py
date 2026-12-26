@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, cast
 
 import any_yaml
 
+from ogy.entries.check_scope import per_active_record
 from ogy.entries.directed_graph import cyclic_components, reachable
 from ogy.entries.field_fills import bind_options
 from ogy.entries.fields import Path as FieldPath
@@ -32,6 +33,10 @@ from ogy.events.set_aside import set_aside, validate_resolves
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
     from pathlib import Path
+
+
+def live_fingerprint(entry: Record) -> str:
+    return fingerprint(record_data(entry))
 
 
 @dataclass(frozen=True)
@@ -124,10 +129,18 @@ class History:
             if ref in baseline or live is None:
                 continue
             if address not in live_refs:
-                live_refs[address] = fingerprint(record_data(live))
+                live_refs[address] = per_active_record(live, ("fingerprint",), partial(live_fingerprint, live))
             if live_refs[address] == ref:
                 baseline[ref] = Record(record_data(live), readonly=True)
-        return replace(self, baseline=baseline) if len(baseline) != len(self.baseline) else self
+        if len(baseline) == len(self.baseline):
+            return self
+        key = ("reviewed", *sorted(baseline.keys() - self.baseline.keys()))
+        found = cast("History | None", self.memo.get(key))
+        if found is None:
+            found = self.memo[key] = replace(self, baseline=baseline)
+            if "view" in self.memo:  # moves are applied to the stored records, which widening the baseline leaves alone
+                found.memo["view"] = self.memo["view"]
+        return found
 
     def retained(self, address: str, ref: str) -> Record | None:
         """The content `ref` names as this History holds it: the same whatever the live entries are."""

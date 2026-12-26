@@ -238,7 +238,7 @@ def load_locked(
         if revision == "." and isinstance(error, (ShapeError, any_yaml.YAMLError)) and (causes := unmerged_causes(root)):
             snapshot.errors = [LoadError(str(root), line) for line in causes]
         return snapshot
-    if reuse(snapshot, known, files):
+    if reuse(snapshot, known, files, root):
         return snapshot
     identities: dict[str, Path] = {}
     history_files = {path: content for path, content in files.items() if path.relative_to(root).parts[0] == HISTORY_DIRECTORY}
@@ -258,7 +258,7 @@ def load_locked(
             subject = path.relative_to(root).with_suffix("").as_posix()
             unread[path] = LoadError(subject, f"{path}: {error}", field_path)
     read_history(snapshot, root, history_files, {path: (files[path], error) for path, error in unread.items()}, identities)
-    remember(snapshot, files)
+    remember(snapshot, files, root)
     return snapshot
 
 
