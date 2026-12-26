@@ -82,9 +82,11 @@ def parts_of(address: str, data: dict[str, Value]) -> set[str]:
 
 def removed_entries(snapshot: Snapshot) -> list[tuple[str, str, dict[str, Value]]]:
     """Entries any effective event retired as a whole: (event, address, old content)."""
+    out = {collision_key(name) for name in snapshot.reserved_ids}  # one that was brought back is not listed
     found = []
     for key, address, old, retired in retirements(snapshot.history, snapshot.entries):
-        if ("entries", collision_key(address.partition("/")[2])) in retired:
+        identity = collision_key(address.partition("/")[2])
+        if ("entries", identity) in retired and identity in out:
             found.append((key, address, old))
     return sorted(found)
 

@@ -182,10 +182,7 @@ def validate_receipt(event: Record, option: Record, *, events: Mapping[str, Reco
         require(target in targets and target in before, f"receipt missing set target: {target}")
         require((targets[target] is None) == (before[target] is None), f"receipt absence differs from before: {target}")
     for target, ref in before.items():
-        if ref is None and event.child("after").value(target) is None:
-            require(
-                event.text("condition") == "pending" and isinstance(effects, dict) and isinstance(effects.get(target), dict),
-                "invalid pending absence",
-            )
+        if event.text("condition") == "pending" and ref is None and event.child("after").value(target) is None:
+            require(isinstance(effects, dict) and isinstance(effects.get(target), dict), "invalid pending absence")
     delegated = event.text("delegated") if event.has("delegated") else None
     validate_authority(receipt, decision, event.text("by"), delegated, option=option, event=event, events=events)

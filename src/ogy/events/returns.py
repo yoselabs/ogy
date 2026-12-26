@@ -1,0 +1,134 @@
+"""Which lost identities are out of the base, and which one change of answer may bring back (ogy-hsyb3).
+
+An id or a named part is never given to anything new. The one return is the same identity: what a decision's own answer created,
+and a later change of that answer undid, comes back when the decision chooses the option that had it. What an option removed by
+`null`, a put or a withdrawal took, stays out."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, cast
+
+from ogy.entries.identities import collision_key
+from ogy.entries.model import record_data
+from ogy.entries.qualified_ids import entry_keys
+from ogy.events.history_moves import move_aliases
+from ogy.events.reservations import retirements
+
+if TYPE_CHECKING:
+    from ogy.entries.model import Record, Value
+    from ogy.entries.qualified_ids import PartKey
+    from ogy.events.reservations import History
+
+
+@dataclass(frozen=True)
+class Loss:
+    """One effective event that took an identity away, with the content of its entry before."""
+
+    event: str
+    address: str
+    old: dict[str, Value]
+    decision: str = ""  # of an answer event; empty for every other operation
+    option: str = ""
+    undone: bool = False  # the decision's own change of answer took back what it had created
+
+
+@dataclass
+class Ledger:
+    """Every loss and every answer that held or created a lost identity."""
+
+    losses: dict[PartKey, list[Loss]] = field(default_factory=dict)
+    created: dict[tuple[str, PartKey], set[str]] = field(default_factory=dict)  # (decision, key) -> creating answer events
+    held: dict[tuple[str, PartKey], set[str]] = field(default_factory=dict)  # (decision, key) -> options whose answers had it
+    touched: dict[str, set[PartKey]] = field(default_factory=dict)  # decision -> keys its answers saw
+    out: frozenset[PartKey] = frozenset()
+
+    def returnable(self, key: PartKey) -> str:
+        """The one decision whose change of answer may bring `key` back; empty when nothing may."""
+        losses = self.losses.get(key, [])
+        deciders = {loss.decision for loss in losses}
+        return deciders.pop() if losses and len(deciders) == 1 and all(loss.undone for loss in losses) else ""
+
+
+def nulled(history: History, key: str, entries: dict[str, Record], address: str, part: PartKey) -> bool:
+    """Whether the option an answer chose removes this identity itself: a `null` at it or above it."""
+    sets = record_data(history.reviewed_option(history.events[key], entries)).get("sets")
+    if not isinstance(sets, dict) or address not in sets:
+        return False
+    patch = sets[address]
+    scope, identity = part
+    if patch is None or scope == "entries" or not isinstance(patch, dict):
+        return patch is None
+    name, *nested = scope.removeprefix(f"{address}#").split("/")
+    value = patch.get(name)
+    return name in patch and (value is None or (not nested and isinstance(value, dict) and identity in value and value[identity] is None))
+
+
+def ledger(history: History, entries: dict[str, Record]) -> Ledger:
+    """One pass over the history, kept with it."""
+    if (found := history.memo.get("ledger")) is None:
+        found = history.memo["ledger"] = build(history, entries)
+    return cast("Ledger", found)
+
+
+def build(history: History, entries: dict[str, Record]) -> Ledger:
+    result = Ledger()
+    found = list(retirements(history, entries))
+    lost = {key for _, _, _, retired in found for key in retired}
+    if not lost:
+        return result
+    record_answers(history, entries, result, lost)
+    for event_id, address, old, retired in found:
+        event = history.events[event_id]
+        decision = event.child("choice").text("decision") if event.text("operation") == "answer" else ""
+        option = event.child("choice").text("option") if decision else ""
+        for key in retired:
+            undone = bool(decision) and (decision, key) in result.created and not nulled(history, event_id, entries, address, key)
+            result.losses.setdefault(key, []).append(Loss(event_id, address, old, decision, option, undone))
+    result.out = frozenset(
+        key
+        for key, losses in result.losses.items()
+        if not (owner := result.returnable(key)) or len(result.created[owner, key]) <= len(losses)
+    )
+    return result
+
+
+def record_answers(history: History, entries: dict[str, Record], result: Ledger, lost: set[PartKey]) -> None:
+    """Which effective answers held, saw or created each of the `lost` identities."""
+    for event_id, event in history.events.items():
+        if event.text("operation") != "answer" or event.text("condition") == "pending":
+            continue
+        decision, option = event.child("choice").text("decision"), event.child("choice").text("option")
+        before, after = history.event_references(event_id)
+        for address, ref in after.items():
+            earlier = before.get(address)
+            old = entry_keys(address, history.resolve(address, earlier, entries)) if isinstance(earlier, str) else set()
+            new = entry_keys(address, history.resolve(address, ref, entries)) if isinstance(ref, str) else set()
+            for key in lost & (old | new | {("entries", collision_key(address.partition("/")[2]))}):
+                result.touched.setdefault(decision, set()).add(key)
+                if key in new:
+                    result.held.setdefault((decision, key), set()).add(option)
+                    if key not in old:
+                        result.created.setdefault((decision, key), set()).add(event_id)
+
+
+def verdict(history: History, entries: dict[str, Record], decision: str, option: str) -> tuple[frozenset[PartKey], frozenset[PartKey]]:
+    """For one option of one decision: the identities it brings back, and those it leaves out although its answers know them."""
+    found = ledger(history, entries)
+    back = frozenset(key for key in found.out if found.returnable(key) == decision and option in found.held.get((decision, key), ()))
+    return back, frozenset(found.out & found.touched.get(decision, set())) - back
+
+
+def removed_identities(history: History, entries: dict[str, Record]) -> tuple[frozenset[str], frozenset[tuple[str, str]]]:
+    """The reserved entry ids and named parts: every one out of the base now, and every id a move left behind."""
+    keys = ledger(history, entries).out
+    moved = {origin.partition("/")[2] for origin in move_aliases(history.stored_events)}  # a moved-from id is never given out again
+    return frozenset({identity for scope, identity in keys if scope == "entries"} | moved), frozenset(
+        key for key in keys if key[0] != "entries"
+    )
+
+
+def legal_returns(history: History, entries: dict[str, Record], key: PartKey) -> set[str]:
+    """The answer events that may follow a loss of `key` with it present again."""
+    found = ledger(history, entries)
+    return found.created.get((owner, key), set()) if (owner := found.returnable(key)) else set()

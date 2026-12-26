@@ -5,7 +5,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ogy.effective.assignments import effective_answers, prescriptions, reconstruct_options
-from ogy.effective.candidates import option_snapshot
+from ogy.effective.candidates import option_snapshot, without_parts
+from ogy.entries.identities import collision_key
 from ogy.entries.model import Record, Value, parse_fields, record_data
 from ogy.entries.schema import IDENTITY
 from ogy.entries.values import same_literal
@@ -59,9 +60,12 @@ def projected_entries(snapshot: Snapshot, predecessor: str, targets: set[str], i
             continue
         _, base = current
         live = entries.get(target)
+        if live is None and collision_key(target.partition("/")[2]) in snapshot.reserved_ids:
+            continue  # removed: rebuilding from the base never brings it back
         identity = {key: value for key, value in record_data(live).items() if key in IDENTITY} if live is not None else {}
         if isinstance(base, dict):
-            entries[target] = Record(parse_fields({**base, **identity}, target.partition("/")[0]))
+            data = parse_fields({**base, **identity}, target.partition("/")[0])
+            entries[target] = Record(without_parts(target, data, record_data(live) if live else {}, snapshot.reserved_parts))
         elif target in needed and live is not None:
             entries[target] = Record(identity)
         else:

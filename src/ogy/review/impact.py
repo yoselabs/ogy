@@ -35,6 +35,8 @@ class Choice:
     values: int = 0
     created: tuple[str, ...] = ()
     removed: tuple[str, ...] = ()
+    returning: tuple[str, ...] = ()  # the removed ones the held answer, chosen again, brings back
+    stays: str = ""  # what the held answer removed and this one leaves out
     asked: tuple[tuple[str, str], ...] = ()
     refused: str = ""
 
@@ -182,7 +184,11 @@ def removal_warning(snapshot: Snapshot, choice: Choice, held: Record | None, dec
         return ""
     later = words.label(snapshot, decision, held.text("id")) if held else "answer"
     count = words.plural(len(choice.removed), "entry", "entries")
-    return f"; removes {count} ({', '.join(choice.removed)}); a later {later} will not bring it back"
+    gone = [address for address in choice.removed if address not in choice.returning]
+    fate = f"a later {later} will not bring {'it' if len(gone) == 1 else 'them'} back" if gone else f"choosing {later} again brings it back"
+    if gone and choice.returning:
+        fate += f", except {', '.join(choice.returning)}"
+    return f"; removes {count} ({', '.join(choice.removed)}); {fate}"
 
 
 def summary(impact: Impact, decision: str, choice: Choice) -> str:
@@ -194,6 +200,8 @@ def summary(impact: Impact, decision: str, choice: Choice) -> str:
         changes += f", creates {words.plural(len(choice.created), 'entry', 'entries')}"
     held = impact.answers.get(decision)
     changes += removal_warning(impact.snapshot, choice, held.option if held else None, decision)
+    if choice.stays:
+        changes += f"; {choice.stays}"
     asked = [address for address, _ in choice.asked]
     confirm = (
         f"{words.plural(len(asked), 'earlier answer')} to confirm: {words.named(impact.snapshot, asked)}"

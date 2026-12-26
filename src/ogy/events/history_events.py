@@ -225,9 +225,8 @@ def read_event(identity: str, value: Value) -> Record:
     require(parsed is not None and parsed.utcoffset() is not None, "at must include a timezone")
     before, after = references(value["before"]), references(value["after"])
     require(bool(before) and before.keys() == after.keys(), "before and after must name the same nonempty target set")
-    pending = operation == "answer" and value.get("condition") == "pending"
-    require(
-        pending or all(before[key] is not None or after[key] is not None for key in before),
+    require(  # an answer may: what it already removed stays absent (checked with the history)
+        operation == "answer" or all(before[key] is not None or after[key] is not None for key in before),
         "an event cannot reference absence on both sides",
     )
     if "note" in value:

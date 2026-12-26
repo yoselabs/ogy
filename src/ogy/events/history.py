@@ -25,6 +25,7 @@ from ogy.events.history_keys import HISTORY_GROUPS
 from ogy.events.history_merge import merged_heads, merged_lines, overruled_answer, validate_order
 from ogy.events.history_moves import followed, rewritten_content
 from ogy.events.receipt_records import reviewed_area_members, validate_receipt
+from ogy.events.returns import legal_returns
 from ogy.events.set_aside import set_aside, validate_resolves
 
 if TYPE_CHECKING:
@@ -355,15 +356,28 @@ def validate_retirements(history: History, entries: dict[str, Record], index: Hi
                 presence.setdefault(identity, set()).add((key, False))
             for identity in entry_keys(address, new):
                 presence.setdefault(identity, set()).add((key, True))
+    require_absences(index, {identity for scope, identity in retirements if scope == "entries"})
     for identity, retired in sorted(retirements.items()):
+        returns = legal_returns(history, entries, identity)
         for event, in_after in sorted(presence[identity]):
             for removed in sorted(retired):
                 # A part's removal is a field of one entry: a line that never saw it resurrects nothing, and the two merge or fork.
                 apart = identity[0] != "entries" and event not in closure[removed]
+                back = any(v in closure[removed] and (event == v or event in closure[v]) for v in returns)
                 require(
-                    (event == removed and not in_after) or (event != removed and (apart or removed in closure[event])),
+                    (event == removed and not in_after) or (event != removed and (apart or back or removed in closure[event])),
                     f"history resurrects retired identity {part_address(*identity)} in {event} after {removed}",
                 )
+
+
+def require_absences(index: HistoryIndex, removed: set[str]) -> None:
+    """An effective answer names a target absent before and after only when something removed it: it stays out."""
+    for event in index.events.values():
+        if event.record.text("operation") != "answer" or event.record.text("condition") == "pending":
+            continue
+        for address, before in event.before.items():
+            gone = before is None and event.after[address] is None
+            require(not gone or collision_key(address.partition("/")[2]) in removed, f"answer target never existed: {address}")
 
 
 def require_import_mappings(events: object, content: object) -> None:

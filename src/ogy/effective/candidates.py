@@ -10,9 +10,12 @@ from ogy.entries.check_scope import per_snapshot
 from ogy.entries.forks import implicated
 from ogy.entries.identities import collision_key
 from ogy.entries.model import EffectiveAnswer, Record, Value, record_data, same_literal
+from ogy.entries.qualified_ids import collection_scope, part_keys
 from ogy.entries.records import thaw_value
-from ogy.entries.schema import IDENTITY
+from ogy.entries.schema import IDENTITY, fields_of
 from ogy.events.history_answers import reviewed_answers as history_answers
+from ogy.events.returns import verdict
+lazy from ogy.entries.qualified_ids import PartKey
 lazy from ogy.events.history import History
 lazy from ogy.storage.snapshot import LoadError, Snapshot
 
@@ -188,7 +191,9 @@ def option_snapshot(
         else patch
         for target, patch in effects.items()
     }
-    reserved = set(snapshot.reserved_ids)
+    back, out = verdict(placement_history, snapshot.entries, owner, option.text("id")) if owner else (frozenset(), frozenset())
+    reserved = set(snapshot.reserved_ids) - {identity for scope, identity in back if scope == "entries"}
+    parts = snapshot.reserved_parts - back
     origins = dict(snapshot.selection_origins)
     history = snapshot.history.reviewed(snapshot.entries)
     for target, baseline, produced in patched_entries(snapshot, effects):
@@ -200,22 +205,56 @@ def option_snapshot(
                 entries.pop(target)
                 reserved.add(collision_key(target.partition("/")[2]))
         elif isinstance(patch, dict):
+            if target not in entries and ("entries", collision_key(target.partition("/")[2])) in out:
+                continue  # it stays out, and the rest of the answer goes through
             errors.extend(
                 LoadError(target, f"{key} cannot be written through sets", key)
                 for key in IDENTITY & patch.keys()
                 if target in entries or key != "area"
             )
             if produced is not None:
-                entries[target] = produced
+                data = record_data(produced)
+                kept = without_parts(target, data, record_data(baseline), out)
+                entries[target] = produced if kept is data else Record(kept)
     return snapshot.derive(
         entries,
         effects,
         errors=errors,
         reserved_ids=frozenset(reserved),
+        reserved_parts=parts,
         selection_origins=origins,
         history=history,
         hypothetical=True,
     )
+
+
+def without_parts(address: str, data: dict[str, Value], before: dict[str, Value], out: frozenset[PartKey]) -> dict[str, Value]:
+    """`data` without the removed parts it would bring back; a part the entry has in `before` is left alone. `data` itself if none."""
+    kind = address.partition("/")[0]
+    gone = (part_keys(data, kind, address, effects=False) & out) - part_keys(before, kind, address, effects=False)
+    if not gone:
+        return data
+    kept = drop_parts(data, kind, address, gone)
+    emptied = {name for name, value in kept.items() if value == {} != data[name] and name not in before}  # never there before
+    return {name: value for name, value in kept.items() if name not in emptied}
+
+
+def drop_parts(data: dict[str, Value], shape: str, owner: str, gone: set[PartKey]) -> dict[str, Value]:
+    fields = fields_of(shape, strict=False)
+    result = dict(data)
+    for name, value in data.items():
+        form = fields.get(name, "")
+        nested = form.partition(":")[2]
+        scope = collection_scope(owner, name)
+        if form.startswith("map:") and isinstance(value, dict):
+            result[name] = {key: item for key, item in value.items() if (scope, key) not in gone}
+        elif form.startswith("list:") and isinstance(value, list):
+            result[name] = [
+                drop_parts(item, nested, f"{scope}/{item.get('id')}", gone) if isinstance(item, dict) else item
+                for item in value
+                if not (isinstance(item, dict) and (scope, item.get("id")) in gone)
+            ]
+    return result
 
 
 def without_set(data: dict[str, Value], rule: str) -> dict[str, Value]:

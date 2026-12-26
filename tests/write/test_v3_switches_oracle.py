@@ -2,7 +2,8 @@
 
 The oracle shares no code and no representation with `ogy.review.transitions`. It keeps the real timeline of one target as
 operations (answers and independent edits), then asks what the target would be had the answer chain never happened:
-start from the state before the first answer and replay every independent edit as the change it made.
+start from the state before the first answer and replay every independent edit as the change it made. A removed fact is
+the one thing never replayed back (ogy-hsyb3): see `Removed`.
 """
 
 import copy
@@ -221,6 +222,57 @@ def replayed(start: Tree | None, entries: list[tuple], current: dict[str, int], 
     return state
 
 
+def facts(tree: Tree | None) -> set[str]:
+    found = (tree or {}).get("facts")
+    return set(found) if isinstance(found, dict) else set()
+
+
+def nulls(patch: Tree | None, name: str) -> bool:
+    """Whether a patch removes the fact by `null`, at it or above it."""
+    if patch is None:
+        return True
+    if "facts" not in patch:
+        return False
+    found = patch["facts"]
+    return found is None or (isinstance(found, dict) and name in found and found[name] is None)
+
+
+class Removed:
+    """Which facts are out. One a `null` or an edit took stays out. One a decision's change of answer undid comes back when the
+    decision chooses an option that had it."""
+
+    def __init__(self) -> None:
+        self.dead: set[str] = set()
+        self.undone: dict[str, str] = {}  # fact -> the decision that may bring it back
+        self.holders: dict[tuple[str, str], set[str]] = {}
+        self.created: set[tuple[str, str]] = set()
+
+    def answer(self, decision: str, option: str, patch: Tree | None, before: Tree | None, expected: Tree | None) -> Tree | None:
+        """`expected` from the replay, without what stays out."""
+        for name, owner in list(self.undone.items()):
+            if owner == decision and option in self.holders.get((decision, name), ()) and not nulls(patch, name):
+                del self.undone[name]
+        out = self.dead | self.undone.keys()
+        if expected is not None and isinstance(found := expected.get("facts"), dict) and found.keys() & out:
+            kept = {name: value for name, value in found.items() if name not in out}
+            expected = {key: value for key, value in expected.items() if key != "facts"}
+            # An empty mapping stays where one was, or where the option writes one without writing what is out.
+            wrote = patch.get("facts") if patch else None
+            empty = isinstance(wrote, dict) and all(wrote[name] is None for name in wrote.keys() & out)
+            if kept or empty or (before is not None and "facts" in before):
+                expected["facts"] = kept
+        for name in facts(before) - facts(expected):
+            if (decision, name) in self.created and not nulls(patch, name):
+                self.undone[name] = decision
+            else:
+                self.dead.add(name)
+        for name in facts(expected):
+            self.holders.setdefault((decision, name), set()).add(option)
+            if name not in facts(before):
+                self.created.add((decision, name))
+        return expected
+
+
 def run_ops(
     root, start: Tree | None, patches: dict[str, Tree | None], ops: list[tuple[str, str | Tree]], *, strict: bool = False
 ) -> list[str]:
@@ -233,6 +285,7 @@ def run_ops(
     log: list[str] = []
     entries: list[tuple] = []  # ("put", diff) or ("answer", decision, qualified option)
     current: dict[str, int] = {}
+    removed = Removed()
     for step, (kind, argument) in enumerate(ops):
         if kind == "put":
             assert isinstance(argument, dict)
@@ -245,6 +298,7 @@ def run_ops(
             after = merged(actual, argument)
             assert content(root) == after, (log, "put", argument, "expected", after, "got", content(root))
             entries.append(("put", change(actual, after)))
+            removed.dead |= facts(actual) - facts(after)
             actual = after
             log.append(f"{step} put {argument}")
             continue
@@ -262,7 +316,8 @@ def run_ops(
             continue
         entries.append(("answer", decision, f"{decision}:{option}"))
         current[decision] = len(entries) - 1
-        expected = replayed(start, entries, current, patches)
+        replay = replayed(start, entries, current, patches)
+        expected = removed.answer(decision, option, patches[f"{decision}:{option}"], actual, replay)
         log.append(f"{step} answer {argument}")
         assert content(root) == expected, (log, "expected", expected, "got", content(root))
         actual = expected
