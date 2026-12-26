@@ -73,13 +73,6 @@ packages = ["src/ogy"]
 [tool.hatch.build.targets.sdist]
 include = ["src/ogy", "pyproject.toml", "README.md"]
 
-[[tool.blueprint.waivers]]
-id = "stack.shelf-sources"
-reason = "verbs, verb-cli and a2effect are released under their own tags (verbs-v0.7.0, verb-cli-v0.10.0, a2effect-v0.6.0), beside blueprint-v0.43.12; verbs names its siblings at its own tag, so override-dependencies re-pins them to the tags ogy names. ogy stays on these until the blueprint tag carries them"
-since = 2026-12-04
-until = 2027-01-31
-
-
 [tool.shelf-size]
 code-file = 400
 function = 80
@@ -110,19 +103,6 @@ filterwarnings = [
 
 [tool.uv]
 required-version = ">=0.13.0"
-# Keep git-porcelain's transitive shelf sources on ogy's existing baseline.
-override-dependencies = [
-    # any-yaml 0.2.0 names its release tag for atomic-io; other consumers name this baseline.
-    "atomic-io @ git+https://github.com/yoselabs/shelf@blueprint-v0.46.0#subdirectory=packages/atomic-io",
-    "child-env @ git+https://github.com/yoselabs/shelf@blueprint-v0.46.0#subdirectory=packages/child-env",
-    "stream-proc @ git+https://github.com/yoselabs/shelf@blueprint-v0.46.0#subdirectory=packages/stream-proc",
-    # any-lease (through gate-runner) still names the baseline process-lock source.
-    "process-lock @ git+https://github.com/yoselabs/shelf@blueprint-v0.46.0#subdirectory=packages/process-lock",
-    # verbs 0.7.0 names its own workspace siblings at its release tag; ogy names each at the tag it pins above.
-    "a2effect @ git+https://github.com/yoselabs/shelf@blueprint-v0.46.0#subdirectory=packages/a2effect",
-    "verb-cli @ git+https://github.com/yoselabs/shelf@blueprint-v0.46.0#subdirectory=packages/verb-cli",
-    "content-digest @ git+https://github.com/yoselabs/shelf@blueprint-v0.46.0#subdirectory=packages/content-digest",
-]
 # ogy imports no mcp module itself: the former direct pin on the transitive dependency of fastmcp is now a constraint.
 constraint-dependencies = ["mcp<2"]
 
