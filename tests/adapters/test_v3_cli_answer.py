@@ -27,7 +27,7 @@ def test_agent_authority_refusals_are_specific_and_read_only(tmp_path, capsys, r
         expected = "agent answers cannot grant authority: decision/policy"
     else:
         record_answer(snapshot, "decision/policy", "five", identity="owner-policy")
-        expected = "agent answers cannot replace owner answer: owner-policy"
+        expected = "agent answers cannot replace a person's answer: owner-policy"
     root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     display = review_cards(load(root), ["decision/policy"])

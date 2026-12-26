@@ -73,7 +73,7 @@ def answer_data(
     held = next((answer for answer in effective_answers(snapshot) if answer.decision == address), None)
     require(
         held is None or delegated is None or held.option.text("id") != option.text("id"),
-        f"same option: {address}#{option.text('id')}; only the owner confirms an answer",
+        f"same option: {address}#{option.text('id')}; only a person's answer confirms one",
     )
     projected = transition.snapshot
     require(not projected.errors, "answer effects produce invalid entries")

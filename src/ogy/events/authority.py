@@ -137,7 +137,7 @@ def authority(
             if accounts.get(item.text("event"), Record({})).text("by") == "owner"
             and accounts[item.text("event")].text("operation") == "answer"
         )
-        require(not owners, f"agent answers cannot replace owner answer: {', '.join(sorted(owners))}")
+        require(not owners, f"agent answers cannot replace a person's answer: {', '.join(sorted(owners))}")
         if displayed is not None:
             require(
                 delegated is not None and delegated in record_data(displayed.child("grants")),

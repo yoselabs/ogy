@@ -133,7 +133,7 @@ def test_a_delegated_same_option_answer_is_refused(tmp_path):
     before = files(root)
     result = choose(root, "five", by="agent", delegated="decision/policy")
     assert not result.can_save
-    assert any("cannot replace owner answer" in f.text for f in result.findings)  # R3 refuses it before any confirmation
+    assert any("cannot replace a person's answer" in f.text for f in result.findings)  # R3 refuses it before any confirmation
     assert files(root) == before
 
 

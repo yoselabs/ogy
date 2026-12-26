@@ -526,9 +526,9 @@ def test_explicit_agent_supersession_cannot_displace_owner(tmp_path, target, fie
     )
     root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
-    with pytest.raises(ValueError, match="agent answers cannot replace owner answer: owner-policy"):
+    with pytest.raises(ValueError, match="agent answers cannot replace a person's answer: owner-policy"):
         validate_history(snapshot.history, snapshot.entries)
-    assert any("agent answers cannot replace owner answer: owner-policy" in error.text for error in load(root).errors)
+    assert any("agent answers cannot replace a person's answer: owner-policy" in error.text for error in load(root).errors)
 
 
 def test_owner_authority_can_replace_agent_and_cannot_use_its_own_grant(tmp_path):

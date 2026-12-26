@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Literal
+from unicodedata import category, normalize
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -11,7 +12,10 @@ if TYPE_CHECKING:
 
 FLAG = "--by"  # Matches the durable event member and its diagnostics: one word at every boundary.
 CHOICES = ("owner", "agent")
-HINT = f"Answer recorded by agent; use {FLAG} owner to explicitly name the owner.\n"
+NAME_LIMIT = 100
+NAME_PUNCTUATION = frozenset(" .'\u2019-")
+ROLE_WORDS = frozenset({*CHOICES, "nobody"})
+HINT = f"Answer recorded by agent; use {FLAG} owner to record a person's answer.\n"
 
 
 def resolve(by_flag: str | None) -> Literal["owner", "agent"]:
@@ -42,23 +46,39 @@ def person_name(by: str, stated: str | None, configured: Callable[[], str | None
             message = f"a name records the person who answered: pass {FLAG} owner with --name"
             raise ValueError(message)
         return None
-    name = (configured() if stated is None else stated) or ""
-    if not name.strip():
+    name = plain_name((configured() if stated is None else stated) or "")
+    if not name:
         message = "an answer records the person's name: set git config user.name or pass --name"
         raise ValueError(message)
-    validate_name(by, name.strip())
-    return name.strip()
+    validate_name(by, name)
+    return name
+
+
+def plain_name(name: str) -> str:
+    """The stored form: NFKC, so both spellings of one letter are one name, with each run of whitespace as one space."""
+    return " ".join(normalize("NFKC", name).split())
 
 
 def validate_name(by: str, name: object) -> None:
-    """A name belongs to a person's answer only, is one plain line, never an email address and never reads as a role."""
+    """Only a person's answer carries a name: stored form, at most 100 letters, marks, digits, spaces, dots, apostrophes and
+    hyphens, with a letter and no word `owner`, `agent` or `nobody`. Look-alike letters of other alphabets are out of scope."""
     if by != "owner":
         message = "only a person's answer carries a name"
         raise ValueError(message)
-    if not isinstance(name, str) or not name.strip() or not name.isprintable() or "@" in name:
-        message = "a name is one line of text without an email address: pass it with --name"
+    if isinstance(name, str) and "@" in name:
+        message = "a name must not be an email address: pass the person's name with --name"
         raise ValueError(message)
-    if name.casefold() in CHOICES or name.casefold().startswith("agent under "):
+    if not (
+        isinstance(name, str)
+        and name == plain_name(name)
+        and len(name) <= NAME_LIMIT
+        and all(category(char)[0] in "LM" or char.isdecimal() or char in NAME_PUNCTUATION for char in name)
+        and any(category(char)[0] == "L" for char in name)
+    ):
+        message = f"a name is at most {NAME_LIMIT} letters, digits, spaces and . ' \u2019 - with a letter: pass it with --name"
+        raise ValueError(message)
+    words = "".join(" " if char in NAME_PUNCTUATION else char for char in name).casefold().split()
+    if ROLE_WORDS.intersection(words):
         message = f"a name must not read as a role: {name}; pass the person's name with --name"
         raise ValueError(message)
 
