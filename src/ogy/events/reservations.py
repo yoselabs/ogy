@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from ogy.entries.qualified_ids import retired_keys
 from ogy.events.history_events import references
@@ -41,6 +41,16 @@ def retirements(history: History, entries: dict[str, Record]) -> Iterator[tuple[
 
 
 def removed_identities(history: History, entries: dict[str, Record]) -> tuple[frozenset[str], frozenset[tuple[str, str]]]:
+    """Kept on a self-contained History: a check asks again for every candidate snapshot of the same events."""
+    if not history.self_contained:
+        return build_removed_identities(history, entries)
+    found = history.memo.get("removed")
+    if found is None:
+        found = history.memo["removed"] = build_removed_identities(history, entries)
+    return cast("tuple[frozenset[str], frozenset[tuple[str, str]]]", found)
+
+
+def build_removed_identities(history: History, entries: dict[str, Record]) -> tuple[frozenset[str], frozenset[tuple[str, str]]]:
     keys = {key for _, _, _, retired in retirements(history, entries) for key in retired}
     moved = {origin.partition("/")[2] for origin in move_aliases(history.stored_events)}  # a moved-from id is never given out again
     return frozenset({identity for scope, identity in keys if scope == "entries"} | moved), frozenset(

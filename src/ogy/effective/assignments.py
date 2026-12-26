@@ -274,15 +274,15 @@ def patches_removed(snapshot: Snapshot, option: Record) -> bool:
     """Whether an option patches, without creating, an entry the world has removed.
 
     For an unchosen option of an answered decision that makes it inert: only the chosen option's sets apply."""
-    reserved = {collision_key(name) for name in snapshot.reserved_ids}
     sets = thaw_value(option.sets())
-    return isinstance(sets, dict) and any(
-        isinstance(patch, dict)
-        and "area" not in patch
-        and target not in snapshot.entries
-        and collision_key(target.partition("/")[2]) in reserved
-        for target, patch in sets.items()
-    )
+    if not isinstance(sets, dict):
+        return False
+    patched = [target for target, patch in sets.items() if isinstance(patch, dict) and "area" not in patch]
+    absent = [target for target in patched if target not in snapshot.entries]
+    if not absent:
+        return False
+    reserved = {collision_key(name) for name in snapshot.reserved_ids}
+    return any(collision_key(target.partition("/")[2]) in reserved for target in absent)
 
 
 def displaced_candidate(snapshot: Snapshot, answer: EffectiveAnswer) -> bool:

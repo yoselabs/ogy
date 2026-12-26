@@ -127,9 +127,22 @@ class History:
                 baseline[ref] = Record(record_data(live), readonly=True)
         return replace(self, baseline=baseline) if len(baseline) != len(self.baseline) else self
 
-    def resolve(self, address: str, ref: str, entries: Mapping[str, Record]) -> dict[str, Value]:
+    def retained(self, address: str, ref: str) -> Record | None:
+        """The content `ref` names as this History holds it: the same whatever the live entries are."""
         saved = self.content.get(ref) or self.baseline.get(ref)
-        if saved is not None and saved.address == address:
+        return saved if saved is not None and saved.address == address else None
+
+    @property
+    def self_contained(self) -> bool:
+        """Every state the events cite is retained, so what is computed from them holds for any live entries."""
+        found = self.memo.get("self_contained")
+        if found is None:
+            found = self.memo["self_contained"] = all(self.retained(*pair) is not None for pair in self.unretained_references())
+        return cast("bool", found)
+
+    def resolve(self, address: str, ref: str, entries: Mapping[str, Record]) -> dict[str, Value]:
+        saved = self.retained(address, ref)
+        if saved is not None:
             return record_data(saved)
         live = entries.get(address)
         if live is not None and fingerprint(record_data(live)) == ref:
@@ -157,6 +170,9 @@ class History:
 
     def reviewed_option(self, event: Record, entries: Mapping[str, Record]) -> Record:
         """Resolve and bind the selected option from its immutable before-image."""
+        found = self.memo.get(("option", id(event)))
+        if found is not None:
+            return cast("tuple[Record, Record]", found)[1]
         choice = event.child("choice")
         decision = choice.text("decision")
         ref = references(event.value("before")).get(decision)
@@ -168,6 +184,9 @@ class History:
         supplied: dict[str, Value] = fills if isinstance(fills, dict) else {}
         options = [option for option in bind_options(baseline, supplied) if option.text("id") == choice.text("option")]
         require(len(options) == 1, "dangling answer choice option")
+        if self.retained(decision, ref) is not None:
+            # The event is kept beside its option so that its id is never reused.
+            self.memo[("option", id(event))] = event, options[0]
         return options[0]
 
 

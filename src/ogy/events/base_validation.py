@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 def joined_base(events: Mapping[str, Record], event: Record, target: str, before: Value, images: Callable[[str], Value]) -> Value:
     """The base an event that joins lines starts from; it must have seen exactly their merged version."""
-    edges = {name: chain_parents(events, other, target) for name, other in events.items() if target in other.child("base").data}
+    edges = {name: chain_parents(events, other, target) for name, other in events.items() if other.holds("base", target)}
     seen = set().union(*(ancestry(edges, parent) for parent in chain_parents(events, event, target)))
     found = merged_lines(events, target, seen, images)
     require(
