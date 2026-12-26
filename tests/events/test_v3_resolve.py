@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import re
 from shutil import copytree
 from typing import cast
 
@@ -82,20 +83,22 @@ def test_reading_writes_nothing_and_the_command_settles_from_a_file(tmp_path, ca
     assert "ogy resolve <directory>" in capsys.readouterr().out
     saved = contents(root)
     assert run(["resolve", str(root)]) in {0, 1}
-    printed = any_yaml.load_plain(capsys.readouterr().out.split("Nobody disagrees")[0].split("\n", 2)[2])
-    shown = cast("dict[str, str]", printed)
-    listed = cast("dict[str, list[dict[str, str]]]", printed)["choices"]
+    shown = capsys.readouterr().out
     assert contents(root) == saved
+    found = re.search(r"seen: (\w+)", shown)
+    assert found
     request = {
-        "seen": shown["fingerprint"],
+        "seen": found[1],
         "by": "owner",
         "where": "test",
-        "choices": [{"choice": item["id"], "option": "a", "said": "The first."} for item in listed if "when" not in item],
+        "choices": [
+            {"choice": number, "option": "a", "said": "The first."} for number in re.findall(r"^(\d+) of \d+\. ", shown, re.MULTILINE)
+        ],
     }
     file = tmp_path / "choices.json"
     any_yaml.replace(file, request)
     assert run(["resolve", str(root), "--file", str(file)]) == 0, capsys.readouterr()
-    assert "next: git add" in capsys.readouterr().out
+    assert "Next: git add" in capsys.readouterr().out
     assert not load(root).forks
     assert run(["resolve", str(root)]) == 0
     assert "nothing to resolve" in capsys.readouterr().out

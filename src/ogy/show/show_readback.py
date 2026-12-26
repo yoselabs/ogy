@@ -37,7 +37,8 @@ def answer_lines(snapshot: Snapshot, key: str, event: Record, state_of: Callable
         lines.append(f"  note: {event.text('note')}")
     if event.text("condition") == "pending" and state_of(key) != "pending":
         lines.append(f"  {postponement.postponed_words(event)} (superseded)")
-    return [*lines, f"  event: {key}"]
+    # An answer in a clash is settled from `ogy resolve`, which names it by who and when; its identity says nothing.
+    return lines if state == "in a clash" else [*lines, f"  event: {key}"]
 
 
 def current_day() -> date:

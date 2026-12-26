@@ -557,7 +557,7 @@ def test_a_date_alone_postpones_and_no_view_names_a_leaning(root, clock, capsys)
     assert not snapshot.errors
     ((identity, event),) = snapshot.history.events.items()
     assert event.value("choice") == {"decision": "decision/policy"}
-    until = "postponed until 2030-03-05T00:00:00+00:00"
+    until = "postponed until 2030-03-05T00:00:00+00:00, no option named"
     (item,) = rows(root)
     assert item.labels == (Status.POSTPONED,)
     assert f"| agreed by: Ada ({until})" in item.line(snapshot)
