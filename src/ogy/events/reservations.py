@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from ogy.entries.qualified_ids import retired_keys
 from ogy.events.history_events import references
 from ogy.events.history_moves import move_aliases
+from ogy.events.set_aside import restored
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -35,8 +36,9 @@ def transitions(history: History, entries: dict[str, Record]) -> Iterator[tuple[
 
 def retirements(history: History, entries: dict[str, Record]) -> Iterator[tuple[str, str, dict[str, Value], set[tuple[str, str]]]]:
     """The one loss calculation: (event, address, content before, retired keys) for each effective transition that loses identities."""
+    back = restored(history.events, history.set_aside, lambda address, ref: history.resolve(address, ref, entries))
     for key, address, old, new in transitions(history, entries):
-        if retired := retired_keys(address, old, new):
+        if retired := {identity for identity in retired_keys(address, old, new) if (key, identity) not in back}:
             yield key, address, old, retired
 
 

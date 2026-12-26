@@ -1,70 +1,54 @@
-"""One owner choice ends a fork: the resolve event joins the competing tips of every connected target and keeps one line."""
+"""The owner's choices end a clash: one sealed event records each question, what was shown and what was chosen, and the entries
+are written as the sum of every change in force, whichever side Git kept."""
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from ogy.entries.fields import Path, prescribed_fields
-from ogy.entries.fingerprints import entry_image
-from ogy.entries.forks import fork_seen
-from ogy.entries.model import record_data, same_literal
-from ogy.events.history_chain import ancestry
+from ogy.entries.fields import prescribed_fields
+from ogy.entries.fingerprints import fingerprint
+from ogy.entries.model import Record, literal_data, record_data, same_literal
+from ogy.entries.values import Unresolved, Value, is_missing
 from ogy.events.history_events import require
-from ogy.events.history_losses import set_aside_changes, undisputed
-from ogy.events.set_aside import order
+from ogy.events.history_merge import aside_within, competing, fold, touching, with_history
+from ogy.events.history_plan import active, open_choices
+from ogy.events.history_writes import Ledger, in_chain
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Collection, Mapping
 
-    from ogy.entries.model import Record, Value
-    from ogy.events.history_losses import Change
+    from ogy.events.history_plan import Choice, Option
 
-SETTLED = frozenset({"put", "convert", "resolve", "answer"})  # a withdrawal or a move on a discarded line is not set aside here
-WAY_OUT = "Undo the merge in Git and make the change again on top; nothing was changed"
+PROVISIONAL = "provisional"
 
 
-class Lines:
-    """The line each tip leads, over every event any of them follows or supersedes."""
+@dataclass(frozen=True)
+class Clash:
+    """What is open, as read: the questions, and the fingerprint the choices must name."""
 
-    def __init__(self, events: Mapping[str, Record], tips: list[str], keep: str) -> None:
-        self.events = events
-        self.parents = order(events)
-        others = [tip for tip in tips if tip != keep]
-        kept, lost = ancestry(self.parents, keep), {name for tip in others for name in ancestry(self.parents, tip)}
-        self.discarded = lost - kept
-        self.kept = kept - lost
+    ledger: Ledger
+    targets: tuple[str, ...]  # the entries that are not settled or not written
+    choices: tuple[Choice, ...]
+    fingerprint: str
 
 
-def tips_of(keys: set[str], parents: Mapping[str, list[str]]) -> set[str]:
-    """The events of a fork that no other event of it follows."""
-    later = {name for key in keys for name in ancestry(parents, key) - {key}}
-    return keys - later
+@dataclass(frozen=True)
+class Pick:
+    option: str
+    said: str
 
 
-def refuse_discarded(lines: Lines, connected: set[str], target: str) -> None:
-    events = lines.events
-    for key in sorted(lines.discarded):
-        event = events[key]
-        operation = event.text("operation")
-        require(
-            operation in SETTLED,
-            f"cannot resolve {target}: the side that would be set aside removed, moved or withdrew something ({operation} {key},"
-            f" made in {event.text('where')}), and resolve cannot take that back yet. {WAY_OUT}",
-        )
-        # A target an event only restates (the card of an answer) is not changed by setting that event aside.
-        before, after = event.child("before").data, event.child("after").data
-        extra = {name for name, ref in before.items() if not same_literal(ref, after[name])} - connected
-        require(
-            not extra,
-            f"cannot resolve {target}: the side that would be set aside also changed {', '.join(sorted(extra))}, which is not part of"
-            f" this clash (event {key}), and resolve cannot take that change back yet. {WAY_OUT}",
-        )
-    delegating = {key for key, event in events.items() if event.has("delegated") and event.text("delegated") in lines.discarded}
-    require(
-        not delegating - lines.discarded,
-        f"cannot resolve {target}: an answer that stays ({', '.join(sorted(delegating - lines.discarded))})"
-        " was given under an answer set aside",
-    )
+@dataclass(frozen=True)
+class Settlement:
+    data: dict[str, Value] | None  # the resolve event; none when nothing was chosen
+    results: dict[str, Value]  # each settled entry's content
+
+
+def heads(ledger: Ledger, target: str) -> list[str]:
+    """The events of `target` that no other of them follows."""
+    found = touching(ledger, target)
+    return sorted(key for key in found if not any(key != other and key in ledger.ancestors[other] for other in found))
 
 
 def unrecorded(entry: Record, versions: list[Value]) -> list[str]:
@@ -77,132 +61,147 @@ def unrecorded(entry: Record, versions: list[Value]) -> list[str]:
     )
 
 
-def kept_versions(
-    events: Mapping[str, Record],
-    entries: Mapping[str, Record],
-    connected: list[str],
-    keep: str,
-    version: Callable[[str, str], Value],
-) -> dict[str, str]:
-    """The version of each connected entry that the kept line leaves; the resolve writes the file from it."""
-    kept = {}
-    for name in connected:
-        ref = events[keep].child("after").value(name)
-        require(isinstance(ref, str), f"cannot resolve {name}: the line of --keep {keep} removed it; a removed target is not settled here")
-        live = entries.get(name)
-        if live is not None and entry_image(entries, name) != ref:
-            cited = {side.value(name) for event in events.values() for side in (event.child("before"), event.child("after"))}
-            lost = unrecorded(live, [version(name, other) for other in cited if isinstance(other, str)])
-            require(
-                not lost,
-                f"cannot resolve {name}: the entry file matches no version either line recorded ({', '.join(lost)});"
-                " put one side's file back; nothing was changed",
-            )
-        kept[name] = str(ref)
-    return kept
-
-
-def refuse_losses(
-    events: Mapping[str, Record],
-    changes: list[Change],
-    keep: str,
-    *,
-    target: str,
-    version: Callable[[str, str], Value],
-    holds: Callable[[str, str], dict[Path, Value]],
-) -> None:
-    lost = undisputed(events, changes, keep, version=version, holds=holds)
-    named = "; ".join(f"{change.words()} (edit {change.key}, made in {events[change.key].text('where')})" for change in lost)
+def require_recorded(ledger: Ledger, entries: Mapping[str, Record], target: str) -> None:
+    live = entries.get(target)
+    if live is None:
+        return
+    versions = [
+        ledger.version(key, target, side)
+        for key in sorted(touching(ledger, target))
+        for side in ("before", "after")
+        if isinstance(ledger.events[key].child(side).value(target), str)
+    ]
+    lost = unrecorded(live, versions)
     require(
         not lost,
-        f"cannot resolve {target}: keeping {keep} would drop changes nobody disputed: {named}. For now, undo the merge in Git and"
-        " make the change again on top; choosing each change by itself is not built yet; nothing was changed",
+        f"cannot resolve {target}: the entry file matches no version either line recorded ({', '.join(lost)});"
+        " put one side's file back; nothing was changed",
     )
 
 
-def joined(forks: Mapping[str, tuple[str, ...]], target: str) -> list[str]:
-    """The forked entries that share events with `target`'s, directly or through one another."""
-    found, events = {target}, set(forks[target])
-    while more := {name for name, keys in forks.items() if name not in found and events & set(keys)}:
-        found |= more
-        events.update(*(forks[name] for name in more))
-    return sorted(found)
+def shown(option: Option) -> dict[str, Value]:
+    record: dict[str, Value] = {"events": list(option.events)}
+    if not is_missing(option.value):
+        record["value"] = option.value
+    return record
 
 
-def settled_with(forks: Mapping[str, tuple[str, ...]], target: str) -> list[str]:
-    """What one resolve of `target` settles. A joined fork that shows every other one is resolved first; where none does, each
-    would send the owner to the next, so they settle together."""
-    connected = joined(forks, target)
-    every = set().union(*(forks[name] for name in connected))
-    if any(not set(forks[name]) <= set(forks[target]) for name in connected):
-        wider = [name for name in connected if set(forks[name]) == every]
-        require(
-            not wider,
-            f"cannot resolve {target}: it is joined to {', '.join(wider)}, whose fork shows events not shown with it; resolve"
-            f" {wider[0] if wider else target} first",
-        )
-    return connected
+def read_clash(ledger: Ledger, entries: Mapping[str, Record], forked: Collection[str]) -> Clash:
+    """The questions about the forked entries. Pure but for the last look at the files a settlement would write over."""
+    aside = aside_within(ledger, ledger.events.keys())
+    choices = open_choices(ledger, forked, aside)
+    targets = tuple(sorted({*forked, *(choice.target for choice in choices)}))
+    for target in targets:
+        require_recorded(ledger, entries, target)
+    seen = fingerprint(
+        [
+            "resolve",
+            {target: heads(ledger, target) for target in targets},
+            {target: record_data(entries[target]) for target in targets if target in entries},
+            [
+                [choice.id, choice.target, list(choice.path), [[name, shown(option)] for name, option in choice.options], list(choice.when)]
+                for choice in choices
+            ],
+        ]
+    )
+    return Clash(ledger, targets, tuple(choices), seen)
 
 
-def require_common_tip(leading: Mapping[str, set[str]], target: str, keep: str) -> None:
-    """One choice keeps one line everywhere: it must be a competing tip of every entry settled with `target`."""
-    require(keep in leading[target], f"--keep must name one of the competing tips of {target}: {', '.join(sorted(leading[target]))}")
-    missing = sorted(name for name, tips in leading.items() if keep not in tips)
-    common = sorted(set.intersection(*leading.values()))
-    choice = f"Keep {' or '.join(common)}; to keep that side instead, u" if common else "No one side covers them all. U"
+def chosen_questions(clash: Clash, picks: Mapping[str, Pick]) -> list[Choice]:
+    asked = active(list(clash.choices), {name: pick.option for name, pick in picks.items()})
+    ids = {choice.id for choice in asked}
+    missing, extra = sorted(ids - picks.keys()), sorted(picks.keys() - ids)
+    require(not missing, f"choice {', '.join(missing)} is missing: every open question is settled at once; nothing was changed")
     require(
-        not missing,
-        f"cannot resolve {target} by keeping {keep}: that side took no part in the clash on {', '.join(missing)}, which settles"
-        f" together with it. {choice}{WAY_OUT[1:]}",
+        not extra,
+        f"choice {', '.join(extra)} is not asked: it does not exist, or the other options chosen do not raise it; nothing was changed",
     )
+    for choice in asked:
+        name = picks[choice.id].option
+        require(choice.option(name) is not None, f"choice {choice.id} has no option {name}: {', '.join(key for key, _ in choice.options)}")
+    return asked
 
 
-def plan_resolve(
-    events: Mapping[str, Record],
-    entries: Mapping[str, Record],
-    forks: Mapping[str, tuple[str, ...]],
-    target: str,
-    keep: str,
-    *,
-    seen: str,
-    said: str,
-    where: str,
-    version: Callable[[str, str], Value],
-    holds: Callable[[str, str], dict[Path, Value]],
-) -> dict[str, Value]:
-    """The resolve event for one fork and every target it connects, or the reason it cannot be made; nothing is written here."""
-    require(target in forks, f"no history fork for {target}")
-    require(seen == fork_seen(target, forks[target]), f"stale --seen: the fork of {target} changed or was not shown; read it again")
-    connected = settled_with(forks, target)
-    parents = order(events)
-    leading = {name: tips_of(set(forks[name]), parents) for name in connected}
-    for name in connected:
-        require(len(leading[name]) >= 2, f"cannot resolve {name}: its fork is not a split of the chain (events {', '.join(forks[name])})")
-    require_common_tip(leading, target, keep)
-    tips = sorted(set().union(*leading.values()))
-    lines = Lines(events, tips, keep)
-    refuse_discarded(lines, set(connected), target)
-    kept = kept_versions(events, entries, connected, keep, version)
-    refuse_losses(events, set_aside_changes(events, lines.discarded, kept, version), keep, target=target, version=version, holds=holds)
-    bases = {}
-    for name in connected:
-        if any(name in events[tip].child("base").data for tip in leading[name]):
-            base = events[keep].child("base").value(name)
-            based = ", ".join(sorted(tip for tip in leading[name] if name in events[tip].child("base").data))
-            require(
-                isinstance(base, dict),
-                f"cannot resolve {name}: the line of --keep {keep} carries no content of {name} to keep (a side's first answer"
-                f" records none); keep {based} instead, then give the answer you want with ogy answer",
-            )
-            bases[name] = base
+def record_of(choice: Choice, pick: Pick) -> dict[str, Value]:
+    option = choice.option(pick.option)
+    assert option is not None  # noqa: S101 - checked with the picks
     return {
+        "choice": choice.id,
+        "target": choice.target,
+        "field": list(choice.path),
+        "shown": [{"id": name, **shown(item)} for name, item in choice.options],
+        "chosen": pick.option,
+        "set_aside": list(option.set_aside),
+        "said": pick.said,
+    }
+
+
+def event_data(
+    clash: Clash, entries: Mapping[str, Record], records: list[Value], targets: list[str], *, where: str, said: str
+) -> tuple[dict[str, Value], dict[str, Value]]:
+    """The resolve event and the content it leaves: the sum of everything it follows and its own choices."""
+    ledger = clash.ledger
+    follows: list[Value] = []
+    ancestors: set[str] = {PROVISIONAL}
+    based = set()
+    for target in targets:
+        keys = heads(ledger, target)
+        follows += [{"event": key, "target": target} for key in keys]
+        ancestors |= with_history(ledger, keys)
+        if any(in_chain(ledger.events[key], target) for key in touching(ledger, target)):
+            based.add(target)
+    refs: dict[str, Value] = {target: fingerprint(record_data(entries[target])) for target in targets if target in entries}
+    provisional: dict[str, Value] = {
         "operation": "resolve",
         "where": where,
         "by": "owner",
-        "before": dict(kept),
-        "after": dict(kept),
-        "base": bases,
-        "follows": [{"event": tip, "target": name} for name in connected for tip in sorted(leading[name])],
-        "resolve": {"targets": list(connected), "tips": list(tips), "keep": keep, "seen": seen, "discarded": [*sorted(lines.discarded)]},
+        "before": {target: refs.get(target) for target in targets},
+        "after": {target: refs.get(target) for target in targets},
+        "base": dict.fromkeys(sorted(based)),
+        "follows": follows,
+        "resolve": {"seen": clash.fingerprint, "choices": records},
         "said": said,
     }
+    after = Ledger(
+        {**ledger.events, PROVISIONAL: Record(provisional, readonly=True)},
+        {**ledger.ancestors, PROVISIONAL: frozenset(ancestors)},
+        ledger.images,
+        ledger.held,
+    )
+    results: dict[str, Value] = {}
+    bases: dict[str, Value] = {}
+    for target in targets:
+        keys = after.ancestors[PROVISIONAL] & touching(after, target)
+        require(not competing(after, target, keys), f"cannot resolve {target}: these choices leave it in clash; nothing was changed")
+        if target in based:
+            merged = fold(after, target, keys)
+            require(merged is not None and not is_missing(merged.image), f"cannot resolve {target}: its lines do not add up to one entry")
+            assert merged is not None  # noqa: S101 - required above
+            results[target], bases[target] = merged.image, merged.base
+        else:
+            require(target in entries, f"cannot resolve {target}: it is not in the base")
+            results[target] = record_data(entries[target])
+    refs = {target: fingerprint(literal_data(value)) for target, value in results.items()}
+    return {**provisional, "before": refs, "after": dict(refs), "base": bases}, results
+
+
+def settle(clash: Clash, entries: Mapping[str, Record], picks: Mapping[str, Pick], *, where: str) -> Settlement:
+    """The event and files for a complete set of picks, or the reason they cannot be taken; nothing is written here."""
+    asked = chosen_questions(clash, picks)
+    if asked:
+        records: list[Value] = [record_of(choice, picks[choice.id]) for choice in asked]
+        said = "; ".join(picks[choice.id].said for choice in asked)
+        data, results = event_data(clash, entries, records, list(clash.targets), where=where, said=said)
+        return Settlement(data, results)
+    # Nobody disagrees: only the files lag behind the sum of the changes.
+    results = {}
+    for target in clash.targets:
+        merged = fold(clash.ledger, target, touching(clash.ledger, target))
+        require(merged is not None and not is_missing(merged.image), f"cannot resolve {target}: its lines do not add up to one entry")
+        assert merged is not None  # noqa: S101 - required above
+        results[target] = merged.image
+    return Settlement(None, results)
+
+
+def shown_value(value: Value) -> Value:
+    return "nothing" if value is Unresolved.MISSING else literal_data(value)

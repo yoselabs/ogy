@@ -1,8 +1,14 @@
-"""One resolve command ends a fork by the owner's choice of line (decision/resolve-history-fork); answers: test_v3_resolve_answers."""
+"""`ogy resolve` reads the open choices and settles them all from one file, one sealed event per call
+(decision/resolve-history-fork, decision/settle-each-change); each known clash of the trials: test_v3_resolve_cases."""
+
+from __future__ import annotations
 
 from shutil import copytree
 
+import any_yaml
 import pytest
+from tests.events.settling import BEFORE, clash, offers, paths, settle, take
+from tests.events.test_v3_concurrent_observers import answered_apart
 from tests.events.test_v3_forks import merged_fork
 from tests.write.test_v3_switches import choose
 from tests.write.test_v3_switches_chain import patch
@@ -11,124 +17,201 @@ from tests.write.test_v3_writer import contents
 
 from ogy.adapters.cli import run
 from ogy.check.checks import check
-from ogy.entries.fingerprints import fingerprint
-from ogy.entries.forks import fork_seen
-from ogy.entries.model import Value, record_data
+from ogy.effective.assignments import answer_states, effective_answers, prescriptions
+from ogy.entries.model import literal_data, record_data
 from ogy.entries.rules import Rule
-from ogy.events.history_chain import chain_shape, head
+from ogy.events.history_events import new_event
+from ogy.show.show_readback import readback_view
 from ogy.storage.snapshot import load
-from ogy.storage.storage import read_baseline
-from ogy.write.resolve import resolve_fork
-from ogy.write.writer import save_batch
+
+DECISION = "decision/policy"
+CARD = "decision/policy#answer"
+AVOID = "term/animal avoid"  # both options of the "heads" base set it alike: one value, still a question
 
 
-def tips(snapshot):
-    return sorted(chain_shape(snapshot.history.events, TARGET).tips)
+def heads(option):
+    return {CARD: option, AVOID: BEFORE if option == BEFORE else ["beast"]}
 
 
-def seen(snapshot):
-    return fork_seen(TARGET, snapshot.forks[TARGET])
+def answers(root):
+    return [answer.option.text("id") for answer in effective_answers(load(root))]
 
 
-def resolve(root, keep, *, shown=None, by="owner"):
-    snapshot = load(root)
-    return resolve_fork(root, TARGET, keep, shown or seen(snapshot), said="Keep that line.", where="test", by=by)
+def resolves(root):
+    return [event for event in load(root).history.events.values() if event.text("operation") == "resolve"]
 
 
-def withdraw(root, address):
-    baseline = read_baseline(root)
-    seen = fingerprint(record_data(baseline.snapshot.entries[address]))
-    batch: Value = {
-        "members": [{"address": address, "withdraw": {"reason": "Retire it."}}],
-        "inspection": {"targets": [{"address": address, "seen": seen}]},
-    }
-    return save_batch(root, baseline, batch)
-
-
-def operation(snapshot, key):
-    return snapshot.history.events[key].text("operation")
-
-
-@pytest.mark.parametrize("which", [0, 1])
-def test_a_fork_of_successors_ends_by_either_choice_and_the_writes_resume(tmp_path, which):
-    root = merged_fork(tmp_path, "successors")
+@pytest.mark.parametrize("kept", ["omit", "apply", BEFORE])
+def test_two_answers_to_one_card_end_by_either_or_neither_and_the_writes_resume(tmp_path, kept):
+    root = merged_fork(tmp_path, "heads")
     before = load(root)
-    keep = tips(before)[which]
-    result = resolve(root, keep)
-    assert result.can_save, result.findings
-    after = load(root)
-    assert not after.errors, after.errors
-    assert not after.forks
-    assert not [finding for finding in check(after) if finding.variant == Rule.HISTORY_FORK]
-    assert set(before.history.stored_events) < set(after.history.stored_events)  # the other line stays stored
-    joined = head(after.history.events, TARGET)
-    assert joined is not None
-    key = joined[0][0]
-    event = after.history.events[key]
-    assert event.text("operation") == "resolve" and event.text("by") == "owner"
-    assert event.child("resolve").text("keep") == keep
-    patch(root, TARGET, {"says": "Edited after the resolve."})
-    assert not load(root).forks
-    assert choose(root, "apply").can_save
+    found = offers(root)
+    assert sorted(found[CARD]) == sorted(["omit", "apply", BEFORE])
+    assert found[AVOID] == [["beast"], BEFORE]
+    after = take(root, heads(kept))
+    assert set(before.history.stored_events) < set(after.history.stored_events)  # what was dropped stays stored
+    assert answers(root) == ([] if kept == BEFORE else [kept])
+    state = answer_states(after)
+    assert sorted(map(state, before.history.events.keys() & after.history.set_aside)) == ["set aside"] * (2 if kept == BEFORE else 1)
+    assert {item.answer for item in prescriptions(after)} <= {answer.id for answer in effective_answers(after)}
+    assert "set aside" in readback_view(after)
+    assert not [finding for finding in check(after) if finding.variant == Rule.HISTORY_FORK or finding.category == "integrity"]
+    assert choose(root, "apply" if kept != "apply" else "omit").can_save
     assert not load(root).errors
-    assert withdraw(root, "area/work").can_save
-    assert "area/work" not in load(root).entries
 
 
-def test_a_stale_fingerprint_changes_nothing(tmp_path):
-    root = merged_fork(tmp_path, "successors")
-    snapshot = load(root)
-    saved = contents(root)
-    for shown in ("not-what-was-shown", fork_seen(TARGET, snapshot.forks[TARGET][:1])):
-        result = resolve(root, tips(snapshot)[0], shown=shown)
-        assert not result.can_save
-        assert "stale --seen" in result.findings[0].text
-        assert contents(root) == saved
+def test_the_event_records_each_question_what_was_shown_and_what_was_chosen(tmp_path):
+    root = merged_fork(tmp_path, "heads")
+    found = clash(root)
+    take(root, heads("apply"))
+    [event] = resolves(root)
+    assert event.text("by") == "owner" and event.text("where") == "test" and event.text("said")
+    claim = event.child("resolve")
+    assert claim.text("seen") == found.fingerprint
+    choice, value = claim.records("choices")
+    assert (value.text("target"), value.strings("field"), value.strings("set_aside")) == (TARGET, ["avoid"], [])
+    assert (choice.text("target"), choice.strings("field")) == (DECISION, ["#answer"])
+    shown = choice.records("shown")
+    assert [option.text("id") for option in shown] == ["a", "b", "c"]
+    assert sorted(len(option.strings("events")) for option in shown) == [0, 1, 1]
+    chosen = next(option for option in shown if option.text("id") == choice.text("chosen"))
+    assert set(choice.strings("set_aside")) == {name for option in shown for name in option.strings("events")} - set(
+        chosen.strings("events")
+    )
 
 
-def test_only_the_owner_resolves_and_only_a_competing_tip_is_kept(tmp_path):
-    root = merged_fork(tmp_path, "successors")
-    snapshot = load(root)
-    saved = contents(root)
-    agent = resolve(root, tips(snapshot)[0], by="agent")
-    assert not agent.can_save and "--by owner" in agent.findings[0].text
-    elsewhere = resolve(root, next(key for key in snapshot.history.events if key not in tips(snapshot)))
-    assert not elsewhere.can_save and tips(snapshot)[0] in elsewhere.findings[0].text
-    assert contents(root) == saved
-
-
-def test_two_resolutions_made_apart_are_a_readable_fork_the_owner_resolves_again(tmp_path):
-    root = merged_fork(tmp_path, "successors")
-    session = tmp_path / "other" / "entries"
-    copytree(root, session)
-    first, second = tips(load(root))
-    assert resolve(root, first).can_save
-    assert resolve(session, second).can_save
-    copytree(session / "history", root / "history", dirs_exist_ok=True)
-    merged = load(root)
-    assert not merged.errors, merged.errors
-    assert TARGET in merged.forks
-    chosen = next(key for key in tips(merged) if merged.history.events[key].child("resolve").text("keep") == second)
-    assert resolve(root, chosen).can_save
-    final = load(root)
-    assert not final.errors and not final.forks
-    assert choose(root, "apply").can_save
-
-
-def test_the_command_prints_the_fingerprint_and_records_the_choice(tmp_path, capsys):
+def test_reading_writes_nothing_and_the_command_settles_from_a_file(tmp_path, capsys):
     root = merged_fork(tmp_path, "successors")
     assert run(["check", str(root)]) == 1
-    printed = capsys.readouterr().out
-    shown = seen(load(root))
-    assert f"seen {shown}" in printed
-    keep = tips(load(root))[0]
-    flags = ["--keep", keep, "--said", "Keep that line.", "--where", "test"]
-    assert run(["resolve", str(root), TARGET, *flags, "--seen", "wrong", "--by", "owner"]) == 3
-    assert "stale" in capsys.readouterr().err
-    assert run(["resolve", str(root), TARGET, *flags, "--seen", shown]) == 3  # no --by: the agent
-    assert "--by owner" in capsys.readouterr().err
-    assert run(["resolve", str(root), TARGET, *flags, "--seen", shown, "--by", "owner"]) == 0
-    assert f"resolved {TARGET}" in capsys.readouterr().out
+    assert "ogy resolve <directory>" in capsys.readouterr().out
+    saved = contents(root)
+    assert run(["resolve", str(root)]) in {0, 1}
+    shown = any_yaml.load_plain(capsys.readouterr().out.split("Nobody disagrees")[0].split("\n", 2)[2])
+    assert contents(root) == saved
+    request = {
+        "seen": shown["fingerprint"],
+        "by": "owner",
+        "where": "test",
+        "choices": [{"choice": item["id"], "option": "a", "said": "The first."} for item in shown["choices"] if "when" not in item],
+    }
+    file = tmp_path / "choices.json"
+    file.write_text(any_yaml.dump(request))
+    assert run(["resolve", str(root), "--file", str(file)]) == 0, capsys.readouterr()
+    assert "next: git add" in capsys.readouterr().out
     assert not load(root).forks
-    events = [record_data(event) for event in load(root).history.events.values() if event.text("operation") == "resolve"]
-    assert len(events) == 1 and events[0]["binding"]
+    assert run(["resolve", str(root)]) == 0
+    assert "nothing to resolve" in capsys.readouterr().out
+    assert run(["resolve", str(root), "--file", str(file)]) == 3
+    assert "stale seen" in capsys.readouterr().err
+
+
+def test_two_settlements_made_apart_that_chose_alike_are_no_clash_and_unlike_ones_are_asked(tmp_path):
+    root = merged_fork(tmp_path, "heads")
+    alike, unlike = tmp_path / "alike" / "entries", tmp_path / "unlike" / "entries"
+    copytree(root, alike)
+    copytree(root, unlike)
+    take(root, heads("apply"))
+    take(alike, heads("apply"))
+    take(unlike, heads("omit"))
+    other = tmp_path / "other" / "entries"
+    copytree(root, other)
+    copytree(alike / "history", other / "history", dirs_exist_ok=True)
+    assert not load(other).forks and not load(other).errors
+    assert answers(other) == ["apply"]
+    copytree(unlike / "history", root / "history", dirs_exist_ok=True)
+    merged = load(root)
+    assert not merged.errors, merged.errors
+    assert DECISION in merged.forks
+    take(root, {question: ("omit" if question == CARD else values[0]) for question, values in offers(root).items()})
+    assert answers(root) == ["omit"]
+    assert choose(root, "apply").can_save
+    assert not load(root).errors
+
+
+@pytest.mark.parametrize("sets", [False, True], ids=["sets-nothing", "sets-a-value"])
+@pytest.mark.parametrize("kept", ["once", "again"])
+def test_a_side_that_answered_twice_can_lose_to_the_side_that_answered_once(tmp_path, sets, kept):
+    """ogy-1co6u: the line that answered once records no content of the decision, and needs none."""
+    answered_apart(tmp_path, ("apply", "omit"), ("third",), sets=sets)
+    root = tmp_path / "entries"
+    found = offers(root)
+    wants = dict.fromkeys(found, BEFORE)
+    wants[CARD] = "third" if kept == "once" else "omit"
+    for picks in paths(clash(root)):
+        copy = tmp_path / f"path-{'-'.join(picks.values())}" / "entries"
+        copytree(root, copy)
+        assert settle(copy, picks).can_save
+    take(root, wants)
+    assert answers(root) == [wants[CARD]]
+
+
+def test_an_answer_that_also_set_a_value_is_asked_about_and_either_side_stands(tmp_path):
+    root = merged_fork(tmp_path, "differ")
+    assert CARD in offers(root)
+    for number, picks in enumerate(paths(clash(root))):
+        copy = tmp_path / f"path-{number}" / "entries"
+        copytree(root, copy)
+        result = settle(copy, picks)
+        assert result.can_save, result.findings
+        assert not load(copy).forks and not load(copy).errors
+
+
+def test_the_answer_set_aside_reopens_its_card(tmp_path):
+    root = merged_fork(tmp_path, "roots")
+    lost = next(key for key, event in load(root).history.events.items() if event.text("operation") == "answer")
+    found = offers(root)
+    after = take(root, {question: (BEFORE if question == CARD else values[0]) for question, values in found.items()})
+    assert after.history.set_aside <= {lost}
+    assert not effective_answers(after) or after.history.set_aside == frozenset()
+
+
+def kept_line(root, keep_first: bool):
+    """A resolve as it was stored before the choices: one line kept, every change of the other set aside."""
+    snapshot = load(root)
+    tips = sorted(snapshot.forks[TARGET])
+    keep, lost = (tips[0], tips[1]) if keep_first else (tips[1], tips[0])
+    events = snapshot.history.events
+    ref = events[keep].child("after").text(TARGET)
+    data = {
+        "operation": "resolve",
+        "where": "old",
+        "by": "owner",
+        "before": {TARGET: ref},
+        "after": {TARGET: ref},
+        "base": {TARGET: events[keep].child("base").value(TARGET)},
+        "follows": [{"event": tip, "target": TARGET} for tip in tips],
+        "resolve": {"targets": [TARGET], "tips": tips, "keep": keep, "seen": "shown", "discarded": [lost]},
+        "said": "Keep that line.",
+    }
+    identity, event = new_event(data)
+    (root / "history" / "events" / f"{identity}.yml").write_text(any_yaml.dump(literal_data(record_data(event))))
+    return lost, snapshot.history.resolve(TARGET, ref, snapshot.entries)
+
+
+@pytest.mark.parametrize("keep_first", [True, False])
+def test_an_old_resolve_that_kept_one_line_still_reads(tmp_path, keep_first):
+    root = merged_fork(tmp_path, "successors")
+    patch(tmp_path / "session" / "entries", TARGET, {"avoid": ["creature"]})
+    copytree(tmp_path / "session" / "entries" / "history", root / "history", dirs_exist_ok=True)
+    snapshot = load(root)
+    if len(snapshot.forks[TARGET]) != 2:
+        root = merged_fork(tmp_path / "plain", "successors")
+    lost, kept = kept_line(root, keep_first)
+    live = root / "term" / "animal.yml"
+    live.write_text(any_yaml.dump(literal_data(kept)))
+    after = load(root)
+    assert not after.errors and not after.forks, (after.errors, after.forks)
+    assert after.history.set_aside == {lost}
+    patch(root, TARGET, {"says": "Written after an old resolve."})
+    assert not load(root).forks
+
+
+def test_a_value_no_recorded_version_holds_is_not_written_over(tmp_path):
+    root = merged_fork(tmp_path, "successors")
+    path = root / "term" / "animal.yml"
+    path.write_text(path.read_text().replace("says: Independent.", "says: Typed by hand."))
+    assert "Typed by hand." in path.read_text()
+    saved = contents(root)
+    with pytest.raises(ValueError, match="matches no version"):
+        clash(root)
+    assert contents(root) == saved

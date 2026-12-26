@@ -102,10 +102,8 @@ class Rule(StrEnum):
             return DiagnosticPolicy(
                 "integrity",
                 "owner",
-                "Resolve the history fork: ogy resolve <directory> <target> --keep <event> --seen <fingerprint> --by owner;"
-                " a card whose only answer was on the discarded line opens again; it refuses a discarded line that holds a withdrawal"
-                " or a move, or changes an entry outside the clash, an entry file holding a value neither line recorded, and a choice"
-                " that would drop an edit no kept change disputes.",
+                "Resolve the history fork: ogy resolve <directory> shows every open choice and a fingerprint;"
+                " ogy resolve <directory> --file <choices> settles them all with the owner's choices.",
             )
         return POLICIES[self.check]
 
