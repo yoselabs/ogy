@@ -85,8 +85,10 @@ def test_reading_writes_nothing_and_the_command_settles_from_a_file(tmp_path, ca
     assert run(["resolve", str(root)]) in {0, 1}
     shown = capsys.readouterr().out
     assert contents(root) == saved
+    found = re.search(r"seen: (\w+)", shown)
+    assert found
     request = {
-        "seen": re.search(r"seen: (\w+)", shown)[1],
+        "seen": found[1],
         "by": "owner",
         "where": "test",
         "choices": [

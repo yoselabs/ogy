@@ -63,7 +63,7 @@ def laid_out(rows: Sequence[Row]) -> list[str]:
         for row, shown in zip(rows, read, strict=True)
     ]
     width = max((len(row.head) for row in rows if row.details and not row.below), default=0) + 3
-    lines = []
+    lines: list[str] = []
     for letter, row in zip("abcdefghijklmnopqrstuvwxyz", rows, strict=False):
         first = f"  {letter}. {row.head}"
         if not row.details:
@@ -78,7 +78,7 @@ def laid_out(rows: Sequence[Row]) -> list[str]:
 
 def carried_words(telling: Telling, clash: Clash, key: str) -> list[str]:
     """What else the answer changed."""
-    lines = []
+    lines: list[str] = []
     for target in sorted(telling.event(key).child("before").data):
         for path in carried_paths(clash.ledger, key, target):
             before = at(clash.ledger.version(key, target, "before"), path)
@@ -93,7 +93,7 @@ def carried_words(telling: Telling, clash: Clash, key: str) -> list[str]:
 
 
 def card_row(telling: Telling, clash: Clash, choice: Choice, name: str, option: Option) -> Row:
-    details = []
+    details: list[str] = []
     for key in option.events:
         said = telling.said(key)
         details.append(f"{telling.name(key)}, {telling.day(key)}" + (f': "{said}"' if said else ""))
@@ -121,8 +121,8 @@ def card_row(telling: Telling, clash: Clash, choice: Choice, name: str, option: 
 
 def aside_after(clash: Clash, choice: Choice, name: str) -> frozenset[str]:
     """What would be set aside with this option taken: the same rule that reads the settlement once it is written."""
-    follows = [{"event": key, "target": target} for target in clash.targets for key in heads(clash.ledger, target)]
-    taken = {"operation": "resolve", "follows": follows, "resolve": {"choices": [record_of(choice, Pick(name, "-"))]}}
+    follows: list[Value] = [{"event": key, "target": target} for target in clash.targets for key in heads(clash.ledger, target)]
+    taken: dict[str, Value] = {"operation": "resolve", "follows": follows, "resolve": {"choices": [record_of(choice, Pick(name, "-"))]}}
     return set_aside({**clash.ledger.events, "the choice": Record(taken, readonly=True)})
 
 
@@ -240,7 +240,7 @@ def question_lines(telling: Telling, clash: Clash, choice: Choice, total: int) -
         return [f"{number}. {telling.question(choice.target)}", *laid_out(rows), *withheld, "Which one counts?"]
     rows = [field_row(telling, clash, option) for _, option in choice.options]
     stake = at_stake(telling, choice)
-    footer = []
+    footer: list[str] = []
     if stake:
         counts = counting(telling, clash, choice)
         if one_each(telling, choice, counts):

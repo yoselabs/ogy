@@ -89,7 +89,9 @@ def answered(root, capsys, decision: str, *arguments: str, said: str, name: str 
     """An owner's answer as the command records it: the card reviewed, then answered."""
     capsys.readouterr()
     assert run(["review", str(root), "--cards", f"decision/{decision}"]) == 0
-    seen = re.search(r"Display fingerprint: (\w+)", capsys.readouterr().out)[1]
+    found = re.search(r"Display fingerprint: (\w+)", capsys.readouterr().out)
+    assert found
+    seen = found[1]
     command = ["answer", str(root), f"decision/{decision}", *arguments, "--seen", seen, "--by", "owner", "--said", said, "--where", "w"]
     name = name or run_git(root.parent, "branch", "--show-current", ambient=os.environ).strip().capitalize()
     assert run([*command, "--name", name]) == 0, capsys.readouterr()
