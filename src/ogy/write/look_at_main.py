@@ -8,10 +8,11 @@ from typing import TYPE_CHECKING, cast
 import any_yaml
 
 from ogy.check.similar import similar_decisions
+from ogy.effective.postponement import postponed_words
 from ogy.entries.model import Record, Value, validate_entry
 from ogy.events.history_events import read_event
 from ogy.events.set_aside import set_aside
-from ogy.events.speaker import display_name
+from ogy.events.speaker import made_by, made_on
 from ogy.storage.git_reader import GitError, NoLookError, RemoteMain, committed_files, remote_main
 from ogy.storage.snapshot import Snapshot
 
@@ -112,11 +113,11 @@ def answered_on_main(snapshot: Snapshot, choices: Value) -> Look:
 def answer_line(main: RemoteMain, event: Record) -> str:
     choice = event.child("choice")
     named = f"option {choice.text('option')}" if choice.has("option") else ""
-    postponed = f"postponed until {event.text('until')}" if event.has("until") else ""
+    postponed = postponed_words(event) if event.has("until") else ""
     said = " ".join(event.text("said").split())
     return (
-        f"{main.branch} already answered {choice.text('decision')}: {', '.join(filter(None, (named, postponed)))}, "
-        f"by {display_name(event)} at {event.text('at')}, in {event.text('where')}: {said}\n"
+        f"{main.branch} already answered {choice.text('decision')}: {', '.join(filter(None, (named, postponed)))} "
+        f'({made_by(event, None)}, {made_on(event, None)}: "{said}", in {event.text("where")})\n'
     )
 
 

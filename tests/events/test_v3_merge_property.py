@@ -149,7 +149,7 @@ def test_two_random_branches_never_lose_a_change_silently(tmp_path, seed, capsys
     code = run(["check", str(root)])
     output = capsys.readouterr().out
     if snapshot.forks:
-        assert code == 1 and "history fork for" in output, f"{story}: {code}"
+        assert code == 1 and "clash on" in output, f"{story}: {code}"
         every_path_loses_nothing_unasked(tmp_path, (alice, bob), story)
         return
     assert code == 0, f"{story}: {output}"

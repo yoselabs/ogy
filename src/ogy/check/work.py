@@ -15,6 +15,7 @@ from ogy.effective.postponement import not_yet_due, postponements
 from ogy.entries.field_fills import bind_options
 from ogy.entries.model import ShapeError
 from ogy.entries.records import thaw_value
+from ogy.entries.rules import Rule
 from ogy.entries.values import is_known, same_literal
 
 if TYPE_CHECKING:
@@ -50,7 +51,9 @@ class WorkItem:
         if party == "agent" and self.finding and self.finding.check in {"C4a", "C4b"}:
             party = "agent research"
         action = f" | {party}: {self.finding.next_action}" if self.finding else ""
-        detail = f" | {self.finding.variant.value} {self.finding.field_path}" if self.finding else ""
+        # A clash is said in words; the name of the rule behind it tells a person nothing.
+        named = self.finding and self.finding.variant != Rule.HISTORY_FORK
+        detail = f" | {self.finding.variant.value} {self.finding.field_path}" if self.finding and named else ""
         agreed = subject_agreement(snapshot, self.subject) if snapshot is not None else ""
         note = f" | {self.note}" if self.note else ""
         return f"{self.subject}: {labels or 'separate claim'}{detail}{action}{note}{agreed}"
@@ -129,9 +132,10 @@ def proposal_matches(entry: Record, answer: EffectiveAnswer, supplied: Value = N
 
 def postponed_item(item: Postponed) -> WorkItem:
     """Until its date a postponed card is only listed; from then on it is asked again."""
-    label, note = Status.POSTPONED, f"until {item.until}"
+    leaning = "" if item.option else ", no option named"
+    label, note = Status.POSTPONED, f"until {item.until}{leaning}"
     if item.due:
-        since = f"postponed until {item.until}, which has come" if item.until else "postponed without a date"
+        since = f"postponed until {item.until}{leaning}, which has come" if item.until else f"postponed without a date{leaning}"
         label, note = Status.TO_ASK, f"owner: {since}; `ogy review` asks it again"
     scope = f"{item.decision}#options/{item.option}" if item.option else item.decision
     return WorkItem(f"{item.decision}#postponed/{item.answer}", (label,), scope=scope, note=note)
