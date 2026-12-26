@@ -99,7 +99,7 @@ def similar_on_main(before: Snapshot, after: Snapshot) -> str:
         return missed(error)
     lines = []
     for address in created:
-        found = [(address, "the same id")] if address in theirs.entries else []
-        found += similar_decisions(theirs, after.entries[address], address)
+        # No address to skip: main's card under the very same id is judged like any other.
+        found = similar_decisions(theirs, after.entries[address], "")
         lines += [f"similar to {address}: {other} on {main.branch} ({why}); say whether it is the same question\n" for other, why in found]
     return "".join(lines)

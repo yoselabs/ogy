@@ -158,7 +158,7 @@ def test_put_names_a_similar_question_that_only_main_has(two, tmp_path, capsys):
     capsys.readouterr()
     assert create(mine, "shared") == 0
     output = capsys.readouterr().out
-    assert "similar to decision/shared: decision/shared on trunk (the same id); say whether it is the same question\n" in output
+    assert "similar to decision/shared: decision/shared on trunk (100% of the question's main words); say whether" in output
     assert "similar to decision/shared: decision/waiting on trunk (100% of the question's main words)" in output
     assert load(mine).entries["decision/shared"].text("says") == question
 
