@@ -30,7 +30,7 @@ from ogy.entries.qualified_ids import part_address, reused_part_keys, subject_it
 from ogy.events.history import History, decode_history, validate_history
 from ogy.events.history_answers import reviewed_answers
 from ogy.events.history_keys import HISTORY_DIRECTORY
-from ogy.events.reservations import removed_identities
+from ogy.events.returns import removed_identities
 from ogy.storage.git_reader import GitError, RevisionReader, containing_repository, head_event_files, repository_path, repository_root
 from ogy.storage.path_inspection import (
     MissingRootError,

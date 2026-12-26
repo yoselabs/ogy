@@ -15,6 +15,7 @@ from ogy.adapters.refusals import UsageRefusedError
 from ogy.adapters.verb_run import contain_batch, execute, locate
 from ogy.events import speaker
 from ogy.review.impact import round_text
+from ogy.review.stays_out import switched_stories
 from ogy.write.answers import answer_batch
 from ogy.write.look_at_main import answered_on_main
 lazy from ogy.entries.model import Value
@@ -87,6 +88,7 @@ def answer(
                 who = f" by {event.text('name')}" if event.has("name") else ""
                 out.write(f"Recorded {event.child('choice').text('decision')}{who}: {event.text('said')}\n")
         with snapshot.trusted_index() as before, result.snapshot.trusted_index() as after:
+            out.write("".join(f"{story}\n" for story in switched_stories(before, after)))
             if line := round_text(before, after):
                 out.write(line + "\n")
     return 0

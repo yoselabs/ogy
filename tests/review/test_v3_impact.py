@@ -242,9 +242,9 @@ def test_the_view_still_prints_once_a_removing_option_is_in_force(tmp_path, caps
     for option in (None, "a", "b"):
         assert "reasons:" in preview(root, capsys, "d", option)
     text = preview(root, capsys, "d")
-    assert '"B option." [b]: cannot be chosen: it already removed parameter/old, and ogy cannot record it a second time' in text
-    assert '"A option." [a]: cannot be chosen: it would bring back parameter/old, removed by an earlier answer' in text
-    assert [command_answer(root, "decision/d", option) for option in ("a", "b")] == [3, 3]  # what the preview says of each
+    assert '"B option." [b]: changes nothing; no earlier answer to confirm' in text
+    assert '"A option." [a]: changes nothing; parameter/old stays out; its kept copy: ogy show parameter/old' in text
+    assert [command_answer(root, "decision/d", option) for option in ("b", "a")] == [0, 0]  # what the preview says of each
 
 
 def test_a_choice_that_answer_refuses_is_shown_as_not_choosable_with_the_reason(tmp_path, capsys):

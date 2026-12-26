@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from ogy.effective.assignments import effective_answers
 from ogy.effective.links import Finding
 from ogy.entries.rules import Rule
-from ogy.events.reservations import removed_identities
+from ogy.events.returns import removed_identities
 
 if TYPE_CHECKING:
     from ogy.storage.snapshot import Snapshot
