@@ -27,7 +27,7 @@ def test_agent_authority_refusals_are_specific_and_read_only(tmp_path, capsys, r
         expected = "agent answers cannot grant authority: decision/policy"
     else:
         record_answer(snapshot, "decision/policy", "five", identity="owner-policy")
-        expected = "agent answers cannot replace owner answer: owner-policy"
+        expected = "agent answers cannot replace a person's answer: owner-policy"
     root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
     display = review_cards(load(root), ["decision/policy"])
@@ -124,5 +124,5 @@ def test_answer_command_publishes_and_reads_back_at_owner_boundary(tmp_path, cap
     assert run(args) == 0
     output = capsys.readouterr().out
     assert "answers saved atomically" in output
-    assert "Recorded decision/policy: Use three days." in output
+    assert "Recorded decision/policy by ogy-test: Use three days." in output
     assert len(effective_answers(load(root))) == len(choices)

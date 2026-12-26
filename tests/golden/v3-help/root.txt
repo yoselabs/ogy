@@ -11,8 +11,7 @@ positional arguments:
               nothing.
     review    Display unanswered or reopened questions and their fingerprint; store nothing.
     find      Search words or stable ids across live and removed entries and recorded answers.
-    answer    Answer a displayed decision or ordered review batch atomically (reply is merged
-              here).
+    answer    Answer a displayed decision or ordered review batch atomically.
     resolve   Keep one line of a history fork (every connected entry settles together); the other
               stays stored but uncounted.
     locks     Prune old unheld account lock metadata. Stop older ogy binaries before the first

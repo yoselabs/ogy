@@ -28,8 +28,8 @@ def test_owner_answer_is_named_in_card_and_context(tmp_path, capsys):
     root = written(tmp_path, shop())
     assert command_answer(root, "decision/policy", "three") == 0
     capsys.readouterr()
-    assert agreement_text(load(root), "decision/policy") == "owner"
-    assert "  Agreed by: owner\n" in review_cards(load(root), ["decision/policy"]).render()
+    assert agreement_text(load(root), "decision/policy") == "ogy-test"
+    assert "  Agreed by: ogy-test\n" in review_cards(load(root), ["decision/policy"]).render()
 
 
 def test_agent_answer_names_its_grant(tmp_path, capsys):
@@ -73,7 +73,7 @@ def test_every_view_that_prints_a_decision_names_who_agreed(tmp_path, capsys):
     assert command_answer(root, "decision/policy", "three") == 0
     capsys.readouterr()
     for argv, needle in (
-        (["show", "decision/policy", str(root)], "Agreed by: owner"),
+        (["show", "decision/policy", str(root)], "Agreed by: ogy-test"),
         (["find", str(root), "policy"], "current: decision/policy"),
     ):
         run(argv)
@@ -81,4 +81,4 @@ def test_every_view_that_prints_a_decision_names_who_agreed(tmp_path, capsys):
     run(["find", str(root), "policy"])
     lines = [line for line in capsys.readouterr().out.splitlines() if "current: decision/policy" in line]
     assert lines
-    assert all("agreed by: owner" in line for line in lines)
+    assert all("agreed by: ogy-test" in line for line in lines)

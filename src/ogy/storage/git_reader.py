@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from git_porcelain import GitError, MissingRevision, NotRegularFile, RealRepo, Tree, blob_sha
+from git_porcelain import GitError, MissingRevision, NotRegularFile, RealRepo, Tree, blob_sha, config_get
 
 from ogy.storage.path_inspection import InspectionError, inspect_path
 
@@ -47,6 +47,15 @@ def repository_root(start: Path, *, inspected: bool = False) -> Path:
             raise ValueError(message)
     repository = RealRepo(start, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1"})
     return Path(repository.run(start, "rev-parse", "--show-toplevel", pin=False).out.strip())
+
+
+def configured_user_name(root: Path) -> str | None:
+    """Git's `user.name` as a commit made in `root` would take it from config; None when unset."""
+    try:
+        return config_get(root, "user.name", ambient=os.environ)
+    except GitError as error:
+        message = f"Git's user.name could not be read, pass --name: {error}"
+        raise ValueError(message) from error
 
 
 @dataclass(frozen=True)

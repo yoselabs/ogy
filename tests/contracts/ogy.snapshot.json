@@ -12,12 +12,12 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Answer a displayed decision or ordered review batch atomically (reply is merged here).",
+      "description": "Answer a displayed decision or ordered review batch atomically.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
           "by": {
-            "description": "explicit answer speaker; omission records the agent",
+            "description": "who answered; omitted: agent",
             "enum": [
               "owner",
               "agent"
@@ -44,6 +44,10 @@
           },
           "fills": {
             "description": "YAML/JSON fill-name mapping for a single choice",
+            "type": "string"
+          },
+          "name": {
+            "description": "person's name; default git user.name",
             "type": "string"
           },
           "note": {
@@ -478,12 +482,12 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Answer a displayed decision or ordered review batch atomically (reply is merged here).",
+      "description": "Answer a displayed decision or ordered review batch atomically.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
           "by": {
-            "description": "explicit answer speaker; omission records the agent",
+            "description": "who answered; omitted: agent",
             "enum": [
               "owner",
               "agent"
@@ -510,6 +514,10 @@
           },
           "fills": {
             "description": "YAML/JSON fill-name mapping for a single choice",
+            "type": "string"
+          },
+          "name": {
+            "description": "person's name; default git user.name",
             "type": "string"
           },
           "note": {

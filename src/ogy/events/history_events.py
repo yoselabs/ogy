@@ -10,17 +10,17 @@ from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Record, address_key, literal_data, text_matches
 from ogy.events.history_keys import content_key, event_key, require
 from ogy.events.receipt_records import read_receipt
-from ogy.events.speaker import validate_owner_delegation
+from ogy.events.speaker import validate_name, validate_owner_delegation
 lazy from ogy.entries.values import Value
 
 COMMON = frozenset({"operation", "at", "where", "by", "before", "after", "note", "supersedes", "condition", "base", "follows"})
 SPECIFIC = {
     "put": frozenset(),
-    "answer": frozenset({"receipt", "choice", "said", "delegated", "binding", "area_members"}),
+    "answer": frozenset({"receipt", "choice", "said", "delegated", "binding", "area_members", "name"}),
     "remove": frozenset({"reason", "content"}),
     "convert": frozenset({"reason"}),
     "move": frozenset({"from", "content"}),
-    "resolve": frozenset({"resolve", "said", "binding"}),
+    "resolve": frozenset({"resolve", "said", "binding", "name"}),
 }
 DEFAULTS: dict[str, Value] = {"condition": "effective", "supersedes": []}
 
@@ -217,6 +217,8 @@ def read_event(identity: str, value: Value) -> Record:
     require({"operation", "at", "where", "by", "before", "after"} <= set(value), "missing required event members")
     require(value["by"] in ("owner", "agent"), "by must identify owner or agent at the interaction boundary")
     require(nonempty(value["where"]), "where must be session text or explicit unknown")
+    if "name" in value:
+        validate_name(str(value["by"]), value["name"])
     instant = value["at"]
     require(isinstance(instant, str), "at must be an instant string")
     parsed = datetime.fromisoformat(instant) if isinstance(instant, str) else None

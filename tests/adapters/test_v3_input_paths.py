@@ -47,6 +47,7 @@ BATCH_FREE_ARGUMENTS = {
         "--delegated",
         "--pending",
         "--note",
+        "--name",
     },
 }
 

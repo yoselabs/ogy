@@ -71,6 +71,7 @@ Words that fit two options, or a bare `no`, are not an answer: ask at once, whil
 Show the owner the question, every option and the preview's counts, its "not seen" line included; **STOP and wait for their own words.**
 Then, before your next action:
 `ogy answer <base> decision/<id> <option> --seen '<Display fingerprint>' --by owner --said '<one plain line, your paraphrase>' --where ai:claude/<session-id> [--note '<their hedge, paraphrased>'] [--pending]`
+- `--by owner` records the person's name from Git's `user.name`; when another person said it, state theirs with `--name '<name>'`.
 - `--pending` records a conditional answer that activates nothing; a fresh unconditional answer closes it.
 - One sentence that decides several questions → one choice per decision, each with its own paraphrase (`--file` takes an ordered batch).
 - Refused as stale → review again, show the new display, get assent to it. Never reuse assent to an older display.

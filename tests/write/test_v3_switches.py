@@ -277,7 +277,7 @@ def test_agent_cannot_switch_owner_answer_through_cli(tmp_path, capsys):
         )
         == 3
     )
-    assert "agent answers cannot replace owner answer" in capsys.readouterr().err
+    assert "agent answers cannot replace a person's answer" in capsys.readouterr().err
     assert files(root) == before
 
 
