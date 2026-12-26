@@ -1,5 +1,6 @@
 """Merged session histories remain readable and refuse every ordinary write (ogy-fbnnc)."""
 
+import re
 from pathlib import Path
 from shutil import copytree
 from types import SimpleNamespace
@@ -83,10 +84,10 @@ def test_merged_forks_are_readable_and_writes_refuse(tmp_path, variant, capsys):
         head(snapshot.history.events, TARGET)
     with pytest.raises(ValueError, match="fork"):
         validate_history(snapshot.history, snapshot.entries)
-    assert "fork" in str(show_review(snapshot, TARGET))
-    assert "fork" in render(search(snapshot, (TARGET,)))
+    assert "clash" in str(show_review(snapshot, TARGET))
+    assert "clash" in render(search(snapshot, (TARGET,)))
     display = review_cards(snapshot, ["decision/policy"])
-    assert "fork" in display.render()
+    assert "clash" in display.render()
     assert not display.history_backed
     with pytest.raises(ValueError, match="receipt displays require durable history"):
         build_receipt(display)
@@ -101,10 +102,10 @@ def test_merged_forks_are_readable_and_writes_refuse(tmp_path, variant, capsys):
         ["review", str(root)],
     ):
         assert run(arguments) == 0, capsys.readouterr().out
-        assert "fork" in capsys.readouterr().out
+        assert re.search("clash|forked", capsys.readouterr().out)
     # The commit hook and the gate run plain check: a fork fails them, while every read above still works.
     assert run(["check", str(root)]) == 1
-    assert "fork" in capsys.readouterr().out
+    assert "clash on" in capsys.readouterr().out
     assert run(["check", str(root), "--ready", "area/work"]) == 3
     capsys.readouterr()
     assert_writes_refuse(root, snapshot, "unavailable")
@@ -187,7 +188,7 @@ def test_competing_creations_do_not_choose_a_side(tmp_path):
     assert TARGET in snapshot.forks
     assert not effective_answers(snapshot)
     assert not prescriptions(snapshot)
-    assert "fork" in review_cards(snapshot, ["decision/policy"]).render()
+    assert "clash" in review_cards(snapshot, ["decision/policy"]).render()
     assert any(f.variant == Rule.HISTORY_FORK for f in check(snapshot))
 
 
@@ -213,7 +214,7 @@ def test_forks_suppress_earlier_connected_choices_but_keep_unrelated_answers(tmp
     assert {answer.decision for answer in effective_answers(snapshot)} == {"decision/side-policy"}
     assert not pending_answers(snapshot)
     assert {item.target for item in prescriptions(snapshot)} == {"term/side"}
-    assert "Unanswered [history fork]" in review_cards(snapshot, ["decision/policy"]).render()
+    assert "Unanswered [clash]" in review_cards(snapshot, ["decision/policy"]).render()
 
 
 @pytest.mark.parametrize(
@@ -358,7 +359,7 @@ def test_cli_put_single_answer_and_ordered_reply_refuse_without_writes(tmp_path,
     ):
         assert run(arguments) == 3
         output = capsys.readouterr().err
-        assert "history fork for" in output and TARGET in output
+        assert "clash on" in output and TARGET in output
         assert contents(root) == before
 
 

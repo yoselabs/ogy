@@ -107,7 +107,7 @@ def fill_hints(value: Value, form: str) -> Iterator[str]:
 def answer_lines(snapshot: Snapshot, address: str) -> list[str]:
     lines = ["  Current effective answers:"]
     if address in implicated(snapshot)[0]:
-        lines = ["  Unanswered [history fork]", *(f"  {line}" for line in fork_lines(snapshot)), *lines]
+        lines = ["  Unanswered [clash]", *(f"  {line}" for line in fork_lines(snapshot)), *lines]
     paired = sorted(surviving_answers(snapshot), key=lambda pair: pair[0].id)
     for answer, (_, option) in paired:
         if answer.decision == address:
@@ -201,7 +201,7 @@ def grant_members(snapshot: Snapshot, options: tuple[Record, ...]) -> Record:
 
 def switch_lines(snapshot: Snapshot, address: str, option: Record) -> tuple[list[str], Snapshot]:
     if snapshot.forks:
-        return ["    Answer unavailable: history fork; resolve it first."], option_snapshot(snapshot, option, address)
+        return ["    Answer unavailable: a clash; settle it with ogy resolve first."], option_snapshot(snapshot, option, address)
     predecessors = [a for a in effective_answers(snapshot) if a.decision == address]
     pending = [a for a in pending_answers(snapshot) if a.decision == address]
     if (not predecessors and not pending) or (len(predecessors) == 1 and predecessors[0].option.text("id") == option.text("id")):

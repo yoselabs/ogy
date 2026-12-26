@@ -129,9 +129,10 @@ def proposal_matches(entry: Record, answer: EffectiveAnswer, supplied: Value = N
 
 def postponed_item(item: Postponed) -> WorkItem:
     """Until its date a postponed card is only listed; from then on it is asked again."""
-    label, note = Status.POSTPONED, f"until {item.until}"
+    leaning = "" if item.option else ", no option named"
+    label, note = Status.POSTPONED, f"until {item.until}{leaning}"
     if item.due:
-        since = f"postponed until {item.until}, which has come" if item.until else "postponed without a date"
+        since = f"postponed until {item.until}{leaning}, which has come" if item.until else f"postponed without a date{leaning}"
         label, note = Status.TO_ASK, f"owner: {since}; `ogy review` asks it again"
     scope = f"{item.decision}#options/{item.option}" if item.option else item.decision
     return WorkItem(f"{item.decision}#postponed/{item.answer}", (label,), scope=scope, note=note)

@@ -3,6 +3,7 @@ then one per further change that a dropped answer carried. A pure function of th
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, replace
 from itertools import combinations
 from string import ascii_lowercase
@@ -193,15 +194,20 @@ def obstacle(ledger: Ledger, choice: Choice, option: Option, aside: frozenset[st
     for name in sorted(dropped):
         other = [target for target in whole_entry(ledger, name) if choice.path or target != choice.target]
         if other:
-            return f"it would drop an answer that created or withdrew {', '.join(other)}, and that is not settled here yet (event {name})"
-    given = sorted(
-        key
-        for key, event in ledger.events.items()
-        if event.has("delegated") and event.text("delegated") in dropped and key not in dropped | aside
+            return f"it would drop an answer that created or withdrew {', '.join(other)}, and that is not settled here yet"
+    given = any(
+        event.has("delegated") and event.text("delegated") in dropped and key not in dropped | aside for key, event in ledger.events.items()
     )
     if given:
-        return f"an answer that stays ({', '.join(given)}) was given under an answer this would set aside"
+        return "an answer that stays was given under an answer this would set aside"
     return ""
+
+
+def option_words(value: Value) -> str:
+    """A withheld value as the reason names it: an answer by the option it chose."""
+    if isinstance(value, dict) and "option" in value:
+        return f"of option {value['option']}"
+    return "that removes it" if is_missing(value) else json.dumps(value, ensure_ascii=False)
 
 
 def offered(ledger: Ledger, choice: Choice, aside: frozenset[str]) -> Choice:
@@ -210,7 +216,7 @@ def offered(ledger: Ledger, choice: Choice, aside: frozenset[str]) -> Choice:
     for _, option in choice.options:
         reason = obstacle(ledger, choice, option, aside)
         if reason:
-            named = "as before" if option.as_before else f"the value of event {', '.join(option.events)}"
+            named = "as before" if option.as_before else f"the value {option_words(option.value)}"
             withheld.append(f"{named}: {reason}")
         else:
             kept.append(option)
@@ -299,8 +305,8 @@ def refuse_structural(ledger: Ledger, target: str) -> None:
         operation = event.text("operation")
         require(
             operation in {"put", "answer", "resolve"},
-            f"cannot resolve {target}: one side removed, moved or withdrew something ({operation} {key}, made in"
-            f" {event.text('where')}) while the other wrote it, and resolve cannot settle that yet. {WAY_OUT}",
+            f"cannot resolve {target}: one side removed, moved or withdrew something ({operation}, made in"
+            f" session {event.text('where')}) while the other wrote it, and resolve cannot settle that yet. {WAY_OUT}",
         )
 
 

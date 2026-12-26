@@ -102,8 +102,8 @@ class Rule(StrEnum):
             return DiagnosticPolicy(
                 "integrity",
                 "owner",
-                "Resolve the history fork: ogy resolve <directory> shows every open choice and a fingerprint;"
-                " ogy resolve <directory> --file <choices> settles them all with the owner's choices.",
+                "Settle the clash: ogy resolve <directory> asks each question in plain words;"
+                " ogy resolve <directory> --file <choices> writes the owner's choices.",
             )
         return POLICIES[self.check]
 

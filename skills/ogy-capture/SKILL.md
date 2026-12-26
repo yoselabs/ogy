@@ -88,6 +88,14 @@ An answer that changes something asks its direct dependants again; `answer` prin
 4. Record each as in section 5. Same option again → that branch ends. Another option → its dependants join the next round.
 5. Done: no such row left. A dependence written only in prose is in no row: `ogy find <base> <words>` for the changed decision, and name what you find.
 
+## 5c. Settle a clash (untested)
+`ogy check` says `clash on <address>` → nothing else moves until it is settled.
+1. `ogy resolve <base>`: the questions, each value written with who wrote it, what stands unasked, and `seen`. It writes nothing.
+2. Ask the owner one question at a time, as printed; **STOP and wait for their own words.** `asked only if <n> is <letters>` → ask it only after such a pick.
+3. Write every answered question at once: `ogy resolve <base> --file choices.yml` with `seen`, `by: owner`, `where`, `choices: [{choice, option, said}]` (`said`: your one-line paraphrase). Never choose for the owner.
+4. Refused as stale → run step 1 again and ask again. `Nobody disagrees` → write `choices: []`.
+5. Then `git add` the entries, `git commit`, `ogy review` for the questions it says are open again.
+
 ## 6. Proposals, "no" and removals
 1. A proposal is a decision before anyone acts on it, or a new option of the decision that already asks the question. Prose in a consult is not kept; a consult never ends with "open points": write each proposal as a decision with a `proposal` before you report.
 2. Search before you propose (`ogy find`). A proposal made before gets an option in the old decision.

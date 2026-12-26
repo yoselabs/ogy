@@ -100,7 +100,7 @@ def test_adjacent_fields_that_git_cannot_merge_both_stand(shop, take_side, capsy
     capsys.readouterr()
     assert run(["resolve", str(root)]) == 1
     shown = capsys.readouterr().out
-    assert "parameter/hold value: 5 -> 9" in shown and 'parameter/hold unit: "days" -> "nights"' in shown, shown
+    assert "changed the hold: 5 -> 9" in shown and 'changed the hold, unit: "days" -> "nights"' in shown, shown
     events = len(load(root).history.events)
     take(root, {})
     assert (field(root, HOLD, "value"), field(root, HOLD, "unit")) == (9, "nights")
@@ -344,7 +344,8 @@ def test_a_side_that_created_an_entry_cannot_be_dropped_yet_and_is_not_offered(s
     assert [described(item) for _, item in choice.options] == ["c"]
     assert any("created or withdrew parameter/cap" in reason for reason in choice.withheld)
     assert run(["resolve", str(root)]) == 1
-    assert "not_yet:" in capsys.readouterr().out
+    shown = capsys.readouterr().out
+    assert "Not offered yet:" in shown and "Undo the merge" not in shown, shown  # another option settles it
     assert every_path_settles(shop, capsys) == 1
     take(root, {"decision/v-cap#answer": "c"})
     assert "parameter/cap" in load(root).entries
@@ -370,7 +371,7 @@ def test_rival_answers_to_one_card_that_set_one_field_are_one_question(shop, tak
     root = sides(shop, [says("hold-policy", "short")], [says("hold-policy", "long")], take_side=take_side)
     assert list(offers(root)) == ["decision/hold-policy#answer"]
     assert run(["resolve", str(root)]) == 1
-    assert "sets parameter/hold value to 3" in capsys.readouterr().out
+    assert "this answer also set the hold: 5 -> 3" in capsys.readouterr().out
     assert every_path_settles(shop, capsys) == 3
     after = take(root, {"decision/hold-policy#answer": name})
     assert after.entries[HOLD].data["value"] == {"short": 3, "long": 7, BEFORE: 5}[name]
@@ -384,7 +385,7 @@ def test_an_answer_another_change_can_rule_out_says_what_it_takes_to_count(shop,
     root = shop / "entries"
     assert list(offers(root)) == ["decision/hold-policy#answer", VALUE]
     assert run(["resolve", str(root)]) == 1
-    assert "counts only if choice 2 keeps 3" in capsys.readouterr().out
+    assert "counts only if question 2 keeps 3" in capsys.readouterr().out
     every_path_settles(shop, capsys)
 
 
@@ -422,7 +423,7 @@ def test_a_dropped_answers_other_change_is_asked_with_its_condition_and_never_de
     ]
     assert dict(later.when) and (first.id, name) not in later.when and (first.id, dropped) in later.when
     assert run(["resolve", str(root)]) == 1
-    assert "when:" in capsys.readouterr().out
+    assert "asked only if" in capsys.readouterr().out
     saved = contents(root)
     missing = settle(root, {first.id: dropped})
     assert not missing.can_save and f"choice {later.id} is missing" in missing.findings[0].text
@@ -496,12 +497,3 @@ def test_members_added_apart_are_stored_in_one_order_whichever_side_git_kept(sho
     capsys.readouterr()
     facts = record_data(load(root).entries[TERM])["facts"]
     assert list(cast("dict[str, object]", facts)) == ["animal", "until", "who", "why"]
-
-
-def test_an_option_that_is_not_offered_yet_says_the_way_out(shop, capsys):
-    limit = {"area": "shop", "says": "Most holds in a day.", "value": 20, "unit": "holds"}
-    create(shop / "entries", {"decision/v-cap": card(option("a"), option("c", {"parameter/cap": limit}))})
-    commit(shop, "cap card")
-    root = sides(shop, [says("v-cap", "a")], [says("v-cap", "c")])
-    assert run(["resolve", str(root)]) == 1
-    assert "Undo the merge in Git" in capsys.readouterr().out

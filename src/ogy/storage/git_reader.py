@@ -58,6 +58,25 @@ def configured_user_name(root: Path) -> str | None:
         raise ValueError(message) from error
 
 
+def event_authors(root: Path) -> dict[str, str]:
+    """Event id -> the Git author of the oldest commit on any branch that added its file; nothing for an uncommitted one.
+    The person to name where an event records none."""
+    repository = containing_repository(root)
+    if repository is None:
+        return {}
+    repo = RealRepo(repository, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1"})
+    folder = (root.resolve() / "history/events").relative_to(repository.resolve()).as_posix()
+    log = repo.try_run(repository, "log", "--all", "--diff-filter=A", "--no-renames", "--format=%x01%an", "--name-only", "--", folder)
+    found: dict[str, str] = {}
+    author = ""
+    for line in log.out.splitlines() if not log.rc else ():
+        if line.startswith("\x01"):
+            author = line.removeprefix("\x01")
+        elif line.endswith(".yml"):
+            found[line.rsplit("/", 1)[-1].removesuffix(".yml")] = author  # newest first, so the oldest commit wins
+    return found
+
+
 @dataclass(frozen=True)
 class RevisionReader:
     root: Path

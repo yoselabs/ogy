@@ -222,7 +222,3 @@ def settle(clash: Clash, entries: Mapping[str, Record], picks: Mapping[str, Pick
         assert merged is not None  # noqa: S101 - required above
         results[target] = merged.image
     return Settlement(None, results)
-
-
-def shown_value(value: Value) -> Value:
-    return "nothing" if is_missing(value) else literal_data(value)

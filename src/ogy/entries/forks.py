@@ -45,5 +45,10 @@ def implicated(snapshot: Snapshot) -> tuple[set[str], set[str]]:
     return targets, events
 
 
+def clash_line(target: str) -> str:
+    """The words `check` and `review` use for what `ogy resolve` asks about."""
+    return f"clash on {target}: changes never met; nothing else moves until this is settled with ogy resolve"
+
+
 def fork_lines(snapshot: Snapshot) -> list[str]:
-    return [f"history fork for {target}: {', '.join(keys)}" for target, keys in sorted(snapshot.forks.items())]
+    return [clash_line(target) for target in sorted(snapshot.forks)]
