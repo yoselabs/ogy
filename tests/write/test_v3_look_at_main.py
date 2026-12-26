@@ -15,7 +15,7 @@ from git_porcelain import run_git
 from tests.conftest import IDENTITY, commit, init_repo
 from tests.git_spawns import _spawned
 from tests.review.test_v3_receipts import persist_snapshot, shop
-from tests.v3_records import command_answer, files
+from tests.v3_records import command_answer, files, tomorrow
 
 from ogy.adapters.cli import run
 from ogy.entries.fingerprints import fingerprint
@@ -88,6 +88,17 @@ def test_an_answer_main_already_holds_saves_nothing_and_says_who_answered_what(t
     git(mine.parent, "merge", "-q", "origin/trunk")
     assert command_answer(mine, POLICY, "five") == 0
     assert "could not look" not in capsys.readouterr().out
+
+
+def test_a_postponement_main_holds_with_no_option_is_named_by_its_date(two, capsys):
+    mine, theirs, _ = two
+    seen = review_cards(load(theirs), [POLICY]).fingerprint
+    until = tomorrow()
+    assert run(["answer", str(theirs), POLICY, "--until", until, "--seen", seen, "--said", "Later.", "--by", "owner"]) == 0
+    publish(theirs)
+    capsys.readouterr()
+    assert command_answer(mine, POLICY, "five") == 3
+    assert f"trunk already answered {POLICY}: postponed until {until}T00:00:00+00:00, by " in capsys.readouterr().err
 
 
 def test_an_unmoved_main_is_not_fetched_and_the_answer_saves(two, capsys, monkeypatch):

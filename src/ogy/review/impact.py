@@ -228,6 +228,8 @@ def impact_text(impact: Impact, decision: str, choices: list[Choice], *, detail:
     ]
     lines.extend(
         f"  Postponed: {words.label(snapshot, decision, a.option.text('id'))} is recorded and does not apply yet."
+        if a.option.has("id")
+        else "  Postponed: no option was named; nothing applies yet."
         for a in pending_answers(snapshot)
         if a.decision == decision
     )

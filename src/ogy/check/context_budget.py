@@ -46,7 +46,8 @@ def context_text(snapshot: Snapshot, work_line: str) -> str:
         chosen.setdefault(answer.decision, []).append(answer.option.text("label") or answer.option.text("id"))
     for answer in pending_answers(snapshot):
         words = postponed_words(snapshot.history.events.get(answer.id))
-        chosen.setdefault(answer.decision, []).append(f"{words}: {answer.option.text('label') or answer.option.text('id')}")
+        leaning = answer.option.text("label") or answer.option.text("id")
+        chosen.setdefault(answer.decision, []).append(f"{words}: {leaning}" if leaning else words)
     principles = [
         f"{name}: {item.text('says')} ({'; '.join(sorted(chosen[name])) if name in chosen else 'unanswered'};"
         f" agreed by {agreement_text(snapshot, name)})"

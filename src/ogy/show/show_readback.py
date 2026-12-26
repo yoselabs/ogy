@@ -27,7 +27,7 @@ def answer_lines(snapshot: Snapshot, key: str, event: Record, state_of: Callable
     state = state_of(key).replace("superseded", "not effective").replace("pending", postponement.postponed_words(event))
     choice = event.child("choice")
     lines = [
-        f"{event.text('at')} {display_name(event)}: {choice.text('decision')} -> {option_name(snapshot, event)} [{state}]",
+        f"{event.text('at')} {display_name(event)}: {postponement.chose(choice.text('decision'), option_name(snapshot, event))} [{state}]",
         f"  said: {event.text('said')}",
         f"  where: {event.text('where')}",
     ]

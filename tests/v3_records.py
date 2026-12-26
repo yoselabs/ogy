@@ -169,7 +169,7 @@ def command_answer(root, decision, option, *, by="owner", delegated=None, fills=
 def choose(
     root, option="three", *, decision="decision/policy", seen=None, pending=None, note=None, by="owner", delegated=None, review_always=True
 ):
-    choice = {"decision": decision, "option": option}
+    choice = {"decision": decision, **({} if option is None else {"option": option})}
     if pending:
         choice["until"] = tomorrow()
     if note is not None:

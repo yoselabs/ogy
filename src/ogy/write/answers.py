@@ -42,11 +42,13 @@ def selections(value: Value, said: str) -> list[Record]:
             continue
         require("condition" not in member, f"`condition` is gone: to postpone, give `until` and {NAME_A_DATE}")
         require(
-            {"decision", "option"} <= member.keys() <= {"decision", "option", "fills", "said", "until", "note"},
+            {"decision"} <= member.keys() <= {"decision", "option", "fills", "said", "until", "note"},
             "invalid answer choice members",
         )
         choice = Record(member)
-        require(bool(choice.text("decision")) and bool(choice.text("option")), "ambiguous reply: name a decision and option")
+        named = bool(choice.text("option")) if "option" in member else "until" in member
+        require(bool(choice.text("decision")) and named, "ambiguous reply: name a decision and option; only `until` may omit the option")
+        require("option" in member or not member.get("fills"), "fills belong to an option: name the option they fill")
         require(isinstance(choice.data.get("fills", {}), dict), "choice fills must be a mapping")
         if "note" in choice.data:
             require(isinstance(choice.value("note"), str) and bool(choice.text("note").strip()), "note must be nonempty text")
@@ -57,15 +59,22 @@ def selections(value: Value, said: str) -> list[Record]:
     return choices
 
 
+def reviewed_choice(snapshot: Snapshot, choice: Record) -> Record:
+    """The option the choice names, its fills bound; empty for a postponement that names none."""
+    if not choice.has("option"):
+        return Record({})
+    address = choice.text("decision")
+    options = bind_options(snapshot.entries[address], record_data(choice.child("fills")))
+    selected = [option for option in options if option.text("id") == choice.text("option")]
+    require(len(selected) == 1, f"unknown option for {address}: {choice.text('option')}")
+    return selected[0]
+
+
 def answer_data(
     snapshot: Snapshot, choice: Record, receipt: dict[str, Value], *, said: str, where: str, by: str, delegated: str | None
 ) -> tuple[dict[str, Value], dict[str, Value]]:
     address = choice.text("decision")
-    entry = snapshot.entries[address]
-    options = bind_options(entry, record_data(choice.child("fills")))
-    selected = [option for option in options if option.text("id") == choice.text("option")]
-    require(len(selected) == 1, f"unknown option for {address}: {choice.text('option')}")
-    option = selected[0]
+    option = reviewed_choice(snapshot, choice)
     pending = "until" in choice.data
     until = until_instant(choice.value("until")) if pending else ""
     require(pending or option.known(), "effective answer requires a fully resolved reviewed option")
@@ -87,13 +96,14 @@ def answer_data(
             refs[target] = reference = entry_image(source.entries, target)
             if reference is not None:
                 content[reference] = record_data(source.entries[target])
+    members = {"decision", "option", "fills"} if choice.has("option") else {"decision"}
     data: dict[str, Value] = {
         "operation": "answer",
         "where": where,
         "by": by,
         "before": before,
         "after": after,
-        "choice": {key: value for key, value in record_data(choice).items() if key in {"decision", "option", "fills"}},
+        "choice": {key: value for key, value in record_data(choice).items() if key in members},
         "said": choice.data.get("said", said),
         "receipt": receipt,
         "condition": "pending" if pending else "effective",
