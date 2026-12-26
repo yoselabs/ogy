@@ -136,23 +136,28 @@ def test_two_answer_resolutions_made_apart_resolve_again_without_losing_the_kept
     assert [answer.id for answer in effective_answers(final)] == [second]
 
 
-def test_the_only_answer_on_a_discarded_line_is_not_set_aside(tmp_path):
+def test_the_only_answer_on_a_discarded_line_is_set_aside_and_its_card_reopens(tmp_path):
     root = merged_fork(tmp_path, "roots")
     snapshot = load(root)
     put = next(key for key in snapshot.forks[ANIMAL] if snapshot.history.events[key].text("operation") == "put")
-    saved = contents(root)
-    refused = resolve(root, ANIMAL, put)
-    assert not refused.can_save
-    assert "only answer" in refused.findings[0].text and DECISION in refused.findings[0].text
-    assert contents(root) == saved
+    lost = next(key for key in snapshot.forks[ANIMAL] if key != put)
+    result = resolve(root, ANIMAL, put)
+    assert result.can_save, result.findings
+    after = load(root)
+    assert not after.errors and not after.forks
+    assert answer_states(after)(lost) == "set aside"
+    assert not effective_answers(after)
 
 
-def test_images_that_differ_leave_a_dangling_reference_resolve_cannot_reach(tmp_path):
+def test_images_that_differ_load_as_a_fork_resolve_cannot_yet_settle(tmp_path):
+    """Each side's version is filed, so nothing dangles; the dropped answer's own change waits for a decision per change (ogy-9x9wu)."""
     root = merged_fork(tmp_path, "differ")
     snapshot = load(root)
-    assert any("dangling history reference" in error.text for error in snapshot.errors)
-    assert not snapshot.forks
+    assert not snapshot.errors
+    assert snapshot.forks.keys() == {DECISION}
+    keep = next(key for key in fork_tips(snapshot, DECISION) if option_of(snapshot, key) == "omit")
     saved = contents(root)
-    result = resolve_fork(root, ANIMAL, "0" * 32, "x", said="Keep that.", where="test", by="owner")
+    result = resolve(root, DECISION, keep)
     assert not result.can_save
+    assert "is not part of this clash" in result.findings[0].text and "Undo the merge in Git" in result.findings[0].text
     assert contents(root) == saved

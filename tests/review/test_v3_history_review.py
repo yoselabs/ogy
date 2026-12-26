@@ -496,7 +496,7 @@ def test_explicit_assertion_can_match_a_complete_imported_account(tmp_path, supp
     assert saved.snapshot is not None and saved.can_save, saved.findings
     assert saved.snapshot.answers is None
     assert reviewed_history(saved.snapshot) == baseline.snapshot.answers
-    assert ref not in saved.snapshot.history.content
+    assert ref in saved.snapshot.history.content
 
 
 @pytest.mark.parametrize("imported", ["none", "replay", "unrelated"])
@@ -738,7 +738,7 @@ def test_final_projection_retains_the_same_files_as_an_explicit_edit(tmp_path, m
         three = {**five, "value": 3}
         ref = fingerprint(three)
         versions[root] = ref, three
-        expected = {fingerprint(five), ref} if retention != "new" else {fingerprint(five)}
+        expected = {fingerprint(five), ref, fingerprint(record_data(initial.snapshot.entries["decision/policy"]))}
         if retention == "existing":
             install(root)
         baseline = read_baseline(root)

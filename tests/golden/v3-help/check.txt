@@ -1,6 +1,6 @@
 usage: ogy check [-h] [--ready READY] [--since SINCE] [--repo REPO] [--rev REV] directory
 
-Check a directory of v3 entries: findings and the work that remains. Exit 0 clean, 1 findings.
+Check a directory of v3 entries: findings and the work that remains. Exit 0 clean, 1 findings or a history fork.
 
 positional arguments:
   directory      the directory of entries to check

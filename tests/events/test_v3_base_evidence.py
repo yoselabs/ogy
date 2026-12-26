@@ -91,7 +91,7 @@ def test_first_put_follows_earlier_unbased_loss_after_option_is_added(tmp_path):
     snapshot = load(root)
     current = head(snapshot.history.events, TARGET)
     assert current is not None
-    event = snapshot.history.events[current[0]]
+    event = snapshot.history.events[current[0][0]]
     assert {edge.text("event") for edge in event.records("follows")} == earlier
 
 
@@ -174,7 +174,7 @@ def test_conversion_and_qualified_loss_start_chains_but_placement_does_not(tmp_p
     snapshot = load(root)
     current = head(snapshot.history.events, TARGET)
     assert current is not None
-    key, base = current
+    (key,), base = current
     assert base == record_data(snapshot.entries[TARGET])
     assert snapshot.history.events[key].text("operation") == ("convert" if operation == "convert" else "remove")
 

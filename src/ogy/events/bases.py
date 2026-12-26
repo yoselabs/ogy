@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Protocol
 
+from ogy.entries.fields import carried
 from ogy.entries.model import Value, record_data
-from ogy.entries.values import Unresolved, is_missing, same_literal
-from ogy.events.history_chain import head
+from ogy.entries.values import Unresolved, is_missing
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -18,6 +18,8 @@ class Events(Protocol):
     @property
     def events(self) -> Mapping[str, Record]: ...
 
+    def head(self, target: str, entries: Mapping[str, Record]) -> tuple[tuple[str, ...], Value] | None: ...
+
 
 class Snapshot(Protocol):
     """What the writer reads: the live entries and the retained events (no import of the snapshot module)."""
@@ -27,23 +29,6 @@ class Snapshot(Protocol):
 
     @property
     def history(self) -> Events: ...
-
-
-def carried(base: Value, old: Value, new: Value) -> Value:
-    """Carry the change from `old` to `new` onto `base`; absent, an empty mapping and a value are distinct states."""
-    if same_literal(old, new):
-        return base
-    if not isinstance(new, dict):
-        return new
-    result = dict(base) if isinstance(base, dict) else {}
-    previous = old if isinstance(old, dict) else {}
-    for key in previous.keys() | new.keys():
-        child = carried(result.get(key, Unresolved.MISSING), previous.get(key, Unresolved.MISSING), new.get(key, Unresolved.MISSING))
-        if is_missing(child):
-            result.pop(key, None)
-        else:
-            result[key] = child
-    return result
 
 
 def independent(snapshot: Snapshot, target: str) -> Value:
@@ -68,11 +53,11 @@ def event_bases(snapshot: Snapshot, data: dict[str, Value], *, initializes: froz
     follows: list[Value] = []
     effective_answer = data.get("operation") == "answer" and data.get("condition") == "effective"
     for target in before:
-        previous = head(snapshot.history.events, target)
+        previous = snapshot.history.head(target, snapshot.entries)
         if previous is not None:
-            key, base = previous
+            keys, base = previous
             bases[target] = base
-            follows.append({"event": key, "target": target})
+            follows.extend({"event": key, "target": target} for key in keys)
         elif target in initializes or (effective_answer and unbased_follows(snapshot, target)):
             # A no-effect answer after unbased history still orders after it; an edge needs a base to carry it.
             value = independent(snapshot, target)

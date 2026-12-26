@@ -398,7 +398,7 @@ def test_witness_cleanup_retries_owned_directories_and_preserves_original_failur
         ref = fingerprint(record_data(baseline.snapshot.entries["area/work"]))
         seed = event("put", {"area/work": ref}, {"area/work": ref})
         assert save_batch(root, baseline, {"members": [], "inspection": {}}, events={"seed": seed}).can_save
-        (root / "history/content").mkdir()
+        (root / "history/content").mkdir(exist_ok=True)
     baseline = read_baseline(root)
     five = record_data(baseline.snapshot.entries["parameter/duration"])
     transition = event("put", {"parameter/duration": fingerprint(five)}, {"parameter/duration": fingerprint({**five, "value": 3})})

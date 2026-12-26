@@ -63,7 +63,7 @@ def test_a_fork_of_successors_ends_by_either_choice_and_the_writes_resume(tmp_pa
     assert set(before.history.stored_events) < set(after.history.stored_events)  # the other line stays stored
     joined = head(after.history.events, TARGET)
     assert joined is not None
-    key = joined[0]
+    key = joined[0][0]
     event = after.history.events[key]
     assert event.text("operation") == "resolve" and event.text("by") == "owner"
     assert event.child("resolve").text("keep") == keep
@@ -117,7 +117,7 @@ def test_two_resolutions_made_apart_are_a_readable_fork_the_owner_resolves_again
 
 def test_the_command_prints_the_fingerprint_and_records_the_choice(tmp_path, capsys):
     root = merged_fork(tmp_path, "successors")
-    assert run(["check", str(root)]) == 0
+    assert run(["check", str(root)]) == 1
     printed = capsys.readouterr().out
     shown = seen(load(root))
     assert f"seen {shown}" in printed

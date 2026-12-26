@@ -7,9 +7,16 @@ from typing import TYPE_CHECKING, NamedTuple
 from ogy.events.history_events import require
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
+    from typing import Protocol
 
     from ogy.entries.model import Record, Value
+
+    class Based(Protocol):
+        @property
+        def base(self) -> Value: ...
+
+    Join = Callable[[set[str]], Based | None]
 
 
 def chain_parents(events: Mapping[str, Record], event: Record, target: str) -> list[str]:
@@ -46,8 +53,11 @@ def chain_shape(events: Mapping[str, Record], target: str) -> Shape:
     based = {key: event for key, event in events.items() if target in event.child("base").data}
     parents = {key: chain_parents(events, event, target) for key, event in based.items()}
     for key, edges in parents.items():
+        # Only a resolve, or the write that joins lines which never saw each other, follows several events.
         require(
-            len(edges) <= 1 or based[key].text("operation") == "resolve",
+            len(edges) <= 1
+            or based[key].text("operation") == "resolve"
+            or not any(other in ancestry(parents, edge) for edge in edges for other in edges if other != edge),
             f"history conflict: fork for {target}: multiple predecessors in {key}",
         )
     followed = {parent for edges in parents.values() for parent in edges}
@@ -109,28 +119,39 @@ def rival_answers(left: Record, right: Record, target: str) -> bool:
     )
 
 
-def head(events: Mapping[str, Record], target: str) -> tuple[str, Value] | None:
+def head(events: Mapping[str, Record], target: str, join: Join | None = None) -> tuple[tuple[str, ...], Value] | None:
+    """The events the next write of `target` follows and the base it starts from. `join` adds up lines that parted (history_merge)."""
     nodes, _, tips, competing, split = chain_shape(events, target)
     if not nodes:
         return None
+    if join is not None and (competing or split or len(tips) > 1) and (found := join(set(nodes))) is not None:
+        return tuple(sorted(tips)), found.base
     require(not competing, f"history conflict: fork for {target}: multiple successors")
     require(len(tips) == 1 and not split, f"history conflict: fork for {target}: expected one chain head and root")
     key = next(iter(tips))
     parents = {name: chain_parents(events, event, target) for name, event in nodes.items()}
     require(ancestry(parents, key) == nodes.keys(), f"history conflict: fork for {target}: disconnected chain")
-    return key, nodes[key].child("base").value(target)
+    return (key,), nodes[key].child("base").value(target)
 
 
-def validate_chains(events: Mapping[str, Record], closure: dict[str, set[str]], *, forks: dict[str, tuple[str, ...]] | None = None) -> None:
+def validate_chains(
+    events: Mapping[str, Record],
+    closure: dict[str, set[str]],
+    merged: Callable[[str], bool],
+    *,
+    forks: dict[str, tuple[str, ...]] | None = None,
+) -> None:
+    """`merged` answers whether a target's parted lines add up to one version (history_merge); those are no fork."""
     targets = {target for event in events.values() for target in event.child("base").data}
     for target in sorted(targets):
-        if forks is None:
-            head(events, target)
-        else:
-            _, _, tips, competing, split = chain_shape(events, target)
-            competing |= split | (tips if len(tips) > 1 else set())
-            if competing:
-                forks[target] = tuple(sorted({*forks.get(target, ()), *competing}))
+        if not merged(target):
+            if forks is None:
+                head(events, target)
+            else:
+                _, _, tips, competing, split = chain_shape(events, target)
+                competing |= split | (tips if len(tips) > 1 else set())
+                if competing:
+                    forks[target] = tuple(sorted({*forks.get(target, ()), *competing}))
         roots = [key for key, event in events.items() if target in event.child("base").data and not chain_parents(events, event, target)]
         loose = loose_observations(events, target)
         for key, event in events.items():

@@ -18,7 +18,7 @@ from ogy.storage.snapshot import load
 from ogy.storage.storage import read_baseline
 
 
-def test_merged_independent_fact_refuses_switch_without_writing(tmp_path):
+def test_merged_independent_fact_and_switched_answers_both_stand(tmp_path):
     root = tmp_path / "entries"
     session = tmp_path / "session-a" / "entries"
     seeded(root, {"says": "old"}, {"apply": {"says": "agreed"}})
@@ -28,11 +28,13 @@ def test_merged_independent_fact_refuses_switch_without_writing(tmp_path):
     patch(root, TARGET, {"facts": {"age": {"says": "Age in years."}}})
     assert len(load(root).history.events) == 1
     copytree(session / "history", root / "history", dirs_exist_ok=True)
-    before = contents(root)
-    assert TARGET in load(root).forks
     assert not load(root).errors
-    assert load(root).entries[TARGET].child("facts").child("age").text("says") == "Age in years."
-    assert contents(root) == before
+    assert not load(root).forks  # one side changed `facts`, the other `says`: the live entry holds both
+    patch(root, TARGET, {"avoid": ["beast"]})
+    joined = load(root)
+    assert not joined.errors
+    assert not joined.forks
+    assert joined.entries[TARGET].child("facts").child("age").text("says") == "Age in years."
 
 
 @pytest.mark.parametrize("existing", [False, True])

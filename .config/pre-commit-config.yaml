@@ -113,7 +113,7 @@ repos:
   hooks:
   - id: kb-staged-check
     name: ogy check on the knowledge base
-    # The v3 check of docs/kb: its findings are work items, so the exit code is 0 unless the base itself is malformed.
+    # The v3 check of docs/kb: its findings are work items, so the exit code is 0 unless the base is malformed or holds a history fork.
     entry: just kb
     language: system
     always_run: true

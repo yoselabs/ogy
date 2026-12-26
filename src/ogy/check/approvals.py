@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ogy.effective.assignments import prescribed_fields, prescriptions, proposed_prescriptions
+from ogy.effective.assignments import prescriptions, proposed_prescriptions
 from ogy.effective.links import Finding
+from ogy.entries.fields import prescribed_fields
 from ogy.entries.model import record_data, same_literal
 from ogy.entries.rules import Rule
 from ogy.entries.values import is_known
