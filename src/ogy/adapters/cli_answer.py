@@ -16,6 +16,7 @@ from ogy.adapters.verb_run import contain_batch, execute, locate
 from ogy.events import speaker
 from ogy.review.impact import round_text
 from ogy.write.answers import answer_batch
+from ogy.write.look_at_main import answered_on_main
 lazy from ogy.entries.model import Value
 lazy from ogy.storage.snapshot import Snapshot
 lazy from ogy.storage.storage import StorageBaseline
@@ -54,6 +55,10 @@ def answer(
             if note is not None:
                 choice["note"] = note
             records = [choice]
+        look = answered_on_main(snapshot, records)
+        out.write(look.text)
+        if look.refused:
+            return 3
         result = answer_batch(
             directory,
             records,
