@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
-from functools import cache, partial
+from functools import partial
 from types import MappingProxyType
 from typing import TYPE_CHECKING, cast
 
@@ -22,10 +22,11 @@ from ogy.events.base_validation import validate_bases
 from ogy.events.history_chain import head, validate_chains
 from ogy.events.history_events import content_key, read_event, references, require
 from ogy.events.history_keys import HISTORY_GROUPS
-from ogy.events.history_merge import merged_heads, merged_lines, overruled_answer, validate_order
+from ogy.events.history_merge import mark_lagging, merged_heads, merged_lines, validate_order, with_strays
 from ogy.events.history_moves import followed, rewritten_content
+from ogy.events.history_writes import Ledger
 from ogy.events.receipt_records import reviewed_area_members, validate_receipt
-from ogy.events.set_aside import set_aside, validate_resolves
+from ogy.events.set_aside import had_again, put_back, restored, set_aside, validate_resolves
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -153,6 +154,21 @@ class History:
     def images(self, address: str, entries: Mapping[str, Record]) -> Callable[[str], Value]:
         return partial(self.resolve, address, entries=entries)
 
+    def ancestors(self) -> Mapping[str, frozenset[str]]:
+        """Each event with everything it follows: the causal order the merge rules read."""
+        found = self.memo.get("ancestors")
+        if found is None:
+            found = self.memo["ancestors"] = invert(closure_of(index_history(self)))
+        return cast("Mapping[str, frozenset[str]]", found)
+
+    def ledger(self, entries: Mapping[str, Record]) -> Ledger:
+        return Ledger(
+            self.events,
+            self.ancestors(),
+            lambda address, ref: self.resolve(address, ref, entries),
+            lambda key, target: self.held(key, target, entries),
+        )
+
     def held(self, key: str, target: str, entries: Mapping[str, Record]) -> dict[FieldPath, Value]:
         """The fields of `target` the option the answer `key` chose holds there."""
         patch = record_data(self.reviewed_option(self.events[key], entries)).get("sets")
@@ -160,7 +176,8 @@ class History:
 
     def head(self, target: str, entries: Mapping[str, Record]) -> tuple[tuple[str, ...], Value] | None:
         """The chain head (or the merged heads) of `target`; raises on a fork."""
-        return head(self.events, target, partial(merged_lines, self.events, target, images=self.images(target, entries)))
+        ledger = self.ledger(entries)
+        return with_strays(ledger, target, head(self.events, target, partial(merged_lines, ledger, target)))
 
     def data(self) -> Value:
         return {
@@ -287,6 +304,21 @@ def precedence(index: HistoryIndex) -> dict[str, set[str]]:
     return edges
 
 
+def closure_of(index: HistoryIndex) -> dict[str, set[str]]:
+    """Each event with everything that follows it."""
+    edges = precedence(index)
+    require(not cyclic_components(edges), "history conflict: ambiguous before/after fork cycle")
+    return {key: reachable({key}, edges) for key in edges}
+
+
+def invert(closure: Mapping[str, set[str]]) -> Mapping[str, frozenset[str]]:
+    found: dict[str, set[str]] = {key: set() for key in closure}
+    for earlier, later in closure.items():
+        for key in later:
+            found[key].add(earlier)
+    return MappingProxyType({key: frozenset(value) for key, value in found.items()})
+
+
 def validate_history(history: History, entries: dict[str, Record], *, forks: dict[str, tuple[str, ...]] | None = None) -> None:
     used = set()
     index = index_history(history)
@@ -320,23 +352,27 @@ def validate_history(history: History, entries: dict[str, Record], *, forks: dic
     for key, entry in history.content.items():
         read_content(key, record_data(entry))
     require(history.content.keys() <= used | set(rewritten_content(history.stored_events).values()), "orphan history content file")
-    edges = precedence(index)
-    require(not cyclic_components(edges), "history conflict: ambiguous before/after fork cycle")
-    closure = {key: reachable({key}, edges) for key in edges}
-
-    @cache
-    def merged(target: str) -> bool:
-        live = entries.get(target)
-        image = Unresolved.MISSING if live is None else record_data(live)
-        return merged_heads(history.events, target, history.images(target, entries), image)
-
+    closure = closure_of(index)
     events = {key: indexed.record for key, indexed in index.events.items()}
-    held, images = partial(history.held, entries=entries), partial(history.images, entries=entries)
-    overruled = partial(overruled_answer, events, holds=held, images=images)
-    validate_order(events, index.participants, closure, merged=merged, overruled=overruled, forks=forks)
+    ledger = Ledger(
+        events, invert(closure), lambda address, ref: history.resolve(address, ref, entries), partial(history.held, entries=entries)
+    )
+    found: dict[str, bool] = {}
+
+    def merged(target: str) -> bool:
+        if target not in found:
+            live = entries.get(target)
+            image = Unresolved.MISSING if live is None else record_data(live)
+            found[target] = merged_heads(ledger, target, image)
+        return found[target]
+
+    images_now: dict[str, Value] = {target: record_data(entries[target]) for target in index.participants if target in entries}
+    validate_order(ledger, index.participants, images_now, forks=forks)
     validate_chains(history.events, closure, merged, forks=forks)
-    validate_resolves(history.events)
-    validate_bases(history.events, entries, history.resolve)
+    if forks is not None:
+        mark_lagging(ledger, images_now, forks)
+    validate_resolves(history.events, ledger.ancestors)
+    validate_bases(ledger, entries, history.resolve)
     validate_retirements(history, entries, index, closure)
 
 
@@ -363,6 +399,11 @@ def validate_area_members(event: Record, option: Record, history: History, entri
 def validate_retirements(history: History, entries: dict[str, Record], index: HistoryIndex, closure: dict[str, set[str]]) -> None:
     retirements: dict[tuple[str, str], set[str]] = {}
     presence: dict[tuple[str, str], set[tuple[str, bool]]] = {}
+
+    def images(address: str, ref: str) -> dict[str, Value]:
+        return history.resolve(address, ref, entries)
+
+    back, revived = restored(history.events, history.set_aside, images), put_back(history.events, images)
     for key, event in index.events.items():
         if event.record.text("condition") == "pending":
             continue
@@ -371,7 +412,8 @@ def validate_retirements(history: History, entries: dict[str, Record], index: Hi
             old = history.resolve(address, before, entries) if isinstance(before, str) else None
             new = history.resolve(address, after, entries) if isinstance(after, str) else None
             for identity in retired_keys(address, old, new):
-                retirements.setdefault(identity, set()).add(key)
+                if (key, identity) not in back:
+                    retirements.setdefault(identity, set()).add(key)
             for identity in entry_keys(address, old):
                 presence.setdefault(identity, set()).add((key, False))
             for identity in entry_keys(address, new):
@@ -382,7 +424,9 @@ def validate_retirements(history: History, entries: dict[str, Record], index: Hi
                 # A part's removal is a field of one entry: a line that never saw it resurrects nothing, and the two merge or fork.
                 apart = identity[0] != "entries" and event not in closure[removed]
                 require(
-                    (event == removed and not in_after) or (event != removed and (apart or removed in closure[event])),
+                    (event == removed and not in_after)
+                    or (event != removed and (apart or removed in closure[event]))
+                    or had_again(history.events, closure, revived.get((removed, identity), set()), event),
                     f"history resurrects retired identity {part_address(*identity)} in {event} after {removed}",
                 )
 

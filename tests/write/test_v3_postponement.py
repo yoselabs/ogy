@@ -7,6 +7,7 @@ from shutil import copytree
 import any_yaml
 import pytest
 from tests.adapters import test_v3_capture as capture
+from tests.events.settling import clash, paths, settle
 from tests.review.test_v3_receipts import granted_shop, persist_snapshot, shop
 from tests.v3_records import choose as choose_answer
 from tests.v3_records import files, tomorrow
@@ -18,7 +19,6 @@ from ogy.check.checks import check
 from ogy.check.work import Status, computed_work
 from ogy.effective import postponement
 from ogy.effective.assignments import effective_answers, pending_answers, prescriptions
-from ogy.entries.forks import fork_seen
 from ogy.entries.model import Record, Value, record_data
 from ogy.events.history_events import read_event, seal_answer
 from ogy.review.review_cards import review_cards
@@ -30,7 +30,6 @@ from ogy.storage.snapshot import base_path, load
 from ogy.storage.storage import read_baseline
 from ogy.write import answers
 from ogy.write.answers import answer_batch
-from ogy.write.resolve import resolve_fork
 from ogy.write.writer import save_batch
 
 captured_shop = capture.captured_shop
@@ -676,7 +675,6 @@ def test_a_postponement_stored_before_dates_still_reads(root):
     [
         ((None, "2030-03-05"), (None, "2030-03-06")),
         ((None, "2030-03-05"), ("three", "2030-03-06")),
-        # `five` is the value already held: resolve cannot take back a changed one, with a leaning or without.
         ((None, "2030-03-05"), ("five", None)),
     ],
     ids=["two-dates", "date-and-leaning", "date-and-answer"],
@@ -692,8 +690,10 @@ def test_a_date_given_apart_from_another_word_is_a_clash_that_resolve_settles(ro
     assert not snapshot.errors, snapshot.errors
     keys = snapshot.forks["decision/policy"]
     assert len(keys) == 2
-    seen = fork_seen("decision/policy", keys)
-    assert_saved(resolve_fork(root, "decision/policy", keys[kept], seen, said="That one.", where="test", by="owner"))
+    found = clash(root)
+    [card] = [choice for choice in found.choices if not choice.when and not choice.tied]
+    [taken] = [name for name, option in card.options if keys[kept] in option.events]
+    assert_saved(settle(root, next(picks for picks in paths(found) if picks[card.id] == taken)))
     after = load(root)
     assert not after.errors and not after.forks
     assert after.history.set_aside == {keys[1 - kept]}

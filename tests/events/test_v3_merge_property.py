@@ -1,4 +1,5 @@
-"""Two random branches of answers and field edits, merged by Git: both changes stand, a fork is named, or Git stops the merge."""
+"""Random branches of answers and field edits, merged by Git: both changes stand or a choice is offered, and every offered choice
+settles them."""
 
 from __future__ import annotations
 
@@ -9,12 +10,12 @@ from shutil import copytree
 import pytest
 from git_porcelain import run_git
 from tests.conftest import commit, init_repo
+from tests.events.settling import answer, clash, paths, settle, write
 from tests.events.test_v3_base_evidence import create
 from tests.write.test_v3_mutations import inspected
 
 from ogy.adapters.cli import run
 from ogy.effective.assignments import effective_answers
-from ogy.entries.forks import fork_seen
 from ogy.entries.model import Value, record_data
 from ogy.review.review_cards import review_cards
 from ogy.storage.snapshot import load
@@ -91,19 +92,20 @@ def random_write(rng, root):
 def side(repo, name, rng):
     root = repo / "entries"
     run_git(repo, "checkout", "-q", "-b", name, "main", ambient=os.environ)
-    touched, cards, log, held, edited = set(), set(), [], set(), set()
+    touched, cards, log, held, edited, seen = set(), set(), [], set(), set(), set()
     for _ in range(rng.randint(1, 3)):
         before = state(root)
         what, card, holds = random_write(rng, root)
         held |= holds
         after = state(root)
+        seen |= set(after.items())
         changed = {key for key in before.keys() | after.keys() if before.get(key) != after.get(key)}
         touched |= changed
         edited |= changed if what.startswith("edit") else set()
         cards |= {card} - {None}
         log.append(what)
     commit_any(repo, name)
-    return touched, cards, log, state(root), {a.id for a in effective_answers(load(root))}, held, edited
+    return touched, cards, log, state(root), {a.id for a in effective_answers(load(root))}, held, edited, seen
 
 
 def commit_any(repo, name):
@@ -115,7 +117,15 @@ def overlap(left, right) -> bool:
     return any(a == b and (p == q[: len(p)] or q == p[: len(q)]) for a, p in left for b, q in right)
 
 
-@pytest.mark.parametrize("seed", range(int(os.environ.get("OGY_MERGE_SEEDS", "60"))))
+# Seeds beyond the default range that once broke an invariant.
+PAIR_PINNED, GRAPH_PINNED = (209, 265), (31, 38, 57, 76, 221, 272, 319, 375)
+
+
+def seeds(variable: str, count: int, pinned: tuple[int, ...]):
+    return range(int(os.environ[variable])) if variable in os.environ else (*range(count), *pinned)
+
+
+@pytest.mark.parametrize("seed", seeds("OGY_MERGE_SEEDS", 50, PAIR_PINNED))
 def test_two_random_branches_never_lose_a_change_silently(tmp_path, seed, capsys):
     rng = random.Random(seed)  # noqa: S311 - a reproducible story, not a secret
     root = base(tmp_path)
@@ -131,8 +141,8 @@ def test_two_random_branches_never_lose_a_change_silently(tmp_path, seed, capsys
         run_git(tmp_path, "checkout", "-q", "--ours", "--", "entries", ambient=os.environ)
         commit_any(tmp_path, "ours")
         picked = load(root)
-        if not picked.errors and picked.forks:
-            every_accepted_resolve_loses_nothing_unasked(tmp_path, (alice, bob), story, capsys)
+        assert not picked.errors, f"{story}: unloadable: {picked.errors}"
+        every_path_loses_nothing_unasked(tmp_path, (alice, bob), story)
         return
     snapshot = load(root)
     assert not snapshot.errors, f"{story}: unloadable: {snapshot.errors}"
@@ -140,7 +150,7 @@ def test_two_random_branches_never_lose_a_change_silently(tmp_path, seed, capsys
     output = capsys.readouterr().out
     if snapshot.forks:
         assert code == 1 and "history fork for" in output, f"{story}: {code}"
-        every_accepted_resolve_loses_nothing_unasked(tmp_path, (alice, bob), story, capsys)
+        every_path_loses_nothing_unasked(tmp_path, (alice, bob), story)
         return
     assert code == 0, f"{story}: {output}"
     assert "incompatible effective prescriptions" not in output, f"{story}: two answers apart and no fork: {output}"
@@ -160,122 +170,214 @@ def test_two_random_branches_never_lose_a_change_silently(tmp_path, seed, capsys
     assert not after.errors and not after.forks, f"{story}: the next write: {after.errors} {after.forks}"
 
 
-def every_accepted_resolve_loses_nothing_unasked(repo, sides, story, capsys):
-    """Try every event of every fork: an accepted resolve keeps each edited field, unless the other side disputed it, and names
-    each answer it set aside."""
-    forked = load(repo / "entries")
-    for number, (target, key) in enumerate((target, key) for target, keys in forked.forks.items() for key in keys):
+def every_path_loses_nothing_unasked(repo, sides, story):
+    """Some complete sets of the offered options: each accepted, closing every choice, keeping each edited field the other side
+    did not write."""
+    found = clash(repo / "entries")
+    offered = paths(found)
+    for number, picks in enumerate(random.Random(len(offered)).sample(offered, min(4, len(offered)))):  # noqa: S311
         copy = repo.parent / f"{repo.name}-{number}"
         copytree(repo, copy)
         root = copy / "entries"
-        seen = fork_seen(target, forked.forks[target])
-        args = ["resolve", str(root), target, "--keep", key, "--seen", seen, "--said", "Keep it.", "--by", "owner"]
-        if run(args) != 0:
-            capsys.readouterr()
-            continue
-        output = capsys.readouterr().out
-        after = load(root)
-        assert not after.errors, f"{story}: resolved {key} into errors: {after.errors}"
-        event = next(e for k, e in after.history.events.items() if k not in forked.history.events)
-        settled = set(event.child("resolve").strings("targets"))
+        resolve(root, picks, story)
         now = state(root)
         for one, other in (sides, sides[::-1]):
-            for field in {item for item in one[6] if item[0] in settled}:
+            for field in one[6]:
                 kept = now.get(field) == one[3].get(field)
-                assert kept or overlap({field}, other[0] | other[5]), f"{story}: keep {key} dropped {field} unasked\n{output}"
-        for name in after.history.set_aside - forked.history.set_aside:
-            gone = after.history.events[name]
-            if gone.text("operation") == "answer":
-                assert gone.child("choice").text("decision") in output, f"{story}: an answer set aside is not named"
+                assert kept or overlap({field}, other[0] | other[5]), f"{story}: {picks} dropped {field} unasked"
+
+
+def resolve(root, picks, story):
+    """Part 3, never stuck: a complete set of offered options is accepted and leaves nothing open."""
+    result = settle(root, picks)
+    assert result.can_save, f"{story}: {picks} refused: {result.findings}"
+    after = load(root)
+    assert not after.errors and not after.forks, f"{story}: {picks}: {after.errors} {after.forks}"
+    cards = [answer.decision for answer in effective_answers(after)]
+    assert len(cards) == len(set(cards)), f"{story}: {picks}: two answers to one card"
 
 
 def superseded(snapshot) -> set[str]:
     return {edge.text("event") for event in snapshot.history.events.values() for edge in event.records("supersedes")}
 
 
-def merge_taking_ours(repo, other):
-    """Git's merge, with this side's files where its line merge stops."""
+def merge_taking(repo, other, take_side):
+    """Git's merge, with one side's files where its line merge stops."""
     try:
         run_git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "merge", "--no-edit", "-q", other, ambient=os.environ)
     except Exception:  # noqa: BLE001 - a Git text conflict
-        run_git(repo, "checkout", "-q", "--ours", "--", "entries", ambient=os.environ)
-        commit_any(repo, "ours")
+        run_git(repo, "checkout", "-q", f"--{take_side}", "--", "entries", ambient=os.environ)
+        run_git(repo, "add", "-A", ambient=os.environ)
+        run_git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "--no-edit", "-q", ambient=os.environ)
 
 
-def settle(root, target, key, capsys) -> str | None:
-    """The output of an accepted resolve, or None when it is refused."""
-    seen = fork_seen(target, load(root).forks[target])
-    code = run(["resolve", str(root), target, "--keep", key, "--seen", seen, "--said", "Keep it.", "--by", "owner"])
-    output = capsys.readouterr().out
-    return output if code == 0 else None
+def changed_fields(snapshot) -> dict[str, dict]:
+    """What each event changed, read from the versions it stored and from nothing the merge computes."""
+    result = {}
+    for name, event in snapshot.history.events.items():
+        changes = result[name] = {}
+        for target, before in event.child("before").data.items():
+            images = []
+            for ref in (before, event.child("after").value(target)):
+                image = snapshot.history.resolve(target, ref, snapshot.entries) if isinstance(ref, str) else {}
+                images.append(dict(fields(image)))
+            old, new = images
+            for path in old.keys() | new.keys():
+                if old.get(path) != new.get(path):
+                    changes[target, path] = new.get(path)
+    return result
 
 
-def names_every_change(repo, before_answers, story, capsys):
-    """Try every event of every fork: what an accepted resolve changes in the entries, and each answer it unseats, is printed."""
-    forked = load(repo / "entries")
-    was = state(repo / "entries")
-    for number, (target, key) in enumerate((target, key) for target, keys in forked.forks.items() for key in keys):
-        copy = repo.parent / f"{repo.name}-again-{number}"
-        copytree(repo, copy)
-        root = copy / "entries"
-        output = settle(root, target, key, capsys)
-        if output is None:
+def nothing_lost(root, story):
+    """Part 4: what an event wrote is in force, was written over by a later event, or a resolve names the event as set aside."""
+    snapshot = load(root)
+    events, ancestors = snapshot.history.events, snapshot.history.ancestors()
+    changes, now = changed_fields(snapshot), state(root)
+    named = [
+        (name, choice.text("target"), tuple(choice.strings("field")))
+        for event in events.values()
+        if event.text("operation") == "resolve"
+        for choice in event.child("resolve").records("choices")
+        for name in choice.strings("set_aside")
+    ]
+    for name, event in events.items():
+        if event.text("operation") == "resolve":
             continue
-        after = load(root)
-        assert not after.errors, f"{story}: resolved {key} into errors: {after.errors}"
-        now = state(root)
-        for address, path in {field for field in was.keys() | now.keys() if was.get(field) != now.get(field)}:
-            assert f"{address} {'.'.join(path)}:" in output, f"{story}: keep {key} changed {address} {path} unnamed\n{output}"
-        settled = set().union(
-            *(set(event.child("resolve").strings("targets")) for k, event in after.history.events.items() if k not in forked.history.events)
-        )
-        standing = {answer.id for answer in effective_answers(after)}
-        for name, decision in before_answers:
-            if name not in standing and decision in settled:
-                assert decision in output, f"{story}: keep {key} unseated an answer to {decision} unnamed\n{output}"
+        for (target, path), value in changes[name].items():
+            if now.get((target, path)) == value or name in snapshot.history.set_aside:
+                continue
+            later = any(name in ancestors[other] and other != name and overlap({(target, path)}, set(changes[other])) for other in events)
+            dropped = any(n == name and t == target and overlap({(target, path)}, {(target, field)}) for n, t, field in named)
+            assert later or dropped, f"{story}: {event.text('operation')} {target} {path}={value} is gone and nobody was asked"
+    standing = {answer.id for answer in effective_answers(snapshot)} | superseded(snapshot) | snapshot.history.set_aside
+    for name, event in events.items():
+        if event.text("operation") == "answer" and event.text("condition") != "pending":
+            assert name in standing, f"{story}: an answer is gone and nobody was asked"
 
 
-def answers_in_force(root) -> set[tuple[str, str]]:
-    return {(answer.id, answer.decision) for answer in effective_answers(load(root))}
+def offered(found):
+    """A reading as data, to compare two of them."""
+    return [(c.id, c.target, c.path, [(n, o.value, sorted(o.events)) for n, o in c.options], c.when) for c in found.choices]
 
 
-# The pinned stories reach a second settlement, and a resolve whose file change no set-aside event accounts for.
-SETTLEMENT_SEEDS = (*range(12), 17, 19, 24, 52, 118)
+def joined(repo, names, target: str, take_side: str, story: str):
+    """Every branch merged into a new one, in this order."""
+    run_git(repo, "checkout", "-q", "-B", target, names[0], ambient=os.environ)
+    for other in names[1:]:
+        merge_taking(repo, other, take_side)
+    snapshot = load(repo / "entries")
+    assert not snapshot.errors, f"{story}: unloadable after the merge: {snapshot.errors}"
 
 
-@pytest.mark.parametrize(
-    "seed", range(int(os.environ["OGY_SETTLEMENT_SEEDS"])) if "OGY_SETTLEMENT_SEEDS" in os.environ else SETTLEMENT_SEEDS
-)
-def test_rival_settlements_and_a_third_branch_lose_nothing_unnamed(tmp_path, seed, capsys):
+@pytest.mark.parametrize("seed", seeds("OGY_SETTLEMENT_SEEDS", 20, GRAPH_PINNED))
+def test_a_random_merge_graph_with_settlements_on_the_way_stays_sound(tmp_path, seed, capsys):
+    """Three or four branches, merged in a random graph with resolves at random points, on branches apart and stale ones merged
+    again: the four parts of the invariant (function of the event set, sum, never stuck, nothing invented or lost)."""
     rng = random.Random(seed)  # noqa: S311 - a reproducible story, not a secret
     repo = tmp_path / "repo"
     repo.mkdir()
     root = base(repo)
-    story = f"seed {seed}: alice {side(repo, 'alice', rng)[2]} bob {side(repo, 'bob', rng)[2]} carol {side(repo, 'carol', rng)[2]}"
+    names = ["alice", "bob", "carol", "dave"][: rng.randint(3, 4)]
+    written = set(state(root).items())
+    logs = []
+    for name in names:
+        touched = side(repo, name, rng)
+        logs.append(f"{name} {touched[2]}")
+        written |= touched[7]
+    story = f"seed {seed}: {'; '.join(logs)}"
+    for _ in range(rng.randint(2, 5)):
+        into, other = rng.sample(names, 2)
+        run_git(repo, "checkout", "-q", into, ambient=os.environ)
+        take_side = rng.choice(["ours", "theirs"])
+        story += f"; {into} merges {other} ({take_side})"
+        merge_taking(repo, other, take_side)
+        snapshot = load(root)
+        assert not snapshot.errors, f"{story}: unloadable: {snapshot.errors}"
+        found = clash(root)
+        red, open_now = bool(run(["check", str(root)])), bool(load(root).forks)  # part 2: red exactly when something is open
+        assert red == open_now, f"{story}: check {'red' if red else 'green'} with {load(root).forks}"
+        capsys.readouterr()
+        if found.choices and rng.random() < 0.7:
+            picks = rng.choice(paths(found))
+            story += f"; resolve {picks}"
+            resolve(root, picks, story)
+        if not load(root).forks and rng.random() < 0.4:
+            story += f"; {random_write(rng, root)[0]}"
+        written |= set(state(root).items()) if not load(root).forks else set()
+        commit_any(repo, into)
+    order = rng.sample(names, len(names))
+    joined(repo, order, "one", "ours", story)
+    found, reading = clash(root), offered(clash(root))
+    picks = rng.choice(paths(found))
+    story += f"; all merged {order}; resolve {picks}"
+    if found.choices or run(["check", str(root)]):
+        resolve(root, picks, story)
+    one = state(root)
+    commit_any(repo, "one")
+    joined(repo, order[::-1], "two", "theirs", story)
+    assert offered(clash(root)) == reading, f"{story}: another merge order asks another thing"
+    if found.choices or run(["check", str(root)]):
+        resolve(root, picks, story)
+    assert state(root) == one, f"{story}: another merge order gives other entries: {set(state(root).items()) ^ set(one.items())}"
+    capsys.readouterr()
+    assert run(["check", str(root)]) == 0, f"{story}: {capsys.readouterr().out}"
+    nothing_lost(root, story)
+    assert set(one.items()) <= written, f"{story}: a value nobody wrote: {set(one.items()) - written}"
+
+
+OPTIONS = [{"id": "a"}, {"id": "b"}, {"id": "c", "sets": {"term/hold": {"says": "Kept aside."}}}]
+
+
+def part(value):
+    return lambda root: write(root, "term/hold", {"facts": {"until": value}})
+
+
+# What one branch does: take a part or an option away, change inside them, or answer the card.
+MOVES = {
+    "drop part": part(None),
+    "part says": part({"says": "B."}),
+    "part says other": part({"says": "C."}),
+    "term says": lambda root: write(root, "term/hold", {"says": "Booked."}),
+    "drop option": lambda root: write(root, "decision/word", {"options": OPTIONS[:2]}),
+    "answer it": lambda root: answer(root, "word", "c"),
+    "answer other": lambda root: answer(root, "word", "b"),
+}
+
+
+@pytest.mark.parametrize("seed", seeds("OGY_REMOVAL_SEEDS", 30, (32, 40, 78, 84, 93, 103)))
+def test_a_removal_settled_before_a_third_branch_arrives_loses_nothing(tmp_path, seed, capsys):
+    """The card has no history before the branches part, the term has one for every other seed. Two meet, then a third."""
+    rng = random.Random(seed)  # noqa: S311 - a reproducible story, not a secret
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    init_repo(repo)
+    root = repo / "entries"
+    create(root, {"area/shop": {"area": "shop", "says": "Shop."}})
+    create(root, {"term/hold": {"area": "shop", "says": "A hold.", "facts": {"age": {"says": "Age."}, "until": {"says": "A."}}}})
+    create(root, {"decision/word": {"area": "shop", "says": "Which word?", "options": OPTIONS}})
+    if seed % 2:
+        write(root, "term/hold", {"says": "The hold."})  # the term has a history before the branches part
+    commit(repo, "base")
+    chosen = [rng.choice(["drop part", "drop option"]), rng.choice(list(MOVES)), rng.choice(list(MOVES))]
+    for name, move in zip(("alice", "bob", "carol"), chosen, strict=True):
+        run_git(repo, "checkout", "-q", "-b", name, "main", ambient=os.environ)
+        MOVES[move](root)
+        commit_any(repo, name)
+    story = f"seed {seed}: {chosen}"
     run_git(repo, "checkout", "-q", "alice", ambient=os.environ)
-    merge_taking_ours(repo, "bob")
-    merged = load(root)
-    if merged.errors:
-        return
-    keys = [(target, key) for target, found in merged.forks.items() for key in found]
-    rng.shuffle(keys)
-    run_git(repo, "branch", "-q", "unsettled", ambient=os.environ)
-    settled = []
-    for name in ("one", "two"):
-        run_git(repo, "checkout", "-q", "-B", name, "unsettled", ambient=os.environ)
-        while keys:
-            target, key = keys.pop()
-            if settle(root, target, key, capsys) is not None:
-                commit_any(repo, name)
-                settled.append(name)
-                break
-    before = set()
-    for name in settled:
-        run_git(repo, "checkout", "-q", name, ambient=os.environ)
-        before |= answers_in_force(root)
-    run_git(repo, "checkout", "-q", settled[0] if settled else "unsettled", ambient=os.environ)
-    for other in (*settled[1:], "carol"):
-        merge_taking_ours(repo, other)
-    joined = load(root)
-    if not joined.errors and joined.forks:
-        names_every_change(repo, before, story, capsys)
+    for other in ("bob", "carol"):
+        take_side = rng.choice(["ours", "theirs"])
+        merge_taking(repo, other, take_side)
+        assert not load(root).errors, f"{story}: unloadable: {load(root).errors}"
+        found = clash(root)
+        story += f"; merged {other} ({take_side})"
+        if found.choices or run(["check", str(root)]):
+            picks = rng.choice(paths(found))
+            story += f"; resolve {picks}"
+            resolve(root, picks, story)
+        commit_any(repo, other)
+    capsys.readouterr()
+    assert run(["check", str(root)]) == 0, f"{story}: {capsys.readouterr().out}"
+    nothing_lost(root, story)
+    write(root, "decision/word", {"says": "Which, at last?"})  # the next write is accepted
+    assert not load(root).errors, f"{story}: the next write: {load(root).errors}"
