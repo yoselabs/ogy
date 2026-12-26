@@ -49,7 +49,9 @@ def answer(
         if batch is not None:
             records = read_batch(snapshot, batch)
         else:
-            choice: dict[str, Value] = {"decision": decision, "option": option, "fills": plain_value(fills) if fills is not None else {}}
+            choice: dict[str, Value] = {"decision": decision, "fills": plain_value(fills) if fills is not None else {}}
+            if option is not None:
+                choice["option"] = option
             if until is not None:
                 choice["until"] = until
             if note is not None:
@@ -97,8 +99,8 @@ def usage(
             return "--file cannot be combined with a single choice or --fills"
         if until is not None or note is not None:
             return "--file cannot be combined with --until or --note; file records carry their own"
-    elif not decision or not option:
-        return "ambiguous reply: name a decision and option, or use --file for an ordered review batch"
+    elif not decision or (not option and until is None):
+        return "ambiguous reply: name a decision and option (none needed with --until), or use --file for an ordered review batch"
     return None
 
 
@@ -108,12 +110,10 @@ class Answer:
         self,
         directory: Annotated[Path, POSITIONAL, Field(description="the directory of entries to answer in")],
         decision: Annotated[str | None, POSITIONAL, Field(description="the decision to answer")] = None,
-        option: Annotated[str | None, POSITIONAL, Field(description="the option to choose")] = None,
+        option: Annotated[str | None, POSITIONAL, Field(description="chosen option; optional with until")] = None,
         *,
         seen: Annotated[str, Field(description="display fingerprint printed by review or focused show")],
-        file: Annotated[
-            Path | None, Field(description="YAML/JSON ordered choices: decision, option, optional fills, said, until and note")
-        ] = None,
+        file: Annotated[Path | None, Field(description="YAML/JSON choices: decision, option, fills, said, until, note")] = None,
         said: Annotated[str, Field(description="live paraphrase; required for each choice here or in --file")] = "",
         where: Annotated[str, Field(description="session identity, or explicit unknown")] = "unknown",
         fills: Annotated[str | None, Field(description="YAML/JSON fill-name mapping for a single choice")] = None,

@@ -111,10 +111,11 @@ def answered_on_main(snapshot: Snapshot, choices: Value) -> Look:
 
 def answer_line(main: RemoteMain, event: Record) -> str:
     choice = event.child("choice")
-    postponed = f", postponed until {event.text('until')}" if event.has("until") else ""
+    named = f"option {choice.text('option')}" if choice.has("option") else ""
+    postponed = f"postponed until {event.text('until')}" if event.has("until") else ""
     said = " ".join(event.text("said").split())
     return (
-        f"{main.branch} already answered {choice.text('decision')}: option {choice.text('option')}{postponed}, "
+        f"{main.branch} already answered {choice.text('decision')}: {', '.join(filter(None, (named, postponed)))}, "
         f"by {display_name(event)} at {event.text('at')}, in {event.text('where')}: {said}\n"
     )
 

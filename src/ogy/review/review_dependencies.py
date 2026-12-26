@@ -74,7 +74,8 @@ def retained_targets(event: Record, address: str) -> set[str]:
 def question_targets(snapshot: Snapshot, entry: Record, options: tuple[Record, ...] | None = None) -> set[str]:
     """Retain surviving and pending choices even after candidate alternatives lose their references."""
     historical = tuple(option for owner, option in prescribed_options(snapshot) if owner == entry.address)
-    historical += tuple(answer.option for answer in pending_answers(snapshot) if answer.decision == entry.address)
+    leanings = (answer for answer in pending_answers(snapshot) if answer.option.has("id"))  # one may name no option
+    historical += tuple(answer.option for answer in leanings if answer.decision == entry.address)
     alternatives = (*(entry.options() if options is None else options), *historical)
     targets = relevant_targets(snapshot, entry, alternatives)
     for answer in (*effective_answers(snapshot), *pending_answers(snapshot)):
