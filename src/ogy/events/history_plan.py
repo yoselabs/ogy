@@ -1,0 +1,332 @@
+"""The questions a clash asks the owner: one per field that changes made apart share, offering every value written and "as before",
+then one per further change that a dropped answer carried. A pure function of the stored events and versions."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+from itertools import combinations
+from string import ascii_lowercase
+from typing import TYPE_CHECKING
+
+from ogy.entries.fields import changed_values
+from ogy.entries.model import same_literal
+from ogy.entries.values import Unresolved, Value, is_missing
+from ogy.events.history_events import require
+from ogy.events.history_merge import applied, aside_within, common_to, competing, fold, structural, touching, with_history
+from ogy.events.history_writes import (
+    CARD,
+    at,
+    choices_of,
+    event_writes,
+    field_path,
+    in_chain,
+    is_answer,
+    legacy,
+    lifted,
+    overlap,
+    reduced,
+    related,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Collection, Iterable, Mapping
+
+    from ogy.events.history_writes import Ledger, Path, Write
+
+WAY_OUT = "Undo the merge in Git and make the change again on top; nothing was changed"
+
+
+@dataclass(frozen=True)
+class Option:
+    value: Value
+    events: tuple[str, ...]  # the events that wrote the value; none for "as before"
+    set_aside: tuple[str, ...]  # what choosing it sets aside, for this field only
+    as_before: bool = False
+    stays: bool = False
+
+
+@dataclass(frozen=True)
+class Choice:
+    target: str
+    path: Path
+    options: tuple[tuple[str, Option], ...]  # by the id shown
+    withheld: tuple[str, ...] = ()  # what cannot be chosen yet, and why
+    when: tuple[tuple[str, str], ...] = ()  # asked when one of these (choice, option) is chosen; empty: always asked
+    id: str = ""
+    # Not asked: this field takes what the answer picked in another choice set. (that choice, its option, this one's option)
+    tied: tuple[tuple[str, str, str], ...] = ()
+
+    def option(self, name: str) -> Option | None:
+        return dict(self.options).get(name)
+
+
+def replayed(ledger: Ledger, target: str, keys: Collection[str]) -> Value:
+    """The entry with only the events `keys` applied to the version their lines started from."""
+    merged = fold(ledger, target, keys)
+    if merged is not None:
+        return merged.image
+    chain = sorted((key for key in keys if in_chain(ledger.events[key], target)), key=lambda key: (len(ledger.ancestors[key]), key))
+    if not chain:
+        return Unresolved.MISSING
+    image = ledger.version(chain[0], target, "before")
+    for key in chain:
+        image = applied(ledger, key, target, image)
+    return image
+
+
+def earlier(ledger: Ledger, target: str, originals: Collection[str]) -> Value:
+    """The entry before any of the changes: what "as before" means."""
+    shared = (common_to(ledger, originals) - set(originals)) & touching(ledger, target)
+    if any(in_chain(ledger.events[key], target) for key in shared):
+        return replayed(ledger, target, shared)
+    first = min(originals, key=lambda key: (len(ledger.ancestors[key]), key))
+    return ledger.version(first, target, "before")
+
+
+def cliques(members: list[int], agree: Mapping[int, set[int]]) -> list[list[int]]:
+    """Each largest set of changes that can all stand together."""
+    found: list[list[int]] = []
+
+    def grow(taken: set[int], left: set[int], seen: set[int]) -> None:
+        if not left and not seen:
+            found.append(sorted(taken))
+        for item in sorted(left):
+            grow(taken | {item}, left & agree[item], seen & agree[item])
+            left = left - {item}
+            seen = seen | {item}
+
+    grow(set(), set(members), set())
+    return found
+
+
+def written_values(ledger: Ledger, target: str, path: Path, group: list[Write]) -> list[tuple[Value, set[str]]]:
+    """Each value the group wrote on `path`, with the events that hold it. Two answers to one card are two options."""
+    if path == CARD:
+        return [(write.value, set(write.originals)) for write in group]
+
+    def value(writes: list[Write]) -> Value:
+        altering = {write.event for write in writes if write.changed}
+        if not altering:
+            return writes[0].value  # a confirmation holds what it was shown
+        return at(replayed(ledger, target, with_history(ledger, altering) & touching(ledger, target)), path)
+
+    alone = [value([write]) for write in group]
+
+    def together(left: int, right: int) -> bool:
+        one, other = group[left], group[right]
+        apart = one.event not in ledger.ancestors[other.event] and other.event not in ledger.ancestors[one.event]
+        return not apart or not overlap(one, other) or same_literal(alone[left], alone[right])
+
+    agree: dict[int, set[int]] = {index: set() for index in range(len(group))}
+    for left, right in combinations(range(len(group)), 2):
+        if together(left, right):
+            agree[left].add(right)
+            agree[right].add(left)
+    result: list[tuple[Value, set[str]]] = []
+    for clique in cliques(list(range(len(group))), agree):
+        found = value([group[index] for index in clique])
+        holders = {name for index in clique for name in group[index].originals}
+        same = next((events for other, events in result if same_literal(other, found)), None)
+        if same is None:
+            result.append((found, holders))
+        else:
+            same |= holders
+    return result
+
+
+def before_aside(ledger: Ledger, target: str, path: Path, history: Collection[str]) -> set[str]:
+    """What earlier settlements had already set aside on this field."""
+    aside = aside_within(ledger, history)
+    found: set[str] = set()
+    for key in history:
+        event = ledger.events[key]
+        if event.text("operation") != "resolve" or legacy(event):
+            continue
+        for choice in choices_of(event):
+            if choice.text("target") == target and related(field_path(choice), path):
+                found |= set(choice.strings("set_aside")) & aside
+    return found
+
+
+def question(ledger: Ledger, target: str, group: list[Write]) -> Choice:
+    path = min((write.path for write in group), key=len)
+    values = written_values(ledger, target, path, group)
+    originals = {name for _, events in values for name in events} or {write.event for write in group}
+    history = with_history(ledger, originals) | {write.event for write in group}
+    shared = common_to(ledger, originals) - originals
+    wrote = {
+        key
+        for key in (history - shared) & touching(ledger, target)
+        if ledger.events[key].text("operation") != "resolve"
+        and any(related(write.path, path) and (write.path == CARD) == (path == CARD) for write in event_writes(ledger, key, target))
+    }
+    settled = before_aside(ledger, target, path, with_history(ledger, {write.event for write in group}))
+    options = []
+    for value, holders in values:
+        kept = with_history(ledger, holders) if holders else set()
+        options.append(Option(value, tuple(sorted(holders)), tuple(sorted((wrote - kept) | (settled - holders)))))
+    options.sort(key=lambda option: [(ledger.events[name].text("at"), name) for name in option.events])
+    gone = wrote | settled
+    before = Unresolved.MISSING
+    if path != CARD:
+        # The sum without what this choice sets aside; with nothing left of the history, the version the changes started from.
+        left = replayed(ledger, target, (history - gone) & touching(ledger, target))
+        before = at(earlier(ledger, target, originals) if is_missing(left) else left, path)
+    # A settlement's own "as before" is no second option.
+    options = [option for option in options if option.events or not same_literal(option.value, before)]
+    options.append(Option(before, (), tuple(sorted(gone)), as_before=True))
+    return Choice(target, path, tuple(zip(ascii_lowercase, options, strict=False)))
+
+
+def whole_entry(ledger: Ledger, key: str) -> list[str]:
+    """The entries this event created or took away."""
+    event = ledger.events[key]
+    before, after = event.child("before").data, event.child("after").data
+    return sorted(target for target in before if (before[target] is None) != (after[target] is None))
+
+
+def obstacle(ledger: Ledger, choice: Choice, option: Option, aside: frozenset[str]) -> str:
+    """Why this option cannot be taken yet, or nothing."""
+    if not choice.path and is_missing(option.value):
+        return f"it would leave no {choice.target}, and taking a whole entry away is not settled here yet"
+    dropped = {name for name in option.set_aside if is_answer(ledger.events[name])} - aside
+    for name in sorted(dropped):
+        other = [target for target in whole_entry(ledger, name) if choice.path or target != choice.target]
+        if other:
+            return f"it would drop an answer that created or withdrew {', '.join(other)}, and that is not settled here yet (event {name})"
+    given = sorted(
+        key
+        for key, event in ledger.events.items()
+        if event.has("delegated") and event.text("delegated") in dropped and key not in dropped | aside
+    )
+    if given:
+        return f"an answer that stays ({', '.join(given)}) was given under an answer this would set aside"
+    return ""
+
+
+def offered(ledger: Ledger, choice: Choice, aside: frozenset[str]) -> Choice:
+    kept: list[Option] = []
+    withheld: list[str] = []
+    for _, option in choice.options:
+        reason = obstacle(ledger, choice, option, aside)
+        if reason:
+            named = "as before" if option.as_before else f"the value of event {', '.join(option.events)}"
+            withheld.append(f"{named}: {reason}")
+        else:
+            kept.append(option)
+    require(kept, f"cannot resolve {choice.target}: no side can be taken: {'; '.join(withheld)}. {WAY_OUT}")
+    return Choice(choice.target, choice.path, tuple(zip(ascii_lowercase, kept, strict=False)), tuple(withheld))
+
+
+def carried_paths(ledger: Ledger, key: str, target: str) -> list[Path]:
+    """The fields an answer changed on `target`, an addition named as a whole."""
+    if not in_chain(ledger.events[key], target):
+        return []
+    before = ledger.version(key, target, "before")
+    changes = reduced(changed_values(before, ledger.version(key, target, "after")))
+    return sorted({lifted(path, before) for path, value in changes.items() if not (isinstance(value, dict) and not value)})
+
+
+def written_over(ledger: Ledger, key: str, target: str, path: Path, dropped: set[str]) -> bool:
+    """Whether a later change that stays replaced what `key` put there; confirming it again replaces nothing."""
+    return any(
+        other != key
+        and other not in dropped
+        and key in ledger.ancestors[other]
+        and any(write.path != CARD and write.changed and related(write.path, path) for write in event_writes(ledger, other, target))
+        for other in touching(ledger, target)
+    )
+
+
+def follow_ups(ledger: Ledger, primary: list[Choice], tied: list[Choice], aside: frozenset[str]) -> list[Choice]:
+    """Each further change a dropped answer carried that no question covers: it stays or goes back."""
+    asked = [(choice.target, choice.path) for choice in [*primary, *tied]]
+    found: dict[tuple[str, Path], dict[str, set[tuple[str, str]]]] = {}
+    dropped_with: dict[str, set[str]] = {}
+    for choice in primary:
+        for name, option in choice.options:
+            dropped = {key for key in option.set_aside if is_answer(ledger.events[key])} - aside
+            for key in sorted(dropped):
+                dropped_with.setdefault(key, set()).update(dropped)
+                for target in sorted(ledger.events[key].child("before").data):
+                    for path in carried_paths(ledger, key, target):
+                        covered = any(entry == target and other != CARD and related(other, path) for entry, other in asked)
+                        if not covered and not written_over(ledger, key, target, path, dropped | aside):
+                            found.setdefault((target, path), {}).setdefault(key, set()).add((choice.id, name))
+    result = []
+    for (target, path), answers in sorted(found.items()):
+        history = with_history(ledger, answers) & touching(ledger, target)
+        value = at(replayed(ledger, target, history), path)
+        gone = set().union(*(dropped_with[key] for key in answers))
+        back = at(replayed(ledger, target, history - gone), path)
+        if same_literal(value, back):
+            continue
+        events = tuple(sorted(answers))
+        options = (Option(value, events, (), stays=True), Option(back, (), events, as_before=True))
+        when = tuple(sorted(set().union(*answers.values())))
+        result.append(Choice(target, path, tuple(zip(ascii_lowercase, options, strict=False)), when=when))
+    return result
+
+
+def numbered(choices: Iterable[Choice], start: int) -> list[Choice]:
+    return [replace(item, id=str(number)) for number, item in enumerate(choices, start)]
+
+
+def following(choice: Choice, cards: Collection[Choice]) -> Choice:
+    """A field that only the rival answers to one card set follows the answer picked: two questions could contradict each other."""
+    if choice.path == CARD:
+        return choice
+    holders = {name for _, option in choice.options for name in option.events}
+    back = next((name for name, option in choice.options if option.as_before), None)
+    for card in cards:
+        if not holders <= {name for _, option in card.options for name in option.events}:
+            continue
+        tied = []
+        for name, option in card.options:
+            matches = [own for own, held in choice.options if set(held.events) & set(option.events)] or ([back] if back else [])
+            if len(matches) != 1:
+                break
+            tied.append((card.id, name, matches[0]))
+        else:
+            return replace(choice, tied=tuple(tied))
+    return choice
+
+
+def refuse_structural(ledger: Ledger, target: str) -> None:
+    keys = touching(ledger, target)
+    for key in sorted(structural(ledger, target, keys)):
+        event = ledger.events[key]
+        operation = event.text("operation")
+        require(
+            operation in {"put", "answer", "resolve"},
+            f"cannot resolve {target}: one side removed, moved or withdrew something ({operation} {key}, made in"
+            f" {event.text('where')}) while the other wrote it, and resolve cannot settle that yet. {WAY_OUT}",
+        )
+
+
+def open_choices(ledger: Ledger, targets: Collection[str], aside: frozenset[str]) -> list[Choice]:
+    """Every question about `targets`, the follow-ups with their conditions; raises where ogy cannot settle yet."""
+    primary = []
+    for target in sorted(targets):
+        refuse_structural(ledger, target)
+        groups = competing(ledger, target, touching(ledger, target))
+        primary.extend(offered(ledger, question(ledger, target, group), aside) for group in groups)
+    cards = numbered((choice for choice in primary if choice.path == CARD), 1)
+    fields = numbered((choice for choice in primary if choice.path != CARD), len(cards) + 1)
+    fields = [following(choice, cards) for choice in fields]
+    asked = [*cards, *(choice for choice in fields if not choice.tied)]
+    tied = [choice for choice in fields if choice.tied]
+    # Numbers run over what is shown, so the fields that follow an answer come last.
+    renamed = {choice.id: str(number) for number, choice in enumerate(asked, 1)}
+    asked = [replace(choice, id=renamed[choice.id]) for choice in asked]
+    later = numbered(follow_ups(ledger, asked, tied, aside), len(asked) + 1)
+    tied = [
+        replace(choice, id=str(number), tied=tuple((renamed[card], name, own) for card, name, own in choice.tied))
+        for number, choice in enumerate(tied, len(asked) + len(later) + 1)
+    ]
+    return [*asked, *later, *tied]
+
+
+def active(choices: list[Choice], chosen: Mapping[str, str]) -> list[Choice]:
+    """The questions that apply once these options are chosen."""
+    return [choice for choice in choices if not choice.when or any(chosen.get(name) == option for name, option in choice.when)]

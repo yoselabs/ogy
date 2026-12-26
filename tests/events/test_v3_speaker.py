@@ -6,7 +6,6 @@ from inspect import signature
 import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
-from tests.events.test_v3_resolve import merged_fork, resolve, tips
 from tests.review.test_v3_receipts import granted_shop, persist_snapshot, shop
 from tests.v3_records import files, record_answer
 
@@ -222,15 +221,6 @@ def test_a_name_on_an_agents_event_is_not_readable_even_resealed(reviewed_answer
     key, event = next((key, event) for key, event in load(root).history.events.items() if event.text("by") == "agent")
     with pytest.raises(ValueError, match="only a person's answer carries a name"):
         read_event(key, seal_answer(key, {**record_data(event), "name": "Alice Doe"}))
-
-
-def test_a_resolve_event_can_carry_the_name(tmp_path):
-    root = merged_fork(tmp_path, "successors")
-    assert resolve(root, tips(load(root))[0]).can_save
-    key, event = next((key, event) for key, event in load(root).history.events.items() if event.text("operation") == "resolve")
-    named = read_event(key, seal_answer(key, {**record_data(event), "name": "Alice Doe"}))
-    assert speaker.display_name(named) == "Alice Doe"
-    assert speaker.display_name(event) == "owner"
 
 
 @pytest.mark.parametrize(

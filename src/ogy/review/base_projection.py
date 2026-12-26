@@ -13,6 +13,7 @@ from ogy.entries.values import same_literal
 from ogy.events.history_events import require
 
 if TYPE_CHECKING:
+    from ogy.entries.qualified_ids import PartKey
     from ogy.events.history import History
     from ogy.storage.snapshot import Snapshot
 
@@ -34,11 +35,18 @@ def require_current_bases(snapshot: Snapshot, targets: set[str]) -> None:
         contents: list[Value] = []
         for source in (snapshot, projected):
             entry = source.entries.get(target)
-            contents.append({key: value for key, value in record_data(entry).items() if key not in IDENTITY} if entry is not None else None)
+            data = None if entry is None else record_data(entry)
+            contents.append(None if data is None else compared(target, data, snapshot.reserved_parts))
         require(
             same_literal(contents[0], contents[1]),
             f"{target}: content changed outside the chain (a merge or edit not recorded as an event); nothing was changed",
         )
+
+
+def compared(target: str, data: dict[str, Value], reserved: frozenset[PartKey]) -> dict[str, Value]:
+    """What two readings of an entry must agree on: a collection that removals left empty is the same as no collection."""
+    emptied = {scope for scope, _ in reserved}
+    return {name: value for name, value in data.items() if name not in IDENTITY and not (value == {} and f"{target}#{name}" in emptied)}
 
 
 def require_incoming_bases(snapshot: Snapshot, history: History) -> None:

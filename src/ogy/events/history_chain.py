@@ -103,20 +103,10 @@ def loose_observations(events: Mapping[str, Record], target: str) -> set[str]:
         for key, event in events.items()
         if event.holds("before", target)
         and not event.holds("base", target)
-        and observation(event, target)
+        and (observation(event, target) or event.text("operation") == "resolve")  # a settlement that gave the entry no base
         and event.child("before").value(target) in started
     }
     return hanging | unbased
-
-
-def rival_answers(left: Record, right: Record, target: str) -> bool:
-    """Two effective answers to the decision `target`: each one is a choice, so neither is ever a loose observation of the other.
-
-    Their images of the decision are unchanged, which makes them look like observations to everything else that changes it."""
-    return all(
-        event.text("operation") == "answer" and event.text("condition") != "pending" and event.child("choice").text("decision") == target
-        for event in (left, right)
-    )
 
 
 def head(events: Mapping[str, Record], target: str, join: Join | None = None) -> tuple[tuple[str, ...], Value] | None:
@@ -152,7 +142,14 @@ def validate_chains(
                 competing |= split | (tips if len(tips) > 1 else set())
                 if competing:
                     forks[target] = tuple(sorted({*forks.get(target, ()), *competing}))
-        roots = [key for key, event in events.items() if event.holds("base", target) and not chain_parents(events, event, target)]
+        # A root that follows something joined what nothing tracked: what was written without seeing it started untracked too.
+        roots = [
+            key
+            for key, event in events.items()
+            if event.holds("base", target)
+            and not chain_parents(events, event, target)
+            and not any(edge.text("target") == target for edge in event.records("follows"))
+        ]
         loose = loose_observations(events, target)
         for key, event in events.items():
             if key not in loose and event.holds("before", target) and not event.holds("base", target):

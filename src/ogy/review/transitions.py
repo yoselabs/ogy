@@ -171,7 +171,12 @@ def created_entries(
     kept copy), and comes back with those edits (ogy-hsyb3)."""
     made = {target for target, (_, owner) in creations(snapshot.history, excluded=implicated(snapshot)[1]).items() if owner == decision}
     others = {item.target for item in prescriptions(snapshot) if item.answer != predecessor}
-    leaving = {t for t in made - others - incoming.keys() if t in projected.entries and edited(base_of(snapshot, t))}
+    leaving = {
+        target
+        for target in made - others - incoming.keys()
+        # A stub holding only its identity (an edit taken back, or settled "as before") could never be created again.
+        if target in projected.entries and (edited(base_of(snapshot, target)) or record_data(projected.entries[target]).keys() <= IDENTITY)
+    }
     entries = {target: entry for target, entry in projected.entries.items() if target not in leaving}
     for target in incoming:
         kind, _, identity = target.partition("/")

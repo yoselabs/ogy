@@ -152,19 +152,59 @@ def read_base(value: dict[str, Value], before: dict[str, Value]) -> None:
 
 
 def read_resolve(identity: str, data: dict[str, Value]) -> None:
-    """A resolve names the targets of one fork, the competing tips it joins, the line kept and the events it sets aside;
-    only the owner makes it, sealed like an answer."""
+    """A resolve records each question of a clash, what was shown and what was chosen; only the owner makes it, sealed like an
+    answer. An older one names the line it kept instead."""
     require(nonempty(data.get("said")), "resolve requires the owner's paraphrase in said")
     require(data["by"] == "owner", "only the owner resolves a history fork")
     require(data.get("binding") == answer_binding(identity, data), "resolve binding mismatch: completed event differs from its fingerprint")
     claim = data.get("resolve")
-    require(
-        isinstance(claim, dict) and set(claim) == {"targets", "tips", "keep", "seen", "discarded"},
-        "resolve requires targets, tips, keep, seen and discarded",
-    )
+    require(isinstance(claim, dict) and isinstance(claim.get("seen"), str) and bool(claim["seen"]), "resolve requires what it was shown")
     if not isinstance(claim, dict):
         return
-    targets, tips, keep, discarded = claim["targets"], claim["tips"], claim["keep"], claim["discarded"]
+    before, after = references(data["before"]), references(data["after"])
+    require(before == after and all(isinstance(ref, str) for ref in before.values()), "a resolve restates its live targets")
+    bases = data.get("base", {})
+    require(isinstance(bases, dict) and bases.keys() <= before.keys(), "resolve carries the content of its targets as its base")
+    if "keep" in claim:
+        read_kept_line(data, claim, before)
+        return
+    require(set(claim) == {"seen", "choices"}, "resolve requires seen and choices")
+    choices = claim["choices"]
+    require(isinstance(choices, list) and bool(choices), "resolve requires the choices made")
+    for choice in choices if isinstance(choices, list) else []:
+        read_choice(choice, before)
+
+
+def read_choice(choice: Value, before: dict[str, Value]) -> None:
+    members = {"choice", "target", "field", "shown", "chosen", "set_aside", "said"}
+    require(isinstance(choice, dict) and set(choice) == members, "a resolve choice requires " + ", ".join(sorted(members)))
+    if not isinstance(choice, dict):
+        return
+    require(choice["target"] in before and nonempty(choice["said"]), "a resolve choice names its target and the owner's words")
+    field, options, aside = choice["field"], choice["shown"], choice["set_aside"]
+    require(isinstance(field, list) and all(nonempty(part) for part in field), "a resolve choice names one field")
+    require(
+        isinstance(aside, list) and all(isinstance(key, str) and event_key(key) for key in aside),
+        "a resolve choice sets events aside",
+    )
+    require(isinstance(options, list) and bool(options), "a resolve choice shows its options")
+    for option in options if isinstance(options, list) else []:
+        require(
+            isinstance(option, dict) and {"id", "events"} <= set(option) <= {"id", "events", "value"},
+            "a resolve option has id, events and value",
+        )
+        events = option.get("events") if isinstance(option, dict) else None
+        require(isinstance(events, list) and all(isinstance(key, str) and event_key(key) for key in events), "a resolve option has events")
+    require(
+        sum(isinstance(option, dict) and option.get("id") == choice["chosen"] for option in (options if isinstance(options, list) else []))
+        == 1,
+        "a resolve chooses one of the options shown",
+    )
+
+
+def read_kept_line(data: dict[str, Value], claim: dict[str, Value], before: dict[str, Value]) -> None:
+    require(set(claim) == {"targets", "tips", "keep", "seen", "discarded"}, "resolve requires targets, tips, keep, seen and discarded")
+    targets, tips, keep, discarded = claim.get("targets"), claim.get("tips"), claim.get("keep"), claim.get("discarded")
     require(
         all(isinstance(item, list) and item == sorted(set(map(str, item))) for item in (targets, tips, discarded)),
         "resolve lists are sorted and unique",
@@ -175,19 +215,12 @@ def read_resolve(identity: str, data: dict[str, Value]) -> None:
     require(len(tips) >= 2 and all(event_key(str(tip)) for tip in tips), "resolve joins two or more tips")
     require(bool(discarded) and all(event_key(str(key)) for key in discarded), "resolve sets events aside")
     require(keep in tips and keep not in discarded, "resolve keeps one of its tips")
-    require(isinstance(claim["seen"], str) and bool(claim["seen"]), "resolve requires the fork fingerprint it was shown")
-    before, after = references(data["before"]), references(data["after"])
-    require(
-        list(before) == targets and before == after and all(isinstance(ref, str) for ref in before.values()),
-        "a resolve restates its live targets",
-    )
+    require(list(before) == targets, "a resolve restates its live targets")
     follows = data.get("follows")
     require(
         isinstance(follows, list) and sorted({str(edge.get("event")) for edge in follows if isinstance(edge, dict)}) == tips,
         "resolve follows exactly its tips",
     )
-    bases = data.get("base")
-    require(isinstance(bases, dict) and bases.keys() <= before.keys(), "resolve carries the kept line's content as its base")
 
 
 def read_move(value: dict[str, Value], before: dict[str, Value], after: dict[str, Value]) -> None:

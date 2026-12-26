@@ -34,7 +34,7 @@ class Loss:
 
 
 @dataclass
-class Ledger:
+class Losses:
     """Every loss and every answer that held or created a lost identity."""
 
     losses: dict[PartKey, list[Loss]] = field(default_factory=dict)
@@ -63,17 +63,17 @@ def nulled(history: History, key: str, entries: dict[str, Record], address: str,
     return name in patch and (value is None or (not nested and isinstance(value, dict) and identity in value and value[identity] is None))
 
 
-def ledger(history: History, entries: dict[str, Record]) -> Ledger:
+def loss_ledger(history: History, entries: dict[str, Record]) -> Losses:
     """One pass over the history. Kept on a self-contained one: a check asks again for every candidate snapshot."""
     if not history.self_contained:
         return build(history, entries)
     if (found := history.memo.get("ledger")) is None:
         found = history.memo["ledger"] = build(history, entries)
-    return cast("Ledger", found)
+    return cast("Losses", found)
 
 
-def build(history: History, entries: dict[str, Record]) -> Ledger:
-    result = Ledger()
+def build(history: History, entries: dict[str, Record]) -> Losses:
+    result = Losses()
     found = list(retirements(history, entries))
     # Only what an answer took away can come back: without one, no answer needs reading.
     if lost := {key for event, _, _, retired in found if history.events[event].text("operation") == "answer" for key in retired}:
@@ -91,7 +91,7 @@ def build(history: History, entries: dict[str, Record]) -> Ledger:
     return result
 
 
-def stays_out(history: History, result: Ledger, key: PartKey) -> bool:
+def stays_out(history: History, result: Losses, key: PartKey) -> bool:
     """Out unless its decision created it more often than it was lost; a line that lost a resolved fork counts on neither side."""
     if not (owner := result.returnable(key)):
         return True
@@ -99,7 +99,7 @@ def stays_out(history: History, result: Ledger, key: PartKey) -> bool:
     return len(created) <= sum(loss.event not in history.set_aside for loss in result.losses[key])
 
 
-def carry_parts(result: Ledger, decision: str, address: str, retired: set[PartKey]) -> None:
+def carry_parts(result: Losses, decision: str, address: str, retired: set[PartKey]) -> None:
     """A part added by hand to an entry a decision created leaves with that entry, and comes back with it."""
     entry = ("entries", collision_key(address.partition("/")[2]))
     if entry not in retired or (decision, entry) not in result.created:
@@ -110,7 +110,7 @@ def carry_parts(result: Ledger, decision: str, address: str, retired: set[PartKe
             result.held[decision, key] = set(result.held[decision, entry])
 
 
-def record_answers(history: History, entries: dict[str, Record], result: Ledger, lost: set[PartKey]) -> None:
+def record_answers(history: History, entries: dict[str, Record], result: Losses, lost: set[PartKey]) -> None:
     """Which effective answers held, saw or created each of the `lost` identities."""
     for event_id, event in history.events.items():
         if event.text("operation") != "answer" or event.text("condition") == "pending":
@@ -131,7 +131,7 @@ def record_answers(history: History, entries: dict[str, Record], result: Ledger,
 def verdict(history: History, entries: dict[str, Record], decision: str, option: str) -> tuple[frozenset[PartKey], frozenset[PartKey]]:
     """For one option of one decision: the identities it brings back, and those it leaves out because its own answers removed
     them. What something else removed is neither: writing into it is refused."""
-    found = ledger(history, entries)
+    found = loss_ledger(history, entries)
     back = frozenset(key for key in found.out if found.returnable(key) == decision and option in found.held.get((decision, key), ()))
     own = {key for key in found.out if any(loss.decision == decision for loss in found.losses[key])}
     return back, frozenset(own) - back
@@ -141,7 +141,7 @@ def removed_identities(history: History, entries: dict[str, Record]) -> tuple[fr
     """The reserved entry ids and named parts: every one out of the base now, and every id a move left behind."""
     if history.self_contained and (kept := history.memo.get("removed")) is not None:
         return cast("tuple[frozenset[str], frozenset[tuple[str, str]]]", kept)
-    keys = ledger(history, entries).out
+    keys = loss_ledger(history, entries).out
     moved = {origin.partition("/")[2] for origin in move_aliases(history.stored_events)}  # a moved-from id is never given out again
     removed = history.memo["removed"] = (
         frozenset({identity for scope, identity in keys if scope == "entries"} | moved),
@@ -150,7 +150,7 @@ def removed_identities(history: History, entries: dict[str, Record]) -> tuple[fr
     return removed
 
 
-def legal_returns(found: Ledger, key: PartKey, removed: str) -> set[str]:
+def legal_returns(found: Losses, key: PartKey, removed: str) -> set[str]:
     """The answer events that may follow the loss of `key` in `removed` with it present again. A later, permanent loss does not
     void an earlier return."""
     return {

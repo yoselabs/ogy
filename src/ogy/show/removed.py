@@ -8,7 +8,7 @@ import any_yaml
 
 from ogy.entries.model import literal_data, record_data
 from ogy.entries.qualified_ids import part_address, part_values
-from ogy.events.returns import ledger
+from ogy.events.returns import loss_ledger
 from ogy.events.speaker import display_name
 
 if TYPE_CHECKING:
@@ -30,7 +30,7 @@ def part_view(snapshot: Snapshot, address: str) -> str | None:
 
 def removed_view(snapshot: Snapshot, address: str) -> str | None:
     """None when nothing removed answers to `address`."""
-    found = ledger(snapshot.history, snapshot.entries)
+    found = loss_ledger(snapshot.history, snapshot.entries)
     events = snapshot.history.events
     matches = [
         (events[loss.event].text("at"), loss.event, key, loss)

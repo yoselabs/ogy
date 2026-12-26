@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 from ogy.effective.assignments import effective_answers
 from ogy.entries.qualified_ids import part_address
-from ogy.events.returns import ledger, verdict
+from ogy.events.returns import loss_ledger, verdict
 from ogy.review.transitions import base_of, edited
 
 if TYPE_CHECKING:
@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 def left_out(after: Snapshot, decision: str, option: str) -> list[str]:
     """Addresses of what `decision`'s answer `option` removed and that is still out."""
-    found = ledger(after.history, after.entries)
+    found = loss_ledger(after.history, after.entries)
     gone: dict[str, str] = {}  # address -> the entry it is, or is a part of
     for key in found.out:
         for loss in found.losses[key]:
@@ -36,7 +36,7 @@ def story(addresses: list[str]) -> str:
 def returning(after: Snapshot, decision: str, option: str) -> set[str]:
     """The entries `option` of `decision` would bring back after the change `after` holds."""
     back, _ = verdict(after.history, after.entries, decision, option)
-    found = ledger(after.history, after.entries)
+    found = loss_ledger(after.history, after.entries)
     return {loss.address for key in back if key[0] == "entries" for loss in found.losses[key]}
 
 

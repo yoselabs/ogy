@@ -12,8 +12,8 @@ positional arguments:
     review    Display unanswered or reopened questions and their fingerprint; store nothing.
     find      Search words or stable ids across live and removed entries and recorded answers.
     answer    Answer a displayed decision or ordered review batch atomically.
-    resolve   Keep one line of a history fork (every connected entry settles together); the other
-              stays stored but uncounted.
+    resolve   Show every open choice of the base's clashes and their fingerprint; with a file of
+              the owner's choices, settle them all.
     locks     Prune old unheld account lock metadata. Stop older ogy binaries before the first
               prune.
 

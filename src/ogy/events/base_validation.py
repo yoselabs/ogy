@@ -9,19 +9,22 @@ from ogy.entries.model import literal_data, same_literal
 from ogy.entries.values import Unresolved, Value, is_missing
 from ogy.events.history_chain import ancestry, chain_parents
 from ogy.events.history_events import require
-from ogy.events.history_merge import merged_lines
+from ogy.events.history_merge import fold, merged_lines
+from ogy.events.history_writes import legacy
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable
 
     from ogy.entries.model import Record
+    from ogy.events.history_writes import Ledger
 
 
-def joined_base(events: Mapping[str, Record], event: Record, target: str, before: Value, images: Callable[[str], Value]) -> Value:
+def joined_base(ledger: Ledger, key: str, target: str, before: Value) -> Value:
     """The base an event that joins lines starts from; it must have seen exactly their merged version."""
+    events = ledger.events
     edges = {name: chain_parents(events, other, target) for name, other in events.items() if other.holds("base", target)}
-    seen = set().union(*(ancestry(edges, parent) for parent in chain_parents(events, event, target)))
-    found = merged_lines(events, target, seen, images)
+    seen = set().union(*(ancestry(edges, parent) for parent in chain_parents(events, events[key], target)))
+    found = merged_lines(ledger, target, seen)
     require(
         found is not None and same_literal(found.image, before),
         f"history conflict: fork for {target}: multiple predecessors that do not merge",
@@ -29,16 +32,19 @@ def joined_base(events: Mapping[str, Record], event: Record, target: str, before
     return Unresolved.MISSING if found is None or found.base is None else found.base
 
 
-def validate_bases(
-    events: Mapping[str, Record], entries: dict[str, Record], resolve: Callable[[str, str, dict[str, Record]], dict[str, Value]]
-) -> None:
-    for event in events.values():
+def validate_bases(ledger: Ledger, entries: dict[str, Record], resolve: Callable[[str, str, dict[str, Record]], dict[str, Value]]) -> None:
+    events = ledger.events
+    for key, event in events.items():
         for target, base in event.child("base").data.items():
             previous = chain_parents(events, event, target)
             before = event.child("before").value(target)
             old: Value = resolve(target, before, entries) if isinstance(before, str) else Unresolved.MISSING
-            if len(previous) > 1 and event.text("operation") != "resolve":
-                expected = joined_base(events, event, target, old, lambda ref, target=target: resolve(target, ref, entries))
+            if event.text("operation") == "resolve" and not legacy(event):
+                found = fold(ledger, target, ledger.ancestors[key])
+                require(found is not None, f"resolve joins lines of {target} that start apart")
+                expected = Unresolved.MISSING if found is None or found.base is None else found.base
+            elif len(previous) > 1 and event.text("operation") != "resolve":
+                expected = joined_base(ledger, key, target, old)
                 if event.text("operation") != "answer":
                     after = event.child("after").value(target)
                     expected = carried(expected, old, resolve(target, after, entries) if isinstance(after, str) else Unresolved.MISSING)
