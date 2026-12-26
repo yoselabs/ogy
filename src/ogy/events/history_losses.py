@@ -99,9 +99,10 @@ def rewritten(before: Mapping[str, Record], after: Mapping[str, Record], targets
         old, new = (record_data(side[target]) if target in side else Unresolved.MISSING for side in (before, after))
         changes = changed_values(old, new)
         held = dict(prescribed_fields(old))
+        # An empty mapping is no value: its members are named where they change.
         found.extend(
             Change(target, path, held.get(path, Unresolved.MISSING), value, "")
             for path, value in sorted(changes.items())
-            if not (value == {} and any(other != path and other[: len(path)] == path for other in changes))
+            if not all(is_missing(side) or side == {} for side in (held.get(path, Unresolved.MISSING), value))
         )
     return found

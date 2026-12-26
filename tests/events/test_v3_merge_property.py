@@ -164,7 +164,6 @@ def every_accepted_resolve_loses_nothing_unasked(repo, sides, story, capsys):
     """Try every event of every fork: an accepted resolve keeps each edited field, unless the other side disputed it, and names
     each answer it set aside."""
     forked = load(repo / "entries")
-    accepted = []
     for number, (target, key) in enumerate((target, key) for target, keys in forked.forks.items() for key in keys):
         copy = repo.parent / f"{repo.name}-{number}"
         copytree(repo, copy)
@@ -174,7 +173,6 @@ def every_accepted_resolve_loses_nothing_unasked(repo, sides, story, capsys):
         if run(args) != 0:
             capsys.readouterr()
             continue
-        accepted.append((target, key))
         output = capsys.readouterr().out
         after = load(root)
         assert not after.errors, f"{story}: resolved {key} into errors: {after.errors}"
@@ -189,7 +187,6 @@ def every_accepted_resolve_loses_nothing_unasked(repo, sides, story, capsys):
             gone = after.history.events[name]
             if gone.text("operation") == "answer":
                 assert gone.child("choice").text("decision") in output, f"{story}: an answer set aside is not named"
-    return accepted
 
 
 def superseded(snapshot) -> set[str]:
@@ -242,7 +239,13 @@ def answers_in_force(root) -> set[tuple[str, str]]:
     return {(answer.id, answer.decision) for answer in effective_answers(load(root))}
 
 
-@pytest.mark.parametrize("seed", range(int(os.environ.get("OGY_SETTLEMENT_SEEDS", "12"))))
+# The pinned stories reach a second settlement, and a resolve whose file change no set-aside event accounts for.
+SETTLEMENT_SEEDS = (*range(12), 17, 19, 24, 52, 118)
+
+
+@pytest.mark.parametrize(
+    "seed", range(int(os.environ["OGY_SETTLEMENT_SEEDS"])) if "OGY_SETTLEMENT_SEEDS" in os.environ else SETTLEMENT_SEEDS
+)
 def test_rival_settlements_and_a_third_branch_lose_nothing_unnamed(tmp_path, seed, capsys):
     rng = random.Random(seed)  # noqa: S311 - a reproducible story, not a secret
     repo = tmp_path / "repo"

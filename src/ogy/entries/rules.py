@@ -104,7 +104,7 @@ class Rule(StrEnum):
                 "owner",
                 "Resolve the history fork: ogy resolve <directory> <target> --keep <event> --seen <fingerprint> --by owner;"
                 " a card whose only answer was on the discarded line opens again; it refuses a discarded line that holds a withdrawal"
-                " or a move, or changes an entry no fork joins, an entry file holding a value neither line recorded, and a choice"
+                " or a move, or changes an entry outside the clash, an entry file holding a value neither line recorded, and a choice"
                 " that would drop an edit no kept change disputes.",
             )
         return POLICIES[self.check]
