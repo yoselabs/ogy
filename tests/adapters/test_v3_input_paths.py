@@ -13,7 +13,7 @@ from shutil import copytree
 import any_yaml
 import pytest
 from tests.review.test_v3_receipts import persist_snapshot, shop
-from tests.v3_records import load_fixture
+from tests.v3_records import load_fixture, tomorrow
 
 from ogy.adapters import cli
 from ogy.adapters.cli import run
@@ -23,12 +23,12 @@ from ogy.review.review_cards import review_cards
 from ogy.storage.snapshot import load
 
 SHOP = Path("tests/fixtures/v3/pet-shop/entries")
-TESTED_FILE_OPTIONS = {"put": {"--file"}, "review": set(), "answer": {"--file"}, "resolve": set()}
+TESTED_FILE_OPTIONS = {"put": {"--file"}, "review": set(), "answer": {"--file"}, "resolve": {"--file"}}
 TESTED_STANDARD_INPUT = {"put": False, "review": False, "answer": False, "resolve": False}
 # Every argument of a verb, classified: input paths are tested below; the rest read no batch. A new argument fails the tripwire until
 # it is added here, on one side or the other.
 BATCH_FREE_ARGUMENTS = {
-    "resolve": {"-h", "--help", "--repo", "--rev", "directory", "target", "--keep", "--seen", "--said", "--where", "--by"},
+    "resolve": {"-h", "--help", "--repo", "--rev", "directory", "--name"},
     "put": {"-h", "--help", "--preview", "--repo", "--rev", "directory"},
     "review": {"-h", "--help", "--repo", "--rev", "directory", "--cards", "--all", "--fills"},
     "answer": {
@@ -45,7 +45,8 @@ BATCH_FREE_ARGUMENTS = {
         "--fills",
         "--by",
         "--delegated",
-        "--pending",
+        "--until",
+        tomorrow(),
         "--note",
         "--name",
     },

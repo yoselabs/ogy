@@ -4,7 +4,7 @@ import re
 
 import pytest
 from tests.review.test_v3_receipts import persist_snapshot, shop
-from tests.v3_records import command_answer
+from tests.v3_records import command_answer, tomorrow
 
 from ogy.adapters.cli import run
 from ogy.entries.model import Record, Value
@@ -242,9 +242,9 @@ def test_the_view_still_prints_once_a_removing_option_is_in_force(tmp_path, caps
     for option in (None, "a", "b"):
         assert "reasons:" in preview(root, capsys, "d", option)
     text = preview(root, capsys, "d")
-    assert '"B option." [b]: cannot be chosen: it already removed parameter/old, and ogy cannot record it a second time' in text
-    assert '"A option." [a]: cannot be chosen: it would bring back parameter/old, removed by an earlier answer' in text
-    assert [command_answer(root, "decision/d", option) for option in ("a", "b")] == [3, 3]  # what the preview says of each
+    assert '"B option." [b]: changes nothing; no earlier answer to confirm' in text
+    assert '"A option." [a]: changes nothing; parameter/old stays out; its kept copy: ogy show parameter/old' in text
+    assert [command_answer(root, "decision/d", option) for option in ("b", "a")] == [0, 0]  # what the preview says of each
 
 
 def test_a_choice_that_answer_refuses_is_shown_as_not_choosable_with_the_reason(tmp_path, capsys):
@@ -291,12 +291,12 @@ def test_bare_review_lists_what_to_confirm_and_why(tmp_path, capsys):
 def test_the_preview_says_a_pending_answer_applies_nothing_yet(tmp_path, capsys):
     root = built(tmp_path, {"d": {}, "c": {"because": ["decision/d"]}})
     answer(root, capsys, "d=a", "c=a")
-    assert "With --pending, none of this applies yet." in preview(root, capsys, "d", "b")
+    assert "With --until, none of this applies yet." in preview(root, capsys, "d", "b")
     seen = review_cards(load(root), ["decision/d"]).fingerprint
 
-    assert run(["answer", str(root), "decision/d", "b", "--pending", "--seen", seen, "--said", "If.", "--by", "owner"]) == 0
+    assert run(["answer", str(root), "decision/d", "b", "--until", tomorrow(), "--seen", seen, "--said", "If.", "--by", "owner"]) == 0
 
     said = capsys.readouterr().out
-    assert "Recorded as pending: nothing it sets applies yet" in said
+    assert "Recorded as postponed: nothing it sets applies yet" in said
     assert "To confirm now" not in said
-    assert 'Pending: "B of d." is recorded and does not apply yet.' in preview(root, capsys, "d")
+    assert 'Postponed: "B of d." is recorded and does not apply yet.' in preview(root, capsys, "d")

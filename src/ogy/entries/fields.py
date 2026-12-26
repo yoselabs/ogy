@@ -57,7 +57,7 @@ def carried(base: Value, old: Value, new: Value) -> Value:
         return new
     result = dict(base) if isinstance(base, dict) else {}
     previous = old if isinstance(old, dict) else {}
-    for key in previous.keys() | new.keys():
+    for key in dict.fromkeys([*previous, *new]):  # in the order written, so that stored members keep one order
         child = carried(result.get(key, Unresolved.MISSING), previous.get(key, Unresolved.MISSING), new.get(key, Unresolved.MISSING))
         if is_missing(child):
             result.pop(key, None)

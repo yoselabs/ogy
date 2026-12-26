@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 from ogy.check.readiness import exact
 from ogy.effective.agreement import agreement_line
 from ogy.effective.assignments import effective_answers, effective_snapshot, pending_answers, surviving_answers
 from ogy.effective.candidates import option_snapshot
+from ogy.effective.postponement import postponed_words
 from ogy.entries.field_fills import bind_options
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.forks import fork_lines, implicated
@@ -18,6 +20,7 @@ from ogy.entries.schema import fields_of
 from ogy.entries.values import Unresolved, Value, at, binding_marker, is_missing, same_literal
 from ogy.events.authority import authority
 from ogy.events.receipt_records import area_member_lines
+from ogy.events.speaker import display_name
 from ogy.review.inspections import binding_value
 from ogy.review.review_baselines import baseline_lines, call_lines
 from ogy.review.review_dependencies import question_targets
@@ -106,7 +109,7 @@ def fill_hints(value: Value, form: str) -> Iterator[str]:
 def answer_lines(snapshot: Snapshot, address: str) -> list[str]:
     lines = ["  Current effective answers:"]
     if address in implicated(snapshot)[0]:
-        lines = ["  Unanswered [history fork]", *(f"  {line}" for line in fork_lines(snapshot)), *lines]
+        lines = ["  Unanswered [clash]", *(f"  {line}" for line in fork_lines(snapshot)), *lines]
     paired = sorted(surviving_answers(snapshot), key=lambda pair: pair[0].id)
     for answer, (_, option) in paired:
         if answer.decision == address:
@@ -119,10 +122,11 @@ def answer_lines(snapshot: Snapshot, address: str) -> list[str]:
     if len(lines) == 1:
         lines[0] += " none"
     pending = [answer for answer in pending_answers(snapshot) if answer.decision == address]
-    lines.append("  Pending answers:" + ("" if pending else " none"))
+    lines.append("  Postponed answers:" + ("" if pending else " none"))
     for answer in pending:
         data = record_data(answer.option)
-        lines.append(f"    {answer.id}: {exact({key: value for key, value in data.items() if key != 'accepts'})}")
+        content = exact({key: value for key, value in data.items() if key != "accepts"}) if data else "no option named"
+        lines.append(f"    {answer.id}: {content}")
         lines.extend(metadata_lines({"accepts": data["accepts"]}, "      ") if "accepts" in data else [])
         lines.extend(interaction_lines(snapshot, answer.id))
     current = {answer.id for answer in (*effective_answers(snapshot), *pending)}
@@ -131,18 +135,21 @@ def answer_lines(snapshot: Snapshot, address: str) -> list[str]:
             record = Record(value)
             option = record.child("option")
             content = {key: item for key, item in option.data.items() if key != "accepts"}
-            state = (
-                " [forked]"
-                if record.text("id") in implicated(snapshot)[1]
-                else " [superseded]"
-                if record.text("condition") == "pending"
-                else ""
-            )
-            lines.append(f"  Earlier recorded choice {record.text('id')}{state}: {exact(content)}")
+            chosen = exact(content) if option.data else "no option named"
+            lines.append(f"  Earlier recorded choice {earlier_choice(snapshot, record)}: {chosen}")
             lines.extend(metadata_lines({"sets": thaw_value(option.sets())}, "    ") if option.has("sets") else [])
             lines.extend(metadata_lines({"accepts": option.value("accepts")}, "    ") if option.has("accepts") else [])
             lines.extend(interaction_lines(snapshot, record.text("id")))
     return lines
+
+
+def earlier_choice(snapshot: Snapshot, record: Record) -> str:
+    """How an earlier answer is named: by its identity, or, while it is in a clash, by who gave it and when."""
+    identity = record.text("id")
+    if identity not in implicated(snapshot)[1]:
+        return f"{identity} [superseded]" if record.text("condition") == "pending" else identity
+    event = snapshot.history.events[identity]
+    return f"[in a clash], by {display_name(event)}, {datetime.fromisoformat(event.text('at')):%Y-%m-%d %H:%M}"
 
 
 def interaction_lines(snapshot: Snapshot, identity: str) -> list[str]:
@@ -150,8 +157,13 @@ def interaction_lines(snapshot: Snapshot, identity: str) -> list[str]:
     if event is None:
         return []
     metadata = {key: value for key, value in event.data.items() if key not in {"before", "after", "receipt"}}
+    words = []
+    if metadata.get("condition") == "pending":
+        words.append(f"        {postponed_words(event)}")
+        metadata = {key: value for key, value in metadata.items() if key not in {"condition", "until"}}
     return [
         "      Recorded interaction:",
+        *words,
         *metadata_lines(metadata, "        "),
         f"      Receipt fingerprint: {event.child('receipt').text('meaning')}",
     ]
@@ -194,7 +206,7 @@ def grant_members(snapshot: Snapshot, options: tuple[Record, ...]) -> Record:
 
 def switch_lines(snapshot: Snapshot, address: str, option: Record) -> tuple[list[str], Snapshot]:
     if snapshot.forks:
-        return ["    Answer unavailable: history fork; resolve it first."], option_snapshot(snapshot, option, address)
+        return ["    Answer unavailable: a clash; settle it with ogy resolve first."], option_snapshot(snapshot, option, address)
     predecessors = [a for a in effective_answers(snapshot) if a.decision == address]
     pending = [a for a in pending_answers(snapshot) if a.decision == address]
     if (not predecessors and not pending) or (len(predecessors) == 1 and predecessors[0].option.text("id") == option.text("id")):
@@ -203,7 +215,11 @@ def switch_lines(snapshot: Snapshot, address: str, option: Record) -> tuple[list
         transition = answer_transition(snapshot, address, option)
     except ValueError as error:
         return [f"    Switch unavailable: {error}"], snapshot
-    lines = [f"    Closes pending {answer.id} option {answer.option.text('id')} on unconditional choice." for answer in pending]
+    lines = [
+        f"    Closes {answer.id}{' option ' + answer.option.text('id') if answer.option.has('id') else ''}, "
+        f"{postponed_words(snapshot.history.events.get(answer.id))}, on unconditional choice."
+        for answer in pending
+    ]
     if not predecessors:
         return lines, transition.snapshot
     lines.append(f"    Displaces {transition.predecessor} option {transition.previous_option}:")
@@ -217,7 +233,7 @@ def switch_lines(snapshot: Snapshot, address: str, option: Record) -> tuple[list
         location = item.target + ("." + ".".join(item.path) if item.path else "")
         lines.append(f"      {item.classification}: {location}: {exact(item.before)} -> {exact(item.after)}")
     prior = predecessors[0]
-    for name in ("accepts", "defers", "delegates"):
+    for name in ("accepts", "delegates"):
         if prior.option.has(name) and not same_literal(prior.option.value(name), option.value(name)):
             lines.append(f"      {'replaced' if option.has(name) else 'lost'} {name}:")
             lines.extend(metadata_lines({name: prior.option.value(name)}, "        "))

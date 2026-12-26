@@ -20,7 +20,7 @@ Local trust: history does not authenticate the speaker.
     Additional effects: none
   Question details: {"applies_to": ["flow/launch#steps/spawn", "flow/resume#steps/spawn"], "area": "delegation", "because": "unknown"}
   Current effective answers: none
-  Pending answers: none
+  Postponed answers: none
   Authority: {"grants": {}, "owner": "owner"}
   Baselines (effective; omitted fields stay unchanged):
     flow/launch#steps/spawn: call -> flow/worker; waits=false
@@ -63,7 +63,7 @@ Local trust: history does not authenticate the speaker.
     Additional effects: none
   Question details: {"applies_to": ["flow/launch#steps/spawn", "flow/resume#steps/spawn"], "area": "delegation", "because": "unknown", "uses": ["parameter/follow-up-deadline"]}
   Current effective answers: none
-  Pending answers: none
+  Postponed answers: none
   Authority: {"grants": {}, "owner": "owner"}
   Baselines (effective; omitted fields stay unchanged):
     flow/launch#steps/spawn: call -> flow/worker; waits=false

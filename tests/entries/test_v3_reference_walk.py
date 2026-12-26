@@ -24,7 +24,6 @@ WITNESSES: dict[str, dict[str, Value]] = {
                 ]
             }
         },
-        "defers": ["flow/work"],
     },
     "Acceptance": {"call": "flow/work#steps/wait", "reviewed": {"id": "wait", "who": "actor/owner"}, "obligations": []},
     "Obligation": {
@@ -127,7 +126,6 @@ def test_nested_patch_and_reviewed_references_preserve_roles():
         ("read", "term/item#facts/base"),
         ("write", "term/item#facts/result"),
         ("timer", "parameter/delay"),
-        ("reference", "flow/work"),
     }
     timer = next(link for link in links if link.role == "timer")
     assert timer.occurrence == ("sets", "flow/work", "steps", "wait", "outcomes", "done", "after")

@@ -34,11 +34,11 @@ def patched_shop(seed):
         {"term/item": {"facts": None}},
         {"parameter/hold": None},
     ]
-    targets = ["term/item#facts/new", "term/item#facts/old", "term/absent#facts/new", "flow/launch#steps/new", "parameter/hold"]
+    targets = ["decision/absent", "decision/policy-0", "decision/hold-policy", "area/shop", "area/absent"]
     watcher = snapshot.entries["decision/hold-policy"]
     options = listed(watcher, "options")
     for option in options:
-        option["defers"] = [rng.choice(targets)]
+        option["delegates"] = {"targets": [rng.choice(targets)], "when": {"text": "Small."}}
         option["sets"] = rng.choice(patches)
     store(watcher, "options", options)
     producer = snapshot.entries["decision/policy-0"]
@@ -79,7 +79,6 @@ def test_colliding_subjects_keep_full_projection_results(monkeypatch, nested_fir
     options = listed(decision, "options")
     effects: dict[str, Value] = {"term/animal": {"facts": {"new": {"says": "New."}}}, "term/animal#facts/new": {}}
     options[0]["sets"] = dict(reversed(list(effects.items()))) if nested_first else effects
-    options[0]["defers"] = ["term/animal#facts/new", "term/animal#facts/contact"]
     store(decision, "options", options)
     collisions = []
     add = Snapshot.add

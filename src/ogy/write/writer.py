@@ -13,7 +13,7 @@ from ogy.effective.links import Finding
 from ogy.entries.model import shape_error
 from ogy.entries.rules import Rule
 from ogy.events.history import extend_history, require_import_mappings
-from ogy.events.reservations import removed_identities
+from ogy.events.returns import removed_identities
 from ogy.review.transitions import transition_projection
 from ogy.storage.history_write import resolve_history, retained_history
 from ogy.storage.part_ids import identity_registry, normalize_allocations
@@ -93,7 +93,7 @@ def prepare_locked(
 
 
 def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Value], content: dict[str, Value]) -> BatchPreview:
-    current = load_locked(root, repository=source.repository, bootstrap=True)
+    current = load_locked(root, repository=source.repository, bootstrap=True, known=source)
     findings = refuse_forks(current)
     if findings or current.errors:
         return BatchPreview(None, findings) if findings else prepare_save(current, batch)
@@ -147,13 +147,13 @@ def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Va
         for path in changes:
             require_contained(path, repository)
         removed = {entry_path(root, address) for address in current.entries.keys() - candidate.entries.keys()}
-        stage_candidate(root, changes, removed, candidate, findings)
+        verified = stage_candidate(root, changes, removed, candidate, findings)
         required = {entry_path(root, address) for address in current.entries} | set(current.observed_files)
         reloaded = publish(
             root,
             changes,
             removed,
-            lambda: reload_candidate(root, candidate, findings, repository=source.repository),
+            lambda: reload_candidate(root, candidate, findings, repository=source.repository, verified=verified),
             required=required,
         )
     except (ValueError, any_yaml.YAMLError) as error:

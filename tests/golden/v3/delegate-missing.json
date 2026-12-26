@@ -12,7 +12,7 @@
       "C5f flow/launch#steps/spawn supply a known silence duration; execution timeout does not time caller silence | category: structure | snapshot: @REV@ | responsible: owner | next: ask: What choice should govern flow/launch#steps/spawn (timing/silence)?@REQUESTED@\n",
       "C6b parameter/deadline declare a consumer | category: hint | snapshot: @REV@ | responsible: owner | next: ask: What choice should govern parameter/deadline (C6b)?@REQUESTED@\n",
       "computed work (proposed; counts overlap)\n",
-      "hole: 4, to ask: 4, waiting: 0, parked: 0, settled: 0\n",
+      "hole: 4, to ask: 4, waiting: 0, postponed: 0, settled: 0\n",
       "flow/launch#steps/spawn: hole / to ask | C5d.call-handling  | owner: ask: What choice should govern flow/launch#steps/spawn (handling/failure)?\n",
       "flow/launch#steps/spawn: hole / to ask | C5d.call-handling  | owner: ask: What choice should govern flow/launch#steps/spawn (handling/flow/worker#outcomes/work/report)?\n",
       "flow/launch#steps/spawn: hole / to ask | C5d.call-handling  | owner: ask: What choice should govern flow/launch#steps/spawn (handling/silence)?\n",

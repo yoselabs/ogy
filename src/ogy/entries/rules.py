@@ -102,10 +102,8 @@ class Rule(StrEnum):
             return DiagnosticPolicy(
                 "integrity",
                 "owner",
-                "Resolve the history fork: ogy resolve <directory> <target> --keep <event> --seen <fingerprint> --by owner;"
-                " a card whose only answer was on the discarded line opens again; it refuses a discarded line that holds a withdrawal"
-                " or a move, or changes an entry outside the clash, an entry file holding a value neither line recorded, and a choice"
-                " that would drop an edit no kept change disputes.",
+                "Settle the clash: ogy resolve <directory> asks each question in plain words;"
+                " ogy resolve <directory> --file <choices> writes the owner's choices.",
             )
         return POLICIES[self.check]
 
@@ -146,7 +144,7 @@ POLICIES = {
     "C6a": DiagnosticPolicy("structure", "owner", "Supply the exact parameter value and unit."),
     "C6b": DiagnosticPolicy("hint", "owner", "Identify the parameter's consumer."),
     "C6c": DiagnosticPolicy("structure", "owner", "Identify a writer, provider or grounded derivation."),
-    "C7a": DiagnosticPolicy("hint", "owner", "Link a response, proposal or deferral to the pain."),
+    "C7a": DiagnosticPolicy("hint", "owner", "Link a response or proposal to the pain."),
     "C7b": DiagnosticPolicy("hint", "owner", "Cite the pain from a decision naming a guard or why none can exist."),
     "C7c": DiagnosticPolicy("hint", "agent", "Name a test, checker or resolving src for the claim; until then it is unbuilt."),
     "C8a": DiagnosticPolicy("hint", "owner", "Provide distinct alternatives or a typed fill-in."),

@@ -39,6 +39,7 @@ def reviewed_under_lock(
     delegated: str | None = None,
     fills: dict[str, dict[str, Value]] | None = None,
     repository: Path | None = None,
+    known: Snapshot | None = None,
 ) -> Generator[tuple[Snapshot, dict[str, Value]]]:
     """Keep the writer lock through receipt validation and the caller's answer publication; yields the snapshot the receipt was
     validated against with the receipt, so the caller does not load the working copy a second time."""
@@ -47,7 +48,7 @@ def reviewed_under_lock(
         raise ReceiptError(code, message, {})
     root = working_copy_root(root, repository)
     with acquire(root, "ogy v3 answer review"):
-        snapshot = load_locked(root, repository=repository) if repository is not None else load_locked(root)
+        snapshot = load_locked(root, repository=repository, known=known)
         if findings := refuse_forks(snapshot):
             code = "R1"
             raise ReceiptError(code, "; ".join(finding.text for finding in findings), {})

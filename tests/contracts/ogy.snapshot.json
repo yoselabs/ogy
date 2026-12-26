@@ -38,7 +38,7 @@
             "type": "string"
           },
           "file": {
-            "description": "YAML/JSON ordered choices: decision, option, optional fills, said, condition and note",
+            "description": "YAML/JSON choices: decision, option, fills, said, until, note",
             "format": "path",
             "type": "string"
           },
@@ -55,12 +55,8 @@
             "type": "string"
           },
           "option": {
-            "description": "the option to choose",
+            "description": "chosen option; optional with until",
             "type": "string"
-          },
-          "pending": {
-            "description": "record a conditional choice without activating effects",
-            "type": "boolean"
           },
           "said": {
             "default": "",
@@ -69,6 +65,10 @@
           },
           "seen": {
             "description": "display fingerprint printed by review or focused show",
+            "type": "string"
+          },
+          "until": {
+            "description": "postpone: date or time, <=2 days on",
             "type": "string"
           },
           "where": {
@@ -113,7 +113,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Check a directory of v3 entries: findings and the work that remains. Exit 0 clean, 1 findings or a history fork.",
+      "description": "Check a directory of v3 entries: findings and the work that remains. Exit 0 clean, 1 findings or a clash.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -274,51 +274,27 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Keep one line of a history fork (every connected entry settles together); the other stays stored but uncounted.",
+      "description": "Show every open choice of the base's clashes and their fingerprint; with a file of the owner's choices, settle them all.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
-          "by": {
-            "description": "only the owner resolves: pass owner",
-            "enum": [
-              "owner",
-              "agent"
-            ],
-            "type": "string"
-          },
           "directory": {
             "description": "the directory of entries to resolve in",
             "format": "path",
             "type": "string"
           },
-          "keep": {
-            "description": "the event whose line stays: one competing tip of the fork",
+          "file": {
+            "description": "YAML or JSON choices file: seen, by: owner, where, choices [{choice, option, said}]; without it, only read",
+            "format": "path",
             "type": "string"
           },
-          "said": {
-            "description": "the owner's choice in one plain line",
-            "type": "string"
-          },
-          "seen": {
-            "description": "the fork fingerprint check or review printed as `seen`; a fork that grew since is refused",
-            "type": "string"
-          },
-          "target": {
-            "description": "the forked entry address, as check or review printed it",
-            "type": "string"
-          },
-          "where": {
-            "default": "unknown",
-            "description": "session identity, or explicit unknown",
+          "name": {
+            "description": "name of the person who chose; default git user.name",
             "type": "string"
           }
         },
         "required": [
-          "directory",
-          "target",
-          "keep",
-          "seen",
-          "said"
+          "directory"
         ],
         "type": "object"
       },
@@ -508,7 +484,7 @@
             "type": "string"
           },
           "file": {
-            "description": "YAML/JSON ordered choices: decision, option, optional fills, said, condition and note",
+            "description": "YAML/JSON choices: decision, option, fills, said, until, note",
             "format": "path",
             "type": "string"
           },
@@ -525,12 +501,8 @@
             "type": "string"
           },
           "option": {
-            "description": "the option to choose",
+            "description": "chosen option; optional with until",
             "type": "string"
-          },
-          "pending": {
-            "description": "record a conditional choice without activating effects",
-            "type": "boolean"
           },
           "repo": {
             "description": "discover from this directory (symlinks resolved); default: current directory",
@@ -550,6 +522,10 @@
           },
           "seen": {
             "description": "display fingerprint printed by review or focused show",
+            "type": "string"
+          },
+          "until": {
+            "description": "postpone: date or time, <=2 days on",
             "type": "string"
           },
           "where": {
@@ -594,7 +570,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Check a directory of v3 entries: findings and the work that remains. Exit 0 clean, 1 findings or a history fork.",
+      "description": "Check a directory of v3 entries: findings and the work that remains. Exit 0 clean, 1 findings or a clash.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -788,25 +764,22 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Keep one line of a history fork (every connected entry settles together); the other stays stored but uncounted.",
+      "description": "Show every open choice of the base's clashes and their fingerprint; with a file of the owner's choices, settle them all.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
-          "by": {
-            "description": "only the owner resolves: pass owner",
-            "enum": [
-              "owner",
-              "agent"
-            ],
-            "type": "string"
-          },
           "directory": {
             "description": "the directory of entries to resolve in",
             "format": "path",
             "type": "string"
           },
-          "keep": {
-            "description": "the event whose line stays: one competing tip of the fork",
+          "file": {
+            "description": "YAML or JSON choices file: seen, by: owner, where, choices [{choice, option, said}]; without it, only read",
+            "format": "path",
+            "type": "string"
+          },
+          "name": {
+            "description": "name of the person who chose; default git user.name",
             "type": "string"
           },
           "repo": {
@@ -819,31 +792,10 @@
             "description": "read this repository revision; default: working copy (.)",
             "title": "Rev",
             "type": "string"
-          },
-          "said": {
-            "description": "the owner's choice in one plain line",
-            "type": "string"
-          },
-          "seen": {
-            "description": "the fork fingerprint check or review printed as `seen`; a fork that grew since is refused",
-            "type": "string"
-          },
-          "target": {
-            "description": "the forked entry address, as check or review printed it",
-            "type": "string"
-          },
-          "where": {
-            "default": "unknown",
-            "description": "session identity, or explicit unknown",
-            "type": "string"
           }
         },
         "required": [
-          "directory",
-          "target",
-          "keep",
-          "seen",
-          "said"
+          "directory"
         ],
         "type": "object"
       },

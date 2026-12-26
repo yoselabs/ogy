@@ -26,7 +26,9 @@ def reviewed_shop(root, *, pending=False):
         "kind": "decision",
         "id": "policy",
         "area": "shop",
-        "options": [{"id": "five", "sets": {"parameter/hold": {"value": 5}}, "defers": ["pain/delay"]}],
+        "options": [
+            {"id": "five", "sets": {"parameter/hold": {"value": 5}}, "delegates": {"targets": ["area/delay"], "when": {"text": "Small."}}}
+        ],
     }
     hold: dict[str, Value] = {"kind": "parameter", "id": "hold", "area": "shop", "value": 5}
     before: dict[str, Value] = {"decision/policy": fingerprint(policy), "parameter/hold": fingerprint(hold)}
@@ -56,7 +58,7 @@ def test_edited_candidate_cannot_change_reviewed_choice_or_deferral(tmp_path):
     snapshot = load(root)
     assert not snapshot.errors
     original = effective_answers(snapshot)
-    assert len(original) == 1 and original[0].option.strings("defers") == ["pain/delay"]
+    assert len(original) == 1 and original[0].option.child("delegates").strings("targets") == ["area/delay"]
     snapshot.entries["decision/policy"].write("options", [{"id": "five", "sets": {"parameter/hold": {"value": 3}}}])
     assert effective_answers(snapshot) == original
     assert any(item.value == 5 for item in prescriptions(snapshot))
@@ -164,7 +166,7 @@ def test_each_revision_uses_its_constitution_for_reviewed_foundations(tmp_path, 
 def test_wholly_superseded_metadata_only_choice_is_no_longer_effective(tmp_path):
     root = tmp_path / "facts" / "entries"
     policy, hold = reviewed_shop(root)
-    policy["options"] = [{"id": "five", "defers": ["pain/delay"]}, {"id": "reject"}]
+    policy["options"] = [{"id": "five", "delegates": {"targets": ["area/delay"], "when": {"text": "Small."}}}, {"id": "reject"}]
     any_yaml.replace(root / "decision/policy.yml", policy)
     first = cast("dict[str, Value]", any_yaml.load_plain((root / "history/events/approved.yml").read_text()))
     before, after = first["before"], first["after"]
@@ -191,7 +193,9 @@ def test_supersession_preserves_only_surviving_reviewed_meaning(tmp_path, pendin
     policy, hold = reviewed_shop(root)
     options = policy["options"]
     assert isinstance(options, list)
-    options.append({"id": "three", "sets": {"parameter/hold": {"value": 3}}, "defers": ["pain/other"]})
+    options.append(
+        {"id": "three", "sets": {"parameter/hold": {"value": 3}}, "delegates": {"targets": ["area/other"], "when": {"text": "Small."}}}
+    )
     any_yaml.replace(root / "decision/policy.yml", policy)
     first = cast("dict[str, Value]", any_yaml.load_plain((root / "history/events/approved.yml").read_text()))
     before, after = first["before"], first["after"]
@@ -220,8 +224,8 @@ def test_supersession_preserves_only_surviving_reviewed_meaning(tmp_path, pendin
     snapshot = load(root)
     assert not snapshot.errors
     assert {p.value for p in prescriptions(snapshot) if p.path == ("value",)} == {5 if pending else 3}
-    assert {target for answer in effective_answers(snapshot) for target in answer.option.strings("defers")} == {
-        "pain/delay" if pending else "pain/other"
+    assert {target for answer in effective_answers(snapshot) for target in answer.option.child("delegates").strings("targets")} == {
+        "area/delay" if pending else "area/other"
     }
 
 

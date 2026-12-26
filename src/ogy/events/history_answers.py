@@ -44,10 +44,12 @@ def reviewed_answers(history: History, entries: dict[str, Record]) -> tuple[Effe
 def validate_effects(history: History, event: Record, option: Record, entries: dict[str, Record]) -> None:
     """Recorded results must already satisfy every named sparse effect."""
     effects = thaw_value(option.sets())
-    after = references(event.value("after"))
+    before, after = references(event.value("before")), references(event.value("after"))
     for target, patch in effects.items() if isinstance(effects, dict) else ():
         require(target in after, f"answer effect target missing from transition: {target}")
         ref = after[target]
+        if ref is None and before.get(target) is None and isinstance(patch, dict):
+            continue  # removed earlier, it stays out: the history check holds that something removed it
         if patch is None:
             require(ref is None, f"answer effect contradicts recorded removal: {target}")
         else:

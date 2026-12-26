@@ -14,7 +14,7 @@
       "C5f flow/launch#steps/spawn supply a known silence duration; execution timeout does not time caller silence | category: structure | snapshot: @REV@ | responsible: owner | next: ask: What choice should govern flow/launch#steps/spawn (timing/silence)?\n",
       "C6b parameter/deadline declare a consumer | category: hint | snapshot: @REV@ | responsible: owner | next: ask: What choice should govern parameter/deadline (C6b)?\n",
       "computed work (proposed; counts overlap)\n",
-      "hole: 6, to ask: 5, waiting: 0, parked: 0, settled: 0\n",
+      "hole: 6, to ask: 5, waiting: 0, postponed: 0, settled: 0\n",
       "flow/rogue#entries/invalid: hole | C1.entry-link entries/invalid.to | agent: Repair the typed reference or local selection.\n",
       "flow/rogue: hole / to ask | C5a.flow-start  | owner: ask: What choice should govern flow/rogue (C5a)?\n",
       "flow/launch#steps/spawn: hole / to ask | C5d.call-handling  | owner: ask: What choice should govern flow/launch#steps/spawn (handling/failure)?\n",

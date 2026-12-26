@@ -1,0 +1,88 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator session 2026-12-26
+by: owner
+before:
+  decision/postpone-with-no-lean: 03b2a3968f0f1db170224c17ec01d06d02bc52ca70e6873ec7793b5ea2e24e70
+after:
+  decision/postpone-with-no-lean: 03b2a3968f0f1db170224c17ec01d06d02bc52ca70e6873ec7793b5ea2e24e70
+choice:
+  decision: decision/postpone-with-no-lean
+  option: no-lean-needed
+said: 'owner: no, a date is enough'
+receipt:
+  cards:
+  - decision/faster-file-reader
+  - decision/postpone-with-no-lean
+  targets: {}
+  effects:
+    decision/faster-file-reader#compiled-reader: b837da28f10318538b9ec13f99cc167374e2ed5ee9978c7f3517d89677f30453
+    decision/faster-file-reader#saved-copy: 70b4f762ba8d84ff6ab654dd7c8231cca09343a9c58818df766cb525df0027fd
+    decision/faster-file-reader#not-now: 18853c58d8e8f0772b5ff4d1b731e178847d798097ecf0c20ba2d984b1552565
+    decision/postpone-with-no-lean#no-lean-needed: a7407400406b114ff1a559d8fa5559289bbf7f3c9fb9d805b5f103e23518dc02
+    decision/postpone-with-no-lean#option-needed: cb45d655b14063050211fe22d7c0a0bd1938d95fa5ef5373f1351b9776826fab
+  authority:
+    decision/faster-file-reader:
+      owner: owner
+      grants: {}
+    decision/postpone-with-no-lean:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/faster-file-reader
+      lines:
+      - '"Should ogy read its files with a faster compiled reader, at the price of one more dependency?"'
+      - '  - "Yes: use the compiled reader; it adds a compiled dependency and refuses a few unusual spellings that are read today." [proposed]'
+      - '  - "Keep a saved, already read copy of the files beside them; it is fastest, but it is a second copy of the data."'
+      - '  - "Not now: keep the present reader and accept the wait."'
+      - '  Why: "In a trial, showing one entry took about 5 seconds against 14 with the present reader. Every file of this knowledge base read the same."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/faster-file-reader'
+      - '  Common effects: none'
+      - '  Option compiled-reader: "Yes: use the compiled reader; it adds a compiled dependency and refuses a few unusual spellings that are read today." [proposed]'
+      - '    Proposal: {"chose": "compiled-reader", "heard": "The owner agreed to work on the loading time. He has not said which price he accepts for it.", "why": "In a trial, showing one entry took about 5 seconds against 14 with the present reader. Every file of this knowledge base read the same."}'
+      - '    Reviewed option: {"id": "compiled-reader", "label": "Yes: use the compiled reader; it adds a compiled dependency and refuses a few unusual spellings that are read today."}'
+      - '    Additional effects: none'
+      - '  Option saved-copy: "Keep a saved, already read copy of the files beside them; it is fastest, but it is a second copy of the data."'
+      - '    Reviewed option: {"id": "saved-copy", "label": "Keep a saved, already read copy of the files beside them; it is fastest, but it is a second copy of the data."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: keep the present reader and accept the wait."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: keep the present reader and accept the wait."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/one-copy-of-the-base", "decision/error-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+    - id: decision/postpone-with-no-lean
+      lines:
+      - '"May a person postpone a decision without naming the option they lean to?"'
+      - '  - "Yes: a date is enough, and naming an option they lean to is optional." [proposed]'
+      - '  - "No: every postponement names a date and the option they lean to."'
+      - '  Why: "Someone who postpones often has no view yet. A forced option would record a lean nobody has."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/postpone-with-no-lean'
+      - '  Common effects: none'
+      - '  Option no-lean-needed: "Yes: a date is enough, and naming an option they lean to is optional." [proposed]'
+      - '    Proposal: {"chose": "no-lean-needed", "heard": "The person who built postponing asks whether a plain request to be asked later should be possible. The owner has not said.", "why": "Someone who postpones often has no view yet. A forced option would record a lean nobody has."}'
+      - '    Reviewed option: {"id": "no-lean-needed", "label": "Yes: a date is enough, and naming an option they lean to is optional."}'
+      - '    Additional effects: none'
+      - '  Option option-needed: "No: every postponement names a date and the option they lean to."'
+      - '    Reviewed option: {"id": "option-needed", "label": "No: every postponement names a date and the option they lean to."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/postponed-comes-back", "decision/error-first"]}'
+      - '  Current effective answers: none'
+      - '  Pending answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 91169f782cea6fb01f47470c9f22e28ea0e656dd0133cfabd2c9a208872ccef2
+name: iorlas
+at: '2026-12-26T16:17:00.347852+00:00'
+binding: 056a80b7c5078a87e25b186f8eefb15fd3427668d17a7b7c710f78011af3550f

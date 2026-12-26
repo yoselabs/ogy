@@ -40,34 +40,8 @@ def policy(snapshot: Snapshot) -> None:
     )
 
 
-def test_overlapping_labels_follow_precedence_and_preserve_parked_holes():
-    """Given deferred owner work, its structural hole stays visible before its other labels."""
-    snapshot = Snapshot()
-    snapshot.answers = (EffectiveAnswer("later", "decision/defer", Record({"defers": ["parameter/hold"]})),)
-    finding = Finding(Rule.PARAMETER_VALUE, "parameter/hold", "missing", field_path="value", snapshot=Context())
-    report = computed_work(snapshot, [finding])
-    item = next(item for item in report.items if item.finding == finding)
-    assert item.labels == (Status.HOLE, Status.TO_ASK, Status.PARKED)
-    assert item.headline == Status.HOLE
-    assert report.counts[Status.HOLE] == report.counts[Status.TO_ASK] == report.counts[Status.PARKED] == 1
-    assert item in report.owner_questions
-    assert not report.agent_repairs
-    assert "hole / to ask / parked" in report.render()
-
-
-@pytest.mark.parametrize("effective", [False, True])
-def test_only_effective_deferral_parks_named_work(effective):
-    snapshot = Snapshot(answers=(EffectiveAnswer("a", "decision/defer", Record({"defers": ["flow/work"]}), effective=effective),))
-    findings = [
-        Finding(Rule.STEP_ACTION, "flow/work#steps/do", "missing", snapshot=Context()),
-        Finding(Rule.STEP_ACTION, "flow/other#steps/do", "missing", snapshot=Context()),
-    ]
-    report = computed_work(snapshot, findings)
-    assert report.counts[Status.PARKED] == int(effective)
-
-
-def test_five_day_meaning_stays_settled_beside_waiting_three():
-    """Given approved five and pending three, the proposal does not rewrite five."""
+def test_five_day_meaning_stays_settled_beside_postponed_three():
+    """Given approved five and three postponed without a date, the proposal does not rewrite five."""
     snapshot = Snapshot()
     policy(snapshot)
     snapshot.add(Record({"kind": "parameter", "id": "hold", "area": "shop", "value": 5}))
@@ -76,12 +50,12 @@ def test_five_day_meaning_stays_settled_beside_waiting_three():
         EffectiveAnswer("three", "decision/policy", Record({"id": "three", "sets": {"parameter/hold": {"value": 3}}}), effective=False),
     )
     report = computed_work(snapshot, [])
-    assert report.counts[Status.WAITING] == 1
+    assert report.counts[Status.TO_ASK] == 1
     assert report.counts[Status.SETTLED] == 1
     assert any(item.subject == "decision/policy#effective/five" and item.labels == (Status.SETTLED,) for item in report.items)
     assert "settled on this snapshot" in report.render()
     assert "owner-verified" not in report.render()
-    assert "waiting" in report.render() and "three" in report.render()
+    assert "decision/policy#postponed/three: to ask" in report.render()
 
 
 @pytest.mark.parametrize("value", [3, "unknown"])
@@ -132,16 +106,16 @@ def test_loaded_five_remains_snapshot_settled_while_three_waits(monkeypatch, cap
     assert "owner-verified" not in output
 
 
-def test_projected_waiting_hole_has_all_applicable_labels_in_order():
+def test_a_hole_under_a_postponed_option_keeps_its_structural_labels():
     snapshot = Snapshot()
     policy(snapshot)
-    snapshot.answers = (EffectiveAnswer("later", "decision/defer", Record({"defers": ["decision/policy#options/three"]})),)
+    snapshot.answers = (EffectiveAnswer("later", "decision/policy", Record({"id": "three"}), effective=False),)
     finding = Finding(
         Rule.PARAMETER_VALUE, "decision/policy#options/three/parameter/hold", "missing", field_path="value", snapshot=Context()
     )
     report = computed_work(snapshot, [finding])
     item = next(item for item in report.items if item.finding == finding)
-    assert item.labels == (Status.HOLE, Status.TO_ASK, Status.WAITING, Status.PARKED)
+    assert item.labels == (Status.HOLE, Status.TO_ASK, Status.WAITING)
     assert item.headline == Status.HOLE
     assert all(item.labels == (Status.SETTLED,) for item in report.items if Status.SETTLED in item.labels)
 
@@ -155,28 +129,14 @@ def test_structure_and_approval_keep_their_own_findings(variant):
     assert (Status.TO_ASK in item.labels) == (finding.responsible_party == "owner")
 
 
-def test_pending_answer_without_proposal_is_waiting():
+def test_a_postponement_recorded_without_a_date_is_asked_at_once():
     snapshot = Snapshot()
     policy(snapshot)
     snapshot.entries["decision/policy"].drop("proposal")
     snapshot.answers = (EffectiveAnswer("conditional", "decision/policy", Record({"id": "three"}), effective=False),)
     report = computed_work(snapshot, [])
-    assert report.counts[Status.WAITING] == 1
-    assert report.counts[Status.SETTLED] == 0
-    assert report.counts[Status.TO_ASK] == 0
-
-
-def test_reviewed_deferral_survives_mutable_candidate_rewrite():
-    snapshot = Snapshot()
-    policy(snapshot)
-    snapshot.answers = (EffectiveAnswer("defer", "decision/policy", Record({"id": "five", "defers": ["parameter/hold"]})),)
-    snapshot.entries["decision/policy"].write("options", [{"id": "five", "defers": ["parameter/other"]}])
-    findings = [
-        Finding(Rule.PARAMETER_VALUE, f"parameter/{name}", "missing", field_path="value", snapshot=Context()) for name in ("hold", "other")
-    ]
-    report = computed_work(snapshot, findings)
-    parked = [item.subject for item in report.items if Status.PARKED in item.labels]
-    assert parked == ["parameter/hold"]
+    assert report.counts[Status.TO_ASK] == 1
+    assert report.counts[Status.SETTLED] == report.counts[Status.WAITING] == 0
 
 
 def test_unknown_proposal_pick_never_creates_waiting_or_settlement():
@@ -240,17 +200,6 @@ def test_unknown_candidate_under_approved_pick_keeps_five_settled():
     assert any(item.subject == "decision/hold-policy#effective/long" and item.labels == (Status.SETTLED,) for item in report.items)
     assert any(item.subject == "decision/hold-policy#proposal/long" for item in report.waiting)
     assert any(item.finding and Status.HOLE in item.labels for item in report.waiting)
-
-
-def test_effective_decision_deferral_parks_waiting_proposal_and_its_holes():
-    snapshot = load_fixture(SHOP)
-    snapshot.answers = (EffectiveAnswer("later", "decision/defer", Record({"defers": ["decision/hold-policy"]})),)
-    snapshot.entries["decision/hold-policy"].write("because", [])
-    report = computed_work(snapshot, check(snapshot))
-    proposal = next(item for item in report.waiting if item.subject == "decision/hold-policy#proposal/short")
-    assert proposal.labels == (Status.WAITING, Status.PARKED)
-    assert any(item.finding and Status.HOLE in item.labels and Status.PARKED in item.labels for item in report.items)
-    assert all(item.labels == (Status.SETTLED,) for item in report.items if Status.SETTLED in item.labels)
 
 
 def test_plain_check_distinguishes_status_lines_from_finding_codes(capsys, t1_capture):

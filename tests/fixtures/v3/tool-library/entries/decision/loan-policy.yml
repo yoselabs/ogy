@@ -16,8 +16,6 @@ options:
       text: The tool has a name.
       reads:
       - term/tool#facts/name
-  defers:
-  - parameter/loan-days
 proposal:
   chose: delegate
   why: The librarian knows demand.

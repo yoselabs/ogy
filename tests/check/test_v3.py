@@ -538,13 +538,13 @@ def test_granting_closure_findings_block_readiness(v3_root, capsys, variant, mut
             },
         )
     elif mutation == "unchosen-reference":
-        edit_options(decision)[1].write("defers", ["parameter/deadline"])
+        edit_options(decision)[1].write("sets", {"parameter/deadline": {}})
         deadline.write("area", "missing")
     elif mutation == "patch-reference":
         edit_options(decision)[0].write("sets", {"decision/extra": {"area": "shop", "uses": ["parameter/deadline"]}})
         deadline.write("area", "missing")
     elif mutation == "flow-structure":
-        edit_options(decision)[1].write("defers", ["flow/extra"])
+        edit_options(decision)[1].write("sets", {"flow/extra": {}})
         any_yaml.replace((v3_root / "flow/extra.yml"), {"id": "extra", "kind": "flow", "area": "shop"})
     else:
         decision.write("because", ["decision/other"])
@@ -586,7 +586,7 @@ def test_readiness_rejects_grant_and_incoming_start_bypasses(v3_root, capsys, by
     gap_fixture(v3_root)
     shutil.copyfile(FIXTURES / "gap-decisions/resume.yml", v3_root / "flow/resume.yml")
     decision = load(v3_root).entries["decision/no-follow-up"]
-    edit_options(decision)[0].write("defers", ["flow/resume"])
+    edit_options(decision)[0].write("sets", {"flow/resume": {}})
     if bypass == "nested-grants":
         shutil.copyfile(FIXTURES / "gap-decisions/second.yml", v3_root / "decision/second.yml")
         write_answer(v3_root, "decision/second", "accept", identity="second")
@@ -665,7 +665,7 @@ def test_ready_implies_no_unaccepted_plain_finding_in_closure(v3_root, capsys, b
         decision.write("uses", ["parameter/missing" if broken else "parameter/deadline"])
         closure.add("parameter/missing" if broken else "parameter/deadline")
     elif mutation == "option":
-        option.write("defers", ["flow/missing" if broken else "flow/worker"])
+        option.write("delegates", {"targets": ["decision/missing" if broken else "decision/no-follow-up"], "when": {"text": "Small."}})
         closure.add("flow/missing")
     else:
         option.write("sets", {"decision/created": {"area": "shop", "uses": ["parameter/missing" if broken else "parameter/deadline"]}})
@@ -749,7 +749,7 @@ def test_new_address_field_is_checked_and_traversed(v3_root, capsys, monkeypatch
     assert errors <= set(diagnostic_lines(capsys.readouterr().out))
 
 
-@pytest.mark.parametrize("mutation", ["applies_to", "defers", "inputs", "removed-patch", "removed-existing", "prose"])
+@pytest.mark.parametrize("mutation", ["applies_to", "targets", "inputs", "removed-patch", "removed-existing", "prose"])
 def test_schema_references_and_option_removals(v3_root, capsys, mutation):
     """Declared links fail C1; prose never joins readiness (ogy-w4pr)."""
     gap_fixture(v3_root)
@@ -758,8 +758,8 @@ def test_schema_references_and_option_removals(v3_root, capsys, mutation):
     option = edit_options(decision)[1]
     if mutation == "applies_to":
         decision.write("applies_to", ["#steps/x"])
-    elif mutation == "defers":
-        option.write("defers", ["#steps/x"])
+    elif mutation == "targets":
+        option.write("delegates", {"targets": ["#steps/x"], "when": {"text": "Small."}})
     elif mutation == "inputs":
         decision.write("verify", [{"runner": "fixture", "inputs": ["#steps/x"]}])
     elif mutation.startswith("removed"):

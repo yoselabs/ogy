@@ -99,7 +99,13 @@ def test_sets_accessor_preserves_typed_whole_value(value):
 def test_decision_views_freeze_nested_effects_and_detach_metadata():
     """ogy-kq1l: Every collection exposed by a choice is frozen or detached from its record."""
     data: dict[str, Value] = {
-        "options": [{"id": "one", "sets": {"term/item": {"facts": {"a": {"says": "Item"}}, "avoid": ["Other"]}}, "defers": ["pain/wait"]}],
+        "options": [
+            {
+                "id": "one",
+                "sets": {"term/item": {"facts": {"a": {"says": "Item"}}, "avoid": ["Other"]}},
+                "accepts": [{"call": "flow/work#steps/wait"}],
+            }
+        ],
         "answer": {"chose": "one"},
     }
     decision = Record(data)
@@ -115,16 +121,16 @@ def test_decision_views_freeze_nested_effects_and_detach_metadata():
     assert isinstance(facts, MappingProxyType)
     assert isinstance(facts["a"], MappingProxyType)
     metadata = option.data
-    metadata["defers"] = []
-    defers = option.value("defers")
-    assert isinstance(defers, list)
-    defers.append("pain/other")
+    metadata["accepts"] = []
+    accepts = option.value("accepts")
+    assert isinstance(accepts, list)
+    accepts.append("pain/other")
     exported = record_data(option)
     exported["sets"] = None
     for edit in (lambda: option.drop("id"), lambda: option.write("id", "two")):
         with pytest.raises(TypeError):
             edit()
-    assert option.strings("defers") == ["pain/wait"]
+    assert option.value("accepts") == [{"call": "flow/work#steps/wait"}]
     assert option.sets() == effects
 
 

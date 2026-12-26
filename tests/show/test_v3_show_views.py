@@ -7,7 +7,7 @@ from shutil import copytree
 import pytest
 from tests.conftest import commit, init_repo
 from tests.review.test_v3_receipts import granted_shop
-from tests.v3_records import record_answer, write_answer
+from tests.v3_records import record_answer, tomorrow, write_answer
 
 from ogy.adapters.cli import run
 from ogy.entries.model import KINDS, EffectiveAnswer, Record
@@ -101,8 +101,9 @@ def test_diff_names_an_answer_recorded_between_two_snapshots():
     record_answer(after, "decision/policy", "three", identity="selected", pending=True)
     forward = show_views.diff_view(before, after)
     assert "no differences" not in forward
-    assert "answers added:\n  selected: decision/policy -> three [pending]" in forward
-    assert "answers removed:\n  selected: decision/policy -> three [pending]" in show_views.diff_view(after, before)
+    assert f"answers added:\n  selected: decision/policy -> three [postponed until {tomorrow()}T00:00:00+00:00]" in forward
+    words = f"postponed until {tomorrow()}T00:00:00+00:00"
+    assert f"answers removed:\n  selected: decision/policy -> three [{words}]" in show_views.diff_view(after, before)
     assert "no differences" in show_views.diff_view(after, after)
 
 
@@ -113,7 +114,8 @@ def test_diff_names_an_answer_whose_state_changed():
     record_answer(before, "decision/policy", "three", identity="selected", pending=True)
     record_answer(after, "decision/policy", "three", identity="selected")
     text = show_views.diff_view(before, after)
-    assert "answers changed:\n  selected: decision/policy -> three [pending] -> [effective]" in text
+    words = f"postponed until {tomorrow()}T00:00:00+00:00"
+    assert f"answers changed:\n  selected: decision/policy -> three [{words}] -> [effective]" in text
     assert "answers added" not in text
     assert "answers removed" not in text
 
@@ -223,7 +225,8 @@ def test_context_lists_constitutional_decisions(principle_shop, capsys):
 
 def test_context_lists_effective_and_pending_principle(effective_pending_principle_shop, capsys):
     assert run(["show", "--view", "context", str(effective_pending_principle_shop)]) == 0
-    assert "decision/be-kind: Be kind? (Yes.; pending: No.; agreed by owner, owner (pending))" in capsys.readouterr().out
+    words = f"postponed until {tomorrow()}T00:00:00+00:00"
+    assert f"decision/be-kind: Be kind? (Yes.; {words}: No.; agreed by owner, owner ({words}))" in capsys.readouterr().out
 
 
 def test_diff_against_invalid_revision_is_a_usage_error(shop, capsys):

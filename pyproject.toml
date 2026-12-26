@@ -334,11 +334,11 @@ root_package = "ogy"
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "Only the immutable Git adapter imports git-porcelain"
+name = "Only the immutable Git adapter and the staging module import git-porcelain"
 type = "forbidden"
 source_modules = ["ogy"]
 forbidden_modules = ["git_porcelain"]
-ignore_imports = ["ogy.storage.git_reader -> git_porcelain"]
+ignore_imports = ["ogy.storage.git_reader -> git_porcelain", "ogy.write.staging -> git_porcelain"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]

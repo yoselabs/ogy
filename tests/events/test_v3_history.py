@@ -165,7 +165,7 @@ def test_unordered_answers_conflict_even_with_different_timestamps(tmp_path):
     second = seal_answer("second", {**first, "at": "2030-01-01T00:00:00+00:00"})
     for key, value in (("first", first), ("second", second)):
         any_yaml.replace(root / "history/events" / f"{key}.yml", value)
-    assert "parameter/hold" in load(root).forks
+    assert set(load(root).forks) == {"decision/policy"}  # the card was answered twice; neither answer changed the parameter
     assert not load(root).errors
     second["supersedes"] = [{"event": "first", "target": target, "fields": []} for target in ("parameter/hold", "decision/policy")]
     any_yaml.replace(root / "history/events/second.yml", seal_answer("second", second))

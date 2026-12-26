@@ -166,7 +166,6 @@ def test_unresolved_or_invalid_history_fills_cannot_grant_gaps(tmp_path, pending
             {
                 **record_data(Record(policy).options()[0]),
                 "sets": {"parameter/duration": {"value": {"fill": "duration"}}},
-                "defers": ["pain/work-needed"],
             }
         ],
     )
@@ -229,7 +228,7 @@ def test_pending_work_agrees_after_load_preview_save_and_reopen(tmp_path, replac
     assert saved.snapshot is not None, saved.findings
     for current in (baseline.snapshot, preview.snapshot, saved.snapshot, load(root)):
         work = computed_work(current, check(current))
-        assert any(item.subject == "decision/policy#pending/pending" and Status.WAITING in item.labels for item in work.items)
+        assert any(item.subject == "decision/policy#postponed/pending" and Status.TO_ASK in item.labels for item in work.items)
         assert not any(item.subject == "decision/policy#question" for item in work.items)
         assert bool(effective_answers(current)) is replacement
 

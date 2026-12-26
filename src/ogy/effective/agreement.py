@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ogy.effective.assignments import effective_answers, pending_answers
+from ogy.effective.postponement import postponed_words
 from ogy.events.speaker import display_name
 
 if TYPE_CHECKING:
@@ -12,16 +13,19 @@ if TYPE_CHECKING:
 
 
 def agreement_text(snapshot: Snapshot, address: str) -> str:
-    """Who agreed (a person's name, `owner` if unnamed), `(pending)`, `agent under delegation <event>`, or nobody yet; never stored."""
+    """Who agreed (a name, else `owner`), with `(postponed until ...)`, an agent under its delegation, or nobody yet; never stored."""
     parts: list[str] = []
-    for state, answers in (("", effective_answers(snapshot)), (" (pending)", pending_answers(snapshot))):
+    for postponed, answers in ((False, effective_answers(snapshot)), (True, pending_answers(snapshot))):
         for answer in answers:
             if answer.decision != address:
                 continue
             event = snapshot.history.events.get(answer.id)
             by = display_name(event) if event is not None else "unknown"
             grant = event.text("delegated") if event is not None and event.has("delegated") else ""
-            parts.append((f"agent under delegation {grant}" if by == "agent" and grant else by) + state)
+            parts.append(
+                (f"agent under delegation {grant}" if by == "agent" and grant else by)
+                + (f" ({postponed_words(event)})" if postponed else "")
+            )
     return ", ".join(parts) or "nobody yet (proposal only)"
 
 

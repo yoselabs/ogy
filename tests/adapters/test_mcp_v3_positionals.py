@@ -10,6 +10,7 @@ from tests.adapters.test_mcp_v3 import PET_SHOP, build_v3, pinned_repo, v3_verbs
 from tests.conftest import commit, init_repo
 from tests.mcp_calls import refusal_of, refused
 from tests.review.test_v3_receipts import persist_snapshot, shop
+from tests.v3_records import tomorrow
 
 from ogy.adapters import cli
 from ogy.review.review_cards import review_cards
@@ -52,9 +53,6 @@ def test_directory_view_address_usage_is_actionable_when_pinned(
     asyncio.run(scenario())
 
 
-FORKLESS = {"resolve": (["term/animal"], {"keep": "none", "seen": "none", "said": "Keep it.", "by": "owner"})}
-
-
 @pytest.mark.parametrize("verb", sorted(v3_verbs()))
 @pytest.mark.parametrize("flags", [False, True])
 def test_attached_options_and_separator_match_every_verb_cli(tmp_path: Path, capsys, verb: str, flags: bool) -> None:
@@ -78,14 +76,14 @@ def test_attached_options_and_separator_match_every_verb_cli(tmp_path: Path, cap
             positions.append("hold")
         elif verb == "put":
             options.update(file=str(root / ".batch.json"), preview=flags)
-        elif flags and verb in {"review", "check"}:
-            options.update({"review": {"cards": ["decision/hold-policy"]}, "check": {"ready": "flow/missing"}}[verb])
+        elif flags and verb in {"review", "check", "resolve"}:
+            extra = {"review": {"cards": ["decision/hold-policy"]}, "check": {"ready": "flow/missing"}}
+            extra["resolve"] = {"file": str(root / ".batch.json")}  # no fork here: the same answer through both encodings
+            options.update(extra[verb])
         elif verb == "answer":
             positions += ["decision/policy", "three"]
             options.update(seen=review_cards(load(root), ["decision/policy"]).fingerprint, said="Use three days.", by="owner")
-            options["pending"] = flags
-        positions += FORKLESS.get(verb, ([], {}))[0]  # resolve: no fork here, a refusal the same through both encodings
-        options.update(FORKLESS.get(verb, ([], {}))[1])
+            options["until"] = tomorrow() if flags else False
         encoded = []
         for name, value in options.items():
             if value is True:

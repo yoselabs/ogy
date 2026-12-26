@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 from ogy.check.graph import live_references
 from ogy.check.reason_changes import cited, reason_changes
 from ogy.effective.assignments import effective_answers, effective_snapshot, pending_answers, prescriptions
+from ogy.effective.postponement import not_yet_due
 from ogy.entries.records import record_data
 from ogy.entries.values import same_literal
 from ogy.review import impact_words as words
@@ -35,6 +36,8 @@ class Choice:
     values: int = 0
     created: tuple[str, ...] = ()
     removed: tuple[str, ...] = ()
+    returning: tuple[str, ...] = ()  # the removed ones the held answer, chosen again, brings back
+    stays: str = ""  # what the held answer removed and this one leaves out
     asked: tuple[tuple[str, str], ...] = ()
     refused: str = ""
 
@@ -153,7 +156,7 @@ def effects_of(decisions: dict[str, Record]) -> tuple[dict[str, set[str]], set[s
             effects = set_effects(option)
             for target in effects:
                 setters.setdefault(target, set()).add(address)
-            if effects or any(option.has(name) for name in ("defers", "accepts", "delegates")):
+            if effects or any(option.has(name) for name in ("accepts", "delegates")):
                 content.add(address)
     return setters, content
 
@@ -162,7 +165,8 @@ def open_rows(snapshot: Snapshot, base: ReviewBase, selection: tuple[str, ...]) 
     """The answered decisions `check` says to ask again, each with why: its two kinds of row, from the same functions.
 
     `selection` is review's own (`review_selection`): every reopened card is in it, so no other card is compared again."""
-    changes = reason_changes(snapshot, base.answers)
+    quiet = not_yet_due(snapshot)
+    changes = [change for change in reason_changes(snapshot, base.answers) if change.decision not in quiet]
     answered = {answer.decision for answer in base.answers}
     compared = {address: recorded_changes(snapshot, address, base) for address in selection if address in answered}
     reopened = {address: reasons for address, reasons in compared.items() if reasons}
@@ -182,7 +186,11 @@ def removal_warning(snapshot: Snapshot, choice: Choice, held: Record | None, dec
         return ""
     later = words.label(snapshot, decision, held.text("id")) if held else "answer"
     count = words.plural(len(choice.removed), "entry", "entries")
-    return f"; removes {count} ({', '.join(choice.removed)}); a later {later} will not bring it back"
+    gone = [address for address in choice.removed if address not in choice.returning]
+    fate = f"a later {later} will not bring {'it' if len(gone) == 1 else 'them'} back" if gone else f"choosing {later} again brings it back"
+    if gone and choice.returning:
+        fate += f", except {', '.join(choice.returning)}"
+    return f"; removes {count} ({', '.join(choice.removed)}); {fate}"
 
 
 def summary(impact: Impact, decision: str, choice: Choice) -> str:
@@ -194,6 +202,8 @@ def summary(impact: Impact, decision: str, choice: Choice) -> str:
         changes += f", creates {words.plural(len(choice.created), 'entry', 'entries')}"
     held = impact.answers.get(decision)
     changes += removal_warning(impact.snapshot, choice, held.option if held else None, decision)
+    if choice.stays:
+        changes += f"; {choice.stays}"
     asked = [address for address, _ in choice.asked]
     confirm = (
         f"{words.plural(len(asked), 'earlier answer')} to confirm: {words.named(impact.snapshot, asked)}"
@@ -217,7 +227,9 @@ def impact_text(impact: Impact, decision: str, choices: list[Choice], *, detail:
         counts + (f"; may be affected, not asked: {len(affected)}" if affected else ""),
     ]
     lines.extend(
-        f"  Pending: {words.label(snapshot, decision, a.option.text('id'))} is recorded and does not apply yet."
+        f"  Postponed: {words.label(snapshot, decision, a.option.text('id'))} is recorded and does not apply yet."
+        if a.option.has("id")
+        else "  Postponed: no option was named; nothing applies yet."
         for a in pending_answers(snapshot)
         if a.decision == decision
     )

@@ -33,6 +33,7 @@ from ogy.storage.publication_recovery import (
 )
 from ogy.storage.snapshot import Snapshot, base_path, entry_path, load_locked, working_paths
 from ogy.storage.storage_lock import lock_path, working_root
+from ogy.write.staging import index_for, stage
 lazy from ogy.effective.links import Finding
 
 if TYPE_CHECKING:
@@ -77,8 +78,12 @@ def finding_meanings(findings: tuple[Finding, ...]) -> list[tuple[object, ...]]:
     ]
 
 
-def reload_candidate(root: Path, candidate: Snapshot, findings: tuple[Finding, ...], *, repository: Path | None = None) -> Snapshot:
-    reloaded = load_locked(root, repository=repository, recover=False)
+def reload_candidate(
+    root: Path, candidate: Snapshot, findings: tuple[Finding, ...], *, repository: Path | None = None, verified: Snapshot | None = None
+) -> Snapshot:
+    """Prove the files at `root` hold the candidate. Files that are byte for byte those of `verified`, a copy this has already
+    proved, are not parsed and checked a second time; anything else is read in full."""
+    reloaded = load_locked(root, repository=repository, recover=False, known=verified)
     reloaded.approval_claims = candidate.approval_claims
     reloaded.stray_files, reloaded.mcp_problem = (
         candidate.stray_files,
@@ -94,13 +99,16 @@ def reload_candidate(root: Path, candidate: Snapshot, findings: tuple[Finding, .
     if not same_literal(candidate_meaning(candidate), candidate_meaning(reloaded)):
         message = "serialized candidate cannot rebuild entry meanings, reviewed prescriptions or allocated identities"
         raise ReloadRefusedError(message)
-    if finding_meanings(tuple(check(reloaded))) != finding_meanings(findings):
+    checked = verified is not None and reloaded.parsed is not None and reloaded.parsed is verified.parsed
+    if not checked and finding_meanings(tuple(check(reloaded))) != finding_meanings(findings):
         message = "serialized candidate changes structured findings on reload"
         raise ReloadRefusedError(message)
     return normalize_allocations(reloaded)
 
 
-def stage_candidate(root: Path, changes: dict[Path, Value], removed: set[Path], candidate: Snapshot, findings: tuple[Finding, ...]) -> None:
+def stage_candidate(
+    root: Path, changes: dict[Path, Value], removed: set[Path], candidate: Snapshot, findings: tuple[Finding, ...]
+) -> Snapshot:
     owner = base_path(root).parent
     parent = lock_path(root).parent
     if parent.is_relative_to(root):
@@ -122,7 +130,7 @@ def stage_candidate(root: Path, changes: dict[Path, Value], removed: set[Path], 
             atomic_write_bytes(staging / path.relative_to(owner), path.read_bytes())
         for path, value in changes.items():
             any_yaml.replace(staging / path.relative_to(owner), value)
-        reload_candidate(staged_root, candidate, findings)
+        verified = reload_candidate(staged_root, candidate, findings)
         cleanup.cleanup()
     except BaseException as error:
         try:
@@ -131,10 +139,16 @@ def stage_candidate(root: Path, changes: dict[Path, Value], removed: set[Path], 
             message = f"staging failed and temporary directory cleanup is incomplete: {temporary.name}"
             raise BaseExceptionGroup(message, [error, failure]) from error
         raise
+    return verified
 
 
 def publish(
-    root: Path, changes: dict[Path, Value], removed: set[Path], verify: Callable[[], Snapshot], *, required: set[Path] | None = None
+    root: Path,
+    changes: dict[Path, Value],
+    removed: set[Path],
+    verify: Callable[[], Snapshot],
+    *,
+    required: set[Path] | None = None,
 ) -> Snapshot:
     root = working_root(root)
     refuse_legacy(root, lambda path: inspect_path(path, follow_symlinks=False) is not None)
@@ -155,6 +169,8 @@ def publish(
     }
     parents = {parent for path in paths for parent in path.parents} | {root, *root.parents}
     missing = {parent for parent in parents if parent.is_relative_to(base_path(root).parent) and inspect_path(parent) is None}
+    written = sorted(serialized.keys() | immutable | removed)
+    index = index_for(root, written) if written else None
     journal = journal_path(root)
     created = ImmutableFiles(immutable)
     created.persist = lambda: retain_undo(
@@ -176,6 +192,8 @@ def publish(
         reloaded = verify()
         validate_destinations(root, {Path(temporary.name) for temporary in created.temporaries})
         created.cleanup()
+        if index is not None:
+            stage(index, written)  # last: nothing after it can fail, and a refusal here still takes every file back
     except BaseException as error:
         notices = rollback(root, mutable, missing, error, created)
         if notices:

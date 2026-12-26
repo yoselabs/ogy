@@ -1,20 +1,14 @@
-usage: ogy resolve [-h] --keep KEEP --seen SEEN --said SAID [--where WHERE] [--by {owner,agent}]
-                   [--repo REPO] [--rev REV]
-                   directory target
+usage: ogy resolve [-h] [--file FILE] [--name NAME] [--repo REPO] [--rev REV] directory
 
-Keep one line of a history fork (every connected entry settles together); the other stays stored but uncounted.
+Show every open choice of the base's clashes and their fingerprint; with a file of the owner's choices, settle them all.
 
 positional arguments:
-  directory           the directory of entries to resolve in
-  target              the forked entry address, as check or review printed it
+  directory    the directory of entries to resolve in
 
 options:
-  -h, --help          show this help message and exit
-  --keep KEEP         the event whose line stays: one competing tip of the fork
-  --seen SEEN         the fork fingerprint check or review printed as `seen`; a fork that grew
-                      since is refused
-  --said SAID         the owner's choice in one plain line
-  --where WHERE       session identity, or explicit unknown
-  --by {owner,agent}  only the owner resolves: pass owner
-  --repo REPO         discover from this directory (symlinks resolved); default: current directory
-  --rev REV           read this repository revision; default: working copy (.)
+  -h, --help   show this help message and exit
+  --file FILE  YAML or JSON choices file: seen, by: owner, where, choices [{choice, option,
+               said}]; without it, only read
+  --name NAME  name of the person who chose; default git user.name
+  --repo REPO  discover from this directory (symlinks resolved); default: current directory
+  --rev REV    read this repository revision; default: working copy (.)

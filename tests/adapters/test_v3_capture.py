@@ -116,7 +116,7 @@ def test_fresh_capture_review_answer_and_readback(captured_shop: tuple[Path, Cal
     assert "How long should the shop hold an animal?" in review
     assert "Option short:" in review and "Option long:" in review
     assert "parameter/hold.value: 5 -> 3" in review
-    assert "Pending answers: none" in review
+    assert "Postponed answers: none" in review
     stale = displayed_fingerprint(review)
     assert "waiting" in command("check", str(root))
     assert "value: 5" in command("show", "parameter/hold", str(root))

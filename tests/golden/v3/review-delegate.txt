@@ -29,7 +29,7 @@ Local trust: history does not authenticate the speaker.
         obligation: {"kind": "timing", "result": "silence"}
   Question details: {"applies_to": ["flow/launch#steps/spawn"], "area": "shop"}
   Current effective answers: none
-  Pending answers: none
+  Postponed answers: none
   Authority: {"grants": {}, "owner": "owner"}
   Baselines (effective; omitted fields stay unchanged):
     flow/launch#steps/spawn: call -> flow/worker; waits=false

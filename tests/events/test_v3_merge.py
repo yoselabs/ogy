@@ -143,7 +143,7 @@ def test_the_same_field_stays_a_named_fork(tmp_path, case, capsys):
     assert not snapshot.errors
     assert snapshot.forks
     assert run(["check", str(root)]) == 1
-    assert "history fork for" in capsys.readouterr().out
+    assert "clash on" in capsys.readouterr().out
 
 
 def test_a_merged_file_that_dropped_one_change_is_a_fork(tmp_path):
@@ -190,7 +190,7 @@ def test_a_confirmation_the_other_branch_overruled_is_a_fork(tmp_path, case, cap
     assert not load(root).errors
     assert TARGET in load(root).forks
     assert run(["check", str(root)]) == 1
-    assert "history fork for" in capsys.readouterr().out
+    assert "clash on" in capsys.readouterr().out
 
 
 def test_a_confirmation_overruled_on_an_entry_with_history_is_a_fork(tmp_path):

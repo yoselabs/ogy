@@ -1,4 +1,4 @@
-"""The v3 boundary for immutable Git reads, including lazy and batch blob reads."""
+"""The v3 boundary for immutable Git reads: commits, blobs and the state of an operation Git stopped on. Nothing here writes."""
 
 from __future__ import annotations
 
@@ -8,7 +8,17 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from git_porcelain import GitError, MissingRevision, NotRegularFile, RealRepo, Tree, blob_sha, config_get
+from git_porcelain import (
+    GitError,
+    MissingRevision,
+    NotRegularFile,
+    RealRepo,
+    Tree,
+    blob_sha,
+    check_ignore,
+    config_get,
+    ls_files,
+)
 
 from ogy.storage.path_inspection import InspectionError, inspect_path
 
@@ -56,6 +66,98 @@ def configured_user_name(root: Path) -> str | None:
     except GitError as error:
         message = f"Git's user.name could not be read, pass --name: {error}"
         raise ValueError(message) from error
+
+
+def git_state(repository: Path) -> RealRepo:
+    return RealRepo(repository, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1"})
+
+
+def unmerged_paths(repository: Path) -> frozenset[Path]:
+    """The files Git stopped on, whatever operation left them."""
+    return frozenset(repository / name for name in git_state(repository).worktree(repository).unmerged())
+
+
+def stopped_operation(repository: Path) -> str | None:
+    """The Git command that waits to be continued or aborted here: merge, rebase, cherry-pick, revert, or none."""
+    repo = git_state(repository)
+    worktree = repo.worktree(repository)
+    if worktree.rebasing():
+        return "rebase"
+    if worktree.merging():
+        return "merge"
+    for name, operation in (("CHERRY_PICK_HEAD", "cherry-pick"), ("REVERT_HEAD", "revert")):
+        try:
+            repo.commit(name)
+        except MissingRevision:
+            continue
+        return operation
+    return None
+
+
+def one_sided(repository: Path, operation: str, path: Path) -> str | None:
+    """Whether the stopped operation met an entry one side `removed`, or one both sides `created`; else none of the two."""
+    repo = git_state(repository)
+    head = repo.commit("HEAD")
+    heads = {"merge": "MERGE_HEAD", "rebase": "REBASE_HEAD", "cherry-pick": "CHERRY_PICK_HEAD", "revert": "REVERT_HEAD"}
+    other = repo.commit(heads[operation])
+    base = repo.merge_base(head, other) if operation == "merge" else repo.commit(f"{other}^")
+    if operation == "revert":
+        base, other = other, base
+    name = path.relative_to(repository).as_posix()
+    before, ours, theirs = (side is not None and repo.read_regular(side, name) is not None for side in (base, head, other))
+    if before and not (ours and theirs):
+        return "removed"
+    return "created" if not before and ours and theirs else None
+
+
+def takes_away(repository: Path, folder: Path) -> bool:
+    """Whether the index or the working tree lacks a file under `folder` that HEAD holds."""
+    name = folder.relative_to(repository).as_posix()
+    return bool(git_state(repository).run(repository, "diff", "--name-only", "--diff-filter=D", "HEAD", "--", name).out.strip())
+
+
+def index_lock(repository: Path) -> Path | None:
+    """The lock that keeps Git from staging, when some process holds it."""
+    directory = git_state(repository).git_dir(repository)
+    lock = None if directory is None else directory / "index.lock"
+    return lock if lock is not None and inspect_path(lock, follow_symlinks=False) is not None else None
+
+
+def untracked_paths(repository: Path) -> frozenset[Path]:
+    return frozenset(repository / name for name in ls_files(repository, ambient=os.environ, scope="untracked"))
+
+
+def unstaged_paths(repository: Path) -> frozenset[Path]:
+    """The files whose content Git has not staged: edited since the index, or not tracked at all."""
+    repo = git_state(repository)
+    edited = repo.run(repository, "diff", "--name-only", "-z").out.split("\0")
+    return frozenset(repository / name for name in edited if name) | untracked_paths(repository)
+
+
+def unaddable(repository: Path, paths: Sequence[Path]) -> list[Path]:
+    """The paths Git would refuse to add: not tracked, and ignored."""
+    tracked = frozenset(ls_files(repository, ambient=os.environ))
+    names = [path.relative_to(repository).as_posix() for path in paths]
+    return sorted(repository / name for name in check_ignore(repository, [n for n in names if n not in tracked], ambient=os.environ))
+
+
+def event_authors(root: Path) -> dict[str, str]:
+    """Event id -> the Git author of the oldest commit on any branch that added its file; nothing for an uncommitted one.
+    The person to name where an event records none."""
+    repository = containing_repository(root)
+    if repository is None:
+        return {}
+    repo = RealRepo(repository, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1"})
+    folder = (root.resolve() / "history/events").relative_to(repository.resolve()).as_posix()
+    log = repo.try_run(repository, "log", "--all", "--diff-filter=A", "--no-renames", "--format=%x01%an", "--name-only", "--", folder)
+    found: dict[str, str] = {}
+    author = ""
+    for line in log.out.splitlines() if not log.rc else ():
+        if line.startswith("\x01"):
+            author = line.removeprefix("\x01")
+        elif line.endswith(".yml"):
+            found[line.rsplit("/", 1)[-1].removesuffix(".yml")] = author  # newest first, so the oldest commit wins
+    return found
 
 
 @dataclass(frozen=True)

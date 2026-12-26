@@ -4,7 +4,7 @@ import re
 
 import pytest
 from tests.review.test_v3_receipts import persist_snapshot, shop
-from tests.v3_records import command_answer
+from tests.v3_records import command_answer, tomorrow
 
 from ogy.adapters.cli import run
 from ogy.entries.model import Record, Value
@@ -106,7 +106,7 @@ def test_a_conditional_answer_to_the_cited_decision_is_no_change(base, capsys):
     answer(base, capsys, "cause=five", "citer=keep")
     seen = review_cards(load(base), ["decision/cause"]).fingerprint
 
-    conditional = ["answer", str(base), "decision/cause", "three", "--pending", "--seen", seen]
+    conditional = ["answer", str(base), "decision/cause", "three", "--until", tomorrow(), "--seen", seen]
     assert run([*conditional, "--said", "If it holds.", "--by", "owner"]) == 0
 
     assert not rows(checked(base, capsys))

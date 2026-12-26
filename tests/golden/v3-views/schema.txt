@@ -19,7 +19,6 @@ shape Option (required: id):
   label: text
   sets: patches
   delegates: Grant
-  defers: links
   accepts: list:Acceptance
 shape Proposal:
   chose: text?
@@ -92,8 +91,6 @@ example (from tool-library/decision/loan-policy.yml):
         text: The tool has a name.
         reads:
         - term/tool#facts/name
-    defers:
-    - parameter/loan-days
   proposal:
     chose: delegate
     why: The librarian knows demand.

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ogy.effective.assignments import effective_answers, effective_content
+from ogy.effective.assignments import effective_content
 from ogy.effective.links import Finding
 from ogy.entries.model import KINDS, Record, Value, parse_fields
 from ogy.entries.records import thaw_value
@@ -35,7 +35,7 @@ def choice_hints(snapshot: Snapshot, address: str, entry: Record) -> list[Findin
 
 def check_choices(snapshot: Snapshot) -> list[Finding]:
     findings = []
-    responded = {target for answer in effective_answers(snapshot) for target in answer.option.strings("defers")}
+    responded: set[str] = set()
     for address, entry in snapshot.entries.items():
         kind = entry.text("kind")
         if kind not in KINDS:
@@ -52,7 +52,7 @@ def check_choices(snapshot: Snapshot) -> list[Finding]:
         Finding(
             Rule.UNANSWERED_PAIN,
             address,
-            "link a response, proposal or explicit deferral",
+            "link a response or proposal",
             field_path="response",
             snapshot=snapshot.context,
         )

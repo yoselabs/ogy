@@ -10,6 +10,7 @@ from ogy.check.readiness import exact
 from ogy.check.work import decision_work
 from ogy.effective.assignments import answer_states, effective_answers, effective_snapshot, prescriptions
 from ogy.effective.candidates import decision_body
+from ogy.effective.postponement import not_yet_due
 from ogy.entries.field_fills import bind_options
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Record, ShapeError, Value, record_data, same_literal
@@ -199,10 +200,11 @@ def reason_only_change(snapshot: Snapshot, event: Record, target: str, expected_
 
 def review_selection(snapshot: Snapshot, base: ReviewBase | None = None) -> tuple[str, ...]:
     base = base or review_base(snapshot)
+    quiet = not_yet_due(snapshot)
     return tuple(
         address
         for address, entry in sorted(snapshot.entries.items())
-        if entry.text("kind") == "decision" and review_changes(snapshot, address, base)
+        if entry.text("kind") == "decision" and address not in quiet and review_changes(snapshot, address, base)
     )
 
 
@@ -238,7 +240,11 @@ def recorded_choices(snapshot: Snapshot, decisions: tuple[str, ...]) -> list[Val
                 **{key: value for key, value in event.data.items() if key not in {"before", "after", "receipt"}},
                 "id": identity,
                 "status": state_of(identity),
-                "option": record_data(snapshot.history.reviewed_option(event, snapshot.entries)),
+                **(
+                    {"option": record_data(snapshot.history.reviewed_option(event, snapshot.entries))}
+                    if event.child("choice").has("option")
+                    else {}
+                ),
                 "receipt": {"meaning": receipt.value("meaning"), "cards": receipt.value("cards")},
             }
         )

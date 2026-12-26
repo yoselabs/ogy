@@ -173,19 +173,15 @@ def validate_receipt(event: Record, option: Record, *, events: Mapping[str, Reco
     require(decision in identities, "answer decision is outside reviewed cards")
     effects = thaw_value(option.sets())
     expected = fingerprint(record_data(option))
-    require(
-        receipt.child("effects").value(f"{decision}#{choice.text('option')}") == expected, "receipt effect differs from reviewed option"
-    )
+    reviewed = receipt.child("effects").value(f"{decision}#{choice.text('option')}")
+    require(not choice.has("option") or reviewed == expected, "receipt effect differs from reviewed option")
     before = event.child("before").data
     targets = receipt.child("targets").data
     for target in effects if isinstance(effects, dict) else ():
         require(target in targets and target in before, f"receipt missing set target: {target}")
         require((targets[target] is None) == (before[target] is None), f"receipt absence differs from before: {target}")
     for target, ref in before.items():
-        if ref is None and event.child("after").value(target) is None:
-            require(
-                event.text("condition") == "pending" and isinstance(effects, dict) and isinstance(effects.get(target), dict),
-                "invalid pending absence",
-            )
+        if event.text("condition") == "pending" and ref is None and event.child("after").value(target) is None:
+            require(isinstance(effects, dict) and isinstance(effects.get(target), dict), "invalid pending absence")
     delegated = event.text("delegated") if event.has("delegated") else None
     validate_authority(receipt, decision, event.text("by"), delegated, option=option, event=event, events=events)
