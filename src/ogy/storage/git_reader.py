@@ -190,6 +190,30 @@ class RemoteMain:
     branch: str
     reader: RevisionReader
     merged: bool  # HEAD already holds it, so main has nothing this checkout lacks
+    others: bool  # there are more remotes, and they were not asked
+    shallow: bool  # this clone lacks old commits, so a merge needs them fetched first
+
+
+def asked_remote(repo: RealRepo, root: Path, remotes: Sequence[str]) -> str:
+    """The remote the current branch tracks, else the only one there is, else `origin`."""
+    branch = repo.try_run(root, "symbolic-ref", "--quiet", "--short", "HEAD").out.strip()
+    tracked = repo.try_run(root, "config", "--get", f"branch.{branch}.remote").out.strip() if branch else ""
+    remote = tracked if tracked in remotes else remotes[0] if len(remotes) == 1 else "origin"
+    if remote not in remotes:
+        message = "no remote" if not remotes else "several remotes, none tracked and none named origin"
+        raise NoLookError(message)
+    return remote
+
+
+def unprompted(root: Path) -> RealRepo:
+    """A repository whose Git calls never ask a person anything; stored credentials and keys still work."""
+    # An empty GIT_ASKPASS also silences `core.askPass` and SSH_ASKPASS. shelf turns terminal prompts off and, by default,
+    # sets ssh's BatchMode through GIT_SSH_COMMAND, which would hide the user's own `core.sshCommand`: that one is kept.
+    env = {"GIT_NO_REPLACE_OBJECTS": "1", "GIT_ASKPASS": "", "SSH_ASKPASS_REQUIRE": "never", "GCM_INTERACTIVE": "never"}
+    own_ssh = RealRepo(root, ambient=os.environ).try_run(root, "config", "--get", "core.sshCommand").out.strip()
+    if own_ssh and "GIT_SSH_COMMAND" not in os.environ:
+        env["GIT_SSH_COMMAND"] = own_ssh
+    return RealRepo(root, ambient=os.environ, env=env)
 
 
 def remote_main(start: Path) -> RemoteMain:
@@ -198,13 +222,9 @@ def remote_main(start: Path) -> RemoteMain:
     if root is None:
         message = "not in a Git repository"
         raise NoLookError(message)
-    repo = RealRepo(root, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1", "GIT_TERMINAL_PROMPT": "0"})
+    repo = unprompted(root)
     remotes = repo.run(root, "remote").out.split()
-    # Git's own reading: the only remote there is, else the one a clone names.
-    remote = remotes[0] if len(remotes) == 1 else "origin"
-    if remote not in remotes:
-        message = "no remote"
-        raise NoLookError(message)
+    remote = asked_remote(repo, root, remotes)
     try:
         advertised = repo.run(root, "ls-remote", "--symref", "--", remote, "HEAD", timeout=NETWORK_SECONDS).out
         rows = [line.split("\t") for line in advertised.splitlines()]
@@ -224,4 +244,5 @@ def remote_main(start: Path) -> RemoteMain:
         raise NoLookError(message) from error
     reader = RevisionReader.open(tracking, start=root)
     merged = not repo.try_run(root, "merge-base", "--is-ancestor", reader.commit, "HEAD").rc
-    return RemoteMain(remote, branch, reader, merged)
+    shallow = repo.run(root, "rev-parse", "--is-shallow-repository").out.strip() == "true"
+    return RemoteMain(remote, branch, reader, merged, len(remotes) > 1, shallow)

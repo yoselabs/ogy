@@ -9,6 +9,7 @@ import json
 import os
 from typing import TYPE_CHECKING
 
+import any_yaml
 import pytest
 from git_porcelain import run_git
 from tests.conftest import IDENTITY, commit, init_repo
@@ -18,7 +19,8 @@ from tests.v3_records import command_answer, files
 
 from ogy.adapters.cli import run
 from ogy.entries.fingerprints import fingerprint
-from ogy.entries.model import record_data
+from ogy.entries.model import Record, record_data
+from ogy.review.review_cards import review_cards
 from ogy.storage.snapshot import load
 from ogy.storage.storage import read_baseline
 from ogy.write.writer import save_batch
@@ -73,7 +75,7 @@ def test_an_answer_main_already_holds_saves_nothing_and_says_who_answered_what(t
     capsys.readouterr()
     assert command_answer(mine, POLICY, "five") == 3
     said = capsys.readouterr().err
-    assert f"trunk already answered {POLICY}: option three, by owner at " in said
+    assert f"trunk already answered {POLICY}: option three, by ogy-test at " in said
     assert "Three days is enough." in said
     assert "nothing saved; fetch and merge trunk first (git fetch origin && git merge origin/trunk)" in said
     assert files(mine) == before
@@ -129,17 +131,91 @@ def test_without_a_main_to_look_at_ogy_says_so_in_one_line_and_saves(two, tmp_pa
 
 def test_an_answer_main_holds_under_the_decision_new_id_is_found(two, capsys):
     mine, theirs, _ = two
-    baseline = read_baseline(theirs)
-    move: Value = {
-        "members": [{"address": POLICY, "move": {"id": "hold-days"}}],
-        "inspection": {"targets": [{"address": POLICY, "seen": fingerprint(record_data(baseline.snapshot.entries[POLICY]))}]},
-    }
-    assert save_batch(theirs, baseline, move).can_save
+    rename(theirs, "hold-days")
     assert command_answer(theirs, "decision/hold-days", "three") == 0
     publish(theirs)
     capsys.readouterr()
     assert command_answer(mine, POLICY, "five") == 3
     assert "trunk already answered decision/hold-days: option three" in capsys.readouterr().err
+
+
+def rename(root: Path, new: str) -> None:
+    baseline = read_baseline(root)
+    move: Value = {
+        "members": [{"address": POLICY, "move": {"id": new}}],
+        "inspection": {"targets": [{"address": POLICY, "seen": fingerprint(record_data(baseline.snapshot.entries[POLICY]))}]},
+    }
+    assert save_batch(root, baseline, move).can_save
+
+
+def test_an_answer_main_holds_under_another_new_id_than_ours_is_found(two, capsys):
+    mine, theirs, _ = two
+    rename(theirs, "hold-days")
+    assert command_answer(theirs, "decision/hold-days", "three") == 0
+    publish(theirs)
+    rename(mine, "hold-time")
+    capsys.readouterr()
+    assert command_answer(mine, "decision/hold-time", "five") == 3
+    assert "trunk already answered decision/hold-days: option three" in capsys.readouterr().err
+
+
+def test_several_remotes_ask_the_tracked_one_and_say_which(two, tmp_path, capsys):
+    mine, _, _ = two
+    git(mine.parent, "remote", "rename", "origin", "shared")
+    git(mine.parent, "remote", "add", "origin", str(tmp_path / "gone.git"))
+    assert command_answer(mine, POLICY, "three") == 0
+    assert "looked at shared/trunk; other remotes were not checked\n" in capsys.readouterr().out
+
+
+def test_a_base_folder_main_does_not_have_is_said(two, capsys):
+    mine = two[0]
+    moved = mine.parent / "kb/entries"
+    moved.parent.mkdir()
+    mine.rename(moved)
+    commit(mine.parent, "moved")
+    assert command_answer(moved, POLICY, "three") == 0
+    assert "could not look at main: trunk has no folder kb/entries; only this copy was checked\n" in capsys.readouterr().out
+
+
+def test_a_damaged_event_on_main_is_named(two, capsys):
+    mine, theirs, _ = two
+    (theirs / "history/events").mkdir(parents=True, exist_ok=True)
+    (theirs / "history/events/broken.yml").write_text("- not an event\n")
+    publish(theirs)
+    capsys.readouterr()
+    assert command_answer(mine, POLICY, "three") == 0
+    output = capsys.readouterr().out
+    assert "could not look at main: damaged file on trunk: entries/history/events/broken.yml; only this copy" in output
+
+
+def test_a_shallow_clone_is_told_to_fetch_its_history_first(two, tmp_path, capsys):
+    _, theirs, remote = two
+    git(tmp_path, "clone", "-q", "--depth", "1", f"file://{remote}", str(tmp_path / "shallow"))
+    assert command_answer(theirs, POLICY, "three") == 0
+    publish(theirs)
+    capsys.readouterr()
+    assert command_answer(tmp_path / "shallow/entries", POLICY, "five") == 3
+    assert "(git fetch --unshallow origin && git fetch origin && git merge origin/trunk)" in capsys.readouterr().err
+
+
+def test_a_file_of_answers_saves_none_when_main_holds_one_of_them(two, tmp_path, capsys):
+    mine, theirs, _ = two
+    other = "decision/other"
+    record = Record({"kind": "decision", "id": "other", "area": "shop", "says": "Another question?", "options": [{"id": "yes"}]})
+    any_yaml.replace(mine / f"{other}.yml", record_data(record))
+    commit(mine.parent, "other")
+    git(mine.parent, "push", "-q", "origin", "trunk")
+    git(theirs.parent, "pull", "-q")
+    assert command_answer(theirs, other, "yes") == 0
+    publish(theirs)
+    batch = tmp_path / "answers.json"
+    batch.write_text(json.dumps([{"decision": POLICY, "option": "three"}, {"decision": other, "option": "yes"}]))
+    seen = review_cards(load(mine), [POLICY, other]).fingerprint
+    before = files(mine)
+    capsys.readouterr()
+    assert run(["answer", str(mine), "--file", str(batch), "--seen", seen, "--said", "Both.", "--by", "owner"]) == 3
+    assert f"trunk already answered {other}: option yes" in capsys.readouterr().err
+    assert files(mine) == before
 
 
 def test_put_names_a_similar_question_that_only_main_has(two, tmp_path, capsys):
@@ -163,6 +239,13 @@ def test_put_names_a_similar_question_that_only_main_has(two, tmp_path, capsys):
     assert "similar to decision/shared: decision/shared on trunk (100% of the question's main words); say whether" in output
     assert "similar to decision/shared: decision/waiting on trunk (100% of the question's main words)" in output
     assert load(mine).entries["decision/shared"].text("says") == question
+
+    assert create(theirs, "taken") == 0
+    publish(theirs)
+    capsys.readouterr()
+    question = "Which colour is the sign?"
+    assert create(mine, "taken") == 0
+    assert "trunk already uses decision/taken for another question: How long" in capsys.readouterr().out
 
     git(mine.parent, "remote", "remove", "origin")
     assert create(mine, "later") == 0
