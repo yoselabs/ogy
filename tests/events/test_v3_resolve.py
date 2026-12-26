@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from shutil import copytree
+from typing import cast
 
 import any_yaml
 import pytest
@@ -18,7 +19,7 @@ from tests.write.test_v3_writer import contents
 from ogy.adapters.cli import run
 from ogy.check.checks import check
 from ogy.effective.assignments import answer_states, effective_answers, prescriptions
-from ogy.entries.model import literal_data, record_data
+from ogy.entries.model import Value, literal_data, record_data
 from ogy.entries.rules import Rule
 from ogy.events.history_events import new_event
 from ogy.show.show_readback import readback_view
@@ -81,13 +82,15 @@ def test_reading_writes_nothing_and_the_command_settles_from_a_file(tmp_path, ca
     assert "ogy resolve <directory>" in capsys.readouterr().out
     saved = contents(root)
     assert run(["resolve", str(root)]) in {0, 1}
-    shown = any_yaml.load_plain(capsys.readouterr().out.split("Nobody disagrees")[0].split("\n", 2)[2])
+    printed = any_yaml.load_plain(capsys.readouterr().out.split("Nobody disagrees")[0].split("\n", 2)[2])
+    shown = cast("dict[str, str]", printed)
+    listed = cast("dict[str, list[dict[str, str]]]", printed)["choices"]
     assert contents(root) == saved
     request = {
         "seen": shown["fingerprint"],
         "by": "owner",
         "where": "test",
-        "choices": [{"choice": item["id"], "option": "a", "said": "The first."} for item in shown["choices"] if "when" not in item],
+        "choices": [{"choice": item["id"], "option": "a", "said": "The first."} for item in listed if "when" not in item],
     }
     file = tmp_path / "choices.json"
     any_yaml.replace(file, request)
@@ -178,7 +181,7 @@ def kept_line(root, keep_first: bool):
         "resolve": {"targets": [TARGET], "tips": tips, "keep": keep, "seen": "shown", "discarded": [lost]},
         "said": "Keep that line.",
     }
-    identity, event = new_event(data)
+    identity, event = new_event(cast("dict[str, Value]", data))
     any_yaml.replace(root / "history" / "events" / f"{identity}.yml", literal_data(record_data(event)))
     return lost, snapshot.history.resolve(TARGET, ref, snapshot.entries)
 

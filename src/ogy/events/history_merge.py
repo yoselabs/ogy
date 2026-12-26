@@ -119,7 +119,7 @@ def version(ledger: Ledger, key: str, target: str, side: str) -> Value:
     return ledger.version(key, target, side)
 
 
-def origin_of(ledger: Ledger, lines: Mapping[str, set[str]]) -> str | None:
+def origin_of(ledger: Ledger, lines: Mapping[str, frozenset[str]]) -> str | None:
     """The version every side started from: the latest event all of `lines` follow, or the one before they part. A resolve is
     added up again from what it saw, never taken at its word; an older one kept a whole line and starts the sum itself."""
 

@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Mapping
 from itertools import product
 from shutil import copytree
+from typing import TYPE_CHECKING, cast
 
 from git_porcelain import run_git
 from tests.conftest import commit
@@ -19,6 +21,9 @@ from ogy.storage.snapshot import load
 from ogy.storage.storage import read_baseline
 from ogy.write.resolve import open_clash, resolve_clash
 from ogy.write.writer import save_batch
+
+if TYPE_CHECKING:
+    from ogy.entries.model import Value
 
 BEFORE = "as before"
 
@@ -66,7 +71,7 @@ def settle(root, picks: dict[str, str], *, seen=None, by="owner"):
         "where": "test",
         "choices": [{"choice": name, "option": option, "said": f"{option}, as said."} for name, option in picks.items()],
     }
-    return resolve_clash(root, request)[0]
+    return resolve_clash(root, cast("Value", request))[0]
 
 
 def picked(found, wants: dict) -> dict[str, str]:
@@ -101,7 +106,7 @@ def answered(root) -> set[tuple[str, str]]:
 def field(root, address: str, path: str):
     value = load(root).entries[address].data
     for name in path.split("."):
-        value = value.get(name) if isinstance(value, dict) or hasattr(value, "get") else None
+        value = value.get(name) if isinstance(value, Mapping) else None
     return value
 
 

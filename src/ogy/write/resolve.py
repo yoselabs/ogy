@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Record, literal_data, record_data, same_literal
@@ -61,7 +61,10 @@ def require_owner(request: Value) -> tuple[str, str, dict[str, Pick]]:
 
 def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: Path | None) -> BatchPreview:
     targets = set(settlement.results)
-    entries = {**current.entries, **{name: Record(value, readonly=True) for name, value in settlement.results.items()}}
+    entries = {
+        **current.entries,
+        **{name: Record(cast("dict[str, Value]", value), readonly=True) for name, value in settlement.results.items()},
+    }
     history = current.history
     if settlement.data is not None:
         identity, event = new_event(settlement.data)

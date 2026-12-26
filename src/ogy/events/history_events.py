@@ -192,7 +192,8 @@ def read_choice(choice: Value, before: dict[str, Value]) -> None:
         events = option.get("events") if isinstance(option, dict) else None
         require(isinstance(events, list) and all(isinstance(key, str) and event_key(key) for key in events), "a resolve option has events")
     require(
-        sum(isinstance(option, dict) and option.get("id") == choice["chosen"] for option in options if isinstance(options, list)) == 1,
+        sum(isinstance(option, dict) and option.get("id") == choice["chosen"] for option in (options if isinstance(options, list) else []))
+        == 1,
         "a resolve chooses one of the options shown",
     )
 

@@ -4,7 +4,7 @@ are written as the sum of every change in force, whichever side Git kept."""
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from ogy.entries.fields import prescribed_fields
 from ogy.entries.fingerprints import fingerprint
@@ -94,15 +94,24 @@ def read_clash(ledger: Ledger, entries: Mapping[str, Record], forked: Collection
     for target in targets:
         require_recorded(ledger, entries, target)
     seen = fingerprint(
-        [
-            "resolve",
-            {target: heads(ledger, target) for target in targets},
-            {target: record_data(entries[target]) for target in targets if target in entries},
+        cast(
+            "Value",
             [
-                [choice.id, choice.target, list(choice.path), [[name, shown(option)] for name, option in choice.options], list(choice.when)]
-                for choice in choices
+                "resolve",
+                {target: heads(ledger, target) for target in targets},
+                {target: record_data(entries[target]) for target in targets if target in entries},
+                [
+                    [
+                        choice.id,
+                        choice.target,
+                        list(choice.path),
+                        [[name, shown(option)] for name, option in choice.options],
+                        list(choice.when),
+                    ]
+                    for choice in choices
+                ],
             ],
-        ]
+        )
     )
     return Clash(ledger, targets, tuple(choices), seen)
 

@@ -376,7 +376,10 @@ def validate_area_members(event: Record, option: Record, history: History, entri
 def validate_retirements(history: History, entries: dict[str, Record], index: HistoryIndex, closure: dict[str, set[str]]) -> None:
     retirements: dict[tuple[str, str], set[str]] = {}
     presence: dict[tuple[str, str], set[tuple[str, bool]]] = {}
-    images = lambda address, ref: history.resolve(address, ref, entries)  # noqa: E731
+
+    def images(address: str, ref: str) -> dict[str, Value]:
+        return history.resolve(address, ref, entries)
+
     back, revived = restored(history.events, history.set_aside, images), put_back(history.events, images)
     for key, event in index.events.items():
         if event.record.text("condition") == "pending":

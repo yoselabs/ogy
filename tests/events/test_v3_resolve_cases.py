@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 import pytest
 from tests.conftest import commit, init_repo
 from tests.events.settling import (
@@ -237,7 +239,11 @@ def test_a_part_removed_against_the_same_part_patched_ends_by_any_and_keeps_the_
     take(root, {question: chosen})
     assert load(root).entries[TERM].strings("avoid") == ["lock"]
     until = load(root).entries[TERM].child("facts").data.get("until")
-    assert (until is None) if kept == "removed" else until["says"] == ("The final day." if kept == "patched" else "Last day.")
+    assert (
+        (until is None)
+        if kept == "removed"
+        else cast("dict[str, str]", until)["says"] == ("The final day." if kept == "patched" else "Last day.")
+    )
 
 
 @pytest.mark.parametrize("kept", ["One.", "Other."])
@@ -267,7 +273,7 @@ def test_a_merged_version_rewritten_by_a_third_person_is_asked_on_that_field_alo
     assert set(offers(root)) == {"term/reservation facts.until.says"}
     every_path_settles(shop, capsys)
     take(root, {"term/reservation facts.until.says": "J."})
-    assert (field(root, TERM, "says"), load(root).entries[TERM].child("facts").data["until"]["says"]) == ("One.", "J.")
+    assert (field(root, TERM, "says"), field(root, TERM, "facts.until.says")) == ("One.", "J.")
 
 
 @BOTH
@@ -284,7 +290,8 @@ def test_an_option_removed_against_the_answer_that_chose_it_ends_by_either(shop,
     value = next(v for v in found[question] if v != BEFORE and (len(v) == 2) == (kept == "removed"))
     wants = {question: value} | {name: BEFORE for name in found if name != question}
     take(root, wants)
-    assert len(record_data(load(root).entries["decision/v-term"])["options"]) == (len(two) if kept == "removed" else 3)
+    offered = record_data(load(root).entries["decision/v-term"])["options"]
+    assert len(cast("list", offered)) == (len(two) if kept == "removed" else 3)
     assert answered(root) == (set() if kept == "removed" else {("decision/v-term", "c")})
 
 

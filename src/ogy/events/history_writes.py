@@ -176,7 +176,7 @@ def resolve_writes(ledger: Ledger, key: str, target: str) -> list[Write]:
     if legacy(event):
         keep = event.child("resolve").text("keep")
         gone = event.child("resolve").strings("discarded")
-        return [Write(key, path, value, originals=(keep,), settlement=gone) for path, value in assignments(ledger, key, target)]
+        return [Write(key, path, value, originals=(keep,), settlement=tuple(gone)) for path, value in assignments(ledger, key, target)]
     result = []
     for choice in choices_of(event):
         if choice.text("target") == target:
@@ -186,7 +186,7 @@ def resolve_writes(ledger: Ledger, key: str, target: str) -> list[Write]:
                     key,
                     field_path(choice),
                     option_value(option),
-                    originals=option.strings("events"),
+                    originals=tuple(option.strings("events")),
                     settlement=("settled", *choice.strings("set_aside")),
                 )
             )

@@ -205,7 +205,8 @@ def obstacle(ledger: Ledger, choice: Choice, option: Option, aside: frozenset[st
 
 
 def offered(ledger: Ledger, choice: Choice, aside: frozenset[str]) -> Choice:
-    kept, withheld = [], []
+    kept: list[Option] = []
+    withheld: list[str] = []
     for _, option in choice.options:
         reason = obstacle(ledger, choice, option, aside)
         if reason:
