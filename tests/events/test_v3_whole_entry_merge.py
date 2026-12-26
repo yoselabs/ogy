@@ -68,7 +68,7 @@ def resolved(repo, picks, story):
     assert not after.errors and not after.forks, f"{story}: {picks}: {[error.text for error in after.errors]} {dict(after.forks)}"
     for choice in found.choices:
         if not choice.path and choice.id in picks and choice.target.startswith("term/"):
-            removed = is_missing(choice.option(picks[choice.id]).value)
+            removed = is_missing(dict(choice.options)[picks[choice.id]].value)
             assert (choice.target not in after.entries) == removed, f"{story}: {picks}: {choice.target} against the choice"
     cards = [answer.decision for answer in effective_answers(after)]
     assert len(cards) == len(set(cards)), f"{story}: {picks}: two answers to one card"
