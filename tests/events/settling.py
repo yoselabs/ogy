@@ -42,16 +42,16 @@ def described(option):
 
 def offers(root) -> dict[str, list]:
     """Each open question with the options it shows."""
-    return {key(choice): [described(option) for _, option in choice.options] for choice in clash(root).choices}
+    return {key(choice): [described(option) for _, option in choice.options] for choice in clash(root).choices if not choice.tied}
 
 
 def paths(found) -> list[dict[str, str]]:
     """Every complete set of picks a reading offers."""
-    primary = [choice for choice in found.choices if not choice.when]
+    primary = [choice for choice in found.choices if not choice.when and not choice.tied]
     result = []
     for first in product(*(choice.options for choice in primary)):
         chosen = {choice.id: name for choice, (name, _) in zip(primary, first, strict=True)}
-        later = [choice for choice in active(list(found.choices), chosen) if choice.when]
+        later = [choice for choice in active(list(found.choices), chosen) if choice.when and not choice.tied]
         result.extend(
             chosen | {choice.id: name for choice, (name, _) in zip(later, second, strict=True)}
             for second in product(*(choice.options for choice in later))
@@ -73,6 +73,8 @@ def picked(found, wants: dict) -> dict[str, str]:
     """The picks that choose what `wants` names, one entry per question asked."""
     chosen: dict[str, str] = {}
     for choice in found.choices:
+        if choice.tied:
+            continue
         if choice.when and not any(chosen.get(name) == option for name, option in choice.when):
             continue
         assert key(choice) in wants, f"unexpected question {key(choice)}: {[described(o) for _, o in choice.options]}"

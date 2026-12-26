@@ -62,7 +62,7 @@ def assigned(value: Value, path: Path, new: Value) -> Value:
         value = {}
     child = assigned(value.get(head, Unresolved.MISSING), rest, new)
     result = dict(value)
-    if is_missing(child):
+    if is_missing(child) or (is_missing(new) and child == {}):  # the last member taken away takes its mapping along
         result.pop(head, None)
     else:
         result[head] = child
@@ -227,6 +227,21 @@ def read_writes(ledger: Ledger, key: str, target: str) -> list[Write]:
         if option in option_ids(options):
             result.append(Write(key, OPTIONS, options, changed=False, originals=(key,), needs=option))
     return result
+
+
+def restated(ledger: Ledger, writes: list[Write]) -> list[Write]:
+    """A confirmation of a value an earlier event changed carries that change: against what was made apart it counts as one."""
+    changes = [write for write in writes if write.changed]
+    return [
+        write._replace(changed=True)
+        if not write.changed
+        and any(
+            other.event in ledger.ancestors[write.event] and other.path == write.path and same_literal(other.value, write.value)
+            for other in changes
+        )
+        else write
+        for write in writes
+    ]
 
 
 def covered(ledger: Ledger, write: Write, writes: Collection[Write]) -> bool:

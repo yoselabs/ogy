@@ -108,7 +108,7 @@ def read_clash(ledger: Ledger, entries: Mapping[str, Record], forked: Collection
 
 
 def chosen_questions(clash: Clash, picks: Mapping[str, Pick]) -> list[Choice]:
-    asked = active(list(clash.choices), {name: pick.option for name, pick in picks.items()})
+    asked = active([choice for choice in clash.choices if not choice.tied], {name: pick.option for name, pick in picks.items()})
     ids = {choice.id for choice in asked}
     missing, extra = sorted(ids - picks.keys()), sorted(picks.keys() - ids)
     require(not missing, f"choice {', '.join(missing)} is missing: every open question is settled at once; nothing was changed")
@@ -120,6 +120,16 @@ def chosen_questions(clash: Clash, picks: Mapping[str, Pick]) -> list[Choice]:
         name = picks[choice.id].option
         require(choice.option(name) is not None, f"choice {choice.id} has no option {name}: {', '.join(key for key, _ in choice.options)}")
     return asked
+
+
+def following_picks(clash: Clash, picks: Mapping[str, Pick]) -> dict[str, Pick]:
+    """The picks with those of the fields that follow an answer, each in the words said for that answer."""
+    result = dict(picks)
+    for choice in clash.choices:
+        for card, name, own in choice.tied:
+            if picks[card].option == name:
+                result[choice.id] = Pick(own, picks[card].said)
+    return result
 
 
 def record_of(choice: Choice, pick: Pick) -> dict[str, Value]:
@@ -189,7 +199,9 @@ def settle(clash: Clash, entries: Mapping[str, Record], picks: Mapping[str, Pick
     """The event and files for a complete set of picks, or the reason they cannot be taken; nothing is written here."""
     asked = chosen_questions(clash, picks)
     if asked:
-        records: list[Value] = [record_of(choice, picks[choice.id]) for choice in asked]
+        every = following_picks(clash, picks)
+        tied = [choice for choice in clash.choices if choice.tied]
+        records: list[Value] = [record_of(choice, every[choice.id]) for choice in [*asked, *tied]]
         said = "; ".join(picks[choice.id].said for choice in asked)
         data, results = event_data(clash, entries, records, list(clash.targets), where=where, said=said)
         return Settlement(data, results)

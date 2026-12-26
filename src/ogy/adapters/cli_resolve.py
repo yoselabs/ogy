@@ -71,7 +71,30 @@ def who(snapshot: Snapshot, key: str) -> str:
     return f"{event.text('by')} in {event.text('where')}, {event.text('at')[:10]}, {event.text('operation')}{said}"
 
 
-def option_view(snapshot: Snapshot, choice: Choice, name: str, option: Option) -> dict[str, Value]:
+def effects(clash: Clash, choice: Choice, name: str, option: Option) -> list[str]:
+    """What picking this answer does to the fields that follow it, and what else it takes to count."""
+    lines = [
+        f"sets {field.target} {'.'.join(field.path)} to {text(option_of.value)}"
+        for field in clash.choices
+        for card, picked, own in field.tied
+        if (card, picked) == (choice.id, name) and (option_of := field.option(own)) is not None
+    ]
+    if choice.path != CARD:
+        return lines
+    for field in clash.choices:
+        if field.tied or field.path == CARD:
+            continue
+        for key in option.events:
+            held = clash.ledger.held(key, field.target)
+            lines += [
+                f"counts only if choice {field.id} keeps {text(value)}"
+                for path, value in sorted(held.items())
+                if path[: len(field.path)] == field.path
+            ]
+    return lines
+
+
+def option_view(snapshot: Snapshot, clash: Clash, choice: Choice, name: str, option: Option) -> dict[str, Value]:
     dropped = [key for key in option.set_aside if is_answer(snapshot.history.events[key]) and key not in snapshot.history.set_aside]
     view: dict[str, Value] = {
         "id": name,
@@ -79,8 +102,10 @@ def option_view(snapshot: Snapshot, choice: Choice, name: str, option: Option) -
         "value": shown_value(option.value),
         "who": [who(snapshot, key) for key in option.events],
     }
-    if dropped:
-        view["follows"] = [f"sets aside {answer_words(snapshot, key)}; that question opens again" for key in dropped]
+    follows = effects(clash, choice, name, option)
+    follows += [f"sets aside {answer_words(snapshot, key)}; that question opens again" for key in dropped]
+    if follows:
+        view["follows"] = list(follows)
     return view
 
 
@@ -110,10 +135,12 @@ def stands(clash: Clash, snapshot: Snapshot) -> list[str]:
 def view(snapshot: Snapshot, clash: Clash) -> dict[str, Value]:
     choices: list[Value] = []
     for choice in clash.choices:
+        if choice.tied:
+            continue
         item: dict[str, Value] = {
             "id": choice.id,
             "asks": asks(snapshot, choice),
-            "options": [option_view(snapshot, choice, name, option) for name, option in choice.options],
+            "options": [option_view(snapshot, clash, choice, name, option) for name, option in choice.options],
         }
         if choice.when:
             item["when"] = [{name: option} for name, option in choice.when]

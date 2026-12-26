@@ -22,7 +22,7 @@ from ogy.events.base_validation import validate_bases
 from ogy.events.history_chain import head, validate_chains
 from ogy.events.history_events import content_key, read_event, references, require
 from ogy.events.history_keys import HISTORY_GROUPS
-from ogy.events.history_merge import merged_heads, merged_lines, validate_order
+from ogy.events.history_merge import mark_lagging, merged_heads, merged_lines, validate_order
 from ogy.events.history_moves import followed, rewritten_content
 from ogy.events.history_writes import Ledger
 from ogy.events.receipt_records import reviewed_area_members, validate_receipt
@@ -346,6 +346,8 @@ def validate_history(history: History, entries: dict[str, Record], *, forks: dic
 
     validate_order(ledger, index.participants, forks=forks)
     validate_chains(history.events, closure, merged, forks=forks)
+    if forks is not None:
+        mark_lagging(ledger, {target: record_data(entries[target]) for target in index.participants if target in entries}, forks)
     validate_resolves(history.events, ledger.ancestors)
     validate_bases(ledger, entries, history.resolve)
     validate_retirements(history, entries, index, closure)

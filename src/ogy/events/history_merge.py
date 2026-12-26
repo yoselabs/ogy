@@ -32,6 +32,7 @@ from ogy.events.history_writes import (
     legacy,
     overlap,
     related,
+    restated,
 )
 from ogy.events.set_aside import set_aside
 
@@ -74,7 +75,8 @@ def aside_within(ledger: Ledger, keys: Collection[str]) -> frozenset[str]:
 
 def competing(ledger: Ledger, target: str, keys: Collection[str]) -> list[list[Write]]:
     """The groups of changes among `keys` that never saw each other and share a field: one question each."""
-    writes = [write for key in sorted(set(keys) & touching(ledger, target)) for write in event_writes(ledger, key, target)]
+    found = [write for key in sorted(set(keys) & touching(ledger, target)) for write in event_writes(ledger, key, target)]
+    writes = restated(ledger, found)
     aside = aside_within(ledger, ledger.events.keys())  # a settlement need not touch the entry to have dropped an answer
     live = [
         write
@@ -158,7 +160,11 @@ def settled_base(ledger: Ledger, key: str, target: str, base: Value) -> Value:
             base = assigned(base, path, value)
             continue
         everyone = [name for item in choice.records("shown") for name in item.strings("events")]
-        found = fold(ledger, target, common_to(ledger, everyone) - set(choice.strings("set_aside")))
+        standing = common_to(ledger, everyone) - set(choice.strings("set_aside"))
+        if not holders and not any(name not in aside and holds(ledger, name, target, path) for name in standing):
+            base = assigned(base, path, value)  # "as before", held by no answer in force: it is the entry's own content
+            continue
+        found = fold(ledger, target, standing)
         base = assigned(base, path, value if found is None else at(found.base, path))
     return base
 
@@ -272,6 +278,28 @@ def validate_order(ledger: Ledger, participants: Mapping[str, set[str]], *, fork
             require(forks is not None, f"history conflict: fork for {target}: {', '.join(sorted(clashing))} need the owner's choice")
             if forks is not None:
                 forks[target] = tuple(sorted({*forks.get(target, ()), *clashing}))
+
+
+def lagging(ledger: Ledger, target: str, live: Value) -> tuple[str, ...]:
+    """The last events of a settled entry whose file holds an earlier version than their sum, else none. Git keeps a branch's
+    file where a settlement put the old value back, and only the sum says so."""
+    keys = touching(ledger, target)
+    if not any(ledger.events[key].text("operation") == "resolve" and not legacy(ledger.events[key]) for key in keys):
+        return ()
+    found = merged_lines(ledger, target, keys)
+    if found is None or is_missing(found.image) or is_missing(live) or same_literal(found.image, live):
+        return ()
+    refs = {ledger.events[key].child(side).value(target) for key in keys for side in ("before", "after")}
+    if not any(isinstance(ref, str) and same_literal(ledger.images(target, ref), live) for ref in refs):
+        return ()  # no version at all: a hand edit, refused where it is written over
+    return tuple(sorted(key for key in keys if not any(key != other and key in ledger.ancestors[other] for other in keys)))
+
+
+def mark_lagging(ledger: Ledger, live: Mapping[str, Value], forks: dict[str, tuple[str, ...]]) -> None:
+    """A settled entry whose file lags is open like a fork: nothing is written on it until `resolve` writes the sum."""
+    for target, image in sorted(live.items()):
+        if target not in forks and (last := lagging(ledger, target, image)):
+            forks[target] = last
 
 
 def any_change(ledger: Ledger, target: str, keys: tuple[str, str]) -> bool:

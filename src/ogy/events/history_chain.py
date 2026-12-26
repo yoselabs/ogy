@@ -103,7 +103,7 @@ def loose_observations(events: Mapping[str, Record], target: str) -> set[str]:
         for key, event in events.items()
         if target in event.child("before").data
         and target not in event.child("base").data
-        and observation(event, target)
+        and (observation(event, target) or event.text("operation") == "resolve")  # a settlement that gave the entry no base
         and event.child("before").value(target) in started
     }
     return hanging | unbased

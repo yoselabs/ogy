@@ -26,11 +26,6 @@ from ogy.storage.snapshot import load
 
 DECISION = "decision/policy"
 CARD = "decision/policy#answer"
-AVOID = "term/animal avoid"  # both options of the "heads" base set it alike: one value, still a question
-
-
-def heads(option):
-    return {CARD: option, AVOID: BEFORE if option == BEFORE else ["beast"]}
 
 
 def answers(root):
@@ -46,9 +41,9 @@ def test_two_answers_to_one_card_end_by_either_or_neither_and_the_writes_resume(
     root = merged_fork(tmp_path, "heads")
     before = load(root)
     found = offers(root)
+    assert list(found) == [CARD]  # the field both options set alike follows the answer picked
     assert sorted(found[CARD]) == sorted(["omit", "apply", BEFORE])
-    assert found[AVOID] == [["beast"], BEFORE]
-    after = take(root, heads(kept))
+    after = take(root, {CARD: kept})
     assert set(before.history.stored_events) < set(after.history.stored_events)  # what was dropped stays stored
     assert answers(root) == ([] if kept == BEFORE else [kept])
     state = answer_states(after)
@@ -63,7 +58,7 @@ def test_two_answers_to_one_card_end_by_either_or_neither_and_the_writes_resume(
 def test_the_event_records_each_question_what_was_shown_and_what_was_chosen(tmp_path):
     root = merged_fork(tmp_path, "heads")
     found = clash(root)
-    take(root, heads("apply"))
+    take(root, {CARD: "apply"})
     [event] = resolves(root)
     assert event.text("by") == "owner" and event.text("where") == "test" and event.text("said")
     claim = event.child("resolve")
@@ -110,9 +105,9 @@ def test_two_settlements_made_apart_that_chose_alike_are_no_clash_and_unlike_one
     alike, unlike = tmp_path / "alike" / "entries", tmp_path / "unlike" / "entries"
     copytree(root, alike)
     copytree(root, unlike)
-    take(root, heads("apply"))
-    take(alike, heads("apply"))
-    take(unlike, heads("omit"))
+    take(root, {CARD: "apply"})
+    take(alike, {CARD: "apply"})
+    take(unlike, {CARD: "omit"})
     other = tmp_path / "other" / "entries"
     copytree(root, other)
     copytree(alike / "history", other / "history", dirs_exist_ok=True)

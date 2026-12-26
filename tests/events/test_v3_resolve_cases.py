@@ -151,10 +151,10 @@ def test_two_settlements_of_one_clash_made_apart_are_asked_again(shop, kept, cap
     take(root, {"decision/hold-policy#answer": "short", VALUE: 3})
     commit(shop, "settled short")
     merge(shop, "mine", "other")
-    assert set(offers(root)) == {"decision/hold-policy#answer", VALUE}
+    assert list(offers(root)) == ["decision/hold-policy#answer"]  # one question: the value follows the answer
     every_path_settles(shop, capsys)
     name = "short" if kept == 3 else "long"
-    take(root, {"decision/hold-policy#answer": name, VALUE: kept})
+    take(root, {"decision/hold-policy#answer": name})
     assert field(root, HOLD, "value") == kept
     assert answered(root) == {("decision/hold-policy", name)}
 
@@ -289,9 +289,10 @@ def test_an_option_removed_against_the_answer_that_chose_it_ends_by_either(shop,
 
 @pytest.mark.parametrize("by", ["agent", None])
 def test_only_the_owner_resolves_and_a_stale_or_partial_file_changes_nothing(shop, by):
-    root = sides(shop, [says("hold-policy", "short")], [says("hold-policy", "long")])
+    unit = [patch({"unit": "nights"})], [patch({"unit": "weeks"})]
+    root = sides(shop, [says("hold-policy", "short"), *unit[0]], [says("hold-policy", "long"), *unit[1]])
     found = clash(root)
-    ids = [choice.id for choice in found.choices if not choice.when]
+    ids = [choice.id for choice in found.choices if not choice.when and not choice.tied]
     full = dict.fromkeys(ids, "a")
     saved = contents(root)
     refusals = [
@@ -352,3 +353,50 @@ def test_a_pending_answer_and_a_counting_one_made_apart_are_one_question_about_t
     sides(shop, [waiting], [says("deposit", "no")], take_side=take_side)
     assert list(offers(shop / "entries")) == ["decision/deposit#answer"]
     every_path_settles(shop, capsys)
+
+
+@BOTH
+@pytest.mark.parametrize("name", ["short", "long", BEFORE])
+def test_rival_answers_to_one_card_that_set_one_field_are_one_question(shop, take_side, name, capsys):
+    """Contradictory picks cannot be sent: the field follows the answer, and goes back with neither."""
+    root = sides(shop, [says("hold-policy", "short")], [says("hold-policy", "long")], take_side=take_side)
+    assert list(offers(root)) == ["decision/hold-policy#answer"]
+    assert run(["resolve", str(root)]) == 1
+    assert "sets parameter/hold value to 3" in capsys.readouterr().out
+    assert every_path_settles(shop, capsys) == 3
+    after = take(root, {"decision/hold-policy#answer": name})
+    assert after.entries[HOLD].data["value"] == {"short": 3, "long": 7, BEFORE: 5}[name]
+
+
+def test_an_answer_another_change_can_rule_out_says_what_it_takes_to_count(shop, capsys):
+    branch(shop, "alice", says("hold-policy", "short"))
+    branch(shop, "bob", says("hold-policy", "long"))
+    branch(shop, "carol", says("v-set", "c"))  # another card on the same value: the value is its own question
+    merge(shop, "alice", "bob", "carol")
+    root = shop / "entries"
+    assert list(offers(root)) == ["decision/hold-policy#answer", VALUE]
+    assert run(["resolve", str(root)]) == 1
+    assert "counts only if choice 2 keeps 3" in capsys.readouterr().out
+    every_path_settles(shop, capsys)
+
+
+def test_as_before_is_what_all_changes_last_had_and_a_superseded_change_goes_with_its_side(shop, capsys):
+    root = sides(shop, [patch({"value": 7}), patch({"value": 9})], [patch({"value": 8})])
+    assert offers(root) == {VALUE: [9, 8, BEFORE]} or offers(root) == {VALUE: [8, 9, BEFORE]}
+    assert every_path_settles(shop, capsys) == 3
+    after = take(root, {VALUE: BEFORE})
+    assert after.entries[HOLD].data["value"] == 5
+
+
+def test_patches_of_a_removed_part_that_dispute_each_other_are_each_a_way_it_stays(shop, capsys):
+    """One flat question: removed, the part as either patch leaves it with what nobody disputes, or as before."""
+    said = lambda words: patch({"facts": {"until": {"says": words}}}, TERM)  # noqa: E731
+    branch(shop, "alice", patch({"facts": {"until": None}}, TERM))
+    branch(shop, "bob", said("Bob's day."))
+    branch(shop, "carol", said("Carol's day."))
+    merge(shop, "alice", "bob", "carol")
+    root = shop / "entries"
+    [(question, values)] = offers(root).items()
+    assert question in {"term/reservation facts.until", "term/reservation facts.until.says"}
+    assert len(values) == 4
+    assert every_path_settles(shop, capsys) == 4
