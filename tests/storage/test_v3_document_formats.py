@@ -52,26 +52,26 @@ class Kept(dict):
 def test_a_changed_byte_or_stamp_is_another_key_and_a_refusal_is_not_remembered(monkeypatch):
     memo = Kept()
     files = {"entries/a.yml": b"a: 1\n", "entries/b.yml": b"a: [\n", "entries/c.yml": b"\xff", "note.md": b"a: 1\n"}
-    stored = DocumentStore(Read(files), YAML, memo).documents()
+    stored = DocumentStore(Read(files), YAML, memo).read().documents
     assert list(stored) == ["entries/a.yml", "entries/b.yml", "entries/c.yml"]
     assert len(memo) == 1
     for name in ("entries/b.yml", "entries/c.yml"):
         assert isinstance(stored[name].content, Unreadable)
         with pytest.raises(ValueError):
             stored[name].value()
-    DocumentStore(Read({"entries/a.yml": b"a: 1 \n"}), YAML, memo).documents()
+    DocumentStore(Read({"entries/a.yml": b"a: 1 \n"}), YAML, memo).read()
     assert len(memo) == 2
     monkeypatch.setitem(YAML.__dict__, "stamp", "another")
-    DocumentStore(Read(files), YAML, memo).documents()
+    DocumentStore(Read(files), YAML, memo).read()
     assert len(memo) == 3
 
 
 def test_a_document_is_the_same_decoded_recalled_and_never_remembered():
     data = b"z: 1\na: [true, 1.5, -0.0, null]\n"
-    plain = DocumentStore(Read({"a.yml": data}), YAML, NoMemo()).documents()["a.yml"]
+    plain = DocumentStore(Read({"a.yml": data}), YAML, NoMemo()).read().documents["a.yml"]
     memo = Kept()
     for _ in range(2):
-        again = DocumentStore(Read({"a.yml": data}), YAML, memo, verify=True).documents()["a.yml"]
+        again = DocumentStore(Read({"a.yml": data}), YAML, memo, verify=True).read().documents["a.yml"]
         assert again.digest == plain.digest
         assert identical(again.value(), plain.value())
 

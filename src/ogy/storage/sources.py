@@ -5,28 +5,32 @@ from __future__ import annotations
 import os
 import stat
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
 lazy from pathlib import Path
 
 from ogy.entries.model import KINDS
 from ogy.events.history_keys import HISTORY_DIRECTORY
+from ogy.storage.git_reader import GitError, RevisionReader
 from ogy.storage.path_inspection import base_path, classify_root, discovery_error, inspect_path, read_document, refuse_legacy
 from ogy.storage.yaml_format import YAML
-
-if TYPE_CHECKING:
-    from ogy.storage.git_reader import RevisionReader
 
 
 @dataclass(frozen=True)
 class WorktreeSource:
-    """`base.yml` and the documents under `root`, contained in `repository` when there is one."""
+    """`base.yml` and the documents under `root`, contained in `repository` when there is one; `at` reads them from a commit."""
 
     root: Path
     repository: Path | None = None
     bootstrap: bool = False
 
-    def files(self) -> dict[str, bytes]:
+    def files(self, at: str | None = None) -> dict[str, bytes]:
         base = base_path(self.root)
+        if at is not None:
+            try:
+                reader = RevisionReader.open(at, targets=(self.root, base), start=self.repository)
+            except (OSError, ValueError, GitError) as error:
+                message = f"{base.parent} has no old state {at}: {error}"
+                raise ValueError(message) from error
+            return RevisionSource(reader, self.root, at).files()
         paths = working_paths(self.root, self.repository, bootstrap=self.bootstrap)
         if inspect_path(base) is not None:
             paths.add(base)

@@ -67,7 +67,7 @@ def documents(files: Mapping[str, bytes], base: Path) -> Mapping[str, Stored]:
         report(f"OGY_CACHE is '{mode}', not one of {', '.join(MODES)}")
         mode = "off"
     try:
-        return DocumentStore(Read(files), YAML, memo_for(base, mode), verify=mode == "verify").documents()
+        return DocumentStore(Read(files), YAML, memo_for(base, mode), verify=mode == "verify").read().documents
     except MemoMismatchError as error:
         # A command answers an unexpected failure with a trace id only, so the reason is said here.
         sys.stderr.write(f"ogy cache: {error}\n")

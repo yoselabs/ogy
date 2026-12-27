@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from math import copysign
 from typing import TYPE_CHECKING, Protocol
 
-from content_digest import digest_bytes
+from content_digest import digest, digest_bytes
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Mapping
@@ -59,6 +59,14 @@ class Stored:
         return self.content.value
 
 
+@dataclass(frozen=True)
+class View:
+    """A base as one read found it. `id` stands for every name and content in it: the same id, the same content."""
+
+    id: str
+    documents: Mapping[str, Stored]
+
+
 class Format(Protocol):
     name: str
     suffix: str
@@ -74,8 +82,9 @@ class Format(Protocol):
 
 
 class Source(Protocol):
-    def files(self) -> Mapping[str, bytes]:
-        """Name below the base, with `/` between its parts, to the file's bytes."""
+    def files(self, at: str | None = None) -> Mapping[str, bytes]:
+        """Name below the base, with `/` between its parts, to the file's bytes: as they are now, or as the commit `at` holds them.
+        A `ValueError` that names the base when it has no such old state."""
         ...
 
 
@@ -101,7 +110,10 @@ class Read:
 
     contents: Mapping[str, bytes]
 
-    def files(self) -> Mapping[str, bytes]:
+    def files(self, at: str | None = None) -> Mapping[str, bytes]:
+        if at is not None:
+            message = f"files already read have no old state {at}"
+            raise ValueError(message)
         return self.contents
 
 
@@ -109,9 +121,9 @@ class DocumentStore:
     def __init__(self, source: Source, format: Format, memo: Memo, *, verify: bool = False) -> None:  # noqa: A002 - the design's word
         self.source, self.format, self.memo, self.verify = source, format, memo, verify
 
-    def documents(self) -> Mapping[str, Stored]:
+    def read(self, at: str | None = None) -> View:
         """Every file of the source with the format's suffix, in the source's order."""
-        files = {name: data for name, data in self.source.files().items() if name.endswith(self.format.suffix)}
+        files = {name: data for name, data in self.source.files(at).items() if name.endswith(self.format.suffix)}
         head = f"{self.format.name}\0{self.format.stamp}\0".encode()
         keys = {name: digest_bytes(head + data, length=64) for name, data in files.items()}
         known = self.memo.get_many(set(keys.values()))
@@ -128,7 +140,7 @@ class DocumentStore:
                 self.compare(name, content, self.decoded(data))
             result[name] = Stored(digest_bytes(data, length=64), content)
         self.memo.put_many(fresh)
-        return result
+        return View(digest(sorted([name, stored.digest] for name, stored in result.items()), length=64), result)
 
     def compare(self, name: str, recalled: Document, now: Document | Unreadable) -> None:
         if isinstance(now, Document) and now.body == recalled.body and identical(now.value, recalled.value):

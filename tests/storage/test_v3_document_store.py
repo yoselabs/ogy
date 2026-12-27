@@ -18,7 +18,9 @@ from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Value, record_data
 from ogy.entries.rules import Rule
 from ogy.storage import sqlite_memo
+from ogy.storage.document_store import DocumentStore, NoMemo
 from ogy.storage.snapshot import load
+from ogy.storage.sources import WorktreeSource
 from ogy.storage.storage import read_baseline
 from ogy.storage.yaml_format import YAML
 from ogy.write.writer import save_batch
@@ -188,6 +190,21 @@ def test_every_commit_reads_the_same_with_and_without_the_cache(tmp_path, monkey
         for mode in ("on", "verify"):
             assert loaded(monkeypatch, mode, cache, root, **where) == expected, (revision, mode)
     rmtree(cache)
+
+
+def test_the_store_reads_now_or_at_a_commit_and_says_what_it_read(tmp_path):
+    init_repo(tmp_path)
+    root = copytree(POND, tmp_path / "shop" / "entries")
+    first = commit(tmp_path, "start")
+    store = DocumentStore(WorktreeSource(root, tmp_path), YAML, NoMemo())
+    then = store.read(first)
+    assert store.read() == then
+    assert "entries/parameter/hold.yml" in then.documents
+    (root / "parameter/hold.yml").write_text("id: hold\n")
+    assert store.read().id != then.id
+    assert store.read(first).id == then.id
+    with pytest.raises(ValueError, match="has no old state nowhere"):
+        store.read("nowhere")
 
 
 def shown(monkeypatch, capsys, root: Path, mode: str = "on") -> tuple[int, str, str]:
