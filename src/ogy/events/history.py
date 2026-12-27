@@ -183,7 +183,7 @@ class History:
             partial(self.held, entries=entries),
         )
 
-    def held(self, key: str, target: str, entries: Mapping[str, Record], seen: Collection[str] | None = None) -> dict[FieldPath, Value]:
+    def held(self, key: str, target: str, seen: Collection[str] | None = None, *, entries: Mapping[str, Record]) -> dict[FieldPath, Value]:
         """The fields of `target` the option the answer `key` chose holds there. `seen` is what a settlement had seen."""
         patch = record_data(self.reviewed_option(self.events[key], entries)).get("sets")
         if seen is not None and not (isinstance(patch, dict) and target in patch) and self.withdrawn_unseen(target, seen):
