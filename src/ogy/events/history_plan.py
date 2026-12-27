@@ -17,7 +17,6 @@ from ogy.events.history_merge import applied, aside_within, common_to, competing
 from ogy.events.history_writes import (
     CARD,
     at,
-    card_value,
     choices_of,
     event_writes,
     field_path,
@@ -30,6 +29,7 @@ from ogy.events.history_writes import (
     related,
     removes,
 )
+from ogy.events.same_answer import counting_order
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Iterable, Mapping
@@ -174,21 +174,28 @@ def carried(ledger: Ledger, key: str) -> list[tuple[str, Path, str]]:
 
 
 def one_letter(ledger: Ledger, options: list[Option]) -> list[Option]:
-    """The same answer given again is offered once, as the first one, with the others named beside it."""
-    found: list[tuple[Value, list[tuple[str, Path, str]], Option]] = []
+    """The same answer given again is offered once, as the one that counts, with the others named beside it."""
+    found: list[tuple[list[tuple[str, Path, str]], Option]] = []
     for option in options:
         # An option with nobody behind it (a settlement left the card open) is like no other.
-        value = card_value(ledger.events[option.events[0]]) if option.events else None
         did = carried(ledger, option.events[0]) if option.events else []
-        same = next(
-            (index for index, (held, done, _) in enumerate(found) if value is not None and same_literal(held, value) and done == did), None
+        index = next(
+            (
+                number
+                for number, (done, held) in enumerate(found)
+                if option.events and held.events and done == did and ledger.twins(held.events[0], option.events[0])
+            ),
+            None,
         )
-        if same is None:
-            found.append((value, did, option))
-        else:
-            first = found[same][2]
-            found[same] = (value, did, replace(first, also=(*first.also, *option.events)))
-    return [option for _, _, option in found]
+        if index is None:
+            found.append((did, option))
+            continue
+        pair = [found[index][1], option]
+        first, other = sorted(pair, key=lambda item: counting_order(ledger.events[item.events[0]], item.events[0]))
+        # Choosing it keeps both people's answers: it sets aside only what neither keeps.
+        aside = tuple(sorted(set(first.set_aside) & set(other.set_aside)))
+        found[index] = (did, replace(first, set_aside=aside, also=(*first.also, *other.said_by)))
+    return [option for _, option in found]
 
 
 def question(ledger: Ledger, target: str, group: list[Write]) -> Choice:

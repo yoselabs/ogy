@@ -138,11 +138,15 @@ def test_answers_given_apart_are_a_fork(tmp_path, alice, bob, prior, sets):
 
 
 @pytest.mark.parametrize("seed_number", range(12))
-def test_any_two_runs_of_answers_given_apart_are_reported(tmp_path, seed_number):
+def test_any_two_runs_of_answers_given_apart_are_reported_unless_they_are_one_each_alike(tmp_path, seed_number):
     draw = Random(seed_number)  # noqa: S311 -- a seeded draw of test cases, not a secret
     prior, alice, bob = (tuple(draw.choices(OPTIONS, k=draw.randint(low, high))) for low, high in ((0, 2), (1, 3), (1, 3)))
     snapshot = answered_apart(tmp_path, alice, bob, sets=draw.random() < 0.5, prior=prior)
-    assert_fork_reported(snapshot)  # refusing the whole history would not count: it names no card to pick
+    if not (len(alice) == len(bob) == 1 and alice == bob):
+        assert_fork_reported(snapshot)  # refusing the whole history would not count: it names no card to pick
+        return
+    assert not snapshot.errors and not snapshot.forks, (snapshot.errors, snapshot.forks)  # one answer, given twice
+    assert [answer.option.text("id") for answer in effective_answers(snapshot) if answer.decision == DECISION] == [alice[-1]]
 
 
 def test_confirmation_beside_an_edit_of_its_decision_does_not_fork(tmp_path):

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from functools import partial
 from itertools import combinations
 from typing import TYPE_CHECKING
 
@@ -13,6 +14,7 @@ from ogy.effective.candidates import (
     reviewed_history,
 )
 from ogy.effective.links import Finding, walked
+from ogy.effective.repeats import counted_once
 from ogy.entries.check_scope import per_record, per_snapshot
 from ogy.entries.directed_graph import cyclic_components
 from ogy.entries.fields import prescribed_fields
@@ -33,6 +35,7 @@ from ogy.entries.model import (
 from ogy.entries.qualified_ids import retired_keys
 from ogy.entries.records import record_data, thaw_value
 from ogy.entries.rules import Rule
+from ogy.events.same_answer import twins
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -44,14 +47,24 @@ if TYPE_CHECKING:
 def build_effective_view(snapshot: Snapshot) -> EffectiveView:
     """Own answer selection, supersession and surviving option reconstruction."""
     targets, events = implicated(snapshot)
-    reviewed = tuple(answer for answer in reviewed_history(snapshot) if answer.id not in events and answer.decision not in targets)
+    standing = tuple(answer for answer in reviewed_history(snapshot) if answer.id not in events and answer.decision not in targets)
+    history = snapshot.history
+    read = partial(history.resolve, entries=snapshot.entries)
+    reviewed, repeats = counted_once(
+        history.events, standing, lambda first, other: twins(first, other, history.events, history.ancestors(), read)
+    )
     answers = read_answers(reviewed)
     cycles = supersession_cycles(answers)
     fields = surviving_prescriptions(answers, cycles, placed(snapshot))
     pending = surviving_choices(tuple(answer for answer in reviewed if not answer.effective), cycles, [], successors=reviewed)
     answers = surviving_choices(answers, cycles, fields)
     return EffectiveView(
-        answers, frozenset(cycles), tuple(fields), tuple(reconstruct_options(answers, fields)), tuple(sorted(pending, key=lambda a: a.id))
+        answers,
+        frozenset(cycles),
+        tuple(fields),
+        tuple(reconstruct_options(answers, fields)),
+        tuple(sorted(pending, key=lambda a: a.id)),
+        repeats,
     )
 
 
@@ -127,10 +140,15 @@ def pending_answers(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
     return projection(snapshot).pending
 
 
+def given_as(snapshot: Snapshot, answer: str) -> tuple[str, ...]:
+    """The counted answer `answer` with each answer that gave the same one."""
+    return answer, *projection(snapshot).repeats.get(answer, ())
+
+
 def answer_states(snapshot: Snapshot) -> Callable[[str], str]:
     """An answer event's state: in a clash, set aside by a resolve, pending, effective or superseded; callers word it for their reader."""
-    effective = {answer.id for answer in effective_answers(snapshot)}
-    pending = {answer.id for answer in pending_answers(snapshot)}
+    effective = {key for answer in effective_answers(snapshot) for key in given_as(snapshot, answer.id)}
+    pending = {key for answer in pending_answers(snapshot) for key in given_as(snapshot, answer.id)}
     forked, aside = implicated(snapshot)[1], snapshot.history.set_aside
     return lambda key: (
         "in a clash"

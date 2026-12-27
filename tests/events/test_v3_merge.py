@@ -130,9 +130,8 @@ def test_three_branches_of_different_fields_all_stand(tmp_path):
         (lambda root: edit(root, {"says": "One."}), lambda root: edit(root, {"says": "Other."})),
         (lambda root: edit(root, {"facts": None}), lambda root: edit(root, {"facts": {"size": {"says": "Size."}}})),
         (lambda root: answer(root, "says"), lambda root: answer(root, "says-too")),
-        (lambda root: answer(root, "says"), lambda root: answer(root, "says")),
     ],
-    ids=["same value", "two values", "removed around", "two cards one field", "one card twice"],
+    ids=["same value", "two values", "removed around", "two cards one field"],
 )
 def test_the_same_field_stays_a_named_fork(tmp_path, case, capsys):
     root = base(tmp_path)

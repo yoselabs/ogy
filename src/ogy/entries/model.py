@@ -4,13 +4,16 @@ from __future__ import annotations
 
 from collections import Counter
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
-from typing import Never
+from typing import TYPE_CHECKING, Never
 
 from ogy.entries.records import Record, record_data
 from ogy.entries.schema import IDENTITY, KINDS, REQUIRED, SHAPES, Reference, fields_of
 from ogy.entries.values import FillValue, Unresolved, Value, fill_marker, is_known, same_literal
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 
 def literal_data(value: Value, *, inherited: Value = Unresolved.MISSING) -> Value:
@@ -92,6 +95,7 @@ class EffectiveView:
     prescriptions: tuple[Prescription, ...]
     options: tuple[tuple[str, Record], ...]
     pending: tuple[EffectiveAnswer, ...] = ()
+    repeats: Mapping[str, tuple[str, ...]] = field(default_factory=dict)  # counted answer -> the same answer given again
 
 
 def read_answers(answers: tuple[EffectiveAnswer, ...]) -> tuple[EffectiveAnswer, ...]:

@@ -154,9 +154,12 @@ def test_6_the_identical_option_on_a_second_decision_is_refused(tmp_path):
 
 def test_7_two_imported_creations_of_one_target_are_refused_by_name(tmp_path):
     root = tmp_path / "entries"
-    baseline = shop(root)
+    shop(root)
+    options = [{"id": "choose", "sets": {FRESH: CREATED}}]
+    any_yaml.replace(root / "decision/other.yml", {"kind": "decision", "id": "other", "area": "work", "options": options})
+    baseline = read_baseline(root)
     first = creation(baseline.snapshot)
-    second = {**first, "at": "2026-12-14T13:00:00+00:00"}
+    second = {**creation(baseline.snapshot, decision="decision/other"), "at": "2026-12-14T13:00:00+00:00"}
     result = save(root, baseline, create_member(), events={"first": first, "second": second})
     assert not result.can_save
     assert any(FRESH in finding.text for finding in result.findings), result.findings
