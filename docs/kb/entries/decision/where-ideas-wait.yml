@@ -1,0 +1,18 @@
+kind: decision
+id: where-ideas-wait
+area: writes
+says: Where does an idea wait that nobody has decided to build yet?
+because:
+- pain/built-is-unknown
+- decision/a-layer-commits-alone
+options:
+- id: in-main
+  label: In main at once, as a question with a proposed answer; it counts for nothing until a yes.
+- id: on-a-branch
+  label: On its own branch until somebody decides to build it.
+- id: outside
+  label: Outside ogy, in notes or the task tracker, until somebody decides to build it.
+proposal:
+  chose: in-main
+  why: In a trial ogy warned a second person about the first one's idea on the same number because it was already in main. An idea on an unmerged branch is not looked at.
+  heard: New features may clash with things already thought about, so people need to see early what was thought of and not yet decided. Some features stay on hold as an idea.

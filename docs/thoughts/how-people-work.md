@@ -31,6 +31,21 @@ but cannot tell who typed it, so the named person also approves the pull request
 **Long work, or others wait for the answer:** a short try, the yes, then merge the decision alone and make the task at once. Build in pieces
 that stay switched off until the whole works. Until then ogy says 14 while the product does 30; ogy does not report that.
 
+## Everything thought of is in main
+
+Main holds more than what is built. Each thing is in one of four stages, so a new idea meets the old ones early:
+
+| stage | in ogy | what ogy does with it today |
+|---|---|---|
+| idea | a question with a proposed answer | lists it as waiting; it counts for nothing |
+| on hold | the answer "not now", with the reason | found by search; no list of its own |
+| decided, not built | a yes, no passed test | only hints that no test is named |
+| built | a yes, and its test passes | does not record that the test passed |
+
+When someone writes a new question, ogy names the ones in main that change the same number, decided or not, even if that person has not
+taken in main yet. It does not see ideas on unmerged branches, and it does not notice two ideas that clash only in meaning: the agent
+reads the related questions for that. (`decision/where-ideas-wait`, `decision/stages-in-one-list`)
+
 ## Designing a new part of the system
 
 Too big for one parcel, so it goes into main in small steps. No branch stays open for the whole design. A question may be in main before
@@ -101,5 +116,5 @@ These are habits of the team; ogy knows names, not roles.
 2. An answer cannot be proposed on a settled question (`decision/propose-against-an-answer`), and a second question about the same number
    cannot be answered (bead ogy-sa08m). Until then the pull request text says what is proposed.
 3. "Let's try it" is stored like a firm yes (`decision/yes-for-now`).
-4. Nothing lists what is decided but not built, or what was fixed at night and waits for a look.
+4. No list by stage: on hold, decided but not built, built. Nor of what was fixed at night and waits for a look.
 5. Reading and answering needs Git or an agent; there is no page in the browser.
