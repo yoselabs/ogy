@@ -5,16 +5,20 @@ from __future__ import annotations
 
 import json
 import os
+import re
 
 import pytest
 from git_porcelain import GitError, run_git
 from tests.conftest import commit
 from tests.events.settling import answer, answered, branch, clash, described, picked, write
 from tests.events.test_v3_base_evidence import create
-from tests.events.test_v3_resolve_cases import HOLD, TERM, card, option, patch, says, shop
+from tests.events.test_v3_resolve_cases import CARDS, HOLD, TERM, card, option, patch, says, shop
+from tests.write.test_v3_mutations import inspected
 
 from ogy.adapters.cli import run
 from ogy.storage.snapshot import load
+from ogy.storage.storage import read_baseline
+from ogy.write.writer import save_batch
 
 CEILING = "parameter/ceiling"
 AS_WRITTEN = ["-c", "user.name=t", "-c", "user.email=t@t"]
@@ -224,10 +228,10 @@ def base_yml(text: str):
     ("alice", "bob", "named"),
     [
         pytest.param(
-            [patch({"says": "Clerk A."}, "actor/clerk")],
-            [patch({"says": "Clerk B."}, "actor/clerk")],
-            "entries/actor/clerk.yml",
-            id="an-entry-without-history",
+            [patch({"says": "One way?"}, "decision/deposit")],
+            [patch({"says": "Another way?", "options": CARDS["deposit"]["options"][:2]}, "decision/deposit")],
+            "entries/decision/deposit.yml",
+            id="a-side-took-a-part-away-without-history",
         ),
         pytest.param(
             [base_yml("format: ogy-v3\nconstitution: area/one\n")],
@@ -238,8 +242,6 @@ def base_yml(text: str):
     ],
 )
 def test_a_file_ogy_cannot_read_from_history_is_named_to_fix_by_hand(shop, alice, bob, named, capsys):
-    create(shop / "entries", {"actor/clerk": {"area": "shop", "says": "The clerk.", "nature": "human"}})
-    commit(shop, "clerk")
     root = apart(shop, alice, bob)
     held = (shop / named).read_text()
     code, out = said_by(["check", str(root), "--repo", str(shop)], capsys)
@@ -483,3 +485,63 @@ def test_a_stopped_revert_says_ogy_cannot_settle_it_and_the_abort_works(shop, ca
     assert code == 3 and "takes history files away" in out and "`git revert --abort`" in out, out
     git(shop, "revert", "--abort")
     assert said_by(["check", str(root)], capsys)[0] == 0 and not status(shop)
+
+
+DEPOSIT = "decision/deposit"
+ASKS = {"Anna": "From what amount is a deposit taken?", "Bob": "Which animals need a deposit?"}
+
+
+def rewritten_apart(repo, people: tuple[str, str], fields, *command: str):
+    """Each person patches the unanswered question, which nothing tracks, on a branch of their own; Git stops."""
+    for person, start in zip(people, ("main", "main"), strict=True):
+        git(repo, "checkout", "-q", "-b", person.lower(), start)
+        patch(fields[person], DEPOSIT)(repo / "entries")
+        git(repo, "add", "-A")
+        git(repo, "commit", "-qm", person, f"--author={person} <{person.lower()}@example.com>")
+    git(repo, "checkout", "-q", people[0].lower())
+    stopped(repo, *(command or ("merge", "--no-edit", "-q", people[1].lower())))
+    return repo / "entries"
+
+
+@pytest.mark.parametrize("command", [(), ("rebase", "-q"), ("cherry-pick",)], ids=["merge", "rebase", "cherry-pick"])
+@pytest.mark.parametrize("people", [("Anna", "Bob"), ("Bob", "Anna")], ids=["anna-first", "bob-first"])
+def test_two_wordings_of_an_unanswered_question_are_asked_with_who_wrote_each(shop, people, command, capsys):
+    """ogy-1kb49: an entry with no history, edited on two sides."""
+    operation = (*command, people[1].lower()) if command else ()
+    root = rewritten_apart(shop, people, {name: {"says": text} for name, text in ASKS.items()}, *operation)
+    held = (root / f"{DEPOSIT}.yml").read_text()
+
+    code, out = said_by(["check", str(root)], capsys)
+    assert code == 1 and f"clash on {DEPOSIT}" in out, out
+    code, out = said_by(["show", HOLD, str(root)], capsys)
+    assert code == 0 and "Hold length" in out, out
+    code, out = said_by(["resolve", str(root)], capsys)
+    assert code == 1, out
+    for person, text in ASKS.items():
+        assert re.search(rf'"{re.escape(text)}"\s+{person}, edit,', out), out
+    assert (root / f"{DEPOSIT}.yml").read_text() == held, "reading writes nothing"
+
+    resolve(shop, {f"{DEPOSIT} says": ASKS["Bob"]}, capsys)
+    assert data(root, DEPOSIT)["says"] == ASKS["Bob"]
+    assert not unmerged(shop)
+    assert not [line for line in status(shop) if line[1] != " "], "everything written is staged"
+    assert said_by(["check", str(root)], capsys)[0] == 0
+    write(root, DEPOSIT, {"says": "Written after."})
+    assert said_by(["check", str(root)], capsys)[0] == 0
+
+
+def test_what_only_one_side_changed_stands_beside_the_chosen_wording(shop, capsys):
+    options = [*CARDS["deposit"]["options"], option("monthly")]
+    fields = {"Anna": {"says": ASKS["Anna"]}, "Bob": {"says": ASKS["Bob"], "options": options}}
+    root = rewritten_apart(shop, ("Anna", "Bob"), fields)
+    resolve(shop, {f"{DEPOSIT} says": ASKS["Anna"]}, capsys)
+    assert data(root, DEPOSIT)["says"] == ASKS["Anna"] and len(load(root).entries[DEPOSIT].options()) == 4
+    assert said_by(["check", str(root)], capsys)[0] == 0
+
+
+def test_nothing_else_is_written_while_two_wordings_stand(shop, capsys):
+    root = rewritten_apart(shop, ("Anna", "Bob"), {name: {"says": text} for name, text in ASKS.items()})
+    before = held(shop)
+    baseline = read_baseline(root)
+    assert not save_batch(root, baseline, inspected(baseline.snapshot, HOLD, "patch", {"value": 6})).can_save
+    assert held(shop) == before

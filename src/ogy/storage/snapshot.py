@@ -21,7 +21,7 @@ from ogy.entries.model import (
     validate_entry,
 )
 from ogy.entries.qualified_ids import part_address, reused_part_keys, subject_items
-from ogy.events.history import History, decode_history, validate_history
+from ogy.events.history import History, decode_history, extend_history, validate_history
 from ogy.events.history_answers import reviewed_answers
 from ogy.events.history_keys import HISTORY_DIRECTORY
 from ogy.events.history_moves import followed_entries
@@ -43,7 +43,7 @@ from ogy.storage.publication_recovery import recover_publication
 from ogy.storage.reuse import remember, reuse
 from ogy.storage.sources import RevisionSource, WorktreeSource, ledger_path, require_contained
 from ogy.storage.storage_lock import reading, working_root
-from ogy.storage.unmerged import from_history, same_content, unmerged_causes, unmerged_in, unreadable_line
+from ogy.storage.unmerged import same_content, stand_in_for, unmerged_causes, unmerged_in, unreadable_line
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Mapping
@@ -77,6 +77,7 @@ class Snapshot:
     history: History = field(default_factory=History)
     forks: dict[str, tuple[str, ...]] = field(default_factory=dict)
     unmerged: frozenset[str] = frozenset()  # read from history, their files still hold conflict markers
+    side_authors: dict[str, str] = field(default_factory=dict)  # who wrote each event made from a side of a Git merge
     two_ways: tuple[Path, ...] = ()  # content files Git left with markers around two spellings of one content
     hypothetical: bool = False
     recovery_notices: tuple[str, ...] = field(default=(), repr=False, compare=False)
@@ -270,7 +271,7 @@ def read_history(
             chosen = by_path(root.parent, documents(sides, root.parent))
         history = decode_history({path: document.value for path, document in (documents_as_held | chosen).items()}, root)
         conflicts = {path: content for path, (content, _) in unread.items()} if working else {}
-        opened = stand_in(snapshot, root, conflicts, history, identities)
+        history, opened = stand_in(snapshot, root, conflicts, history, identities)
         snapshot.errors.extend(error for _, error in unread.values() if error.subject not in opened)
         snapshot.entries.update(followed_entries(snapshot.entries, history.stored_events))
         validate_history(history, snapshot.entries, forks=snapshot.forks)
@@ -302,21 +303,25 @@ def add_entry(snapshot: Snapshot, entry: Record, path: Path, identities: dict[st
 
 def stand_in(
     snapshot: Snapshot, root: Path, unread: dict[Path, bytes], history: History, identities: dict[str, Path]
-) -> dict[str, tuple[str, ...]]:
-    """Add the entries Git left unmerged from their history; each with the events its settlement follows."""
+) -> tuple[History, dict[str, tuple[str, ...]]]:
+    """Add the entries Git left unmerged from their history, or from Git's two sides where they had none; each with the events
+    its settlement follows, and the history that holds those."""
     marked = {path for path, content in unread.items() if b"<<<<<<< " in content}
     conflicted = unmerged_in(root) if marked else frozenset()
     opened: dict[str, tuple[str, ...]] = {}
     for path in sorted(conflicted & marked):
         address = path.relative_to(root).with_suffix("").as_posix()
         try:
-            entry, tips = from_history(root, path, unread[path], history, snapshot.entries)
+            entry, tips, sides = stand_in_for(root, path, unread[path], history, snapshot.entries)
+            if sides is not None:
+                history = extend_history(history, sides.events, sides.content)
+                snapshot.side_authors |= sides.authors
             add_entry(snapshot, entry, path, identities)
-        except (UnicodeError, ValueError) as error:
+        except (OSError, UnicodeError, ValueError, GitError) as error:
             snapshot.errors.append(LoadError(address, unreadable_line(root, path, error, history, snapshot.entries)))
             continue
         opened[address] = tips
-    return opened
+    return history, opened
 
 
 def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: bool = False) -> dict[Path, bytes]:

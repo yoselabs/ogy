@@ -42,7 +42,7 @@ def show(out: Out, snapshot: Snapshot, shown_as: str) -> int:
 
 def telling(snapshot: Snapshot) -> Telling:
     root = snapshot.storage_root
-    return Telling(snapshot, {} if root is None else event_authors(root))
+    return Telling(snapshot, ({} if root is None else event_authors(root)) | snapshot.side_authors)
 
 
 def settle(out: Out, snapshot: Snapshot, directory: Path, file: Path, name: str | None) -> int:

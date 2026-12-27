@@ -1,5 +1,6 @@
 """A file Git left unmerged. An entry with history is read from it, as a clash the owner settles; the conflicted file is only
-asked whether both sides hold nothing the history lacks. Every other file is named for the person to fix by hand.
+asked whether both sides hold nothing the history lacks. An entry without history is read from the two sides Git holds, which
+become its history. Every other file is named for the person to fix by hand.
 Git is asked only when a file does not read, so an ordinary load costs nothing."""
 
 from __future__ import annotations
@@ -13,7 +14,18 @@ from ogy.events.history_keys import HISTORY_DIRECTORY
 from ogy.events.history_merge import touching
 from ogy.events.history_resolve import heads, unrecorded
 from ogy.events.history_writes import in_chain
-from ogy.storage.git_reader import GitError, containing_repository, one_sided, stopped_operation, takes_away, unmerged_paths
+from ogy.events.merge_sides import Side, side_events
+from ogy.storage.git_reader import (
+    GitError,
+    containing_repository,
+    last_change,
+    one_sided,
+    read_at,
+    stopped_operation,
+    stopped_sides,
+    takes_away,
+    unmerged_paths,
+)
 from ogy.storage.path_inspection import base_path, entry_path
 from ogy.storage.yaml_format import YAML
 
@@ -23,6 +35,7 @@ if TYPE_CHECKING:
 
     from ogy.entries.model import Value
     from ogy.events.history import History
+    from ogy.events.merge_sides import Sides
 
 BY_HAND = "settle that file by hand, then git add it"
 
@@ -145,6 +158,33 @@ def same_content(path: Path, content: bytes) -> bytes:
 
 def read_side(content: bytes) -> Record:
     return validate_entry(cast("Value", YAML.decode(content).value))
+
+
+def from_git(root: Path, path: Path, address: str) -> tuple[Record, Sides]:
+    """An entry with no history: the version Git calls ours stands in, and each side's edit becomes an event of its own."""
+    repository = containing_repository(root)
+    operation = None if repository is None else stopped_operation(repository)
+    require(repository is not None and operation is not None, "it has no history")
+    assert repository is not None and operation is not None  # noqa: S101 - required above
+    commits = stopped_sides(repository, operation)
+    held = [read_at(repository, commit, path) for commit in commits]
+    require(None not in held, "it has no history")
+    base, ours, theirs = (read_side(content) for content in held if content is not None)
+    require(path == entry_path(root, ours.address), "it names another file")
+    sides = tuple(Side(entry, *last_change(repository, commit, path)) for entry, commit in zip((ours, theirs), commits[1:], strict=True))
+    return ours, side_events(address, base, sides)
+
+
+def stand_in_for(
+    root: Path, path: Path, content: bytes, history: History, entries: Mapping[str, Record]
+) -> tuple[Record, tuple[str, ...], Sides | None]:
+    """What stands in for a conflicted entry file, the events the settlement follows, and those it brings along where the
+    history had none."""
+    address = path.relative_to(root).with_suffix("").as_posix()
+    if touching(history.ledger(entries), address):
+        return (*from_history(root, path, content, history, entries), None)
+    entry, sides = from_git(root, path, address)
+    return entry, tuple(sorted(sides.events)), sides
 
 
 def from_history(root: Path, path: Path, content: bytes, history: History, entries: Mapping[str, Record]) -> tuple[Record, tuple[str, ...]]:
