@@ -46,6 +46,20 @@ for a refund themselves.
 4. **Build.** The team lead splits the rest into tasks with a name and a date, in the tracker. Each piece is one pull request, switched off
    until the whole works. A gap found on the way is a new question to the analyst or the architect.
 
+Where each thing goes, when code and `docs/kb` share one repository (several code repositories are not worked out yet):
+
+| what | where |
+|---|---|
+| the pain | design branch, `docs/kb/entries/pain/` |
+| the steps | design branch, `docs/kb/entries/flow/` |
+| business rules and costly technical choices | design branch, `docs/kb/entries/decision/` |
+| the parts | design branch, `docs/kb/entries/area/` |
+| the first small piece, switched off | design branch, in the code folders |
+| each yes | design branch, `docs/kb/entries/history/` |
+| what the client says about the try | a changed or new question on the design branch |
+| which piece is first, who does what, by when | the task tracker, outside the repository |
+| every later piece: code, test, and a decision if a gap turned up | its own short branch from main |
+
 Two people adding questions to one draft, the owner reading it from main, and the list of missing answers were tried by script.
 
 ## Who says yes
