@@ -505,8 +505,14 @@ def rewritten_apart(repo, people: tuple[str, str], fields, *command: str):
 
 @pytest.mark.parametrize("command", [(), ("rebase", "-q"), ("cherry-pick",)], ids=["merge", "rebase", "cherry-pick"])
 @pytest.mark.parametrize("people", [("Anna", "Bob"), ("Bob", "Anna")], ids=["anna-first", "bob-first"])
-def test_two_wordings_of_an_unanswered_question_are_asked_with_who_wrote_each(shop, people, command, capsys):
-    """ogy-1kb49: an entry with no history, edited on two sides."""
+@pytest.mark.parametrize("earlier", ["unanswered", "answered", "answered-then-reworded"])
+def test_two_wordings_of_a_question_are_asked_with_who_wrote_each(shop, people, command, earlier, capsys):
+    """ogy-1kb49: an entry with no history, edited on two sides; an answer alone records no content of it."""
+    if earlier != "unanswered":
+        answer(shop / "entries", "deposit", "yes")
+        if earlier == "answered-then-reworded":
+            write(shop / "entries", DEPOSIT, {"says": "Which way, then?"})
+        commit(shop, earlier)
     operation = (*command, people[1].lower()) if command else ()
     root = rewritten_apart(shop, people, {name: {"says": text} for name, text in ASKS.items()}, *operation)
     held = (root / f"{DEPOSIT}.yml").read_text()
@@ -536,6 +542,17 @@ def test_what_only_one_side_changed_stands_beside_the_chosen_wording(shop, capsy
     root = rewritten_apart(shop, ("Anna", "Bob"), fields)
     resolve(shop, {f"{DEPOSIT} says": ASKS["Anna"]}, capsys)
     assert data(root, DEPOSIT)["says"] == ASKS["Anna"] and len(load(root).entries[DEPOSIT].options()) == 4
+    assert said_by(["check", str(root)], capsys)[0] == 0
+
+
+def test_two_fields_changed_apart_where_git_stopped_both_stand_without_a_question(shop, capsys):
+    proposal = {"chose": "yes", "why": "Most do.", "heard": "Take one."}
+    # Both write a field the entry lacked, in the same place of the file, so Git cannot merge the two.
+    root = rewritten_apart(shop, ("Anna", "Bob"), {"Anna": {"because": ["area/shop"]}, "Bob": {"proposal": proposal}})
+    resolve(shop, {}, capsys)
+    assert data(root, DEPOSIT)["because"] == ["area/shop"] and data(root, DEPOSIT)["proposal"]["chose"] == "yes"
+    assert said_by(["check", str(root)], capsys)[0] == 0
+    write(root, DEPOSIT, {"says": "Written after."})
     assert said_by(["check", str(root)], capsys)[0] == 0
 
 

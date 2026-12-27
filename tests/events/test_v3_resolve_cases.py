@@ -29,7 +29,7 @@ from tests.write.test_v3_writer import contents
 
 from ogy.adapters.cli import run
 from ogy.entries.model import record_data
-from ogy.review.review_history import changed_cards
+from ogy.review.review_history import review_selection
 from ogy.storage.snapshot import load
 
 HOLD = "parameter/hold"
@@ -504,10 +504,12 @@ MID = option("mid", {HOLD: {"value": 4}})
 
 @BOTH
 @pytest.mark.parametrize("swapped", [False, True])
-def test_an_option_added_and_answered_on_one_side_ends_by_any_choice(shop, take_side, swapped, capsys):
+@pytest.mark.parametrize("before", ["long", None], ids=["answered-before", "never-answered"])
+def test_an_option_added_and_answered_on_one_side_ends_by_any_choice(shop, take_side, swapped, before, capsys):
     """ogy-8ap13: the added option stays whichever side is chosen, and the question just settled is not asked again."""
-    answer(shop / "entries", "hold-policy", "long")  # the card was answered before the two parted
-    commit(shop, "long")
+    if before:
+        answer(shop / "entries", "hold-policy", before)  # answered before the two parted
+        commit(shop, before)
     adds = [patch({"options": [*CARDS["hold-policy"]["options"], MID]}, "decision/hold-policy"), says("hold-policy", "mid")]
     other = [says("hold-policy", "short")]
     root = sides(shop, *((other, adds) if swapped else (adds, other)), take_side=take_side)
@@ -519,4 +521,4 @@ def test_an_option_added_and_answered_on_one_side_ends_by_any_choice(shop, take_
         after = load(copy)
         assert [item.text("id") for item in after.entries["decision/hold-policy"].options()] == ["short", "long", "mid"]
         chosen = {name for _, name in answered(copy)}
-        assert not chosen or "decision/hold-policy" not in changed_cards(after), chosen
+        assert not chosen or "decision/hold-policy" not in review_selection(after), chosen
