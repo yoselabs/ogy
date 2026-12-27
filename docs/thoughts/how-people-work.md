@@ -31,6 +31,23 @@ but cannot tell who typed it, so the named person also approves the pull request
 **Long work, or others wait for the answer:** a short try, the yes, then merge the decision alone and make the task at once. Build in pieces
 that stay switched off until the whole works. Until then ogy says 14 while the product does 30; ogy does not report that.
 
+## Designing a new part of the system
+
+Too big for one parcel, so the design is a draft pull request of its own, holding questions with proposed answers. Example: customers ask
+for a refund themselves.
+
+1. **Why.** The analyst tells the agent the pain and the rules they heard. No answers are needed yet.
+2. **Shape.** On the same draft the analyst adds the steps and the business rules ("above 100 euros a person approves"), and the architect
+   adds the parts and the few choices that are costly to undo ("inside the shop, or a service of its own?"). Small technical choices are
+   left to whoever builds. The team lead picks the smallest piece that would prove the design.
+3. **First try.** An engineer builds that piece on the draft. The analyst shows it to the client, the architect checks the risky part, and
+   the team lead chases the answers still missing: `ogy check` lists them. The product owner says yes to the business rules, the architect
+   to the technical ones. Then the draft is merged; a question nobody has to answer yet may stay open as a proposal.
+4. **Build.** The team lead splits the rest into tasks with a name and a date, in the tracker. Each piece is one pull request, switched off
+   until the whole works. A gap found on the way is a new question to the analyst or the architect.
+
+Two people adding questions to one draft, the owner reading it from main, and the list of missing answers were tried by script.
+
 ## Who says yes
 
 Say yes to what is yours; for anything else, ask the person whose it is. Not sure? Ask the name on the present answer. Going away? Name
