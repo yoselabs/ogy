@@ -143,3 +143,22 @@ def test_what_is_pruned_leaves_the_files_and_the_file_shrinks(tmp_path, monkeypa
 def test_a_name_that_is_no_text_is_still_listed():
     store = DocumentStore(Read({"entries/\udcff.yml": b"a: 1\n"}), YAML, NoMemo())
     assert store.read().id == store.read().id
+
+
+def test_a_read_that_is_busy_at_once_is_tried_again(tmp_path, monkeypatch):
+    """SQLite waits for nothing while another process turns a new file to WAL."""
+    folder, said, real, calls = tmp_path / "cache", [], sqlite_memo.connect, []
+    filled(folder)
+
+    def busy_once(*args, **kwargs):
+        calls.append(1)
+        if len(calls) > 1:
+            return real(*args, **kwargs)
+        error = sqlite3.OperationalError("database is locked")
+        error.sqlite_errorcode = sqlite3.SQLITE_BUSY
+        raise error
+
+    monkeypatch.setattr(sqlite_memo, "connect", busy_once)
+    memo = memo_at(folder, said)
+    assert memo.get_many(["absent"]) == {}
+    assert (len(calls), memo.unusable, said) == (2, False, [])

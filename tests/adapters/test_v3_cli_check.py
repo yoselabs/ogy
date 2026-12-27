@@ -111,6 +111,6 @@ def test_a_broken_history_names_the_same_error_in_every_process(tmp_path, monkey
     monkeypatch.setenv("OGY_CACHE_HOME", str(tmp_path / "cache"))
     for extra in ([], ["--rev", "HEAD", "--repo", str(tmp_path / "base")]):
         command = [sys.executable, "-m", "ogy", "check", str(root), *extra]
-        runs = [capture(command, env={**os.environ, "PYTHONHASHSEED": str(seed)}, timeout=60) for seed in range(5)]
+        runs = [capture(command, env={**os.environ, "PYTHONHASHSEED": str(seed)}, timeout=60) for seed in range(8)]
         assert runs[0].exit == 3, runs[0].err_text
         assert len({done.err_text for done in runs}) == 1, {done.err_text for done in runs}

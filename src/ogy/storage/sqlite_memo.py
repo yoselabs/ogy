@@ -11,7 +11,7 @@ import os
 import sqlite3
 import stat
 from contextlib import closing, suppress
-from time import time
+from time import monotonic, sleep, time
 from typing import TYPE_CHECKING
 
 from content_digest import digest_bytes
@@ -28,8 +28,9 @@ DEFAULT_MAX_BYTES = 256 * 1024 * 1024
 ROW_SHARE = 16
 UNUSED_DAYS = 30
 # How long to wait for another process's lock before going without: a write is only skipped, so it waits least.
-READ_WAIT_SECONDS = 0.25
+READ_WAIT_SECONDS = 1.0
 WRITE_WAIT_SECONDS = 0.05
+RETRY_SECONDS = 0.01
 # Primary result codes that say something about the machine, not about the file: making the file anew would not help.
 NOT_THE_FILE = frozenset(
     {
@@ -140,24 +141,37 @@ class SqliteMemo:
     def on_file(self, work: Callable[[sqlite3.Connection], None], *, writing: bool, rebuilt: bool = False) -> None:
         if self.unusable:
             return
-        try:
-            self.prepare()
-            wait = WRITE_WAIT_SECONDS if writing else READ_WAIT_SECONDS
-            with closing(connect(self.path, timeout=wait)) as connection:
-                connection.execute("PRAGMA secure_delete=ON")
-                for statement in SCHEMA:
-                    connection.execute(statement)
-                work(connection)
-        except (sqlite3.Error, OSError) as error:
-            busy = is_busy(error)
-            if not busy and not rebuilt and file_is_at_fault(error) and self.delete():
-                self.report(f"{self.path} was damaged ({error}) and is made anew")
-                self.on_file(work, writing=writing, rebuilt=True)
-                return
-            self.unusable = True
-            # A write that another process's lock kept out is only skipped: nothing was read for want of it.
-            if not (busy and writing):
-                self.report(f"{self.path} is not used: {error}")
+        wait = WRITE_WAIT_SECONDS if writing else READ_WAIT_SECONDS
+        until = monotonic() + wait
+        while True:
+            try:
+                self.attempt(work, wait)
+            except (sqlite3.Error, OSError) as error:
+                busy = is_busy(error)
+                # SQLite says busy at once, whatever the timeout, while another process turns a new file to WAL.
+                if busy and not writing and monotonic() < until:
+                    sleep(RETRY_SECONDS)
+                    continue
+                self.failed(error, work, writing=writing, busy=busy, rebuilt=rebuilt)
+            return
+
+    def attempt(self, work: Callable[[sqlite3.Connection], None], wait: float) -> None:
+        self.prepare()
+        with closing(connect(self.path, timeout=wait)) as connection:
+            connection.execute("PRAGMA secure_delete=ON")
+            for statement in SCHEMA:
+                connection.execute(statement)
+            work(connection)
+
+    def failed(self, error: Exception, work: Callable[[sqlite3.Connection], None], *, writing: bool, busy: bool, rebuilt: bool) -> None:
+        if not busy and not rebuilt and file_is_at_fault(error) and self.delete():
+            self.report(f"{self.path} was damaged ({error}) and is made anew")
+            self.on_file(work, writing=writing, rebuilt=True)
+            return
+        self.unusable = True
+        # A write that another process's lock kept out is only skipped: nothing was read for want of it.
+        if not (busy and writing):
+            self.report(f"{self.path} is not used: {error}")
 
     def prepare(self) -> None:
         """A private folder and file (0700, 0600): they hold the text of knowledge bases, outside their repositories."""
