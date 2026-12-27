@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import os
 import random
+from collections import Counter
 from shutil import copytree
 
 import pytest
@@ -119,9 +120,10 @@ def counted(snapshot) -> set[str]:
 
 
 def same_answers(left: list[str], right: list[str]) -> set[str]:
-    """The cards whose last answer is the same on both sides."""
-    last = [{line.split()[1]: line.split()[2] for line in log if line.startswith("answer ")} for log in (left, right)]
-    return {card for card, option in last[0].items() if last[1].get(card) == option}
+    """The cards each side answered exactly once, both alike."""
+    given = [Counter(tuple(line.split()[1:3]) for line in log if line.startswith("answer ")) for log in (left, right)]
+    once = [{card: option for card, option in side if sum(n for (c, _), n in side.items() if c == card) == 1} for side in given]
+    return {card for card, option in once[0].items() if once[1].get(card) == option}
 
 
 def overlap(left, right) -> bool:

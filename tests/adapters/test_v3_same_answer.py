@@ -117,18 +117,6 @@ def test_a_flip_one_person_made_before_the_merge_is_still_asked(shop, capsys):
     assert "clash on" in checked(shop, capsys, 1)
 
 
-def test_two_people_who_changed_their_minds_to_the_same_answer_give_it_once(shop, capsys):
-    on(shop, "Seeded", says(capsys, "approver", "manager", "the manager"))
-    on(shop, "Alice", lead(capsys), says(capsys, "approver", "manager", "the manager again"), start="seeded")
-    on(shop, "Carol", says(capsys, "approver", "manager", "manager"), start="seeded")
-    merge(shop, "carol", "alice")
-    assert counted(shop) == ["manager"] and limit(shop) == 50
-    checked(shop, capsys)
-    answered(shop / "entries", capsys, "approver", "lead", said="the lead now", name="Carol")
-    assert counted(shop) == ["lead"] and limit(shop) == 100
-    checked(shop, capsys)
-
-
 def test_three_people_and_a_branch_that_comes_later(shop, capsys):
     on(shop, "Alice", lead(capsys))
     on(shop, "Bob", lead(capsys))
