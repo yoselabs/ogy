@@ -1,0 +1,18 @@
+kind: decision
+id: yes-for-now
+area: writes
+says: When a person says "let's try it", how does ogy record that?
+because:
+- pain/decisions-go-back-and-forth
+- pain/guesses-look-decided
+options:
+- id: asked-again
+  label: 'As a yes for now: it counts today, and ogy asks again on a date or once the first version works.'
+- id: full-yes
+  label: 'As today: a normal yes with a note, and people remember to look at it again.'
+- id: stay-proposal
+  label: 'As a proposal: building goes on, and it is not decided until a firm yes.'
+proposal:
+  chose: asked-again
+  why: People often decide only after they see the thing built. Today a trial is stored as the same yes as a firm one, and postponing lasts two days at most and means not decided. Nothing in ogy brings a trial back.
+  heard: The owner asked whether the way of working fits how people naturally make decisions.
