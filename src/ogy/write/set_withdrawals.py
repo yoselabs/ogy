@@ -14,7 +14,6 @@ from ogy.entries.model import KINDS, Record, Value, record_data, same_literal, s
 from ogy.entries.records import thaw_value
 from ogy.events.history import History
 from ogy.events.history_events import read_event
-from ogy.events.history_moves import rewritten_content
 from ogy.storage.history_write import resolve_history
 from ogy.write.mutations import operation_events, reserve_losses
 
@@ -150,7 +149,7 @@ def rewritten_forms(snapshot: Snapshot, rules: Rules) -> tuple[dict[str, Value],
     mapped: dict[str, Value] = {}
     content: dict[str, Record] = {}
     gone = {question for question, _ in rules.values() if question not in snapshot.entries}
-    done = rewritten_content(snapshot.history.stored_events)  # forms an earlier withdrawal rewrote already lead on through it
+    done = snapshot.history.rewritten()  # forms an earlier withdrawal rewrote already lead on through it
     olds = [(address, record_data(entry)) for address, entry in snapshot.entries.items()]
     olds += [(held.address, record_data(held)) for key, held in snapshot.history.stored_content.items() if key not in done]
     olds += carried_bases(snapshot, done)
