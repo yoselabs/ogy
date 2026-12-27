@@ -1,0 +1,105 @@
+condition: effective
+supersedes:
+- event: 0dc6d572c2da4242aa9f48c8d05f1def
+  target: decision/faster-file-reader
+  fields:
+  - - options
+    - compiled-reader
+operation: answer
+where: coordinator session 2026-12-27
+by: owner
+before:
+  decision/faster-file-reader: 5da73afc5ec8cba6877bb0a5980d253ec13f33717fb6f77d42a3b25feb02f2c2
+after:
+  decision/faster-file-reader: 5da73afc5ec8cba6877bb0a5980d253ec13f33717fb6f77d42a3b25feb02f2c2
+choice:
+  decision: decision/faster-file-reader
+  option: saved-copy
+said: 'owner: build the SQLite cache instead of the compiled reader'
+receipt:
+  cards:
+  - decision/faster-file-reader
+  targets: {}
+  effects:
+    decision/faster-file-reader#compiled-reader: b837da28f10318538b9ec13f99cc167374e2ed5ee9978c7f3517d89677f30453
+    decision/faster-file-reader#saved-copy: 70b4f762ba8d84ff6ab654dd7c8231cca09343a9c58818df766cb525df0027fd
+    decision/faster-file-reader#not-now: 18853c58d8e8f0772b5ff4d1b731e178847d798097ecf0c20ba2d984b1552565
+  authority:
+    decision/faster-file-reader:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/faster-file-reader
+      lines:
+      - '"Should ogy read its files with a faster compiled reader, at the price of one more dependency?"'
+      - '  - "Yes: use the compiled reader; it adds a compiled dependency and refuses a few unusual spellings that are read today." [proposed]'
+      - '  - "Keep a saved, already read copy of the files beside them; it is fastest, but it is a second copy of the data."'
+      - '  - "Not now: keep the present reader and accept the wait."'
+      - '  Why: "In a trial, showing one entry took about 5 seconds against 14 with the present reader. Every file of this knowledge base read the same."'
+      - '  Agreed by: iorlas'
+      - '  Details:'
+      - '  Card: decision/faster-file-reader'
+      - '  Common effects: none'
+      - '  Option compiled-reader: "Yes: use the compiled reader; it adds a compiled dependency and refuses a few unusual spellings that are read today." [proposed]'
+      - '    Proposal: {"chose": "compiled-reader", "heard": "The owner agreed to work on the loading time. He has not said which price he accepts for it.", "why": "In a trial, showing one entry took about 5 seconds against 14 with the present reader. Every file of this knowledge base read the same."}'
+      - '    Reviewed option: {"id": "compiled-reader", "label": "Yes: use the compiled reader; it adds a compiled dependency and refuses a few unusual spellings that are read today."}'
+      - '    Additional effects: none'
+      - '  Option saved-copy: "Keep a saved, already read copy of the files beside them; it is fastest, but it is a second copy of the data."'
+      - '    Reviewed option: {"id": "saved-copy", "label": "Keep a saved, already read copy of the files beside them; it is fastest, but it is a second copy of the data."}'
+      - '    Additional effects: none'
+      - '    Displaces 0dc6d572c2da4242aa9f48c8d05f1def option compiled-reader:'
+      - '      Displaced paths: {}'
+      - '  Option not-now: "Not now: keep the present reader and accept the wait."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: keep the present reader and accept the wait."}'
+      - '    Additional effects: none'
+      - '    Displaces 0dc6d572c2da4242aa9f48c8d05f1def option compiled-reader:'
+      - '      Displaced paths: {}'
+      - '  Question details: {"area": "writes", "because": ["decision/one-copy-of-the-base", "decision/error-first"]}'
+      - '  Current effective answers:'
+      - '    0dc6d572c2da4242aa9f48c8d05f1def: {"id": "compiled-reader", "label": "Yes: use the compiled reader; it adds a compiled dependency and refuses a few unusual spellings that are read today."}'
+      - '      Recorded interaction:'
+      - '        at: "2026-12-26T16:16:59.988406+00:00"'
+      - '        binding: "f074a02821f6a143fbf14b04c1446010f8f39dfe50bbb12a89c59d30bbe99fcf"'
+      - '        by: "owner"'
+      - '        choice: {"decision": "decision/faster-file-reader", "option": "compiled-reader"}'
+      - '        condition: "effective"'
+      - '        name: "iorlas"'
+      - '        operation: "answer"'
+      - '        said: "owner: use the faster reader"'
+      - '        supersedes: []'
+      - '        where: "coordinator session 2026-12-26"'
+      - '      Receipt fingerprint: 91169f782cea6fb01f47470c9f22e28ea0e656dd0133cfabd2c9a208872ccef2'
+      - '  Postponed answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; switches restore displaced paths; independent fields stay unchanged): none'
+      targets: []
+  meaning: dae953513d689bc112d3927f2cb6f431f481c4b9fbac90b05e1a5c658fcf5cee
+note: "The owner wants the whole storage design first: files and SQLite hidden behind one layer, with a Markdown and a YAML adapter, so that a2kay can use the same code. Where the copy is kept is part of that design; the option's words 'beside them' do not settle it."
+base:
+  decision/faster-file-reader:
+    kind: decision
+    id: faster-file-reader
+    area: writes
+    says: Should ogy read its files with a faster compiled reader, at the price of one more dependency?
+    because:
+    - decision/one-copy-of-the-base
+    - decision/error-first
+    options:
+    - id: compiled-reader
+      label: 'Yes: use the compiled reader; it adds a compiled dependency and refuses a few unusual spellings that are read today.'
+    - id: saved-copy
+      label: Keep a saved, already read copy of the files beside them; it is fastest, but it is a second copy of the data.
+    - id: not-now
+      label: 'Not now: keep the present reader and accept the wait.'
+    proposal:
+      chose: compiled-reader
+      why: In a trial, showing one entry took about 5 seconds against 14 with the present reader. Every file of this knowledge base read the same.
+      heard: The owner agreed to work on the loading time. He has not said which price he accepts for it.
+follows:
+- event: 0dc6d572c2da4242aa9f48c8d05f1def
+  target: decision/faster-file-reader
+name: iorlas
+at: '2026-12-27T09:21:32.805805+00:00'
+binding: 8aea4d39b4b144da5e81f4525070dcba60b2505c9b0c5706022983964347f6a8

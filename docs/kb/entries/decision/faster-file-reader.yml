@@ -13,6 +13,6 @@ options:
 - id: not-now
   label: 'Not now: keep the present reader and accept the wait.'
 proposal:
-  chose: compiled-reader
-  why: In a trial, showing one entry took about 5 seconds against 14 with the present reader. Every file of this knowledge base read the same.
-  heard: The owner agreed to work on the loading time. He has not said which price he accepts for it.
+  chose: saved-copy
+  why: In a trial on this knowledge base, a saved copy in SQLite gave the same content and cut showing one entry from about 20 seconds to 7, and the full check from 27 to 13. The copy is kept under a fingerprint of each file's content, so a changed file is read again, and it needs nothing compiled.
+  heard: The owner proposed a SQLite cache for faster reads instead of reading the files again each time.

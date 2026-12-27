@@ -1,0 +1,18 @@
+kind: decision
+id: faster-file-reader
+area: writes
+says: Should ogy read its files with a faster compiled reader, at the price of one more dependency?
+because:
+- decision/one-copy-of-the-base
+- decision/error-first
+options:
+- id: compiled-reader
+  label: 'Yes: use the compiled reader; it adds a compiled dependency and refuses a few unusual spellings that are read today.'
+- id: saved-copy
+  label: Keep a saved, already read copy of the files beside them; it is fastest, but it is a second copy of the data.
+- id: not-now
+  label: 'Not now: keep the present reader and accept the wait.'
+proposal:
+  chose: saved-copy
+  why: In a trial on this knowledge base, a saved copy in SQLite gave the same content and cut showing one entry from about 20 seconds to 7, and the full check from 27 to 13. The copy is kept under a fingerprint of each file's content, so a changed file is read again, and it needs nothing compiled.
+  heard: The owner proposed a SQLite cache for faster reads instead of reading the files again each time.
