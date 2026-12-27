@@ -170,6 +170,8 @@ def brought_together(root: Path, events: Sequence[str]) -> bool:
     names = [f"{folder}/{key}.yml" for key in events]
     listed = repo.try_run(repository, "rev-list", "--parents", "-n", "1", "HEAD")
     parents: list[str] = [] if listed.rc else listed.out.split()[1:]
+    if not parents and repo.run(repository, "rev-parse", "--is-shallow-repository").out.strip() == "true":
+        return False  # a shallow clone's oldest commit: what came before cannot be told
     held = (repo.run(repository, "ls-tree", "--name-only", parent, "--", *names).out.split() for parent in parents)
     return not any(len(found) == len(names) for found in held)
 

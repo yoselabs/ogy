@@ -15,8 +15,8 @@ from ogy.entries.qualified_ids import collection_scope, part_keys
 from ogy.entries.records import thaw_value
 from ogy.entries.schema import IDENTITY, fields_of
 from ogy.events.history_answers import reviewed_answers as history_answers
-from ogy.events.history_writes import counting_order
 from ogy.events.returns import given_twice, verdict
+from ogy.events.same_answer import counting_order
 lazy from ogy.entries.qualified_ids import PartKey
 lazy from ogy.events.history import History
 lazy from ogy.storage.snapshot import LoadError, Snapshot

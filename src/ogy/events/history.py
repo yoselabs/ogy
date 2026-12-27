@@ -25,8 +25,9 @@ from ogy.events.history_keys import HISTORY_GROUPS
 from ogy.events.history_merge import mark_lagging, merged_heads, merged_lines, validate_order, with_strays
 from ogy.events.history_moves import followed, rewritten_content
 from ogy.events.history_retirements import validate_retirements
-from ogy.events.history_writes import Ledger, bound_option
+from ogy.events.history_writes import Ledger
 from ogy.events.receipt_records import reviewed_area_members, validate_receipt
+from ogy.events.same_answer import bound_option
 from ogy.events.set_aside import set_aside, validate_resolves
 
 if TYPE_CHECKING:

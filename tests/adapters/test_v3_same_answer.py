@@ -308,3 +308,44 @@ def test_the_look_at_main_tells_of_the_same_answer_and_saves_it(shop, cloned, ca
         assert "the same answer as yours: it counts once after you merge main" in shown, shown
     else:
         assert code == 3 and "nothing saved; fetch and merge main first" in shown, shown
+
+
+@pytest.mark.parametrize("values", [(70, 80), (80, 70)], ids=["bob-higher", "alice-higher"])
+@pytest.mark.parametrize("into", ["alice", "bob"])
+@pytest.mark.parametrize("then", [(), ("lead",), ("manager", "lead")], ids=["once", "confirmed", "switched-back"])
+def test_one_answer_over_two_different_values_is_a_clash(shop, capsys, values, into, then):
+    for name, value in zip(("Alice", "Bob"), values, strict=True):
+        again = [says(capsys, "approver", chosen, f"then {chosen}") for chosen in then]
+        on(shop, name, patch(LIMIT, {"value": value}), lead(capsys, f"lead, {name}"), *again)
+    merge(shop, into, "bob" if into == "alice" else "alice")
+    assert APPROVER in load(shop / "entries").forks
+    assert "clash on" in checked(shop, capsys, 1)
+    assert "same answer" not in checked(shop, capsys, 1)
+
+
+@pytest.mark.parametrize("patched", [None, 80], ids=["unpatched", "patched-otherwise"])
+def test_the_look_at_main_refuses_the_same_answer_over_another_value(shop, cloned, capsys, patched):
+    as_person(shop, "Alice")
+    patch(LIMIT, {"value": 70})(shop / "entries")
+    answered(shop / "entries", capsys, "approver", "lead", said="the lead", name="Alice")
+    committed(shop, "Alice")
+    run_git(shop, "push", "-q", "origin", "main", ambient=os.environ)
+    root = cloned / "entries"
+    if patched:
+        patch(LIMIT, {"value": patched})(root)
+    capsys.readouterr()
+    assert run(["review", str(root), "--cards", APPROVER]) == 0
+    seen = re.search(r"Display fingerprint: (\w+)", capsys.readouterr().out)
+    assert seen is not None
+    command = ["answer", str(root), APPROVER, "lead", "--seen", seen[1], "--by", "owner", "--said", "mine", "--name", "Bob"]
+    code = run(command)
+    shown = "".join(capsys.readouterr())
+    assert code == 3 and "nothing saved; fetch and merge main first" in shown, shown
+
+
+def test_a_clone_without_the_parent_commits_is_told_nothing(shop, tmp_path, capsys):
+    twice(shop, capsys)
+    assert TOLD in checked(shop, capsys)
+    shallow = tmp_path / "shallow"
+    run_git(shop, "clone", "-q", "--depth", "1", f"file://{shop}", str(shallow), ambient=os.environ)
+    assert "same answer" not in checked(shallow, capsys)

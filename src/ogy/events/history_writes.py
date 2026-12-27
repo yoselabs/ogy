@@ -6,14 +6,15 @@ from dataclasses import dataclass, field
 from functools import partial
 from typing import TYPE_CHECKING, NamedTuple, cast
 
-from ogy.entries.field_fills import bind_options
 from ogy.entries.fields import Path, changed_values, same_field_changed
-from ogy.entries.fingerprints import fingerprint
-from ogy.entries.model import Record, literal_data, record_data, same_literal
-from ogy.entries.values import Unresolved, Value, is_missing
+from ogy.entries.model import same_literal
+from ogy.entries.values import Unresolved, Value, at, is_missing
+from ogy.events.same_answer import card_value, same_answer
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Mapping
+
+    from ogy.entries.model import Record
 
 CARD: Path = ("#answer",)  # the answer a decision holds: no entry content, one field all the same
 OPTIONS: Path = ("options",)
@@ -45,30 +46,14 @@ class Ledger:
         return self.images(target, ref) if isinstance(ref, str) else Unresolved.MISSING
 
     def same(self, key: str) -> str:
-        """`same_answer` of a stored answer, over the option as its author was shown it."""
+        """`same_answer` of a stored answer."""
         found = self.memo.get(("same", key))
         if found is None:
-            event = self.events[key]
-            shown = self.version(key, event.child("choice").text("decision"), "before")
-            found = self.memo[("same", key)] = same_answer(event, bound_option(event, Record(shown) if isinstance(shown, dict) else None))
+            found = self.memo[("same", key)] = same_answer(self.events[key], self.read, self.events)
         return cast("str", found)
 
-
-def bound_option(event: Record, decision: Record | None) -> Record:
-    """The option the answer chose on `decision`, its fills bound; empty when there is none to read."""
-    choice = event.child("choice")
-    if decision is None:
-        return Record({})
-    options = bind_options(decision, record_data(choice.child("fills")))
-    return next((option for option in options if option.text("id") == choice.text("option")), Record({}))
-
-
-def at(value: Value, path: Path) -> Value:
-    for name in path:
-        if not isinstance(value, dict) or name not in value:
-            return Unresolved.MISSING
-        value = value[name]
-    return value
+    def read(self, address: str, ref: str) -> dict[str, Value]:
+        return cast("dict[str, Value]", self.images(address, ref))
 
 
 def assigned(value: Value, path: Path, new: Value) -> Value:
@@ -145,27 +130,6 @@ def agreed(left: Write, right: Write) -> bool:
 
 def is_answer(event: Record) -> bool:
     return event.text("operation") == "answer" and event.text("condition") != "pending"
-
-
-def card_value(event: Record) -> Value:
-    choice = event.child("choice")
-    fills = choice.value("fills")
-    value: dict[str, Value] = {"option": choice.text("option"), "fills": fills if isinstance(fills, dict) else {}}
-    if event.has("until"):  # two postponements differ by their date, with or without a leaning
-        value["until"] = event.value("until")
-    return value
-
-
-def same_answer(event: Record, option: Record) -> str:
-    """Equal for two answers that are one answer given twice (decision/same-answer-twice): the card, the option, its fills and
-    date, and the option itself as each person was shown it."""
-    card = event.child("choice").text("decision")
-    return fingerprint([card, event.text("condition"), literal_data(card_value(event)), literal_data(record_data(option))])
-
-
-def counting_order(event: Record, key: str) -> tuple[bool, str, str]:
-    """Which of one answer given twice is the counted one: a person's before an agent's, then the oldest."""
-    return event.text("by") != "owner", event.text("at"), key
 
 
 def legacy(event: Record) -> bool:

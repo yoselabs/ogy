@@ -18,7 +18,6 @@ from ogy.events.history_writes import (
     CARD,
     at,
     choices_of,
-    counting_order,
     event_writes,
     field_path,
     in_chain,
@@ -29,6 +28,7 @@ from ogy.events.history_writes import (
     reduced,
     related,
 )
+from ogy.events.same_answer import counting_order
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Iterable, Mapping

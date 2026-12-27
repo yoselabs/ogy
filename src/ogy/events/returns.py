@@ -13,8 +13,8 @@ from ogy.entries.identities import collision_key
 from ogy.entries.model import record_data
 from ogy.entries.qualified_ids import entry_keys
 from ogy.events.history_moves import move_aliases
-from ogy.events.history_writes import bound_option, same_answer
 from ogy.events.reservations import retirements
+from ogy.events.same_answer import same_answer
 
 if TYPE_CHECKING:
     from ogy.entries.model import Record, Value
@@ -93,17 +93,16 @@ def build(history: History, entries: dict[str, Record]) -> Losses:
 
 
 def given_twice(history: History, first: str, other: str) -> bool:
-    """Whether two creating answers are one answer given twice: neither saw the other, both chose alike over the same option."""
+    """Whether two creating answers are one answer given twice: neither saw the other, and `same_answer`."""
     seen = history.ancestors()
     if first in seen[other] or other in seen[first]:
         return False
-    events = history.events[first], history.events[other]
-    card = events[0].child("choice").text("decision")
-    refs = [event.child("before").text(card) for event in events]
-    shown = [history.retained(card, ref) for ref in refs] if len(set(refs)) > 1 else [None, None]
-    if len(set(refs)) > 1 and None in shown:
-        return False
-    return len({same_answer(event, bound_option(event, entry)) for event, entry in zip(events, shown, strict=True)}) == 1
+
+    def read(address: str, ref: str) -> dict[str, Value] | None:
+        saved = history.retained(address, ref)
+        return None if saved is None else record_data(saved)
+
+    return len({same_answer(history.events[key], read, history.events) for key in (first, other)}) == 1
 
 
 def stays_out(history: History, result: Losses, key: PartKey) -> bool:

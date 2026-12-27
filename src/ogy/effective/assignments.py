@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from functools import partial
 from itertools import combinations
 from typing import TYPE_CHECKING
 
@@ -46,7 +47,8 @@ def build_effective_view(snapshot: Snapshot) -> EffectiveView:
     """Own answer selection, supersession and surviving option reconstruction."""
     targets, events = implicated(snapshot)
     standing = tuple(answer for answer in reviewed_history(snapshot) if answer.id not in events and answer.decision not in targets)
-    reviewed, repeats = counted_once(snapshot.history.events, standing)
+    read = partial(snapshot.history.resolve, entries=snapshot.entries)
+    reviewed, repeats = counted_once(snapshot.history.events, standing, read)
     answers = read_answers(reviewed)
     cycles = supersession_cycles(answers)
     fields = surviving_prescriptions(answers, cycles, placed(snapshot))

@@ -8,11 +8,12 @@ from typing import TYPE_CHECKING, cast
 import any_yaml
 
 from ogy.check.similar import similar_decisions
+from ogy.effective.assignments import effective_answers
 from ogy.effective.postponement import postponed_words, until_instant
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Record, Value, record_data, validate_entry
 from ogy.events.history_events import read_event
-from ogy.events.history_writes import bound_option, same_answer
+from ogy.events.same_answer import bound_option, same_answer
 from ogy.events.set_aside import set_aside
 from ogy.events.speaker import made_by, made_on
 from ogy.storage.git_reader import GitError, NoLookError, RemoteMain, committed_files, remote_main
@@ -109,43 +110,53 @@ def answered_on_main(snapshot: Snapshot, choices: Value) -> Look:
     if main.shallow:
         fetch = f"git fetch --unshallow {main.remote} && {fetch}"
     told = "".join(answer_line(main, event) for event in held)
-    if same_as_given(snapshot, held, choices):
+    if same_as_given(snapshot, held, choices, events):
         merging = f"the same answer as yours: it counts once after you merge {main.branch} ({fetch})\n"
         return Look(looked(main) + told + merging)
     tail = f"nothing saved; fetch and merge {main.branch} first ({fetch}), then review the card again\n"
     return Look(looked(main) + told + tail, refused=True)
 
 
-def same_as_given(snapshot: Snapshot, held: list[Record], choices: Value) -> bool:
+def same_as_given(snapshot: Snapshot, held: list[Record], choices: Value, events: Mapping[str, Record]) -> bool:
     """Whether every answer main holds is the one being given, so that the two count once after the merge."""
     asked = [Record(choice) for choice in choices if isinstance(choice, dict)] if isinstance(choices, list) else []
     given = {choice.text("decision"): choice for choice in asked}
     try:
-        return all(same_as(snapshot, event, given.get(event.child("choice").text("decision"))) for event in held)
+        return all(same_as(snapshot, event, given.get(event.child("choice").text("decision")), events) for event in held)
     except NoLookError, ValueError:  # what cannot be compared is merged and read first
         return False
 
 
-def same_as(snapshot: Snapshot, event: Record, choice: Record | None) -> bool:
+def same_as(snapshot: Snapshot, event: Record, choice: Record | None, events: Mapping[str, Record]) -> bool:
+    """Whether `choice`, answered on this copy as it stands, is the answer `event` holds."""
     if choice is None:
         return False
-    decision = choice.text("decision")
-    mine: dict[str, Value] = {"choice": record_data(choice), "condition": "pending" if choice.has("until") else "effective"}
-    if choice.has("until"):
-        mine["until"] = until_instant(choice.value("until"))
-    ref = event.child("before").text(decision)
-    shown = snapshot.history.retained(decision, ref)
-    if shown is None:
-        live = snapshot.entries.get(decision)
-        shown = live if live is not None and fingerprint(record_data(live)) == ref else None
-    if shown is None:
+    live = {address: record_data(entry) for address, entry in snapshot.entries.items()}
+    named = {fingerprint(entry): entry for entry in live.values()}
+
+    def read(address: str, ref: str) -> dict[str, Value] | None:
+        saved = snapshot.history.retained(address, ref)
+        if saved is not None:
+            return record_data(saved)
+        if ref in named:
+            return named[ref]
         _, found = read_main(snapshot, "history/content", lambda name: name == ref, lambda _, value: validate_entry(value))
-        shown = found.get(ref)
-    live = snapshot.entries.get(decision)
-    if shown is None or live is None:
+        return record_data(found[ref]) if ref in found else None
+
+    decision = choice.text("decision")
+    pending = choice.has("until")
+    mine: dict[str, Value] = {"choice": record_data(choice), "condition": "pending" if pending else "effective"}
+    if pending:
+        mine["until"] = until_instant(choice.value("until"))
+    if decision not in live:
         return False
-    asking = Record(mine)
-    return same_answer(asking, bound_option(asking, live)) == same_answer(event, bound_option(event, shown))
+    option = bound_option(Record(mine), snapshot.entries[decision])
+    sets = record_data(option).get("sets")
+    targets = [decision, *(sets if isinstance(sets, dict) else {})]
+    mine["before"] = {address: fingerprint(live[address]) if address in live else None for address in targets}
+    replaced = [answer.id for answer in effective_answers(snapshot) if answer.decision == decision]
+    mine["supersedes"] = [{"event": key, "target": decision} for key in replaced]
+    return same_answer(Record(mine), read, events) == same_answer(event, read, events)
 
 
 def answer_line(main: RemoteMain, event: Record) -> str:
