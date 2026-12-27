@@ -135,12 +135,12 @@ def settled_base(ledger: Ledger, key: str, target: str, base: Value) -> Value:
         option = chosen_option(choice)
         value = option.data.get("value", Unresolved.MISSING)
         holders = option.strings("events")
-        if holders and not all(name not in aside and holds(ledger, name, target, path) for name in holders):
+        if holders and not all(name not in aside and holds(ledger, name, target, path, ledger.ancestors[key]) for name in holders):
             base = assigned(base, path, value)
             continue
         everyone = [name for item in choice.records("shown") for name in item.strings("events")]
         standing = common_to(ledger, everyone) - set(choice.strings("set_aside"))
-        if not holders and not any(name not in aside and holds(ledger, name, target, path) for name in standing):
+        if not holders and not any(name not in aside and holds(ledger, name, target, path, ledger.ancestors[key]) for name in standing):
             base = assigned(base, path, value)  # "as before", held by no answer in force: it is the entry's own content
             continue
         found = fold(ledger, target, standing)
@@ -148,9 +148,9 @@ def settled_base(ledger: Ledger, key: str, target: str, base: Value) -> Value:
     return base
 
 
-def holds(ledger: Ledger, key: str, target: str, path: tuple[str, ...]) -> bool:
+def holds(ledger: Ledger, key: str, target: str, path: tuple[str, ...], seen: Collection[str]) -> bool:
     """Whether `key` is an answer whose option sets this field: its prescription holds the value, not the independent content."""
-    return ledger.events[key].text("operation") == "answer" and any(related(path, other) for other in ledger.held(key, target))
+    return ledger.events[key].text("operation") == "answer" and any(related(path, other) for other in ledger.held(key, target, seen))
 
 
 def applied(ledger: Ledger, key: str, target: str, image: Value) -> Value:

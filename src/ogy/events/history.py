@@ -31,7 +31,7 @@ from ogy.events.receipt_records import reviewed_area_members, validate_receipt
 from ogy.events.set_aside import set_aside, validate_resolves
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable, Collection, Mapping
     from pathlib import Path
 
 
@@ -180,15 +180,15 @@ class History:
             self.events,
             self.ancestors(),
             lambda address, ref: self.resolve(address, ref, entries),
-            lambda key, target: self.held(key, target, entries),
+            lambda key, target, seen=None: self.held(key, target, entries, seen),
         )
 
-    def held(self, key: str, target: str, entries: Mapping[str, Record]) -> dict[FieldPath, Value]:
-        """The fields of `target` the option the answer `key` chose holds there."""
+    def held(self, key: str, target: str, entries: Mapping[str, Record], seen: Collection[str] | None = None) -> dict[FieldPath, Value]:
+        """The fields of `target` the option the answer `key` chose holds there. `seen` is what a settlement had seen."""
         patch = record_data(self.reviewed_option(self.events[key], entries)).get("sets")
-        if not (isinstance(patch, dict) and target in patch) and target in self.freed():
-            # A later withdrawal took the rule out of the question; what the answer held when it was given still counts for the
-            # changes made before, or a settlement written then would no longer add up.
+        if seen is not None and not (isinstance(patch, dict) and target in patch) and self.withdrawn_unseen(target, seen):
+            # A withdrawal the settlement did not see took the rule out of the question; what the answer held then still counts,
+            # or what was written then would no longer add up.
             patch = self.offered_then(self.stored_events[key]).get("sets")
         return leaf_fields(patch[target]) if isinstance(patch, dict) and target in patch else {}
 
@@ -198,6 +198,13 @@ class History:
         if found is None:
             found = self.memo["freed"] = withdrawn_with_content(self.stored_events)
         return cast("frozenset[str]", found)
+
+    def withdrawn_unseen(self, target: str, seen: Collection[str]) -> bool:
+        return target in self.freed() and not any(
+            event.text("operation") == "remove" and target in event.child("before").data
+            for key, event in self.stored_events.items()
+            if key in seen
+        )
 
     def offered_then(self, event: Record) -> dict[str, Value]:
         """The option an answer chose, as its question stood then; nothing where that version is not retained."""
@@ -391,7 +398,10 @@ def validate_history(history: History, entries: dict[str, Record], *, forks: dic
     closure = closure_of(index)
     events = {key: indexed.record for key, indexed in index.events.items()}
     ledger = Ledger(
-        events, invert(closure), lambda address, ref: history.resolve(address, ref, entries), partial(history.held, entries=entries)
+        events,
+        invert(closure),
+        lambda address, ref: history.resolve(address, ref, entries),
+        lambda key, target, seen=None: history.held(key, target, entries, seen),
     )
     found: dict[str, bool] = {}
 

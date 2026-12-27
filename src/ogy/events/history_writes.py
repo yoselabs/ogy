@@ -35,7 +35,7 @@ class Ledger:
     events: Mapping[str, Record]
     ancestors: Mapping[str, frozenset[str]]  # each event with everything it follows
     images: Callable[[str, str], Value]  # (entry address, fingerprint) -> that version
-    held: Callable[[str, str], dict[Path, Value]]  # (answer event, address) -> the fields its option holds there
+    held: Callable[..., dict[Path, Value]]  # (answer event, address) -> the fields its option holds there
     memo: dict[object, object] = field(default_factory=dict)
 
     def version(self, key: str, target: str, side: str) -> Value:
