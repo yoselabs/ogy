@@ -180,7 +180,7 @@ class History:
             self.events,
             self.ancestors(),
             lambda address, ref: self.resolve(address, ref, entries),
-            lambda key, target, seen=None: self.held(key, target, entries, seen),
+            partial(self.held, entries=entries),
         )
 
     def held(self, key: str, target: str, entries: Mapping[str, Record], seen: Collection[str] | None = None) -> dict[FieldPath, Value]:
@@ -401,7 +401,7 @@ def validate_history(history: History, entries: dict[str, Record], *, forks: dic
         events,
         invert(closure),
         lambda address, ref: history.resolve(address, ref, entries),
-        lambda key, target, seen=None: history.held(key, target, entries, seen),
+        partial(history.held, entries=entries),
     )
     found: dict[str, bool] = {}
 
