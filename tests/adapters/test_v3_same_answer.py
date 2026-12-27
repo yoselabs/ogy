@@ -393,8 +393,7 @@ def test_a_creating_or_removing_answer_given_twice_can_be_left_and_taken_again(s
         return target in load(shop / "entries").entries
 
     for chosen in ("yes", "no", "yes", "no"):
-        if chosen != counted(shop, "decision/twin")[0]:
-            answered(shop / "entries", capsys, "twin", chosen, said=f"now {chosen}", name="Dan")
+        answered(shop / "entries", capsys, "twin", chosen, said=f"now {chosen}", name="Dan")  # first a confirmation
         assert counted(shop, "decision/twin") == [chosen]
         # What an option created comes and goes with the answer; what an option removed by `null` stays out.
         assert there() == (makes and chosen == "yes"), chosen

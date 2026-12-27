@@ -140,7 +140,8 @@ def creations(history: History, *, excluded: set[str] | frozenset[str] = frozens
 
 def named(history: History, target: str, ref: Value, kept: tuple[str, str], pair: tuple[str, str]) -> tuple[str, str]:
     """Which of two creations of `target`, each (answer, decision), is named as its creator; raises when they collide."""
-    if given_twice(history, kept[0], pair[0]):  # the creation is the counted answer's
+    # One holder is both where a later answer confirmed both of one given twice. Otherwise the creation is the counted answer's.
+    if kept[0] == pair[0] or given_twice(history, kept[0], pair[0]):
         return min(kept, pair, key=lambda item: counting_order(history.events[item[0]], item[0]))
     if history.event_references(kept[0])[1].get(target) == ref and settled(history, target):
         # Two questions created it alike and the person kept it: the same one is named whatever the order in time.
