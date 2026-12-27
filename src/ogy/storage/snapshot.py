@@ -2,20 +2,15 @@
 
 from __future__ import annotations
 
-import os
-import stat
 from contextlib import contextmanager
 from copy import copy
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, cast
 lazy from pathlib import Path
 
-import any_yaml
-
 from ogy.entries.check_scope import Trust, active_trust
 from ogy.entries.identities import collision_key
 from ogy.entries.model import (
-    KINDS,
     ApprovalClaim,
     EffectiveAnswer,
     EffectiveView,
@@ -31,29 +26,29 @@ from ogy.events.history import History, decode_history, validate_history
 from ogy.events.history_answers import reviewed_answers
 from ogy.events.history_keys import HISTORY_DIRECTORY
 from ogy.events.returns import removed_identities
+from ogy.storage.base_documents import documents
+from ogy.storage.document_store import FormatError
 from ogy.storage.git_reader import GitError, RevisionReader, containing_repository, head_event_files, repository_path, repository_root
 from ogy.storage.leftovers import leftovers
 from ogy.storage.path_inspection import (
     MissingRootError,
     base_path,
-    classify_root,
-    discovery_error,
     document_root,
     entry_path,
-    inspect_path,
     mcp_problem,
-    read_document,
-    refuse_legacy,
     stray_files,
 )
 from ogy.storage.publication_recovery import recover_publication
 from ogy.storage.reuse import remember, reuse
+from ogy.storage.sources import RevisionSource, WorktreeSource, ledger_path, require_contained
 from ogy.storage.storage_lock import reading, working_root
 from ogy.storage.unmerged import from_history, unmerged_causes, unmerged_in, unreadable_line
+from ogy.storage.yaml_format import YAML
 
 if TYPE_CHECKING:
-    from collections.abc import Generator, Iterable
+    from collections.abc import Generator, Iterable, Mapping
 
+    from ogy.storage.document_store import Stored
     from ogy.storage.reuse import Parsed
 
 
@@ -232,32 +227,33 @@ def load_locked(
     except MissingRootError as error:
         snapshot.errors.append(LoadError(str(root), str(error), missing_root=True))
         return snapshot
-    except (OSError, UnicodeError, ValueError, GitError, any_yaml.YAMLError) as error:
+    except (OSError, UnicodeError, ValueError, GitError) as error:
         snapshot.errors.append(LoadError(str(root), str(error)))
         # Only a file that does not read is put to Git: a base of another format is what it says it is.
-        if revision == "." and isinstance(error, (ShapeError, any_yaml.YAMLError)) and (causes := unmerged_causes(root)):
+        if revision == "." and isinstance(error, (ShapeError, FormatError)) and (causes := unmerged_causes(root)):
             snapshot.errors = [LoadError(str(root), line) for line in causes]
         return snapshot
     if reuse(snapshot, known, files, root):
         return snapshot
     identities: dict[str, Path] = {}
-    history_files = {path: content for path, content in files.items() if path.relative_to(root).parts[0] == HISTORY_DIRECTORY}
+    stored = by_path(root.parent, documents({path.relative_to(root.parent).as_posix(): data for path, data in files.items()}, root.parent))
+    history = {path: stored[path] for path in files if path.relative_to(root).parts[0] == HISTORY_DIRECTORY}
     unread: dict[Path, LoadError] = {}
-    for path, content in sorted(files.items()):
-        if path in history_files:
+    for path in sorted(files):
+        if path in history:
             continue
         try:
             relative = path.relative_to(root)
             if ledger_path(relative):
                 shape_error("legacy removed.yml requires version-specific conversion to history events")
             # Plain values are a subset of v3 Value; mutable containers are invariant.
-            data = cast("Value", any_yaml.load_plain(content.decode("utf-8")))
+            data = cast("Value", stored[path].value())
             add_entry(snapshot, read_entry(data, path, root), path, identities)
-        except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
+        except (OSError, UnicodeError, ValueError) as error:
             field_path = error.field_path if isinstance(error, ShapeError) else ""
             subject = path.relative_to(root).with_suffix("").as_posix()
             unread[path] = LoadError(subject, f"{path}: {error}", field_path)
-    read_history(snapshot, root, history_files, {path: (files[path], error) for path, error in unread.items()}, identities)
+    read_history(snapshot, root, history, {path: (files[path], error) for path, error in unread.items()}, identities)
     remember(snapshot, files, root)
     return snapshot
 
@@ -265,14 +261,14 @@ def load_locked(
 def read_history(
     snapshot: Snapshot,
     root: Path,
-    history_files: dict[Path, bytes],
+    history_documents: dict[Path, Stored],
     unread: dict[Path, tuple[bytes, LoadError]],
     identities: dict[str, Path],
 ) -> None:
     """Read and validate the history, first adding from it the entries Git left unmerged."""
     working = snapshot.context.revision == "."  # a commit read is left as it is
     try:
-        history = decode_history(history_files, root)
+        history = decode_history({path: document.value for path, document in history_documents.items()}, root)
         conflicts = {path: content for path, (content, _) in unread.items()} if working else {}
         opened = stand_in(snapshot, root, conflicts, history, identities)
         snapshot.errors.extend(error for _, error in unread.values() if error.subject not in opened)
@@ -285,13 +281,13 @@ def read_history(
         reserved, parts = removed_identities(history, snapshot.entries)
         snapshot.history = history
         snapshot.reserved_ids, snapshot.reserved_parts = reserved, parts
-    except (OSError, UnicodeError, ValueError, any_yaml.YAMLError) as error:
+    except (OSError, UnicodeError, ValueError) as error:
         snapshot.forks.clear()  # forks name events of a history that was not kept
         snapshot.errors.extend(found for _, found in unread.values() if found not in snapshot.errors)
         snapshot.errors.append(LoadError("history", str(error)))
         if working and (causes := unmerged_causes(root)):
             snapshot.errors = [LoadError("history", line) for line in causes]
-        elif working and (left := leftovers(root, history_files, snapshot.entries)):
+        elif working and (left := leftovers(root, history_documents, snapshot.entries)):
             line = f"these files are left from a cancelled merge and can be deleted: {', '.join(map(str, left))}"
             snapshot.errors.insert(0, LoadError("history", line))
 
@@ -315,7 +311,7 @@ def stand_in(
         try:
             entry, tips = from_history(root, path, unread[path], history, snapshot.entries)
             add_entry(snapshot, entry, path, identities)
-        except (UnicodeError, ValueError, any_yaml.YAMLError) as error:
+        except (UnicodeError, ValueError) as error:
             snapshot.errors.append(LoadError(address, unreadable_line(root, path, error, history, snapshot.entries)))
             continue
         opened[address] = tips
@@ -325,7 +321,7 @@ def stand_in(
 def read_context(content: bytes | None, revision: str) -> Context:
     if content is None:
         return Context(revision=revision)
-    value = cast("Value", any_yaml.load_plain(content.decode("utf-8")))
+    value = cast("Value", YAML.decode(content).value)
     return validate_context(value, revision)
 
 
@@ -349,12 +345,7 @@ def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: 
     repository = None
     if revision == ".":
         repository = working_repository(root, snapshot.repository)
-        paths = working_paths(root, repository, bootstrap=bootstrap)
-        if inspect_path(base) is not None:
-            paths.add(base)
-        for path in paths:
-            require_contained(path, repository)
-        files = {path: read_document(path) for path in paths}
+        files = by_path(root.parent, WorktreeSource(root, repository, bootstrap).files())
         if repository is not None and not bootstrap:
             snapshot.stray_files = stray_files(root, repository)
             snapshot.mcp_problem = mcp_problem(repository)
@@ -369,49 +360,6 @@ def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: 
     return files
 
 
-def discovered_directory(path: Path, root: Path) -> bool:
-    inspected = inspect_path(path, follow_symlinks=False)
-    if inspected is None:
-        message = f"snapshot path disappeared during discovery: {path}"
-        raise ValueError(message)
-    if path.is_relative_to(root / HISTORY_DIRECTORY) and stat.S_ISLNK(inspected.st_mode):
-        message = f"history path must not be a symlink: {path}"
-        raise ValueError(message)
-    return stat.S_ISDIR(inspected.st_mode)
-
-
-def working_paths(root: Path, repository: Path | None, *, bootstrap: bool = False) -> set[Path]:
-    paths = set()
-    try:
-        require_contained(root, repository)
-        refuse_legacy(root, lambda path: inspect_path(path, follow_symlinks=False) is not None)
-        if not classify_root(root, bootstrap=bootstrap):
-            return paths
-    except OSError as error:
-        discovery_error(error)
-    pending = [root]
-    while pending:
-        directory = pending.pop()
-        try:
-            require_contained(directory, repository)
-            with os.scandir(directory) as entries:
-                for entry in entries:
-                    path = directory / entry.name
-                    if discovered_directory(path, root):
-                        pending.append(path)
-                    # Include YAML directories for the reader to refuse; follow no directory links.
-                    if entry.name.endswith(".yml"):
-                        paths.add(path)
-        except OSError as error:
-            discovery_error(error)
-    return paths
-
-
-def ledger_path(relative: Path) -> bool:
-    """Recognize legacy evidence without stealing a normal kind/removed.yml entry."""
-    return relative.name == "removed.yml" and not (len(relative.parts) == 2 and relative.parts[0] in KINDS)
-
-
 def working_repository(root: Path, selected: Path | None) -> Path | None:
     if selected is not None:
         return repository_root(selected).resolve()
@@ -420,43 +368,15 @@ def working_repository(root: Path, selected: Path | None) -> Path | None:
     return repository if repository is not None and root.is_relative_to(repository) else None
 
 
-def require_contained(path: Path, repository: Path | None) -> None:
-    if repository is not None and not path.resolve().is_relative_to(repository):
-        message = f"snapshot target outside repository: {path}"
-        raise ValueError(message)
+def by_path[V](base: Path, named: Mapping[str, V]) -> dict[Path, V]:
+    """What the sources and the store key by name below the base, keyed by the path errors and checks name."""
+    return {base / name: value for name, value in named.items()}
 
 
 def revision_files(root: Path, base: Path, revision: str, snapshot: Snapshot) -> dict[Path, bytes]:
     reader = RevisionReader.open(revision, targets=(root, base), start=snapshot.repository)
-    repo = reader.root
     snapshot.context = replace(snapshot.context, revision=reader.commit)
-    tree = reader.tree()
-    relative = root.relative_to(repo)
-    reader.require_directory(tree, relative)
-    present = {parent.as_posix() for name in tree.files for parent in (Path(name), *Path(name).parents)}
-    refuse_legacy(root, lambda path: path.relative_to(repo).as_posix() in present)
-    prefix = "" if relative == Path() else relative.as_posix() + "/"
-    base_name = base.relative_to(repo).as_posix()
-    paths = [path for path in tree.files if path.startswith(prefix) and path.endswith(".yml")]
-    for path in tree.files:
-        if not path.startswith(prefix):
-            continue
-        for parent in Path(path).parents:
-            if parent.as_posix().startswith(prefix) and ledger_path(parent.relative_to(relative)):
-                message = f"snapshot ledger {parent} is a directory at requested revision {revision} (commit {reader.commit})"
-                raise ValueError(message)
-    if not paths:
-        message = f"entry directory unavailable at revision: {revision}"
-        raise ValueError(message)
-    if base_name in tree.files:
-        paths.append(base_name)
-    files: dict[Path, bytes] = {}
-    for path, content in tree.read_many(paths).items():
-        if content is None:
-            message = f"snapshot file unavailable: {path}"
-            raise ValueError(message)
-        files[base if path == base_name else root / Path(path).relative_to(relative)] = content
-    return files
+    return by_path(root.parent, RevisionSource(reader, root, revision).files())
 
 
 def unique_identity(identity: str, identities: dict[str, Path]) -> None:

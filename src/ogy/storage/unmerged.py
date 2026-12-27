@@ -6,8 +6,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, cast
 
-import any_yaml
-
 from ogy.entries.model import Record, record_data, same_literal, validate_entry
 from ogy.events.history_events import require
 from ogy.events.history_keys import HISTORY_DIRECTORY
@@ -16,6 +14,7 @@ from ogy.events.history_resolve import heads, unrecorded
 from ogy.events.history_writes import in_chain
 from ogy.storage.git_reader import GitError, containing_repository, one_sided, stopped_operation, takes_away, unmerged_paths
 from ogy.storage.path_inspection import base_path, entry_path
+from ogy.storage.yaml_format import YAML
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -135,7 +134,7 @@ def conflict_sides(content: bytes) -> tuple[bytes, bytes] | None:
 
 
 def read_side(content: bytes) -> Record:
-    return validate_entry(cast("Value", any_yaml.load_plain(content.decode("utf-8"))))
+    return validate_entry(cast("Value", YAML.decode(content).value))
 
 
 def from_history(root: Path, path: Path, content: bytes, history: History, entries: Mapping[str, Record]) -> tuple[Record, tuple[str, ...]]:

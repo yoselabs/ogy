@@ -23,6 +23,7 @@ from ogy.storage.path_inspection import InspectionError
 from ogy.storage.path_inspection import inspect_path as inspect_storage_path
 from ogy.storage.publication_journal import ReloadRefusedError, UndoImage, UndoRecord, decode, forget_undo, journal_path, retain_undo
 from ogy.storage.storage_lock import base_path, working_root
+from ogy.storage.yaml_format import YAML
 lazy from ogy.entries.model import Value
 
 if TYPE_CHECKING:
@@ -274,7 +275,7 @@ def retained_content(root: Path, path: Path) -> bool:
     for event in sorted(listing(root / "history/events") or ()):
         if event.suffix != ".yml":
             continue
-        value = any_yaml.load_plain(read_bytes(event).decode("utf-8"))
+        value = YAML.decode(read_bytes(event)).value
         if not isinstance(value, dict):
             message = f"cannot inspect surviving history event: {event}"
             raise ReloadRefusedError(message)
@@ -294,8 +295,8 @@ def live_reference(root: Path, address: str, ref: str) -> bool:
     if live is None:
         return False
     try:
-        entry = validate_entry(cast("Value", any_yaml.load_plain(live[0].decode("utf-8"))))
-    except ValueError, any_yaml.YAMLError:
+        entry = validate_entry(cast("Value", YAML.decode(live[0]).value))
+    except ValueError:
         # Readable invalid content cannot satisfy the reference; the ordinary reader reports it.
         return False
     else:

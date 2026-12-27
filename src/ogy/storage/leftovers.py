@@ -5,8 +5,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import any_yaml
-
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import record_data
 from ogy.events.history import decode_history, validate_history
@@ -17,6 +15,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from ogy.entries.model import Record
+    from ogy.storage.document_store import Stored
 
 
 def links(event: object) -> tuple[set[str], set[str]]:
@@ -32,7 +31,7 @@ def links(event: object) -> tuple[set[str], set[str]]:
     return follows, cited
 
 
-def leftovers(root: Path, files: Mapping[Path, bytes], entries: dict[str, Record]) -> list[Path]:
+def leftovers(root: Path, files: Mapping[Path, Stored], entries: dict[str, Record]) -> list[Path]:
     """The untracked history files without which the history reads again; none when that does not mend it."""
     try:
         repository = containing_repository(root)
@@ -41,7 +40,7 @@ def leftovers(root: Path, files: Mapping[Path, bytes], entries: dict[str, Record
         untracked = untracked_paths(repository) & files.keys()
         if not untracked:
             return []
-        events = {path: links(any_yaml.load_plain(raw.decode("utf-8"))) for path, raw in files.items() if path.parent.name == "events"}
+        events = {path: links(document.value()) for path, document in files.items() if path.parent.name == "events"}
         versions = {path.stem for path in files if path.parent.name == "content"}
         versions |= {fingerprint(record_data(entry)) for entry in entries.values()}
         left: set[Path] = set()
@@ -53,8 +52,8 @@ def leftovers(root: Path, files: Mapping[Path, bytes], entries: dict[str, Record
             left |= lost
         cited = {ref for path, (_, refs) in events.items() if path not in left for ref in refs}
         left |= {path for path in untracked if path.parent.name == "content" and path.stem not in cited}
-        rest = {path: raw for path, raw in files.items() if path not in left}
+        rest = {path: document.value for path, document in files.items() if path not in left}
         validate_history(decode_history(rest, root), entries, forks={})
-    except OSError, UnicodeError, ValueError, GitError, any_yaml.YAMLError:
+    except OSError, UnicodeError, ValueError, GitError:
         return []
     return sorted(left)

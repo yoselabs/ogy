@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import Annotated, cast
 lazy from pathlib import Path
 
-import any_yaml
 import verbs
 from pydantic import Field
 from verb_cli import MANY, POSITIONAL
@@ -20,6 +19,7 @@ from ogy.review.review_history import review_base, review_selection
 from ogy.review.review_output import render_review
 lazy from ogy.adapters.command_output import Out
 lazy from ogy.entries.values import Value
+lazy from ogy.storage.base_documents import parse_value
 lazy from ogy.storage.snapshot import Snapshot
 lazy from ogy.storage.storage import StorageBaseline
 
@@ -45,14 +45,14 @@ def review(out: Out, snapshot: Snapshot, shown: Snapshot, cards: list[str] | Non
         out.write("No questions awaiting review.\n")
         return 0
     try:
-        supplied = any_yaml.load_plain(fills) if fills is not None else {}
+        supplied = parse_value(fills) if fills is not None else {}
         require(
             isinstance(supplied, dict) and all(isinstance(key, str) and isinstance(value, dict) for key, value in supplied.items()),
             "review fills must map decisions to fill-name mappings",
         )
         display = review_cards(snapshot, addresses, fills=cast("dict[str, dict[str, Value]]", supplied))
         rendered = render_review(display)
-    except (ValueError, any_yaml.YAMLError) as error:
+    except ValueError as error:
         out.write(f"invalid review: {error}\n")
         return 2
     out.write(rendered.removeprefix(shown.context.header()))
