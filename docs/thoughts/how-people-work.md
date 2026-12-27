@@ -1,6 +1,10 @@
 # How people work with ogy and code
 
-Proposed to the owner on 2026-12-27; not agreed yet. Tried by script with three copies of one small repository: propose, answer, merge,
+The owner agreed on 2026-12-27 to three parts: knowledge stays in the same folder on the code branch
+(`decision/where-knowledge-is-shared`), undecided ideas are merged into main early (`decision/where-ideas-wait`), and such a change needs
+only ogy's own check (`decision/ideas-merge-without-review`; not built yet). The rest is proposed.
+
+Tried by script with three copies of one small repository: propose, answer, merge,
 clash, and undo. The rest was walked through on paper. No real team has worked this way yet.
 
 Anyone, person or agent, can ask why the product works the way it does, get the answer and the name behind it, and change it without
@@ -50,7 +54,7 @@ reads the related questions for that. (`decision/where-ideas-wait`, `decision/st
 
 | what may happen | what we do |
 |---|---|
-| an idea waits days for review and tests, so people stop writing ideas down | a change with only undecided questions needs ogy's own check and nothing else (`decision/ideas-merge-without-review`) |
+| an idea waits days for review and tests, so people stop writing ideas down | a change with only undecided questions needs ogy's own check and nothing else (`decision/ideas-merge-without-review`); not built yet, so today it takes the normal road |
 | someone takes an idea for a rule | a new number stays empty until the yes. An agent may build on an idea, but nothing goes live on it |
 | two people reword the same open question | today ogy stops and a file must be mended by hand; to be fixed (bead ogy-1kb49) |
 | a yes given to wording that changed meanwhile | nothing to do: ogy asks again |

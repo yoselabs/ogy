@@ -1,0 +1,54 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator session 2026-12-27
+by: owner
+before:
+  decision/ideas-merge-without-review: debf92dcb314e755d5dfd4828797f1b11110463de63ad4fbfa23c2e159776f5c
+after:
+  decision/ideas-merge-without-review: debf92dcb314e755d5dfd4828797f1b11110463de63ad4fbfa23c2e159776f5c
+choice:
+  decision: decision/ideas-merge-without-review
+  option: ogy-check-only
+said: Yes, a change with only undecided questions needs just ogy's own check.
+receipt:
+  cards:
+  - decision/ideas-merge-without-review
+  targets: {}
+  effects:
+    decision/ideas-merge-without-review#ogy-check-only: 6638da8ffb810130d9ed6557f0552639ae98d9324526a8cb72503f949752fd9c
+    decision/ideas-merge-without-review#same-as-code: 2020dda794b2b4c1c1fd08e09f32b9ebb7e823a90775d6d9a31b6236e2e86980
+  authority:
+    decision/ideas-merge-without-review:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/ideas-merge-without-review
+      lines:
+      - '"What must a change that holds only undecided questions pass before it goes into main?"'
+      - "  - \"Only ogy's own check; no person reviews it and no code tests run.\" [proposed]"
+      - '  - "The same review and tests as any code change."'
+      - '  Why: "An undecided question changes nothing in the product, and a slow road into main makes people keep ideas to themselves. Anything with an answer or code in it takes the normal road."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/ideas-merge-without-review'
+      - '  Common effects: none'
+      - "  Option ogy-check-only: \"Only ogy's own check; no person reviews it and no code tests run.\" [proposed]"
+      - '    Proposal: {"chose": "ogy-check-only", "heard": "Ideas should reach main early so that people see what might clash; asked what this leads to and what should be done.", "why": "An undecided question changes nothing in the product, and a slow road into main makes people keep ideas to themselves. Anything with an answer or code in it takes the normal road."}'
+      - "    Reviewed option: {\"id\": \"ogy-check-only\", \"label\": \"Only ogy's own check; no person reviews it and no code tests run.\"}"
+      - '    Additional effects: none'
+      - '  Option same-as-code: "The same review and tests as any code change."'
+      - '    Reviewed option: {"id": "same-as-code", "label": "The same review and tests as any code change."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["pain/built-is-unknown", "decision/where-ideas-wait"]}'
+      - '  Current effective answers: none'
+      - '  Postponed answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 254c11a89a97348a6bb48cc57c99e1b47431d49b2e58c26a73afa442b4674d56
+name: iorlas
+at: '2026-12-27T21:18:40.338661+00:00'
+binding: 41a732af713c4e7b63389d0c43477820c98d91ff4d4985a8c25df06da791768a
