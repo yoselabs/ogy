@@ -15,5 +15,5 @@ options:
   label: 'Not now: there is no second person yet.'
 proposal:
   chose: git
-  why: 111 of the last 190 merged branches changed the knowledge base, so knowledge that belongs to a branch is in daily use. A running service becomes the better choice when someone joins who does not use Git.
+  why: 143 of 418 merges since 20 November changed the knowledge base, so knowledge beside its code is in daily use. A running service becomes the better choice when someone joins who does not use Git.
   heard: The owner expects people to decide together in a shared database later, so that a problem is seen at once.
