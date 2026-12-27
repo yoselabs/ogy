@@ -42,6 +42,10 @@ questions and how to answer them. ogy installs no hook and replaces none. With n
 exec ogy resolve docs/kb
 ```
 
+The hook runs whatever that line says. Where `ogy` is not on `PATH`, it stops every merge, so write the line the way the
+project runs ogy, here and below: `uv run ogy resolve docs/kb`, or `just ogy resolve docs/kb` with an `ogy` recipe. Set
+hooks up in the main checkout: a linked worktree uses them from there.
+
 If the repository already has hooks, add to them instead:
 
 - a `pre-merge-commit` script of your own, or one in the folder `core.hooksPath` names: add the line `ogy resolve docs/kb || exit 1`;
