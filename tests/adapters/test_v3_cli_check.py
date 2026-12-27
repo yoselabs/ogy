@@ -7,6 +7,7 @@ from shutil import copytree
 
 import pytest
 from stream_proc import capture
+from tests.conftest import commit, init_repo
 from tests.review.test_v3_receipts import persist_snapshot, shop
 from tests.v3_records import record_answer
 
@@ -92,3 +93,24 @@ def test_check_prints_the_same_bytes_in_every_process(tmp_path, monkeypatch, cac
     runs = [capture(command, env={**os.environ, "PYTHONHASHSEED": seed}, timeout=60) for seed in ("1", "2", "3")]
     assert runs[0].out.count(b"settled on this snapshot") >= 8, runs[0].err_text
     assert len({(done.exit, done.out) for done in runs}) == 1
+
+
+@pytest.mark.parametrize("cache", ["off", "on"])
+def test_a_broken_history_names_the_same_error_in_every_process(tmp_path, monkeypatch, cache):
+    """Two history files that are wrong in two ways: one is named, the same one now and at a commit."""
+    (tmp_path / "base").mkdir()
+    init_repo(tmp_path / "base")
+    root = copytree(POND, tmp_path / "base" / "entries")
+    events = root / "history" / "events"
+    events.mkdir(parents=True, exist_ok=True)
+    for number in range(4):
+        (events / f"a{number}.yml").write_text("not: an event\n")
+        (events / f"b{number}.yml").write_text("- 1\n")
+    commit(tmp_path / "base", "broken")
+    monkeypatch.setenv("OGY_CACHE", cache)
+    monkeypatch.setenv("OGY_CACHE_HOME", str(tmp_path / "cache"))
+    for extra in ([], ["--rev", "HEAD", "--repo", str(tmp_path / "base")]):
+        command = [sys.executable, "-m", "ogy", "check", str(root), *extra]
+        runs = [capture(command, env={**os.environ, "PYTHONHASHSEED": str(seed)}, timeout=60) for seed in range(5)]
+        assert runs[0].exit == 3, runs[0].err_text
+        assert len({done.err_text for done in runs}) == 1, {done.err_text for done in runs}

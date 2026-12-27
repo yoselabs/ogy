@@ -34,7 +34,7 @@ class WorktreeSource:
         paths = working_paths(self.root, self.repository, bootstrap=self.bootstrap)
         if inspect_path(base) is not None:
             paths.add(base)
-        for path in paths:
+        for path in sorted(paths):
             require_contained(path, self.repository)
         # What is loaded keeps the order of these files (answers among them), and a set of paths has a new order in each process.
         return {path.relative_to(base.parent).as_posix(): read_document(path) for path in sorted(paths)}

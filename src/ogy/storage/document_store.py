@@ -25,7 +25,7 @@ class FormatError(ValueError):
 
 
 class MemoMismatchError(RuntimeError):
-    """A remembered decoding differs from what the same bytes decode to now (only looked for in verify mode)."""
+    """A remembered decoding differs from what the same bytes decode to now (looked for in verify mode). Its text is the file's name."""
 
 
 @dataclass(frozen=True)
@@ -140,13 +140,12 @@ class DocumentStore:
                 self.compare(name, content, self.decoded(data))
             result[name] = Stored(digest_bytes(data, length=64), content)
         self.memo.put_many(fresh)
-        return View(digest(sorted([name, stored.digest] for name, stored in result.items()), length=64), result)
+        return View(digest(sorted([ascii(name), stored.digest] for name, stored in result.items()), length=64), result)
 
     def compare(self, name: str, recalled: Document, now: Document | Unreadable) -> None:
         if isinstance(now, Document) and now.body == recalled.body and identical(now.value, recalled.value):
             return
-        message = f"the cache holds another decoding of {name}; delete the cache and report this"
-        raise MemoMismatchError(message)
+        raise MemoMismatchError(name)
 
     def decoded(self, data: bytes) -> Document | Unreadable:
         try:

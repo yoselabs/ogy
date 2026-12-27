@@ -1,5 +1,6 @@
 """The files of a base read through the document store (bead ogy-a8g9t.1): with the cache off, on, hurt or shared, the same base."""
 
+import asyncio
 import json
 import random
 import sqlite3
@@ -8,11 +9,14 @@ from pathlib import Path
 from shutil import copytree, rmtree
 
 import pytest
+from fastmcp import Client
+from fastmcp.exceptions import ToolError
 from sqlite_sidecar import integrity_ok
 from tests.conftest import commit, init_repo
 from tests.v3_records import write_answer
 
 from ogy.adapters.cli import run
+from ogy.adapters.mcp_server import build_v3
 from ogy.check.checks import check
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Value, record_data
@@ -276,8 +280,18 @@ def test_verify_fails_on_a_remembered_value_that_differs(cached, monkeypatch, ca
             connection.execute("UPDATE documents SET value = ?, checksum = ? WHERE key = ?", (wrong, sqlite_memo.checksum(key, wrong), key))
     connection.close()
     code, out, err = shown(monkeypatch, capsys, root, "verify")
-    assert code != 0
-    assert "another decoding" in out + err
+    assert (code, out) == (3, "")
+    assert f"{path} holds another decoding of entries/" in err, err
+    assert "Traceback" not in err
+
+    async def answered() -> str:
+        async with Client(build_v3()) as client:
+            with pytest.raises(ToolError) as refused:
+                await client.call_tool("show", {"address": POLICY, "directory": str(root)})
+            return str(refused.value)
+
+    told = asyncio.run(answered())
+    assert f"{path} holds another decoding of entries/" in told, told
 
 
 @pytest.mark.parametrize("filled", [False, True])
@@ -293,19 +307,31 @@ def test_a_read_only_folder_is_said(filled, cached, monkeypatch, capsys):
         path.parent.chmod(0o700)
 
 
-def test_a_locked_file_is_said_and_nothing_is_stored(cached, monkeypatch, capsys):
-    root, path, plain = cached
-    monkeypatch.setattr(sqlite_memo, "WAIT_SECONDS", 0.05)
+def test_a_write_kept_out_by_a_lock_is_skipped_without_a_line(cached, monkeypatch, capsys):
+    root, path, _ = cached
     holder = sqlite3.connect(path, isolation_level=None)
     holder.execute("BEGIN IMMEDIATE")
     held = holder.execute("SELECT count(*) FROM documents").fetchone()
     decision = root / f"{POLICY}.yml"
     decision.write_text(decision.read_text() + "# changed, so there is something to store\n")
     try:
-        one_line(monkeypatch, capsys, root, plain, "locked")
+        code, _, err = shown(monkeypatch, capsys, root)
+        assert (code, err) == (0, "")
         assert holder.execute("SELECT count(*) FROM documents").fetchone() == held
     finally:
         holder.close()
+
+
+def test_a_read_kept_out_by_a_lock_is_said(cached, monkeypatch, capsys):
+    root, path, plain = cached
+    holder = sqlite3.connect(path, isolation_level=None)
+    holder.execute("PRAGMA locking_mode=EXCLUSIVE")
+    holder.execute("UPDATE documents SET used = used")
+    try:
+        one_line(monkeypatch, capsys, root, plain, "locked")
+    finally:
+        holder.close()
+    assert integrity_ok(path)
 
 
 def test_a_full_disk_is_said(cached, monkeypatch, capsys):

@@ -3,42 +3,34 @@
 import ast
 import os
 import pwd
-from importlib.metadata import version
 from pathlib import Path
 
 import pytest
 
 from ogy.storage.base_reading import cache_home
 from ogy.storage.document_store import Document, DocumentStore, FormatError, NoMemo, Read, Unreadable, identical, recalled, remembered
-from ogy.storage.yaml_format import ADAPTER_VERSION, YAML
+from ogy.storage.yaml_format import YAML
 
 SOURCE = Path(__file__).parents[2] / "src" / "ogy"
 
-# What adapter version 1 decodes. A difference here with the same ADAPTER_VERSION would let an old row answer for the new decoding:
-# raise the version and write the new results.
+# What the format decodes now. A difference here is a change of what a base means; the cache follows it by itself (the stamp).
 DECODED = {
-    1: {
-        b"a: yes\non: off\n": {"a": "yes", "on": "off"},
-        b"n: 007\nf: 1.0\ne: 1e3\nb: true\nz: ~\n": {"n": 7, "f": 1.0, "e": 1000.0, "b": True, "z": None},
-        b"- &x [1]\n- *x\n": [[1], [1]],
-        b"s: |\n  one\n  two\nq: 'it''s'\nu: \"\\u00e9\"\n": {"s": "one\ntwo\n", "q": "it's", "u": "\u00e9"},
-        b"": None,
-        b"%YAML 1.1\n---\na: yes\n": {"a": True},
-    }
+    b"a: yes\non: off\n": {"a": "yes", "on": "off"},
+    b"n: 007\nf: 1.0\ne: 1e3\nb: true\nz: ~\n": {"n": 7, "f": 1.0, "e": 1000.0, "b": True, "z": None},
+    b"- &x [1]\n- *x\n": [[1], [1]],
+    b"s: |\n  one\n  two\nq: 'it''s'\nu: \"\\u00e9\"\n": {"s": "one\ntwo\n", "q": "it's", "u": "\u00e9"},
+    b"": None,
+    b"%YAML 1.1\n---\na: yes\n": {"a": True},
 }
 REFUSED = [b"when: 2026-12-27\n", b"1: one\n", b"a: [\n", b"a: 1\na: 2\n", b"--- 1\n--- 2\n"]
 
 
-def test_the_format_decodes_what_its_version_says():
-    for data, expected in DECODED[ADAPTER_VERSION].items():
+def test_the_format_decodes_as_written_down():
+    for data, expected in DECODED.items():
         assert identical(YAML.decode(data).value, expected), data
     for data in REFUSED:
         with pytest.raises(FormatError):
             YAML.decode(data)
-
-
-def test_the_stamp_names_the_adapter_and_the_installed_parsers():
-    assert YAML.stamp == f"{ADAPTER_VERSION};any-yaml={version('any-yaml')};ruamel.yaml={version('ruamel.yaml')}"
 
 
 class Kept(dict):

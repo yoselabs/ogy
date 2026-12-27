@@ -14,6 +14,8 @@ from contextvars import ContextVar
 from typing import TYPE_CHECKING
 lazy from pathlib import Path
 
+from a2effect import AppError
+
 from ogy.storage.document_store import DocumentStore, MemoMismatchError, NoMemo, Read
 from ogy.storage.sqlite_memo import SqliteMemo
 from ogy.storage.yaml_format import YAML
@@ -28,6 +30,14 @@ MODES = ("on", "off", "verify")
 FILE_NAME = "documents-v1.sqlite"
 # One line a command, however often it loads.
 said: ContextVar[bool] = ContextVar("ogy_cache_said", default=False)
+
+
+class CacheMismatchError(AppError):
+    """`verify` found the cache to hold something else than the file decodes to: said whole by the CLI and MCP, exit 3."""
+
+    kind = "input"
+    code = "cache_mismatch"
+    cli_exit_code = 3
 
 
 def report(reason: str) -> None:
@@ -50,6 +60,8 @@ def memo_for(base: Path, mode: str) -> Memo:
         report(f"OGY_CACHE_HOME must be an absolute path, not '{home}'")
     elif home.resolve().is_relative_to(base.resolve()):
         report(f"{home} is inside the knowledge base {base}")
+    elif not YAML.stamp:
+        report("the source of the decoding code cannot be read, so nothing is remembered")
     else:
         return SqliteMemo(home / FILE_NAME, report=report)
     return NoMemo()
@@ -69,6 +81,6 @@ def documents(files: Mapping[str, bytes], base: Path) -> Mapping[str, Stored]:
     try:
         return DocumentStore(Read(files), YAML, memo_for(base, mode), verify=mode == "verify").read().documents
     except MemoMismatchError as error:
-        # A command answers an unexpected failure with a trace id only, so the reason is said here.
-        sys.stderr.write(f"ogy cache: {error}\n")
-        raise
+        name = str(error).encode("utf-8", "backslashreplace").decode()
+        message = f"ogy cache: {cache_home() / FILE_NAME} holds another decoding of {name}; delete that file and report this"
+        raise CacheMismatchError(message) from error
