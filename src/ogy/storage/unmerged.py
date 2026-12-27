@@ -6,8 +6,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, cast
 
-import any_yaml
-
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Record, record_data, same_literal, validate_entry
 from ogy.events.history_events import require
@@ -17,6 +15,7 @@ from ogy.events.history_resolve import heads, unrecorded
 from ogy.events.history_writes import in_chain
 from ogy.storage.git_reader import GitError, containing_repository, one_sided, stopped_operation, takes_away, unmerged_paths
 from ogy.storage.path_inspection import base_path, entry_path
+from ogy.storage.yaml_format import YAML
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -138,14 +137,14 @@ def same_content(path: Path, content: bytes) -> bytes:
     if sides is None:
         return content
     try:
-        named = all(fingerprint(cast("Value", any_yaml.load_plain(side.decode("utf-8")))) == path.stem for side in sides)
-    except UnicodeError, ValueError, any_yaml.YAMLError:
+        named = all(fingerprint(cast("Value", YAML.decode(side).value)) == path.stem for side in sides)
+    except UnicodeError, ValueError:
         return content
     return sides[0] if named else content
 
 
 def read_side(content: bytes) -> Record:
-    return validate_entry(cast("Value", any_yaml.load_plain(content.decode("utf-8"))))
+    return validate_entry(cast("Value", YAML.decode(content).value))
 
 
 def from_history(root: Path, path: Path, content: bytes, history: History, entries: Mapping[str, Record]) -> tuple[Record, tuple[str, ...]]:

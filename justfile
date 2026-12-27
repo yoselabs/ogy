@@ -63,11 +63,11 @@ shell-test:
     command -v bats >/dev/null || { echo "shell-test: bats is not installed -- run just tools" >&2; exit 2; }
     bats tests/shell
 
-# The knowledge base: the v3 check of `docs/kb`.
+# The knowledge base: the v3 check of `docs/kb`. `verify`: what the cache remembers is decoded again and must be the same.
 [group('gate')]
 [script]
 kb:
-    uv run --frozen --no-sync python -I -m ogy check docs/kb
+    OGY_CACHE=verify uv run --frozen --no-sync python -I -m ogy check docs/kb
 
 # Write the text the lens skills share (the panel format, the authority sentence) from its one source; a test fails when a copy is stale.
 [group('gate')]

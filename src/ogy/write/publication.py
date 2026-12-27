@@ -32,7 +32,8 @@ from ogy.storage.publication_recovery import (
     rollback,
     validate_destinations,
 )
-from ogy.storage.snapshot import Snapshot, base_path, entry_path, load_locked, working_paths
+from ogy.storage.snapshot import Snapshot, base_path, entry_path, load_locked
+from ogy.storage.sources import working_paths
 from ogy.storage.storage_lock import lock_path, working_root
 from ogy.write.staging import index_for, stage
 lazy from ogy.effective.links import Finding

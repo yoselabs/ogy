@@ -23,8 +23,8 @@ from ogy.entries.model import Record, Unresolved, Value, literal_data, same_lite
 from ogy.entries.records import record_data
 from ogy.entries.rules import Rule
 from ogy.storage import git_reader
-from ogy.storage import snapshot as reader
 from ogy.storage.snapshot import Snapshot, load
+from ogy.storage.yaml_format import YamlFormat
 from ogy.write.transactions import preview_batch
 
 SOL = Path("evals/T1-capture/sol")
@@ -445,7 +445,7 @@ def test_revision_nonregular_files_fail_integrity_before_decoding(revision_mode_
     def forbidden_decode(*args, **kwargs):
         pytest.fail("nonregular snapshot files must fail before YAML decoding")
 
-    monkeypatch.setattr(reader.any_yaml, "load_plain", forbidden_decode)
+    monkeypatch.setattr(YamlFormat, "decode", forbidden_decode)
     snapshot = load(root, revision="HEAD")
     assert not snapshot.entries
     assert snapshot.context.revision == sha

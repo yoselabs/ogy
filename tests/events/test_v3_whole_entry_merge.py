@@ -8,6 +8,7 @@ import os
 import random
 from shutil import copytree
 
+import any_yaml
 import pytest
 from git_porcelain import run_git
 from tests.conftest import commit, init_repo
@@ -18,6 +19,7 @@ from tests.events.test_v3_base_evidence import create
 from ogy.adapters.cli import run
 from ogy.effective.assignments import effective_answers
 from ogy.effective.links import Finding
+from ogy.entries.model import record_data
 from ogy.entries.rules import Rule
 from ogy.entries.values import is_missing
 from ogy.events.history_writes import CARD
@@ -237,3 +239,56 @@ def test_a_settlement_whose_result_would_not_open_is_refused_and_writes_nothing(
     assert not result.can_save
     assert "would not open (term/noise: would not hold); nothing was changed" in result.findings[0].text, result.findings
     assert run_git(repo, "status", "--porcelain", "--untracked-files=all", ambient=os.environ) == held
+
+
+def as_blocks(operation):
+    """The write as the earlier code made it: the retained content as block YAML, which Git then leaves unmerged."""
+
+    def done(root) -> None:
+        operation(root)
+        for path in (root / "history" / "content").glob("*.yml"):
+            any_yaml.replace(path, any_yaml.load_plain(path.read_text()))
+
+    return done
+
+
+ROAR = whole.patch("term/noise", {"avoid": ["roar"]})
+HELD = {
+    "withdrawn x edited": (whole.withdraw("term/noise", "decision/keep"), ROAR),
+    "edited x edited, markers": (ROAR, whole.patch("term/noise", {"avoid": ["din"]})),
+    "content written two ways": (ROAR, as_blocks(ROAR)),
+}
+
+
+@pytest.mark.parametrize("story", HELD)
+def test_a_clash_git_holds_open_settles_the_same_with_the_cache_off_and_filled(tmp_path, monkeypatch, story):
+    """Given a stopped merge, the question asked and what settling it leaves do not depend on the cache."""
+    repo = built(tmp_path, [whole.flips("keep", "a")], *HELD[story], ROAR)
+    assert not merged(repo, "a", "b")
+    with contextlib.suppress(Exception):
+        run_git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "merge", "--no-edit", "-q", "b", ambient=os.environ)
+    assert run_git(repo, "diff", "--name-only", "--diff-filter=U", ambient=os.environ).split()
+    monkeypatch.setenv("OGY_CACHE_HOME", str(tmp_path / "cache"))
+    copies = {mode: copytree(repo, tmp_path / mode) for mode in ("off", "on")}
+    seen = {}
+    for mode, copy in copies.items():
+        monkeypatch.setenv("OGY_CACHE", mode)
+        root = copy / "entries"
+        load(root)  # fills the cache of the copy that has one
+        unmerged = run_git(copy, "diff", "--name-only", "--diff-filter=U", ambient=os.environ).split()
+        if all("/history/content/" in name for name in unmerged):
+            run_git(copy, "checkout", "-q", "--ours", "--", *unmerged, ambient=os.environ)
+            run_git(copy, "add", *unmerged, ambient=os.environ)
+        found = clash(root)
+        picks = paths(found)[0]
+        result = settle(root, picks)
+        assert result.can_save, (mode, result.findings)
+        after = load(root)
+        assert not after.errors and not after.forks, (mode, after.errors)
+        seen[mode] = (
+            found.fingerprint,
+            picks,
+            {address: record_data(entry) for address, entry in after.entries.items()},
+            sorted((answer.decision, answer.option.text("id")) for answer in effective_answers(after)),
+        )
+    assert seen["on"] == seen["off"]
