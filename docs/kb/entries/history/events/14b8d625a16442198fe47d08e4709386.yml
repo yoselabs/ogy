@@ -1,0 +1,65 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator session 2026-12-27
+by: owner
+before:
+  decision/one-storage-port: ca624e5fe935a03985d97ba427b12ec8663b9653523d6e583ff5d8ff71aa859d
+after:
+  decision/one-storage-port: ca624e5fe935a03985d97ba427b12ec8663b9653523d6e583ff5d8ff71aa859d
+choice:
+  decision: decision/one-storage-port
+  option: one-port
+said: Yes to one doorway for reading and saving, with a shared database possible later.
+receipt:
+  cards:
+  - decision/one-storage-port
+  targets: {}
+  effects:
+    decision/one-storage-port#one-port: d8b803d7f1f7f8a53230e772914de0bed97f5e5d30aab3695f9d7d86be110968
+    decision/one-storage-port#per-product: 2bff6e39ed3c5b9f9b3b0240b4f4053cc4f14ff0707fd6f58cb9899375354022
+    decision/one-storage-port#shared-engine-now: b20956bd473a45a6f9932bdb886238f985a6d49fa16d5db817bc65b1a7f3389e
+    decision/one-storage-port#not-now: d2f567d5554b1405175cd59ba74624ef4f1c1d7c574c7f357a018a2c28887f24
+  authority:
+    decision/one-storage-port:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/one-storage-port
+      lines:
+      - '"How do ogy and later products reach what they store?"'
+      - '  - "Through one small doorway that reads everything and saves changes together, with Git files behind it now and possibly a shared database later." [proposed]'
+      - '  - "Each product keeps its own storage code, and only small parts are shared."'
+      - '  - "One storage engine for ogy and a2kay is built now, and a2kay moves onto it at once."'
+      - '  - "Not now: only the faster reading is built."'
+      - '  Why: "The faster reading needs such a place anyway. Two calls cost under 500 new lines by estimate. a2kay and a shared database wait until they are needed, so nothing is built without a user."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/one-storage-port'
+      - '  Common effects: none'
+      - '  Option one-port: "Through one small doorway that reads everything and saves changes together, with Git files behind it now and possibly a shared database later." [proposed]'
+      - '    Proposal: {"chose": "one-port", "heard": "What matters is how knowledge is shared, not which copy is the original; the owner rejected that question as wrong and misleading. SQLite is a working database, the shared place is what others see, PostgreSQL would be both, and products should not notice which is used.", "why": "The faster reading needs such a place anyway. Two calls cost under 500 new lines by estimate. a2kay and a shared database wait until they are needed, so nothing is built without a user."}'
+      - '    Reviewed option: {"id": "one-port", "label": "Through one small doorway that reads everything and saves changes together, with Git files behind it now and possibly a shared database later."}'
+      - '    Additional effects: none'
+      - '  Option per-product: "Each product keeps its own storage code, and only small parts are shared."'
+      - '    Reviewed option: {"id": "per-product", "label": "Each product keeps its own storage code, and only small parts are shared."}'
+      - '    Additional effects: none'
+      - '  Option shared-engine-now: "One storage engine for ogy and a2kay is built now, and a2kay moves onto it at once."'
+      - '    Reviewed option: {"id": "shared-engine-now", "label": "One storage engine for ogy and a2kay is built now, and a2kay moves onto it at once."}'
+      - '    Additional effects: none'
+      - '  Option not-now: "Not now: only the faster reading is built."'
+      - '    Reviewed option: {"id": "not-now", "label": "Not now: only the faster reading is built."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/storage-is-a-projection", "decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Postponed answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: afd55d3a3e81ebbb9cab16d1c8db6085265a9b96b8a4c2d5e96a538e81370f79
+note: He added that history should be hidden behind it too, and that one way of handling clashes should work over Git, a database or anything else, probably as a shared module.
+name: iorlas
+at: '2026-12-27T11:25:19.475592+00:00'
+binding: 552d013fc842d0ff6a1e4fbda08e95a6c3e4848ec259a4a8b6a88e95a9ab9285
