@@ -186,11 +186,18 @@ class History:
     def held(self, key: str, target: str, entries: Mapping[str, Record]) -> dict[FieldPath, Value]:
         """The fields of `target` the option the answer `key` chose holds there."""
         patch = record_data(self.reviewed_option(self.events[key], entries)).get("sets")
-        if not (isinstance(patch, dict) and target in patch) and target in withdrawn_with_content(self.stored_events):
+        if not (isinstance(patch, dict) and target in patch) and target in self.freed():
             # A later withdrawal took the rule out of the question; what the answer held when it was given still counts for the
             # changes made before, or a settlement written then would no longer add up.
             patch = self.offered_then(self.stored_events[key]).get("sets")
         return leaf_fields(patch[target]) if isinstance(patch, dict) and target in patch else {}
+
+    def freed(self) -> frozenset[str]:
+        """What a withdrawal that names its question took out; one pass over the events."""
+        found = self.memo.get("freed")
+        if found is None:
+            found = self.memo["freed"] = withdrawn_with_content(self.stored_events)
+        return cast("frozenset[str]", found)
 
     def offered_then(self, event: Record) -> dict[str, Value]:
         """The option an answer chose, as its question stood then; nothing where that version is not retained."""

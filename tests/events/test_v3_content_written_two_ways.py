@@ -43,7 +43,12 @@ def test_one_content_written_two_ways_opens_without_a_question(tmp_path, capsys)
     assert not load(repo / "entries").errors, [error.text for error in load(repo / "entries").errors]
     # The two edits are asked, as two equal edits made apart are; the content file is not.
     assert run(["check", str(repo / "entries")]) == 1
-    assert "history/content" not in capsys.readouterr().out
+    shown = capsys.readouterr().out
+    kept = next(line for line in shown.splitlines() if line.startswith("Next: git checkout --ours -- "))
+    assert all(str(repo / name) in kept for name in unmerged), shown
+    run_git(repo, "checkout", "--ours", "--", *unmerged, ambient=os.environ)
+    run_git(repo, "add", *unmerged, ambient=os.environ)
     settle(repo / "entries", {"1": "a"})
-    commit_all(repo, "added as it is")
+    commit_all(repo, "settled")
+    assert not any("<<<<<<<" in path.read_text() for path in (repo / "entries").rglob("*.yml"))
     assert run(["check", str(repo / "entries")]) == 0

@@ -94,7 +94,8 @@ def left_in_git(root: Path) -> str:
         return f"Next: see git status, as Git could not be asked what is left ({error}); then ogy review."
     if left and all("/history/content/" in path for path in left):
         # Each reads as it is (both sides hold the same content), or the base would not have opened.
-        return f"Next: git add {', '.join(left)}; then {command}, then ogy review."
+        files = " ".join(left)
+        return f"Next: git checkout --ours -- {files}; git add {files}; then {command}, then ogy review."
     if left:
         return f"Next: fix by hand and git add {', '.join(left)}; then {command}, then ogy review."
     return f"Next: {command}, then ogy review."

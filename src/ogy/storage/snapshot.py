@@ -94,6 +94,7 @@ class Snapshot:
     history: History = field(default_factory=History)
     forks: dict[str, tuple[str, ...]] = field(default_factory=dict)
     unmerged: frozenset[str] = frozenset()  # read from history, their files still hold conflict markers
+    two_ways: tuple[Path, ...] = ()  # content files Git left with markers around two spellings of one content
     hypothetical: bool = False
     recovery_notices: tuple[str, ...] = field(default=(), repr=False, compare=False)
     observed_files: frozenset[Path] = field(default_factory=frozenset, repr=False, compare=False)
@@ -273,7 +274,9 @@ def read_history(
     """Read and validate the history, first adding from it the entries Git left unmerged."""
     working = snapshot.context.revision == "."  # a commit read is left as it is
     try:
-        history = decode_history({path: same_content(path, content) for path, content in history_files.items()}, root)
+        read = {path: same_content(path, content) for path, content in history_files.items()}
+        snapshot.two_ways = tuple(sorted(path for path in read if read[path] != history_files[path]))
+        history = decode_history(read, root)
         conflicts = {path: content for path, (content, _) in unread.items()} if working else {}
         opened = stand_in(snapshot, root, conflicts, history, identities)
         snapshot.errors.extend(error for _, error in unread.values() if error.subject not in opened)

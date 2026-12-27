@@ -3,6 +3,7 @@ Git merge the base opens, the clash is asked, and every choice settles it, also 
 
 from __future__ import annotations
 
+import contextlib
 import os
 import random
 from shutil import copytree
@@ -16,6 +17,8 @@ from tests.events.test_v3_base_evidence import create
 
 from ogy.adapters.cli import run
 from ogy.effective.assignments import effective_answers
+from ogy.effective.links import Finding
+from ogy.entries.rules import Rule
 from ogy.entries.values import is_missing
 from ogy.events.history_writes import CARD
 from ogy.storage.snapshot import load
@@ -187,6 +190,11 @@ def test_a_question_that_sets_a_renamed_entry_follows_the_rename(tmp_path, capsy
     repo = built(tmp_path, [whole.flips("keep", "a")], renamed, asks_about_the_old_name, renamed)
     assert merged(repo, "a", "b")
     opened(repo, "rename x a question about the old name", capsys)
+    whole.flips("louder", "c")(repo / "entries")
+    snapshot = opened(repo, "the option that names the old id, chosen", capsys)
+    assert "term/noise" not in snapshot.entries and snapshot.entries["term/din"].text("says") == "Loud."
+    whole.patch("decision/louder", {"says": "Louder still?"})(repo / "entries")
+    opened(repo, "the citing question patched", capsys)
 
 
 def test_an_entry_two_questions_create_stays_while_either_answer_creates_it(tmp_path, capsys):
@@ -214,3 +222,18 @@ def test_a_settlement_still_adds_up_after_the_rule_it_was_about_is_withdrawn(tmp
         elif not merged(once, "a", "c"):
             continue
         opened(once, f"withdrawn, pick {number}", capsys)
+
+
+def test_a_settlement_whose_result_would_not_open_is_refused_and_writes_nothing(tmp_path, capsys, monkeypatch):
+    ours, theirs = whole.patch("term/noise", {"avoid": ["roar"]}), whole.patch("term/noise", {"avoid": ["din"]})
+    repo = built(tmp_path, [], ours, theirs, ours)
+    assert not merged(repo, "a", "b")
+    with contextlib.suppress(Exception):
+        run_git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "merge", "--no-edit", "-q", "b", ambient=os.environ)
+    held = run_git(repo, "status", "--porcelain", "--untracked-files=all", ambient=os.environ)
+    broken = Finding(variant=Rule.DUPLICATE_CREATION, subject="term/noise", text="would not hold", snapshot=load(repo / "entries").context)
+    monkeypatch.setattr("ogy.write.publication.check", lambda _: [broken])
+    result = settle(repo / "entries", {"1": "a"})
+    assert not result.can_save
+    assert "would not open (term/noise: would not hold); nothing was changed" in result.findings[0].text, result.findings
+    assert run_git(repo, "status", "--porcelain", "--untracked-files=all", ambient=os.environ) == held
