@@ -545,6 +545,29 @@ def test_what_only_one_side_changed_stands_beside_the_chosen_wording(shop, capsy
     assert said_by(["check", str(root)], capsys)[0] == 0
 
 
+@pytest.mark.parametrize("side", ["Anna", "Bob"])
+@pytest.mark.parametrize("people", [("Anna", "Bob"), ("Bob", "Anna")], ids=["anna-first", "bob-first"])
+def test_text_typed_inside_the_markers_of_an_unrecorded_entry_is_not_written_over(shop, people, side, capsys):
+    root = rewritten_apart(shop, people, {name: {"says": text} for name, text in ASKS.items()})
+    file = root / f"{DEPOSIT}.yml"
+    typed = file.read_text().replace(ASKS[side], "Typed by hand?")
+    file.write_text(typed)
+    code, out = said_by(["check", str(root)], capsys)
+    assert code == 3 and "its history does not record (says)" in out, out
+    assert said_by(["resolve", str(root)], capsys)[0] == 3
+    assert file.read_text() == typed and unmerged(shop)
+
+
+@pytest.mark.parametrize("people", [("Anna", "Bob"), ("Bob", "Anna")], ids=["anna-first", "bob-first"])
+def test_an_unrecorded_entry_settles_under_diff3_markers_too(shop, people, capsys):
+    git(shop, "config", "merge.conflictStyle", "diff3")
+    root = rewritten_apart(shop, people, {name: {"says": text} for name, text in ASKS.items()})
+    assert "|||||||" in (root / f"{DEPOSIT}.yml").read_text()
+    resolve(shop, {f"{DEPOSIT} says": ASKS["Bob"]}, capsys)
+    assert data(root, DEPOSIT)["says"] == ASKS["Bob"]
+    assert said_by(["check", str(root)], capsys)[0] == 0
+
+
 def test_two_fields_changed_apart_where_git_stopped_both_stand_without_a_question(shop, capsys):
     proposal = {"chose": "yes", "why": "Most do.", "heard": "Take one."}
     # Both write a field the entry lacked, in the same place of the file, so Git cannot merge the two.
