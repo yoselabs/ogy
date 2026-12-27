@@ -354,7 +354,8 @@ def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: 
             paths.add(base)
         for path in paths:
             require_contained(path, repository)
-        files = {path: read_document(path) for path in paths}
+        # What is loaded keeps the order of these files (answers among them), and a set of paths has a new order in each process.
+        files = {path: read_document(path) for path in sorted(paths)}
         if repository is not None and not bootstrap:
             snapshot.stray_files = stray_files(root, repository)
             snapshot.mcp_problem = mcp_problem(repository)
