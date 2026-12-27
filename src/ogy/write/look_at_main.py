@@ -11,7 +11,7 @@ from ogy.entries.model import Record, Value, validate_entry
 from ogy.events.history_events import read_event
 from ogy.events.set_aside import set_aside
 from ogy.events.speaker import made_by, made_on
-from ogy.storage.base_documents import documents
+from ogy.storage.base_reading import documents
 from ogy.storage.git_reader import GitError, NoLookError, RemoteMain, committed_files, remote_main
 from ogy.storage.snapshot import Snapshot
 

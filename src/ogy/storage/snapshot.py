@@ -26,7 +26,7 @@ from ogy.events.history import History, decode_history, validate_history
 from ogy.events.history_answers import reviewed_answers
 from ogy.events.history_keys import HISTORY_DIRECTORY
 from ogy.events.returns import removed_identities
-from ogy.storage.base_documents import documents
+from ogy.storage.base_reading import documents
 from ogy.storage.document_store import FormatError
 from ogy.storage.git_reader import GitError, RevisionReader, containing_repository, head_event_files, repository_path, repository_root
 from ogy.storage.leftovers import leftovers

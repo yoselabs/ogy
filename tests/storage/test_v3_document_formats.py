@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from ogy.storage.base_documents import cache_home
+from ogy.storage.base_reading import cache_home
 from ogy.storage.document_store import Document, DocumentStore, FormatError, NoMemo, Read, Unreadable, identical, recalled, remembered
 from ogy.storage.yaml_format import ADAPTER_VERSION, YAML
 

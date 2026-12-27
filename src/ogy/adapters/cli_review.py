@@ -19,7 +19,7 @@ from ogy.review.review_history import review_base, review_selection
 from ogy.review.review_output import render_review
 lazy from ogy.adapters.command_output import Out
 lazy from ogy.entries.values import Value
-lazy from ogy.storage.base_documents import parse_value
+lazy from ogy.storage.base_reading import parse_value
 lazy from ogy.storage.snapshot import Snapshot
 lazy from ogy.storage.storage import StorageBaseline
 
