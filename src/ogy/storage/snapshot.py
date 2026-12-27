@@ -23,7 +23,6 @@ from ogy.entries.model import (
     ShapeError,
     Value,
     shape_error,
-    text_matches,
     validate_entry,
 )
 from ogy.entries.qualified_ids import part_address, reused_part_keys, subject_items
@@ -32,6 +31,7 @@ from ogy.events.history_answers import reviewed_answers
 from ogy.events.history_keys import HISTORY_DIRECTORY
 from ogy.events.history_moves import followed_entries
 from ogy.events.returns import removed_identities
+from ogy.storage.documents import Context, read_context
 from ogy.storage.git_reader import GitError, RevisionReader, containing_repository, head_event_files, repository_path, repository_root
 from ogy.storage.leftovers import leftovers
 from ogy.storage.path_inspection import (
@@ -56,17 +56,6 @@ if TYPE_CHECKING:
     from collections.abc import Generator, Iterable
 
     from ogy.storage.reuse import Parsed
-
-
-@dataclass(frozen=True)
-class Context:
-    format: str = "ogy-v3"
-    constitution: str = "area/constitution"
-    revision: str | None = "."
-    requested_revision: str = "."
-
-    def header(self) -> str:
-        return f"# snapshot: {self.revision} | format: {self.format}\n"
 
 
 @dataclass
@@ -325,28 +314,6 @@ def stand_in(
             continue
         opened[address] = tips
     return opened
-
-
-def read_context(content: bytes | None, revision: str) -> Context:
-    if content is None:
-        return Context(revision=revision)
-    value = cast("Value", any_yaml.load_plain(content.decode("utf-8")))
-    return validate_context(value, revision)
-
-
-def validate_context(value: Value, revision: str = ".") -> Context:
-    """Validate the base envelope shared by the reader and API candidate checks."""
-    if not isinstance(value, dict) or not {"format", "constitution"} <= set(value) or set(value) - {"format", "constitution"}:
-        message = "base.yml requires exactly format and constitution"
-        raise ValueError(message)
-    if value["format"] != "ogy-v3":
-        message = "unsupported format in base.yml; expected ogy-v3"
-        raise ValueError(message)
-    constitution = value["constitution"]
-    if not isinstance(constitution, str) or not constitution.startswith("area/") or not text_matches(constitution[5:], "id"):
-        message = "base.yml constitution must name an area/id"
-        raise ValueError(message)
-    return Context(constitution=constitution, revision=revision)
 
 
 def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: bool = False) -> dict[Path, bytes]:
