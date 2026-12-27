@@ -83,13 +83,14 @@ def settlements(snapshot: Snapshot) -> dict[str, str]:
     """Each answer a settlement chose, to the version of its card that the latest such settlement left."""
     found = snapshot.history.memo.get("settled cards")
     if found is None:
-        found = snapshot.history.memo["settled cards"] = {}
+        seen: dict[str, str] = {}
+        found = snapshot.history.memo["settled cards"] = seen
         events = snapshot.history.events.values()
         for event in sorted((e for e in events if e.text("operation") == "resolve"), key=lambda e: e.text("at")):
             for choice in choices_of(event):
                 card = choice.text("target")
                 if field_path(choice) == CARD and event.child("after").value(card) is not None:
-                    found.update(dict.fromkeys(chosen_option(choice).strings("events"), event.child("after").text(card)))
+                    seen.update(dict.fromkeys(chosen_option(choice).strings("events"), event.child("after").text(card)))
     assert isinstance(found, dict)  # noqa: S101 - the memo holds what was stored above
     return found
 
