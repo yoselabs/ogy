@@ -71,6 +71,18 @@ def test_nothing_is_asked_again_when_the_value_goes_back(shop, capsys):
     assert "Open again" not in settling(shop, capsys, one("1", "a") + one("2", "b"))
 
 
+def test_an_answer_against_the_proposal_is_not_called_open_again(shop, capsys):
+    """ogy-8ap13: a proposal left beside the answer waits for its own yes; nothing the answer rests on changed."""
+    proposal = {"chose": "shop", "why": "This is what we do.", "heard": "The shop pays."}
+    pays = card("Who pays?", option("shop", "Shop"), option("buyer", "Buyer"), option("split", "Split"))
+    create(shop / "entries", {"decision/who-pays": {**pays, "proposal": proposal}})
+    committed(shop, "Seed", "a card with a proposal")
+    on(shop, "Alice", says(capsys, "who-pays", "buyer", "buyer"))
+    on(shop, "Bob", says(capsys, "who-pays", "split", "split"))
+    merge(shop, "bob", "alice")
+    assert "Open again" not in settling(shop, capsys, one("1", "a"))
+
+
 def test_a_chosen_postponement_is_one_line(shop, capsys):
     on(shop, "Alice", says(capsys, "approver", "manager", "the manager"))
     run_git(shop, "checkout", "-q", "-b", "bob", "main", ambient=os.environ)

@@ -13,7 +13,7 @@ from __future__ import annotations
 from itertools import combinations
 from typing import TYPE_CHECKING, NamedTuple
 
-from ogy.entries.fields import carried
+from ogy.entries.fields import carried, changed_values, same_field_changed
 from ogy.entries.model import same_literal
 from ogy.entries.values import Unresolved, Value, is_missing
 from ogy.events.history_chain import chain_parents, chain_shape, loose_observations
@@ -172,6 +172,28 @@ def fold(ledger: Ledger, target: str, keys: Collection[str]) -> Merged | None:
     return found
 
 
+def only(one: Mapping[tuple[str, ...], Value], other: Mapping[tuple[str, ...], Value]) -> dict[tuple[str, ...], Value]:
+    """The changes of `one` that `other` did not make alike."""
+    return {path: value for path, value in one.items() if path not in other or not same_literal(other[path], value)}
+
+
+def parted(ledger: Ledger, target: str, firsts: Collection[str], starts: list[Value]) -> Value:
+    """The one version lines that start apart add up to: an edit of an entry nothing tracked yet writes no event, so it shows only
+    against the version of the last answer both lines saw. MISSING without that version, or when two lines edited one field."""
+    shared = common_to(ledger, firsts) & touching(ledger, target)
+    last = [key for key in shared if not any(key != other and key in ledger.ancestors[other] for other in shared)]
+    seen = [version(ledger, key, target, "after") for key in last]
+    if not seen or is_missing(seen[0]) or not all(same_literal(seen[0], other) for other in seen):
+        return Unresolved.MISSING
+    for left, right in combinations([changed_values(seen[0], start) for start in starts], 2):
+        if same_field_changed(only(left, right), right) or same_field_changed(only(right, left), left):
+            return Unresolved.MISSING
+    image = seen[0]
+    for start in starts:
+        image = carried(image, seen[0], start)
+    return image
+
+
 def summed(ledger: Ledger, target: str, keys: Collection[str]) -> Merged | None:
     chain = {key for key in keys if in_chain(ledger.events[key], target)}
     if not chain:
@@ -193,9 +215,13 @@ def summed(ledger: Ledger, target: str, keys: Collection[str]) -> Merged | None:
         firsts = [key for key in rest if not chain_parents(ledger.events, ledger.events[key], target)]
         # An event that saw a change starts nothing, also where what it saw had no base to chain to.
         starts = [version(ledger, key, target, "before") for key in firsts if not lines[key] - {key}]
-        if not starts or not all(same_literal(starts[0], other) for other in starts):
+        if not starts:
             return None
         image = base = starts[0]
+        if not all(same_literal(starts[0], other) for other in starts):
+            image = base = parted(ledger, target, firsts, starts)
+            if is_missing(image):
+                return None
     for key in rest:
         if ledger.events[key].text("operation") == "resolve":
             base = settled_base(ledger, key, target, base)

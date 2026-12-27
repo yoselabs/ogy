@@ -9,13 +9,12 @@ from math import prod
 from typing import TYPE_CHECKING
 
 from ogy.adapters.clash_words import Telling, value_words
-from ogy.effective.assignments import effective_answers
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.values import is_missing
 from ogy.events.history_plan import active
 from ogy.events.history_resolve import Pick, settle
 from ogy.events.history_writes import CARD, at, choices_of, chosen_option, field_path, in_chain, legacy, option_value
-from ogy.review.review_history import review_base, review_changes
+from ogy.review.review_history import changed_cards
 from ogy.write.resolve import preview
 
 if TYPE_CHECKING:
@@ -27,7 +26,7 @@ if TYPE_CHECKING:
     from ogy.events.history_resolve import Clash
     from ogy.storage.snapshot import Snapshot
 
-__all__ = ["Notes", "earlier_changes", "reopened_cards", "reopenings", "rivals"]
+__all__ = ["Notes", "earlier_changes", "reopenings", "rivals"]
 
 COMBINATIONS = 64  # more ways to choose than this are not tried one by one; the report still says what was asked again
 
@@ -103,13 +102,6 @@ def earlier_changes(telling: Telling, clash: Clash, choice: Choice, holders: Seq
     return list(lines)
 
 
-def reopened_cards(snapshot: Snapshot) -> frozenset[str]:
-    """The answered cards review asks again, because something they rest on changed."""
-    base = review_base(snapshot)
-    answered = {answer.decision for answer in effective_answers(snapshot)}
-    return frozenset(decision for decision in answered if review_changes(snapshot, decision, base))
-
-
 @dataclass(frozen=True)
 class Notes:
     lines: Mapping[tuple[str, str], tuple[str, ...]]  # by (question, option)
@@ -122,7 +114,7 @@ class Notes:
 def outcomes(snapshot: Snapshot, clash: Clash) -> dict[Picks, frozenset[str]]:
     """Every complete way to choose, to the cards it would newly ask again; a way ogy would refuse is left out."""
     questions = [choice for choice in clash.choices if not choice.tied]
-    standing = reopened_cards(snapshot)  # asked again already, whatever is chosen: no choice causes it
+    standing = frozenset(changed_cards(snapshot))  # asked again already, whatever is chosen: no choice causes it
     found: dict[Picks, frozenset[str]] = {}
     for names in product(*([name for name, _ in choice.options] for choice in questions)):
         every = {choice.id: name for choice, name in zip(questions, names, strict=True)}
@@ -131,7 +123,7 @@ def outcomes(snapshot: Snapshot, clash: Clash) -> dict[Picks, frozenset[str]]:
             continue
         try:
             settlement = settle(clash, snapshot.entries, {number: Pick(name, "-") for number, name in picks}, where="-")
-            found[picks] = reopened_cards(preview(snapshot, settlement)) - standing
+            found[picks] = frozenset(changed_cards(preview(snapshot, settlement))) - standing
         except ValueError:
             continue
     return found
