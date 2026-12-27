@@ -1,0 +1,20 @@
+kind: decision
+id: one-storage-port
+area: writes
+says: How do ogy and later products reach what they store?
+because:
+- decision/storage-is-a-projection
+- decision/one-owner-per-fact
+options:
+- id: one-port
+  label: Through one small doorway that reads everything and saves changes together, with Git files behind it now and possibly a shared database later.
+- id: per-product
+  label: Each product keeps its own storage code, and only small parts are shared.
+- id: shared-engine-now
+  label: One storage engine for ogy and a2kay is built now, and a2kay moves onto it at once.
+- id: not-now
+  label: 'Not now: only the faster reading is built.'
+proposal:
+  chose: one-port
+  why: The faster reading needs such a place anyway. Two calls cost under 500 new lines by estimate. a2kay and a shared database wait until they are needed, so nothing is built without a user.
+  heard: What matters is how knowledge is shared, not which copy is the original; the owner rejected that question as wrong and misleading. SQLite is a working database, the shared place is what others see, PostgreSQL would be both, and products should not notice which is used.
