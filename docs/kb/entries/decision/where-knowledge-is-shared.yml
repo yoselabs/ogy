@@ -1,0 +1,17 @@
+kind: decision
+id: where-knowledge-is-shared
+area: writes
+says: Where does a knowledge base in Git meet other people's changes?
+because:
+- decision/one-owner-per-fact
+options:
+- id: own-line
+  label: In one line of its own that ogy saves to and sends at every change, whatever code branch a person is on.
+- id: code-branch-auto
+  label: On the code branch, with ogy committing and sending for the person; others see it when that branch is merged.
+- id: as-today
+  label: On the code branch, committed by the person; others see it when that branch is merged.
+proposal:
+  chose: own-line
+  why: It is the only option in which others see a change before a merge, and Git then behaves like a shared database. It must wait until one entry that an older ogy cannot read no longer stops the whole base, and until knowledge about unmerged code shows as waiting for its code.
+  heard: The owner finds knowledge tied to code branches weird. People should derive decisions together with a quick response, and changes should be committed often, so that Git and a shared database behave almost the same.
