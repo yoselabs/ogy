@@ -1,0 +1,16 @@
+kind: decision
+id: ideas-merge-without-review
+area: writes
+says: What must a change that holds only undecided questions pass before it goes into main?
+because:
+- pain/built-is-unknown
+- decision/where-ideas-wait
+options:
+- id: ogy-check-only
+  label: Only ogy's own check; no person reviews it and no code tests run.
+- id: same-as-code
+  label: The same review and tests as any code change.
+proposal:
+  chose: ogy-check-only
+  why: An undecided question changes nothing in the product, and a slow road into main makes people keep ideas to themselves. Anything with an answer or code in it takes the normal road.
+  heard: Ideas should reach main early so that people see what might clash; asked what this leads to and what should be done.

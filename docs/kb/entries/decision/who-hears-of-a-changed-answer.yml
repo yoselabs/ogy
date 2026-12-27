@@ -1,0 +1,15 @@
+kind: decision
+id: who-hears-of-a-changed-answer
+area: writes
+says: When an answer changes, who is told?
+because:
+- pain/agents-collide
+options:
+- id: builders-once
+  label: 'Whoever builds on it is told once: the old answer, the new one, who changed it and why.'
+- id: next-answerer
+  label: Only the next person who opens that card sees it, as today.
+proposal:
+  chose: builders-once
+  why: In a played week an engineer built seven days of work on an answer that had been replaced, and nobody told them. All four players asked for this message without being prompted. It is worth building when a second person joins.
+  heard: People should get feedback as soon as possible when something conflicts.

@@ -12,6 +12,6 @@ options:
 - id: as-today
   label: On the code branch, committed by the person; others see it when that branch is merged.
 proposal:
-  chose: own-line
-  why: It is the only option in which others see a change before a merge, and Git then behaves like a shared database. It must wait until one entry that an older ogy cannot read no longer stops the whole base, and until knowledge about unmerged code shows as waiting for its code.
-  heard: The owner finds knowledge tied to code branches weird. People should derive decisions together with a quick response, and changes should be committed often, so that Git and a shared database behave almost the same.
+  chose: as-today
+  why: 'For one person with agents no other way was cheaper: 12 overlapping pairs of branches in 35 days, none on the same entry. In a simulated team it was the worst way, so ask again when a second person joins; those team figures are guesses.'
+  heard: The owner wants changes to code and knowledge to go together, perhaps with an approval first, and also wants to hear of a conflict as soon as possible. He thought aloud about giving up either one and asked for the workflows to be studied.

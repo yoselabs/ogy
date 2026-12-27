@@ -1,0 +1,60 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator session 2026-12-27
+by: owner
+before:
+  decision/where-knowledge-is-shared: df8477f039e259e7c9de5aa212621b1caa5feeaf22bf20451f804139cc77eb81
+after:
+  decision/where-knowledge-is-shared: df8477f039e259e7c9de5aa212621b1caa5feeaf22bf20451f804139cc77eb81
+choice:
+  decision: decision/where-knowledge-is-shared
+  option: as-today
+said: Yes, keep knowledge in the same folder on the code branch.
+receipt:
+  cards:
+  - decision/where-knowledge-is-shared
+  targets: {}
+  effects:
+    decision/where-knowledge-is-shared#own-line: 5980d2cb707e78f36b3dbc737fa0f355807bc5899075faf228c7ec4e13631a8c
+    decision/where-knowledge-is-shared#code-branch-auto: 999aeed0e73572de796b88b7b47ba6e0a5f367a5af1fc8ab7408e7b1695e6861
+    decision/where-knowledge-is-shared#as-today: 58b2470cea93a050df31f68b1a834bb6dfa32ee300ad303db875db4789dfddc1
+  authority:
+    decision/where-knowledge-is-shared:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/where-knowledge-is-shared
+      lines:
+      - "\"Where does a knowledge base in Git meet other people's changes?\""
+      - '  - "In one line of its own that ogy saves to and sends at every change, whatever code branch a person is on."'
+      - '  - "On the code branch, with ogy committing and sending for the person; others see it when that branch is merged."'
+      - '  - "On the code branch, committed by the person; others see it when that branch is merged." [proposed]'
+      - '  Why: "For one person with agents no other way was cheaper: 12 overlapping pairs of branches in 35 days, none on the same entry. In a simulated team it was the worst way, so ask again when a second person joins; those team figures are guesses."'
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/where-knowledge-is-shared'
+      - '  Common effects: none'
+      - '  Option own-line: "In one line of its own that ogy saves to and sends at every change, whatever code branch a person is on."'
+      - '    Reviewed option: {"id": "own-line", "label": "In one line of its own that ogy saves to and sends at every change, whatever code branch a person is on."}'
+      - '    Additional effects: none'
+      - '  Option code-branch-auto: "On the code branch, with ogy committing and sending for the person; others see it when that branch is merged."'
+      - '    Reviewed option: {"id": "code-branch-auto", "label": "On the code branch, with ogy committing and sending for the person; others see it when that branch is merged."}'
+      - '    Additional effects: none'
+      - '  Option as-today: "On the code branch, committed by the person; others see it when that branch is merged." [proposed]'
+      - '    Proposal: {"chose": "as-today", "heard": "The owner wants changes to code and knowledge to go together, perhaps with an approval first, and also wants to hear of a conflict as soon as possible. He thought aloud about giving up either one and asked for the workflows to be studied.", "why": "For one person with agents no other way was cheaper: 12 overlapping pairs of branches in 35 days, none on the same entry. In a simulated team it was the worst way, so ask again when a second person joins; those team figures are guesses."}'
+      - '    Reviewed option: {"id": "as-today", "label": "On the code branch, committed by the person; others see it when that branch is merged."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["decision/one-owner-per-fact"]}'
+      - '  Current effective answers: none'
+      - '  Postponed answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: f55d9692fa371a3ae78b17f1e3f0f7dc3f2bf4b09a3f8b9e3eb2d84becb567a0
+note: 'Agreed for now: a separate space is looked at again with several code repositories, or people who use neither Git nor an agent.'
+name: iorlas
+at: '2026-12-27T21:17:18.778860+00:00'
+binding: eeb4e3a3243466d29807de41a03706bc1a71d1aa07ee75520ee722dc132c3cbf

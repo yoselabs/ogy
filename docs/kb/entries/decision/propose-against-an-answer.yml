@@ -1,0 +1,15 @@
+kind: decision
+id: propose-against-an-answer
+area: writes
+says: May someone propose a different option while an answer is in force?
+because:
+- pain/agents-collide
+options:
+- id: beside-the-answer
+  label: 'Yes: the proposal stands beside the answer, everyone sees it, and it counts only when the right person says yes.'
+- id: as-today
+  label: 'No: ogy refuses a proposal that differs from the answer in force.'
+proposal:
+  chose: beside-the-answer
+  why: Without it, a person who may not decide has no way to suggest a change to something already decided. In a played week every such suggestion became a note outside ogy.
+  heard: Sometimes an engineer adjusts a business requirement on behalf of someone else and proposes it.

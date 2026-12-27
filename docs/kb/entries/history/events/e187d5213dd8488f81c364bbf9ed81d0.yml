@@ -1,0 +1,59 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator session 2026-12-27
+by: owner
+before:
+  decision/where-ideas-wait: 35aeba4a08371ec411cc91bc428fed5985b3e36458cdc41afa5204df2e8116b1
+after:
+  decision/where-ideas-wait: 35aeba4a08371ec411cc91bc428fed5985b3e36458cdc41afa5204df2e8116b1
+choice:
+  decision: decision/where-ideas-wait
+  option: in-main
+said: Yes, merge ideas into main early as undecided questions.
+receipt:
+  cards:
+  - decision/where-ideas-wait
+  targets: {}
+  effects:
+    decision/where-ideas-wait#in-main: e6a9466d75165d3bb4e09e0e47f85d4b73b6e4fdfe08839a7c99e52ff032b1d2
+    decision/where-ideas-wait#on-a-branch: bde345e47c77ab4980092e60ed7ef77c53ef29614b6311249add69ac5267b672
+    decision/where-ideas-wait#outside: d927449e7891338df63576aa066bad8ad78821ac0d57bd8803839db620b1b9d7
+  authority:
+    decision/where-ideas-wait:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/where-ideas-wait
+      lines:
+      - '"Where does an idea wait that nobody has decided to build yet?"'
+      - '  - "In main at once, as a question with a proposed answer; it counts for nothing until a yes." [proposed]'
+      - '  - "On its own branch until somebody decides to build it."'
+      - '  - "Outside ogy, in notes or the task tracker, until somebody decides to build it."'
+      - "  Why: \"In a trial ogy warned a second person about the first one's idea on the same number because it was already in main. An idea on an unmerged branch is not looked at.\""
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/where-ideas-wait'
+      - '  Common effects: none'
+      - '  Option in-main: "In main at once, as a question with a proposed answer; it counts for nothing until a yes." [proposed]'
+      - "    Proposal: {\"chose\": \"in-main\", \"heard\": \"New features may clash with things already thought about, so people need to see early what was thought of and not yet decided. Some features stay on hold as an idea.\", \"why\": \"In a trial ogy warned a second person about the first one's idea on the same number because it was already in main. An idea on an unmerged branch is not looked at.\"}"
+      - '    Reviewed option: {"id": "in-main", "label": "In main at once, as a question with a proposed answer; it counts for nothing until a yes."}'
+      - '    Additional effects: none'
+      - '  Option on-a-branch: "On its own branch until somebody decides to build it."'
+      - '    Reviewed option: {"id": "on-a-branch", "label": "On its own branch until somebody decides to build it."}'
+      - '    Additional effects: none'
+      - '  Option outside: "Outside ogy, in notes or the task tracker, until somebody decides to build it."'
+      - '    Reviewed option: {"id": "outside", "label": "Outside ogy, in notes or the task tracker, until somebody decides to build it."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["pain/built-is-unknown", "decision/a-layer-commits-alone"]}'
+      - '  Current effective answers: none'
+      - '  Postponed answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 7eaf2121e3ad903d01d979ac68a31b0a25743a0f88f88a5435c754afa52318a6
+name: iorlas
+at: '2026-12-27T21:18:00.967875+00:00'
+binding: b9769a91d3e22d526d1ee1a3b51e4c800d439f1a8c4760d46580bfdb763757bc
