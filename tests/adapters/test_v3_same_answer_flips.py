@@ -36,10 +36,10 @@ def ids(request, monkeypatch):
     monkeypatch.setattr(history_events, "uuid4", lambda: SimpleNamespace(hex=f"{lead[0]}{next(number):031x}"))
     first = request.param == "alices-ids-first"
 
-    def writing(name: str) -> None:
+    def writing(name: str) -> str:
         lead[0] = "1" if (name == "Alice") == first else "e"
+        return lead[0]
 
-    writing.alices_first = first
     return writing
 
 
@@ -49,14 +49,15 @@ def apart(shop, capsys, ids, made: str, sides: tuple[tuple[str, ...], tuple[str,
     twin = {"kind": "decision", "id": "twin", **card("Change the room?", option("yes", "Yes", MADE[made]), option("no", "No"))}
     any_yaml.replace(shop / "entries" / "decision" / "twin.yml", twin)
     committed(shop, "Seed", "a card whose answer makes something")
+    leads = {}
     for name, chosen in zip(("Alice", "Bob"), sides, strict=True):
-        ids(name)
+        leads[name] = ids(name)
         on(shop, name, *[says(capsys, "twin", choice, f"{name} {choice}") for choice in chosen])
     ids("Dan")
     merge(shop, "bob", "alice")
     events = load(shop / "entries").history.events
     led = {name: {key[0] for key, event in events.items() if f"{name} " in str(event.data)} for name in ("Alice", "Bob")}
-    assert led == ({"Alice": {"1"}, "Bob": {"e"}} if ids.alices_first else {"Alice": {"e"}, "Bob": {"1"}})  # the ids do take
+    assert led == {name: {start} for name, start in leads.items()}  # the forced ids do take
 
 
 def check(shop, capsys) -> int:
