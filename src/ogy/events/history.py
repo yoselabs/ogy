@@ -24,14 +24,14 @@ from ogy.events.history_chain import head, validate_chains
 from ogy.events.history_events import content_key, read_event, references, require
 from ogy.events.history_keys import HISTORY_GROUPS
 from ogy.events.history_merge import mark_lagging, merged_heads, merged_lines, validate_order, with_strays
-from ogy.events.history_moves import followed, rewritten_content
+from ogy.events.history_moves import followed, rewritten_content, withdrawn_with_content
 from ogy.events.history_retirements import validate_retirements
 from ogy.events.history_writes import Ledger
 from ogy.events.receipt_records import reviewed_area_members, validate_receipt
 from ogy.events.set_aside import set_aside, validate_resolves
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable, Collection, Mapping
     from pathlib import Path
 
 
@@ -180,13 +180,42 @@ class History:
             self.events,
             self.ancestors(),
             lambda address, ref: self.resolve(address, ref, entries),
-            lambda key, target: self.held(key, target, entries),
+            partial(self.held, entries=entries),
         )
 
-    def held(self, key: str, target: str, entries: Mapping[str, Record]) -> dict[FieldPath, Value]:
-        """The fields of `target` the option the answer `key` chose holds there."""
+    def held(self, key: str, target: str, seen: Collection[str] | None = None, *, entries: Mapping[str, Record]) -> dict[FieldPath, Value]:
+        """The fields of `target` the option the answer `key` chose holds there. `seen` is what a settlement had seen."""
         patch = record_data(self.reviewed_option(self.events[key], entries)).get("sets")
+        if seen is not None and not (isinstance(patch, dict) and target in patch) and self.withdrawn_unseen(target, seen):
+            # A withdrawal the settlement did not see took the rule out of the question; what the answer held then still counts,
+            # or what was written then would no longer add up.
+            patch = self.offered_then(self.stored_events[key]).get("sets")
         return leaf_fields(patch[target]) if isinstance(patch, dict) and target in patch else {}
+
+    def freed(self) -> frozenset[str]:
+        """What a withdrawal that names its question took out; one pass over the events."""
+        found = self.memo.get("freed")
+        if found is None:
+            found = self.memo["freed"] = withdrawn_with_content(self.stored_events)
+        return cast("frozenset[str]", found)
+
+    def withdrawn_unseen(self, target: str, seen: Collection[str]) -> bool:
+        return target in self.freed() and not any(
+            event.text("operation") == "remove" and target in event.child("before").data
+            for key, event in self.stored_events.items()
+            if key in seen
+        )
+
+    def offered_then(self, event: Record) -> dict[str, Value]:
+        """The option an answer chose, as its question stood then; nothing where that version is not retained."""
+        choice = event.child("choice")
+        ref = references(event.value("before")).get(choice.text("decision"))
+        question = self.stored_content.get(ref) if isinstance(ref, str) else None
+        if question is None or not choice.has("option"):
+            return {}
+        fills = choice.value("fills")
+        options = bind_options(question, fills if isinstance(fills, dict) else {})
+        return next((record_data(option) for option in options if option.text("id") == choice.text("option")), {})
 
     def head(self, target: str, entries: Mapping[str, Record]) -> tuple[tuple[str, ...], Value] | None:
         """The chain head (or the merged heads) of `target`; raises on a fork."""
@@ -369,7 +398,10 @@ def validate_history(history: History, entries: dict[str, Record], *, forks: dic
     closure = closure_of(index)
     events = {key: indexed.record for key, indexed in index.events.items()}
     ledger = Ledger(
-        events, invert(closure), lambda address, ref: history.resolve(address, ref, entries), partial(history.held, entries=entries)
+        events,
+        invert(closure),
+        lambda address, ref: history.resolve(address, ref, entries),
+        partial(history.held, entries=entries),
     )
     found: dict[str, bool] = {}
 

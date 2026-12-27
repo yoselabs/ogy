@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, cast
 
 import any_yaml
 
+from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Record, record_data, same_literal, validate_entry
 from ogy.events.history_events import require
 from ogy.events.history_keys import HISTORY_DIRECTORY
@@ -48,14 +49,10 @@ def one_side(root: Path, path: Path) -> tuple[str | None, str | None]:
         return None, None
 
 
-def cannot_settle(path: Path, operation: str, met: str) -> str:
-    """The line for an entry ogy cannot settle yet, with the way that does work."""
-    what = {
-        "removed": "one side removed this entry and the other changed it",
-        "created": "both sides created this entry, each with its own content",
-    }[met]
+def created_apart(path: Path, operation: str) -> str:
+    """The line for an entry both sides created, which ogy cannot settle from Git's two files yet, with the way that does work."""
     return (
-        f"Git left {path} unmerged: {what}, and ogy cannot settle that yet."
+        f"Git left {path} unmerged: both sides created this entry, each with its own content, and ogy cannot settle that yet."
         f" `git {operation} --abort` puts the base back as it was before the {operation}"
     )
 
@@ -84,7 +81,7 @@ def history_taken_away(root: Path) -> str | None:
 
 def unmerged_causes(root: Path) -> list[str]:
     """Why a base could not be read at all, when the reason is a file Git left unmerged. `base.yml` alone, else the history files,
-    else the entries removed or created on one side: each is what to do before anything else can be read."""
+    else the entries both sides created: each is what to do before anything else can be read."""
     base = base_path(root)
     unmerged = unmerged_in(root)
     if base in unmerged:
@@ -97,8 +94,8 @@ def unmerged_causes(root: Path) -> list[str]:
     causes = []
     for path in sorted(path for path in unmerged if path.is_relative_to(root)):
         operation, met = one_side(root, path)
-        if operation is not None and met is not None:
-            causes.append(cannot_settle(path, operation, met))
+        if operation is not None and met == "created":
+            causes.append(created_apart(path, operation))
     return causes
 
 
@@ -132,6 +129,19 @@ def conflict_sides(content: bytes) -> tuple[bytes, bytes] | None:
             if state in {"both", "theirs"}:
                 sides[1].append(line)
     return (b"".join(sides[0]), b"".join(sides[1])) if found and state == "both" else None
+
+
+def same_content(path: Path, content: bytes) -> bytes:
+    """A content file is named by what it holds. Two versions of ogy write the same content in different bytes, so Git may leave
+    one unmerged; when both sides hold what the name stands for there is nothing to ask, and one side is read."""
+    sides = conflict_sides(content) if b"<<<<<<< " in content else None
+    if sides is None:
+        return content
+    try:
+        named = all(fingerprint(cast("Value", any_yaml.load_plain(side.decode("utf-8")))) == path.stem for side in sides)
+    except UnicodeError, ValueError, any_yaml.YAMLError:
+        return content
+    return sides[0] if named else content
 
 
 def read_side(content: bytes) -> Record:
