@@ -6,7 +6,7 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from ogy.effective.assignments import effective_answers, effective_snapshot, given_as, pending_answers, prescriptions
-from ogy.effective.candidates import creations, option_snapshot, reviewed_history
+from ogy.effective.candidates import created_by, option_snapshot, reviewed_history, writes_its_own
 from ogy.entries.fields import prescribed_fields, same_field_changed
 from ogy.entries.forks import implicated
 from ogy.entries.identities import collision_key
@@ -136,7 +136,16 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
         f"restoring a retired identity: {decision}",
     )
     require(
-        not any(isinstance(patch, dict) and "area" in patch and target in snapshot.entries for target, patch in incoming.items()),
+        not any(
+            isinstance(patch, dict)
+            and "area" in patch
+            and target in snapshot.entries
+            and not (
+                snapshot.entries[target].value("area") == patch["area"]
+                and writes_its_own(snapshot, snapshot.history, target, patch, decision)
+            )
+            for target, patch in incoming.items()
+        ),
         f"sibling option would move placement: {decision}; only move owns placement",
     )
     restored = projected_entries(snapshot, prior.id, targets, incoming)
@@ -171,7 +180,7 @@ def created_entries(
 ) -> Snapshot:
     """An entry this decision created leaves whole when the new option no longer writes it, hand edits included (they stay in its
     kept copy), and comes back with those edits (ogy-hsyb3)."""
-    made = {target for target, (_, owner) in creations(snapshot.history, excluded=implicated(snapshot)[1]).items() if owner == decision}
+    made = created_by(snapshot.history, decision, implicated(snapshot)[1])
     others = {item.target for item in prescriptions(snapshot) if item.answer != predecessor}
     settled = {t for event in snapshot.history.events.values() if event.text("operation") == "resolve" for t in event.child("before").data}
     leaving = {

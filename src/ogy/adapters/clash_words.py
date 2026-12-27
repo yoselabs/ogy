@@ -59,6 +59,13 @@ def value_words(value: Value) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
+def entry_words(value: Value) -> str:
+    """A whole entry is known by what it says, not by every field."""
+    if isinstance(value, dict) and value.get("says"):
+        return value_words(value["says"])
+    return value_words(value)
+
+
 @dataclass(frozen=True)
 class Telling:
     """One base as it is told to a person: its entries, its events and who committed each."""

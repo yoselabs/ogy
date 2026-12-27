@@ -11,7 +11,7 @@ import pytest
 from git_porcelain import run_git
 from tests.adapters.test_v3_resolve_screens import LIMIT, answered, as_person, card, committed, on, option, patch, says, shop
 from tests.conftest import init_repo
-from tests.events.settling import clash, merge
+from tests.events.settling import clash, merge, paths, settle
 from tests.events.test_v3_base_evidence import create
 
 from ogy.adapters.cli import run
@@ -225,7 +225,6 @@ def test_an_answer_that_creates_an_entry_given_twice_creates_it_once(shop, capsy
     checked(shop, capsys)
 
 
-@pytest.mark.xfail(strict=True, reason="two removals of one entry made apart do not load: events/history_retirements, which PR 372 owns")
 def test_an_answer_that_withdraws_an_entry_given_twice_withdraws_it_once(shop, capsys):
     options = (option("yes", "Yes", {SPARE: None}), option("no", "No"))
     create(shop / "entries", {SPARE: {"area": "shop", "says": "Spare room.", "value": 1, "unit": "days"}})
@@ -349,3 +348,55 @@ def test_a_clone_without_the_parent_commits_is_told_nothing(shop, tmp_path, caps
     shallow = tmp_path / "shallow"
     run_git(shop, "clone", "-q", "--depth", "1", f"file://{shop}", str(shallow), ambient=os.environ)
     assert "same answer" not in checked(shallow, capsys)
+
+
+def twin_card(shop, *, makes: bool) -> str:
+    """A card whose `yes` creates an entry, or takes one away; its address."""
+    if not makes:
+        create(shop / "entries", {SPARE: {"area": "shop", "says": "Spare room.", "value": 1, "unit": "days"}})
+    target = QUEUE if makes else SPARE
+    change = {"area": "shop", "says": "Queue length.", "value": 3, "unit": "days"} if makes else None
+    options = (option("yes", "Yes", {target: change}), option("no", "No"))
+    twin = {"kind": "decision", "id": "twin", **card("Change the room?", *options)}
+    any_yaml.replace(shop / "entries" / "decision" / "twin.yml", twin)
+    committed(shop, "Seed", "a card whose answer makes or takes an entry")
+    return target
+
+
+def settle_on(root, chosen: str) -> None:
+    """Settle the open clash, keeping `chosen` on the card."""
+    found = clash(root)
+    [asked] = [choice for choice in found.choices if choice.target == "decision/twin" and not choice.when]
+    [number] = [
+        name for name, item in asked.options if isinstance(item.value, dict) and item.value["option"] == chosen and not item.as_before
+    ]
+    picks = next(picks for picks in paths(found) if picks[asked.id] == number)
+    result = settle(root, picks)
+    assert result.can_save, result.findings
+
+
+@pytest.mark.parametrize("disputed", [False, True], ids=["unsettled", "settled"])
+@pytest.mark.parametrize("makes", [True, False], ids=["creates", "removes"])
+def test_a_creating_or_removing_answer_given_twice_can_be_left_and_taken_again(shop, capsys, makes, disputed):
+    target = twin_card(shop, makes=makes)
+    on(shop, "Alice", says(capsys, "twin", "yes", "yes"))
+    on(shop, "Bob", says(capsys, "twin", "yes", "yes please"))
+    merge(shop, "bob", "alice")
+    if disputed:  # a third person who saw neither says no, and the owner keeps yes
+        on(shop, "Carol", says(capsys, "twin", "no", "no"))
+        merge(shop, "carol", "bob")
+        settle_on(shop / "entries", "yes")
+        committed(shop, "Carol", "settled")
+    assert counted(shop, "decision/twin") == ["yes"]
+
+    def there() -> bool:
+        return target in load(shop / "entries").entries
+
+    for chosen in ("yes", "no", "yes", "no"):
+        if chosen != counted(shop, "decision/twin")[0]:
+            answered(shop / "entries", capsys, "twin", chosen, said=f"now {chosen}", name="Dan")
+        assert counted(shop, "decision/twin") == [chosen]
+        # What an option created comes and goes with the answer; what an option removed by `null` stays out.
+        assert there() == (makes and chosen == "yes"), chosen
+        checked(shop, capsys)
+        committed(shop, "Dan", chosen)

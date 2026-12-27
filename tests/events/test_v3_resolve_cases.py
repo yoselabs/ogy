@@ -333,22 +333,19 @@ def test_a_reopened_card_waits_for_the_owner_in_review(shop, capsys):
     assert run(["check", str(root)]) == 0
 
 
-def test_a_side_that_created_an_entry_cannot_be_dropped_yet_and_is_not_offered(shop, capsys):
-    """Taking a whole entry back is not settled here; the option that would is withheld with the reason, never refused after."""
+def test_an_answer_that_created_an_entry_can_be_dropped_and_the_entry_is_asked(shop, capsys):
+    """Both answers are offered; dropping the one that created asks whether the new entry stays or goes back."""
     limit = {"area": "shop", "says": "Most holds in a day.", "value": 20, "unit": "holds"}
     create(shop / "entries", {"decision/v-cap": card(option("a"), option("c", {"parameter/cap": limit}))})
     commit(shop, "cap card")
     root = sides(shop, [says("v-cap", "a")], [says("v-cap", "c")])
-    found = clash(root)
-    [choice] = found.choices
-    assert [described(item) for _, item in choice.options] == ["c"]
-    assert any("created or withdrew parameter/cap" in reason for reason in choice.withheld)
-    assert run(["resolve", str(root)]) == 1
-    shown = capsys.readouterr().out
-    assert "Not offered yet:" in shown and "Undo the merge" not in shown, shown  # another option settles it
-    assert every_path_settles(shop, capsys) == 1
-    take(root, {"decision/v-cap#answer": "c"})
-    assert "parameter/cap" in load(root).entries
+    first = clash(root).choices[0]
+    assert [described(item) for _, item in first.options] == ["a", "c", "as before"]
+    assert every_path_settles(shop, capsys) >= 3
+    take(root, {"decision/v-cap#answer": "a", "parameter/cap ": "as before"})
+    assert "parameter/cap" not in load(root).entries
+    assert load(root).history.events  # its text stays in the history
+    assert run(["check", str(root)]) == 0
 
 
 @BOTH

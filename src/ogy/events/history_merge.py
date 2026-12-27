@@ -5,7 +5,7 @@ has several chain heads; what it holds is the version both lines started from pl
 equal exactly that. The next event that touches it follows every head (several `follows` edges on one target, the only event
 besides a resolve that may), so its `before` names the merged version and its base is the merged base. A resolve is one more
 writer: it writes what the owner chose on each disputed field, after every event it saw. Lines that changed one field (with the
-same value too), answered one card, or withdraw, move or convert the entry while the other line writes it stay a fork.
+same value too), answered one card, or took the entry away or created it while the other line wrote it stay a fork.
 One answer given twice is no such line: what its two events wrote is one change (history_writes.agreed).
 """
 
@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, NamedTuple
 from ogy.entries.fields import carried
 from ogy.entries.model import same_literal
 from ogy.entries.values import Unresolved, Value, is_missing
-from ogy.events.history_chain import chain_parents, chain_shape, loose_observations, observation
+from ogy.events.history_chain import chain_parents, chain_shape, loose_observations
 from ogy.events.history_events import require
 from ogy.events.history_writes import (
     CARD,
@@ -42,8 +42,6 @@ if TYPE_CHECKING:
 
     from ogy.entries.model import Record
     from ogy.events.history_writes import Write
-
-SIDE_BY_SIDE = frozenset({"put", "answer", "resolve"})
 
 
 class Merged(NamedTuple):
@@ -97,25 +95,6 @@ def competing(ledger: Ledger, target: str, keys: Collection[str]) -> list[list[W
     return [[live[index] for index in group] for group in sorted(groups)]
 
 
-def keeps_entry(event: Record, target: str) -> bool:
-    """A put, an answer, a resolve, or a removal of some part; a withdrawal or a move of the entry never runs beside another write."""
-    operation = event.text("operation")
-    return operation in SIDE_BY_SIDE or (operation == "remove" and isinstance(event.child("after").value(target), str))
-
-
-def structural(ledger: Ledger, target: str, keys: Collection[str]) -> set[str]:
-    """Events made apart that no choice between fields can join."""
-    found: set[str] = set()
-    chain = sorted(key for key in keys if target in ledger.events[key].child("base").data)
-    for left, right in combinations(chain, 2):
-        if left in ledger.ancestors[right] or right in ledger.ancestors[left]:
-            continue
-        events = ledger.events[left], ledger.events[right]
-        if any(not (keeps_entry(event, target) or observation(event, target)) for event in events):
-            found |= {left, right}
-    return found
-
-
 def version(ledger: Ledger, key: str, target: str, side: str) -> Value:
     return ledger.version(key, target, side)
 
@@ -157,12 +136,12 @@ def settled_base(ledger: Ledger, key: str, target: str, base: Value) -> Value:
         option = chosen_option(choice)
         value = option.data.get("value", Unresolved.MISSING)
         holders = option.strings("events")
-        if holders and not all(name not in aside and holds(ledger, name, target, path) for name in holders):
+        if holders and not all(name not in aside and holds(ledger, name, target, path, ledger.ancestors[key]) for name in holders):
             base = assigned(base, path, value)
             continue
         everyone = [name for item in choice.records("shown") for name in item.strings("events")]
         standing = common_to(ledger, everyone) - set(choice.strings("set_aside"))
-        if not holders and not any(name not in aside and holds(ledger, name, target, path) for name in standing):
+        if not holders and not any(name not in aside and holds(ledger, name, target, path, ledger.ancestors[key]) for name in standing):
             base = assigned(base, path, value)  # "as before", held by no answer in force: it is the entry's own content
             continue
         found = fold(ledger, target, standing)
@@ -170,9 +149,9 @@ def settled_base(ledger: Ledger, key: str, target: str, base: Value) -> Value:
     return base
 
 
-def holds(ledger: Ledger, key: str, target: str, path: tuple[str, ...]) -> bool:
+def holds(ledger: Ledger, key: str, target: str, path: tuple[str, ...], seen: Collection[str]) -> bool:
     """Whether `key` is an answer whose option sets this field: its prescription holds the value, not the independent content."""
-    return ledger.events[key].text("operation") == "answer" and any(related(path, other) for other in ledger.held(key, target))
+    return ledger.events[key].text("operation") == "answer" and any(related(path, other) for other in ledger.held(key, target, seen))
 
 
 def applied(ledger: Ledger, key: str, target: str, image: Value) -> Value:
@@ -216,9 +195,7 @@ def summed(ledger: Ledger, target: str, keys: Collection[str]) -> Merged | None:
         firsts = [key for key in rest if not chain_parents(ledger.events, ledger.events[key], target)]
         # An event that saw a change starts nothing, also where what it saw had no base to chain to.
         starts = [version(ledger, key, target, "before") for key in firsts if not lines[key] - {key}]
-        twice = len({ledger.same(key) for key in firsts if ledger.events[key].text("operation") == "answer"}) == 1
-        born_apart = len(starts) > 1 and is_missing(starts[0]) and not (twice and len(firsts) == len(starts))
-        if not starts or born_apart or not all(same_literal(starts[0], other) for other in starts):
+        if not starts or not all(same_literal(starts[0], other) for other in starts):
             return None
         image = base = starts[0]
     for key in rest:
@@ -250,7 +227,7 @@ def merged_lines(ledger: Ledger, target: str, keys: Collection[str]) -> Merged |
     """The one version the events `keys` (with everything they follow) add up to, or None when their lines do not merge."""
     # A later answer beside the chain can have written over two that look apart within `keys`: over every event they are not.
     apart = competing(ledger, target, keys) and competing(ledger, target, touching(ledger, target))
-    if apart or structural(ledger, target, keys) or not consistent(ledger, target, keys):
+    if apart or not consistent(ledger, target, keys):
         return None
     return fold(ledger, target, keys)
 
@@ -320,7 +297,7 @@ def validate_order(
         ]
         if not apart:
             continue
-        clashing = {write.event for group in competing(ledger, target, keys) for write in group} | structural(ledger, target, keys)
+        clashing = {write.event for group in competing(ledger, target, keys) for write in group}
         based = {key for key in keys if target in ledger.events[key].child("base").data}
         joins = [
             ledger.ancestors[key]

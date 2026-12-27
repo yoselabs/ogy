@@ -17,6 +17,8 @@ from ogy.events.reservations import retirements
 from ogy.events.same_answer import same_answer
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
+
     from ogy.entries.model import Record, Value
     from ogy.entries.qualified_ids import PartKey
     from ogy.events.reservations import History
@@ -43,11 +45,21 @@ class Losses:
     held: dict[tuple[str, PartKey], set[str]] = field(default_factory=dict)  # (decision, key) -> options whose answers had it
     out: frozenset[PartKey] = frozenset()
 
-    def returnable(self, key: PartKey) -> str:
-        """The one decision whose change of answer may bring `key` back; empty when nothing may."""
+    def makers(self, key: PartKey) -> frozenset[str]:
+        """Every decision some answer of which created `key`: two only where two questions were born apart and merged."""
+        return frozenset(decision for decision, identity in self.created if identity == key)
+
+    def returnable(self, key: PartKey) -> frozenset[str]:
+        """The decisions whose change of answer may bring `key` back: the one that alone took it back, or every question that
+        creates it when only such changes took it. Empty when nothing may."""
         losses = self.losses.get(key, [])
-        deciders = {loss.decision for loss in losses}
-        return deciders.pop() if losses and len(deciders) == 1 and all(loss.undone for loss in losses) else ""
+        if not losses or not all(loss.undone for loss in losses):
+            return frozenset()
+        deciders = frozenset(loss.decision for loss in losses)
+        makers = self.makers(key)
+        if len(makers) > 1 and deciders <= makers:
+            return makers
+        return deciders if len(deciders) == 1 else frozenset()
 
 
 def nulled(history: History, key: str, entries: dict[str, Record], address: str, part: PartKey) -> bool:
@@ -88,12 +100,13 @@ def build(history: History, entries: dict[str, Record]) -> Losses:
         for key in retired:
             undone = bool(decision) and (decision, key) in result.created and not nulled(history, event_id, entries, address, key)
             result.losses.setdefault(key, []).append(Loss(event_id, address, old, decision, option, undone))
-    result.out = frozenset(key for key in result.losses if stays_out(history, result, key))
+    live = {("entries", collision_key(address.partition("/")[2])) for address in entries}
+    result.out = frozenset(key for key in result.losses if stays_out(history, result, key, live))
     return result
 
 
 def given_twice(history: History, first: str, other: str) -> bool:
-    """Whether two creating answers are one answer given twice: neither saw the other, and `same_answer`."""
+    """Whether two answers are one answer given twice: neither saw the other, and `same_answer`."""
     seen = history.ancestors()
     if first in seen[other] or other in seen[first]:
         return False
@@ -105,13 +118,23 @@ def given_twice(history: History, first: str, other: str) -> bool:
     return len({same_answer(history.events[key], read, history.events) for key in (first, other)}) == 1
 
 
-def stays_out(history: History, result: Losses, key: PartKey) -> bool:
-    """Out unless its decision created it more often than it was lost; a line that lost a resolved fork counts on neither side."""
-    if not (owner := result.returnable(key)):
+def counted(history: History, events: Iterable[str]) -> int:
+    """How many answers `events` are: one given twice is one, whether it created or took away."""
+    kept = sorted(set(events) - history.set_aside)
+    return sum(not any(given_twice(history, other, event) for other in kept[:number]) for number, event in enumerate(kept))
+
+
+def stays_out(history: History, result: Losses, key: PartKey, live: set[PartKey]) -> bool:
+    """Out unless its decision created it more often than it was lost; a removal a settlement set aside counts on neither side.
+    Where counting cannot pair creations with losses (two questions create one entry, or a settlement set a creation aside), the
+    base itself says whether an entry is back: the person chose."""
+    if not (owners := result.returnable(key)):
         return True
-    created = sorted(result.created[owner, key] - history.set_aside)
-    once = [event for number, event in enumerate(created) if not any(given_twice(history, other, event) for other in created[:number])]
-    return len(once) <= sum(loss.event not in history.set_aside for loss in result.losses[key])
+    [owner] = owners if len(owners) == 1 else [min(owners)]
+    events = result.created[owner, key]
+    if key[0] == "entries" and (len(owners) > 1 or events & history.set_aside):
+        return key not in live
+    return counted(history, events) <= counted(history, (loss.event for loss in result.losses[key]))
 
 
 def carry_parts(result: Losses, decision: str, address: str, retired: set[PartKey]) -> None:
@@ -147,7 +170,7 @@ def verdict(history: History, entries: dict[str, Record], decision: str, option:
     """For one option of one decision: the identities it brings back, and those it leaves out because its own answers removed
     them. What something else removed is neither: writing into it is refused."""
     found = loss_ledger(history, entries)
-    back = frozenset(key for key in found.out if found.returnable(key) == decision and option in found.held.get((decision, key), ()))
+    back = frozenset(key for key in found.out if decision in found.returnable(key) and option in found.held.get((decision, key), ()))
     own = {key for key in found.out if any(loss.decision == decision for loss in found.losses[key])}
     return back, frozenset(own) - back
 
@@ -168,9 +191,11 @@ def removed_identities(history: History, entries: dict[str, Record]) -> tuple[fr
 def legal_returns(found: Losses, key: PartKey, removed: str) -> set[str]:
     """The answer events that may follow the loss of `key` in `removed` with it present again. A later, permanent loss does not
     void an earlier return."""
+    makers = found.makers(key)
     return {
         event
         for loss in found.losses.get(key, ())
         if loss.event == removed and loss.undone
-        for event in found.created.get((loss.decision, key), ())
+        for decision in (makers if len(makers) > 1 and loss.decision in makers else (loss.decision,))
+        for event in found.created.get((decision, key), ())
     }

@@ -6,7 +6,6 @@ import tempfile
 from typing import TYPE_CHECKING
 lazy from pathlib import Path
 
-import any_yaml
 from atomic_io import atomic_replace_bytes, atomic_write_bytes
 from content_digest import digest_bytes
 
@@ -14,7 +13,9 @@ from ogy.check.checks import check
 from ogy.check.src_inspection import work_tree
 from ogy.effective.assignments import prescriptions
 from ogy.entries.model import Value, literal_data, record_data, same_literal
+from ogy.entries.rules import Rule
 from ogy.events.history import validate_history
+from ogy.storage.documents import document_bytes
 from ogy.storage.history_write import history_documents
 from ogy.storage.part_ids import identity_registry, normalize_allocations
 from ogy.storage.path_inspection import refuse_legacy
@@ -109,6 +110,27 @@ def reload_candidate(
 def stage_candidate(
     root: Path, changes: dict[Path, Value], removed: set[Path], candidate: Snapshot, findings: tuple[Finding, ...]
 ) -> Snapshot:
+    return in_staging(root, changes, removed, lambda staged: reload_candidate(staged, candidate, findings))
+
+
+def require_opens(root: Path, changes: dict[Path, Value], removed: set[Path], *, repository: Path | None) -> None:
+    """Refuse a write whose result `ogy check` could not trust: it is staged, read and checked before anything is published."""
+
+    def judge(staged: Path) -> Snapshot:
+        loaded = load_locked(staged, recover=False)
+        loaded.repository = loaded.repository or repository or work_tree(root)  # a staged copy sits outside the work tree
+        broken = [f"{error.subject}: {error.text}" for error in loaded.errors]
+        broken = broken or [f"{f.subject}: {f.text}" for f in check(loaded) if f.category == "integrity" and f.variant != Rule.HISTORY_FORK]
+        if broken:
+            message = f"the result would not open ({'; '.join(sorted(set(broken))[:3])}); nothing was changed"
+            raise ReloadRefusedError(message)
+        return loaded
+
+    in_staging(root, changes, removed, judge)
+
+
+def in_staging(root: Path, changes: dict[Path, Value], removed: set[Path], judge: Callable[[Path], Snapshot]) -> Snapshot:
+    """Lay the write out beside the base, let `judge` read it, and clear it away."""
     owner = base_path(root).parent
     parent = lock_path(root).parent
     if parent.is_relative_to(root):
@@ -129,8 +151,8 @@ def stage_candidate(
         for path in unchanged:
             atomic_write_bytes(staging / path.relative_to(owner), path.read_bytes())
         for path, value in changes.items():
-            any_yaml.replace(staging / path.relative_to(owner), value)
-        verified = reload_candidate(staged_root, candidate, findings)
+            atomic_replace_bytes(staging / path.relative_to(owner), document_bytes(path, value))
+        verified = judge(staged_root)
         cleanup.cleanup()
     except BaseException as error:
         try:
@@ -149,6 +171,7 @@ def publish(
     verify: Callable[[], Snapshot],
     *,
     required: set[Path] | None = None,
+    unmerged: frozenset[Path] = frozenset(),
 ) -> Snapshot:
     root = working_root(root)
     refuse_legacy(root, lambda path: inspect_path(path, follow_symlinks=False) is not None)
@@ -161,7 +184,7 @@ def publish(
     # Inspect observed documents before filtering; absence is never an unchanged file.
     required = removed | (required or set())
     before = {path: before_image(path, required=path in required) for path in sorted((paths | required) - immutable)}
-    serialized = {path: any_yaml.dump(value).encode("utf-8") for path, value in changes.items() if path not in immutable}
+    serialized = {path: document_bytes(path, value) for path, value in changes.items() if path not in immutable}
     serialized = {path: data for path, data in serialized.items() if (saved := before[path]) is None or saved[0] != data}
     mutable = {
         path: UndoImage(before[path], digest_bytes(serialized[path], length=64) if path in serialized else None)
@@ -169,7 +192,7 @@ def publish(
     }
     parents = {parent for path in paths for parent in path.parents} | {root, *root.parents}
     missing = {parent for parent in parents if parent.is_relative_to(base_path(root).parent) and inspect_path(parent) is None}
-    written = sorted(serialized.keys() | immutable | removed)
+    written = sorted(serialized.keys() | immutable | removed | (changes.keys() & unmerged))  # unchanged, and Git waits
     index = index_for(root, written) if written else None
     journal = journal_path(root)
     created = ImmutableFiles(immutable)

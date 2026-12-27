@@ -19,6 +19,7 @@ from content_digest import digest_bytes
 
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import record_data, validate_entry
+from ogy.storage.documents import document_bytes
 from ogy.storage.path_inspection import InspectionError
 from ogy.storage.path_inspection import inspect_path as inspect_storage_path
 from ogy.storage.publication_journal import ReloadRefusedError, UndoImage, UndoRecord, decode, forget_undo, journal_path, retain_undo
@@ -105,7 +106,7 @@ class ImmutableFiles(TemporaryDirectories):
 
     def create(self, path: Path, value: Value) -> None:
         witness = self.directories[path.parent] / f"{len(self.witnesses)}.tmp"
-        write_new_bytes(witness, any_yaml.dump(value).encode("utf-8"))
+        write_new_bytes(witness, document_bytes(path, value))
         prepared = inspect_path(witness)
         if prepared is None:
             message = f"private witness disappeared before publication: {witness}"

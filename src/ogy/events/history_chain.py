@@ -152,5 +152,6 @@ def validate_chains(
         ]
         loose = loose_observations(events, target)
         for key, event in events.items():
-            if key not in loose and event.holds("before", target) and not event.holds("base", target):
+            # A rename changes no content, so it starts from no base wherever it was made.
+            if key not in loose and event.text("operation") != "move" and event.holds("before", target) and not event.holds("base", target):
                 require(all(root in closure[key] for root in roots), f"based target {target} is missing its base in {key}")

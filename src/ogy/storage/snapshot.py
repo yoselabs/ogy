@@ -23,14 +23,15 @@ from ogy.entries.model import (
     ShapeError,
     Value,
     shape_error,
-    text_matches,
     validate_entry,
 )
 from ogy.entries.qualified_ids import part_address, reused_part_keys, subject_items
 from ogy.events.history import History, decode_history, validate_history
 from ogy.events.history_answers import reviewed_answers
 from ogy.events.history_keys import HISTORY_DIRECTORY
+from ogy.events.history_moves import followed_entries
 from ogy.events.returns import removed_identities
+from ogy.storage.documents import Context, read_context
 from ogy.storage.git_reader import GitError, RevisionReader, containing_repository, head_event_files, repository_path, repository_root
 from ogy.storage.leftovers import leftovers
 from ogy.storage.path_inspection import (
@@ -49,23 +50,12 @@ from ogy.storage.path_inspection import (
 from ogy.storage.publication_recovery import recover_publication
 from ogy.storage.reuse import remember, reuse
 from ogy.storage.storage_lock import reading, working_root
-from ogy.storage.unmerged import from_history, unmerged_causes, unmerged_in, unreadable_line
+from ogy.storage.unmerged import from_history, same_content, unmerged_causes, unmerged_in, unreadable_line
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable
 
     from ogy.storage.reuse import Parsed
-
-
-@dataclass(frozen=True)
-class Context:
-    format: str = "ogy-v3"
-    constitution: str = "area/constitution"
-    revision: str | None = "."
-    requested_revision: str = "."
-
-    def header(self) -> str:
-        return f"# snapshot: {self.revision} | format: {self.format}\n"
 
 
 @dataclass
@@ -93,6 +83,7 @@ class Snapshot:
     history: History = field(default_factory=History)
     forks: dict[str, tuple[str, ...]] = field(default_factory=dict)
     unmerged: frozenset[str] = frozenset()  # read from history, their files still hold conflict markers
+    two_ways: tuple[Path, ...] = ()  # content files Git left with markers around two spellings of one content
     hypothetical: bool = False
     recovery_notices: tuple[str, ...] = field(default=(), repr=False, compare=False)
     observed_files: frozenset[Path] = field(default_factory=frozenset, repr=False, compare=False)
@@ -272,10 +263,13 @@ def read_history(
     """Read and validate the history, first adding from it the entries Git left unmerged."""
     working = snapshot.context.revision == "."  # a commit read is left as it is
     try:
-        history = decode_history(history_files, root)
+        read = {path: same_content(path, content) for path, content in history_files.items()}
+        snapshot.two_ways = tuple(sorted(path for path in read if read[path] != history_files[path]))
+        history = decode_history(read, root)
         conflicts = {path: content for path, (content, _) in unread.items()} if working else {}
         opened = stand_in(snapshot, root, conflicts, history, identities)
         snapshot.errors.extend(error for _, error in unread.values() if error.subject not in opened)
+        snapshot.entries.update(followed_entries(snapshot.entries, history.stored_events))
         validate_history(history, snapshot.entries, forks=snapshot.forks)
         for address, tips in opened.items():
             snapshot.forks.setdefault(address, tips)
@@ -322,28 +316,6 @@ def stand_in(
     return opened
 
 
-def read_context(content: bytes | None, revision: str) -> Context:
-    if content is None:
-        return Context(revision=revision)
-    value = cast("Value", any_yaml.load_plain(content.decode("utf-8")))
-    return validate_context(value, revision)
-
-
-def validate_context(value: Value, revision: str = ".") -> Context:
-    """Validate the base envelope shared by the reader and API candidate checks."""
-    if not isinstance(value, dict) or not {"format", "constitution"} <= set(value) or set(value) - {"format", "constitution"}:
-        message = "base.yml requires exactly format and constitution"
-        raise ValueError(message)
-    if value["format"] != "ogy-v3":
-        message = "unsupported format in base.yml; expected ogy-v3"
-        raise ValueError(message)
-    constitution = value["constitution"]
-    if not isinstance(constitution, str) or not constitution.startswith("area/") or not text_matches(constitution[5:], "id"):
-        message = "base.yml constitution must name an area/id"
-        raise ValueError(message)
-    return Context(constitution=constitution, revision=revision)
-
-
 def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: bool = False) -> dict[Path, bytes]:
     base = base_path(root)
     repository = None
@@ -354,7 +326,8 @@ def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: 
             paths.add(base)
         for path in paths:
             require_contained(path, repository)
-        files = {path: read_document(path) for path in paths}
+        # What is loaded keeps the order of these files (answers among them), and a set of paths has a new order in each process.
+        files = {path: read_document(path) for path in sorted(paths)}
         if repository is not None and not bootstrap:
             snapshot.stray_files = stray_files(root, repository)
             snapshot.mcp_problem = mcp_problem(repository)

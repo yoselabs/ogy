@@ -59,6 +59,9 @@ def body(out: Out, snapshot: Snapshot, ready: str | None, since: str | None = No
         return claim.exit_code
     corrupt = any(finding.category == "integrity" and finding.variant != Rule.HISTORY_FORK for finding in findings)
     print_findings(findings, out, corrupt=corrupt)
+    if snapshot.two_ways:
+        files = " ".join(map(str, snapshot.two_ways))
+        out.write(f"Next: git checkout --ours -- {files}; git add {files} (both sides of each hold the same content)\n")
     if corrupt:
         return 3
     for line in told(snapshot):
