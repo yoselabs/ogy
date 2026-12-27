@@ -278,8 +278,7 @@ def test_check_uses_the_screens_words(shop, capsys):
     assert "Undo the merge" not in shown and load(shop / "entries").forks
 
 
-def test_a_clash_ogy_cannot_settle_says_the_way_out_in_git(shop, capsys):
-    """The one place for the hint: each answer created an entry, so no side can be dropped yet."""
+def test_each_answer_that_created_an_entry_is_asked_with_what_it_added(shop, capsys):
     limit = {"area": "shop", "says": "Most holds in a day.", "value": 20, "unit": "holds"}
     holds = {"area": "shop", "says": "Most holds in a week.", "value": 90, "unit": "holds"}
     create(
@@ -297,6 +296,7 @@ def test_a_clash_ogy_cannot_settle_says_the_way_out_in_git(shop, capsys):
     on(shop, "Bob", says(capsys, "limit", "week", "weekly"))
     merge(shop, "bob", "alice")
     capsys.readouterr()
-    assert run(["resolve", str(shop / "entries")]) == 3
-    shown = "".join(capsys.readouterr())
-    assert "no side can be taken" in shown and "Undo the merge in Git and make the change again on top" in shown, shown
+    assert run(["resolve", str(shop / "entries")]) == 1
+    shown = capsys.readouterr().out
+    assert shown.count("this answer also added") == 2 and "Neither. The question is open again." in shown, shown
+    assert "Undo the merge" not in shown, shown

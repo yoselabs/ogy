@@ -5,14 +5,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
-import any_yaml
-
 from ogy.check.similar import similar_decisions
 from ogy.effective.postponement import postponed_words
 from ogy.entries.model import Record, Value, validate_entry
 from ogy.events.history_events import read_event
 from ogy.events.set_aside import set_aside
 from ogy.events.speaker import made_by, made_on
+from ogy.storage.base_reading import documents
 from ogy.storage.git_reader import GitError, NoLookError, RemoteMain, committed_files, remote_main
 from ogy.storage.snapshot import Snapshot
 
@@ -58,10 +57,12 @@ def read_main[T](
         message = "main could not be read"
         raise NoLookError(message) from error
     result: dict[str, T] = {}
-    for path, content in files.items():
+    named = {path.relative_to(root.parent).as_posix(): path for path in files}
+    for name, document in documents({name: files[path] for name, path in named.items()}, root.parent).items():
+        path = named[name]
         try:
-            result[path.stem] = decode(path.stem, cast("Value", any_yaml.load_plain(content.decode("utf-8"))))
-        except (ValueError, any_yaml.YAMLError) as error:
+            result[path.stem] = decode(path.stem, cast("Value", document.value()))
+        except ValueError as error:
             message = f"damaged file on {main.branch}: {path.relative_to(main.reader.root).as_posix()}"
             raise NoLookError(message) from error
     return main, result

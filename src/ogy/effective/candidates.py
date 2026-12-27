@@ -132,6 +132,12 @@ def creations(history: History, *, excluded: set[str] | frozenset[str] = frozens
                 if (holder, target) in displaced:
                     continue
                 if target in found:
+                    first = history.event_references(found[target][0])[1].get(target)
+                    if first == after[target] and settled(history, target):
+                        # Two questions created it alike and the person kept it: the same one is named whatever the order in time.
+                        pair = (holder, event.child("choice").text("decision"))
+                        found[target] = min(found[target], pair, key=lambda item: (item[1], item[0]))
+                        continue
                     raise CreationConflictError(target)
                 found[target] = (holder, event.child("choice").text("decision"))
     history.memo[memo_key] = found
@@ -195,6 +201,8 @@ def replay_patch(
     answer: str | tuple[str, str] | None,
 ) -> dict[str, Value]:
     """Recover initial placement only when absent; existing placement belongs to move."""
+    if "area" in patch and writes_its_own(snapshot, history, target, patch, owner):
+        return {key: value for key, value in patch.items() if key != "area"}
     if creation is None or creation[1] != owner or (answer is not None and creation[0] != answer):
         return patch
     if target in snapshot.entries:
@@ -204,6 +212,50 @@ def replay_patch(
     ref = history.events[creation[0]].child("after").text(target)
     recorded = Record(history.resolve(target, ref, snapshot.entries))
     return {"area": recorded.value("area"), **patch}
+
+
+def writes_its_own(snapshot: Snapshot, history: History, target: str, patch: dict[str, Value], owner: str) -> bool:
+    """Whether a creating option meets the entry an answer already made: also while that answer waits for the owner's choice
+    between two, or after they took it back and kept the entry (ogy-9x9wu). Its area then places nothing."""
+    entry = snapshot.entries.get(target)
+    if entry is None or not owner:
+        return False
+    if target in snapshot.forks:
+        return True
+    makers = answer_creators(history).get(target, frozenset())
+    if owner in makers:
+        return True
+    # Two questions created it apart and the owner kept one: the other's option must not leave the base broken.
+    return bool(makers) and entry.value("area") == patch["area"] and settled(history, target)
+
+
+def settled(history: History, target: str) -> bool:
+    """Whether a settlement ever chose what `target` is."""
+    return any(event.text("operation") == "resolve" and target in event.child("before").data for event in history.events.values())
+
+
+def answer_creators(history: History) -> dict[str, frozenset[str]]:
+    """Each target to the decisions any answer of which ever created it, set aside or not."""
+    if (cached := history.memo.get("creators")) is not None:
+        return cast("dict[str, frozenset[str]]", cached)
+    found: dict[str, frozenset[str]] = {}
+    for key, event in history.events.items():
+        if event.text("operation") != "answer" or event.text("condition") == "pending":
+            continue
+        before, after = history.event_references(key)
+        for target, ref in before.items():
+            if ref is None and after[target] is not None:
+                found[target] = found.get(target, frozenset()) | {event.child("choice").text("decision")}
+    history.memo["creators"] = found
+    return found
+
+
+def created_by(history: History, decision: str, excluded: set[str] | frozenset[str]) -> set[str]:
+    """The entries that leave with `decision`'s answer if no other answer holds them: those it is recorded to have created, and each
+    one that another question creates too (an entry stays while any chosen answer writes it, whoever wrote it first)."""
+    made = {target for target, (_, owner) in creations(history, excluded=excluded).items() if owner == decision}
+    shared = {target for target, makers in answer_creators(history).items() if len(makers) > 1 and decision in makers}
+    return made | {target for target in shared if settled(history, target)}
 
 
 def patched_entries(snapshot: Snapshot, effects: dict[str, Value]) -> Iterator[tuple[str, Record, Record | None]]:

@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, cast
 
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Record, literal_data, record_data, same_literal
+from ogy.entries.values import is_missing
 from ogy.events.history import extend_history, validate_history
 from ogy.events.history_events import new_event, require
 from ogy.events.history_resolve import Pick, read_clash, settle
@@ -14,10 +15,12 @@ from ogy.events.speaker import person_name
 from ogy.review.base_projection import require_current_bases
 from ogy.storage.git_reader import configured_user_name
 from ogy.storage.history_write import cited_by, history_documents
+from ogy.storage.path_inspection import inspect_path
 from ogy.storage.publication_journal import ReloadRefusedError
 from ogy.storage.snapshot import Snapshot, entry_path, load_locked, working_copy_root
 from ogy.storage.storage_lock import BusyError, acquire
-from ogy.write.publication import publish
+from ogy.storage.unmerged import unmerged_in
+from ogy.write.publication import publish, require_opens
 from ogy.write.staging import git_holds_a_conflict, left_in_git
 from ogy.write.transactions import BatchPreview
 from ogy.write.writer import refused
@@ -88,9 +91,11 @@ def require_owner(request: Value) -> tuple[str, str, dict[str, Pick]]:
 
 def outcome(current: Snapshot, settlement: Settlement) -> tuple[dict[str, Record], History]:
     """The entries and history as they would be once `settlement` is written; nothing is written here."""
+    kept = {name: value for name, value in settlement.results.items() if not is_missing(value)}
+    gone = settlement.results.keys() - kept.keys()
     entries = {
-        **current.entries,
-        **{name: Record(cast("dict[str, Value]", value), readonly=True) for name, value in settlement.results.items()},
+        **{name: entry for name, entry in current.entries.items() if name not in gone},
+        **{name: Record(cast("dict[str, Value]", value), readonly=True) for name, value in kept.items()},
     }
     history = current.history
     if settlement.data is not None:
@@ -98,7 +103,8 @@ def outcome(current: Snapshot, settlement: Settlement) -> tuple[dict[str, Record
         # A cited version that only the live file holds (a merged one) is filed before the file is written over.
         cited = {ref for _, ref in cited_by({**history.events, identity: event})}
         written = settlement.results
-        versions = [*written.values(), *(record_data(current.entries[name]) for name in written if name in current.entries)]
+        held = [value for value in written.values() if not is_missing(value)]
+        versions = [*held, *(record_data(current.entries[name]) for name in written if name in current.entries)]
         content: dict[str, Value] = {fingerprint(value): value for value in versions if fingerprint(value) in cited}
         history = extend_history(history, {identity: record_data(event)}, content)
     return entries, history
@@ -112,15 +118,21 @@ def preview(current: Snapshot, settlement: Settlement) -> Snapshot:
 
 def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: Path | None) -> tuple[BatchPreview, str]:
     targets = set(settlement.results)
+    kept = {name: value for name, value in settlement.results.items() if not is_missing(value)}
+    gone = targets - kept.keys()
     entries, history = outcome(current, settlement)
     forks: dict[str, tuple[str, ...]] = {}
     validate_history(history, entries, forks=forks)
     require(not forks, f"cannot resolve: {', '.join(sorted(forks))} would still be forked after these choices; nothing was changed")
     changes = history_documents(root, history)
+    left_unmerged = unmerged_in(root)  # also an entry one side removed: its file reads as it is and Git still waits for it
     changes |= {
         entry_path(root, name): literal_data(value)
-        for name, value in settlement.results.items()
-        if name in current.unmerged or name not in current.entries or not same_literal(value, record_data(current.entries[name]))
+        for name, value in kept.items()
+        if name in current.unmerged
+        or entry_path(root, name) in left_unmerged
+        or name not in current.entries
+        or not same_literal(value, record_data(current.entries[name]))
     }
 
     def verify() -> Snapshot:
@@ -131,8 +143,11 @@ def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: P
         require_current_bases(reloaded, targets)
         return reloaded
 
+    # An entry Git left unmerged by a removal has a file and no reading: choosing it removed takes the file.
+    removed = {path for name in gone if inspect_path(path := entry_path(root, name)) is not None}
+    require_opens(root, changes, removed, repository=repository)
     held = git_holds_a_conflict(root)
-    written = publish(root, changes, set(), verify)
+    written = publish(root, changes, removed, verify, unmerged=left_unmerged)
     return BatchPreview(written, (), preview_only=False), left_in_git(root) if held else ""
 
 

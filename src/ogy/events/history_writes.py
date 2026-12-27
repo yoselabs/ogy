@@ -35,7 +35,7 @@ class Ledger:
     events: Mapping[str, Record]
     ancestors: Mapping[str, frozenset[str]]  # each event with everything it follows
     images: Callable[[str, str], Value]  # (entry address, fingerprint) -> that version
-    held: Callable[[str, str], dict[Path, Value]]  # (answer event, address) -> the fields its option holds there
+    held: Callable[..., dict[Path, Value]]  # (answer event, address) -> the fields its option holds there
     memo: dict[object, object] = field(default_factory=dict)
 
     def version(self, key: str, target: str, side: str) -> Value:
@@ -102,8 +102,19 @@ def option_ids(value: Value) -> set[str]:
     return {str(item.get("id")) for item in value if isinstance(item, dict)} if isinstance(value, list) else set()
 
 
+def removes(write: Write) -> bool:
+    """Whether the write took the whole entry away."""
+    return not write.path and is_missing(write.value)
+
+
 def overlap(left: Write, right: Write) -> bool:
     """Whether two changes made apart are one question to the owner."""
+    if not (left.path and right.path) and not (left.needs or right.needs):
+        # A creation or a removal is about everything in the entry, so all that was said of it apart is at odds with it: an answer
+        # to it only with a removal. Two removals agree.
+        if CARD in (left.path, right.path):
+            return removes(left) or removes(right)
+        return not (removes(left) and removes(right))
     for held, other in ((left, right), (right, left)):
         if held.needs:
             return not other.needs and other.path == OPTIONS and held.needs not in option_ids(other.value)
@@ -220,7 +231,9 @@ def read_writes(ledger: Ledger, key: str, target: str) -> list[Write]:
     result = [Write(key, CARD, card_value(event), originals=(key,))] if deciding else []
     changes: dict[Path, Value] = {}
     if in_chain(event, target):
-        changes = reduced(changed_values(ledger.version(key, target, "before"), ledger.version(key, target, "after")))
+        before, after = ledger.version(key, target, "before"), ledger.version(key, target, "after")
+        # A creation is one change of the whole entry, as a removal is: two entries born apart are no sum of their fields.
+        changes = {(): after} if is_missing(before) and not is_missing(after) else reduced(changed_values(before, after))
         result += [Write(key, path, value, originals=(key,)) for path, value in sorted(changes.items())]
         if answer:
             result += [

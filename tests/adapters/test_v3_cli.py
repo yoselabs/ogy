@@ -23,8 +23,10 @@ from ogy.adapters import cli_check, cli_show, verb_run
 from ogy.adapters.cli import run
 from ogy.check.checks import check
 from ogy.storage import snapshot as snapshot_module
+from ogy.storage.documents import read_context
 from ogy.storage.path_inspection import stray_files
-from ogy.storage.snapshot import load, read_context, working_paths
+from ogy.storage.snapshot import load
+from ogy.storage.sources import working_paths
 
 PROJECT = Path(__file__).parents[2]
 FIXTURES = sorted((PROJECT / "tests/fixtures/v3").iterdir())
