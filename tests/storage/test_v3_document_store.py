@@ -13,8 +13,10 @@ from tests.conftest import commit, init_repo
 from tests.v3_records import write_answer
 
 from ogy.adapters.cli import run
+from ogy.check.checks import check
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Value, record_data
+from ogy.entries.rules import Rule
 from ogy.storage import sqlite_memo
 from ogy.storage.snapshot import load
 from ogy.storage.storage import read_baseline
@@ -330,15 +332,36 @@ def test_an_unknown_mode_reads_the_files_and_says_so(cached, monkeypatch, capsys
     assert "OGY_CACHE is 'of'" in err
 
 
+def test_a_write_that_reads_through_the_cache_twice_says_it_once(cached, tmp_path, monkeypatch, capsys):
+    root, path, _ = cached
+    batch = tmp_path / "batch.json"
+    member = {"address": "term/leash", "create": {"area": "shop", "says": "A leash.", "avoid": ["lead"]}}
+    batch.write_text(json.dumps({"members": [member], "inspection": {"absent": ["term/leash"]}}))
+    loads: list[int] = []
+    get_many = sqlite_memo.SqliteMemo.get_many
+    monkeypatch.setattr(sqlite_memo.SqliteMemo, "get_many", lambda memo, keys: loads.append(1) or get_many(memo, keys))
+    path.parent.chmod(0o500)
+    try:
+        capsys.readouterr()
+        assert run(["put", str(root), "--file", str(batch)]) == 0
+    finally:
+        path.parent.chmod(0o700)
+    assert len(loads) > 1
+    assert capsys.readouterr().err.count("ogy cache: ") == 1
+
+
 def test_a_cache_file_inside_a_base_still_fails_the_check(tmp_path, capsys):
     init_repo(tmp_path)
     root = pond(tmp_path)
     (root / CACHE_FILE).write_bytes(b"")
     commit(tmp_path, "with a cache inside")
     capsys.readouterr()
-    run(["check", str(root), "--repo", str(tmp_path)])
+    assert run(["check", str(root), "--repo", str(tmp_path)]) == 0
     captured = capsys.readouterr()
     assert CACHE_FILE in captured.out + captured.err
+    assert [finding.subject for finding in check(load(root, repository=tmp_path)) if finding.variant is Rule.STRAY_FILE] == [
+        f"entries/{CACHE_FILE}"
+    ]
 
 
 def test_unused_rows_leave_and_the_size_is_capped(tmp_path, monkeypatch):
@@ -362,7 +385,7 @@ def test_unused_rows_leave_and_the_size_is_capped(tmp_path, monkeypatch):
 
 
 def load_in_a_process(root: str, results) -> None:
-    results.put(repr(state(load(Path(root)))))
+    results.put(state(load(Path(root))))
 
 
 def test_two_processes_on_an_empty_cache_both_read_right(tmp_path, monkeypatch):
@@ -380,8 +403,7 @@ def test_two_processes_on_an_empty_cache_both_read_right(tmp_path, monkeypatch):
     for process in processes:
         process.join(timeout=120)
     assert [process.exitcode for process in processes] == [0, 0]
-    # Sets print in an order of each process; the entries and errors are what must agree.
-    assert [answer.split("Context(")[0].count("says") for answer in answers] == [repr(expected).split("Context(")[0].count("says")] * 2
+    assert answers == [expected, expected]
     assert integrity_ok(home / CACHE_FILE)
 
 

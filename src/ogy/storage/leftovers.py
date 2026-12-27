@@ -3,6 +3,7 @@ named; the person deletes them."""
 
 from __future__ import annotations
 
+from copy import deepcopy
 from typing import TYPE_CHECKING
 
 from ogy.entries.fingerprints import fingerprint
@@ -52,7 +53,8 @@ def leftovers(root: Path, files: Mapping[Path, Stored], entries: dict[str, Recor
             left |= lost
         cited = {ref for path, (_, refs) in events.items() if path not in left for ref in refs}
         left |= {path for path in untracked if path.parent.name == "content" and path.stem not in cited}
-        rest = {path: document.value for path, document in files.items() if path not in left}
+        # A copy each: the load read these documents once already, and a record is built on the very values it is given.
+        rest = {path: lambda document=document: deepcopy(document.value()) for path, document in files.items() if path not in left}
         validate_history(decode_history(rest, root), entries, forks={})
     except OSError, UnicodeError, ValueError, GitError:
         return []

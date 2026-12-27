@@ -1,5 +1,6 @@
-"""How ogy reads the files of a base: YAML, remembered in one cache file per user, outside every base. The one place where the
-store's source, format and memo are chosen; code above `ogy.storage` reads through the functions here.
+"""How ogy reads the files of a base: YAML, remembered in one cache file per user, outside every base. A store is put
+together here only, and code above `ogy.storage` reads through the functions here; inside storage a single file that is no part
+of a load (a conflict side, a recovery image) is decoded with the format directly.
 
 `OGY_CACHE=off` reads the files only; `verify` decodes what the cache remembers as well and fails on a difference. A cache that
 cannot be used changes nothing but the time taken, and one line on stderr says why."""
