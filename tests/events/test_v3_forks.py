@@ -80,7 +80,7 @@ def test_merged_forks_are_readable_and_writes_refuse(tmp_path, variant, capsys):
     assert not pending_answers(snapshot)
     assert not prescriptions(snapshot)
     with pytest.raises(ValueError, match="fork"):
-        head(snapshot.history.events, TARGET)
+        head(snapshot.history.ledger({}), TARGET)
     with pytest.raises(ValueError, match="fork"):
         validate_history(snapshot.history, snapshot.entries)
     assert "clash" in str(show_review(snapshot, TARGET))

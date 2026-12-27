@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, NamedTuple
+from typing import TYPE_CHECKING, NamedTuple, cast
 
 from ogy.events.history_events import require
 
@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from typing import Protocol
 
     from ogy.entries.model import Record, Value
+    from ogy.events.history_writes import Ledger
 
     class Based(Protocol):
         @property
@@ -48,9 +49,17 @@ class Shape(NamedTuple):
     split: set[str]
 
 
-def chain_shape(events: Mapping[str, Record], target: str) -> Shape:
-    """Chain members, roots, tips and unsettled forks; an observation that nothing follows hangs off the chain without forking it."""
-    based = {key: event for key, event in events.items() if event.holds("base", target)}
+def chain_shape(ledger: Ledger, target: str) -> Shape:
+    """Chain members, roots, tips and unsettled forks; an observation that nothing follows hangs off the chain without forking it.
+    Worked out once per target and ledger: readers leave the sets as they are."""
+    found = ledger.memo.get(("shape", target))
+    if found is None:
+        found = ledger.memo[("shape", target)] = shaped(ledger.events, ledger.named(target), target)
+    return cast("Shape", found)
+
+
+def shaped(events: Mapping[str, Record], named: Mapping[str, Record], target: str) -> Shape:
+    based = {key: event for key, event in named.items() if event.holds("base", target)}
     parents = {key: chain_parents(events, event, target) for key, event in based.items()}
     for key, edges in parents.items():
         # Only a resolve, or the write that joins lines which never saw each other, follows several events.
@@ -91,27 +100,35 @@ def ancestry(parents: Mapping[str, list[str]], key: str) -> set[str]:
     return found
 
 
-def loose_observations(events: Mapping[str, Record], target: str) -> set[str]:
+def loose_observations(ledger: Ledger, target: str) -> frozenset[str]:
     """Observations written beside the chain, not in it: unordered with the rest by design, never a competing successor.
 
     One that hangs off the chain as a leaf is based; one written before the first base saw the state the root started from."""
-    nodes, roots, *_ = chain_shape(events, target)
+    found = ledger.memo.get(("loose", target))
+    if found is None:
+        found = ledger.memo[("loose", target)] = beside_chain(ledger, target)
+    return cast("frozenset[str]", found)
+
+
+def beside_chain(ledger: Ledger, target: str) -> frozenset[str]:
+    nodes, roots, *_ = chain_shape(ledger, target)
+    events = ledger.named(target)
     hanging = {key for key, event in events.items() if event.holds("base", target) and key not in nodes}
     started = {events[key].child("before").value(target) for key in roots}
     unbased = {
         key
         for key, event in events.items()
-        if event.holds("before", target)
-        and not event.holds("base", target)
+        if not event.holds("base", target)
         and (observation(event, target) or event.text("operation") == "resolve")  # a settlement that gave the entry no base
         and event.child("before").value(target) in started
     }
-    return hanging | unbased
+    return frozenset(hanging | unbased)
 
 
-def head(events: Mapping[str, Record], target: str, join: Join | None = None) -> tuple[tuple[str, ...], Value] | None:
+def head(ledger: Ledger, target: str, join: Join | None = None) -> tuple[tuple[str, ...], Value] | None:
     """The events the next write of `target` follows and the base it starts from. `join` adds up lines that parted (history_merge)."""
-    nodes, _, tips, competing, split = chain_shape(events, target)
+    events = ledger.events
+    nodes, _, tips, competing, split = chain_shape(ledger, target)
     if not nodes:
         return None
     if join is not None and (competing or split or len(tips) > 1) and (found := join(set(nodes))) is not None:
@@ -125,33 +142,34 @@ def head(events: Mapping[str, Record], target: str, join: Join | None = None) ->
 
 
 def validate_chains(
-    events: Mapping[str, Record],
-    closure: dict[str, set[str]],
+    ledger: Ledger,
+    closure: Mapping[str, set[str]],
     merged: Callable[[str], bool],
     *,
     forks: dict[str, tuple[str, ...]] | None = None,
 ) -> None:
     """`merged` answers whether a target's parted lines add up to one version (history_merge); those are no fork."""
+    events = ledger.events
     targets = {target for event in events.values() for target in event.child("base").data}
     for target in sorted(targets):
         if not merged(target):
             if forks is None:
-                head(events, target)
+                head(ledger, target)
             else:
-                _, _, tips, competing, split = chain_shape(events, target)
-                competing |= split | (tips if len(tips) > 1 else set())
+                _, _, tips, competing, split = chain_shape(ledger, target)
+                competing = competing | split | (tips if len(tips) > 1 else set())
                 if competing:
                     forks[target] = tuple(sorted({*forks.get(target, ()), *competing}))
         # A root that follows something joined what nothing tracked: what was written without seeing it started untracked too.
         roots = [
             key
-            for key, event in events.items()
+            for key, event in ledger.named(target).items()
             if event.holds("base", target)
             and not chain_parents(events, event, target)
             and not any(edge.text("target") == target for edge in event.records("follows"))
         ]
-        loose = loose_observations(events, target)
-        for key, event in events.items():
+        loose = loose_observations(ledger, target)
+        for key, event in ledger.named(target).items():
             # A rename changes no content, so it starts from no base wherever it was made.
-            if key not in loose and event.text("operation") != "move" and event.holds("before", target) and not event.holds("base", target):
+            if key not in loose and event.text("operation") != "move" and not event.holds("base", target):
                 require(all(root in closure[key] for root in roots), f"based target {target} is missing its base in {key}")

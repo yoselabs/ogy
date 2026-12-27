@@ -38,6 +38,16 @@ class Ledger:
     held: Callable[..., dict[Path, Value]]  # (answer event, address) -> the fields its option holds there
     memo: dict[object, object] = field(default_factory=dict)
 
+    def named(self, target: str) -> Mapping[str, Record]:
+        """The events whose `before` names `target`, in the history's order, indexed in one pass for every target."""
+        found = cast("dict[str, dict[str, Record]] | None", self.memo.get("named"))
+        if found is None:
+            found = self.memo["named"] = {}
+            for key, event in self.events.items():
+                for name in event.child("before").data:
+                    found.setdefault(name, {})[key] = event
+        return found.get(target, {})
+
     def version(self, key: str, target: str, side: str) -> Value:
         ref = self.events[key].child(side).value(target)
         return self.images(target, ref) if isinstance(ref, str) else Unresolved.MISSING

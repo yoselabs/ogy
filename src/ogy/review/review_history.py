@@ -15,7 +15,6 @@ from ogy.entries.field_fills import bind_options
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Record, ShapeError, Value, record_data, same_literal
 from ogy.entries.values import is_missing
-from ogy.events.history_moves import rewritten_content, withdrawn_with_content
 from ogy.review.inspections import binding_value
 from ogy.review.review_dependencies import question_targets, retained_targets
 
@@ -146,8 +145,8 @@ def dependency_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAn
     reasons: set[str] = set()
     previous = retained_targets(event, address)
     current_targets = question_targets(active, entry)
-    rewritten = rewritten_content(snapshot.history.stored_events)
-    withdrawn = withdrawn_with_content(snapshot.history.stored_events) - snapshot.entries.keys()
+    rewritten = snapshot.history.rewritten()
+    withdrawn = snapshot.history.freed() - snapshot.entries.keys()
     previous, current_targets = previous - withdrawn, current_targets - withdrawn
     reviewed = previous
     if event.child("before").value(address) in rewritten.values():  # the form the owner answered, not the live one: later edits keep it

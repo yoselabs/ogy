@@ -7,8 +7,7 @@ from functools import partial
 from types import MappingProxyType
 from typing import TYPE_CHECKING, cast
 
-from ogy.entries.check_scope import per_active_record
-from ogy.entries.directed_graph import cyclic_components, reachable
+from ogy.entries.check_scope import one_scope, per_active_record
 from ogy.entries.field_fills import bind_options
 from ogy.entries.fields import Path as FieldPath
 from ogy.entries.fields import leaf_fields
@@ -16,25 +15,34 @@ from ogy.entries.fingerprints import fingerprint
 from ogy.entries.identities import collision_key, validate_identity
 from ogy.entries.model import Record, Value, record_data, same_literal, validate_entry
 from ogy.entries.qualified_ids import retired_keys
+from ogy.entries.records import copy_value
 from ogy.entries.values import Unresolved
 from ogy.events.base_validation import validate_bases
 from ogy.events.history_chain import head, validate_chains
 from ogy.events.history_events import content_key, read_event, references, require
+from ogy.events.history_index import closure_of, index_history, invert
 from ogy.events.history_keys import HISTORY_GROUPS
 from ogy.events.history_merge import mark_lagging, merged_heads, merged_lines, validate_order, with_strays
 from ogy.events.history_moves import followed, rewritten_content, withdrawn_with_content
 from ogy.events.history_retirements import validate_retirements
 from ogy.events.history_writes import Ledger
-from ogy.events.receipt_records import reviewed_area_members, validate_receipt
+from ogy.events.receipt_records import KnownCards, reviewed_area_members, validate_receipt
 from ogy.events.set_aside import set_aside, validate_resolves
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Mapping
     from pathlib import Path
 
+    from ogy.events.history_index import HistoryIndex
+
+
+# Memo names whose values follow from the stored records alone, which widening the baseline leaves as they are.
+FROM_RECORDS = frozenset({"read", "view", "set_aside", "freed", "rewritten", "unretained", "index", "closure", "ancestors", "merge"})
+
 
 def live_fingerprint(entry: Record) -> str:
-    return fingerprint(record_data(entry))
+    """Once per check scope: many events cite a version that only the live entry holds."""
+    return per_active_record(entry, ("fingerprint",), lambda: fingerprint(record_data(entry)))
 
 
 @dataclass(frozen=True)
@@ -127,7 +135,7 @@ class History:
             if ref in baseline or live is None:
                 continue
             if address not in live_refs:
-                live_refs[address] = per_active_record(live, ("fingerprint",), partial(live_fingerprint, live))
+                live_refs[address] = live_fingerprint(live)
             if live_refs[address] == ref:
                 baseline[ref] = Record(record_data(live), readonly=True)
         if len(baseline) == len(self.baseline):
@@ -136,8 +144,7 @@ class History:
         found = cast("History | None", self.memo.get(key))
         if found is None:
             found = self.memo[key] = replace(self, baseline=baseline)
-            if "view" in self.memo:  # moves are applied to the stored records, which widening the baseline leaves alone
-                found.memo["view"] = self.memo["view"]
+            found.memo.update((name, value) for name, value in self.memo.items() if name in FROM_RECORDS)
         return found
 
     def retained(self, address: str, ref: str) -> Record | None:
@@ -158,7 +165,7 @@ class History:
         if saved is not None:
             return record_data(saved)
         live = entries.get(address)
-        if live is not None and fingerprint(record_data(live)) == ref:
+        if live is not None and live_fingerprint(live) == ref:
             return record_data(live)
         message = f"dangling history reference {address} at {ref}"
         raise ValueError(message)
@@ -166,19 +173,39 @@ class History:
     def images(self, address: str, entries: Mapping[str, Record]) -> Callable[[str], Value]:
         return partial(self.resolve, address, entries=entries)
 
+    def unread(self, records: Mapping[str, Record]) -> dict[str, Record]:
+        """Those of `records` that did not pass their reader when this History was decoded."""
+        read = cast("frozenset[tuple[str, int]]", self.memo.get("read", frozenset()))
+        return {key: record for key, record in records.items() if (key, id(record)) not in read}
+
+    def index(self) -> HistoryIndex:
+        found = self.memo.get("index")
+        if found is None:
+            found = self.memo["index"] = index_history(self.events, self.stored_events, self.unread(self.stored_events))
+        return cast("HistoryIndex", found)
+
+    def closure(self) -> Mapping[str, set[str]]:
+        """Each event with everything that follows it."""
+        found = self.memo.get("closure")
+        if found is None:
+            found = self.memo["closure"] = closure_of(self.index())
+        return cast("Mapping[str, set[str]]", found)
+
     def ancestors(self) -> Mapping[str, frozenset[str]]:
         """Each event with everything it follows: the causal order the merge rules read."""
         found = self.memo.get("ancestors")
         if found is None:
-            found = self.memo["ancestors"] = invert(closure_of(index_history(self)))
+            found = self.memo["ancestors"] = invert(self.closure())
         return cast("Mapping[str, frozenset[str]]", found)
 
     def ledger(self, entries: Mapping[str, Record]) -> Ledger:
+        """Ledgers share one memo: what they work out follows from the events and the versions their fingerprints name."""
         return Ledger(
             self.events,
             self.ancestors(),
             lambda address, ref: self.resolve(address, ref, entries),
             partial(self.held, entries=entries),
+            cast("dict[object, object]", self.memo.setdefault("merge", {})),
         )
 
     def held(self, key: str, target: str, seen: Collection[str] | None = None, *, entries: Mapping[str, Record]) -> dict[FieldPath, Value]:
@@ -215,10 +242,18 @@ class History:
         options = bind_options(question, fills if isinstance(fills, dict) else {})
         return next((record_data(option) for option in options if option.text("id") == choice.text("option")), {})
 
+    def rewritten(self) -> Mapping[str, str]:
+        """Old fingerprint -> new, of the contents a move or a withdrawal rewrote."""
+        found = self.memo.get("rewritten")
+        if found is None:
+            found = self.memo["rewritten"] = rewritten_content(self.stored_events)
+        return cast("Mapping[str, str]", found)
+
     def head(self, target: str, entries: Mapping[str, Record]) -> tuple[tuple[str, ...], Value] | None:
         """The chain head (or the merged heads) of `target`; raises on a fork."""
         ledger = self.ledger(entries)
-        return with_strays(ledger, target, head(self.events, target, partial(merged_lines, ledger, target)))
+        found = with_strays(ledger, target, head(ledger, target, partial(merged_lines, ledger, target)))
+        return None if found is None else (found[0], copy_value(found[1]))  # the ledger memo keeps its own
 
     def data(self) -> Value:
         return {
@@ -268,101 +303,17 @@ def decode_history(files: Mapping[Path, Callable[[], object]], root: Path) -> Hi
             events[key] = read_event(key, value)
         else:
             content[key] = read_content(key, value)
-    return History(events, content)
+    history = History(events, content)
+    # The record objects that passed their reader; the History holding them keeps those identities from being reused.
+    history.memo["read"] = frozenset((key, id(record)) for records in (events, content) for key, record in records.items())
+    return history
 
 
-@dataclass(frozen=True)
-class IndexedEvent:
-    record: Record
-    before: dict[str, Value]
-    after: dict[str, Value]
-    supersedes: tuple[Record, ...]
-
-
-@dataclass(frozen=True)
-class HistoryIndex:
-    events: dict[str, IndexedEvent] = field(default_factory=dict)
-    participants: dict[str, set[str]] = field(default_factory=dict)
-    producers: dict[tuple[str, str], set[str]] = field(default_factory=dict)
-    consumers: dict[tuple[str, str], set[str]] = field(default_factory=dict)
-
-
-def index_history(history: History) -> HistoryIndex:
-    index = HistoryIndex()
-    identities: set[str] = set()
-    for key, event in history.events.items():
-        identity = collision_key(key)
-        require(identity not in identities, f"event file identity collision: {key}")
-        identities.add(identity)
-        data = record_data(event)
-        read_event(key, record_data(history.stored_events[key]))  # sealed as written, before moves are applied
-        before, after = references(data["before"]), references(data["after"])
-        raw = data.get("supersedes", [])
-        supersedes = tuple(Record(item) for item in raw if isinstance(item, dict)) if isinstance(raw, list) else ()
-        index.events[key] = IndexedEvent(event, before, after, supersedes)
-        for target in before:
-            index.participants.setdefault(target, set()).add(key)
-            a, b = before[target], after[target]
-            if a == b:
-                continue
-            if isinstance(a, str):
-                index.consumers.setdefault((target, a), set()).add(key)
-            if isinstance(b, str):
-                index.producers.setdefault((target, b), set()).add(key)
-    return index
-
-
-def explicit_edges(index: HistoryIndex) -> dict[str, set[str]]:
-    edges: dict[str, set[str]] = {key: set() for key in index.events}
-    for key in edges:
-        for item in index.events[key].record.records("follows"):
-            prior, target = item.text("event"), item.text("target")
-            require(prior in edges, f"dangling follows reference {prior} for {target}")
-            require(target in index.events[prior].before, "followed target is outside the earlier event")
-            edges[prior].add(key)
-        for item in index.events[key].supersedes:
-            prior, target = item.text("event"), item.text("target")
-            require(prior in edges, f"dangling supersedes reference {prior} for {target}")
-            require(target in index.events[prior].before, "superseded target is outside the earlier event")
-            require(target in index.events[key].before, "supersedes target is outside this event")
-            edges[prior].add(key)
-    return edges
-
-
-def precedence(index: HistoryIndex) -> dict[str, set[str]]:
-    edges = explicit_edges(index)
-    require(not cyclic_components(edges), "history precedence cycle")
-    explicit = {key: reachable({key}, edges) for key in edges}
-    for match in index.producers.keys() & index.consumers.keys():
-        producers, consumers = index.producers[match], index.consumers[match]
-        # A fingerprint names content, not its occurrence. A repeated baseline cannot order a fork.
-        if len(producers) != 1 or len(consumers) != 1:
-            continue
-        left, right = next(iter(producers)), next(iter(consumers))
-        if right in explicit[left] or left in explicit[right]:
-            continue
-        edges[left].add(right)
-    return edges
-
-
-def closure_of(index: HistoryIndex) -> dict[str, set[str]]:
-    """Each event with everything that follows it."""
-    edges = precedence(index)
-    require(not cyclic_components(edges), "history conflict: ambiguous before/after fork cycle")
-    return {key: reachable({key}, edges) for key in edges}
-
-
-def invert(closure: Mapping[str, set[str]]) -> Mapping[str, frozenset[str]]:
-    found: dict[str, set[str]] = {key: set() for key in closure}
-    for earlier, later in closure.items():
-        for key in later:
-            found[key].add(earlier)
-    return MappingProxyType({key: frozenset(value) for key, value in found.items()})
-
-
+@one_scope()
 def validate_history(history: History, entries: dict[str, Record], *, forks: dict[str, tuple[str, ...]] | None = None) -> None:
     used = set()
-    index = index_history(history)
+    index = history.index()
+    cards: KnownCards = {}
     raw = replace(history, follow=False)  # what the owner saw and sealed is checked as stored
     for event_id, event in index.events.items():
         for side in (event.before, event.after):
@@ -388,19 +339,13 @@ def validate_history(history: History, entries: dict[str, Record], *, forks: dic
         require(operation != "put" or not losses, "put cannot disguise removed identities; use remove, answer or convert")
         if event.record.text("operation") == "answer":
             option = raw.reviewed_option(raw.events[event_id], entries)
-            validate_receipt(raw.events[event_id], option, events=raw.events)
+            validate_receipt(raw.events[event_id], option, events=raw.events, known=cards)
             validate_area_members(raw.events[event_id], option, raw, entries)
-    for key, entry in history.content.items():
+    for key, entry in history.unread(history.content).items():
         read_content(key, record_data(entry))
-    require(history.content.keys() <= used | set(rewritten_content(history.stored_events).values()), "orphan history content file")
-    closure = closure_of(index)
-    events = {key: indexed.record for key, indexed in index.events.items()}
-    ledger = Ledger(
-        events,
-        invert(closure),
-        lambda address, ref: history.resolve(address, ref, entries),
-        partial(history.held, entries=entries),
-    )
+    require(history.content.keys() <= used | set(history.rewritten().values()), "orphan history content file")
+    closure = history.closure()
+    ledger = history.ledger(entries)
     found: dict[str, bool] = {}
 
     def merged(target: str) -> bool:
@@ -412,7 +357,7 @@ def validate_history(history: History, entries: dict[str, Record], *, forks: dic
 
     images_now: dict[str, Value] = {target: record_data(entries[target]) for target in index.participants if target in entries}
     validate_order(ledger, index.participants, images_now, forks=forks)
-    validate_chains(history.events, closure, merged, forks=forks)
+    validate_chains(ledger, closure, merged, forks=forks)
     if forks is not None:
         mark_lagging(ledger, images_now, forks)
     validate_resolves(history.events, ledger.ancestors)

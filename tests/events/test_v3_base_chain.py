@@ -22,7 +22,7 @@ from ogy.write.writer import save_batch
 
 
 def stored(root, target: str = TARGET) -> tuple[str, Value]:
-    current = head(load(root).history.events, target)
+    current = head(load(root).history.ledger({}), target)
     assert current is not None
     (key,), base = current
     return key, base
@@ -226,8 +226,8 @@ def test_interrupted_base_publication_recovers_events_and_content_together(tmp_p
         completed = load(control)
         assert not completed.errors
         expected = candidate_meaning(completed)
-        assert head(completed.history.events, "parameter/duration") is not None
-        assert head(completed.history.events, "term/new") is not None
+        assert head(completed.history.ledger({}), "parameter/duration") is not None
+        assert head(completed.history.ledger({}), "term/new") is not None
         boundaries = [index for index, (kind, path) in enumerate(trace, 1) if kind == "link" and "/history/" in path]
         assert boundaries
         for stop in boundaries:
