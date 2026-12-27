@@ -1,5 +1,6 @@
 """The one judge of whether two answers are one answer given twice (decision/same-answer-twice). The merge rules, the answers in
-force, a creation given twice and the look at main all compare `same_answer`; each says only how to read a version."""
+force, a creation given twice and the look at main all ask `given_twice`; each says only which answers a side gave and how to
+read a version."""
 
 from __future__ import annotations
 
@@ -7,11 +8,11 @@ from typing import TYPE_CHECKING
 
 from ogy.entries.field_fills import bind_options
 from ogy.entries.fingerprints import fingerprint
-from ogy.entries.model import Record, literal_data, record_data, same_literal
+from ogy.entries.model import Record, literal_data, record_data
 from ogy.entries.values import Unresolved, Value, at, is_missing
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator, Mapping
+    from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
 
     from ogy.entries.fields import Path
 
@@ -59,49 +60,66 @@ def leaves(patch: Value, path: Path = ()) -> Iterator[Path]:
         yield path
 
 
-def chosen(event: Record, read: Read) -> Record:
-    """The option the answer chose, on the card as its author was shown it."""
-    shown = version(event.child("before"), event.child("choice").text("decision"), read)
-    return bound_option(event, Record(shown) if isinstance(shown, dict) else None)
-
-
-def replaced(event: Record, events: Mapping[str, Record]) -> list[Record]:
-    """The answers in force this one replaced on its own card."""
-    card = event.child("choice").text("decision")
-    named = sorted(edge.text("event") for edge in event.records("supersedes") if edge.text("target") == card)
-    return [events[key] for key in named if key in events and events[key].text("condition") != "pending"]
-
-
-def displaced(event: Record, read: Read, events: Mapping[str, Record]) -> dict[tuple[str, Path], Value]:
-    """For each field the chosen option sets, the value the answer wrote over. An answer that only confirms what the one before
-    it had set wrote over what that one did: without this a repeated confirmation would hide what each first replaced."""
+def displaced(event: Record, option: Record, read: Read) -> list[Value]:
+    """What the answer wrote over: the value before it of each field its option sets."""
     if event.text("condition") == "pending":
-        return {}  # a postponement writes over nothing
-    earlier = [displaced(other, read, events) for other in replaced(event, events)]
-    found: dict[tuple[str, Path], Value] = {}
-    sets = record_data(chosen(event, read)).get("sets")
-    for address, patch in (sets if isinstance(sets, dict) else {}).items():
+        return []  # a postponement writes over nothing
+    found: list[Value] = []
+    sets = record_data(option).get("sets")
+    for address, patch in sorted((sets if isinstance(sets, dict) else {}).items()):
         old = version(event.child("before"), address, read)
-        for path in leaves(patch):
-            value, wrote = held(old, path), at(patch, path)
-            if wrote is None if is_missing(value) else same_literal(value, wrote):
-                value = next((other[address, path] for other in earlier if (address, path) in other), value)
-            found[address, path] = value
+        for path in sorted(leaves(patch)):
+            value = held(old, path)
+            found.append({"at": [address, *path], "held": {} if is_missing(value) else {"value": literal_data(value)}})
     return found
 
 
-def same_answer(event: Record, read: Read, events: Mapping[str, Record]) -> str:
-    """Equal for two answers that are one answer given twice: the card, the option, its fills and date, the option itself as
-    each person was shown it, and what each wrote over."""
+def same_answer(event: Record, read: Read) -> str:
+    """Equal where two answers say the same: the card, the option, its fills and date, the option itself as each person was
+    shown it, and what each wrote over."""
     card = event.child("choice").text("decision")
     shown = version(event.child("before"), card, read)
+    option = bound_option(event, Record(shown) if isinstance(shown, dict) else None)
     unread = shown if isinstance(shown, str) else ""
-    over: list[Value] = [
-        {"at": [address, *path], "held": {} if is_missing(value) else {"value": literal_data(value)}}
-        for (address, path), value in sorted(displaced(event, read, events).items())
-    ]
     given = literal_data(card_value(event))
-    return fingerprint([card, event.text("condition"), given, unread, literal_data(record_data(chosen(event, read))), over])
+    over = displaced(event, option, read)
+    return fingerprint([card, event.text("condition"), given, unread, literal_data(record_data(option)), over])
+
+
+def given_twice(one: Sequence[Record], other: Sequence[Record], read: Read) -> bool:
+    """The one rule (decision/same-answer-twice). `one` and `other` are every answer each side gave one card since the version
+    both started from: it is one answer given twice only when each gave exactly one, and the two say the same. A side that
+    went back and forth is asked about."""
+    return len(one) == 1 and len(other) == 1 and same_answer(one[0], read) == same_answer(other[0], read)
+
+
+def twins(first: str, other: str, events: Mapping[str, Record], ancestors: Mapping[str, Collection[str]], read: Read) -> bool:
+    """`given_twice` for two stored answers: made apart, each the only answer to the card on its side of the history."""
+    if first == other or first in ancestors[other] or other in ancestors[first]:
+        return False
+    card = events[first].child("choice").text("decision")
+
+    def side(mine: str, theirs: str) -> list[Record]:
+        return [
+            event
+            for key, event in events.items()
+            if event.text("operation") == "answer"
+            and event.child("choice").text("decision") == card
+            and (key == mine or ((key in ancestors[mine] or mine in ancestors[key]) and key not in ancestors[theirs]))
+            and theirs not in ancestors[key]
+        ]
+
+    return given_twice(side(first, other), side(other, first), read)
+
+
+def grouped(keys: Sequence[str], alike: Callable[[str, str], bool]) -> list[list[str]]:
+    """`keys` in groups of one answer given twice (three people make one group), whatever order they come in."""
+    groups: list[list[str]] = []
+    for key in keys:
+        joined = [group for group in groups if any(alike(member, key) for member in group)]
+        groups = [group for group in groups if group not in joined]
+        groups.append([*(member for group in joined for member in group), key])
+    return groups
 
 
 def counting_order(event: Record, key: str) -> tuple[bool, str, str]:

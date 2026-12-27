@@ -15,7 +15,7 @@ from ogy.entries.qualified_ids import collection_scope, part_keys
 from ogy.entries.records import thaw_value
 from ogy.entries.schema import IDENTITY, fields_of
 from ogy.events.history_answers import reviewed_answers as history_answers
-from ogy.events.returns import given_twice, verdict
+from ogy.events.returns import repeated, verdict
 from ogy.events.same_answer import counting_order
 lazy from ogy.entries.qualified_ids import PartKey
 lazy from ogy.events.history import History
@@ -141,7 +141,7 @@ def creations(history: History, *, excluded: set[str] | frozenset[str] = frozens
 def named(history: History, target: str, ref: Value, kept: tuple[str, str], pair: tuple[str, str]) -> tuple[str, str]:
     """Which of two creations of `target`, each (answer, decision), is named as its creator; raises when they collide."""
     # One holder is both where a later answer confirmed both of one given twice. Otherwise the creation is the counted answer's.
-    if kept[0] == pair[0] or given_twice(history, kept[0], pair[0]):
+    if kept[0] == pair[0] or repeated(history, kept[0], pair[0]):
         return min(kept, pair, key=lambda item: counting_order(history.events[item[0]], item[0]))
     if history.event_references(kept[0])[1].get(target) == ref and settled(history, target):
         # Two questions created it alike and the person kept it: the same one is named whatever the order in time.

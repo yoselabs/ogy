@@ -8,12 +8,11 @@ from typing import TYPE_CHECKING, cast
 import any_yaml
 
 from ogy.check.similar import similar_decisions
-from ogy.effective.assignments import effective_answers
 from ogy.effective.postponement import postponed_words, until_instant
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Record, Value, record_data, validate_entry
 from ogy.events.history_events import read_event
-from ogy.events.same_answer import bound_option, same_answer
+from ogy.events.same_answer import bound_option, given_twice
 from ogy.events.set_aside import set_aside
 from ogy.events.speaker import made_by, made_on
 from ogy.storage.git_reader import GitError, NoLookError, RemoteMain, committed_files, remote_main
@@ -89,8 +88,14 @@ def answered_on_main(snapshot: Snapshot, choices: Value) -> Look:
     """Answers on main, absent here, to a decision in `choices`. Events are compared by id, so only the new ones are read."""
     asked = [choice.get("decision") for choice in choices if isinstance(choice, dict)] if isinstance(choices, list) else []
     local = snapshot.history.stored_events
+    theirs: set[str] = set()
+
+    def lacking(identity: str) -> bool:
+        theirs.add(identity)
+        return identity not in local
+
     try:
-        main, missing = read_main(snapshot, "history/events", lambda identity: identity not in local, read_event)
+        main, missing = read_main(snapshot, "history/events", lacking, read_event)
     except NoLookError as error:
         return Look(missed(error))
     events = {**local, **missing}
@@ -110,27 +115,34 @@ def answered_on_main(snapshot: Snapshot, choices: Value) -> Look:
     if main.shallow:
         fetch = f"git fetch --unshallow {main.remote} && {fetch}"
     told = "".join(answer_line(main, event) for event in held)
-    if same_as_given(snapshot, held, choices, events):
+    ours = [event for identity, event in local.items() if identity not in theirs and event.text("operation") == "answer"]
+    if same_as_given(snapshot, held, ours, choices):
         merging = f"the same answer as yours: it counts once after you merge {main.branch} ({fetch})\n"
         return Look(looked(main) + told + merging)
     tail = f"nothing saved; fetch and merge {main.branch} first ({fetch}), then review the card again\n"
     return Look(looked(main) + told + tail, refused=True)
 
 
-def same_as_given(snapshot: Snapshot, held: list[Record], choices: Value, events: Mapping[str, Record]) -> bool:
-    """Whether every answer main holds is the one being given, so that the two count once after the merge."""
+def same_as_given(snapshot: Snapshot, held: list[Record], ours: list[Record], choices: Value) -> bool:
+    """Whether every answer main holds is the one being given, so that the two count once after the merge. `ours` are this
+    copy's answers main lacks: with one of them to the same card, this side has answered more than once."""
     asked = [Record(choice) for choice in choices if isinstance(choice, dict)] if isinstance(choices, list) else []
     given = {choice.text("decision"): choice for choice in asked}
+
+    def on(events: list[Record], decision: str) -> list[Record]:
+        return [event for event in events if event.child("choice").text("decision") == decision]
+
     try:
-        return all(same_as(snapshot, event, given.get(event.child("choice").text("decision")), events) for event in held)
+        return all(
+            decision in given and same_as(snapshot, on(held, decision), on(ours, decision), given[decision])
+            for decision in {event.child("choice").text("decision") for event in held}
+        )
     except NoLookError, ValueError:  # what cannot be compared is merged and read first
         return False
 
 
-def same_as(snapshot: Snapshot, event: Record, choice: Record | None, events: Mapping[str, Record]) -> bool:
-    """Whether `choice`, answered on this copy as it stands, is the answer `event` holds."""
-    if choice is None:
-        return False
+def same_as(snapshot: Snapshot, held: list[Record], ours: list[Record], choice: Record) -> bool:
+    """`given_twice` of main's side and this one, `choice` answered on this copy as it stands."""
     live = {address: record_data(entry) for address, entry in snapshot.entries.items()}
     named = {fingerprint(entry): entry for entry in live.values()}
 
@@ -154,9 +166,7 @@ def same_as(snapshot: Snapshot, event: Record, choice: Record | None, events: Ma
     sets = record_data(option).get("sets")
     targets = [decision, *(sets if isinstance(sets, dict) else {})]
     mine["before"] = {address: fingerprint(live[address]) if address in live else None for address in targets}
-    replaced = [answer.id for answer in effective_answers(snapshot) if answer.decision == decision]
-    mine["supersedes"] = [{"event": key, "target": decision} for key in replaced]
-    return same_answer(Record(mine), read, events) == same_answer(event, read, events)
+    return given_twice([*ours, Record(mine)], held, read)
 
 
 def answer_line(main: RemoteMain, event: Record) -> str:

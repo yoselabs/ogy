@@ -175,21 +175,27 @@ def carried(ledger: Ledger, key: str) -> list[tuple[str, Path, str]]:
 
 def one_letter(ledger: Ledger, options: list[Option]) -> list[Option]:
     """The same answer given again is offered once, as the one that counts, with the others named beside it."""
-    found: list[tuple[str, list[tuple[str, Path, str]], Option]] = []
+    found: list[tuple[list[tuple[str, Path, str]], Option]] = []
     for option in options:
         # An option with nobody behind it (a settlement left the card open) is like no other.
-        same = ledger.same(option.events[0]) if option.events else ""
         did = carried(ledger, option.events[0]) if option.events else []
-        index = next((number for number, (held, done, _) in enumerate(found) if same and held == same and done == did), None)
+        index = next(
+            (
+                number
+                for number, (done, held) in enumerate(found)
+                if option.events and held.events and done == did and ledger.twins(held.events[0], option.events[0])
+            ),
+            None,
+        )
         if index is None:
-            found.append((same, did, option))
+            found.append((did, option))
             continue
-        pair = [found[index][2], option]
+        pair = [found[index][1], option]
         first, other = sorted(pair, key=lambda item: counting_order(ledger.events[item.events[0]], item.events[0]))
         # Choosing it keeps both people's answers: it sets aside only what neither keeps.
         aside = tuple(sorted(set(first.set_aside) & set(other.set_aside)))
-        found[index] = (same, did, replace(first, set_aside=aside, also=(*first.also, *other.said_by)))
-    return [option for _, _, option in found]
+        found[index] = (did, replace(first, set_aside=aside, also=(*first.also, *other.said_by)))
+    return [option for _, option in found]
 
 
 def question(ledger: Ledger, target: str, group: list[Write]) -> Choice:

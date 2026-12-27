@@ -35,6 +35,7 @@ from ogy.entries.model import (
 from ogy.entries.qualified_ids import retired_keys
 from ogy.entries.records import record_data, thaw_value
 from ogy.entries.rules import Rule
+from ogy.events.same_answer import twins
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -47,8 +48,11 @@ def build_effective_view(snapshot: Snapshot) -> EffectiveView:
     """Own answer selection, supersession and surviving option reconstruction."""
     targets, events = implicated(snapshot)
     standing = tuple(answer for answer in reviewed_history(snapshot) if answer.id not in events and answer.decision not in targets)
-    read = partial(snapshot.history.resolve, entries=snapshot.entries)
-    reviewed, repeats = counted_once(snapshot.history.events, standing, read)
+    history = snapshot.history
+    read = partial(history.resolve, entries=snapshot.entries)
+    reviewed, repeats = counted_once(
+        history.events, standing, lambda first, other: twins(first, other, history.events, history.ancestors(), read)
+    )
     answers = read_answers(reviewed)
     cycles = supersession_cycles(answers)
     fields = surviving_prescriptions(answers, cycles, placed(snapshot))

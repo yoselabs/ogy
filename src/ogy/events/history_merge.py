@@ -6,7 +6,6 @@ equal exactly that. The next event that touches it follows every head (several `
 besides a resolve that may), so its `before` names the merged version and its base is the merged base. A resolve is one more
 writer: it writes what the owner chose on each disputed field, after every event it saw. Lines that changed one field (with the
 same value too), answered one card, or took the entry away or created it while the other line wrote it stay a fork.
-One answer given twice is no such line: what its two events wrote is one change (history_writes.agreed).
 """
 
 from __future__ import annotations
@@ -225,9 +224,7 @@ def consistent(ledger: Ledger, target: str, keys: Collection[str]) -> bool:
 
 def merged_lines(ledger: Ledger, target: str, keys: Collection[str]) -> Merged | None:
     """The one version the events `keys` (with everything they follow) add up to, or None when their lines do not merge."""
-    # A later answer beside the chain can have written over two that look apart within `keys`: over every event they are not.
-    apart = competing(ledger, target, keys) and competing(ledger, target, touching(ledger, target))
-    if apart or not consistent(ledger, target, keys):
+    if competing(ledger, target, keys) or not consistent(ledger, target, keys):
         return None
     return fold(ledger, target, keys)
 
