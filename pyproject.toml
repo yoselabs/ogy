@@ -16,6 +16,7 @@ dependencies = [
     "atomic-io",
     "git-porcelain==0.36.0",
     "process-lock==0.7.0",
+    "sqlite-sidecar==0.4.0",
     "pydantic>=2.7,<3",
     "verb-cli>=0.10,<1",
     "verbs>=0.7,<1",
@@ -66,6 +67,7 @@ verb-cli = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages
 verbs = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/verbs", tag = "blueprint-v0.46.0" }
 content-digest = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/content-digest", tag = "blueprint-v0.46.0" }
 py-symbols = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/py-symbols", tag = "blueprint-v0.46.0" }
+sqlite-sidecar = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/sqlite-sidecar", tag = "blueprint-v0.46.0" }
 yaml-merge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/yaml-merge", tag = "blueprint-v0.46.0" }
 
 [tool.hatch.build.targets.wheel]

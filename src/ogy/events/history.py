@@ -7,8 +7,6 @@ from functools import partial
 from types import MappingProxyType
 from typing import TYPE_CHECKING, cast
 
-import any_yaml
-
 from ogy.entries.check_scope import per_active_record
 from ogy.entries.directed_graph import cyclic_components, reachable
 from ogy.entries.fields import Path as FieldPath
@@ -253,13 +251,13 @@ def read_content(key: str, value: Value) -> Record:
     return Record(record_data(entry), readonly=True)
 
 
-def decode_history(files: dict[Path, bytes], root: Path) -> History:
+def decode_history(files: Mapping[Path, Callable[[], object]], root: Path) -> History:
     events: dict[str, Record] = {}
     content: dict[str, Record] = {}
-    for path, raw in files.items():
+    for path, decoded in files.items():
         relative = path.relative_to(root)
         require(len(relative.parts) == 3 and relative.parts[1] in HISTORY_GROUPS, f"invalid history path: {relative}")
-        value = cast("Value", any_yaml.load_plain(raw.decode("utf-8")))
+        value = cast("Value", decoded())
         key = path.stem
         if relative.parts[1] == "events":
             events[key] = read_event(key, value)

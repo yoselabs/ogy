@@ -109,6 +109,16 @@ def private_lock_folder(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Pa
             assert not left, f"tests left {len(left)} entries beside the lock folder: {left[:10]}"
 
 
+@pytest.fixture(scope="session", autouse=True)
+def private_cache_folder(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
+    """One cache of decoded documents per worker, never the account's; what the shell selects (`OGY_CACHE`) is dropped."""
+    folder = tmp_path_factory.mktemp("cache-home") / "ogy"
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("OGY_CACHE_HOME", str(folder))
+        patch.delenv("OGY_CACHE", raising=False)
+        yield folder
+
+
 @pytest.fixture(scope="session")
 def yaml_loader() -> Callable[[str], object]:
     return cache(any_yaml.load)

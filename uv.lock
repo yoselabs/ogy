@@ -1025,6 +1025,7 @@ dependencies = [
     { name = "git-porcelain" },
     { name = "process-lock" },
     { name = "pydantic" },
+    { name = "sqlite-sidecar" },
     { name = "verb-cli" },
     { name = "verbs" },
 ]
@@ -1062,6 +1063,7 @@ requires-dist = [
     { name = "git-porcelain", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fgit-porcelain&tag=blueprint-v0.46.0" },
     { name = "process-lock", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fprocess-lock&tag=blueprint-v0.46.0" },
     { name = "pydantic", specifier = ">=2.7,<3" },
+    { name = "sqlite-sidecar", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fsqlite-sidecar&tag=blueprint-v0.46.0" },
     { name = "verb-cli", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fverb-cli&tag=blueprint-v0.46.0" },
     { name = "verbs", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fverbs&tag=blueprint-v0.46.0" },
 ]
@@ -1692,6 +1694,11 @@ sdist = { url = "https://files.pythonhosted.org/packages/e8/c4/ba2f8066cceb6f233
 wheels = [
     { url = "https://files.pythonhosted.org/packages/32/46/9cb0e58b2deb7f82b84065f37f3bffeb12413f947f9388e4cac22c4621ce/sortedcontainers-2.4.0-py2.py3-none-any.whl", hash = "sha256:a163dcaede0f1c021485e957a39245190e74249897e2ae4b2aa38595db237ee0", size = 29575, upload-time = "2021-05-16T22:03:41.177Z" },
 ]
+
+[[package]]
+name = "sqlite-sidecar"
+version = "0.4.0"
+source = { git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fsqlite-sidecar&tag=blueprint-v0.46.0#fbb79fcbf079e7f51b32c42d0ce0bae13363d9a4" }
 
 [[package]]
 name = "sse-starlette"

@@ -4,8 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, cast
 
-import any_yaml
-
+from ogy.storage.base_reading import parse_value
 from ogy.storage.git_reader import repository_root
 from ogy.storage.snapshot import require_contained
 
@@ -43,7 +42,7 @@ def print_findings(findings: Iterable[Finding], out: Out, *, corrupt: bool = Fal
 
 def plain_value(text: str) -> Value:
     """Plain YAML as a value; the cast widens the invariant mutable containers."""
-    return cast("Value", any_yaml.load_plain(text))
+    return cast("Value", parse_value(text))
 
 
 def read_batch(snapshot: Snapshot, path: Path) -> Value:

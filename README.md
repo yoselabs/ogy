@@ -75,9 +75,15 @@ Read [docs/thoughts/v3-capture-quickstart.md](docs/thoughts/v3-capture-quickstar
 [skills/ogy-capture](skills/ogy-capture/SKILL.md) for how an agent captures. Stop older ogy binaries before the first
 `locks prune`.
 
+A file of a base is parsed once per content: what its bytes decoded to is kept in one cache file per user outside every base
+(`~/.cache/ogy/documents-v1.sqlite`, private, safe to delete; `OGY_CACHE_HOME` moves it). `OGY_CACHE=off` reads the files only, `verify`
+decodes what the cache holds as well and fails on a difference. A cache that cannot be used is one line on stderr and changes no output (a write that another process's lock keeps out is
+just skipped); one that does not work as a cache is made anew. Rows are keyed by the code that decodes, so checkouts with other
+code share the file safely.
+
 ## Where the code lives
 
-ogy holds business logic: kinds, checks, decisions, answers and their history. Technical details live in [shelf](https://github.com/yoselabs/shelf) packages: Git access (`git-porcelain`), YAML (`any-yaml`), hashes (`content-digest`), the CLI and MCP tools from one declaration per verb (`verbs` and `verb-cli` on FastMCP 3), atomic writes (`atomic-io`) and the write lock (`process-lock`). `test-reach` is a dev dependency with pytest. The banned-api table in `pyproject.toml` bans the raw libraries in `src`.
+ogy holds business logic: kinds, checks, decisions, answers and their history. Technical details live in [shelf](https://github.com/yoselabs/shelf) packages: Git access (`git-porcelain`), YAML (`any-yaml`), SQLite files (`sqlite-sidecar`), hashes (`content-digest`), the CLI and MCP tools from one declaration per verb (`verbs` and `verb-cli` on FastMCP 3), atomic writes (`atomic-io`) and the write lock (`process-lock`). `test-reach` is a dev dependency with pytest. The banned-api table in `pyproject.toml` bans the raw libraries in `src`.
 
 ## Develop
 

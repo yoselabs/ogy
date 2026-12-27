@@ -11,6 +11,7 @@ import any_yaml
 from atomic_io import atomic_write_bytes, fsync_directory
 
 from ogy.storage.storage_lock import lock_path
+from ogy.storage.yaml_format import YAML
 lazy from ogy.entries.model import Value
 
 
@@ -123,8 +124,8 @@ def decode_record(raw: object) -> UndoRecord:
 
 def decode(data: bytes, journal: Path) -> UndoRecord:
     try:
-        record = decode_record(any_yaml.load_plain(data.decode("utf-8")))
-    except (ValueError, TypeError, any_yaml.YAMLError) as error:
+        record = decode_record(YAML.decode(data).value)
+    except (ValueError, TypeError) as error:
         message = f"publication journal {journal} is invalid or written by an older ogy: {error}"
         raise ReloadRefusedError(message) from error
     else:

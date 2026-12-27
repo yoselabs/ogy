@@ -12,6 +12,7 @@ import any_yaml
 
 from ogy.entries.model import text_matches
 from ogy.events.history_keys import HISTORY_DIRECTORY
+from ogy.storage.yaml_format import YAML
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -47,7 +48,7 @@ class Context:
 def read_context(content: bytes | None, revision: str) -> Context:
     if content is None:
         return Context(revision=revision)
-    value = cast("Value", any_yaml.load_plain(content.decode("utf-8")))
+    value = cast("Value", YAML.decode(content).value)
     return validate_context(value, revision)
 
 
