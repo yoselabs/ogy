@@ -13,7 +13,7 @@ the same 0.33.0, remove what a better fix makes unnecessary, keep what only the 
 | waiver `layout.root-files-in-config` | removed: `typos.toml`, `pre-commit-config.yaml`, `mise.toml`, `mise.lock` moved to `.config/`; ruff and coverage caches in `.cache/` |
 | waiver `layout.stacks-in-own-folders` | kept: the move to `backend/` and `frontend/` is the owner's call (see G6) |
 | waiver `framework.mcp.surface-integrity` | removed: every tool is declared with `verbs` (G7 closed by verbs 0.7.0 and verb-cli 0.10.0) |
-| waiver `stack.shelf-sources` | kept, reason rewritten: `verbs`, `verb-cli` and `a2effect` carry their own release tags beside the blueprint tag |
+| waiver `stack.shelf-sources` | removed: every shelf source, `verbs`, `verb-cli` and `a2effect` included, is at `blueprint-v0.46.0` |
 | waiver `gate.just-fmt` | kept: a renderer defect only the shelf can fix (G2) |
 
 ## Gaps
