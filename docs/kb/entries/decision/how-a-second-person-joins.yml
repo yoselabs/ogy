@@ -1,0 +1,19 @@
+kind: decision
+id: how-a-second-person-joins
+area: writes
+says: When a second person joins a knowledge base, what do they connect to?
+because:
+- decision/one-owner-per-fact
+options:
+- id: git
+  label: 'The Git repository, each with their own ogy, as today: branches, offline work and review stay, and answers are seen after a push.'
+- id: service
+  label: 'One running ogy that everyone opens: answers are seen at once, but somebody must run it, and branches need a new solution.'
+- id: shared-database
+  label: "One shared database that each person's ogy opens: answers are seen at once, but without branches, offline work or review."
+- id: not-now
+  label: 'Not now: there is no second person yet.'
+proposal:
+  chose: git
+  why: 111 of the last 190 merged branches changed the knowledge base, so knowledge that belongs to a branch is in daily use. A running service becomes the better choice when someone joins who does not use Git.
+  heard: The owner expects people to decide together in a shared database later, so that a problem is seen at once.
