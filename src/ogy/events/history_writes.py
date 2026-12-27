@@ -57,7 +57,9 @@ class Ledger:
 def bound_option(event: Record, decision: Record | None) -> Record:
     """The option the answer chose on `decision`, its fills bound; empty when there is none to read."""
     choice = event.child("choice")
-    options = bind_options(decision, record_data(choice.child("fills"))) if decision is not None else []
+    if decision is None:
+        return Record({})
+    options = bind_options(decision, record_data(choice.child("fills")))
     return next((option for option in options if option.text("id") == choice.text("option")), Record({}))
 
 

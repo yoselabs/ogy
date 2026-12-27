@@ -169,7 +169,7 @@ def brought_together(root: Path, events: Sequence[str]) -> bool:
     folder = (root.resolve() / "history/events").relative_to(repository.resolve()).as_posix()
     names = [f"{folder}/{key}.yml" for key in events]
     listed = repo.try_run(repository, "rev-list", "--parents", "-n", "1", "HEAD")
-    parents = [] if listed.rc else listed.out.split()[1:]
+    parents: list[str] = [] if listed.rc else listed.out.split()[1:]
     held = (repo.run(repository, "ls-tree", "--name-only", parent, "--", *names).out.split() for parent in parents)
     return not any(len(found) == len(names) for found in held)
 

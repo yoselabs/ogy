@@ -39,6 +39,7 @@ def filled(capsys, cap: int, said: str):
         capsys.readouterr()
         assert run(["review", str(root), "--cards", "decision/cap", "--fills", f"decision/cap: {{cap: {cap}}}"]) == 0
         seen = re.search(r"Display fingerprint: (\w+)", capsys.readouterr().out)
+        assert seen is not None
         command = ["answer", str(root), "decision/cap", "set", "--fills", f"cap: {cap}", "--seen", seen[1], "--said", said]
         assert run([*command, "--by", "owner", "--name", said.capitalize()]) == 0, capsys.readouterr()
 
@@ -52,7 +53,8 @@ def later(capsys, decision: str, chosen: str, day: datetime):
 def checked(repo, capsys, code: int = 0) -> str:
     capsys.readouterr()
     assert run(["check", str(repo / "entries")]) == code, capsys.readouterr()
-    return capsys.readouterr().out
+    printed: str = capsys.readouterr().out
+    return printed
 
 
 def agreed(repo, decision: str = APPROVER) -> str:
@@ -150,7 +152,11 @@ def test_the_same_answer_against_a_different_one_is_one_clash_that_keeps_both_na
     merge(shop, "carol", "bob", "alice")
     found = clash(shop / "entries")
     [asked] = [choice for choice in found.choices if choice.target == APPROVER]
-    [(number, _)] = [(name, item) for name, item in asked.options if not item.as_before and item.value["option"] == "lead"]
+    [(number, _)] = [
+        (name, item)
+        for name, item in asked.options
+        if not item.as_before and isinstance(item.value, dict) and item.value["option"] == "lead"
+    ]
     choices = shop.parent / "choices.yml"
     choices.write_text(f'seen: {found.fingerprint}\nby: owner\nchoices:\n  - {{choice: "1", option: {number}, said: lead}}\n')
     assert run(["resolve", str(shop / "entries"), "--file", str(choices), "--name", "Carol"]) == 0, capsys.readouterr()
@@ -247,6 +253,7 @@ def under_grant(capsys, repo):
         assert run(["review", str(root), "--cards", APPROVER]) == 0
         shown = capsys.readouterr().out
         seen = re.search(r"Display fingerprint: (\w+)", shown)
+        assert seen is not None
         grant = next(a.id for a in effective_answers(load(root)) if a.decision == "decision/delegate")
         command = ["answer", str(root), APPROVER, "lead", "--seen", seen[1], "--said", "I chose", "--where", "bot"]
         assert run([*command, "--delegated", grant]) == 0, capsys.readouterr()
@@ -290,8 +297,9 @@ def test_the_look_at_main_tells_of_the_same_answer_and_saves_it(shop, cloned, ca
     root = cloned / "entries"
     capsys.readouterr()
     assert run(["review", str(root), "--cards", APPROVER]) == 0
-    seen = re.search(r"Display fingerprint: (\w+)", capsys.readouterr().out)[1]
-    command = ["answer", str(root), APPROVER, chosen, "--seen", seen, "--by", "owner", "--said", "mine", "--name", "Bob"]
+    seen = re.search(r"Display fingerprint: (\w+)", capsys.readouterr().out)
+    assert seen is not None
+    command = ["answer", str(root), APPROVER, chosen, "--seen", seen[1], "--by", "owner", "--said", "mine", "--name", "Bob"]
     code = run(command)
     shown = "".join(capsys.readouterr())
     assert "main already answered decision/approver: option lead (Alice" in shown, shown

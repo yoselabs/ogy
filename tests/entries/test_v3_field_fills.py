@@ -7,14 +7,14 @@ import pytest
 from ogy.check import work
 from ogy.entries import field_fills
 from ogy.entries.model import ShapeError, Value
-from ogy.events import history
+from ogy.events import history_writes
 from ogy.review import review_cards, review_history
 from ogy.write import answers, transactions
 
 
 def test_binding_consumers_share_the_binding_sequence():
     assert transactions.bind_supplied is field_fills.bind_supplied
-    for consumer in (answers, history, review_cards, review_history, work):
+    for consumer in (answers, history_writes, review_cards, review_history, work):
         assert consumer.bind_options is field_fills.bind_options
 
 
