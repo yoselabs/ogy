@@ -22,13 +22,13 @@ def test_no_effect_answer_after_unbased_history_is_not_a_fork(tmp_path):
     seed(root, {})
     lose_option(root)
     unbased = set(load(root).history.events)
-    assert head(load(root).history.events, DECISION) is None
+    assert head(load(root).history.ledger({}), DECISION) is None
     result = choose(root, "omit")
     assert result.can_save, result.findings
     snapshot = load(root)
     assert not snapshot.errors
     assert not snapshot.forks
-    current = head(snapshot.history.events, DECISION)
+    current = head(snapshot.history.ledger({}), DECISION)
     assert current is not None
     event = snapshot.history.events[current[0][0]]
     assert {edge.text("event") for edge in event.records("follows")} >= unbased

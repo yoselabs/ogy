@@ -41,7 +41,9 @@ class Presence(NamedTuple):
     same_thing: bool  # held at the address the removal took it from, not by something new under that name
 
 
-def validate_retirements(history: History, entries: dict[str, Record], events: Mapping[str, Indexed], closure: dict[str, set[str]]) -> None:
+def validate_retirements(
+    history: History, entries: dict[str, Record], events: Mapping[str, Indexed], closure: Mapping[str, set[str]]
+) -> None:
 
     def images(address: str, ref: str) -> dict[str, Value]:
         return history.resolve(address, ref, entries)
@@ -89,14 +91,14 @@ def presences(events: Mapping[str, Indexed], images: Callable[[str, str], dict[s
     return presence
 
 
-def renamed_before(event: Record, removed: str, closure: dict[str, set[str]]) -> bool:
+def renamed_before(event: Record, removed: str, closure: Mapping[str, set[str]]) -> bool:
     """A move renames what its parents already held and nothing is ordered after it, so it brings nothing back when they all
     came before the removal."""
     parents = [edge.text("event") for edge in event.records("follows")]
     return event.text("operation") == "move" and bool(parents) and all(removed in closure[parent] for parent in parents)
 
 
-def in_order(record: Record, held: Presence, removed: str, closure: dict[str, set[str]]) -> bool:
+def in_order(record: Record, held: Presence, removed: str, closure: Mapping[str, set[str]]) -> bool:
     """Whether an event holding an identity is consistent with `removed` having taken it, with nothing bringing it back."""
     if renamed_before(record, removed, closure):
         return True

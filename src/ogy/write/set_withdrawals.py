@@ -14,11 +14,12 @@ from ogy.entries.model import KINDS, Record, Value, record_data, same_literal, s
 from ogy.entries.records import thaw_value
 from ogy.events.history import History
 from ogy.events.history_events import read_event
-from ogy.events.history_moves import rewritten_content
 from ogy.storage.history_write import resolve_history
 from ogy.write.mutations import operation_events, reserve_losses
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from ogy.storage.snapshot import Snapshot
 
 type Rules = dict[str, tuple[str, str]]  # rule address -> (question address, reason)
@@ -134,7 +135,7 @@ def withdrawn_entries(snapshot: Snapshot, rules: Rules) -> dict[str, Record]:
     return entries
 
 
-def carried_bases(snapshot: Snapshot, done: dict[str, str]) -> list[tuple[str, dict[str, Value]]]:
+def carried_bases(snapshot: Snapshot, done: Mapping[str, str]) -> list[tuple[str, dict[str, Value]]]:
     """Each distinct base an event carries for an entry, in a form no stored content holds: it is rewritten with the rest."""
     held = snapshot.history.stored_content.keys() | done.keys()
     found: dict[str, tuple[str, dict[str, Value]]] = {}
@@ -150,7 +151,7 @@ def rewritten_forms(snapshot: Snapshot, rules: Rules) -> tuple[dict[str, Value],
     mapped: dict[str, Value] = {}
     content: dict[str, Record] = {}
     gone = {question for question, _ in rules.values() if question not in snapshot.entries}
-    done = rewritten_content(snapshot.history.stored_events)  # forms an earlier withdrawal rewrote already lead on through it
+    done = snapshot.history.rewritten()  # forms an earlier withdrawal rewrote already lead on through it
     olds = [(address, record_data(entry)) for address, entry in snapshot.entries.items()]
     olds += [(held.address, record_data(held)) for key, held in snapshot.history.stored_content.items() if key not in done]
     olds += carried_bases(snapshot, done)

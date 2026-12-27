@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Protocol, cast
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Generator
 
 
 @dataclass
@@ -29,6 +30,22 @@ class Scoped(Protocol):
 
 
 active_trust: ContextVar[Trust | None] = ContextVar("check_trust", default=None)
+
+
+@contextmanager
+def one_scope() -> Generator[None]:
+    """A scope for one pass over records that nothing writes meanwhile; inside a live one, that one serves."""
+    held = active_trust.get()
+    if held is not None and held.valid:
+        yield
+        return
+    scope = Trust()
+    token = active_trust.set(scope)
+    try:
+        yield
+    finally:
+        active_trust.reset(token)
+        scope.valid = False
 
 
 def per_active_record[T](record: object, key: tuple[object, ...], compute: Callable[[], T]) -> T:

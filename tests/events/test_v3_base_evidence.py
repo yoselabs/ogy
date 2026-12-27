@@ -70,7 +70,7 @@ def test_pending_observation_and_first_independent_put_are_ordered(tmp_path, pen
         assert ask(root, "apply", pending=True).can_save
     snapshot = load(root)
     assert not snapshot.errors
-    assert head(snapshot.history.events, TARGET) is not None
+    assert head(snapshot.history.ledger({}), TARGET) is not None
     assert choose(root, "apply").can_save
     assert choose(root, "omit").can_save
     assert load(root).entries[TARGET].value("avoid") == ["beast"]
@@ -82,14 +82,14 @@ def test_first_put_follows_earlier_unbased_loss_after_option_is_added(tmp_path):
     patch(root, "decision/policy", {"options": [{"id": "apply"}, {"id": "omit"}]})
     patch(root, TARGET, {"facts": {"old": None}})
     patch(root, TARGET, {"facts": {"other": None}})
-    assert head(load(root).history.events, TARGET) is None
+    assert head(load(root).history.ledger({}), TARGET) is None
     earlier = set(load(root).history.events)
     assert len(earlier) == 2
     patch(root, "decision/policy", {"options": [{"id": "apply", "sets": {TARGET: {"says": "Chosen."}}}, {"id": "omit"}]})
-    assert head(load(root).history.events, TARGET) is None
+    assert head(load(root).history.ledger({}), TARGET) is None
     patch(root, TARGET, {"avoid": ["beast"]})
     snapshot = load(root)
-    current = head(snapshot.history.events, TARGET)
+    current = head(snapshot.history.ledger({}), TARGET)
     assert current is not None
     event = snapshot.history.events[current[0][0]]
     assert {edge.text("event") for edge in event.records("follows")} == earlier
@@ -164,7 +164,7 @@ def test_conversion_and_qualified_loss_start_chains_but_placement_does_not(tmp_p
     if operation == "move":
         create(root, {"area/work": {"area": "work", "says": "Work."}})
         patch(root, TARGET, {"area": "work"}, operation="move")
-        assert head(load(root).history.events, TARGET) is None
+        assert head(load(root).history.ledger({}), TARGET) is None
         return
     baseline = read_baseline(root)
     fields: Value = {"says": "Converted."} if operation == "convert" else {"facts": {"old": None}}
@@ -172,7 +172,7 @@ def test_conversion_and_qualified_loss_start_chains_but_placement_does_not(tmp_p
     result = save_batch(root, baseline, batch)
     assert result.can_save, result.findings
     snapshot = load(root)
-    current = head(snapshot.history.events, TARGET)
+    current = head(snapshot.history.ledger({}), TARGET)
     assert current is not None
     (key,), base = current
     assert base == record_data(snapshot.entries[TARGET])
@@ -207,7 +207,7 @@ def test_batch_uses_both_source_and_completed_candidate_for_targets(tmp_path, re
     }
     result = save_batch(root, baseline, batch)
     assert result.can_save, result.findings
-    assert head(load(root).history.events, TARGET) is not None
+    assert head(load(root).history.ledger({}), TARGET) is not None
 
 
 @pytest.mark.parametrize("forged", [False, True])
@@ -258,7 +258,7 @@ def test_legacy_answered_target_is_not_initialized_by_put_or_import(tmp_path):
     )
     assert result.can_save, result.findings
     patch(root, TARGET, {"avoid": ["beast"]})
-    assert head(load(root).history.events, TARGET) is None
+    assert head(load(root).history.ledger({}), TARGET) is None
     before = contents(root)
     result = choose(root, "omit")
     assert not result.can_save

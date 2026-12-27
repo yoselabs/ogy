@@ -9,7 +9,6 @@ from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Record, Value, literal_data, record_data, same_literal
 from ogy.events.history import History, validate_history
 from ogy.events.history_events import references
-from ogy.events.history_moves import rewritten_content
 from ogy.storage.path_inspection import inspect_path
 lazy from ogy.storage.snapshot import Snapshot
 
@@ -51,7 +50,7 @@ def resolve_history(source: Snapshot, candidate: Snapshot, history: History) -> 
     result = History(history.stored_events, retained)
     validate_history(result, candidate.entries)
     # Imported content already live that no new event cites needs no file. Existing immutable files stay.
-    kept = set(rewritten_content(history.stored_events).values())  # the forms a withdrawal rewrote to stay, live or not
+    kept = set(history.rewritten().values())  # the forms a withdrawal rewrote to stay, live or not
     return History(
         history.stored_events,
         {
