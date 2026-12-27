@@ -24,7 +24,7 @@ type KnownCards = dict[tuple[str, str, tuple[str, ...]], str]
 def display_fingerprints(display: Record, known: KnownCards | None = None) -> list[str]:
     """`known` holds the cards one pass has read: many answers retain the same reviewed card."""
     known = {} if known is None else known
-    header, result = display.text("header"), []
+    header, result = display.text("header"), list[str]()
     for card in display.records("cards"):
         lines = card.strings("lines")
         key = header, card.text("id"), tuple(lines)

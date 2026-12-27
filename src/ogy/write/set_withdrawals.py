@@ -18,6 +18,8 @@ from ogy.storage.history_write import resolve_history
 from ogy.write.mutations import operation_events, reserve_losses
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from ogy.storage.snapshot import Snapshot
 
 type Rules = dict[str, tuple[str, str]]  # rule address -> (question address, reason)
@@ -133,7 +135,7 @@ def withdrawn_entries(snapshot: Snapshot, rules: Rules) -> dict[str, Record]:
     return entries
 
 
-def carried_bases(snapshot: Snapshot, done: dict[str, str]) -> list[tuple[str, dict[str, Value]]]:
+def carried_bases(snapshot: Snapshot, done: Mapping[str, str]) -> list[tuple[str, dict[str, Value]]]:
     """Each distinct base an event carries for an entry, in a form no stored content holds: it is rewritten with the rest."""
     held = snapshot.history.stored_content.keys() | done.keys()
     found: dict[str, tuple[str, dict[str, Value]]] = {}

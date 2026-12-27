@@ -45,7 +45,8 @@ class Ledger:
         """The events whose `before` names `target`, in the history's order, indexed in one pass for every target."""
         found = cast("dict[str, dict[str, Record]] | None", self.memo.get("named"))
         if found is None:
-            found = self.memo["named"] = {}
+            index: dict[str, dict[str, Record]] = {}
+            found = self.memo["named"] = index
             for key, event in self.events.items():
                 for name in event.child("before").data:
                     found.setdefault(name, {})[key] = event
