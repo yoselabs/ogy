@@ -1,97 +1,73 @@
-# How people work with ogy
+# How people work with ogy and code
 
-Proposed to the owner on 2026-12-27; not agreed yet. Written from three studies and a simulated team, attacked in three rounds, then
-checked against ogy itself and against how people decide. No real team has worked this way yet.
+Proposed to the owner on 2026-12-27; not agreed yet. Tried by script with three copies of one small repository: propose, answer, merge,
+clash, and undo. The rest was walked through on paper. No real team has worked this way yet.
 
-Anyone, person or agent, can ask why the product works the way it does, get the answer and the name behind it in a minute, and change it
-without fear of breaking something they did not know about.
+Anyone, person or agent, can ask why the product works the way it does, get the answer and the name behind it, and change it without
+fear of breaking something they did not know about.
+
+## One change, one pull request
+
+ogy keeps decisions as files beside the code (`docs/kb`), so a change travels as one parcel: the decision with a yes and a name, the code,
+and the test. For example: "Refunds within 14 days, yes from Pat", the refund check that uses 14, and a test that refuses day 15.
+
+People talk to an agent. The agent writes all three and does the Git part.
+
+Most changes need no decision, only code and a test. Write a decision when people could sensibly have chosen otherwise and someone will
+need to know.
 
 ## The loop
 
-People settle things by talking, and often know what they want only after they see it. So there is no fixed order, only a loop:
+1. **Say it.** "Customers wait too long, make it 14 days." The agent finds the question this belongs to, or writes a new one.
+2. **Try it.** The agent builds a small first version on a branch and opens a draft pull request. It says what is proposed and who must
+   say yes.
+3. **Look at it.** That person sees the result and what it changes.
+4. **Say yes, or change it.** The agent records the yes and the name on the same branch.
+5. **Merge.** Just before, the agent takes in main and reads the decisions that came in. If one pulls against yours, the two people talk.
 
-**say it, the agent writes it as a proposal, build a small first try, look at it, then say yes or change it.** A test then proves it.
+Two rules hold in every case: **nothing is decided without a yes with a name, and nothing goes live without that yes.** ogy asks for a name
+but cannot tell who typed it, so the named person also approves the pull request.
 
-Two points are fixed: nothing is decided without a yes with a name on it, and nothing goes live without that yes. ogy enforces the first.
-It cannot see what is live, so the second is a habit of the team.
+**Long work, or others wait for the answer:** a short try, the yes, then merge the decision alone and make the task at once. Build in pieces
+that stay switched off until the whole works. Until then ogy says 14 while the product does 30; ogy does not report that.
 
-When something was settled in a call or at a whiteboard, one person tells the agent. The agent writes it down, and that person checks it.
+## Who says yes
 
-## Where things are
+Say yes to what is yours; for anything else, ask the person whose it is. Not sure? Ask the name on the present answer. Going away? Name
+someone who says yes for you, in their own name. An agent says yes only where a person allowed it.
 
-| place | its job | example |
-|---|---|---|
-| notes (a2kay) | what we heard and learned | "The client said refunds take too long", with who and when |
-| decisions (ogy) | what we decided, and why | "Refunds within 14 days" |
-| code and tests | what is built | the refund check, naming the decision it follows |
-| task tracker | who does what, by when | "Eli builds the 14 days this week", linking the decision |
-
-Each fact has one home; the other places link to it.
-
-## Four rules
-
-1. **Anyone may propose. Only a yes makes it a decision.** It counts at once in the copy where it was given, and for everyone else
-   once that copy is merged. Decided is not yet built: until the code is live, the product still does the old thing.
-2. **Say yes to what is yours. For anything else, ask the person whose it is.** Not sure? Ask the name on the present decision. Every yes
-   carries a name. An agent says yes only where a person allowed it, and that person can see the list.
-3. **Build before the yes if you like. Nothing goes live before it.** Live means it reaches users, money or anyone outside the team.
-4. **When something is wrong, ask what is wrong.** The code does not do what was decided: repair the code. The decision itself is wrong:
-   propose a better one; the present one stays in force until the new yes.
-
-**What to write down:** a choice that people could sensibly have made otherwise, and that someone will need to know. All else stays in the
-code. The code review asks two things: does the code do what was decided, and is a choice like that missing?
-
-## Each role
-
-| role | with ogy |
+| person | mostly does |
 |---|---|
-| business analyst | turns what they heard into a question with a proposed answer, sees what it would change, and gets the yes. Works through an agent, which does the Git part |
-| product owner | answers a short list of business questions, seeing what each answer changes; names a stand-in when away |
-| architect | sets the few principles that others decide by, and answers the technical questions that are costly to undo |
-| engineer | reads the decisions behind a task, builds, names them in the code; says yes to their own technical choices; proposes when a business rule is wrong |
-| tester | tests against the decisions, and asks when they do not say what should happen; a gap that users would notice needs a yes before release |
-| team lead | sees what waits for a yes, and which decisions have no test yet, and gives the work a name and a date in the tracker |
+| business analyst | brings in what they heard, and gets it confirmed |
+| product owner | says yes to business rules |
+| architect | says yes to technical choices that are costly to undo or touch others |
+| engineer | says yes to their own technical choices; tries out changes to anyone's rule |
+| tester | asks when nothing says what should happen |
+| team lead | keeps the waiting questions moving and gives the work a name and a date |
 
-An agent does the work of any of these, under the same rules. With nobody awake it proposes, builds on, and leaves going live to a person.
+These are habits of the team; ogy knows names, not roles.
 
-## How work goes
+## When things go differently
 
-- **New feature.** Analyst, engineer and tester shape a first small piece together. The product owner says yes, and the task is made at the
-  same moment. Learn from that piece, then decide the next.
-- **Bug.** Rule 4.
-- **Technical decision.** The engineer who makes it says yes. If it is costly to undo or touches other teams, it is the architect's. If that
-  only shows later, ask then; the first yes stands until the answer.
-- **Someone else's business rule.** An engineer proposes it and may build it. It goes live after the yes of the person whose rule it is, or
-  of their stand-in.
-- **Idea.** A note, until someone wants an answer. Then it is a question. A no is kept with its reason.
-- **Change of direction.** Change the pain, principle or decision behind it; ogy lists what rests on it directly, and those are
-  looked at again.
-- **A changed answer.** Whoever changes it tells the person building it, until ogy does that by itself.
-- **Urgent problem.** The one exception to rule 2: the person on call fixes it and says yes in their own name, in the same change. The
-  person whose rule it is looks at it the next day.
-- **Two people disagree.** They talk, and one of them records the outcome and why. If they cannot agree, the person whose it is decides.
-  If neither knew of the other, ogy shows both answers to whoever merges second.
-
-## Approval and early warning
-
-Approval works today: nothing counts without a yes. Early warning works only against what is already merged. ogy does not yet look at work
-that is still open elsewhere, so a decision that others wait for is best merged by itself, before its code.
-
-## What ogy does not do today
-
-- It knows an owner, an agent and a name. The roles above are people's habits, not something ogy checks, and it cannot tell an agent
-  that claims to be the owner from the owner.
-- It has no list of what is decided but not built. It only hints that a decision names no test.
-- It checks that a decision's links to code and tests exist. It does not read the decision names written in the code.
-- It has no "yes for now": a trial is stored like a firm yes (`decision/yes-for-now`).
-
-## What has to be built
-
-| when | what |
+| case | what to do |
 |---|---|
-| now | nothing has to move: decisions stay beside the code in `docs/kb` |
-| when a second person joins, or two open pieces of work first touch one decision | open proposals are visible to everyone before the merge; a different proposal can stand beside a decision in force (today it goes in as another option of the same question); whoever works on a decision is told once when it changes |
-| when people join who use neither Git nor an agent | a page in the browser for reading and answering |
+| not confirmed yet ("finance must check") | leave it as a draft and send them the question in plain words. Their reply is the yes, in their name |
+| nobody can say yes now | the try waits on its branch; take other work |
+| the code is wrong, the rule is right | repair the code and add the test that would have caught it |
+| the rule is wrong | the loop, with a new answer to the same question. If others build on the old one, tell them and merge the new answer the same day |
+| a gap found just before release | ask whose it is. No answer in time: leave that piece out, or release it only if it is no worse than today. Make a task |
+| urgent, at night | the person on call fixes it and says yes in their own name, and tells the person whose rule it is, who looks the next day |
+| two people answered differently | ogy shows both with names. They talk, one records the choice |
+| undo all of it | revert the pull request: the decision and the code go back together |
+| undo part, or keep the reason | a new answer with its reason, and the matching code, in a new pull request |
+| a no | record it with its reason |
 
-Start with the next change; write an old rule down only when you touch it. Dates, estimates, accepting a release and legal signatures stay
-where they are today.
+## What ogy has to fix or learn
+
+1. A clash cannot be settled when one side also added the option it chose (bead ogy-8ap13). Until then: cancel the merge, start again from
+   main, add the option again and ask for one yes.
+2. An answer cannot be proposed on a settled question (`decision/propose-against-an-answer`), and a second question about the same number
+   cannot be answered (bead ogy-sa08m). Until then the pull request text says what is proposed.
+3. "Let's try it" is stored like a firm yes (`decision/yes-for-now`).
+4. Nothing lists what is decided but not built, or what was fixed at night and waits for a look.
+5. Reading and answering needs Git or an agent; there is no page in the browser.
