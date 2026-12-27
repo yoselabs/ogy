@@ -12,7 +12,7 @@ from tests.v3_records import record_answer
 
 from ogy.adapters import cli, cli_check, cli_put, cli_show
 from ogy.adapters.cli import run
-from ogy.entries.model import Record
+from ogy.entries.model import Record, Value
 
 POND = Path(__file__).parents[2] / "tests/fixtures/v3/pet-shop/entries"
 
@@ -77,9 +77,8 @@ def test_check_prints_the_same_bytes_in_every_process(tmp_path):
     snapshot.add(Record({"kind": "area", "id": "shop", "area": "shop", "says": "Placing animals in homes."}))
     snapshot.add(Record({"kind": "pain", "id": "waits", "area": "shop", "says": "Animals wait."}))
     for number in range(8):
-        question = {"kind": "decision", "id": f"q-{number}", "area": "shop", "because": ["pain/waits"]}
-        question |= {"says": f"Question {number}?", "options": [{"id": "yes"}]}
-        snapshot.add(Record(question))
+        question: dict[str, Value] = {"kind": "decision", "id": f"q-{number}", "area": "shop", "because": ["pain/waits"]}
+        snapshot.add(Record(question | {"says": f"Question {number}?", "options": [{"id": "yes"}]}))
         record_answer(snapshot, f"decision/q-{number}", "yes", identity=f"answer-{number}")
     root = tmp_path / "entries"
     persist_snapshot(root, snapshot)
