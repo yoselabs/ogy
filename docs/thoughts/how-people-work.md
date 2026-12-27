@@ -33,34 +33,35 @@ that stay switched off until the whole works. Until then ogy says 14 while the p
 
 ## Designing a new part of the system
 
-Too big for one parcel, so the design is a draft pull request of its own, holding questions with proposed answers. Example: customers ask
-for a refund themselves.
+Too big for one parcel, so it goes into main in small steps. No branch stays open for the whole design. A question may be in main before
+anyone answered it: ogy lists it as waiting, and its proposed answer counts for nothing until the yes. Example: customers ask for a refund
+themselves.
 
-1. **Why.** The analyst tells the agent the pain and the rules they heard. No answers are needed yet.
-2. **Shape.** On the same draft the analyst adds the steps and the business rules ("above 100 euros a person approves"), and the architect
-   adds the parts and the few choices that are costly to undo ("inside the shop, or a service of its own?"). Small technical choices are
-   left to whoever builds. The team lead picks the smallest piece that would prove the design.
-3. **First try.** An engineer builds that piece on the draft. The analyst shows it to the client, the architect checks the risky part, and
-   the team lead chases the answers still missing: `ogy check` lists them. The product owner says yes to the business rules, the architect
-   to the technical ones. Then the draft is merged; a question nobody has to answer yet may stay open as a proposal.
-4. **Build.** The team lead splits the rest into tasks with a name and a date, in the tracker. Each piece is one pull request, switched off
-   until the whole works. A gap found on the way is a new question to the analyst or the architect.
+1. **Why and what.** The analyst's agent writes the pain and the business questions with proposed answers ("above 100 euros a person
+   approves"). Own branch, merged into main the same day, undecided.
+2. **How.** The architect takes in main, reads those questions, and adds the few technical ones that are costly to undo ("inside the shop,
+   or a service of its own?"). Own branch, merged the same day, undecided. Small technical choices are left to whoever builds.
+3. **First try.** The team lead picks the smallest piece that would prove the design. An engineer builds it on a short branch, switched
+   off. The analyst shows it to the client, the architect checks the risky part, the team lead chases missing answers (`ogy check` lists
+   them). The product owner and the architect say yes to what is theirs on that branch; it is merged with the code. An answer others wait
+   for is merged by itself, at once.
+4. **Build.** The team lead splits the rest into tasks with a name and a date. Each piece is its own short branch, merged switched off.
+   The last one switches it on, once every question it rests on has its yes. A gap found on the way is a new question.
+
+Write the steps of the new part inside a question, as what its answer would add. Written as an entry of their own they count at once.
+If the design is dropped, answer the questions with a no and its reason.
 
 Where each thing goes, when code and `docs/kb` share one repository (several code repositories are not worked out yet):
 
 | what | where |
 |---|---|
-| the pain | design branch, `docs/kb/entries/pain/` |
-| the steps | design branch, `docs/kb/entries/flow/` |
-| business rules and costly technical choices | design branch, `docs/kb/entries/decision/` |
-| the parts | design branch, `docs/kb/entries/area/` |
-| the first small piece, switched off | design branch, in the code folders |
-| each yes | design branch, `docs/kb/entries/history/` |
-| what the client says about the try | a changed or new question on the design branch |
-| which piece is first, who does what, by when | the task tracker, outside the repository |
-| every later piece: code, test, and a decision if a gap turned up | its own short branch from main |
+| the pain | `docs/kb/entries/pain/` |
+| rules, steps and costly technical choices, as questions | `docs/kb/entries/decision/` |
+| each yes | `docs/kb/entries/history/` |
+| code and tests | the code folders |
+| who does what, by when | the task tracker, outside the repository |
 
-Two people adding questions to one draft, the owner reading it from main, and the list of missing answers were tried by script.
+Merging undecided questions from two people into main, and the answers later, was tried by script; the first try and the build were not.
 
 ## Who says yes
 
