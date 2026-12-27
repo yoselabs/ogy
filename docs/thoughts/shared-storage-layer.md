@@ -1,255 +1,300 @@
-# The storage layer: one port, and what sits behind it
+# The storage layer: one port, one clash rule, shared often
 
-2026-12-27. Design only; nothing here is built except where a step says so. Two architects and a critic designed and attacked
-this apart and came to the same shape; the coordinator settled the rest on the side of less code. Their papers are not in the
-repository. Marks: **[run]** measured on this repository's `docs/kb`; **[read]** read in code; **[paper]** argued, not run.
+2026-12-27. Design only; step 1 is being built on `lane/document-store`. All of it is proposed until the owner decides
+(`decision/one-storage-port`, `decision/how-a-second-person-joins`). The papers it draws on are not in the repository.
+Marks: **[run]** measured or tried on a copy; **[read]** read in code; **[paper]** argued, not run.
 
 ## 1. The picture
 
-There is a **shared place** and a **working database**.
-
-- The shared place is where people's work meets. Today it is the Git repository: text files, one per entry and one per
-  history event. What is sent to others is exactly these files.
-- The working database is where a command works fast. Today that is a local SQLite file outside the base. It holds what was
-  read from the files, under the hash of each file's bytes. It may be deleted at any time; nothing exists only there.
-- A product (ogy now, a2kay later) sees neither. It sees one **port** with two calls: read the base, and save a set of changes
-  against what was read.
+- The **shared place** is where people's work meets: today a Git repository of text files, later perhaps a database.
+- The **working database** is where a command works fast: today a local SQLite file that follows the files and can be deleted.
+- A product reaches both through one **port**: read the base, save changes against what was read. Sending to others and
+  asking what happened to one entry join the port when they are built (sections 4 and 8).
+- Above the port sits one **clash rule**, the same whatever is behind the port: it takes the version two people started
+  from and what each made of it, and returns the sum, or the fields a person must choose between.
 
 ```
-        ogy: entries, events, clashes, settling, checks          a2kay (later): notes, graph, search
-                         |                                                |
-                         +------------- the port: read, save -------------+
-                                             |
-        files base (now)                                        database base (later, not built)
-        text files in Git  +  local SQLite beside them          one shared PostgreSQL
-        shared late, at a merge                                 shared at once, at a save
+     ogy: entries, events, settling, checks            a2kay (later): notes, graph, search
+                    \                                        /
+                     +---- the clash rule (one module) -----+
+                     +---- the port: read, save ------------+
+                                      |
+     files base (now): text files in Git + local SQLite        database base (later): one shared PostgreSQL
 ```
 
-With Git the shared place and the working database are two places, and data flows one way: files first, SQLite follows.
-With a shared PostgreSQL they are one place. That is the whole difference between the two set-ups at this level, and it is
-why PostgreSQL would replace SQLite and Git together, as the owner said.
+## 2. What the owner said on 27 December, as I read it
 
-## 2. What each set-up gives and lacks
+His words were dictated; these are readings, to be checked with him.
+
+| reading | what it changes here |
+|---|---|
+| a. Share often. Git should work like a database that commits at every change; long separate branches for knowledge are "weird" | a third call, `sync`; the tool commits and sends; reopens when an answer is published (section 8) |
+| b. History belongs behind the abstraction too; its database form can wait | a fourth call, `history`, when a2kay arrives (section 4) |
+| c. A save is never lost because sharing failed: keep it, say so, send later | `save` and `sync` are two steps; `sync` reports what is unsent and never takes a save back (section 7) |
+| d. Hand edits: ogy no. a2kay: possible, discouraged, taken in and reconciled | a setting where the base is built: refuse, or take in as one more side of a meeting |
+| e. One strategy for clashes on any backend, perhaps a shelf module | the clash rule becomes its own module (section 5); the event I named for it has come |
+
+## 3. What each set-up gives and lacks
 
 | | Git + text files + local SQLite | one shared PostgreSQL |
 |---|---|---|
-| when others see a change | after commit, push and merge | at the save |
-| when two changes meet | at a merge, later | at the second save, at once |
-| branches: a base that differs per code branch | yes, free | no; it would have to be built inside the database |
-| offline work | yes, free | no; a local copy with a sync is the first column again |
-| old states (`--rev HEAD`, a gate reading one commit) | yes, any commit | none, unless built |
-| review before it counts | the pull request, beside the code | none, unless built |
-| sign-in, rights, backup | the Git host and every clone | must be run by someone |
-| a person reads the stored form | yes | no |
-| whole batch or nothing | built: ogy's journal, 465 lines [read] | free |
-| fast reads | needs the SQLite beside it | free |
+| others see a change | after a commit and a push; at once only if the tool does both at each save | at the save |
+| two changes meet | when one side takes in the other | at the second save |
+| a base that differs per code branch | free | none, unless built |
+| offline | free; sent later | none: the owner accepts this unless ogy becomes a web application |
+| old states, review beside the code | any commit; the pull request | none, unless built |
+| sign-in, rights, backup | the Git host | someone must run them |
+| whole batch or nothing | built: ogy's journal, 465 lines | free |
+| history of one entry | commits, or ogy's event files | rows that someone must design |
 
-Branches are in use: since the one-file-per-entry layout, 111 of 190 merged branches changed the base and 23 changed base and
-code together (the adviser's count). ogy entries name code and tests of the checkout they sit in (`check/src_inspection.py`),
-so one shared "now" cannot serve them. The right-hand column is therefore a different way of working, not a faster disk.
-The port lets a product run on either; it does not make them behave the same, and section 9 says where they differ.
+With "share often" the left column moves toward the right one, which is the owner's point. What stays different is the row
+on code branches, and section 8 is about it.
 
-## 3. The port
+## 4. The port
 
 ```python
-Plain = None | bool | int | float | str | list["Plain"] | dict[str, "Plain"]
-
 @dataclass(frozen=True)
 class Document:   fields: Mapping[str, Plain]; body: str | None = None
 @dataclass(frozen=True)
-class Unreadable: reason: str; data: bytes          # the stored form did not decode; a files base only
+class Unreadable: reason: str; data: bytes
 @dataclass(frozen=True)
-class Stored:     digest: str; content: Document | Unreadable     # digest: hash of the stored content
+class Stored:     digest: str; content: Document | Unreadable
+
+@dataclass(frozen=True)
+class View:       id: str; documents: Mapping[str, Stored]
 @dataclass(frozen=True)
 class Put:        name: str; document: Document
 @dataclass(frozen=True)
 class Delete:     name: str
-@dataclass(frozen=True)
-class View:       id: str; documents: Mapping[str, Stored]        # same id, same content
-
-class Stale(Exception): ...                         # the base is not the view you read; nothing was saved
+class Stale(Exception): ...                      # the base is not the view you read; nothing was saved
 
 class Base(Protocol):
-    def read(self, at: str | None = None) -> View: ...
-        # the base now, or at a named old state; a base with no such state refuses by name, never answers "now"
-    def save(self, changes: Sequence[Put | Delete], *, seen: str) -> View: ...
-        # all of it or none of it, and only if the base still is the view `seen`; else Stale
+    def read(self, at: str | None = None) -> View: ...          # an old state a base lacks is refused by name
+    def save(self, changes: Sequence[Put | Delete], *, seen: str) -> View: ...   # whole or nothing, or Stale
+    # step 5, after the owner's card:
+    def sync(self) -> Shared: ...                # Shared(unsent: int, problem: str | None); never undoes a save
+        # when a2kay arrives:
+    def history(self, name: str, limit: int = 20) -> Sequence[Step]: ...   # Step(state, at, by, note)
+    # and View gains `apart`: for a name Git left unmerged, Apart(base, mine, theirs)
 ```
 
-Two calls, eight names. Rules that belong to it:
+- `View.id` is the hash of all names and digests. No lock is held between `read` and `save`.
+- Two calls now, as settled. `sync` is the third, on the owner's card. `history` and `apart` come with a2kay.
+- `apart` would hand over the common version and both sides of a file that a stopped merge left in two versions; a
+  database base never has one, since there the second save meets the first and gets `Stale`. a2kay needs it to stop
+  locking its whole vault. ogy does not: it settles from its events and the conflict text (`Unreadable.data`), and it also
+  asks Git which operation stopped and whether a revert takes history files away, which `apart` does not carry. So
+  `storage/unmerged.py` (167) keeps its Git reads for now. That leak stays, stated.
+- `history` answers "what happened to this entry, when, by whom", newest first; a `state` fits `read(at=)`. It does not say
+  what a change followed, because that cannot be asked of every carrier: 833 of ogy's 1,069 events name nothing [run]. On
+  Git it is the commit log of one file, which is what a2kay's `History.log` and `read_at` are today [read]; in a database
+  it is rows. ogy does not call it: its events are its own documents and survive a squash. So a2kay's ADR 0040 can
+  stand: history stays "the commits", reached through the port, with no second log.
+- Settings where a base is built: create-only names, the format mark (a newer one is refused before any read or write),
+  and what a hand edit is (refused, or taken in).
 
-- `View.id` is the hash of every name and digest. It is the one storage version. It is not an eighth way to refuse a stale
-  write: it replaces the byte comparison in `storage/reuse.py`, and ogy's fingerprint of an entry's meaning stays above the
-  port, because that is what a person is shown and hands back (`--seen`).
-- No lock is held between `read` and `save`. The product reads, prepares, saves; on `Stale` it reads again. The files base
-  takes its lock inside `save` only.
-- The base checks its own spelling: what it wrote must read back as the same document, or the save is refused. [run] All
-  2,479 YAML files of the base decode and encode to the same bytes.
-- Settings given where a base is built, not in the port: names that may only be created (`history/`), and the format mark.
-  A base with a newer mark is refused before any read or write.
+## 5. The clash rule, as one module
 
-## 4. What is inside, and what is above
+What stopped the second architect's design still holds: ogy's events cannot be the shared stored thing (833 of 1,069 follow
+nothing; ogy's own rebuild returns 41 of 541 entries without their files; its rule reads other entries) [run]. But the
+owner did not ask for a shared change set. He asked for one rule. A rule needs only three versions, and every backend can
+supply them: the view read and the view after `Stale` on a database; the stopped merge on Git; events in ogy.
 
-| inside the files base | lines today [read] |
-|---|---|
-| reading the working copy and reading a commit (`storage/git_reader.py`) | 350 |
-| staging what a save wrote while a merge is stopped (`write/staging.py`) | 97 |
-| the undo journal and its recovery (`publication_journal.py`, `publication_recovery.py`) | 465 |
-| the write itself (`write/publication.py`, most of it) | 203 |
-| the lock (`storage/storage_lock.py`) | 285 |
-| the YAML spelling (through shelf's `any-yaml`) and the SQLite memo | new, about 250 |
+```python
+def meet(base: Document | None, sides: Sequence[Document | None], rule: Rule) -> Met: ...
+def settle(met: Met, choices: Mapping[Path, Plain]) -> Document: ...
+# Rule: for a field path, "one" (one value), "members" (a set, merged by member) or "text" (merged by line);
+#       and whether the same new value on both sides agrees or is still asked
+# Met:  document (the sum of what does not meet), open (each field with its base value and every side's value)
+```
 
-`git_reader.py` and `staging.py` import nothing of ogy's meaning, which is why they can go inside.
+Pure: no storage, no Git, and the order of sides does not change the result. The product supplies the rule per field, what
+a person is shown, and where an unsettled clash is kept.
 
-Above the port, in ogy, as it is: events, what follows what, clashes by field, settling, the checks. Events and kept versions
-are ordinary documents under create-only names; no base learns what an event means.
+**ogy does not call `meet`.** Its rule does not work on a start version and sides: it compares single writes pair by pair,
+by which event saw which (`events/history_merge.py:76-97`), and it knows which answer holds which field. That is what sank
+the handed-in `join`, and a flat list of held fields would repeat it. So ogy keeps its ledger and its fold (about 1,000
+lines in `events/`), and what the two products share is the kernel below them: which fields differ, whether two changes
+touch one field, and carrying a change onto a version (`entries/fields.py`, about 45 lines). `meet` is that kernel with a
+front for a product that has no ledger: a2kay, and any product on a database after `Stale`. "One strategy" is then one
+rule (different fields both stand, one field is asked) in one kernel; it is not one function that both call.
 
-**What still reaches Git around the port** [read]. Two calls do not carry these, and ogy keeps them, with their Git reads:
+Tried [run], one start version and two sides:
 
-- `storage/unmerged.py` (167) and `storage/leftovers.py` (60): reading an entry Git left unmerged needs to know which
-  operation stopped and which side removed or created the file. `Unreadable.data` carries the conflict text, not that.
-- `write/look_at_main.py` (144): before an answer is saved it reads the files of the remote main. It could become
-  `read(at=<remote main>)`; finding that name is still a Git question.
-- `check/src_inspection.py`: reads the code of the checkout, which is not the base at all.
+| case | ogy's kernel (`entries/fields.py`) | shelf `yaml_merge.merge3` | plain `git merge` of a note |
+|---|---|---|---|
+| different fields | both stand | both stand | **conflict** (the lines touch) |
+| same field, different values | ask | conflict | conflict |
+| same field, same new value | **ask** | agrees | agrees |
+| both append to a list | ask | conflict | not tried |
+| body changed in two paragraphs | not covered | not covered | merges |
 
-So ogy on a files base still knows it is in Git in three modules, about 370 lines. On a base without Git they have nothing
-to do. This is a leak, stated, not hidden.
+So the rule exists three times: in the shelf, in ogy (differing in one line: the same value still asks) and in Git's text
+merge, which disagrees on the commonest case. One kernel should survive; which code it is built from is step 4's to settle,
+on plain values, with an absent side against an empty mapping, and with three sides, none of which I tried. For "the same
+on every backend" a2kay's sync must call the module per file and not trust Git's text merge.
 
-Why events stay above [run]: of 1,069 events 833 name nothing they follow, 656 change no record, and they use 20 field names.
-For 469 of 541 entries the present version has no kept copy besides the entry file, and ogy's own rebuild, with the entry file
-taken away, returns the present entry for 41. The
-shared thing cannot be "a set of changes" today, and the events cannot be reshaped, since history is create-only.
-
-## 5. What each product writes
-
-By the critic's count, the stricter of the three:
-
-| | lines |
-|---|---|
-| port: the eight names and two calls | about 60, new |
-| memory base, for tests | about 80, new |
-| memo | about 250, new |
-| files base | about 1,300 to 1,400, moved from ogy with its tests, not rewritten |
-| net new code | under 500 |
-
-- **ogy writes**: where the base is built (create-only names, the mark `ogy-v3`); the mapping between an entry and a
-  `Document`; the read-again loop on `Stale`. About 100 lines. It keeps everything in section 4's "above", and the
-  370 lines that still reach Git.
-- **a2kay writes** (later): the same 100 lines and a Markdown spelling. Its 16-method `EntityStore` is not shown to shrink to
-  this port; attachments, overlays and its watcher are not covered. That is unproven until a2kay is put on it.
-- A third product with no clash settling writes its kinds, its rules and the 100 lines. One that must settle two people's
-  changes gets no help until that code is taken out of ogy (section 8).
-
-## 6. Which way a save goes
-
-While work meets in Git: **the files are written first, and SQLite follows by content.** With a shared database the database
-is written and there are no files to follow.
-
-Why not SQLite first and a stream out to files, while Git is the shared place:
-
-| | files first | SQLite first |
+| walk | over Git | over a database |
 |---|---|---|
-| Git changes files with no command running (checkout, pull, merge, stash, an editor) | a changed file has new bytes and is read again | the way in from files is still needed, so there are two directions and a repair for when they disagree |
-| a crash between the two writes | the file is there, the copy is old and its hash shows it | SQLite holds a decision Git lacks; a commit goes out without it |
-| an old commit | read its files | no database exists for it |
-| many worktrees (139 today) | one memo serves all, keyed by content | one database per worktree, or branches bleed |
+| a2kay: Alice edits paragraph 1 and sets `status: done`; Bob edits paragraph 3 and sets `status: blocked` | each server commits; the one that syncs gets the three versions, body by line gives the sum, `status` is open. Only this note is marked; the vault is not locked | Bob's save gets `Stale`; he reads again; the same `meet`; he is there, so he is asked now |
+| ogy: Alice answers a card with option a, Bob with b | two event files, both arrive; ogy's ledger sees two answers that never met; whoever took the other in is asked (`ogy resolve`); the settling event follows both | Bob's save gets `Stale`; ogy reads again and, as built, refuses him: he sees her answer and answers again. Storing his as a challenge, the same data as over Git, needs two rules changed (section 10, tests 1 and 3) |
 
-Measured, all on this base (2,478 files, 14.6 MB):
+Against the known ways: **diff3** merges lines and is right for a body, wrong for fields (first row of the trial).
+**Field-level three-way** is the owner's ruling (different fields both stand, the same field is asked) and is the module.
+**CRDTs**: his instinct fits in two places. The result must not depend on who merges first, which is the property CRDTs
+are built for; and ogy's events are already the simplest one, a set that only grows. It does not fit in one: a CRDT settles
+the same field by itself, usually newest wins, and he ruled that a person is asked. Keeping every value until someone
+chooses is what ogy's fork is. A CRDT library also needs its marks on every change, which a hand-edited note cannot carry.
+
+## 6. Inside and above
+
+Inside the files base: reading the working copy and a commit (`git_reader.py`, 350), staging in a stopped
+merge (`staging.py`, 97), the journal and recovery (465), the write (`publication.py`, 203), the lock (285), the YAML
+spelling and the memo (about 250, new). Later: committing and sending.
+Above, in ogy: events, the ledger, settling, checks. Still reading Git around the port, about 370 lines: `unmerged.py`
+(167) and `leftovers.py` (60); `write/look_at_main.py` (144), which `sync` replaces; `check/src_inspection.py`, which reads
+code and not the base.
+
+Each product writes about 100 lines: where the base is built, the mapping to `Document`, the read-again loop, and, without a ledger, its rule
+for `meet`. New shared code stays under 500 lines by the critic's count, plus the module. a2kay's 16-method store is not shown
+to shrink to this.
+
+## 7. Saving
+
+**One rule for both products: whole or nothing on the machine; never taken back because the remote was away.** `save` ends
+when the files hold everything. `sync` is a separate step; when it fails the save stands and `Shared.problem` says what to
+fix. a2kay's commit and push are already "best effort" in this sense [read]. ADR 0040, in two halves: "history is the
+commits, no second log" stands (section 4). "What landed is kept" (`core/write_scope.py:14`) would change in one narrow
+case, a save of several files that dies half-way, which would be finished or taken back. The owner's "no" to undoing I read
+as about the remote; the narrow case is not covered by his words and needs its own card.
+
+**Direction, measured** [run, trial on a full copy, 25 runs]: files first and SQLite first do not differ in speed.
 
 | | figure |
 |---|---|
-| hash every file, to know what changed | 0.02 to 0.05 s warm; 0.67 s the first time [run, three readers] |
-| read every parsed document back from SQLite | 0.06 to 0.15 s [run, two readers] |
-| parse every YAML file, the cost the memo removes | about 11 s [told by the coordinator's trial] |
-| `show` plain, then with the memo | 24 to 29 s, then 7 to 8 s [run, two readers] |
-| `check` plain, then with the memo | 26.5 s, then 12.6 s [run, the second architect]; 19.6 to 22.4 s with the memo in my runs |
-| the history check inside what remains | 2.8 to 5.3 s [run] |
+| storage step of a save, 1 entry / 10 entries | 1.5 to 2.4 ms / 10 to 13 ms, every design that writes files |
+| the next command reads it | 105 to 159 ms, every design |
+| to notice what Git changed: stat every file / read and hash every file | 2.8 ms / 26.7 ms |
+| first load with no memo; a later load | 8.6 to 11.6 s; about 0.06 s |
+| a branch comes back, memo keyed by content / by file | 120 ms, 0 parsed / 344 ms, 200 parsed |
 
-So following by content costs a few hundredths of a second per command. The speed of the write itself was not measured in
-either direction; the trial `save-direction.md` had not appeared when this was written. If its figures say otherwise, this
-section is the one to reopen.
+What decided it was loss, not speed. With the save in a file, `git switch`, `git pull` and `git worktree remove` refused
+every time. With it only in SQLite, Git saw a clean tree and went ahead every time, and a stream that outlived the command
+lost acknowledged saves. So: **the files hold the save before the command says done.**
 
-## 7. Steps
+**The exact rule:** no entry, event or answer exists only in SQLite once a command has said done; deleting every SQLite
+file then loses nothing. For the length of one save the base may keep, there or beside the lock as today, what it needs to
+finish or take back that save.
+
+**Could an intent record in SQLite replace the journal (465 lines)?** In the model (design F) it was whole at all 7 kill points and
+never mixed batches in 24 rounds of six writers, in 48 lines of its own; plain files first left half a batch at 2 of 6. Against what the real journal covers: on paper only, and smaller than it looks.
+
+| the journal covers | the intent model |
+|---|---|
+| fsync and power loss | not tried (tmpfs). SQLite must run with full sync; the shelf's packages set the weaker mode |
+| SQLite deleted between intent and files | tried: half a batch, no word. The memo's rule is "delete when in doubt", so the intent needs a file of its own |
+| a hand edit, or a `git switch`, between kill and recovery | tried: taken back with a line saying so, the hand edit kept |
+| create-only history files, file modes, links, folders made | not modelled; this is most of `publication_recovery.py` (325) and stays |
+| writers of overlapping but different batches | not kept apart in the model: one intent table for the base |
+| staging in a stopped merge; deletes and moves | not modelled |
+| an older ogy finding a half-done save | it looks for today's journal file, finds none, and reads a torn base |
+
+The honest saving is the journal's own encoding (140 lines), for a second SQLite file and a break with older ogy. Step 3
+stays as it is. It becomes a later step if a kill test on the real files base, on a real disk, at every step, with deletes,
+history files, a stopped merge, the SQLite file removed after the kill and an older ogy reading, shows all old or all new.
+
+## 8. Sharing often, while the shared place is Git
+
+| rival | what it is | what it costs |
+|---|---|---|
+| 1. as today | the base travels in code branches; ogy never commits | others see an answer at a merge; this is what he calls weird |
+| 2. commit and send at each save, on the branch that is checked out | a2kay's way: commit the touched files, push soon after, take in and meet | small; but on a feature branch nobody sees it until the merge, so knowledge work must be done on main |
+| 3. one knowledge line the tool owns (its own branch or repository, its own checkout) | a2kay's owned vault; every save lands on the one line from any worktree | behaves like the database; loses review beside the code and "the base at this code commit"; a large move for ogy, not sized |
+| 4. a side ref that carries answers only | decided against in `answer-publish-moment`; in the trial an old tool's write never reached it and hand edits were never read [run] | rejected |
+
+**The strongest objection to his view.** Some knowledge is a statement about code that is not merged. About 50 of 541 live
+entries name a place in the code [run, text search: 45 name `src/`, `tests/` or `tools/`; 51 carry a `code:` or `doc:`
+link], and `ogy check` reports a place that does not resolve in the checkout (`C1.source-location`) [read]. On one shared
+line, an entry that names a test on someone's branch gets that finding on main. Whether the finding counts as work left
+or as an error I did not establish. 111 of 190 merged branches changed the base; 23 changed base and code together.
+
+**Is "proposed until its code is merged" a state in the data?** Partly, already. A decision is proposed until answered, and
+"decided" is apart from "built" (the built records, a proof). Review of a decision is the owner's answer, not the pull
+request. What may be missing is one state: "names code that is not in this checkout yet", shown as work waiting.
+
+**My choice:** rival 2 now, as the mechanism, because it is the same code whichever line is chosen later, it is what a2kay
+runs, and it gives ogy a complete hand-edit check (a base file that differs from the last commit and that no save explains
+was edited by hand; today ogy can tell for 55 of 541 entries [run]). Rival 3 is where his words point, and it is the only
+one in which Git and a database behave alike; it should be his card, once the finding above is known to be work left or made so.
+
+Protected main and pull requests: rival 2 on main needs the right to push `docs/kb` without a pull request, or a pull
+request that merges itself. A red gate: `ogy check` runs before the push; a clash is data and is sent, a broken base is
+not. A refused push: take in, meet, push again. Offline: commits wait, `Shared.unsent` counts them.
+
+**Answered decisions this reopens:** `answer-publish-moment` (chose not-now; needs a new option: at once, by commit and
+push, no side ref); `unsettled-clash-blocks` (chose "nothing else changes on that branch"; on one shared line that stops
+everyone, which is the a2kay lock he wants gone, so "only what it touched"); `look-before-answer-save` (taking in before a
+save replaces it); the rule that ogy never commits (found by search in `decision/v3-history-layout`, not read through).
+`who-may-answer-shared-kb` stands, but becomes urgent: 3 of 1,069 events carry a person's name.
+
+## 9. Steps
 
 | step | what | accepted when | deletes |
 |---|---|---|---|
-| 1 | **Read side with the memo.** Being built on `lane/document-store`. Every read of a base file goes through one store; parsed values are kept in SQLite outside the base under the hash of the bytes | after checkout, stash, pull and switching back, each read equals a read with the memo deleted; a deleted, damaged or older memo is rebuilt with no loss; `show` near 7 s | direct YAML parsing at the call sites in `storage/` |
-| 2 | **Repair the history check.** Profile first. Known repeats [run]: 15,406 fingerprints for 3,201 events; 228 calls of `head`, each building a new ledger. A memo of "this exact view was checked by this code" only if repair is not enough, keyed by `View.id` and a hash of ogy's source, never stored for a base with errors | same findings on every fixture base; the measured 2.8 to 5.3 s falls, the target set after the profile | the repeated work; no file |
-| 3 | **`save` behind the port, over today's journal, moved with its tests.** `git_reader.py` and `staging.py` move inside. A memory base, and one suite run against both. Paths leave `Snapshot` | the suite is green on both bases; a save killed at every step leaves all old or all new; a newer format mark is refused; `read(at=)` on the memory base is refused by name; Git is imported only by the files base and the three modules named in section 4 | `storage/reuse.py` (82); the second full load under the lock (`write/writer.py`, `save_locked`); the temporary copy of `stage_candidate` |
+| 1 | Read side with the memo, keyed by content (being built) | reads after checkout, stash, pull and back equal reads with the memo deleted; a damaged memo is rebuilt; a changed word inside the memo is caught or the risk is written down (the trial showed it unnoticed) | YAML parsing at call sites |
+| 2 | Repair the history check; a "checked" memo only if needed | same findings on every fixture; 2.8 to 5.3 s falls | repeated ledgers |
+| 3 | `save` behind the port over today's journal; memory base; one suite | suite green on both; kill at every step leaves old or new; newer mark refused; `read(at=)` refused by name on the memory base | `reuse.py` (82), the second load, `stage_candidate`'s copy |
+| 4 | The field kernel and `meet` as a module with no ogy import, inside ogy first; to the shelf when a2kay calls it | the trial table as tests, plus plain values, an absent side against an empty mapping, three sides; ogy's fixtures unchanged; a body meets by line | one of the three copies of the rule |
+| 5 | `sync`: commit each save and send. After the cards | a save made offline survives and is counted; a refused push ends sent; a hand-edited base file is named | `look_at_main.py` (144) |
 
-Step 3 changes one behaviour: today ogy loads once to look and again under the lock to save. After it, ogy loads once, and
-again only when `Stale` says something moved.
+Steps 1 to 3 do not depend on any reading in section 2. Step 4 moves earlier than I had it. Step 5 is new.
 
-## 8. Later, each on its event
+**Not now:** `history`, `apart`, Markdown, `Move`, `get` (a2kay on the port); a `seen` per document (many writers at once); the
+intent journal (its kill test); `Traits`; PostgreSQL (a second person who does not use Git); the knowledge line of rival 3.
 
-| what | the event that brings it |
+## 10. The critic's 15 tests
+
+| test | stands |
 |---|---|
-| a `seen` per document | the first base where many people write at once; one view id for a whole base would then refuse too much |
-| `Move`, `get`, the Markdown spelling | a2kay is put on the port |
-| `Traits` | the first base that differs, and a product that asks |
-| sending and fetching | the owner decides that ogy publishes by itself |
-| shared lineage (what followed what, as shared code) | a second product must show two people's changes side by side |
-| dropping the journal | every entry has a history, and a save writes one note: today a `put` writes one event per changed entry (`write/mutations.py:109-151`), so several files must land together. Judged by a kill test, not by argument |
-| PostgreSQL base | a second person who does not use Git, and the answer to "what do they connect to". If the answer is a running service, the port and the database sit inside the service, and no person's ogy opens the database |
-| a shelf package | a2kay calls it |
+| 1 two answer online | files only as built. On a database the second answer is refused and asked again. Storing it as a challenge needs `refuse_forks` in `save_locked` changed: today any fork stops every write (`check/checks.py:33`), and on a shared base that stops everyone (`decision/unsettled-clash-blocks`) |
+| 2 two answer offline | files only; the owner accepts no offline on a database alone |
+| 3 both stand | files only as built. On a database ogy refuses a patch when the entry changed since (AGENTS.md, `seen`); that rule must become "read again, save when no field is shared". a2kay through `meet`: on paper |
+| 4 undo with dependants | partly: ogy's gaps stay (an option that withdraws an entry) |
+| 5 kill mid-save | passes once step 3 is built; one rule for both products needs the owner's yes on a2kay |
+| 6 hand edit | ogy: 55 of 541 today, all with step 5. a2kay: taken in as a side of a meeting, on paper |
+| 7, 8 checkout under the memo; delete the memo | pass with step 1 |
+| 9 old reader | passes once step 3 is built |
+| 10 third product | about 100 lines and a rule for `meet`; a2kay not shown to fit |
+| 11 old events | passes: never touched |
+| 12 one suite; 14 missing power | pass once step 3 is built |
+| 13 delete travels | waits on slice 5 of `settling-a-clash.md` |
+| 15 move house | ogy on paper (2,479 files spell back byte for byte [run]); a2kay's history stays in Git |
 
-Owed by the owner before a2kay or a database is put on the port: may an a2kay save undo what it wrote when it fails halfway;
-may a person still edit a2kay notes by hand; should a2kay show two people's changes for a person to settle; on a shared
-database, is it right that a second answer is refused and asked again.
+## 11. Rejected
 
-## 9. The critic's 15 tests
+- **A set of changes as the stored shared thing.** The facts in section 5. Its `join` and `sync` were right as calls; the
+  stored model and the store calling the product's rule were not.
+- **SQLite first with a stream to files.** Section 7: no faster, and it lost saves.
+- **Trusting Git's text merge for notes.** It stops on two different fields.
+- **A CRDT library; a PostgreSQL base now; one engine with switches; no port at all.** Sections 5 and 3; and 68 of 136
+  modules import `ogy.storage`, so the memo needs a seam anyway.
 
-| test | stands | why |
-|---|---|---|
-| 1 two answer online | on paper | Git: look at main first, as today. Database: `Stale`, ogy reads again, its receipt check refuses. The second answer is asked again, not stored as a challenge |
-| 2 two answer offline | files only | a shared database alone has no offline. No design passes this |
-| 3 both stand | files only | with Git both stand. On a database ogy's rule "refused when the entry changed since" must become "read again, save when no field is shared". Not designed |
-| 4 undo with dependants | partly | storage keeps every version; ogy's known gaps stay (an option that withdraws an entry) |
-| 5 kill mid-save | passes once step 3 is built | today's journal, moved. A model of it killed at each of 10 steps never left a mixture [run] |
-| 6 hand edit | partly | ogy can compare a file with what its history adds up to for 55 of 541 entries today [run]. Waits on a history for every entry |
-| 7 checkout under the memo | passes with step 1 | content key |
-| 8 delete the memo | passes with step 1 | nothing lives only there |
-| 9 old reader | passes once step 3 is built | format mark refused before read or write |
-| 10 third product | on the count | about 100 lines; no help with clashes; a2kay's 16 methods not shown to shrink; ogy itself keeps 370 lines that read Git |
-| 11 old events | passes | never touched |
-| 12 one suite | passes once step 3 is built | memory base, about 80 lines |
-| 13 delete travels | waits | a removal against an edit made apart is slice 5 of `settling-a-clash.md`; the port itself carries no removals |
-| 14 missing power | passes once step 3 is built | `read(at=)` refused by name |
-| 15 move house | on paper for ogy, fails for a2kay | read all, save all; same bytes rests on the 2,479-file run. a2kay's history is Git's and does not move |
+## 12. What would prove it wrong
 
-Seven pass or pass once a named step is built. Two are on paper, two work with files only, two are partly met, one waits, and
-one fails for a2kay.
+1. The kernel cannot be shared: ogy's fold and a2kay's `meet` need different answers to "do these two changes touch one
+   field". Then there are two rules, and the owner's "one strategy" is not met.
+2. a2kay's sync cannot hand over three versions per file without stopping the merge for the whole vault.
+3. `Stale` is frequent with several agents in one worktree, and reading again costs more than the lock did.
+4. Commit at each save floods code pull requests or reviewers; then rival 3 is forced, with its cost.
+5. The memory base needs a call the files base lacks; or ogy needs a hook inside `save` after all.
+6. a2kay cannot be put on four calls.
 
-## 10. Rejected
+## 13. Not checked
 
-- **A set of changes as the shared thing, under the port** (the second architect's design). ogy's events do not fit one shape, its own rebuild returns 41 of 541 entries without their files, its clash rule reads other entries, and a2kay refuses a change log
-  (ADR 0040). Its author withdrew it. The idea stays as the name for what ogy holds above the port.
-- **SQLite first, files as an export.** Section 6.
-- **A lock held from read to save** (my `writing()`). ogy's check takes seconds; on a shared base every writer would wait
-  behind every other. `seen=view.id` gives the same safety with no lock held.
-- **`preview`, `confirm`, `after`, a second port for sending** (my design). Each had one use that moved inside the base or
-  into the caller's next line.
-- **A PostgreSQL base designed now.** Sign-in and who sees drafts shape it more than SQL does, and neither is known.
-- **One engine with switches for both products.** ogy and a2kay hold opposite rules on a failed save and on history.
-- **No port; rewrite when a database comes.** 68 of 136 modules import `ogy.storage` and `Snapshot` carries paths; the memo
-  cannot go in cleanly without a seam.
-
-## 11. What would prove it wrong
-
-1. The memory base needs a call the files base lacks, or the reverse.
-2. A check on a prepared view misses something only the written files show, so ogy needs a hook inside `save`.
-3. `Stale` fires often with several agents in one worktree, and the read-again loop costs more than the lock did.
-4. After repair and a memo the history check still dominates. Then the cost is in ogy's rules, not in storage.
-5. The base grows a hundredfold and hashing every file per command reaches seconds (about 4 s by the measured rate).
-6. a2kay cannot be put on two calls without its 16 methods coming through, or the three Git-reading modules of section 4
-   grow instead of shrinking.
-7. `save-direction.md` shows files first is slower or less safe than measured here.
-
-## 12. Not checked
-
-- Nothing in sections 3, 5 and 7 (steps 2 and 3) is built or run. Line counts are estimates.
-- No SQL was run. No a2kay code was run; a2kay and the shelf were read at `origin/main` only.
-- Write speed in either direction; power loss during a save (the kill test was on a model, not the real journal).
-- Why 14 entries rebuild from history to something other than their file, and why 395 entries that events name have no chain.
-- Whether `decision/every-entry-keeps-history` is answered: the entry file was read, not its answer event.
-- The adviser's branch counts and the 11 s parse figure are taken as told.
+- Nothing in sections 4, 5 and 8 is built. `meet` was not written; the trial ran the two existing rules and Git only.
+- The 47 code-citing entries were counted by field name; how many of the 111 branches touched only such entries is unknown.
+- a2kay code was read at `origin/main`, not run. No SQL was run. Power loss was not tried by anyone.
+- Why 14 entries rebuild from history to something other than their file.
+- Whether the owner's "no" on undoing covers a half-done save on one machine; that he accepts no offline on a database
+  is also my reading of dictated words.
+- How `ogy check` grades `C1.source-location`; which decision holds "ogy never commits".
