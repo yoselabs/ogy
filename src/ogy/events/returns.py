@@ -7,6 +7,7 @@ and a later change of that answer undid, comes back when the decision chooses th
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import partial
 from typing import TYPE_CHECKING, cast
 
 from ogy.entries.identities import collision_key
@@ -14,8 +15,11 @@ from ogy.entries.model import record_data
 from ogy.entries.qualified_ids import entry_keys
 from ogy.events.history_moves import move_aliases
 from ogy.events.reservations import retirements
+from ogy.events.same_answer import grouped, twins
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
+
     from ogy.entries.model import Record, Value
     from ogy.entries.qualified_ids import PartKey
     from ogy.events.reservations import History
@@ -102,6 +106,21 @@ def build(history: History, entries: dict[str, Record]) -> Losses:
     return result
 
 
+def repeated(history: History, first: str, other: str) -> bool:
+    """Whether two answers are one answer given twice (`same_answer.twins`), read from what the history retains."""
+
+    def read(address: str, ref: str) -> dict[str, Value] | None:
+        saved = history.retained(address, ref)
+        return None if saved is None else record_data(saved)
+
+    return twins(first, other, history.events, history.ancestors(), read)
+
+
+def counted(history: History, events: Iterable[str]) -> int:
+    """How many answers `events` are: one given twice is one, whether it created or took away."""
+    return len(grouped(list(set(events) - history.set_aside), partial(repeated, history)))
+
+
 def stays_out(history: History, result: Losses, key: PartKey, live: set[PartKey]) -> bool:
     """Out unless its decision created it more often than it was lost; a removal a settlement set aside counts on neither side.
     Where counting cannot pair creations with losses (two questions create one entry, or a settlement set a creation aside), the
@@ -112,7 +131,7 @@ def stays_out(history: History, result: Losses, key: PartKey, live: set[PartKey]
     events = result.created[owner, key]
     if key[0] == "entries" and (len(owners) > 1 or events & history.set_aside):
         return key not in live
-    return len(events - history.set_aside) <= sum(loss.event not in history.set_aside for loss in result.losses[key])
+    return counted(history, events) <= counted(history, (loss.event for loss in result.losses[key]))
 
 
 def carry_parts(result: Losses, decision: str, address: str, retired: set[PartKey]) -> None:

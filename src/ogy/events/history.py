@@ -8,7 +8,6 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, cast
 
 from ogy.entries.check_scope import one_scope, per_active_record
-from ogy.entries.field_fills import bind_options
 from ogy.entries.fields import Path as FieldPath
 from ogy.entries.fields import leaf_fields
 from ogy.entries.fingerprints import fingerprint
@@ -27,6 +26,7 @@ from ogy.events.history_moves import followed, rewritten_content, withdrawn_with
 from ogy.events.history_retirements import validate_retirements
 from ogy.events.history_writes import Ledger
 from ogy.events.receipt_records import KnownCards, reviewed_area_members, validate_receipt
+from ogy.events.same_answer import bound_option
 from ogy.events.set_aside import set_aside, validate_resolves
 
 if TYPE_CHECKING:
@@ -238,9 +238,7 @@ class History:
         question = self.stored_content.get(ref) if isinstance(ref, str) else None
         if question is None or not choice.has("option"):
             return {}
-        fills = choice.value("fills")
-        options = bind_options(question, fills if isinstance(fills, dict) else {})
-        return next((record_data(option) for option in options if option.text("id") == choice.text("option")), {})
+        return record_data(bound_option(event, question))
 
     def rewritten(self) -> Mapping[str, str]:
         """Old fingerprint -> new, of the contents a move or a withdrawal rewrote."""
@@ -274,15 +272,12 @@ class History:
         require(isinstance(ref, str), "answer choice requires its retained decision baseline")
         if not isinstance(ref, str):
             return Record({})
-        baseline = Record(self.resolve(decision, ref, entries))
-        fills = choice.value("fills")
-        supplied: dict[str, Value] = fills if isinstance(fills, dict) else {}
-        options = [option for option in bind_options(baseline, supplied) if option.text("id") == choice.text("option")]
-        require(len(options) == 1, "dangling answer choice option")
+        option = bound_option(event, Record(self.resolve(decision, ref, entries)))
+        require(option.text("id") == choice.text("option"), "dangling answer choice option")
         if self.retained(decision, ref) is not None:
             # The event is kept beside its option so that its id is never reused.
-            self.memo[("option", id(event))] = event, options[0]
-        return options[0]
+            self.memo[("option", id(event))] = event, option
+        return option
 
 
 def read_content(key: str, value: Value) -> Record:
