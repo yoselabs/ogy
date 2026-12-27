@@ -30,6 +30,43 @@ worktree) and a base directory.
 | `resolve <base>`, then `resolve <base> --file <choices>` | settle a clash change by change: without a file it prints each question in plain words (every value written and who wrote it, plus "as before"; follow-up questions with their condition), what stands unasked and the fingerprint `seen`, and writes nothing; with a file (`seen`, `by: owner`, `where`, `choices: [{choice, option, said}]`) it settles all of them or nothing in one event that records the person's name (Git's `user.name`, or `--name`), keeps every change nobody disputes from both sides, writes each entry from that sum whichever side Git kept, and reopens a card whose answer was dropped; refuses a stale `seen`, a missing or extra choice, an entry file holding a value no recorded version holds, and, for now, a clash of a withdrawal or move with another write (undo the merge in Git and make that change again on top) |
 | `locks prune [--dry-run]` | remove old unheld lock files (default minimum age: one day; CLI only, no `--repo` or `--rev`) |
 
+### Stop a clashing merge (optional)
+
+Git can merge two branches without a conflict and still leave a clash. To have Git stop before that merge commit, run
+`ogy resolve <base>` as your `pre-merge-commit` hook: it exits 0 when nothing clashes, and otherwise prints the
+questions and how to answer them. ogy installs no hook and replaces none. With no hooks yet, write
+`.git/hooks/pre-merge-commit` and `chmod +x` it:
+
+```sh
+#!/bin/sh
+exec ogy resolve docs/kb
+```
+
+If the repository already has hooks, add to them instead:
+
+- a `pre-merge-commit` script of your own, or one in the folder `core.hooksPath` names: add the line `ogy resolve docs/kb || exit 1`;
+- lefthook, in `lefthook.yml`, then `lefthook install`:
+
+  ```yaml
+  pre-merge-commit:
+    commands:
+      ogy-clash:
+        run: ogy resolve docs/kb
+  ```
+
+- pre-commit, under `repos:`, then `pre-commit install --hook-type pre-merge-commit`:
+
+  ```yaml
+  - repo: local
+    hooks:
+      - {id: ogy-clash, name: ogy clash, entry: ogy resolve docs/kb, language: system, pass_filenames: false, always_run: true, stages: [pre-merge-commit]}
+  ```
+
+When a merge is stopped, answer with `ogy resolve docs/kb --file <choices>`, then `git add docs/kb` and `git commit`; or
+`git merge --abort`. Answer first: that `git commit` does not run this hook again. Git runs no such hook for a
+fast-forward, a rebase, a merge made on the server (a pull request's merge button) or `git merge --no-verify`, nor when
+it stops on a conflict of its own.
+
 Read [docs/thoughts/v3-capture-quickstart.md](docs/thoughts/v3-capture-quickstart.md) for a worked capture, and
 [skills/ogy-capture](skills/ogy-capture/SKILL.md) for how an agent captures. Stop older ogy binaries before the first
 `locks prune`.
