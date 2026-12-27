@@ -80,7 +80,7 @@ def test_merged_forks_are_readable_and_writes_refuse(tmp_path, variant, capsys):
     assert not pending_answers(snapshot)
     assert not prescriptions(snapshot)
     with pytest.raises(ValueError, match="fork"):
-        head(snapshot.history.events, TARGET)
+        head(snapshot.history.ledger({}), TARGET)
     with pytest.raises(ValueError, match="fork"):
         validate_history(snapshot.history, snapshot.entries)
     assert "clash" in str(show_review(snapshot, TARGET))
@@ -179,6 +179,8 @@ def test_competing_creations_do_not_choose_a_side(tmp_path):
     root, session = tmp_path / "entries", tmp_path / "session" / "entries"
     seed(root, effect={"area": "shop", "says": "Created."})
     copytree(root, session)
+    reworded = {"id": "apply", "label": "Reworded", "sets": {TARGET: {"area": "shop", "says": "Created."}}}
+    patch(session, "decision/policy", {"options": [reworded, {"id": "omit"}]})  # not the answer the other side gave
     assert choose(root, "apply").can_save
     assert choose(session, "apply").can_save
     copytree(session / "history", root / "history", dirs_exist_ok=True)
@@ -206,7 +208,7 @@ def test_forks_suppress_earlier_connected_choices_but_keep_unrelated_answers(tmp
     assert ask(root, "omit", pending=pending).can_save
     copytree(root, session)
     assert choose(root, "apply").can_save
-    assert choose(session, "apply").can_save
+    assert choose(session, "omit").can_save
     copytree(session / "history", root / "history", dirs_exist_ok=True)
     snapshot = load(root)
     assert not snapshot.errors

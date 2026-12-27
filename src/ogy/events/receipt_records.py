@@ -18,15 +18,32 @@ def card_fingerprint(header: str, identity: str, lines: Value) -> str:
     return fingerprint({"header": header, "identity": identity, "lines": lines})
 
 
-def receipt_meaning(data: dict[str, Value]) -> str:
+type KnownCards = dict[tuple[str, str, tuple[str, ...]], str]
+
+
+def display_fingerprints(display: Record, known: KnownCards | None = None) -> list[str]:
+    """`known` holds the cards one pass has read: many answers retain the same reviewed card."""
+    known = {} if known is None else known
+    header, result = display.text("header"), list[str]()
+    for card in display.records("cards"):
+        lines = card.strings("lines")
+        key = header, card.text("id"), tuple(lines)
+        if key not in known:
+            known[key] = card_fingerprint(header, card.text("id"), card.value("lines"))
+        result.append(known[key])
+    return result
+
+
+def receipt_meaning(data: dict[str, Value], fingerprints: list[str] | None = None) -> str:
+    """`fingerprints` are `display_fingerprints` of the data's display, where the caller has them already."""
     display = Record(data).child("display")
     cards: list[Value] = [
         {
             "identity": card.text("id"),
-            "fingerprint": card_fingerprint(display.text("header"), card.text("id"), card.value("lines")),
+            "fingerprint": found,
             "targets": card.value("targets"),
         }
-        for card in display.records("cards")
+        for card, found in zip(display.records("cards"), fingerprints or display_fingerprints(display), strict=True)
     ]
     return fingerprint(
         {"header": display.text("header"), "cards": cards, **{key: data[key] for key in ("targets", "effects", "authority")}}
@@ -158,14 +175,13 @@ def validate_authority(
     )
 
 
-def validate_receipt(event: Record, option: Record, *, events: Mapping[str, Record] | None = None) -> None:
+def validate_receipt(event: Record, option: Record, *, events: Mapping[str, Record] | None = None, known: KnownCards | None = None) -> None:
     receipt = read_receipt(event.value("receipt"))
     display = receipt.child("display")
     identities = [card.text("id") for card in display.records("cards")]
-    fresh = {
-        card.text("id"): card_fingerprint(display.text("header"), card.text("id"), card.value("lines")) for card in display.records("cards")
-    }
-    require(receipt_meaning(receipt.data) == receipt.text("meaning"), f"receipt meaning mismatch; card fingerprints: {fresh}")
+    fingerprints = display_fingerprints(display, known)
+    fresh = dict(zip(identities, fingerprints, strict=True))
+    require(receipt_meaning(receipt.data, fingerprints) == receipt.text("meaning"), f"receipt meaning mismatch; card fingerprints: {fresh}")
     require(receipt.strings("cards") == identities, "receipt cards differ from retained display order")
     require(set(receipt.child("authority").data) == set(identities), "receipt authority differs from cards")
     choice = event.child("choice")

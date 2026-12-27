@@ -54,9 +54,8 @@ def touching(ledger: Ledger, target: str) -> set[str]:
     if found is None:
         found = ledger.memo[("touching", target)] = {
             key
-            for key, event in ledger.events.items()
-            if target in event.child("before").data
-            and (event.text("condition") != "pending" or event.child("choice").text("decision") == target)
+            for key, event in ledger.named(target).items()
+            if event.text("condition") != "pending" or event.child("choice").text("decision") == target
         }
     assert isinstance(found, set)  # noqa: S101 - the memo holds what was stored above
     return found
@@ -235,7 +234,7 @@ def with_history(ledger: Ledger, keys: Collection[str]) -> set[str]:
 
 def merged_heads(ledger: Ledger, target: str, live: Value) -> bool:
     """Whether the parted lines of `target` merge and, while no event joins them, the live entry is exactly their sum."""
-    shape = chain_shape(ledger.events, target)
+    shape = chain_shape(ledger, target)
     if not (shape.competing or shape.split or len(shape.tips) > 1):
         return False
     found = merged_lines(ledger, target, with_history(ledger, shape.nodes) & touching(ledger, target))
@@ -286,7 +285,7 @@ def validate_order(
 ) -> None:
     """Two events on one entry, neither after the other, are a fork unless they share no field and their lines add up."""
     for target, keys in sorted(participants.items()):
-        loose = loose_observations(ledger.events, target)
+        loose = loose_observations(ledger, target)
         apart = [
             (left, right)
             for left, right in combinations(sorted(keys), 2)

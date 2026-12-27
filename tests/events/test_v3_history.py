@@ -162,7 +162,8 @@ def test_unordered_answers_conflict_even_with_different_timestamps(tmp_path):
     any_yaml.replace(root / "parameter/hold.yml", data)
     any_yaml.replace(root / "decision/policy.yml", policy())
     first = event("answer", {"parameter/hold": ref}, {"parameter/hold": ref}, identity="first")
-    second = seal_answer("second", {**first, "at": "2030-01-01T00:00:00+00:00"})
+    postponed = {"condition": "pending", "until": "2030-01-03T00:00:00+00:00"}  # not the answer the first one is
+    second = seal_answer("second", {**first, "at": "2030-01-01T00:00:00+00:00", **postponed})
     for key, value in (("first", first), ("second", second)):
         any_yaml.replace(root / "history/events" / f"{key}.yml", value)
     assert set(load(root).forks) == {"decision/policy"}  # the card was answered twice; neither answer changed the parameter

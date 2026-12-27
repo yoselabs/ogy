@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import partial
 from typing import TYPE_CHECKING, NamedTuple, cast
 
 from ogy.entries.fields import Path, changed_values, same_field_changed
 from ogy.entries.model import same_literal
-from ogy.entries.values import Unresolved, Value, is_missing
+from ogy.entries.values import Unresolved, Value, at, is_missing
+from ogy.events.same_answer import card_value, twins
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Mapping
@@ -26,6 +28,7 @@ class Write(NamedTuple):
     originals: tuple[str, ...] = ()  # the events that wrote the value: a resolve restates those its choice kept
     needs: str = ""  # the option an answer chose: its decision must go on offering it
     settlement: tuple[str, ...] = ()  # what a resolve set aside here: two that agree are no clash
+    twin: Callable[[str], bool] | None = None  # of an answer's write: whether another event is that answer given again
 
 
 @dataclass
@@ -38,17 +41,31 @@ class Ledger:
     held: Callable[..., dict[Path, Value]]  # (answer event, address) -> the fields its option holds there
     memo: dict[object, object] = field(default_factory=dict)
 
+    def named(self, target: str) -> Mapping[str, Record]:
+        """The events whose `before` names `target`, in the history's order, indexed in one pass for every target."""
+        found = cast("dict[str, dict[str, Record]] | None", self.memo.get("named"))
+        if found is None:
+            index: dict[str, dict[str, Record]] = {}
+            found = self.memo["named"] = index
+            for key, event in self.events.items():
+                for name in event.child("before").data:
+                    found.setdefault(name, {})[key] = event
+        return found.get(target, {})
+
     def version(self, key: str, target: str, side: str) -> Value:
         ref = self.events[key].child(side).value(target)
         return self.images(target, ref) if isinstance(ref, str) else Unresolved.MISSING
 
+    def twins(self, first: str, other: str) -> bool:
+        """`same_answer.twins` of two stored events."""
+        found = self.memo.get(("twins", first, other))
+        if found is None:
+            both = all(self.events[key].text("operation") == "answer" for key in (first, other))
+            found = self.memo[("twins", first, other)] = both and twins(first, other, self.events, self.ancestors, self.read)
+        return cast("bool", found)
 
-def at(value: Value, path: Path) -> Value:
-    for name in path:
-        if not isinstance(value, dict) or name not in value:
-            return Unresolved.MISSING
-        value = value[name]
-    return value
+    def read(self, address: str, ref: str) -> dict[str, Value]:
+        return cast("dict[str, Value]", self.images(address, ref))
 
 
 def assigned(value: Value, path: Path, new: Value) -> Value:
@@ -128,20 +145,14 @@ def overlap(left: Write, right: Write) -> bool:
 
 
 def agreed(left: Write, right: Write) -> bool:
+    """Whether two changes made apart are one: settlements that chose alike, or one answer given twice."""
+    if left.twin and right.twin:
+        return same_literal(left.value, right.value) and left.twin(right.event)
     return bool(left.settlement and right.settlement) and same_literal(left.value, right.value) and left.settlement == right.settlement
 
 
 def is_answer(event: Record) -> bool:
     return event.text("operation") == "answer" and event.text("condition") != "pending"
-
-
-def card_value(event: Record) -> Value:
-    choice = event.child("choice")
-    fills = choice.value("fills")
-    value: dict[str, Value] = {"option": choice.text("option"), "fills": fills if isinstance(fills, dict) else {}}
-    if event.has("until"):  # two postponements differ by their date, with or without a leaning
-        value["until"] = event.value("until")
-    return value
 
 
 def legacy(event: Record) -> bool:
@@ -226,18 +237,19 @@ def read_writes(ledger: Ledger, key: str, target: str) -> list[Write]:
     if target not in event.child("before").data:
         return []
     answer = is_answer(event)
+    twin = partial(ledger.twins, key) if event.text("operation") == "answer" else None
     # A pending answer holds nothing yet, but it is what the owner said to the card: apart from another answer, the owner picks.
     deciding = event.text("operation") == "answer" and event.child("choice").text("decision") == target
-    result = [Write(key, CARD, card_value(event), originals=(key,))] if deciding else []
+    result = [Write(key, CARD, card_value(event), originals=(key,), twin=twin)] if deciding else []
     changes: dict[Path, Value] = {}
     if in_chain(event, target):
         before, after = ledger.version(key, target, "before"), ledger.version(key, target, "after")
         # A creation is one change of the whole entry, as a removal is: two entries born apart are no sum of their fields.
         changes = {(): after} if is_missing(before) and not is_missing(after) else reduced(changed_values(before, after))
-        result += [Write(key, path, value, originals=(key,)) for path, value in sorted(changes.items())]
+        result += [Write(key, path, value, originals=(key,), twin=twin) for path, value in sorted(changes.items())]
         if answer:
             result += [
-                Write(key, path, value, changed=False, originals=(key,))
+                Write(key, path, value, changed=False, originals=(key,), twin=twin)
                 for path, value in sorted(ledger.held(key, target).items())
                 if not any(related(path, other) for other in changes)
             ]

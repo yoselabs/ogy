@@ -213,7 +213,9 @@ def test_a_shallow_clone_is_told_to_fetch_its_history_first(two, tmp_path, capsy
 def test_a_file_of_answers_saves_none_when_main_holds_one_of_them(two, tmp_path, capsys):
     mine, theirs, _ = two
     other = "decision/other"
-    record = Record({"kind": "decision", "id": "other", "area": "shop", "says": "Another question?", "options": [{"id": "yes"}]})
+    record = Record(
+        {"kind": "decision", "id": "other", "area": "shop", "says": "Another question?", "options": [{"id": "yes"}, {"id": "no"}]}
+    )
     any_yaml.replace(mine / f"{other}.yml", record_data(record))
     commit(mine.parent, "other")
     git(mine.parent, "push", "-q", "origin", "trunk")
@@ -221,7 +223,7 @@ def test_a_file_of_answers_saves_none_when_main_holds_one_of_them(two, tmp_path,
     assert command_answer(theirs, other, "yes") == 0
     publish(theirs)
     batch = tmp_path / "answers.json"
-    batch.write_text(json.dumps([{"decision": POLICY, "option": "three"}, {"decision": other, "option": "yes"}]))
+    batch.write_text(json.dumps([{"decision": POLICY, "option": "three"}, {"decision": other, "option": "no"}]))
     seen = review_cards(load(mine), [POLICY, other]).fingerprint
     before = files(mine)
     capsys.readouterr()
