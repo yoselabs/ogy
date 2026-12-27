@@ -32,7 +32,7 @@ def test_one_load_works_each_thing_out_once(tmp_path, monkeypatch):
     decoded = counted(monkeypatch, history, "read_event", lambda identity, _: identity)
     reread = counted(monkeypatch, history_index, "read_event", lambda identity, _: identity)
     content = counted(monkeypatch, history, "read_content", lambda identity, _: identity)
-    indexes = counted(monkeypatch, history, "index_history", lambda _: "index")
+    indexes = counted(monkeypatch, history, "index_history", lambda *_: "index")
     shapes = counted(monkeypatch, history_chain, "shaped", lambda _events, _named, target: target)
     beside = counted(monkeypatch, history_chain, "beside_chain", lambda _, target: target)
     cards = counted(monkeypatch, receipt_records, "card_fingerprint", lambda header, card, lines: (header, card, str(lines)))
