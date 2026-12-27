@@ -46,6 +46,18 @@ When someone writes a new question, ogy names the ones in main that change the s
 taken in main yet. It does not see ideas on unmerged branches, and it does not notice two ideas that clash only in meaning: the agent
 reads the related questions for that. (`decision/where-ideas-wait`, `decision/stages-in-one-list`)
 
+### What early merging leads to
+
+| what may happen | what we do |
+|---|---|
+| an idea waits days for review and tests, so people stop writing ideas down | a change with only undecided questions needs ogy's own check and nothing else (`decision/ideas-merge-without-review`) |
+| someone takes an idea for a rule | a new number stays empty until the yes. An agent may build on an idea, but nothing goes live on it |
+| two people reword the same open question | today ogy stops and a file must be mended by hand; to be fixed (bead ogy-1kb49) |
+| a yes given to wording that changed meanwhile | nothing to do: ogy asks again |
+| old ideas pile up | the team lead goes through the waiting list every two weeks: yes, no, or not now |
+| something confidential is written down | keep it out: everyone with the repository sees it, and Git remembers it |
+| several code repositories need the same rule | ogy's folder gets a repository of its own; the decision is merged first, the code follows |
+
 ## Designing a new part of the system
 
 Too big for one parcel, so it goes into main in small steps. No branch stays open for the whole design. A question may be in main before
