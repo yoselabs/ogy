@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
     from ogy.entries.fields import Path
 
-type Read = Callable[[str, str], Mapping[str, Value] | None]  # (entry address, fingerprint) -> that version, if readable
+type ReadVersion = Callable[[str, str], Mapping[str, Value] | None]  # (entry address, fingerprint) -> that version, if readable
 
 
 def card_value(event: Record) -> Value:
@@ -37,7 +37,7 @@ def bound_option(event: Record, decision: Record | None) -> Record:
     return next((option for option in options if option.text("id") == choice.text("option")), Record({}))
 
 
-def version(refs: Record, address: str, read: Read) -> Value:
+def version(refs: Record, address: str, read: ReadVersion) -> Value:
     """The entry `refs` names at `address`: missing where there was none, and its fingerprint where it cannot be read, so
     that only the very same version is equal to it."""
     ref = refs.value(address)
@@ -60,7 +60,7 @@ def leaves(patch: Value, path: Path = ()) -> Iterator[Path]:
         yield path
 
 
-def displaced(event: Record, option: Record, read: Read) -> list[Value]:
+def displaced(event: Record, option: Record, read: ReadVersion) -> list[Value]:
     """What the answer wrote over: the value before it of each field its option sets."""
     if event.text("condition") == "pending":
         return []  # a postponement writes over nothing
@@ -74,7 +74,7 @@ def displaced(event: Record, option: Record, read: Read) -> list[Value]:
     return found
 
 
-def same_answer(event: Record, read: Read) -> str:
+def same_answer(event: Record, read: ReadVersion) -> str:
     """Equal where two answers say the same: the card, the option, its fills and date, the option itself as each person was
     shown it, and what each wrote over."""
     card = event.child("choice").text("decision")
@@ -86,14 +86,14 @@ def same_answer(event: Record, read: Read) -> str:
     return fingerprint([card, event.text("condition"), given, unread, literal_data(record_data(option)), over])
 
 
-def given_twice(one: Sequence[Record], other: Sequence[Record], read: Read) -> bool:
+def given_twice(one: Sequence[Record], other: Sequence[Record], read: ReadVersion) -> bool:
     """The one rule (decision/same-answer-twice). `one` and `other` are every answer each side gave one card since the version
     both started from: it is one answer given twice only when each gave exactly one, and the two say the same. A side that
     went back and forth is asked about."""
     return len(one) == 1 and len(other) == 1 and same_answer(one[0], read) == same_answer(other[0], read)
 
 
-def twins(first: str, other: str, events: Mapping[str, Record], ancestors: Mapping[str, Collection[str]], read: Read) -> bool:
+def twins(first: str, other: str, events: Mapping[str, Record], ancestors: Mapping[str, Collection[str]], read: ReadVersion) -> bool:
     """`given_twice` for two stored answers: made apart, each the only answer to the card on its side of the history."""
     if first == other or first in ancestors[other] or other in ancestors[first]:
         return False

@@ -297,6 +297,26 @@ def test_the_look_at_main_tells_of_the_same_answer_and_saves_it(shop, cloned, ca
         assert code == 3 and "nothing saved; fetch and merge main first" in shown, shown
 
 
+@pytest.mark.parametrize("back", ["mine", "mains"])
+def test_the_look_at_main_refuses_the_same_answer_from_a_side_that_answered_twice(shop, cloned, capsys, back):
+    root = cloned / "entries"
+    if back == "mine":  # said before main had anything, so the look let it through
+        answered(root, capsys, "approver", "manager", said="the manager", name="Bob")
+    as_person(shop, "Alice")
+    for chosen in ("lead", "manager", "lead") if back == "mains" else ("lead",):
+        answered(shop / "entries", capsys, "approver", chosen, said=f"now {chosen}", name="Alice")
+    committed(shop, "Alice")
+    run_git(shop, "push", "-q", "origin", "main", ambient=os.environ)
+    capsys.readouterr()
+    assert run(["review", str(root), "--cards", APPROVER]) == 0
+    seen = re.search(r"Display fingerprint: (\w+)", capsys.readouterr().out)
+    assert seen is not None
+    command = ["answer", str(root), APPROVER, "lead", "--seen", seen[1], "--by", "owner", "--said", "mine", "--name", "Bob"]
+    code = run(command)
+    shown = "".join(capsys.readouterr())
+    assert code == 3 and "nothing saved; fetch and merge main first" in shown, shown
+
+
 @pytest.mark.parametrize("values", [(70, 80), (80, 70)], ids=["bob-higher", "alice-higher"])
 @pytest.mark.parametrize("into", ["alice", "bob"])
 @pytest.mark.parametrize("then", [(), ("lead",), ("manager", "lead")], ids=["once", "confirmed", "switched-back"])

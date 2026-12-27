@@ -14,6 +14,7 @@ from tests.events.test_v3_base_evidence import create
 
 from ogy.adapters.cli import run
 from ogy.events import history_events
+from ogy.storage.snapshot import load
 
 __all__ = ["shop"]
 
@@ -38,6 +39,7 @@ def ids(request, monkeypatch):
     def writing(name: str) -> None:
         lead[0] = "1" if (name == "Alice") == first else "e"
 
+    writing.alices_first = first
     return writing
 
 
@@ -52,6 +54,9 @@ def apart(shop, capsys, ids, made: str, sides: tuple[tuple[str, ...], tuple[str,
         on(shop, name, *[says(capsys, "twin", choice, f"{name} {choice}") for choice in chosen])
     ids("Dan")
     merge(shop, "bob", "alice")
+    events = load(shop / "entries").history.events
+    led = {name: {key[0] for key, event in events.items() if f"{name} " in str(event.data)} for name in ("Alice", "Bob")}
+    assert led == ({"Alice": {"1"}, "Bob": {"e"}} if ids.alices_first else {"Alice": {"e"}, "Bob": {"1"}})  # the ids do take
 
 
 def check(shop, capsys) -> int:
