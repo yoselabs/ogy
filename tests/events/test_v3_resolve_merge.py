@@ -9,7 +9,7 @@ import os
 import pytest
 from git_porcelain import GitError, run_git
 from tests.conftest import commit
-from tests.events.settling import answer, answered, branch, clash, picked, write
+from tests.events.settling import answer, answered, branch, clash, described, picked, write
 from tests.events.test_v3_base_evidence import create
 from tests.events.test_v3_resolve_cases import HOLD, TERM, card, option, patch, says, shop
 
@@ -51,9 +51,12 @@ def unmerged(repo) -> list[str]:
 
 def resolve(repo, wants: dict, capsys) -> str:
     """`ogy resolve` with the owner's picks, through the command."""
+    return choose(repo, picked(clash(repo / "entries"), wants), capsys)
+
+
+def choose(repo, picks: dict[str, str], capsys) -> str:
     root = repo / "entries"
     found = clash(root)
-    picks = picked(found, wants)
     choices = [{"choice": name, "option": chosen, "said": "As said."} for name, chosen in picks.items()]
     file = repo / "choices.json"
     file.write_text(json.dumps({"seen": found.fingerprint, "by": "owner", "where": "test", "choices": choices}))
@@ -371,22 +374,25 @@ def test_history_files_a_cancelled_merge_left_behind_are_named_and_not_deleted(s
 @pytest.mark.parametrize(
     ("command", "operation"), [(("merge", "--no-edit", "-q", "bob"), "merge"), (("rebase", "-q", "bob"), "rebase")], ids=["merge", "rebase"]
 )
-def test_an_entry_removed_on_one_side_is_said_to_wait_and_the_advice_works(shop, command, operation, capsys):
-    """Whole-entry changes are slice 5: the base does not open yet, as after a committed merge."""
+@pytest.mark.parametrize("keep", [True, False], ids=["keep", "remove"])
+def test_an_entry_removed_on_one_side_is_asked_and_either_way_is_staged(shop, command, operation, keep, capsys):
     cap = "parameter/cap"
     create(shop / "entries", {cap: {"area": "shop", "says": "Most holds.", "value": 20, "unit": "holds"}})
     create(shop / "entries", {"decision/drop-cap": card(option("drop", {cap: None}), option("keep"))})
     write(shop / "entries", cap, {"value": 21})
     commit(shop, "cap")
     root = apart(shop, [says("drop-cap", "drop")], [patch({"says": "B."}, cap)], *command)
-    before = status(shop)
-    code, out = said_by(["check", str(root)], capsys)
-    assert code == 3 and f"Git left {root / f'{cap}.yml'} unmerged: one side removed this entry" in out, out
-    assert "cannot settle that yet" in out and f"`git {operation} --abort`" in out and "git add" not in out, out
-    assert said_by(["resolve", str(root)], capsys)[0] == 3
-    assert status(shop) == before
-    git(shop, operation, "--abort")
-    assert said_by(["check", str(root)], capsys)[0] == 0 and not status(shop)
+    assert said_by(["check", str(root)], capsys)[0] == 1
+
+    [first, *_] = clash(root).choices
+    [chosen] = [name for name, found in first.options if ("B." in str(described(found))) is keep][:1]
+    out = choose(shop, {first.id: chosen}, capsys)
+
+    assert f"Next: git {'commit' if operation == 'merge' else 'rebase --continue'}" in out, out
+    assert not unmerged(shop)
+    assert not [line for line in status(shop) if line[1] != " "], status(shop)
+    assert (cap in load(root).entries) is keep
+    assert said_by(["check", str(root)], capsys)[0] == 0
 
 
 def made(says_text: str):
@@ -438,16 +444,18 @@ def limit_card(shop):
     commit(shop, "limit")
 
 
-def test_an_entry_two_answers_created_waits_for_the_merge_to_be_undone(shop, capsys):
-    """Whole-entry changes are slice 5: `resolve` says so, and the way it names works."""
+@pytest.mark.parametrize("picked_option", ["a", "b", "c"])
+def test_an_entry_two_answers_created_is_asked_and_the_merge_can_be_finished(shop, picked_option, capsys):
     limit_card(shop)
     root = apart(shop, [says("limit", "day")], [says("limit", "week")])
-    before = status(shop)
-    code, out = said_by(["resolve", str(root)], capsys)
-    assert code == 3 and "Undo the merge in Git" in out, out
-    assert status(shop) == before
-    git(shop, "merge", "--abort")
-    assert said_by(["check", str(root)], capsys)[0] == 0
+    assert said_by(["resolve", str(root)], capsys)[0] == 1
+
+    choose(shop, {"1": picked_option}, capsys)
+
+    assert not unmerged(shop) and not [line for line in status(shop) if line[1] != " "], status(shop)
+    assert ("parameter/cap" in load(root).entries) is (picked_option != "c")
+    git(shop, "commit", "-q", "--no-edit")
+    assert said_by(["check", str(root)], capsys)[0] == 0 and not status(shop)
 
 
 def test_a_clash_no_merge_holds_open_is_written_and_left_for_the_person_to_add(shop, capsys):

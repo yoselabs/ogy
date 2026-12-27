@@ -9,7 +9,7 @@ from itertools import combinations
 from typing import TYPE_CHECKING
 
 from ogy.adapters.clash_history import earlier_changes, reopenings, rivals
-from ogy.adapters.clash_words import Telling, value_words
+from ogy.adapters.clash_words import Telling, entry_words, value_words
 from ogy.entries.fields import changed_values
 from ogy.entries.model import Record
 from ogy.entries.values import is_missing
@@ -106,7 +106,7 @@ def card_row(telling: Telling, clash: Clash, choice: Choice, name: str, option: 
         for card, picked, own in field.tied:
             back = field.option(own)
             if option.as_before and (card, picked) == (choice.id, name) and back is not None and back.as_before:
-                value = "what it was: not there" if is_missing(back.value) else value_words(back.value)
+                value = "what it was: not there" if is_missing(back.value) else entry_words(back.value)
                 details.append(f"{telling.the(field.target, field.path)} goes back to {value}")
         if field.tied or field.path == CARD or field.when:
             continue
@@ -192,7 +192,23 @@ def field_row(telling: Telling, clash: Clash, choice: Choice, option: Option) ->
     return Row(head, (told, *told_before), traced(telling, holders))
 
 
+def whole_row(telling: Telling, option: Option) -> Row:
+    """One way to have or not have an entry: keep it as Bob changed it, remove it as Alice did, as before."""
+    holders = telling.in_order(option.events)
+    gone = is_missing(option.value)
+    says = () if gone or not holders else (entry_words(option.value),)
+    if option.as_before:
+        return Row("As before: there is no such entry" if gone else "As before", says)
+    if not holders:
+        return Row("Remove it" if gone else "Keep it", (*says, "kept by an earlier settlement"))
+    names = " and ".join(dict.fromkeys(map(telling.name, holders)))
+    head = f"Remove it as {names} did" if gone else f"Keep it as {names} changed it"
+    return Row(head, (*says, *(telling.wrote(key) for key in holders)), traced(telling, holders))
+
+
 def heading(telling: Telling, choice: Choice) -> str:
+    if not choice.path:
+        return f"{telling.title(choice.target, choice.path)}. Keep the entry or remove it?"
     unit = unit_of(telling, choice)
     title = telling.title(choice.target, choice.path) + (f", in {unit}" if unit else "")
     was = next((option.value for _, option in choice.options if option.as_before), None)
@@ -213,17 +229,17 @@ def follow_up(telling: Telling, choice: Choice, notes: Notes) -> list[str]:
     subject = "It" if one else "They"
     field = telling.the(choice.target, choice.path)
     if is_missing(stays.value):
-        did = f"{subject} had removed {field}; before it was {value_words(back.value)}."
+        did = f"{subject} had removed {field}; before it was {entry_words(back.value)}."
     elif is_missing(back.value):
-        did = f"{subject} had added {field}: {value_words(stays.value)}."
+        did = f"{subject} had added {field}: {entry_words(stays.value)}."
     else:
-        did = f"{subject} had set {field} to {value_words(stays.value)}; before it was {value_words(back.value)}."
+        did = f"{subject} had set {field} to {entry_words(stays.value)}; before it was {entry_words(back.value)}."
     return [
         f"{labels} no longer {'counts' if one else 'count'}. {did}",
         *laid_out(
             (
-                Row("Keep it removed" if is_missing(stays.value) else f"Keep {value_words(stays.value)}", notes.of(choice.id, "a")),
-                Row("Take it out again" if is_missing(back.value) else f"Back to {value_words(back.value)}", notes.of(choice.id, "b")),
+                Row("Keep it removed" if is_missing(stays.value) else f"Keep {entry_words(stays.value)}", notes.of(choice.id, "a")),
+                Row("Take it out again" if is_missing(back.value) else f"Back to {entry_words(back.value)}", notes.of(choice.id, "b")),
             )
         ),
     ]
@@ -249,7 +265,7 @@ def question_lines(telling: Telling, clash: Clash, choice: Choice, total: int, n
         rows = [card_row(telling, clash, choice, name, option) for name, option in choice.options]
         lines = [*rivals(telling, clash, choice), *laid_out(noted(rows, choice, notes))]
         return [f"{number}. {telling.question(choice.target)}", *lines, *withheld, "Which one counts?"]
-    rows = [field_row(telling, clash, choice, option) for _, option in choice.options]
+    rows = [field_row(telling, clash, choice, option) if choice.path else whole_row(telling, option) for _, option in choice.options]
     stake = at_stake(telling, choice)
     footer: list[str] = []
     if stake:

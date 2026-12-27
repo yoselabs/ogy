@@ -25,7 +25,8 @@ from ogy.effective.candidates import CreationConflictError, OptionProjection, cr
 from ogy.effective.links import Finding, check_links, entry_findings, once_per_snapshot
 from ogy.entries.forks import clash_line, implicated
 from ogy.entries.rules import Rule
-from ogy.storage.snapshot import LoadError, validate_context
+from ogy.storage.documents import validate_context
+from ogy.storage.snapshot import LoadError
 lazy from ogy.events.history import History
 lazy from ogy.storage.snapshot import Snapshot
 

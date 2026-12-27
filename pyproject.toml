@@ -33,6 +33,7 @@ dev = [
     "gate-runner",
     "pytest==9.2.0",
     "test-reach==0.1.0",
+    "stream-proc",  # tests that need a second process
     "rust-just==1.59.0",
     "pytest-cov==7.1.0",
     "ruff==0.17.6",

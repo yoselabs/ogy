@@ -162,7 +162,7 @@ def read_resolve(identity: str, data: dict[str, Value]) -> None:
     if not isinstance(claim, dict):
         return
     before, after = references(data["before"]), references(data["after"])
-    require(before == after and all(isinstance(ref, str) for ref in before.values()), "a resolve restates its live targets")
+    require(before == after, "a resolve restates its live targets, a removed one as absent on both sides")
     bases = data.get("base", {})
     require(isinstance(bases, dict) and bases.keys() <= before.keys(), "resolve carries the content of its targets as its base")
     if "keep" in claim:
@@ -270,7 +270,7 @@ def read_event(identity: str, value: Value) -> Record:
     require(bool(before) and before.keys() == after.keys(), "before and after must name the same nonempty target set")
     pending = operation == "answer" and value.get("condition") == "pending"
     require(  # an answer may: what it already removed stays absent (checked with the history)
-        operation == "answer" or all(before[key] is not None or after[key] is not None for key in before),
+        operation in {"answer", "resolve"} or all(before[key] is not None or after[key] is not None for key in before),
         "an event cannot reference absence on both sides",
     )
     if "note" in value:

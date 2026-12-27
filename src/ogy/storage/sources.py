@@ -36,7 +36,8 @@ class WorktreeSource:
             paths.add(base)
         for path in paths:
             require_contained(path, self.repository)
-        return {path.relative_to(base.parent).as_posix(): read_document(path) for path in paths}
+        # What is loaded keeps the order of these files (answers among them), and a set of paths has a new order in each process.
+        return {path.relative_to(base.parent).as_posix(): read_document(path) for path in sorted(paths)}
 
 
 @dataclass(frozen=True)

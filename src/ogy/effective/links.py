@@ -205,7 +205,10 @@ def entry_findings(
     reserved = {collision_key(name) for name in snapshot.reserved_ids}  # looked up, not scanned, for each entry (ogy-e9kc)
     for owner, entry in snapshot.entries.items():
         identity = collision_key(entry.text("id"))
-        if message := reuse_message(entry.text("id"), taken=identity in identities or identity in reserved):
+        # While an entry is open its file is whichever side Git kept: the choice, not the file, says whether the id is back.
+        if message := reuse_message(
+            entry.text("id"), taken=identity in identities or (owner not in snapshot.forks and identity in reserved)
+        ):
             previous = identities.get(identity)
             identity_errors.append((owner, message, (previous,) if previous else ()))
         identities[identity] = owner

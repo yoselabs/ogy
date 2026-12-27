@@ -18,16 +18,17 @@ from ogy.entries.model import (
     ShapeError,
     Value,
     shape_error,
-    text_matches,
     validate_entry,
 )
 from ogy.entries.qualified_ids import part_address, reused_part_keys, subject_items
 from ogy.events.history import History, decode_history, validate_history
 from ogy.events.history_answers import reviewed_answers
 from ogy.events.history_keys import HISTORY_DIRECTORY
+from ogy.events.history_moves import followed_entries
 from ogy.events.returns import removed_identities
 from ogy.storage.base_reading import documents
 from ogy.storage.document_store import FormatError
+from ogy.storage.documents import Context, read_context
 from ogy.storage.git_reader import GitError, RevisionReader, containing_repository, head_event_files, repository_path, repository_root
 from ogy.storage.leftovers import leftovers
 from ogy.storage.path_inspection import (
@@ -42,25 +43,13 @@ from ogy.storage.publication_recovery import recover_publication
 from ogy.storage.reuse import remember, reuse
 from ogy.storage.sources import RevisionSource, WorktreeSource, ledger_path, require_contained
 from ogy.storage.storage_lock import reading, working_root
-from ogy.storage.unmerged import from_history, unmerged_causes, unmerged_in, unreadable_line
-from ogy.storage.yaml_format import YAML
+from ogy.storage.unmerged import from_history, same_content, unmerged_causes, unmerged_in, unreadable_line
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Mapping
 
     from ogy.storage.document_store import Stored
     from ogy.storage.reuse import Parsed
-
-
-@dataclass(frozen=True)
-class Context:
-    format: str = "ogy-v3"
-    constitution: str = "area/constitution"
-    revision: str | None = "."
-    requested_revision: str = "."
-
-    def header(self) -> str:
-        return f"# snapshot: {self.revision} | format: {self.format}\n"
 
 
 @dataclass
@@ -88,6 +77,7 @@ class Snapshot:
     history: History = field(default_factory=History)
     forks: dict[str, tuple[str, ...]] = field(default_factory=dict)
     unmerged: frozenset[str] = frozenset()  # read from history, their files still hold conflict markers
+    two_ways: tuple[Path, ...] = ()  # content files Git left with markers around two spellings of one content
     hypothetical: bool = False
     recovery_notices: tuple[str, ...] = field(default=(), repr=False, compare=False)
     observed_files: frozenset[Path] = field(default_factory=frozenset, repr=False, compare=False)
@@ -253,7 +243,8 @@ def load_locked(
             field_path = error.field_path if isinstance(error, ShapeError) else ""
             subject = path.relative_to(root).with_suffix("").as_posix()
             unread[path] = LoadError(subject, f"{path}: {error}", field_path)
-    read_history(snapshot, root, history, {path: (files[path], error) for path, error in unread.items()}, identities)
+    conflicts = {path: (files[path], error) for path, error in unread.items()}
+    read_history(snapshot, root, {path: (files[path], document) for path, document in history.items()}, conflicts, identities)
     remember(snapshot, files, root)
     return snapshot
 
@@ -261,17 +252,27 @@ def load_locked(
 def read_history(
     snapshot: Snapshot,
     root: Path,
-    history_documents: dict[Path, Stored],
+    retained: dict[Path, tuple[bytes, Stored]],
     unread: dict[Path, tuple[bytes, LoadError]],
     identities: dict[str, Path],
 ) -> None:
     """Read and validate the history, first adding from it the entries Git left unmerged."""
     working = snapshot.context.revision == "."  # a commit read is left as it is
+    history_files = {path: data for path, (data, _) in retained.items()}
+    documents_as_held = {path: document for path, (_, document) in retained.items()}
     try:
-        history = decode_history({path: document.value for path, document in history_documents.items()}, root)
+        read = {path: same_content(path, content) for path, content in history_files.items()}
+        snapshot.two_ways = tuple(sorted(path for path in read if read[path] != history_files[path]))
+        chosen: dict[Path, Stored] = {}
+        if snapshot.two_ways:
+            # The side that is read is history as any file is; the documents of the files themselves hold the markers.
+            sides = {path.relative_to(root.parent).as_posix(): read[path] for path in snapshot.two_ways}
+            chosen = by_path(root.parent, documents(sides, root.parent))
+        history = decode_history({path: document.value for path, document in (documents_as_held | chosen).items()}, root)
         conflicts = {path: content for path, (content, _) in unread.items()} if working else {}
         opened = stand_in(snapshot, root, conflicts, history, identities)
         snapshot.errors.extend(error for _, error in unread.values() if error.subject not in opened)
+        snapshot.entries.update(followed_entries(snapshot.entries, history.stored_events))
         validate_history(history, snapshot.entries, forks=snapshot.forks)
         for address, tips in opened.items():
             snapshot.forks.setdefault(address, tips)
@@ -287,7 +288,7 @@ def read_history(
         snapshot.errors.append(LoadError("history", str(error)))
         if working and (causes := unmerged_causes(root)):
             snapshot.errors = [LoadError("history", line) for line in causes]
-        elif working and (left := leftovers(root, history_documents, snapshot.entries)):
+        elif working and (left := leftovers(root, documents_as_held, snapshot.entries)):
             line = f"these files are left from a cancelled merge and can be deleted: {', '.join(map(str, left))}"
             snapshot.errors.insert(0, LoadError("history", line))
 
@@ -316,28 +317,6 @@ def stand_in(
             continue
         opened[address] = tips
     return opened
-
-
-def read_context(content: bytes | None, revision: str) -> Context:
-    if content is None:
-        return Context(revision=revision)
-    value = cast("Value", YAML.decode(content).value)
-    return validate_context(value, revision)
-
-
-def validate_context(value: Value, revision: str = ".") -> Context:
-    """Validate the base envelope shared by the reader and API candidate checks."""
-    if not isinstance(value, dict) or not {"format", "constitution"} <= set(value) or set(value) - {"format", "constitution"}:
-        message = "base.yml requires exactly format and constitution"
-        raise ValueError(message)
-    if value["format"] != "ogy-v3":
-        message = "unsupported format in base.yml; expected ogy-v3"
-        raise ValueError(message)
-    constitution = value["constitution"]
-    if not isinstance(constitution, str) or not constitution.startswith("area/") or not text_matches(constitution[5:], "id"):
-        message = "base.yml constitution must name an area/id"
-        raise ValueError(message)
-    return Context(constitution=constitution, revision=revision)
 
 
 def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: bool = False) -> dict[Path, bytes]:
