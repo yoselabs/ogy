@@ -1048,6 +1048,7 @@ dev = [
     { name = "ruff" },
     { name = "rust-just" },
     { name = "static-page-check" },
+    { name = "stream-proc" },
     { name = "test-reach" },
 ]
 
@@ -1084,6 +1085,7 @@ dev = [
     { name = "ruff", specifier = "==0.17.6" },
     { name = "rust-just", specifier = "==1.59.0" },
     { name = "static-page-check", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fstatic-page-check&tag=blueprint-v0.46.0" },
+    { name = "stream-proc", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Fstream-proc&tag=blueprint-v0.46.0" },
     { name = "test-reach", git = "https://github.com/yoselabs/shelf?subdirectory=packages%2Ftest-reach&tag=blueprint-v0.46.0" },
 ]
 

@@ -1,12 +1,18 @@
 """The v3 check verb lives in its own module behind the dispatcher (lane C seam)."""
 
+import os
+import sys
 from pathlib import Path
 from shutil import copytree
 
 import pytest
+from stream_proc import capture
+from tests.review.test_v3_receipts import persist_snapshot, shop
+from tests.v3_records import record_answer
 
 from ogy.adapters import cli, cli_check, cli_put, cli_show
 from ogy.adapters.cli import run
+from ogy.entries.model import Record, Value
 
 POND = Path(__file__).parents[2] / "tests/fixtures/v3/pet-shop/entries"
 
@@ -63,3 +69,20 @@ def test_a_refused_run_without_ready_does_not_claim_unbuilt_checks(tmp_path, cap
     (next((shop / "pain").glob("*.yml"))).write_text("kind: [unclosed\n")
     assert run(["check", str(shop)]) == 3
     assert UNBUILT not in capsys.readouterr().err
+
+
+def test_check_prints_the_same_bytes_in_every_process(tmp_path):
+    """Each process hashes strings its own way; the order of the lines must not come from that."""
+    snapshot = shop()
+    snapshot.add(Record({"kind": "area", "id": "shop", "area": "shop", "says": "Placing animals in homes."}))
+    snapshot.add(Record({"kind": "pain", "id": "waits", "area": "shop", "says": "Animals wait."}))
+    for number in range(8):
+        question: dict[str, Value] = {"kind": "decision", "id": f"q-{number}", "area": "shop", "because": ["pain/waits"]}
+        snapshot.add(Record(question | {"says": f"Question {number}?", "options": [{"id": "yes"}]}))
+        record_answer(snapshot, f"decision/q-{number}", "yes", identity=f"answer-{number}")
+    root = tmp_path / "entries"
+    persist_snapshot(root, snapshot)
+    command = [sys.executable, "-m", "ogy", "check", str(root)]
+    runs = [capture(command, env={**os.environ, "PYTHONHASHSEED": seed}, timeout=60) for seed in ("1", "2", "3")]
+    assert runs[0].out.count(b"settled on this snapshot") >= 8, runs[0].err_text
+    assert len({(done.exit, done.out) for done in runs}) == 1
