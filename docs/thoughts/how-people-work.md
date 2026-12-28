@@ -1,8 +1,9 @@
 # How people work with ogy and code
 
-The owner agreed on 2026-12-27 to three parts: knowledge stays in the same folder on the code branch
-(`decision/where-knowledge-is-shared`), undecided ideas are merged into main early (`decision/where-ideas-wait`), and such a change needs
-only ogy's own check (`decision/ideas-merge-without-review`; not built yet). The rest is proposed.
+The owner agreed on 2026-12-27 and 28 to four parts: knowledge stays in the same folder on the code branch
+(`decision/where-knowledge-is-shared`), undecided ideas are merged into main early (`decision/where-ideas-wait`), such a change needs
+only ogy's own check (`decision/ideas-merge-without-review`; not built yet), and ogy lists everything by stage, where built means the test
+passed (`decision/stages-in-one-list`; not built yet). The rest is proposed.
 
 Tried by script with three copies of one small repository: propose, answer, merge,
 clash, and undo. The rest was walked through on paper. No real team has worked this way yet.
