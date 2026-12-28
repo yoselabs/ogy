@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ogy.adapters.clash_history import reopened_cards
 from ogy.adapters.clash_words import value_words
 from ogy.effective.assignments import effective_answers
 from ogy.entries.values import is_missing
 from ogy.events.history_writes import CARD, chosen_option, field_path, is_answer, option_value
+from ogy.review.review_history import changed_cards
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -79,7 +79,7 @@ def settled(before: Telling, clash: Clash, after: Telling, closing: str = "") ->
         said |= set(lost)
         kept = "".join(f" {name}'s answer stays in the history, not counted." for name in dict.fromkeys(map(before.name, lost)))
         lines.append(f'  Open again: "{after.question(card)}"{kept}')
-    lines += changed_under(after, reopened_cards(after.snapshot) - reopened_cards(before.snapshot))
+    lines += changed_under(after, frozenset(changed_cards(after.snapshot)) - frozenset(changed_cards(before.snapshot)))
     lines += [
         f"  {before.answered(key)} stays in the history, not counted."
         for key in unseated

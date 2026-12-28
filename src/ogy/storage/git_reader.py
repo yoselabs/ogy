@@ -86,7 +86,7 @@ def stopped_operation(repository: Path) -> str | None:
     return None
 
 
-def one_sided(repository: Path, operation: str, path: Path) -> str | None:
+def stopped_sides(repository: Path, operation: str) -> tuple[str, str, str]:
     repo = git_state(repository)
     head = repo.commit("HEAD")
     heads = {"merge": "MERGE_HEAD", "rebase": "REBASE_HEAD", "cherry-pick": "CHERRY_PICK_HEAD", "revert": "REVERT_HEAD"}
@@ -94,8 +94,22 @@ def one_sided(repository: Path, operation: str, path: Path) -> str | None:
     base = repo.merge_base(head, other) if operation == "merge" else repo.commit(f"{other}^")
     if operation == "revert":
         base, other = other, base
+    return str(base), str(head), str(other)
+
+
+def read_at(repository: Path, commit: str, path: Path) -> bytes | None:
+    return git_state(repository).read_regular(commit, path.relative_to(repository).as_posix())
+
+
+def last_change(repository: Path, commit: str, path: Path) -> tuple[str, str, str]:
     name = path.relative_to(repository).as_posix()
-    before, ours, theirs = (side is not None and repo.read_regular(side, name) is not None for side in (base, head, other))
+    found = git_state(repository).run(repository, "log", "-1", "--format=%H%x00%an%x00%aI", commit, "--", name).out.strip()
+    changed, author, at = found.split("\0")
+    return changed, author, at
+
+
+def one_sided(repository: Path, operation: str, path: Path) -> str | None:
+    before, ours, theirs = (read_at(repository, side, path) is not None for side in stopped_sides(repository, operation))
     if before and not (ours and theirs):
         return "removed"
     return "created" if not before and ours and theirs else None

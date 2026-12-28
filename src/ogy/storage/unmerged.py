@@ -9,7 +9,18 @@ from ogy.events.history_keys import HISTORY_DIRECTORY
 from ogy.events.history_merge import touching
 from ogy.events.history_resolve import heads, unrecorded
 from ogy.events.history_writes import in_chain
-from ogy.storage.git_reader import GitError, containing_repository, one_sided, stopped_operation, takes_away, unmerged_paths
+from ogy.events.merge_sides import Side, side_events
+from ogy.storage.git_reader import (
+    GitError,
+    containing_repository,
+    last_change,
+    one_sided,
+    read_at,
+    stopped_operation,
+    stopped_sides,
+    takes_away,
+    unmerged_paths,
+)
 from ogy.storage.path_inspection import base_path, entry_path
 from ogy.storage.yaml_format import YAML
 
@@ -19,6 +30,7 @@ if TYPE_CHECKING:
 
     from ogy.entries.model import Value
     from ogy.events.history import History
+    from ogy.events.merge_sides import Sides
 
 BY_HAND = "settle that file by hand, then git add it"
 
@@ -133,23 +145,56 @@ def read_side(content: bytes) -> Record:
     return validate_entry(cast("Value", YAML.decode(content).value))
 
 
+def recorded_sides(content: bytes, recorded: list[Value]) -> tuple[Record, Record]:
+    sides = conflict_sides(content)
+    if sides is None:
+        message = "it is not a whole conflict and not an entry"
+        raise ValueError(message)
+    ours, theirs = (read_side(side) for side in sides)
+    lost = sorted({field for side in (ours, theirs) for field in unrecorded(side, recorded)})
+    require(not lost, f"a side holds what its history does not record ({', '.join(lost)})")
+    return ours, theirs
+
+
+def from_git(root: Path, path: Path, content: bytes, events: Mapping[str, Record]) -> tuple[Record, Sides]:
+    repository = containing_repository(root)
+    operation = None if repository is None else stopped_operation(repository)
+    if repository is None or operation is None:
+        message = "it has no history"
+        raise ValueError(message)
+    commits = stopped_sides(repository, operation)
+    held = [read_at(repository, commit, path) for commit in commits]
+    require(None not in held, "it has no history")
+    base, ours, theirs = (read_side(version) for version in held if version is not None)
+    recorded_sides(content, [record_data(entry) for entry in (base, ours, theirs)])
+    address = path.relative_to(root).with_suffix("").as_posix()
+    require(path == entry_path(root, ours.address), "it names another file")
+    sides = tuple(Side(entry, *last_change(repository, commit, path)) for entry, commit in zip((ours, theirs), commits[1:], strict=True))
+    return ours, side_events(address, base, sides, events)
+
+
+def stand_in_for(
+    root: Path, path: Path, content: bytes, history: History, entries: Mapping[str, Record]
+) -> tuple[Record, tuple[str, ...], Sides | None]:
+    address = path.relative_to(root).with_suffix("").as_posix()
+    ledger = history.ledger(entries)
+    if any(in_chain(ledger.events[key], address) for key in touching(ledger, address)):
+        return (*from_history(root, path, content, history, entries), None)
+    entry, sides = from_git(root, path, content, history.events)
+    return entry, tuple(sorted(sides.events)), sides
+
+
 def from_history(root: Path, path: Path, content: bytes, history: History, entries: Mapping[str, Record]) -> tuple[Record, tuple[str, ...]]:
     address = path.relative_to(root).with_suffix("").as_posix()
     ledger = history.ledger(entries)
     keys = touching(ledger, address)
-    require(any(in_chain(ledger.events[key], address) for key in keys), "it has no history")
-    sides = conflict_sides(content)
-    require(sides is not None, "it is not a whole conflict and not an entry")
-    assert sides is not None  # noqa: S101
     recorded = [
         ledger.version(key, address, side)
         for key in sorted(keys)
         for side in ("before", "after")
         if isinstance(ledger.events[key].child(side).value(address), str)
     ]
-    ours, theirs = (read_side(side) for side in sides)
-    lost = sorted({field for side in (ours, theirs) for field in unrecorded(side, recorded)})
-    require(not lost, f"a side holds what its history does not record ({', '.join(lost)})")
+    ours, _ = recorded_sides(content, recorded)
     tips = tuple(heads(ledger, address))
     ends = [ledger.version(key, address, "after") for key in tips if isinstance(ledger.events[key].child("after").value(address), str)]
     require(bool(ends), "its history ends without it")
