@@ -1,6 +1,3 @@
-"""One branch creates, removes, moves or renames an entry, or changes the answer that does; the other writes it: after a clean
-Git merge the base opens, the clash is asked, and every choice settles it, also with a third branch and a later change of answer."""
-
 from __future__ import annotations
 
 import contextlib
@@ -29,7 +26,6 @@ PAIRS = list(whole.pairs())
 
 
 def built(tmp_path, first, left, right, third):
-    """A repository with the base on `main` and one branch per operation."""
     repo = tmp_path / "repo"
     repo.mkdir()
     init_repo(repo)
@@ -44,18 +40,16 @@ def built(tmp_path, first, left, right, third):
 
 
 def merged(repo, into: str, other: str) -> bool:
-    """A clean Git merge; a conflict is undone and reported (an unfinished merge is not about whole entries)."""
     run_git(repo, "checkout", "-q", into, ambient=os.environ)
     try:
         run_git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "merge", "--no-edit", "-q", other, ambient=os.environ)
-    except Exception:  # noqa: BLE001 - a Git text conflict
+    except Exception:  # noqa: BLE001
         run_git(repo, "merge", "--abort", ambient=os.environ)
         return False
     return True
 
 
 def opened(repo, story, capsys):
-    """The base loads, `check` is red exactly when something is asked or not written."""
     snapshot = load(repo / "entries")
     assert not snapshot.errors, f"{story}: does not open: {[error.text for error in snapshot.errors]}"
     code = run(["check", str(repo / "entries")])
@@ -65,7 +59,6 @@ def opened(repo, story, capsys):
 
 
 def resolved(repo, picks, story):
-    """A complete set of offered options is accepted, leaves nothing open, and an entry is absent exactly where that was chosen."""
     root = repo / "entries"
     found = clash(root)
     result = settle(root, picks)
@@ -83,7 +76,6 @@ def resolved(repo, picks, story):
 
 
 def reading(repo):
-    """What is asked, as data, to compare two merge orders."""
     found = clash(repo / "entries")
     return sorted(
         (choice.target, choice.path, sorted((repr(option.value), sorted(option.events)) for _, option in choice.options))
@@ -93,7 +85,6 @@ def reading(repo):
 
 
 def every_retired_entry_is_readable(repo, story):
-    """What was removed keeps its last text in the history."""
     snapshot = load(repo / "entries")
     for event in snapshot.history.events.values():
         for address, ref in event.child("before").data.items():
@@ -104,7 +95,7 @@ def every_retired_entry_is_readable(repo, story):
 @pytest.mark.parametrize("number", range(len(PAIRS)), ids=[f"{group}: {left} x {right}" for group, _, (left, _), (right, _) in PAIRS])
 def test_a_clean_merge_of_changes_to_a_whole_entry_opens_and_settles(tmp_path, capsys, number):
     group, first, (left_name, left), (right_name, right) = PAIRS[number]
-    rng = random.Random(number)  # noqa: S311 - a reproducible story, not a secret
+    rng = random.Random(number)  # noqa: S311
     third_name, third = rng.choice(list(next(moves for name, _, moves in whole.GROUPS if name == group).items()))
     repo = built(tmp_path, first, left, right, third)
     story = f"{group}: {left_name} x {right_name}, then {third_name}"
@@ -137,7 +128,6 @@ def test_a_clean_merge_of_changes_to_a_whole_entry_opens_and_settles(tmp_path, c
 
 
 def flips_still_load(repo, group, story, capsys):
-    """An answer changed after the settlement: saved or refused in words, and the base stays sound."""
     decision = {"absent": "mk", "apart": "born", "created": "mk", "setter": "mk", "removable": "rm", "decision": "word"}[group]
     for option in ("a", "c", "a"):
         if f"decision/{decision}" not in load(repo / "entries").entries:
@@ -145,7 +135,7 @@ def flips_still_load(repo, group, story, capsys):
         try:
             whole.flips(decision, option)(repo / "entries")
         except AssertionError:
-            continue  # refused: the writer changed nothing
+            continue
         opened(repo, f"{story}; flip {option}", capsys)
 
 
@@ -161,7 +151,6 @@ def test_an_entry_renamed_on_one_side_and_edited_on_the_other_stands_once_with_t
 
 
 def settled_every_way(tmp_path, repo, story):
-    """Each set of offered options on its own copy, each settling to a base `check` accepts."""
     for index, picks in enumerate(paths(clash(repo / "entries"))):
         copy = tmp_path / f"{story}-{index}"
         copytree(repo, copy)
@@ -194,7 +183,8 @@ def test_a_question_that_sets_a_renamed_entry_follows_the_rename(tmp_path, capsy
     opened(repo, "rename x a question about the old name", capsys)
     whole.flips("louder", "c")(repo / "entries")
     snapshot = opened(repo, "the option that names the old id, chosen", capsys)
-    assert "term/noise" not in snapshot.entries and snapshot.entries["term/din"].text("says") == "Loud."
+    assert "term/noise" not in snapshot.entries
+    assert snapshot.entries["term/din"].text("says") == "Loud."
     whole.patch("decision/louder", {"says": "Louder still?"})(repo / "entries")
     opened(repo, "the citing question patched", capsys)
 
@@ -242,7 +232,6 @@ def test_a_settlement_whose_result_would_not_open_is_refused_and_writes_nothing(
 
 
 def as_blocks(operation):
-    """The write as the earlier code made it: the retained content as block YAML, which Git then leaves unmerged."""
 
     def done(root) -> None:
         operation(root)
@@ -262,7 +251,6 @@ HELD = {
 
 @pytest.mark.parametrize("story", HELD)
 def test_a_clash_git_holds_open_settles_the_same_with_the_cache_off_and_filled(tmp_path, monkeypatch, story):
-    """Given a stopped merge, the question asked and what settling it leaves do not depend on the cache."""
     repo = built(tmp_path, [whole.flips("keep", "a")], *HELD[story], ROAR)
     assert not merged(repo, "a", "b")
     with contextlib.suppress(Exception):
@@ -274,7 +262,7 @@ def test_a_clash_git_holds_open_settles_the_same_with_the_cache_off_and_filled(t
     for mode, copy in copies.items():
         monkeypatch.setenv("OGY_CACHE", mode)
         root = copy / "entries"
-        load(root)  # fills the cache of the copy that has one
+        load(root)
         unmerged = run_git(copy, "diff", "--name-only", "--diff-filter=U", ambient=os.environ).split()
         if all("/history/content/" in name for name in unmerged):
             run_git(copy, "checkout", "-q", "--ours", "--", *unmerged, ambient=os.environ)

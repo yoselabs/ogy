@@ -1,5 +1,3 @@
-"""Publication preserves one entries layout and unrelated sibling data."""
-
 import os
 from pathlib import Path
 from shutil import copytree
@@ -20,7 +18,6 @@ lazy from ogy.entries.model import Value
 
 @pytest.mark.parametrize("surroundings", ["fresh", "project", "sibling", "kb", "fixture"])
 def test_entries_publication_keeps_unrelated_surroundings(tmp_path, monkeypatch, surroundings):
-    """ogy-hn7vi: Only the envelope parent matters; normal project and KB layouts remain writable."""
     monkeypatch.setenv("OGY_V3_LOCK_HOME", str(tmp_path / "locks"))
     parent = tmp_path / "project/docs/kb"
     parent.mkdir(parents=True)
@@ -63,7 +60,6 @@ def test_entries_publication_keeps_unrelated_surroundings(tmp_path, monkeypatch,
     ids=["entries-created", "entries-argument", "entries-marked"],
 )
 def test_publication_preserves_root_identity_in_normal_layouts(tmp_path, monkeypatch, capsys, *, layout, existing, marked):
-    """ogy-hn7vi: Document roots retain their locked identity on first and later publication."""
     root = tmp_path / layout
     monkeypatch.setenv("OGY_V3_LOCK_HOME", str(tmp_path / "locks"))
     if existing:
@@ -108,7 +104,6 @@ def withdrawal(snapshot):
 
 
 def test_sibling_base_named_yaml_does_not_block_entries_publication(tmp_path):
-    """ogy-hn7vi: Given two sibling bases, all three dispatcher puts succeed."""
     root = tmp_path / "repo/entries"
     assert run(["put", str(root), "--file", str(area_batch(tmp_path / "work.yml", "work"))]) == 0
     assert run(["put", str(root.parent / "config.yml"), "--file", str(area_batch(tmp_path / "other.yml", "other"))]) == 0
@@ -134,7 +129,6 @@ def test_sibling_base_named_yaml_does_not_block_entries_publication(tmp_path):
 )
 @pytest.mark.parametrize("operation", ["edit", "withdraw", "history-only"])
 def test_established_entries_ignores_unrelated_siblings(tmp_path, monkeypatch, surroundings, operation):
-    """ogy-hn7vi: Unrelated sibling links and unreadable trees cannot block later saves."""
     root = tmp_path / "repo/entries"
     batch = tmp_path / "batch.yml"
     any_yaml.replace(batch, creates())
@@ -179,13 +173,12 @@ def test_established_entries_ignores_unrelated_siblings(tmp_path, monkeypatch, s
     else:
         any_yaml.replace(batch, edit(baseline.snapshot, 3) if operation == "edit" else withdrawal(baseline.snapshot))
         assert run(["put", str(root), "--file", str(batch)]) == 0
-        assert run(["show", "parameter/duration", str(root)]) == 0  # the entry, or the kept copy of the withdrawn one
+        assert run(["show", "parameter/duration", str(root)]) == 0
     assert run(["show", "area/work", str(root)]) == 0
 
 
 @pytest.mark.parametrize("group", ["events", "content"])
 def test_history_only_groups_reserve_the_document_root_without_an_envelope(tmp_path, group):
-    """ogy-psjy7: Either history group reserves R against nested publication; both aliases still select R."""
     root = tmp_path / "facts/entries"
     baseline = read_baseline(root, bootstrap=True)
     old: Value = {"kind": "parameter", "id": "duration", "area": "work", "value": 5}
@@ -201,14 +194,14 @@ def test_history_only_groups_reserve_the_document_root_without_an_envelope(tmp_p
     before = contents(root)
     assert load(root.parent).storage_root == root
     assert run(["put", str(root / "notes"), "--file", str(area_batch(tmp_path / "batch.yml", "side"))]) == 3
-    assert contents(root) == before and not base_path(root).exists()
+    assert contents(root) == before
+    assert not base_path(root).exists()
     moved = "events" if group == "content" else "content"
     (tmp_path / f"retained-{moved}").rename(root / "history" / moved)
     assert run(["check", str(root)]) == 0
 
 
 def test_established_parent_evidence_is_not_scanned(tmp_path, monkeypatch):
-    """ogy-hn7vi: Once the envelope selects entries, sibling facts cannot block later puts."""
     root = tmp_path / "repo/entries"
     assert run(["put", str(root), "--file", str(area_batch(tmp_path / "side.yml", "side"))]) == 0
     folder = root.parent / "area"

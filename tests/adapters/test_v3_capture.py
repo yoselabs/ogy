@@ -1,5 +1,3 @@
-"""Fresh agent capture through the real v3 CLI, with one entries layout (ogy-99qb)."""
-
 from __future__ import annotations
 
 import json
@@ -33,14 +31,13 @@ def capture_files(root: Path) -> dict[Path, bytes]:
 
 @pytest.fixture
 def captured_shop(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> tuple[Path, Callable[..., str]]:
-    """Save a partial shop and finish capture through put, without installing entries directly."""
     root = tmp_path / "entries"
     batch = tmp_path / "capture.json"
 
     def command(*args: str, code: int = 0) -> str:
         assert run(args) == code
         captured = capsys.readouterr()
-        if code >= 2:  # a refusal speaks on stderr
+        if code >= 2:
             assert not captured.out
             return captured.err
         assert not captured.err
@@ -66,7 +63,7 @@ def captured_shop(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> tuple[P
     assert "candidate saved atomically" in put(partial)
     assert "value: 5" in command("show", "parameter/hold", str(root))
     assert_capture_patch(root, batch, command)
-    assert "target decision/hold-policy must resolve" in command("check", str(root))  # Missing decision is saved as work left.
+    assert "target decision/hold-policy must resolve" in command("check", str(root))
 
     grant: dict[str, Value] = {
         "kind": "decision",
@@ -88,7 +85,6 @@ def captured_shop(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> tuple[P
 
 
 def assert_capture_patch(root: Path, batch: Path, command: Callable[..., str]) -> None:
-    """A displayed entry fingerprint permits one patch and refuses reuse after meaning changes."""
     shown = command("show", "parameter/hold", str(root))
     match = re.search(r"^Entry fingerprint: ([a-f0-9]{64})$", shown, re.MULTILINE)
     assert match is not None, shown
@@ -105,16 +101,17 @@ def assert_capture_patch(root: Path, batch: Path, command: Callable[..., str]) -
     assert f"Entry fingerprint: {seen}" not in updated
     before = capture_files(root)
     refused = command("put", str(root), "--file", str(batch), code=3)
-    assert "R2" in refused and "inspected target changed or is missing" in refused
+    assert "R2" in refused
+    assert "inspected target changed or is missing" in refused
     assert capture_files(root) == before
 
 
 def test_fresh_capture_review_answer_and_readback(captured_shop: tuple[Path, Callable[..., str]]) -> None:
-    """Given a partial shop, refuse stale assent, then read back owner and agent answers."""
     root, command = captured_shop
     review = command("review", str(root), "--cards", "decision/hold-policy")
     assert "How long should the shop hold an animal?" in review
-    assert "Option short:" in review and "Option long:" in review
+    assert "Option short:" in review
+    assert "Option long:" in review
     assert "parameter/hold.value: 5 -> 3" in review
     assert "Postponed answers: none" in review
     stale = displayed_fingerprint(review)
@@ -154,7 +151,8 @@ def test_fresh_capture_review_answer_and_readback(captured_shop: tuple[Path, Cal
         "Use three days.",
         code=3,
     )
-    assert "R2" in refused and "review changed; display it again" in refused
+    assert "R2" in refused
+    assert "review changed; display it again" in refused
     assert capture_files(root) == before
 
     fresh = displayed_fingerprint(command("review", str(root), "--cards", "decision/hold-policy"))
@@ -180,7 +178,6 @@ def test_fresh_capture_review_answer_and_readback(captured_shop: tuple[Path, Cal
 
 
 def assert_capture_handoff(root: Path, command: Callable[..., str], delegated: str) -> None:
-    """Both live answers survive reloading; built checks are clean and omissions explicit."""
     readback = command("show", "--view", "readback", str(root))
     assert "Recorded today: 2 answers, 0 with a note" in readback
     assert "ogy-test: decision/capture-grant -> allow" in readback

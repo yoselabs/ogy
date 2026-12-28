@@ -38,7 +38,7 @@ NOT_INVENTORY = (
     "`| new | new: <short name> | ...`, after the ranked rows"
 )
 LEVELS = ("high", "medium", "low")
-Json = dict[str, Any]  # pyrefly: ignore[explicit-any]  (open JSON: roles.json and the lens rows say the fields)
+Json = dict[str, Any]  # pyrefly: ignore[explicit-any]
 Row = Json
 
 
@@ -77,7 +77,6 @@ def _parse_rows(block: str, errs: list[str]) -> tuple[list[Row], list[str] | Non
         if all(re.fullmatch(r":?-+:?", c) for c in cells if c):
             continue
         if len(cells) != len(COLS):
-            # a cell with an unescaped pipe: keep the outer columns, join the middle into finding
             if len(cells) > len(COLS):
                 cells = [*cells[:2], " | ".join(cells[2 : len(cells) - 5]), *cells[-5:]]
             else:
@@ -154,8 +153,6 @@ def _check_totals(
     counted = sum(seen.values())
     if cov and cov[0] != counted:
         errs.append(f"Coverage says {cov[0]} examined but {counted} ranked rows were counted")
-    # Merge has no explicit batch ids: a complete batch's ranked rows define
-    # its scope; the full routed union is checked separately before admission.
     total = len(want) if check_missing or has_ids else len(seen)
     if cov and cov[1] != total:
         errs.append(f"Coverage says of {cov[1]} but {total} ids are in batch scope")
@@ -199,8 +196,6 @@ def direction(reg: Json, lens: str, move: str) -> str:
 
 
 def agreement(rows: list[Row]) -> str:
-    """split: one live lens says stay and another says change. `open` rows (cannot judge
-    yet) never make a split; they are named after the agreement."""
     live = [r for r in rows if not r.get("fallen")]
     if not live:
         return "none"
@@ -240,7 +235,6 @@ def cmd_merge(routing_path: str, files: list[str]) -> None:
     problems: list[Json] = []
     per_lens: dict[str, list[Row]] = {x["role"]: [] for it in routing["items"] for x in it["roles"]}
     for f in files:
-        # batches: each file is checked alone; missing and repeated ids are checked on the lens's union below
         lens, rows, errs = validate(routing, f, check_missing=False)
         if errs:
             problems.append({"file": f, "lens": lens, "errors": errs})
@@ -353,7 +347,6 @@ def cmd_render(merged_path: str) -> None:
 
 
 def _check_report(grilled_path: str, report_path: str) -> None:
-    """The synthesis check as code (check_report.py, beside this file): exits 1 when the report skipped or failed a check."""
     spec = importlib.util.spec_from_file_location("check_report", pathlib.Path(__file__).with_name("check_report.py"))
     if spec is None or spec.loader is None:
         sys.exit("check_report.py is missing beside merge_panel.py")

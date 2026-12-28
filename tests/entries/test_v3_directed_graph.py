@@ -1,5 +1,3 @@
-"""Small-graph oracles for reachability, cycles and grounded derivation (ogy-lhq1)."""
-
 from itertools import pairwise, permutations, product
 
 import pytest
@@ -9,7 +7,6 @@ from ogy.entries.directed_graph import cyclic_components, derived_closure, path_
 
 @pytest.mark.parametrize("size", range(5))
 def test_every_small_directed_graph_matches_independent_oracle(size):
-    """Given every graph up to four nodes, paths and cycles match transitive closure."""
     nodes = [str(index) for index in range(size)]
     pairs = list(product(nodes, repeat=2))
     for mask in range(1 << len(pairs)):
@@ -32,7 +29,8 @@ def test_every_small_directed_graph_matches_independent_oracle(size):
             paths = path_witnesses({root}, edges)
             assert set(paths) == expected
             for target, path in paths.items():
-                assert path[0] == root and path[-1] == target
+                assert path[0] == root
+                assert path[-1] == target
                 assert len(path) == len(set(path))
                 assert all(right in edges[left] for left, right in pairwise(path))
 

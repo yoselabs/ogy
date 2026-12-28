@@ -1,5 +1,3 @@
-"""One version of everything in skills/: no two files there hold the same bytes (a shared fixture lives once, in evals/skills/fixtures)."""
-
 from pathlib import Path
 
 from content_digest import digest_bytes

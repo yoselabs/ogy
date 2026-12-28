@@ -1,5 +1,3 @@
-"""find: words and stable ids across live and removed entries and answers (ogy-4ndm, 29a)."""
-
 lazy from pathlib import Path
 
 import pytest
@@ -49,58 +47,48 @@ def lines(root, *words):
 
 
 def test_words_find_live_entries(root):
-    """A word in an entry's text finds it as current."""
     assert any(line.startswith("current: pain/need: Need a hold policy.") for line in lines(root, "HOLD"))
 
 
 def test_stable_id_finds_live_entry(root):
-    """An id fragment matches the address."""
     assert any(line.startswith("current: pain/need") for line in lines(root, "need"))
 
 
 def test_every_word_must_match(root):
-    """Words narrow: all must occur in the same entry."""
     assert lines(root, "hold", "zzz-nothing")[-1] == "no hits"
 
 
 def test_removed_entries_are_found_with_why(root, request):
-    """A removed entry stays findable by its old words, labelled removed, with the reason and event."""
     hit = next(line for line in lines(root, "vocabulary") if line.startswith("removed:"))
     assert "term/old: Retired vocabulary." in hit
     assert f"by agent ({request.node.callspec.params['root']}): Retire the old draft. (event removed)" in hit
 
 
 def test_removed_entry_found_by_id(root):
-    """The stable id finds a removed entry too."""
     assert any(line.startswith("removed: term/old") for line in lines(root, "term/old"))
 
 
 def test_answers_are_found_by_their_paraphrase(root):
-    """The recorded paraphrase of an answer is searchable and names the decision and option."""
     hit = next(line for line in lines(root, "reviewed option") if line.startswith("answer"))
     assert "decision/policy" in hit
     assert "five" in hit
 
 
 def test_a_live_entry_is_not_also_reported_removed(root):
-    """Only entries that are no longer live count as removed."""
     statuses = {line.split(":")[0] for line in lines(root, "need")}
     assert "removed" not in statuses
 
 
 def test_field_names_are_not_text(root):
-    """Structural field names match nothing; only authored text and nested names do."""
     assert lines(root, "kind")[-1] == "no hits"
 
 
 def test_qualified_part_addresses_and_event_ids_are_stable_ids(root):
-    """A part address finds its owner; an event id finds the removal and the answer."""
     assert any(line.startswith("removed: term/old") for line in lines(root, "removed"))
     assert any(line.startswith("answer:") for line in lines(root, "approved"))
 
 
 def test_part_address_finds_its_owner(root):
-    """A qualified part address is a stable id of its owning entry."""
     (root / "term").mkdir(exist_ok=True)
     (root / "term/animal.yml").write_text(
         "id: animal\nkind: term\narea: work\nsays: An animal.\nfacts:\n  contact:\n    says: Reminder address.\n"
@@ -109,37 +97,31 @@ def test_part_address_finds_its_owner(root):
 
 
 def test_hits_stay_on_one_line(root):
-    """Multiline authored text collapses so every hit is one line."""
     out = find.render([find.Hit("current", "pain/x", "first\nsecond: current: pain/fake", "a\nb")])
     assert out.count("\n") == 1
 
 
 def test_text_found_in_a_field_other_than_says(root):
-    """An entry with no says prints the authored text that matched, not 'content unavailable'."""
     assert find.summary({"kind": "pain", "wanted": "Increase capacity"}, ("capacity",)) == "Increase capacity"
     assert find.summary({"kind": "pain"}, ("x",)) == "(no says)"
 
 
 def test_structural_names_inside_entries_match_nothing(root):
-    """Nested schema names such as `sets` are not text; effect targets are."""
     assert lines(root, "sets")[-1] == "no hits"
     assert any(line.startswith("current: decision/policy") for line in lines(root, "parameter/duration"))
 
 
 def test_reason_of_a_removal_is_searchable(root):
-    """The printed reason is also searched."""
     assert any(line.startswith("removed: term/old") for line in lines(root, "retire the old draft"))
 
 
 def test_answer_shows_who_and_state(root):
-    """An effective answer says so and names who recorded it."""
     hit = next(line for line in lines(root, "reviewed option") if line.startswith("answer"))
     assert "(effective," in hit
     assert "by owner" in hit
 
 
 def test_superseded_answer_is_not_called_effective(v3_root):
-    """A displaced answer is labelled not effective; only the surviving one is effective."""
     seed(v3_root, options=[{"id": "five"}, {"id": "three"}])
     first = account(read_baseline(v3_root).snapshot, identity="first", include_duration=False)
     assert save_batch(v3_root, read_baseline(v3_root), {"members": [], "inspection": {}}, events={"first": first}).can_save
@@ -155,12 +137,10 @@ def test_superseded_answer_is_not_called_effective(v3_root):
 
 
 def test_qualified_option_address_finds_the_live_decision(root):
-    """Option ids are parts too, not only facts and states."""
     assert any(line.startswith("current: decision/policy") for line in lines(root, "decision/policy#options/five"))
 
 
 def test_an_authored_name_equal_to_a_schema_word_does_not_reopen_structure(root):
-    """A state named `sets` exposes its own name, never its field names."""
     (root / "term").mkdir(exist_ok=True)
     (root / "term/odd.yml").write_text(
         "id: odd\nkind: term\narea: work\nsays: Odd.\nstates:\n  sets:\n    says: active\n    initial: true\n"
@@ -170,12 +150,10 @@ def test_an_authored_name_equal_to_a_schema_word_does_not_reopen_structure(root)
 
 
 def test_summary_survives_words_spread_across_fields():
-    """Words found in different fields still show recovered text."""
     assert find.summary({"kind": "pain", "wanted": "Increase capacity"}, ("supply", "capacity")) == "Increase capacity"
 
 
 def test_cli_find(root, capsys):
-    """The find verb prints the snapshot header, the hits, and exits 0 even without hits."""
     assert run(["find", str(root), "hold"]) == 0
     out = capsys.readouterr().out
     assert out.startswith("# snapshot: .")
@@ -186,19 +164,16 @@ def test_cli_find(root, capsys):
 
 @pytest.mark.parametrize("argv", [["find"], ["find", "."], ["find", ".", ""], ["find", ".", "hold", "--nonexistent"]])
 def test_cli_find_refuses_bad_arguments(argv, capsys):
-    """No words, an empty word or an unknown flag is a usage error."""
     assert run(argv) == 2
     capsys.readouterr()
 
 
 def test_find_help_changes_nothing(capsys):
-    """find --help prints usage and exits 0."""
     assert run(["find", "--help"]) == 0
     assert "words" in capsys.readouterr().out
 
 
 def test_blank_says_does_not_hide_recovered_text():
-    """A whitespace-only says falls back to the authored text that matched, or the first authored text."""
     data: dict[str, Value] = {"kind": "pain", "says": " \n ", "wanted": "Increase capacity"}
     assert find.summary(data, ("supply", "capacity")) == "Increase capacity"
     assert find.summary(data, ("supply",)) == "Increase capacity"
@@ -249,7 +224,6 @@ def edited(v3_root):
 
 
 def test_a_word_only_in_an_earlier_wording_finds_the_live_entry_with_the_event(edited):
-    """A live entry is findable by wording an edit replaced, labelled earlier, with the event that took it out (ogy-qm5g)."""
     hit = next(line for line in lines(edited, "zeppelin") if line.startswith("earlier:"))
     assert "pain/need" in hit
     assert "Obsolete zeppelin wording." in hit
@@ -259,7 +233,6 @@ def test_a_word_only_in_an_earlier_wording_finds_the_live_entry_with_the_event(e
 
 
 def test_a_word_only_in_a_removed_option_finds_the_live_entry_with_the_event(edited):
-    """An option taken out of a live decision stays findable by its part address, labelled removed part."""
     hit = next(line for line in lines(edited, "seven") if line.startswith("removed part:"))
     assert "decision/policy" in hit
     assert "options/seven" in hit
@@ -267,13 +240,11 @@ def test_a_word_only_in_a_removed_option_finds_the_live_entry_with_the_event(edi
 
 
 def test_words_still_in_the_live_entry_are_not_reported_as_earlier(edited):
-    """Only wording the live entry no longer has counts as earlier; a current hit is not repeated."""
     statuses = {line.split(":")[0] for line in lines(edited, "need")}
     assert statuses == {"current"}
 
 
 def test_only_the_event_that_took_a_word_out_is_credited(edited):
-    """Of consecutive edits to one entry, a word is credited to the one that removed it (ogy-qm5g)."""
     zeppelin = [line for line in lines(edited, "zeppelin") if line.startswith("earlier:")]
     assert len(zeppelin) == 1
     assert "(event reworded)" in zeppelin[0]
@@ -283,19 +254,16 @@ def test_only_the_event_that_took_a_word_out_is_credited(edited):
 
 
 def test_a_decision_search_is_not_credited_to_unrelated_events(edited):
-    """The narrowing event is the only one that took the option out; the rewording events name no option."""
     hits = [line for line in lines(edited, "seven") if line.startswith(("earlier:", "removed part:"))]
     assert len(hits) == 1
     assert "(event narrowed)" in hits[0]
 
 
 def test_answers_do_not_make_earlier_hits(root):
-    """An answer's before and after content is the same for unchanged targets, so its paraphrase finds only the answer."""
     assert {line.split(":")[0] for line in lines(root, "reviewed option")} == {"answer"}
 
 
 def test_a_word_that_survives_the_edit_is_not_credited_to_it(edited):
-    """The whole query must stop matching at the event: `adjusted` kept every word, so it is never named (ogy-qm5g)."""
     for query in (("zeppelin",), ("obsolete", "zeppelin"), ("wording",), ("wording", "quiet")):
         named = [line for line in lines(edited, *query) if line.startswith(("earlier:", "removed part:"))]
         assert all("(event adjusted)" not in line for line in named), query

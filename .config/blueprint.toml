@@ -28,3 +28,19 @@ glossary_file = "the knowledge base glossary (`just ogy glossary`, `docs/kb/**/g
 
 [settings]
 clean-clone-seconds = 1204
+
+[[module]]
+path = "."
+stack = "python"
+
+[[module]]
+path = "evals/naming/v2"
+stack = "shell"
+
+[[module]]
+path = "skills/_fixtures/loyalty"
+stack = "shell"
+
+[[module]]
+path = "tests/shell"
+stack = "shell"

@@ -1,5 +1,3 @@
-"""The agreement line: every view that prints a decision's sentence says who agreed, and answers are refused unseen or ungranted."""
-
 import pytest
 from tests.review.test_v3_receipts import granted_shop, persist_snapshot, shop
 from tests.v3_records import command_answer, files
@@ -60,7 +58,6 @@ def test_ungranted_delegated_answer_is_refused(tmp_path, capsys, grant):
 
 
 def test_every_view_that_prints_a_decision_names_who_agreed(tmp_path, capsys):
-    """Walks show, find, work and the check's work lists: none prints decision/policy without the computed agreement line."""
     root = written(tmp_path, shop())
     proposal_only = "agreed by: nobody yet (proposal only)"
     for argv, needle in (

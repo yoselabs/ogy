@@ -1,12 +1,3 @@
-"""How often the scorers told old names from new names: the test of the blinding.
-
-Usage: python3 -I guess-rate.py SCORING_DIR      (e.g. evals/naming/v2/scoring/small)
-Reads SCORING_DIR/map.txt ("<arm>-<n> R<id>") and every SCORING_DIR/guesses/*.md ("R<id> <label>"). Only the runs
-of arms A and C0 are counted: they are the comparison that decides, and they differ in names alone. A guess is a
-hit when it says `old` for an A run, or `new` or `new+lines` for a C0 run. A "?" counts as a miss. Blind guessing
-gives 50%. Arm C is given beside it, never pooled in; arm B is scored in batches of its own and is not asked.
-"""
-
 import argparse
 import sys
 from pathlib import Path
@@ -21,7 +12,7 @@ def main(scoring: Path) -> None:
     for line in (scoring / "map.txt").read_text().splitlines():
         run, blind = line.split()
         arm_of[blind] = run.rsplit("-", 1)[0]
-    counts = {"A": [0, 0, 0], "C0": [0, 0, 0], "C": [0, 0, 0]}  # guesses, hits, could not tell
+    counts = {"A": [0, 0, 0], "C0": [0, 0, 0], "C": [0, 0, 0]}
     for path in sorted((scoring / "guesses").glob("*.md")):
         for line in path.read_text().splitlines():
             parts = line.split()

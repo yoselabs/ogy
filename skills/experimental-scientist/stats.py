@@ -44,7 +44,7 @@ def emit(text: str) -> None:
 
 
 def make_rng() -> random.Random:
-    return random.Random(SEED)  # noqa: S311  # seeded simulation for reproducible statistics, not security
+    return random.Random(SEED)  # noqa: S311
 
 
 def log_comb(n: int, k: int) -> float:
@@ -88,7 +88,6 @@ def wilson(k: int, n: int, z: float = 1.959964) -> tuple[float, float]:
 
 
 def hypergeom_pmf(x: int, a_n: int, b_n: int, total_k: int) -> float:
-    # x successes in arm A, given total successes total_k across both arms
     return math.exp(log_comb(a_n, x) + log_comb(b_n, total_k - x) - log_comb(a_n + b_n, total_k))
 
 
@@ -98,7 +97,7 @@ def fisher(a_k: int, a_n: int, b_k: int, b_n: int) -> tuple[float, float, float]
     probs = {x: hypergeom_pmf(x, a_n, b_n, t) for x in range(lo, hi + 1)}
     obs = probs[a_k]
     two = sum(p for p in probs.values() if p <= obs * (1 + 1e-9))
-    a_less = sum(p for x, p in probs.items() if x <= a_k)  # A has fewer successes than expected
+    a_less = sum(p for x, p in probs.items() if x <= a_k)
     a_more = sum(p for x, p in probs.items() if x >= a_k)
     return min(1.0, two), min(1.0, a_less), min(1.0, a_more)
 
@@ -114,7 +113,6 @@ def power_fisher(pa: float, pb: float, n: int, alpha: float = 0.05) -> float:
 
 
 def t_crit(df: int, alpha: float = 0.05) -> float:
-    # two-sided critical value of Student t by bisection on the t cdf (via regularised incomplete beta by series)
     def t_cdf(t: float) -> float:
         x = df / (df + t * t)
         ib = reg_inc_beta(df / 2, 0.5, x)
@@ -124,7 +122,6 @@ def t_crit(df: int, alpha: float = 0.05) -> float:
 
 
 def reg_inc_beta(a: float, b: float, x: float) -> float:
-    # continued fraction (Numerical Recipes betacf)
     if x <= 0:
         return 0.0
     if x >= 1:

@@ -1,5 +1,3 @@
-"""Immutable rendered cards and their single pure receipt builder."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -24,7 +22,6 @@ class ReviewCard:
     area_members: Record | None = None
 
     def __post_init__(self) -> None:
-        """Escape authored line separators at the one boundary shared by every display field."""
         object.__setattr__(self, "lines", tuple(exact(line, line=True) for line in self.lines))
 
 
@@ -49,7 +46,6 @@ class ReviewDisplay:
 
 
 def build_receipt(display: ReviewDisplay) -> dict[str, Value]:
-    """Derive all receipt members and retained content from one history-backed display."""
     if not display.history_backed:
         message = "receipt displays require durable history, not isolated checking overrides or hypothetical views"
         raise ValueError(message)

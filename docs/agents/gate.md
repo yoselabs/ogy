@@ -1,11 +1,11 @@
-<!-- rendered by `blueprint gate render` sha256=ba7a01c320764872: never edit -->
+<!-- rendered by `blueprint gate render` sha256=a002412b5b32ef4d: never edit -->
 # The gate
 
 One command decides done: `just check`. Humans, agents and hooks call the same one.
 
 - Bare: no `|`, no `>`. Slow → run it in the background.
 - Green prints one line: read nothing. Red lists the failing steps with their log paths → read that log, don't re-run. `GATE_VERBOSE=1` restores the per-step lines.
-- `just preflight` before you report a branch: the gate's quick steps (lint, size, import contracts, the repo's whole-repo rule scans, the blueprint audit) at once, about a minute, no gate slot. The same recipes the gate runs; a pass is recorded, so `just check` skips that step on the same inputs. Green here is not done: `just check` still decides.
+- `just preflight` before you report a branch: the gate's quick steps (lint, types, size, import contracts, the repo's whole-repo rule scans, the blueprint audit) at once, about a minute, no gate slot. The same recipes the gate runs; a pass is recorded, so `just check` skips that step on the same inputs. Green here is not done: `just check` still decides.
 - `just check-all` (every test, coverage floor) → only before a release tag.
 
 ## One run per tree
@@ -22,7 +22,7 @@ A green `just check` records its tree (a receipt, shared by every worktree of th
 |---|---|
 | `git commit --no-verify`, `git push --no-verify`, `SKIP=<hook>` | Fix the failure. Wrong check → change it in its own reviewed commit |
 | Deleting or weakening a test to go green | Fix the code; a test goes only with proof it guards nothing |
-| Inline suppression | One scoped config line with a reason |
+| Inline suppression | Fix the finding; else the owner's `[[approval]]` |
 | "It fails on main too" | Still not done: fix it, or open a bead and tell the owner |
 | `just check` piped or redirected (`\|`, `>`) | Bare. Slow → background |
 

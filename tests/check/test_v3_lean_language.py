@@ -1,5 +1,3 @@
-"""The lean language: `put` refuses a changed long, plain-less or two-text question or label, `check` lists the existing ones as hints."""
-
 import pytest
 from tests.write.test_v3_put_refusals import create, patch
 

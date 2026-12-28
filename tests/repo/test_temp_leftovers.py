@@ -1,5 +1,3 @@
-"""Private gate temp entries are attributed only when their whole shape is known."""
-
 import errno
 import os
 from pathlib import Path
@@ -178,7 +176,6 @@ def test_unknown_name_is_one_ascii_line(tmp_path, monkeypatch, capsys, name):
 
 
 def test_empty_worktree_name_is_refused(tmp_path, capsys):
-    """An empty --worktree would accept `-last-test.log`; it exits 2 instead."""
     (tmp_path / "gate-runner-python").mkdir()
     (tmp_path / "gate-runner-python" / "-last-test.log").touch()
     with pytest.raises(SystemExit) as exited:
@@ -188,7 +185,6 @@ def test_empty_worktree_name_is_refused(tmp_path, capsys):
 
 
 def test_clean_compact_run_leaves_an_empty_runner_directory(tmp_path, capsys):
-    """The compact runner discards its log on a clean run: the empty directory is still root:test's."""
     (tmp_path / "gate-runner-python").mkdir()
     assert main([str(tmp_path)]) == 0
     assert capsys.readouterr().out == "'gate-runner-python': left by root:test\n"

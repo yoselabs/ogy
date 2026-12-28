@@ -1,5 +1,3 @@
-"""A second load within one command: files that are byte for byte what an earlier load parsed are read and compared, not parsed again."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -15,8 +13,6 @@ if TYPE_CHECKING:
 
 
 class Loadable(Protocol):
-    """The parts of a snapshot a load fills, and the envelope it read them under."""
-
     entries: dict[str, Record]
     subjects: dict[str, Record]
     history: History
@@ -47,7 +43,6 @@ class Parsed:
     reserved_parts: frozenset[tuple[str, str]]
 
     def __deepcopy__(self, memo: dict[int, object]) -> Parsed:
-        """A copy of a snapshot shares what was parsed: it is compared by bytes and never written to."""
         return self
 
 
@@ -56,7 +51,7 @@ def relative(files: dict[Path, bytes], root: Path) -> dict[Path, bytes]:
 
 
 def remember(snapshot: Loadable, files: dict[Path, bytes], root: Path) -> None:
-    if not snapshot.errors and not snapshot.unmerged:  # what stood in came from Git's index, which these bytes do not show
+    if not snapshot.errors and not snapshot.unmerged:
         snapshot.parsed = Parsed(
             MappingProxyType(relative(files, root)),
             snapshot.context,
@@ -70,8 +65,6 @@ def remember(snapshot: Loadable, files: dict[Path, bytes], root: Path) -> None:
 
 
 def reuse(snapshot: Loadable, known: Loadable | None, files: dict[Path, bytes], root: Path) -> bool:
-    """Fill `snapshot` from what `known` parsed when both read the same bytes under the same base, at the same paths below
-    their roots; else leave it empty."""
     parsed = known.parsed if known is not None else None
     if parsed is None or parsed.context != snapshot.context or parsed.files != relative(files, root):
         return False

@@ -1,5 +1,3 @@
-"""Mapping presence survives reviewed predecessor chains (ogy-xnsw0)."""
-
 import pytest
 from tests.review.test_v3_receipts import shop
 from tests.write.test_v3_switches_chain import answer_choice, nested_shop, patch, seed
@@ -14,7 +12,6 @@ from ogy.storage.snapshot import load
 @pytest.mark.parametrize("created", [False, True])
 @pytest.mark.parametrize("extra", [False, True])
 def test_independently_added_empty_fact_keeps_presence_and_identity(tmp_path, surface, created, extra):
-    # Given a rewrite of an existing or answer-created term, with no facts.
     root = tmp_path / "entries"
     snapshot = shop()
     if not created:
@@ -30,7 +27,6 @@ def test_independently_added_empty_fact_keeps_presence_and_identity(tmp_path, su
         options.append({"id": "ask", "sets": {"term/animal": {"says": "Again."}}})
         patch(root, "decision/policy", {"options": options})
         answer_choice(root, "ask", surface)
-    # When an inspected put adds an empty fact and the owner omits the rewrite.
     patch(root, "term/animal", {"facts": {"name": {}}})
     assert_omission(
         root,
@@ -38,7 +34,6 @@ def test_independently_added_empty_fact_keeps_presence_and_identity(tmp_path, su
         "term/animal",
         {("facts", "name"): {}, ("says",): Unresolved.MISSING if created else "Old."},
     )
-    # Then both identities remain usable, including a later description of the fact.
     snapshot = load(root)
     assert "animal" not in snapshot.reserved_ids
     assert ("term/animal#facts", "name") not in snapshot.reserved_parts
@@ -49,7 +44,6 @@ def test_independently_added_empty_fact_keeps_presence_and_identity(tmp_path, su
 @pytest.mark.parametrize("surface", ["batch", "cli"])
 @pytest.mark.parametrize("extra", [False, True])
 def test_independently_deleted_proposal_stays_absent_across_older_clear(tmp_path, surface, extra):
-    # Given clear then ask, which restores the original populated proposal.
     root = tmp_path / "entries"
     snapshot = nested_shop()
     options = [record_data(option) for option in snapshot.entries["decision/policy"].options()]
@@ -62,7 +56,6 @@ def test_independently_deleted_proposal_stays_absent_across_older_clear(tmp_path
     assert load(root).entries["decision/policy"].value("proposal") == {"chose": "set", "why": "Original."}
     if extra:
         answer_choice(root, "again", surface)
-    # When an inspected put deletes the proposal, omission must keep it absent.
     patch(root, "decision/policy", {"proposal": None})
     assert_omission(root, surface, "decision/policy", {("proposal",): Unresolved.MISSING})
     assert "policy" not in load(root).reserved_ids
@@ -71,7 +64,6 @@ def test_independently_deleted_proposal_stays_absent_across_older_clear(tmp_path
 @pytest.mark.parametrize("surface", ["batch", "cli"])
 @pytest.mark.parametrize("present", [False, True])
 def test_mapping_presence_genuinely_reverts_without_independent_edit(tmp_path, surface, present):
-    # Given an empty mapping whose presence is changed only by the answer.
     root = tmp_path / "entries"
     snapshot = shop()
     snapshot.add(Record({"kind": "term", "id": "animal", "area": "shop"}))
@@ -83,7 +75,6 @@ def test_mapping_presence_genuinely_reverts_without_independent_edit(tmp_path, s
     )
     seed(root, snapshot)
     answer_choice(root, "rewrite", surface)
-    # When omitted, presence reverts to the baseline in card, seal and reload.
     assert_omission(root, surface, "term/animal", {("facts",): {} if present else Unresolved.MISSING})
     snapshot = load(root)
     assert "animal" not in snapshot.reserved_ids

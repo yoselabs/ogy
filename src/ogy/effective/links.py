@@ -1,5 +1,3 @@
-"""Resolve typed references in base and option-produced snapshots."""
-
 from __future__ import annotations
 
 import re
@@ -94,7 +92,6 @@ class Finding:
             return "owner"
         if self.check in {"R1", "R2"} or self.variant == Rule.PROTECTION_RECORD:
             return "agent"
-        # Meaning-preserving repairs need no answer; accepted limitations need the owner.
         return "agent" if self.variant.policy.party == "agent" and not self.accepted_by else "owner"
 
     @property
@@ -127,7 +124,7 @@ class Finding:
             f"{requested}"
         )
 
-    @cached_property  # compared, hashed and sorted many times; a finding never changes (ogy-e9kc)
+    @cached_property
     def identity(self) -> tuple[str, Rule, str, tuple[tuple[str, str], ...], tuple[str, ...]]:
         path = tuple((type(part).__name__, str(part)) for part in self.occurrence)
         return self.check, self.variant, self.subject, path, tuple(sorted(self.addresses))
@@ -145,7 +142,6 @@ def walked(
     body: bool = False,
     child: str = "",
 ) -> list[tuple[str, Link]]:
-    """Extract references once for these exact traversal arguments, leaving resolution to each snapshot."""
 
     def compute() -> list[tuple[str, Link]]:
         active = record.child(child) if child else record
@@ -168,7 +164,6 @@ def valid_link(snapshot: Snapshot, link: Link) -> bool:
 
 
 def reuse_message(identity: str, *, taken: bool) -> str:
-    """The refusal `validate_identity` would raise for a taken identity, or nothing."""
     if not taken:
         return ""
     try:
@@ -202,10 +197,9 @@ def entry_findings(
         return findings
     identity_errors: list[tuple[str, str, tuple[str, ...]]] = [(error.subject, error.text, ()) for error in snapshot.reused_parts()]
     identities: dict[str, str] = {}
-    reserved = {collision_key(name) for name in snapshot.reserved_ids}  # looked up, not scanned, for each entry (ogy-e9kc)
+    reserved = {collision_key(name) for name in snapshot.reserved_ids}
     for owner, entry in snapshot.entries.items():
         identity = collision_key(entry.text("id"))
-        # While an entry is open its file is whichever side Git kept: the choice, not the file, says whether the id is back.
         if message := reuse_message(
             entry.text("id"), taken=identity in identities or (owner not in snapshot.forks and identity in reserved)
         ):
@@ -270,7 +264,6 @@ def option_resolution(
     owner: str = "",
     creation_history: History | None = None,
 ) -> tuple[bool, ...]:
-    """Resolve only when patched entry identities or relevant subject membership change within this check."""
 
     if not links:
         return ()
@@ -284,7 +277,7 @@ def option_resolution(
         return tuple(valid_link(projected, link) for _, link in links)
 
     if owner or creation_history is not None:
-        return compute()  # placement depends on the creating event, beyond the entry/subject signature
+        return compute()
     if not isinstance(effects, dict) or any(not isinstance(target, str) or not target for target in effects):
         return compute()
     deps = tuple((target, id(snapshot.entries.get(target))) for target in effects)
@@ -295,7 +288,6 @@ def option_resolution(
         new: list[str] = []
         retained = []
         for target, baseline, produced in patched_entries(snapshot, effects):
-            # Retain baselines as well as names so their identity cannot be recycled within the scope.
             retained.append(baseline)
             if target in snapshot.entries:
                 old.update(subject for subject, _ in subject_items(target, baseline))
@@ -305,7 +297,7 @@ def option_resolution(
 
     names, old, new, _ = per_record(snapshot, option, ("touched", deps), touched)
     if len(new) != len(set(new)) or any(name in snapshot.subjects and name not in old for name in new):
-        return compute()  # a produced subject is taken: which entry `derive` keeps depends on their order, which no signature holds
+        return compute()
     signature = deps, tuple(name in snapshot.subjects for name in names)
     return per_record(snapshot, option, ("resolve", signature), compute)
 
@@ -347,9 +339,6 @@ def option_findings(snapshot: Snapshot, owner: str, option: Record, *, creation_
 
 
 def once_per_snapshot(check_one: Callable[[Snapshot], list[Finding]]) -> Callable[[Snapshot], list[Finding]]:
-    """`check_one` memoised on the snapshot object (kept alive so its id is not reused); callers only read the findings.
-
-    A projected state is checked once as a projection and again as the baseline of its own projections (ogy-e9kc)."""
     seen: dict[int, tuple[Snapshot, list[Finding]]] = {}
 
     def run(snapshot: Snapshot) -> list[Finding]:
@@ -379,10 +368,6 @@ def check_links(
     creation_history: History | None = None,
     unpicked: Callable[[OptionProjection], bool] = lambda _item: False,
 ) -> list[Finding]:
-    """Diff changed option contents against their parent, with a bounded projection depth.
-
-    A hole an unpicked option causes in an entry it does not itself write (a citer of what it nulls) is dropped: that
-    world exists only if the owner picks the option, and then the citer is checked in the base."""
     findings = []
     baseline = {finding.identity for finding in plain_check(snapshot)}
     for item, projected in projection_steps(

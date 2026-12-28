@@ -1,5 +1,3 @@
-"""The kept copy of an entry or a named part that is out of the base: its last text, why, who and where (ogy-hsyb3)."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -18,7 +16,6 @@ if TYPE_CHECKING:
 
 
 def part_view(snapshot: Snapshot, address: str) -> str | None:
-    """A live named part, such as `term/reservation#facts/until`; None when the base holds none at `address`."""
     owner = address.partition("#")[0]
     if owner == address or (entry := snapshot.entries.get(owner)) is None:
         return None
@@ -29,7 +26,6 @@ def part_view(snapshot: Snapshot, address: str) -> str | None:
 
 
 def removed_view(snapshot: Snapshot, address: str) -> str | None:
-    """None when nothing removed answers to `address`."""
     found = loss_ledger(snapshot.history, snapshot.entries)
     events = snapshot.history.events
     matches = [

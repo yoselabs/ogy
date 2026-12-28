@@ -1,5 +1,3 @@
-"""Check skips the worlds of unpicked options: a citer of what an unpicked option nulls is no hole (ogy-5soj8)."""
-
 from tests.review.test_v3_receipts import persist_snapshot
 from tests.v3_records import choose
 

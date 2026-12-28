@@ -1,5 +1,3 @@
-"""decision/new-blocking-check-has-a-baseline: `check --since <revision>` reports only findings the revision did not have."""
-
 import shutil
 from pathlib import Path
 
@@ -12,14 +10,12 @@ FIXTURES = Path(__file__).parents[1] / "fixtures" / "v3"
 
 
 def lay(repo: Path, fixture: str) -> None:
-    """Make `repo/entries` the named fixture's entries, nothing left over."""
     shutil.rmtree(repo / "entries", ignore_errors=True)
     shutil.copytree(FIXTURES / fixture / "entries", repo / "entries")
 
 
 @pytest.fixture
 def missing_then_handled(git_repo: Path) -> str:
-    """A repository whose commit holds the base with gaps; the worktree is left for the test to lay."""
     lay(git_repo, "delegate-missing")
     return commit(git_repo, "the base with gaps")
 
@@ -35,7 +31,8 @@ def test_findings_the_revision_already_had_are_backlog_and_not_reported(missing_
     assert check(git_repo, "--since", missing_then_handled) == 0
     out = capsys.readouterr().out
     assert "C5d" not in out
-    assert "backlog since" in out and "not shown" in out
+    assert "backlog since" in out
+    assert "not shown" in out
     assert "computed work" in out
 
 

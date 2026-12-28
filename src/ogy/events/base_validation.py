@@ -1,5 +1,3 @@
-"""Verify each stored base against its predecessor and its authored event diff."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -20,7 +18,6 @@ if TYPE_CHECKING:
 
 
 def joined_base(ledger: Ledger, key: str, target: str, before: Value) -> Value:
-    """The base an event that joins lines starts from; it must have seen exactly their merged version."""
     events = ledger.events
     edges = {name: chain_parents(events, other, target) for name, other in ledger.named(target).items() if other.holds("base", target)}
     seen = set().union(*(ancestry(edges, parent) for parent in chain_parents(events, events[key], target)))

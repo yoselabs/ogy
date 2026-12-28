@@ -1,11 +1,3 @@
-"""Say whether run outputs are well formed, before anyone scores them.
-
-Usage: python3 -I check-run.py RUN.md [RUN.md ...]
-A run is well formed when it holds one Markdown table whose data rows carry the facts [1] to [28], each exactly
-once, in four cells (fact, kind, links, why), with a kind cell that is not empty. Text around the table is
-tolerated and reported. Prints one line per file and exits 1 when any file is malformed.
-"""
-
 import argparse
 import re
 import sys

@@ -1,5 +1,3 @@
-"""check-report: a non-strong stay with different moves has one place, and new rows are matched by lens, not by report order."""
-
 import copy
 import importlib.util
 import json
@@ -30,7 +28,6 @@ def _example() -> tuple[Json, str]:
 
 
 def _waived() -> tuple[Json, str]:
-    """The example with F7 not strong (a P4 waiver on it): out of the Strong table, into Agreed without strong."""
     grilled, report = _example()
     next(it for it in grilled["items"] if it["id"] == "F7")["strong"] = False
     kept = "\n".join(ln for ln in report.splitlines() if not ln.startswith("| F7 "))

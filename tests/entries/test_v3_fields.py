@@ -1,5 +1,3 @@
-"""What counts as one field changed by two sides (entries/fields.py), case by case."""
-
 import pytest
 
 from ogy.entries.fields import same_field_changed

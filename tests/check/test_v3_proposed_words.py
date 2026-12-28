@@ -1,5 +1,3 @@
-"""A live entry that uses a still-proposed word is refused at `put` and hinted by `check`; proposals citing proposals are not."""
-
 from tests.v3_records import record_answer
 
 from ogy.check.checks import check

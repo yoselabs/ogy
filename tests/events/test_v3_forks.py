@@ -1,5 +1,3 @@
-"""Merged session histories remain readable and refuse every ordinary write (ogy-fbnnc)."""
-
 from pathlib import Path
 from shutil import copytree
 from types import SimpleNamespace
@@ -45,14 +43,13 @@ def merged_fork(tmp_path, variant):
     seed(root, {}, effect)
     if variant == "heads":
         patch(root, "decision/policy", {"options": [{"id": option, "sets": {TARGET: effect}} for option in ("apply", "omit")]})
-    if variant == "decisions":  # competing answers whose options set nothing: only the decision forks
+    if variant == "decisions":
         patch(root, "decision/policy", {"options": [{"id": option} for option in ("apply", "omit")]})
     create(root, {"area/work": {"area": "work", "says": "Work."}})
     if variant == "successors":
         patch(root, TARGET, {"says": "Independent."})
     copytree(root, session)
     if variant in {"heads", "decisions", "differ"}:
-        # "heads": identical images preserve both accounts while the choices differ; "differ": the images differ, so one dangles.
         assert choose(root, "omit").can_save
         assert choose(session, "apply").can_save
     elif variant == "roots":
@@ -102,7 +99,6 @@ def test_merged_forks_are_readable_and_writes_refuse(tmp_path, variant, capsys):
     ):
         assert run(arguments) == 0, capsys.readouterr().out
         assert "clash" in capsys.readouterr().out
-    # The commit hook and the gate run plain check: a fork fails them, while every read above still works.
     assert run(["check", str(root)]) == 1
     assert "clash on" in capsys.readouterr().out
     assert run(["check", str(root), "--ready", "area/work"]) == 3
@@ -180,7 +176,7 @@ def test_competing_creations_do_not_choose_a_side(tmp_path):
     seed(root, effect={"area": "shop", "says": "Created."})
     copytree(root, session)
     reworded = {"id": "apply", "label": "Reworded", "sets": {TARGET: {"area": "shop", "says": "Created."}}}
-    patch(session, "decision/policy", {"options": [reworded, {"id": "omit"}]})  # not the answer the other side gave
+    patch(session, "decision/policy", {"options": [reworded, {"id": "omit"}]})
     assert choose(root, "apply").can_save
     assert choose(session, "apply").can_save
     copytree(session / "history", root / "history", dirs_exist_ok=True)
@@ -360,7 +356,8 @@ def test_cli_put_single_answer_and_ordered_reply_refuse_without_writes(tmp_path,
     ):
         assert run(arguments) == 3
         output = capsys.readouterr().err
-        assert "clash on" in output and TARGET in output
+        assert "clash on" in output
+        assert TARGET in output
         assert contents(root) == before
 
 

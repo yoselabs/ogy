@@ -1,9 +1,3 @@
-"""Which lost identities are out of the base, and which one change of answer may bring back (ogy-hsyb3).
-
-An id or a named part is never given to anything new. The one return is the same identity: what a decision's own answer created,
-and a later change of that answer undid, comes back when the decision chooses the option that had it. What an option removed by
-`null`, a put or a withdrawal took, stays out."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -32,9 +26,9 @@ class Loss:
     event: str
     address: str
     old: dict[str, Value]
-    decision: str = ""  # of an answer event; empty for every other operation
+    decision: str = ""
     option: str = ""
-    undone: bool = False  # the decision's own change of answer took back what it had created
+    undone: bool = False
 
 
 @dataclass
@@ -42,17 +36,14 @@ class Losses:
     """Every loss and every answer that held or created a lost identity."""
 
     losses: dict[PartKey, list[Loss]] = field(default_factory=dict)
-    created: dict[tuple[str, PartKey], set[str]] = field(default_factory=dict)  # (decision, key) -> creating answer events
-    held: dict[tuple[str, PartKey], set[str]] = field(default_factory=dict)  # (decision, key) -> options whose answers had it
+    created: dict[tuple[str, PartKey], set[str]] = field(default_factory=dict)
+    held: dict[tuple[str, PartKey], set[str]] = field(default_factory=dict)
     out: frozenset[PartKey] = frozenset()
 
     def makers(self, key: PartKey) -> frozenset[str]:
-        """Every decision some answer of which created `key`: two only where two questions were born apart and merged."""
         return frozenset(decision for decision, identity in self.created if identity == key)
 
     def returnable(self, key: PartKey) -> frozenset[str]:
-        """The decisions whose change of answer may bring `key` back: the one that alone took it back, or every question that
-        creates it when only such changes took it. Empty when nothing may."""
         losses = self.losses.get(key, [])
         if not losses or not all(loss.undone for loss in losses):
             return frozenset()
@@ -64,7 +55,6 @@ class Losses:
 
 
 def nulled(history: History, key: str, entries: dict[str, Record], address: str, part: PartKey) -> bool:
-    """Whether the option an answer chose removes this identity itself: a `null` at it or above it."""
     sets = record_data(history.reviewed_option(history.events[key], entries)).get("sets")
     if not isinstance(sets, dict) or address not in sets:
         return False
@@ -78,7 +68,6 @@ def nulled(history: History, key: str, entries: dict[str, Record], address: str,
 
 
 def loss_ledger(history: History, entries: dict[str, Record]) -> Losses:
-    """One pass over the history. Kept on a self-contained one: a check asks again for every candidate snapshot."""
     if not history.self_contained:
         return build(history, entries)
     if (found := history.memo.get("ledger")) is None:
@@ -89,7 +78,6 @@ def loss_ledger(history: History, entries: dict[str, Record]) -> Losses:
 def build(history: History, entries: dict[str, Record]) -> Losses:
     result = Losses()
     found = list(retirements(history, entries))
-    # Only what an answer took away can come back: without one, no answer needs reading.
     if lost := {key for event, _, _, retired in found if history.events[event].text("operation") == "answer" for key in retired}:
         record_answers(history, entries, result, lost)
     for event_id, address, old, retired in found:
@@ -107,7 +95,6 @@ def build(history: History, entries: dict[str, Record]) -> Losses:
 
 
 def repeated(history: History, first: str, other: str) -> bool:
-    """Whether two answers are one answer given twice (`same_answer.twins`), read from what the history retains."""
 
     def read(address: str, ref: str) -> dict[str, Value] | None:
         saved = history.retained(address, ref)
@@ -117,14 +104,10 @@ def repeated(history: History, first: str, other: str) -> bool:
 
 
 def counted(history: History, events: Iterable[str]) -> int:
-    """How many answers `events` are: one given twice is one, whether it created or took away."""
     return len(grouped(list(set(events) - history.set_aside), partial(repeated, history)))
 
 
 def stays_out(history: History, result: Losses, key: PartKey, live: set[PartKey]) -> bool:
-    """Out unless its decision created it more often than it was lost; a removal a settlement set aside counts on neither side.
-    Where counting cannot pair creations with losses (two questions create one entry, or a settlement set a creation aside), the
-    base itself says whether an entry is back: the person chose."""
     if not (owners := result.returnable(key)):
         return True
     [owner] = owners if len(owners) == 1 else [min(owners)]
@@ -135,7 +118,6 @@ def stays_out(history: History, result: Losses, key: PartKey, live: set[PartKey]
 
 
 def carry_parts(result: Losses, decision: str, address: str, retired: set[PartKey]) -> None:
-    """A part added by hand to an entry a decision created leaves with that entry, and comes back with it."""
     entry = ("entries", collision_key(address.partition("/")[2]))
     if entry not in retired or (decision, entry) not in result.created:
         return
@@ -146,7 +128,6 @@ def carry_parts(result: Losses, decision: str, address: str, retired: set[PartKe
 
 
 def record_answers(history: History, entries: dict[str, Record], result: Losses, lost: set[PartKey]) -> None:
-    """Which effective answers held, saw or created each of the `lost` identities."""
     for event_id, event in history.events.items():
         if event.text("operation") != "answer" or event.text("condition") == "pending":
             continue
@@ -164,8 +145,6 @@ def record_answers(history: History, entries: dict[str, Record], result: Losses,
 
 
 def verdict(history: History, entries: dict[str, Record], decision: str, option: str) -> tuple[frozenset[PartKey], frozenset[PartKey]]:
-    """For one option of one decision: the identities it brings back, and those it leaves out because its own answers removed
-    them. What something else removed is neither: writing into it is refused."""
     found = loss_ledger(history, entries)
     back = frozenset(key for key in found.out if decision in found.returnable(key) and option in found.held.get((decision, key), ()))
     own = {key for key in found.out if any(loss.decision == decision for loss in found.losses[key])}
@@ -173,11 +152,10 @@ def verdict(history: History, entries: dict[str, Record], decision: str, option:
 
 
 def removed_identities(history: History, entries: dict[str, Record]) -> tuple[frozenset[str], frozenset[tuple[str, str]]]:
-    """The reserved entry ids and named parts: every one out of the base now, and every id a move left behind."""
     if history.self_contained and (kept := history.memo.get("removed")) is not None:
         return cast("tuple[frozenset[str], frozenset[tuple[str, str]]]", kept)
     keys = loss_ledger(history, entries).out
-    moved = {origin.partition("/")[2] for origin in move_aliases(history.stored_events)}  # a moved-from id is never given out again
+    moved = {origin.partition("/")[2] for origin in move_aliases(history.stored_events)}
     removed = history.memo["removed"] = (
         frozenset({identity for scope, identity in keys if scope == "entries"} | moved),
         frozenset(key for key in keys if key[0] != "entries"),
@@ -186,8 +164,6 @@ def removed_identities(history: History, entries: dict[str, Record]) -> tuple[fr
 
 
 def legal_returns(found: Losses, key: PartKey, removed: str) -> set[str]:
-    """The answer events that may follow the loss of `key` in `removed` with it present again. A later, permanent loss does not
-    void an earlier return."""
     makers = found.makers(key)
     return {
         event

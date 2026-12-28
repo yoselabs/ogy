@@ -1,5 +1,3 @@
-"""Account lock maintenance, independent of any base or repository snapshot."""
-
 from __future__ import annotations
 
 import math

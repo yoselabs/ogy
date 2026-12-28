@@ -1,5 +1,3 @@
-"""Concurrent observations and independent edits merge without a fork (ogy-8pdmr, ogy-nkhbg)."""
-
 from random import Random
 from shutil import copytree
 
@@ -44,7 +42,6 @@ def test_pending_observation_beside_an_activation_merges_readable(tmp_path):
     assert choose(root, "apply").can_save
     snapshot = merge(root, session)
     assert not snapshot.errors, snapshot.errors
-    # Two answers to one unanswered decision are a real fork; the target they both set is not.
     assert set(snapshot.forks) <= {"decision/policy"}
 
 
@@ -97,7 +94,6 @@ OPTIONS = ("apply", "omit", "third")
 
 
 def answered_apart(tmp_path, alice, bob, *, sets, prior=()):
-    """Two sessions answer one decision from a shared base, neither seeing the other; then their histories meet."""
     root, session = tmp_path / "entries", tmp_path / "session" / "entries"
     seed(root, {}, {"avoid": ["beast"]})
     effect = {"sets": {TARGET: {"avoid": ["beast"]}}} if sets else {}
@@ -139,20 +135,20 @@ def test_answers_given_apart_are_a_fork(tmp_path, alice, bob, prior, sets):
 
 @pytest.mark.parametrize("seed_number", range(12))
 def test_any_two_runs_of_answers_given_apart_are_reported_unless_they_are_one_each_alike(tmp_path, seed_number):
-    draw = Random(seed_number)  # noqa: S311 -- a seeded draw of test cases, not a secret
+    draw = Random(seed_number)  # noqa: S311
     prior, alice, bob = (tuple(draw.choices(OPTIONS, k=draw.randint(low, high))) for low, high in ((0, 2), (1, 3), (1, 3)))
     snapshot = answered_apart(tmp_path, alice, bob, sets=draw.random() < 0.5, prior=prior)
     if not (len(alice) == len(bob) == 1 and alice == bob):
-        assert_fork_reported(snapshot)  # refusing the whole history would not count: it names no card to pick
+        assert_fork_reported(snapshot)
         return
-    assert not snapshot.errors and not snapshot.forks, (snapshot.errors, snapshot.forks)  # one answer, given twice
+    assert not snapshot.errors and not snapshot.forks, (snapshot.errors, snapshot.forks)
     assert [answer.option.text("id") for answer in effective_answers(snapshot) if answer.decision == DECISION] == [alice[-1]]
 
 
 def test_confirmation_beside_an_edit_of_its_decision_does_not_fork(tmp_path):
     root, session = tmp_path / "entries", tmp_path / "session" / "entries"
     seed(root, {})
-    for _ in range(2):  # the second answer gives the decision a base for the confirmation and the edit to follow
+    for _ in range(2):
         assert choose(root, "apply").can_save
     assert any(DECISION in event.child("base").data for event in load(root).history.events.values())
     copytree(root, session)

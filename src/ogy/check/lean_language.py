@@ -1,8 +1,3 @@
-"""The lean language (decision/lean-language): a question and an option label are one plain sentence of at most 25 words.
-
-`put` refuses a changed or new text that breaks a limit (R1); `check` lists every existing text over a limit as a hint (C12a);
-`put` prints a hint for a filler phrase from `filler_phrases.txt`. Text a batch leaves as it was is never refused."""
-
 from __future__ import annotations
 
 import re
@@ -39,14 +34,12 @@ class Text(NamedTuple):
 
 
 def sentences(text: str) -> list[str]:
-    """The sentences of `text`, split where a full stop, `?` or `!` meets a capital, a digit, a bracket or a backtick."""
     masked = BACKTICKED.sub(lambda hit: "x" * len(hit[0]), text.strip())
     cuts = [0, *(hit.end() for hit in SENTENCE_END.finditer(masked)), len(text.strip())]
     return [text.strip()[start:end] for start, end in pairwise(cuts)]
 
 
 def problems(text: str, *, question: bool) -> list[str]:
-    """What is not lean about `text`: each item is a short phrase for a finding message."""
     found = []
     parts = sentences(text)
     if question and SECOND_TEXT.search(text):
@@ -62,7 +55,6 @@ def problems(text: str, *, question: bool) -> list[str]:
 
 
 def texts(address: str, entry: Record) -> list[Text]:
-    """The question and the option labels of a decision."""
     if entry.text("kind") != "decision":
         return []
     result = [Text(address, "says", entry.text("says"), question=True)] if entry.text("says") else []
@@ -75,13 +67,11 @@ def texts(address: str, entry: Record) -> list[Text]:
 
 
 def finding(rule: Rule, item: Text, problem: str, snapshot: Snapshot) -> Finding:
-    """One finding on the text `item`."""
     kind = "question" if item.question else f"option label {item.path.split('.')[1]}"
     return Finding(rule, item.address, f"{kind} {problem}", field_path=item.path, snapshot=snapshot.context)
 
 
 def check_lean_language(snapshot: Snapshot) -> list[Finding]:
-    """C12a hint for every existing question and label that breaks a limit."""
     return [
         finding(Rule.LEAN_TEXT, item, problem, snapshot)
         for address, entry in snapshot.entries.items()
@@ -91,7 +81,6 @@ def check_lean_language(snapshot: Snapshot) -> list[Finding]:
 
 
 def changed(source: Snapshot, candidate: Snapshot, members: tuple[BatchMember, ...]) -> list[Text]:
-    """The texts the batch adds or changes."""
     result: list[Text] = []
     for member in members:
         if member.operation not in {"create", "patch"} or member.address not in candidate.entries:
@@ -103,7 +92,6 @@ def changed(source: Snapshot, candidate: Snapshot, members: tuple[BatchMember, .
 
 
 def refuse_lean_language(source: Snapshot, candidate: Snapshot, members: tuple[BatchMember, ...]) -> list[Finding]:
-    """R1 for a changed or new question or label that is not lean."""
     return [
         finding(Rule.LEAN_WRITE, item, problem, candidate)
         for item in changed(source, candidate, members)
@@ -118,7 +106,6 @@ def filler_phrases() -> tuple[str, ...]:
 
 
 def filler_hints(source: Snapshot, candidate: Snapshot, members: tuple[BatchMember, ...]) -> list[Finding]:
-    """C12b hint (refuses nothing) for a changed text that holds a filler phrase."""
     return [
         finding(Rule.FILLER_PHRASE, item, f"holds the filler phrase '{phrase}'; cut it", candidate)
         for item in changed(source, candidate, members)

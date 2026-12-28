@@ -1,5 +1,3 @@
-"""Before a write, what the remote's main holds that this copy lacks (decision/look-before-answer-save, duplicate-check-reach)."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -41,7 +39,6 @@ def looked(main: RemoteMain) -> str:
 def read_main[T](
     snapshot: Snapshot, folder: str, wanted: Callable[[str], bool], decode: Callable[[str, Value], T]
 ) -> tuple[RemoteMain, dict[str, T]]:
-    """The base's files under `folder` on the remote's main that `wanted` picks by stem, each decoded, by stem."""
     root = snapshot.storage_root
     if root is None:
         message = "the base has no directory"
@@ -71,7 +68,6 @@ def read_main[T](
 
 
 def first_addresses(events: Mapping[str, Record]) -> Callable[[str], str]:
-    """The address an entry was created under, whatever it was renamed to: two branches that rename it differently agree on it."""
     moves = (event for event in events.values() if event.text("operation") == "move")
     came_from = {next(iter(event.child("before").data)): event.text("from") for event in moves}
 
@@ -86,7 +82,6 @@ def first_addresses(events: Mapping[str, Record]) -> Callable[[str], str]:
 
 
 def answered_on_main(snapshot: Snapshot, choices: Value) -> Look:
-    """Answers on main, absent here, to a decision in `choices`. Events are compared by id, so only the new ones are read."""
     asked = [choice.get("decision") for choice in choices if isinstance(choice, dict)] if isinstance(choices, list) else []
     local = snapshot.history.stored_events
     theirs: set[str] = set()
@@ -125,8 +120,6 @@ def answered_on_main(snapshot: Snapshot, choices: Value) -> Look:
 
 
 def same_as_given(snapshot: Snapshot, held: list[Record], ours: list[Record], choices: Value) -> bool:
-    """Whether every answer main holds is the one being given, so that the two count once after the merge. `ours` are this
-    copy's answers main lacks: with one of them to the same card, this side has answered more than once."""
     asked = [Record(choice) for choice in choices if isinstance(choice, dict)] if isinstance(choices, list) else []
     given = {choice.text("decision"): choice for choice in asked}
 
@@ -138,12 +131,11 @@ def same_as_given(snapshot: Snapshot, held: list[Record], ours: list[Record], ch
             decision in given and same_as(snapshot, on(held, decision), on(ours, decision), given[decision])
             for decision in {event.child("choice").text("decision") for event in held}
         )
-    except NoLookError, ValueError:  # what cannot be compared is merged and read first
+    except NoLookError, ValueError:
         return False
 
 
 def same_as(snapshot: Snapshot, held: list[Record], ours: list[Record], choice: Record) -> bool:
-    """`given_twice` of main's side and this one, `choice` answered on this copy as it stands."""
     live = {address: record_data(entry) for address, entry in snapshot.entries.items()}
     named = {fingerprint(entry): entry for entry in live.values()}
 
@@ -182,7 +174,6 @@ def answer_line(main: RemoteMain, event: Record) -> str:
 
 
 def similar_on_main(before: Snapshot, after: Snapshot) -> str:
-    """For each decision the batch creates, those only main has that ask or set alike, by the rule used for local ones."""
     created = sorted(address for address in set(after.entries) - set(before.entries) if after.entries[address].text("kind") == "decision")
     if not created:
         return ""
@@ -195,7 +186,6 @@ def similar_on_main(before: Snapshot, after: Snapshot) -> str:
     theirs = Snapshot(entries={f"decision/{identity}": record for identity, record in records.items()})
     lines = [looked(main)]
     for address in created:
-        # No address to skip: main's card under the very same id is judged like any other.
         found = similar_decisions(theirs, after.entries[address], "")
         lines += [f"similar to {address}: {other} on {main.branch} ({why}); say whether it is the same question\n" for other, why in found]
         if address in theirs.entries and address not in dict(found):

@@ -1,5 +1,3 @@
-"""One answer given twice, apart, is no clash: it counts once, both people stay, and the merge says so (decision/same-answer-twice)."""
-
 from __future__ import annotations
 
 import os
@@ -28,12 +26,10 @@ TOLD = 'the same answer twice, counted once: "Who approves refunds?" Support lea
 
 
 def lead(capsys, said: str = "the lead"):
-    """The answer that also raises the refund limit."""
     return says(capsys, "approver", "lead", said)
 
 
 def filled(capsys, cap: int, said: str):
-    """An answer to a card whose option takes a value: reviewed with the value, then answered with it."""
 
     def write(root):
         capsys.readouterr()
@@ -89,7 +85,8 @@ def test_the_same_answer_twice_counts_once_and_the_merge_is_told_until_the_next_
     capsys.readouterr()
     assert run(["show", APPROVER, str(shop / "entries")]) == 0
     history = capsys.readouterr().out
-    assert "lead, yes" in history and "the lead" in history
+    assert "lead, yes" in history
+    assert "the lead" in history
     assert history.count("status: effective") == 2 and "superseded" not in history, history
     patch("area/shop", {"says": "Written after."})(shop / "entries")
     committed(shop, "Bob")
@@ -265,7 +262,6 @@ def test_a_delegated_answer_beside_a_persons_counts_the_persons_and_shows_both(s
 
 @pytest.fixture
 def cloned(tmp_path, shop):
-    """A clone of the shop's main, as a second person has it."""
     origin = tmp_path / "origin.git"
     run_git(shop, "clone", "-q", "--bare", str(shop), str(origin), ambient=os.environ)
     run_git(shop, "remote", "add", "origin", str(origin), ambient=os.environ)
@@ -300,7 +296,7 @@ def test_the_look_at_main_tells_of_the_same_answer_and_saves_it(shop, cloned, ca
 @pytest.mark.parametrize("back", ["mine", "mains"])
 def test_the_look_at_main_refuses_the_same_answer_from_a_side_that_answered_twice(shop, cloned, capsys, back):
     root = cloned / "entries"
-    if back == "mine":  # said before main had anything, so the look let it through
+    if back == "mine":
         answered(root, capsys, "approver", "manager", said="the manager", name="Bob")
     as_person(shop, "Alice")
     for chosen in ("lead", "manager", "lead") if back == "mains" else ("lead",):
@@ -359,7 +355,6 @@ def test_a_clone_without_the_parent_commits_is_told_nothing(shop, tmp_path, caps
 
 
 def twin_card(shop, *, makes: bool) -> str:
-    """A card whose `yes` creates an entry, or takes one away; its address."""
     if not makes:
         create(shop / "entries", {SPARE: {"area": "shop", "says": "Spare room.", "value": 1, "unit": "days"}})
     target = QUEUE if makes else SPARE
@@ -372,7 +367,6 @@ def twin_card(shop, *, makes: bool) -> str:
 
 
 def settle_on(root, chosen: str) -> None:
-    """Settle the open clash, keeping `chosen` on the card."""
     found = clash(root)
     [asked] = [choice for choice in found.choices if choice.target == "decision/twin" and not choice.when]
     [number] = [
@@ -390,7 +384,7 @@ def test_a_creating_or_removing_answer_given_twice_can_be_left_and_taken_again(s
     on(shop, "Alice", says(capsys, "twin", "yes", "yes"))
     on(shop, "Bob", says(capsys, "twin", "yes", "yes please"))
     merge(shop, "bob", "alice")
-    if disputed:  # a third person who saw neither says no, and the owner keeps yes
+    if disputed:
         on(shop, "Carol", says(capsys, "twin", "no", "no"))
         merge(shop, "carol", "bob")
         settle_on(shop / "entries", "yes")
@@ -401,9 +395,8 @@ def test_a_creating_or_removing_answer_given_twice_can_be_left_and_taken_again(s
         return target in load(shop / "entries").entries
 
     for chosen in ("yes", "no", "yes", "no"):
-        answered(shop / "entries", capsys, "twin", chosen, said=f"now {chosen}", name="Dan")  # first a confirmation
+        answered(shop / "entries", capsys, "twin", chosen, said=f"now {chosen}", name="Dan")
         assert counted(shop, "decision/twin") == [chosen]
-        # What an option created comes and goes with the answer; what an option removed by `null` stays out.
         assert there() == (makes and chosen == "yes"), chosen
         checked(shop, capsys)
         committed(shop, "Dan", chosen)

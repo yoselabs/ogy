@@ -1,5 +1,3 @@
-"""Removed identities are a view of immutable operation transitions, never a ledger."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Protocol
@@ -15,8 +13,6 @@ if TYPE_CHECKING:
 
 
 class History(Protocol):
-    """What the loss calculations read of the retained history (the history module imports them, never the reverse)."""
-
     @property
     def memo(self) -> dict[object, object]: ...
 
@@ -44,7 +40,6 @@ class History(Protocol):
 
 
 def transitions(history: History, entries: dict[str, Record]) -> Iterator[tuple[str, str, dict[str, Value], dict[str, Value] | None]]:
-    """(event, address, content before, content after or None) for every target of each effective event that had content before."""
     for key, event in history.events.items():
         if event.text("condition") == "pending":
             continue
@@ -62,7 +57,6 @@ def transitions(history: History, entries: dict[str, Record]) -> Iterator[tuple[
 
 
 def retirements(history: History, entries: dict[str, Record]) -> Iterator[tuple[str, str, dict[str, Value], set[tuple[str, str]]]]:
-    """The one loss calculation: (event, address, content before, retired keys) for each effective transition that loses identities."""
     back = restored(history.events, history.set_aside, lambda address, ref: history.resolve(address, ref, entries))
     for key, address, old, new in transitions(history, entries):
         if retired := {identity for identity in retired_keys(address, old, new) if (key, identity) not in back}:

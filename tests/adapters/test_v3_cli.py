@@ -1,5 +1,3 @@
-"""Explicit repository selection at the v3 command surface (ogy-ciho)."""
-
 import json
 import os
 import pickle
@@ -40,7 +38,6 @@ FROZEN = [
 
 
 def normalize_display_fingerprint(text: str) -> str:
-    """The display hash binds the resolved revision; card bytes stay frozen across fixture commits."""
     return re.sub(r"(Display fingerprint: )[a-f0-9]{64}", r"\1@DISPLAY@", text)
 
 
@@ -66,7 +63,6 @@ def frozen_cli_commands(root: Path) -> list[list[str]]:
 
 
 def frozen_readers(monkeypatch):
-    """Share a loaded snapshot; cold copies plus disk assertions guard every command."""
     parsed = cache(verb_run.load)
     monkeypatch.setattr(verb_run, "load", lambda *args, **kwargs: deepcopy(parsed(*args, **kwargs)))
     return parsed
@@ -83,7 +79,6 @@ def fixture_content(root: Path) -> dict[Path, tuple[int, bytes | str | None]]:
 
 @pytest.mark.parametrize("fixture", FROZEN)
 def test_frozen_cli_output(git_repo, monkeypatch, capsys, fixture):
-    """ogy-8uky: One golden per command fixes check/readiness/show bytes at working copy and a fixture commit."""
     source = T1 if fixture == "t1" else PROJECT / "tests/fixtures/v3" / fixture
     overlay = fixture.startswith("overlay/")
     if overlay:
@@ -119,7 +114,6 @@ def test_frozen_cli_output(git_repo, monkeypatch, capsys, fixture):
 
 @pytest.mark.parametrize("mutation", ["cold-show", "flow-only-check"])
 def test_frozen_cli_detects_command_regressions(git_repo, monkeypatch, capsys, mutation):
-    """ogy-pmla: Frozen bytes reject regressions hidden by warmed or identity-cached inputs."""
     module, name = (cli_show, "render") if mutation == "cold-show" else (cli_check, "body")
     original = getattr(module, name)
 
@@ -142,7 +136,6 @@ def test_frozen_cli_detects_command_regressions(git_repo, monkeypatch, capsys, m
 
 
 def test_frozen_readers_check_every_cold_command(monkeypatch, tmp_path):
-    """ogy-pmla: Each command checks cold input and receives every derived mutation."""
     checker = cli_check.run_checks
     calls = []
 
@@ -157,7 +150,8 @@ def test_frozen_readers_check_every_cold_command(monkeypatch, tmp_path):
     loader = verb_run.load
 
     def private_load(path, **kwargs):
-        assert path == root and path != source
+        assert path == root
+        assert path != source
         return loader(path, **kwargs)
 
     monkeypatch.setattr(verb_run, "load", private_load)
@@ -168,8 +162,10 @@ def test_frozen_readers_check_every_cold_command(monkeypatch, tmp_path):
     expected = cli_check.run_checks(first)
     assert cli_check.run_checks(second) == expected
     assert len(calls) == 2
-    assert first.effective_view is not None and second.effective_view is not None
-    assert first.answer_source is not None and second.answer_source is not None
+    assert first.effective_view is not None
+    assert second.effective_view is not None
+    assert first.answer_source is not None
+    assert second.answer_source is not None
     cli_check.run_checks(first)
     assert len(calls) == 3
     first.entries = {key: value for key, value in first.entries.items() if key.startswith("flow/")}
@@ -181,7 +177,6 @@ def test_frozen_readers_check_every_cold_command(monkeypatch, tmp_path):
 
 
 def test_frozen_cli_detects_checker_mutation_after_findings(git_repo, monkeypatch, capsys):
-    """ogy-pmla: Readiness sees checker side effects even when findings are unchanged."""
     checker = cli_check.run_checks
     calls = []
 
@@ -199,7 +194,6 @@ def test_frozen_cli_detects_checker_mutation_after_findings(git_repo, monkeypatc
 
 @pytest.mark.parametrize("mutation", ["delete", "directory", "symlink", "replace-directory"])
 def test_frozen_cli_detects_checker_deleting_flow_on_disk(git_repo, monkeypatch, capsys, mutation):
-    """ogy-fslp: Shared loading must not hide a checker deleting working-copy input."""
     checker = cli_check.run_checks
     deleted = []
 
@@ -240,7 +234,6 @@ def test_frozen_cli_detects_checker_deleting_flow_on_disk(git_repo, monkeypatch,
 @pytest.mark.parametrize("revision", [".", "HEAD"])
 @pytest.mark.parametrize("command", [["check"], ["show", "area/constitution"], ["put", "--preview"]])
 def test_repository_selection_from_unrelated_cwd(selected_repo, tmp_path, monkeypatch, capsys, *, before, revision, command):
-    """Given an unrelated cwd, every reader accepts --repo on either side of its command."""
     repo, sha = selected_repo
     elsewhere = tmp_path / "elsewhere"
     elsewhere.mkdir()
@@ -260,7 +253,6 @@ def test_repository_selection_from_unrelated_cwd(selected_repo, tmp_path, monkey
     "directory", [*FIXTURES, *sorted((PROJECT / "tests/fixtures/v3/gap-decisions").glob("*.yml")), T1], ids=lambda path: path.name
 )
 def test_repository_selection_preserves_fixture_bytes(directory, tmp_path, monkeypatch, capsys):
-    """Given every frozen fixture, explicit selection preserves check/readiness bytes and exits."""
     init_repo(tmp_path)
     directory = copy_frozen_fixture(directory, tmp_path / "fixture")
     snapshot = load(directory)
@@ -277,7 +269,6 @@ def test_repository_selection_preserves_fixture_bytes(directory, tmp_path, monke
 
 
 def test_explicit_repository_resolves_symlink_and_uses_nested_repository(selected_repo, tmp_path, monkeypatch, capsys):
-    """Given a link to a nested repository, resolve it explicitly and read that repository's commit."""
     outer, _ = selected_repo
     nested = outer / "nested"
     nested.mkdir()
@@ -296,7 +287,6 @@ def test_explicit_repository_resolves_symlink_and_uses_nested_repository(selecte
 
 
 def test_selected_revision_ignores_checkout_symlink_target(selected_repo, tmp_path, monkeypatch, capsys):
-    """Given checkout entries redirected outside, --rev reads the selected repository's saved blobs."""
     repo, sha = selected_repo
     saved = repo / "entries"
     saved.rename(repo / "saved-entries")
@@ -318,7 +308,6 @@ def test_selected_revision_ignores_checkout_symlink_target(selected_repo, tmp_pa
 
 @pytest.mark.parametrize("kind", ["missing", "file", "non-repository"])
 def test_invalid_repository_is_refused(tmp_path, monkeypatch, capsys, kind):
-    """Given a missing path, file or non-repository, refuse clearly with the integrity exit."""
     target = tmp_path / kind
     if kind == "file":
         target.write_text("Not a directory.\n")
@@ -327,12 +316,12 @@ def test_invalid_repository_is_refused(tmp_path, monkeypatch, capsys, kind):
     monkeypatch.chdir(tmp_path)
     assert run(["check", ".", "--repo", str(target)]) == 3
     output = capsys.readouterr().err
-    assert "repository unavailable:" in output and str(target) in output
+    assert "repository unavailable:" in output
+    assert str(target) in output
 
 
 @pytest.mark.parametrize("command", [["check"], ["show", "area/constitution"], ["put"]])
 def test_repository_flag_help_and_strict_parsing(command, capsys):
-    """Given each command, help exposes --repo and unknown flags still fail argument parsing."""
     assert run([*command, "--help"]) == 0
     assert "--repo" in capsys.readouterr().out
     assert run([*(command or ["check"]), ".", "--preview", "--file", "batch.json", "--nonexistent"]) == 2
@@ -340,7 +329,6 @@ def test_repository_flag_help_and_strict_parsing(command, capsys):
 
 
 def test_frozen_t1_counts_are_unchanged(tmp_path):
-    """Given explicit repository selection, frozen T1 keeps all six built acceptance counts."""
     init_repo(tmp_path)
     counts = Counter(finding.check for finding in check(load(Path(), repository=copy_frozen_fixture(T1, tmp_path / "fixture"))))
     assert {key: counts[key] for key in ("C4a", "C4b", "C5d", "C5f", "C6a", "C8a")} == {
@@ -356,7 +344,6 @@ def test_frozen_t1_counts_are_unchanged(tmp_path):
 @pytest.mark.parametrize("revision", [".", "HEAD"])
 @pytest.mark.parametrize("spelling", ["absolute", "parent"])
 def test_selected_repository_refuses_outside_target(selected_repo, tmp_path, capsys, revision, spelling):
-    """ogy-ciho: An absolute or parent escape cannot select an outside snapshot."""
     repo, _ = selected_repo
     outside = tmp_path.with_name(tmp_path.name + "-outside")
     copytree(PROJECT / "tests/fixtures/v3/pet-shop/entries", outside)
@@ -368,7 +355,6 @@ def test_selected_repository_refuses_outside_target(selected_repo, tmp_path, cap
 @pytest.mark.parametrize("explicit", [False, True])
 @pytest.mark.parametrize("target", ["directory", "yaml", "base"])
 def test_working_snapshot_refuses_external_symlinks(selected_repo, tmp_path, monkeypatch, capsys, *, explicit, target):
-    """ogy-ciho: No working snapshot reads linked directories, entries or context outside its repository."""
     repo, _ = selected_repo
     outside = tmp_path.with_name(tmp_path.name + "-outside")
     copytree(PROJECT / "tests/fixtures/v3/pet-shop/entries", outside)
@@ -390,22 +376,21 @@ def test_working_snapshot_refuses_external_symlinks(selected_repo, tmp_path, mon
 
 
 def main_working_files(root, revision, snapshot, *, bootstrap=False):
-    """Frozen origin/main working-copy rules: rglob selection, then read every selected path."""
-    assert revision == "." and not bootstrap
+    assert revision == "."
+    assert not bootstrap
     base = root.parent / "base.yml"
     paths = set(root.rglob("*.yml"))
     if base.exists():
         paths.add(base)
     files = {path: path.read_bytes() for path in paths}
     snapshot.context = read_context(files.pop(base, None), revision)
-    snapshot.stray_files = stray_files(root, root.parent)  # what the base holds beside entries is not a selection rule: the real reader's
+    snapshot.stray_files = stray_files(root, root.parent)
     return files
 
 
 @pytest.mark.parametrize("explicit", [False, True])
 @pytest.mark.parametrize("oddity", ["ordinary", "yaml-directory", "yaml-directory-link", "hidden-yaml", "nested-yaml", "external-yaml"])
 def test_working_walk_matches_main_selection(git_repo, tmp_path, monkeypatch, capsys, *, explicit, oddity):
-    """ogy-ciho: Given odd paths, preserve main's selection and exits except for external YAML containment."""
     entries = git_repo / "entries"
     area = entries / "area"
     area.mkdir(parents=True)
@@ -474,7 +459,6 @@ def test_working_walk_matches_main_selection(git_repo, tmp_path, monkeypatch, ca
     ],
 )
 def test_without_repository_argument_parsing_matches_main(argv, expected, monkeypatch, git_repo):
-    """ogy-ciho: Missing directories and extra arguments are usage errors; the shared flags stand before or after the command."""
     root = copytree(PROJECT / "tests/fixtures/v3/pet-shop/entries", git_repo / "entries")
     commit(git_repo, "argument parsing fixture")
     monkeypatch.chdir(root)
@@ -483,7 +467,6 @@ def test_without_repository_argument_parsing_matches_main(argv, expected, monkey
 
 @pytest.mark.parametrize("revision", [".", "HEAD"])
 def test_bare_repository_is_refused(selected_repo, tmp_path, capsys, revision):
-    """ogy-ciho: --repo requires a work tree, including for historical reads."""
     repo, _ = selected_repo
     bare = tmp_path.with_name(tmp_path.name + "-bare.git")
     run_git(tmp_path, "clone", "--bare", str(repo), str(bare), ambient=os.environ)

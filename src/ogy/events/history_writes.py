@@ -1,5 +1,3 @@
-"""One change is one event's effect on one field of one entry. This is what each event wrote, a resolve's choices included."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -16,7 +14,7 @@ if TYPE_CHECKING:
 
     from ogy.entries.model import Record
 
-CARD: Path = ("#answer",)  # the answer a decision holds: no entry content, one field all the same
+CARD: Path = ("#answer",)
 OPTIONS: Path = ("options",)
 
 
@@ -24,11 +22,11 @@ class Write(NamedTuple):
     event: str
     path: Path
     value: Value
-    changed: bool = True  # an answer that confirms a value holds it without altering it
-    originals: tuple[str, ...] = ()  # the events that wrote the value: a resolve restates those its choice kept
-    needs: str = ""  # the option an answer chose: its decision must go on offering it
-    settlement: tuple[str, ...] = ()  # what a resolve set aside here: two that agree are no clash
-    twin: Callable[[str], bool] | None = None  # of an answer's write: whether another event is that answer given again
+    changed: bool = True
+    originals: tuple[str, ...] = ()
+    needs: str = ""
+    settlement: tuple[str, ...] = ()
+    twin: Callable[[str], bool] | None = None
 
 
 @dataclass
@@ -36,13 +34,12 @@ class Ledger:
     """The retained history as the merge rules read it."""
 
     events: Mapping[str, Record]
-    ancestors: Mapping[str, frozenset[str]]  # each event with everything it follows
-    images: Callable[[str, str], Value]  # (entry address, fingerprint) -> that version
-    held: Callable[..., dict[Path, Value]]  # (answer event, address) -> the fields its option holds there
+    ancestors: Mapping[str, frozenset[str]]
+    images: Callable[[str, str], Value]
+    held: Callable[..., dict[Path, Value]]
     memo: dict[object, object] = field(default_factory=dict)
 
     def named(self, target: str) -> Mapping[str, Record]:
-        """The events whose `before` names `target`, in the history's order, indexed in one pass for every target."""
         found = cast("dict[str, dict[str, Record]] | None", self.memo.get("named"))
         if found is None:
             index: dict[str, dict[str, Record]] = {}
@@ -57,11 +54,10 @@ class Ledger:
         return self.images(target, ref) if isinstance(ref, str) else Unresolved.MISSING
 
     def twins(self, first: str, other: str) -> bool:
-        """`same_answer.twins` of two stored events."""
         found = self.memo.get(("twins", first, other))
         if found is None:
             both = all(self.events[key].text("operation") == "answer" for key in (first, other))
-            found = self.memo[("twins", first, other)] = both and twins(first, other, self.events, self.ancestors, self.read)
+            found = self.memo["twins", first, other] = both and twins(first, other, self.events, self.ancestors, self.read)
         return cast("bool", found)
 
     def read(self, address: str, ref: str) -> dict[str, Value]:
@@ -69,7 +65,6 @@ class Ledger:
 
 
 def assigned(value: Value, path: Path, new: Value) -> Value:
-    """`value` with `path` holding `new`; a missing `new` takes the field away."""
     if not path:
         return new
     head, rest = path[0], path[1:]
@@ -79,7 +74,7 @@ def assigned(value: Value, path: Path, new: Value) -> Value:
         value = {}
     child = assigned(value.get(head, Unresolved.MISSING), rest, new)
     result = dict(value)
-    if is_missing(child) or (is_missing(new) and child == {}):  # the last member taken away takes its mapping along
+    if is_missing(child) or (is_missing(new) and child == {}):
         result.pop(head, None)
     else:
         result[head] = child
@@ -92,12 +87,10 @@ def related(left: Path, right: Path) -> bool:
 
 
 def lifted(path: Path, before: Value) -> Path:
-    """The topmost mapping `path` sits in that `before` did not have: what an addition as a whole put there."""
     return next((path[:size] for size in range(1, len(path)) if is_missing(at(before, path[:size]))), path)
 
 
 def reduced(changes: Mapping[Path, Value]) -> dict[Path, Value]:
-    """The changed fields without the mappings around them: a removed or replaced mapping is one field, an added one its members."""
     result = {}
     for path, value in changes.items():
         above = [changes[path[:size]] for size in range(len(path)) if path[:size] in changes]
@@ -110,7 +103,6 @@ def reduced(changes: Mapping[Path, Value]) -> dict[Path, Value]:
 
 
 def in_chain(event: Record, target: str) -> bool:
-    """Whether this event is part of the entry's content: it holds a base there, or it changed it."""
     before, after = event.child("before").value(target), event.child("after").value(target)
     return target in event.child("base").data or before != after
 
@@ -120,15 +112,11 @@ def option_ids(value: Value) -> set[str]:
 
 
 def removes(write: Write) -> bool:
-    """Whether the write took the whole entry away."""
     return not write.path and is_missing(write.value)
 
 
 def overlap(left: Write, right: Write) -> bool:
-    """Whether two changes made apart are one question to the owner."""
     if not (left.path and right.path) and not (left.needs or right.needs):
-        # A creation or a removal is about everything in the entry, so all that was said of it apart is at odds with it: an answer
-        # to it only with a removal. Two removals agree.
         if CARD in (left.path, right.path):
             return removes(left) or removes(right)
         return not (removes(left) and removes(right))
@@ -137,7 +125,6 @@ def overlap(left: Write, right: Write) -> bool:
             return not other.needs and other.path == OPTIONS and held.needs not in option_ids(other.value)
     if (left.path == CARD) != (right.path == CARD):
         return False
-    # A settlement that chose a whole part chose everything inside it: the part is written back over a change it did not see.
     for held, other in ((left, right), (right, left)):
         if held.settlement and isinstance(held.value, dict) and other.path[: len(held.path)] == held.path:
             return True
@@ -145,7 +132,6 @@ def overlap(left: Write, right: Write) -> bool:
 
 
 def agreed(left: Write, right: Write) -> bool:
-    """Whether two changes made apart are one: settlements that chose alike, or one answer given twice."""
     if left.twin and right.twin:
         return same_literal(left.value, right.value) and left.twin(right.event)
     return bool(left.settlement and right.settlement) and same_literal(left.value, right.value) and left.settlement == right.settlement
@@ -156,7 +142,6 @@ def is_answer(event: Record) -> bool:
 
 
 def legacy(event: Record) -> bool:
-    """A resolve stored before the choices: it kept one line, and set every change of the other events aside."""
     return "keep" in event.child("resolve").data
 
 
@@ -177,7 +162,6 @@ def option_value(option: Record) -> Value:
 
 
 def assignments(ledger: Ledger, key: str, target: str) -> list[tuple[Path, Value]]:
-    """What a resolve wrote on `target`."""
     event = ledger.events[key]
     if not legacy(event):
         return [
@@ -223,10 +207,9 @@ def resolve_writes(ledger: Ledger, key: str, target: str) -> list[Write]:
 
 
 def event_writes(ledger: Ledger, key: str, target: str) -> list[Write]:
-    """Every field of `target` this event wrote, confirmed or chose."""
     found = ledger.memo.get((key, target))
     if found is None:
-        found = ledger.memo[(key, target)] = read_writes(ledger, key, target)
+        found = ledger.memo[key, target] = read_writes(ledger, key, target)
     return cast("list[Write]", found)
 
 
@@ -238,13 +221,11 @@ def read_writes(ledger: Ledger, key: str, target: str) -> list[Write]:
         return []
     answer = is_answer(event)
     twin = partial(ledger.twins, key) if event.text("operation") == "answer" else None
-    # A pending answer holds nothing yet, but it is what the owner said to the card: apart from another answer, the owner picks.
     deciding = event.text("operation") == "answer" and event.child("choice").text("decision") == target
     result = [Write(key, CARD, card_value(event), originals=(key,), twin=twin)] if deciding else []
     changes: dict[Path, Value] = {}
     if in_chain(event, target):
         before, after = ledger.version(key, target, "before"), ledger.version(key, target, "after")
-        # A creation is one change of the whole entry, as a removal is: two entries born apart are no sum of their fields.
         changes = {(): after} if is_missing(before) and not is_missing(after) else reduced(changed_values(before, after))
         result += [Write(key, path, value, originals=(key,), twin=twin) for path, value in sorted(changes.items())]
         if answer:
@@ -262,7 +243,6 @@ def read_writes(ledger: Ledger, key: str, target: str) -> list[Write]:
 
 
 def restated(ledger: Ledger, writes: list[Write]) -> list[Write]:
-    """A confirmation of a value an earlier event changed carries that change: against what was made apart it counts as one."""
     changes = [write for write in writes if write.changed]
     return [
         write._replace(changed=True)
@@ -277,7 +257,6 @@ def restated(ledger: Ledger, writes: list[Write]) -> list[Write]:
 
 
 def covered(ledger: Ledger, write: Write, writes: Collection[Write]) -> bool:
-    """Whether a later event wrote over the whole field."""
     return any(
         other.event != write.event
         and write.event in ledger.ancestors[other.event]

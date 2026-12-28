@@ -1,5 +1,3 @@
-"""Stored history never changes; a move event names the entry's new address and every reader sees the old address as the new one."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -10,11 +8,10 @@ from ogy.entries.model import Record, Value, literal_data, record_data, same_lit
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-UNTOUCHED = frozenset({"from", "binding"})  # the moved-from address and the seal stay as written; validation reads the stored form
+UNTOUCHED = frozenset({"from", "binding"})
 
 
 def move_aliases(events: Mapping[str, Record]) -> dict[str, str]:
-    """Old address -> where it ended up, composed across later moves; empty when nothing was ever moved."""
     direct = {event.text("from"): next(iter(event.child("before").data)) for event in events.values() if event.text("operation") == "move"}
     final: dict[str, str] = {}
     for origin, first in direct.items():
@@ -27,12 +24,10 @@ def move_aliases(events: Mapping[str, Record]) -> dict[str, str]:
 
 
 def rewritten_content(events: Mapping[str, Record]) -> dict[str, str]:
-    """Fingerprints of entry contents a move or a withdrawal rewrote (renamed entries, citers, a question freed of a rule), old -> new."""
     return chained({old: str(new) for event in events.values() for old, new in event.child("content").data.items()})
 
 
 def chained(direct: Mapping[str, str]) -> dict[str, str]:
-    """Each fingerprint mapped to where its chain ends: a form rewritten again by a later withdrawal leads on to the last one."""
     final: dict[str, str] = {}
     for old, first in direct.items():
         seen, end = {old}, first
@@ -44,7 +39,6 @@ def chained(direct: Mapping[str, str]) -> dict[str, str]:
 
 
 def withdrawn_with_content(events: Mapping[str, Record]) -> frozenset[str]:
-    """Addresses a withdrawal that names its question took out: the answer to that question carries on without them."""
     return frozenset(
         address
         for event in events.values()
@@ -67,7 +61,6 @@ def follow_mapping(value: dict[str, Value], aliases: Mapping[str, str]) -> dict[
 
 
 def follow(value: Value, aliases: Mapping[str, str]) -> Value:
-    """The same data with every exact citation of an old address (a key, a value, or an id beside its kind) renamed."""
     if isinstance(value, str):
         return moved_address(value, aliases)
     if isinstance(value, list):
@@ -76,8 +69,6 @@ def follow(value: Value, aliases: Mapping[str, str]) -> Value:
 
 
 def followed_entries(entries: Mapping[str, Record], events: Mapping[str, Record]) -> dict[str, Record]:
-    """Each live entry that still cites a renamed one by its old id, read with the new id: one branch wrote the citation while
-    another renamed, and a clean merge keeps both. The file stays as written until the entry is next saved."""
     aliases = {old: new for old, new in move_aliases(events).items() if old not in entries and new in entries}
     found: dict[str, Record] = {}
     for address, entry in entries.items() if aliases else ():
@@ -112,15 +103,12 @@ def followed_event(data: dict[str, Value], aliases: Mapping[str, str], keys: Map
     if isinstance(members, dict):
         resorted: dict[str, Value] = {}
         for area, decisions in members.items():
-            resorted[area] = (
-                [*sorted({str(item) for item in decisions})] if isinstance(decisions, list) else decisions
-            )  # kept sorted and unique
+            resorted[area] = [*sorted({str(item) for item in decisions})] if isinstance(decisions, list) else decisions
         moved["area_members"] = resorted
     return moved
 
 
 def rebased(event: dict[str, Value], rewritten: Mapping[str, str], content: Mapping[str, Record]) -> dict[str, Value]:
-    """The event with each independent base that a withdrawal rewrote read in its new form (when that form is retained)."""
     bases = event.get("base")
     if not isinstance(bases, dict):
         return event
@@ -132,14 +120,13 @@ def rebased(event: dict[str, Value], rewritten: Mapping[str, str], content: Mapp
 
 
 def followed(events: Mapping[str, Record], content: Mapping[str, Record]) -> tuple[Mapping[str, Record], Mapping[str, Record]]:
-    """The history as readers see it: the stored one, with moves applied. Identical objects when there is no move."""
     aliases = move_aliases(events)
     if not aliases and not rewritten_content(events):
         return events, content
     seen_content, keys = followed_content(content, aliases)
     rewritten = rewritten_content(events)
     keys = chained({**rewritten, **keys})
-    seen_content = {key: entry for key, entry in seen_content.items() if key not in keys or key in keys.values()}  # cite the new form
+    seen_content = {key: entry for key, entry in seen_content.items() if key not in keys or key in keys.values()}
     seen_events = {}
     for key, event in events.items():
         data = record_data(event)

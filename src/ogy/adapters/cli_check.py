@@ -1,5 +1,3 @@
-"""The v3 check verb: built checks and scoped readiness."""
-
 from __future__ import annotations
 
 from typing import Annotated
@@ -28,7 +26,6 @@ NAME = "check"
 
 
 def backlog_of(snapshot: Snapshot, since: str) -> frozenset[Finding]:
-    """The findings of the same base at revision `since`, computed by the same program."""
     if snapshot.storage_root is None:
         raise refusal(2, f"--since {since}: this base has no directory to read at that revision\n")
     try:
@@ -68,9 +65,8 @@ def body(out: Out, snapshot: Snapshot, ready: str | None, since: str | None = No
         out.write(line)
     if since:
         out.write(f"backlog since {since}: {backlog} older findings (not shown)\n")
-    with snapshot.trusted_index() as indexed:  # only reads from here: review's comparison projects every answered card (ogy-e9kc)
+    with snapshot.trusted_index() as indexed:
         out.write(computed_work(indexed, findings, changed_cards(indexed)).render(indexed))
-    # A clash nobody settled: it fails the commit hook and the gate (both run plain check), backlog or not.
     return 1 if snapshot.forks or (since and any(finding.variant.blocking for finding in findings)) else 0
 
 

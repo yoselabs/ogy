@@ -1,5 +1,3 @@
-"""Operation-specific durable event shapes; decoding establishes no assent."""
-
 from __future__ import annotations
 
 from datetime import UTC, datetime
@@ -26,8 +24,6 @@ DEFAULTS: dict[str, Value] = {"condition": "effective", "supersedes": []}
 
 
 def new_event(data: dict[str, Value], *, at: str | None = None) -> tuple[str, Record]:
-    """Issue content-independent identity and time; interaction adapters supply attribution. `at` (an instant with a timezone) is
-    for an event that records something said earlier, as the converter does with a v1 answer; it is sealed into the binding."""
     identity = uuid4().hex
     data = {**data, "at": datetime.now(UTC).isoformat() if at is None else at}
     if data.get("operation") in {"answer", "resolve"}:
@@ -36,12 +32,6 @@ def new_event(data: dict[str, Value], *, at: str | None = None) -> tuple[str, Re
 
 
 def answer_binding(identity: str, data: dict[str, Value]) -> str:
-    """Bind identity and every completed durable member except the seal itself.
-
-    There is deliberately no effect-field allowlist: future event members are bound
-    automatically. Defaults match decoding. This is integrity, not speaker authentication
-    or a retained-display decoder (C15/C16); wholesale resealing remains outside trust.
-    """
     try:
         return fingerprint([identity, literal_data({**DEFAULTS, **{key: value for key, value in data.items() if key != "binding"}})])
     except TypeError as error:
@@ -50,7 +40,6 @@ def answer_binding(identity: str, data: dict[str, Value]) -> str:
 
 
 def seal_answer(identity: str, data: dict[str, Value]) -> dict[str, Value]:
-    """Seal only at the writer boundary, after all answer-time members are known."""
     completed = cast("dict[str, Value]", literal_data(data))
     return {**completed, "binding": answer_binding(identity, completed)}
 
@@ -144,7 +133,7 @@ def read_base(value: dict[str, Value], before: dict[str, Value]) -> None:
             continue
         key, target = edge["event"], edge["target"]
         require(isinstance(key, str) and event_key(key), "invalid followed event id")
-        based = target in bases or value.get("operation") == "resolve"  # a resolve also orders the unbased decision it settles
+        based = target in bases or value.get("operation") == "resolve"
         require(isinstance(target, str) and target in before and based, "followed target must be touched and based")
         require(isinstance(target, str) and (key, target) not in targets, "duplicate follows edge")
         if isinstance(target, str):
@@ -152,8 +141,6 @@ def read_base(value: dict[str, Value], before: dict[str, Value]) -> None:
 
 
 def read_resolve(identity: str, data: dict[str, Value]) -> None:
-    """A resolve records each question of a clash, what was shown and what was chosen; only the owner makes it, sealed like an
-    answer. An older one names the line it kept instead."""
     require(nonempty(data.get("said")), "resolve requires the owner's paraphrase in said")
     require(data["by"] == "owner", "only the owner resolves a history fork")
     require(data.get("binding") == answer_binding(identity, data), "resolve binding mismatch: completed event differs from its fingerprint")
@@ -224,7 +211,6 @@ def read_kept_line(data: dict[str, Value], claim: dict[str, Value], before: dict
 
 
 def read_move(value: dict[str, Value], before: dict[str, Value], after: dict[str, Value]) -> None:
-    """A move names the entry's new address, once, and the old address it came from; its content is the same on both sides."""
     target = next(iter(before), "")
     origin = value.get("from")
     require(len(before) == 1 and isinstance(before[target], str) and before == after, "a move names one entry, unchanged by the move")
@@ -269,7 +255,7 @@ def read_event(identity: str, value: Value) -> Record:
     before, after = references(value["before"]), references(value["after"])
     require(bool(before) and before.keys() == after.keys(), "before and after must name the same nonempty target set")
     pending = operation == "answer" and value.get("condition") == "pending"
-    require(  # an answer may: what it already removed stays absent (checked with the history)
+    require(
         operation in {"answer", "resolve"} or all(before[key] is not None or after[key] is not None for key in before),
         "an event cannot reference absence on both sides",
     )
@@ -281,7 +267,7 @@ def read_event(identity: str, value: Value) -> Record:
     read_base(value, before)
     if operation == "answer":
         read_answer(identity, value)
-    if "until" in value:  # after the seal is checked: an edited condition is reported as tampering
+    if "until" in value:
         read_until(value["until"], pending=pending)
     if operation in {"remove", "convert"}:
         require(nonempty(value.get("reason")), "removal or conversion requires reason")

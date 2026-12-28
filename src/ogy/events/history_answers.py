@@ -1,5 +1,3 @@
-"""Decode reviewed answer content; assignments alone owns effective projection."""
-
 from __future__ import annotations
 
 from typing import cast
@@ -11,7 +9,6 @@ lazy from ogy.events.history import History
 
 
 def reviewed_answers(history: History, entries: dict[str, Record]) -> tuple[EffectiveAnswer, ...]:
-    """Select from the immutable pre-choice decision, never its current options."""
     answers = []
     for key, event in history.events.items():
         if event.text("operation") != "answer" or key in history.set_aside:
@@ -42,14 +39,13 @@ def reviewed_answers(history: History, entries: dict[str, Record]) -> tuple[Effe
 
 
 def validate_effects(history: History, event: Record, option: Record, entries: dict[str, Record]) -> None:
-    """Recorded results must already satisfy every named sparse effect."""
     effects = thaw_value(option.sets())
     before, after = references(event.value("before")), references(event.value("after"))
     for target, patch in effects.items() if isinstance(effects, dict) else ():
         require(target in after, f"answer effect target missing from transition: {target}")
         ref = after[target]
         if ref is None and before.get(target) is None and isinstance(patch, dict):
-            continue  # removed earlier, it stays out: the history check holds that something removed it
+            continue
         if patch is None:
             require(ref is None, f"answer effect contradicts recorded removal: {target}")
         else:
@@ -62,7 +58,6 @@ def validate_effects(history: History, event: Record, option: Record, entries: d
 
 
 def require_only_set_changes(history: History, event: Record, effects: object, after: dict[str, Value], entries: dict[str, Record]) -> None:
-    """An answer changes what its option sets, its own decision and what it supersedes; nothing else (answer-after-matches-its-sets)."""
     before = references(event.value("before"))
     sets = effects if isinstance(effects, dict) else {}
     supersedes = event.records("supersedes")
@@ -70,7 +65,7 @@ def require_only_set_changes(history: History, event: Record, effects: object, a
     freed = history.freed()
     for target in sorted({*before, *after}):
         if (target not in entries or target in freed) and target not in sets:
-            continue  # a set rule withdrawn later left the option's sets; the history keeps what the answer then changed
+            continue
         changed = before.get(target) != after.get(target)
         require(not changed or target in allowed, f"answer changes more than its option sets: {target}")
         patch, was, now = sets.get(target), before.get(target), after.get(target)

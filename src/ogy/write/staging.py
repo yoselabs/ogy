@@ -1,7 +1,3 @@
-"""The one place ogy changes Git's index, and only for files it wrote. A write stages them while Git holds a conflict (a merge,
-rebase, cherry-pick or revert that stopped, or any unmerged file), so that only the commit is left and an abort takes the write
-away. Otherwise the person adds them. Whether staging can work is asked before anything is written."""
-
 from __future__ import annotations
 
 import os
@@ -32,13 +28,11 @@ def refuse(reason: str) -> NoReturn:
 
 
 def holds_a_conflict(repository: Path) -> tuple[bool, str | None]:
-    """Whether this write is staged, and the operation that stopped, when one did."""
     stopped = stopped_operation(repository)
     return stopped is not None or bool(unmerged_paths(repository)), stopped
 
 
 def git_holds_a_conflict(root: Path) -> bool:
-    """Asked before writing: a settlement that empties the unmerged list still has to say what is left."""
     try:
         repository = containing_repository(root)
         return repository is not None and holds_a_conflict(repository)[0]
@@ -47,7 +41,6 @@ def git_holds_a_conflict(root: Path) -> bool:
 
 
 def index_for(root: Path, paths: Sequence[Path]) -> Path | None:
-    """The repository to stage `paths` in once written, or none when this write stages nothing."""
     try:
         repository = containing_repository(root)
         if repository is None:
@@ -72,7 +65,6 @@ def index_for(root: Path, paths: Sequence[Path]) -> Path | None:
 
 
 def stage(repository: Path, paths: Sequence[Path]) -> None:
-    """Stage exactly these files; a refusal by Git is a refusal of the whole write."""
     worktree = RealRepo(repository, ambient=os.environ).worktree(repository)
     try:
         worktree.stage([path.relative_to(repository).as_posix() for path in paths])
@@ -82,7 +74,6 @@ def stage(repository: Path, paths: Sequence[Path]) -> None:
 
 
 def left_in_git(root: Path) -> str:
-    """The closing line after a staged settlement: what the person still does in Git."""
     try:
         repository = containing_repository(root)
         if repository is None:
@@ -93,7 +84,6 @@ def left_in_git(root: Path) -> str:
     except (OSError, ValueError, GitError) as error:
         return f"Next: see git status, as Git could not be asked what is left ({error}); then ogy review."
     if left and all("/history/content/" in path for path in left):
-        # Each reads as it is (both sides hold the same content), or the base would not have opened.
         files = " ".join(left)
         return f"Next: git checkout --ours -- {files}; git add {files}; then {command}, then ogy review."
     if left:

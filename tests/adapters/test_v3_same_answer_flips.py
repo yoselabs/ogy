@@ -1,6 +1,3 @@
-"""An answer counts once, unasked, only where each side gave the card exactly one answer; a side that went back and forth is
-asked about, and which event id sorts first never changes that (decision/same-answer-twice)."""
-
 from __future__ import annotations
 
 from itertools import count
@@ -30,7 +27,6 @@ FLIPS = {"back-once": (BACK, ONCE), "back-back": (BACK, BACK), "left-left": (LEF
 
 @pytest.fixture(params=["alices-ids-first", "bobs-ids-first"])
 def ids(request, monkeypatch):
-    """Sets whose events are being written, so that one person's event ids all sort before the other's."""
     number = count()
     lead = ["5"]
     monkeypatch.setattr(history_events, "uuid4", lambda: SimpleNamespace(hex=f"{lead[0]}{next(number):031x}"))
@@ -57,13 +53,13 @@ def apart(shop, capsys, ids, made: str, sides: tuple[tuple[str, ...], tuple[str,
     merge(shop, "bob", "alice")
     events = load(shop / "entries").history.events
     led = {name: {key[0] for key, event in events.items() if f"{name} " in str(event.data)} for name in ("Alice", "Bob")}
-    assert led == {name: {start} for name, start in leads.items()}  # the forced ids do take
+    assert led == {name: {start} for name, start in leads.items()}
 
 
 def check(shop, capsys) -> int:
     capsys.readouterr()
     code = run(["check", str(shop / "entries")])
-    assert code in {0, 1}, capsys.readouterr()  # a merge ogy takes never leaves a base that fails to open
+    assert code in {0, 1}, capsys.readouterr()
     return code
 
 
@@ -86,4 +82,4 @@ def test_one_answer_from_each_side_counts_once_and_later_answers_are_taken(shop,
 def test_a_side_that_went_back_and_forth_is_asked(shop, capsys, ids, made, flips):
     apart(shop, capsys, ids, made, FLIPS[flips])
     assert check(shop, capsys) == 1
-    assert every_path_settles(shop, capsys) > 1  # every offered choice is taken, and `check` is green after it
+    assert every_path_settles(shop, capsys) > 1

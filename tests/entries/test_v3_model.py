@@ -1,5 +1,3 @@
-"""Literal identity and unresolved values (ogy-oxop, ogy-oh0h)."""
-
 import ast
 from pathlib import Path
 from types import MappingProxyType
@@ -33,13 +31,11 @@ from ogy.write.writer import save_batch
 
 
 def test_raw_marker_parser_does_not_reinterpret_parsed_values():
-    """Round 4: Keep main's distinction between raw marker syntax and an already parsed FillValue."""
     assert fill_marker({"fill": "days"}) == FillValue("days")
     assert fill_marker(FillValue("days")) is None
 
 
 def test_only_effective_builder_and_parser_read_raw_decision_choices() -> None:
-    """ogy-ss29 D1: Consumers use the effective view; candidate inspection has one boundary."""
     violations = []
     for path in Path("src/ogy").rglob("*.py"):
         if path.name in {"assignments.py", "model.py", "records.py", "candidates.py"}:
@@ -64,7 +60,6 @@ def test_only_effective_builder_and_parser_read_raw_decision_choices() -> None:
 
 @pytest.mark.parametrize("key", ["options", "sets"])
 def test_generic_readers_cannot_expose_decision_fields_even_with_variable_keys(key):
-    """ogy-kq1l: Given a key held in a variable, only typed accessors expose decision content."""
     record = Record({"options": [{"id": "one"}], "answer": {"chose": "one"}, "sets": {"parameter/hold": None}})
     assert key not in record.data
     with pytest.raises(KeyError):
@@ -81,7 +76,6 @@ def test_generic_readers_cannot_expose_decision_fields_even_with_variable_keys(k
 @pytest.mark.parametrize("key", ["options", "sets"])
 @pytest.mark.parametrize("reader", ["data", "value"])
 def test_variable_key_guard_rejects_raw_representation_mutations(key, reader, monkeypatch):
-    """The structural guard fails if either generic entry path exposes stored decision content."""
     if reader == "data":
         monkeypatch.setattr(Record, "data", property(record_data))
     else:
@@ -97,7 +91,6 @@ def test_sets_accessor_preserves_typed_whole_value(value):
 
 
 def test_decision_views_freeze_nested_effects_and_detach_metadata():
-    """ogy-kq1l: Every collection exposed by a choice is frozen or detached from its record."""
     data: dict[str, Value] = {
         "options": [
             {
@@ -135,7 +128,6 @@ def test_decision_views_freeze_nested_effects_and_detach_metadata():
 
 
 def test_only_parser_compares_raw_unknown() -> None:
-    """ogy-iyeb: All v3 consumers use typed values, including prose and collections."""
     violations = []
     for path in Path("src/ogy").rglob("*.py"):
         if path.name == "model.py":
@@ -153,7 +145,6 @@ def test_only_parser_compares_raw_unknown() -> None:
 
 
 def test_only_values_classifies_known_values() -> None:
-    """ogy-z5gn: Consumers cannot independently classify unknown or fill sentinels."""
     violations = []
     for path in Path("src/ogy").rglob("*.py"):
         if path.name == "values.py":
@@ -161,9 +152,9 @@ def test_only_values_classifies_known_values() -> None:
         tree = ast.parse(path.read_text())
         syntax = {"literal_data", "parse_fields", "validate", "validate_field", "scalar_matches"}
         for function in (node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)):
-            if path.name == "model.py" and function.name in syntax:  # Parse, validate and serialize marker syntax.
+            if path.name == "model.py" and function.name in syntax:
                 continue
-            if (path.name, function.name) == ("choices.py", "contains_fill"):  # Detect the C8a exemption, not knownness.
+            if (path.name, function.name) == ("choices.py", "contains_fill"):
                 continue
             for node in ast.walk(function):
                 if not isinstance(node, (ast.Compare, ast.Call)):
@@ -194,7 +185,6 @@ def test_knownness_is_recursive_without_reinterpreting_literals(value: Value, kn
 
 @pytest.mark.parametrize("shape", SHAPES)
 def test_patch_fills_are_admitted_exactly_at_nonidentity_fields(shape: str) -> None:
-    """ogy-z5gn: Every declared patch field admits a fill except id, kind and area."""
     fields = {**COMMON, **SHAPES[shape]} if shape in KINDS else SHAPES[shape]
     required = {"id", "kind", "area"} if shape in KINDS else REQUIRED.get(shape, set())
     defaults: dict[str, Value] = {
@@ -228,7 +218,6 @@ def test_patch_fills_are_admitted_exactly_at_nonidentity_fields(shape: str) -> N
 
 @pytest.mark.parametrize("shape,fields", [("common", COMMON), *SHAPES.items()])
 def test_schema_text_fields_keep_literal_unknown(shape: str, fields: dict[str, str]) -> None:
-    """ogy-iyeb: Every schema text field preserves unknown without a prose-name allowlist."""
     for key, form in fields.items():
         if form not in {"text", "texts"}:
             continue
@@ -251,7 +240,6 @@ def test_schema_text_fields_keep_literal_unknown(shape: str, fields: dict[str, s
     ],
 )
 def test_schema_unresolved_fields_parse_marker(shape: str, key: str, value: Value, expected: Value) -> None:
-    """ogy-iyeb: Reasons, references, parameter values and picks retain typed holes."""
     assert same_literal(Record(parse_fields({key: value}, shape)).value(key), expected)
 
 
@@ -282,7 +270,6 @@ def test_schema_unresolved_fields_parse_marker(shape: str, key: str, value: Valu
     ],
 )
 def test_literal_comparison_preserves_types(left: Value, right: Value, equal: bool) -> None:
-    """Given nested literals, equality preserves every scalar type and list position."""
     assert same_literal(left, right) is equal
     assert same_literal(right, left) is equal
     assert (Record({"value": left}) == Record({"value": right})) is equal
@@ -302,7 +289,6 @@ def test_missing_and_unknown_are_not_strings_or_null() -> None:
 
 @pytest.mark.parametrize("pick", [None, "unknown", True, 1])
 def test_unresolved_or_nontext_pick_never_selects_an_option(pick: Value) -> None:
-    """Given an absent, unresolved or nontext pick, no local option supplies authority."""
     record = Record(
         parse_fields({"proposal": {} if pick is None else {"chose": pick}, "options": [{"id": "unknown"}, {"id": "one"}]}, "decision")
     )
@@ -311,7 +297,6 @@ def test_unresolved_or_nontext_pick_never_selects_an_option(pick: Value) -> None
 
 @pytest.mark.parametrize("count", [1, 2])
 def test_known_pick_requires_one_option(count: int) -> None:
-    """Given a known pick, only one matching option can activate its effects."""
     record = Record({"proposal": {"chose": "one"}, "options": [{"id": "one"}] * count})
     assert len(record.selected()) == (1 if count == 1 else 0)
 
@@ -319,7 +304,6 @@ def test_known_pick_requires_one_option(count: int) -> None:
 @pytest.mark.parametrize("shape,field", [("term", "avoid"), ("parameter", "because"), ("decision", "uses"), ("parameter", "value")])
 @pytest.mark.parametrize("typed", [False, True])
 def test_list_schema_distinguishes_prose_from_semantic_unknowns(shape, field, typed):
-    """ogy-ul5v round 4: A typed unknown is valid only in an unknown-admitting list."""
     data: dict[str, Value] = {"kind": shape, "id": "t", "area": "work", field: [Unresolved.UNKNOWN] if typed else ["unknown"]}
     if shape == "term" and typed:
         with pytest.raises(ValueError, match="expected texts"):
@@ -333,7 +317,6 @@ def test_list_schema_distinguishes_prose_from_semantic_unknowns(shape, field, ty
 
 @pytest.mark.parametrize("effect", [False, True])
 def test_prose_list_unknowns_refuse_before_staging_and_literal_prose_round_trips(tmp_path, monkeypatch, effect):
-    """ogy-ul5v round 4 B1: Prose lists cannot lose typed meaning or change approval findings on reload."""
     values: tuple[Value, ...] = (["unknown"], [Unresolved.UNKNOWN])
     for index, avoid in enumerate(values):
         root = tmp_path / str(index) / "entries"
@@ -358,14 +341,17 @@ def test_prose_list_unknowns_refuse_before_staging_and_literal_prose_round_trips
         batch: Value = {"members": [{"address": address, "create": content}], "inspection": {"absent": [address]}}
         result = preview_batch(source.snapshot, batch)
         if index == 0:
-            assert result.can_save and result.snapshot is not None
+            assert result.can_save
+            assert result.snapshot is not None
             saved = save_batch(root, source, batch)
-            assert saved.can_save and saved.snapshot is not None
+            assert saved.can_save
+            assert saved.snapshot is not None
             assert saved.snapshot.entries == result.snapshot.entries
             assert not [f for f in result.findings if f.check in {"R1", "C10a"}]
             assert not [f for f in check(load(root)) if f.check == "R1"]
         else:
-            assert result.snapshot is None and any(f.check == "R1" for f in result.findings)
+            assert result.snapshot is None
+            assert any(f.check == "R1" for f in result.findings)
 
             def no_staging(*_args: object, **_kwargs: object) -> None:
                 pytest.fail("invalid typed prose reached staging")
@@ -373,4 +359,5 @@ def test_prose_list_unknowns_refuse_before_staging_and_literal_prose_round_trips
             with monkeypatch.context() as blocked:
                 blocked.setattr("ogy.write.writer.stage_candidate", no_staging)
                 refused = save_batch(root, source, batch)
-            assert refused.snapshot is None and any(f.check == "R1" for f in refused.findings)
+            assert refused.snapshot is None
+            assert any(f.check == "R1" for f in refused.findings)

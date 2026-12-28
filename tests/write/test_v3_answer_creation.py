@@ -1,5 +1,3 @@
-"""ogy-6eq0 / C19: placement is a fact of the creating answer event; replay omits area and move owns it afterwards."""
-
 from dataclasses import fields, replace
 from typing import cast
 
@@ -30,7 +28,6 @@ FRESH = "parameter/fresh"
 
 
 def resealed(events):
-    """The answer events as the writer boundary seals them: every edit above changes the content the binding covers."""
     return {
         key: seal_answer(key, {name: item for name, item in event.items() if name != "binding"})
         if event.get("operation") == "answer"
@@ -181,7 +178,6 @@ def test_8_a_value_patch_of_the_created_entry_is_refused_as_on_an_ordinary_answe
 
 
 def test_10_the_snapshot_gains_no_field_for_placement():
-    """Creation is derived from history; a Snapshot field about it would be a second version of that fact."""
     assert not [field.name for field in fields(Snapshot) if any(word in field.name for word in ("creat", "place", "area", "origin_of"))]
 
 

@@ -1,5 +1,3 @@
-"""Exact option metadata with each accepted obligation on its own line."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING

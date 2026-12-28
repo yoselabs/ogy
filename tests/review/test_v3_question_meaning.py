@@ -1,5 +1,3 @@
-"""A reason is not the question: `because` changes leave an answered card closed; the question's words reopen it."""
-
 from pathlib import Path
 from typing import cast
 
@@ -121,8 +119,7 @@ def answered_citing_need(root):
     assert save_batch(root, baseline, batch).can_save
     baseline = read_baseline(root)
     event: dict[str, Value] = account(baseline.snapshot)
-    assert "pain/need" not in cast("dict[str, Value]", event["before"])  # the answer wrote nothing of the cited entry: no stored image
-    # Another decision's answer did write it, so its old form is retained content.
+    assert "pain/need" not in cast("dict[str, Value]", event["before"])
     need = fingerprint(record_data(baseline.snapshot.entries["pain/need"]))
     earlier: dict[str, Value] = dict(
         account(baseline.snapshot, identity="earlier", decision="decision/other", chose="keep", include_duration=False)
@@ -186,7 +183,7 @@ def test_preview_names_the_answered_card_and_member_it_would_reopen(tmp_path, ca
     answered(root)
     out = preview(tmp_path, root, capsys, says="Which hold policy?")
     assert "reopens decision/policy by decision/policy patch: question meaning differs from approved" in out
-    assert not reasons(root)  # a preview saves nothing
+    assert not reasons(root)
 
 
 def test_preview_of_a_batch_that_reopens_nothing_prints_no_reopened_line(tmp_path, capsys):
