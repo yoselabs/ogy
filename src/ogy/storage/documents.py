@@ -1,6 +1,3 @@
-"""The bytes of each file of a base. A retained version is one line, so Git never takes it for the entry file it was copied from
-and writes the other branch's edit into it (rename detection matches files by their lines; ogy-9x9wu)."""
-
 from __future__ import annotations
 
 import json
@@ -19,7 +16,6 @@ if TYPE_CHECKING:
 
     from ogy.entries.model import Value
 
-# Characters JSON leaves bare that a YAML reader refuses or takes for a line break.
 _UNPRINTABLE = re.compile("[\x7f-\x9f\u2028\u2029\ufeff\ufffe\uffff]")
 
 
@@ -27,7 +23,7 @@ def document_bytes(path: Path, value: Value) -> bytes:
     if path.parent.name == "content" and path.parent.parent.name == HISTORY_DIRECTORY:
         try:
             line = json.dumps(value, ensure_ascii=False, allow_nan=False)
-        except ValueError:  # JSON has no nan or infinity: the block form, which the publisher refuses next
+        except ValueError:
             pass
         else:
             return (_UNPRINTABLE.sub(lambda found: f"\\u{ord(found[0]):04x}", line) + "\n").encode("utf-8")
@@ -53,7 +49,6 @@ def read_context(content: bytes | None, revision: str) -> Context:
 
 
 def validate_context(value: Value, revision: str = ".") -> Context:
-    """Validate the base envelope shared by the reader and API candidate checks."""
     if not isinstance(value, dict) or not {"format", "constitution"} <= set(value) or set(value) - {"format", "constitution"}:
         message = "base.yml requires exactly format and constitution"
         raise ValueError(message)

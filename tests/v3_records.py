@@ -1,5 +1,3 @@
-"""Mutable fixture patches use the typed effects accessor, preserving deletion null."""
-
 import json
 from dataclasses import replace
 from datetime import datetime, timedelta
@@ -30,7 +28,6 @@ def files(root: Path) -> dict[str, bytes]:
 
 
 def fixture_event(data, identity):
-    """Only identity and clock are fixed; production owns completed-event sealing."""
     with mock_patch.object(history_events, "uuid4") as generated, mock_patch.object(history_events, "datetime", wraps=datetime) as clock:
         generated.return_value.hex = identity
         clock.now.return_value = datetime.fromisoformat("2026-12-14T12:00:00+00:00")
@@ -40,12 +37,10 @@ def fixture_event(data, identity):
 
 
 def tomorrow() -> str:
-    """A date a postponement accepts."""
     return (postponement.now() + timedelta(days=1)).date().isoformat()
 
 
 def record_answer(snapshot, address, chose, *, identity="reviewed", pending=False, synthetic=False):
-    """Effective and pending fixtures use the live builder; only synthetic history (superseded, incomplete) is built by hand."""
     if synthetic:
         return synthetic_answer(snapshot, address, chose, identity=identity, pending=pending)
     receipt = build_receipt(review_cards(snapshot, [address]))
@@ -69,7 +64,6 @@ def record_answer(snapshot, address, chose, *, identity="reviewed", pending=Fals
 
 
 def synthetic_answer(snapshot, address, chose, *, identity, pending):
-    """Construct pending, superseded or deliberately incomplete accounts outside slice 23's live contract."""
     decision = snapshot.entries[address]
     ref = fingerprint(record_data(decision))
     before: dict[str, Value] = {address: ref}
@@ -93,7 +87,6 @@ def synthetic_answer(snapshot, address, chose, *, identity, pending):
             result_ref = fingerprint(record_data(result))
             after[target] = result_ref
             retained[result_ref] = Record(record_data(result), readonly=True)
-    # A rewritten fixture event must not follow its own earlier version.
     others = History({key: value for key, value in snapshot.history.events.items() if key != identity}, snapshot.history.content)
     event = fixture_event(
         event_bases(
@@ -131,7 +124,6 @@ def write_answer(root, address, chose, *, identity="reviewed", pending=False, sy
 
 
 def edit_options(entry: Record) -> list[Record]:
-    """Build replacement fixture options before applying deliberate invalid test data."""
     data = record_data(entry).get("options", [])
     assert isinstance(data, list)
     entry.write("options", data)
@@ -146,7 +138,6 @@ def patch_record(option: Record) -> Record:
 
 
 def load_fixture(root: Path) -> Snapshot:
-    """Read a private fixture copy so parallel readers do not contend on shared golden data."""
     with TemporaryDirectory(prefix="ogy-v3-fixture-") as temporary:
         target = Path(temporary) / root.name
         copytree(root, target)

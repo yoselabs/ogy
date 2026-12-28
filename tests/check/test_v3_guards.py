@@ -1,5 +1,3 @@
-"""A pain owes a guard or a stated reason none can exist (C7b)."""
-
 import pytest
 
 from ogy.check.checks import check
@@ -30,7 +28,6 @@ def build(*options, because=("pain/slip",)):
     ],
 )
 def test_guard_options_decide_the_pain(options, flagged):
-    """A citing decision with a guard option or a reasoned `unguardable` clears the pain; anything else leaves it flagged."""
     assert build(*options) == ({"pain/slip"} if flagged else set())
 
 

@@ -1,6 +1,3 @@
-"""`ogy resolve` reads the open choices and settles them all from one file, one sealed event per call
-(decision/resolve-history-fork, decision/settle-each-change); each known clash of the trials: test_v3_resolve_cases."""
-
 from __future__ import annotations
 
 import re
@@ -43,10 +40,10 @@ def test_two_answers_to_one_card_end_by_either_or_neither_and_the_writes_resume(
     root = merged_fork(tmp_path, "heads")
     before = load(root)
     found = offers(root)
-    assert list(found) == [CARD]  # the field both options set alike follows the answer picked
+    assert list(found) == [CARD]
     assert sorted(found[CARD]) == sorted(["omit", "apply", BEFORE])
     after = take(root, {CARD: kept})
-    assert set(before.history.stored_events) < set(after.history.stored_events)  # what was dropped stays stored
+    assert set(before.history.stored_events) < set(after.history.stored_events)
     assert answers(root) == ([] if kept == BEFORE else [kept])
     state = answer_states(after)
     assert sorted(map(state, before.history.events.keys() & after.history.set_aside)) == ["set aside"] * (2 if kept == BEFORE else 1)
@@ -62,7 +59,9 @@ def test_the_event_records_each_question_what_was_shown_and_what_was_chosen(tmp_
     found = clash(root)
     take(root, {CARD: "apply"})
     [event] = resolves(root)
-    assert event.text("by") == "owner" and event.text("where") == "test" and event.text("said")
+    assert event.text("by") == "owner"
+    assert event.text("where") == "test"
+    assert event.text("said")
     claim = event.child("resolve")
     assert claim.text("seen") == found.fingerprint
     choice, value = claim.records("choices")
@@ -117,7 +116,8 @@ def test_two_settlements_made_apart_that_chose_alike_are_no_clash_and_unlike_one
     other = tmp_path / "other" / "entries"
     copytree(root, other)
     copytree(alike / "history", other / "history", dirs_exist_ok=True)
-    assert not load(other).forks and not load(other).errors
+    assert not load(other).forks
+    assert not load(other).errors
     assert answers(other) == ["apply"]
     copytree(unlike / "history", root / "history", dirs_exist_ok=True)
     merged = load(root)
@@ -132,7 +132,6 @@ def test_two_settlements_made_apart_that_chose_alike_are_no_clash_and_unlike_one
 @pytest.mark.parametrize("sets", [False, True], ids=["sets-nothing", "sets-a-value"])
 @pytest.mark.parametrize("kept", ["once", "again"])
 def test_a_side_that_answered_twice_can_lose_to_the_side_that_answered_once(tmp_path, sets, kept):
-    """ogy-1co6u: the line that answered once records no content of the decision, and needs none."""
     answered_apart(tmp_path, ("apply", "omit"), ("third",), sets=sets)
     root = tmp_path / "entries"
     found = offers(root)
@@ -154,7 +153,8 @@ def test_an_answer_that_also_set_a_value_is_asked_about_and_either_side_stands(t
         copytree(root, copy)
         result = settle(copy, picks)
         assert result.can_save, result.findings
-        assert not load(copy).forks and not load(copy).errors
+        assert not load(copy).forks
+        assert not load(copy).errors
 
 
 def test_the_answer_set_aside_reopens_its_card(tmp_path):
@@ -167,7 +167,6 @@ def test_the_answer_set_aside_reopens_its_card(tmp_path):
 
 
 def kept_line(root, keep_first: bool):
-    """A resolve as it was stored before the choices: one line kept, every change of the other set aside."""
     snapshot = load(root)
     tips = sorted(snapshot.forks[TARGET])
     keep, lost = (tips[0], tips[1]) if keep_first else (tips[1], tips[0])
@@ -229,7 +228,7 @@ def test_a_settlement_records_who_made_it_as_an_answer_does(tmp_path, monkeypatc
     any_yaml.replace(file, request)
     saved = contents(root)
     assert run(["resolve", str(root), "--file", str(file)]) == 3
-    assert contents(root) == saved  # no name to record: nothing is written
+    assert contents(root) == saved
     assert run(["resolve", str(root), "--file", str(file), "--name", "Ada Roe"]) == 0
     [event] = resolves(root)
     assert event.text("name") == "Ada Roe"

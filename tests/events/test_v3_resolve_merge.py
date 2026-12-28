@@ -1,11 +1,9 @@
-"""A merge Git stopped on still opens: an unmerged entry is read from its history, `resolve` writes and stages it, and only the
-commit is left to the person (ogy-9x9wu, slice 3 of docs/thoughts/settling-a-clash.md)."""
-
 from __future__ import annotations
 
 import json
 import os
 import re
+from typing import TYPE_CHECKING
 
 import pytest
 from git_porcelain import GitError, run_git
@@ -20,6 +18,9 @@ from ogy.storage.snapshot import load
 from ogy.storage.storage import read_baseline
 from ogy.write.writer import save_batch
 
+if TYPE_CHECKING:
+    from pathlib import Path
+
 CEILING = "parameter/ceiling"
 AS_WRITTEN = ["-c", "user.name=t", "-c", "user.email=t@t"]
 __all__ = ["shop"]
@@ -30,14 +31,12 @@ def git(repo, *args: str) -> str:
 
 
 def stopped(repo, *args: str):
-    """Run a Git command that must stop on a conflict."""
     with pytest.raises(GitError):
         git(repo, *args)
     assert unmerged(repo)
 
 
 def apart(repo, alice: list, bob: list, *command: str):
-    """Alice and Bob change the base apart; Alice then takes Bob's work and Git stops."""
     branch(repo, "alice", *alice)
     branch(repo, "bob", *bob)
     git(repo, "checkout", "-q", "alice")
@@ -54,7 +53,6 @@ def unmerged(repo) -> list[str]:
 
 
 def resolve(repo, wants: dict, capsys) -> str:
-    """`ogy resolve` with the owner's picks, through the command."""
     return choose(repo, picked(clash(repo / "entries"), wants), capsys)
 
 
@@ -85,7 +83,6 @@ def data(root, address: str):
 
 @pytest.fixture
 def refunds(shop):
-    """Screen A: a limit a card sets, its history begun."""
     root = shop / "entries"
     create(root, {CEILING: {"area": "shop", "says": "Refund limit.", "value": 50, "unit": "usd"}})
     create(root, {"decision/refund": card(option("low", {CEILING: {"value": 20}}), option("high", {CEILING: {"value": 90}}))})
@@ -149,7 +146,6 @@ def test_a_disputed_field_is_asked_and_the_persons_own_files_are_left_as_they_we
     git(shop, "add", "notes.txt")
     (shop / "notes.txt").write_text("and then edited\n")
     (shop / "scratch.txt").write_text("untracked\n")
-    # Git refuses to merge over a staged change, so the person's work is staged after the merge stopped.
     git(shop, "reset", "-q", "notes.txt")
     git(shop, "checkout", "-q", "notes.txt")
     stopped(shop, "merge", "--no-edit", "-q", "bob")
@@ -168,14 +164,14 @@ def test_a_disputed_field_is_asked_and_the_persons_own_files_are_left_as_they_we
 
 
 def data_at_head(root, capsys) -> int:
-    """`--rev` reads a commit, so the unfinished merge does not reach it."""
     return said_by(["show", HOLD, str(root), "--rev", "HEAD", "--repo", str(root.parent)], capsys)[0]
 
 
 def test_an_abandoned_merge_leaves_nothing_of_the_settlement_behind(shop, capsys):
     root = apart(shop, [*SAME_FIELD[0], patch({"says": "A."}, TERM)], [*SAME_FIELD[1], patch({"says": "B."}, TERM)])
     before = {name: (shop / "entries" / f"{name}.yml").read_text() for name in (HOLD, TERM)}
-    assert len(unmerged(shop)) == 2 and before
+    assert len(unmerged(shop)) == 2
+    assert before
     found = clash(root)
     one = next(choice for choice in found.choices)
     file = shop / "choices.json"
@@ -207,7 +203,8 @@ def test_a_stopped_rebase_or_cherry_pick_is_settled_the_same_way(shop, command, 
     assert f"Next: {next_step}, then ogy review." in out, out
     git(shop, "-c", "core.editor=true", *next_step.split()[1:])
     assert said_by(["check", str(root)], capsys)[0] == 0
-    assert data(root, HOLD)["value"] == 9 and not status(shop)
+    assert data(root, HOLD)["value"] == 9
+    assert not status(shop)
 
 
 def test_an_unmerged_file_of_the_persons_own_is_named_with_the_commit(shop, capsys):
@@ -257,7 +254,8 @@ def test_a_conflicted_file_edited_to_hold_something_unrecorded_is_not_written_ov
     file.write_text(held)
     code, out = said_by(["check", str(root)], capsys)
     assert code == 3 and "its history does not record (value)" in out, out
-    assert file.read_text() == held and unmerged(shop)
+    assert file.read_text() == held
+    assert unmerged(shop)
 
 
 def test_two_answers_that_set_the_conflicted_field_are_asked_and_either_is_kept(shop, capsys):
@@ -267,7 +265,8 @@ def test_two_answers_that_set_the_conflicted_field_are_asked_and_either_is_kept(
     assert data(root, HOLD)["value"] == 7
     assert answered(root) == {("decision/hold-policy", "long")}
     git(shop, "commit", "-q", "--no-edit")
-    assert said_by(["check", str(root)], capsys)[0] == 0 and not status(shop)
+    assert said_by(["check", str(root)], capsys)[0] == 0
+    assert not status(shop)
 
 
 def choices_file(repo, wants: dict):
@@ -288,7 +287,6 @@ def events_ignored(repo):
 
 
 def adding_fails(repo):
-    """Git takes every question and then refuses the add itself: it cannot write the new file into its object store."""
     for folder in [repo / ".git" / "objects", *(repo / ".git" / "objects").iterdir()]:
         folder.chmod(0o500)
 
@@ -324,7 +322,8 @@ def test_a_settlement_that_cannot_be_staged_leaves_nothing_behind(shop, obstacle
     assert after[1] == before[1]
     (shop / "choices.json").unlink()
     git(shop, "merge", "--abort")
-    assert said_by(["check", str(root)], capsys)[0] == 0 and not status(shop)
+    assert said_by(["check", str(root)], capsys)[0] == 0
+    assert not status(shop)
 
 
 def test_what_is_written_after_the_settlement_leaves_with_an_abandoned_merge(shop, capsys):
@@ -362,12 +361,14 @@ def test_history_files_a_cancelled_merge_left_behind_are_named_and_not_deleted(s
     git(shop, "reset", "-q", "--", *written)
     git(shop, "merge", "--abort")
     left = sorted(shop / line[3:] for line in status(shop))
-    assert left and all(line.startswith("?? ") for line in status(shop))
+    assert left
+    assert all(line.startswith("?? ") for line in status(shop))
     code, out = said_by(["check", str(root)], capsys)
     first = out.splitlines()[0]
     assert code == 3 and "left from a cancelled merge and can be deleted" in first, out
     named = [path for path in left if str(path) in first]
-    assert named and all(path.exists() for path in left)
+    assert named
+    assert all(path.exists() for path in left)
     for path in named:
         path.unlink()
     assert said_by(["check", str(root)], capsys)[0] == 0
@@ -457,11 +458,11 @@ def test_an_entry_two_answers_created_is_asked_and_the_merge_can_be_finished(sho
     assert not unmerged(shop) and not [line for line in status(shop) if line[1] != " "], status(shop)
     assert ("parameter/cap" in load(root).entries) is (picked_option != "c")
     git(shop, "commit", "-q", "--no-edit")
-    assert said_by(["check", str(root)], capsys)[0] == 0 and not status(shop)
+    assert said_by(["check", str(root)], capsys)[0] == 0
+    assert not status(shop)
 
 
 def test_a_clash_no_merge_holds_open_is_written_and_left_for_the_person_to_add(shop, capsys):
-    """The merge was committed with both histories in it: nothing is unmerged, so ogy leaves the index alone."""
     branch(shop, "alice", *SAME_FIELD[0])
     branch(shop, "bob", *SAME_FIELD[1])
     git(shop, "checkout", "-q", "alice")
@@ -474,7 +475,6 @@ def test_a_clash_no_merge_holds_open_is_written_and_left_for_the_person_to_add(s
 
 
 def test_a_stopped_revert_says_ogy_cannot_settle_it_and_the_abort_works(shop, capsys):
-    """Reverting a commit ogy wrote removes its events, which history never allows."""
     write(shop / "entries", HOLD, {"value": 9})
     commit(shop, "nine")
     write(shop / "entries", HOLD, {"value": 8})
@@ -484,15 +484,15 @@ def test_a_stopped_revert_says_ogy_cannot_settle_it_and_the_abort_works(shop, ca
     code, out = said_by(["check", str(root)], capsys)
     assert code == 3 and "takes history files away" in out and "`git revert --abort`" in out, out
     git(shop, "revert", "--abort")
-    assert said_by(["check", str(root)], capsys)[0] == 0 and not status(shop)
+    assert said_by(["check", str(root)], capsys)[0] == 0
+    assert not status(shop)
 
 
 DEPOSIT = "decision/deposit"
 ASKS = {"Anna": "From what amount is a deposit taken?", "Bob": "Which animals need a deposit?"}
 
 
-def rewritten_apart(repo, people: tuple[str, str], fields, *command: str):
-    """Each person patches the unanswered question, which nothing tracks, on a branch of their own; Git stops."""
+def rewritten_apart(repo: Path, people: tuple[str, str], fields: dict[str, dict[str, object]], *command: str) -> Path:
     for person, start in zip(people, ("main", "main"), strict=True):
         git(repo, "checkout", "-q", "-b", person.lower(), start)
         patch(fields[person], DEPOSIT)(repo / "entries")
@@ -506,8 +506,9 @@ def rewritten_apart(repo, people: tuple[str, str], fields, *command: str):
 @pytest.mark.parametrize("command", [(), ("rebase", "-q"), ("cherry-pick",)], ids=["merge", "rebase", "cherry-pick"])
 @pytest.mark.parametrize("people", [("Anna", "Bob"), ("Bob", "Anna")], ids=["anna-first", "bob-first"])
 @pytest.mark.parametrize("earlier", ["unanswered", "answered", "answered-then-reworded"])
-def test_two_wordings_of_a_question_are_asked_with_who_wrote_each(shop, people, command, earlier, capsys):
-    """ogy-1kb49: an entry with no history, edited on two sides; an answer alone records no content of it."""
+def test_two_wordings_of_a_question_are_asked_with_who_wrote_each(
+    shop: Path, people: tuple[str, str], command: tuple[str, ...], earlier: str, capsys: pytest.CaptureFixture[str]
+) -> None:
     if earlier != "unanswered":
         answer(shop / "entries", "deposit", "yes")
         if earlier == "answered-then-reworded":
@@ -518,9 +519,11 @@ def test_two_wordings_of_a_question_are_asked_with_who_wrote_each(shop, people, 
     held = (root / f"{DEPOSIT}.yml").read_text()
 
     code, out = said_by(["check", str(root)], capsys)
-    assert code == 1 and f"clash on {DEPOSIT}" in out, out
+    assert code == 1, out
+    assert f"clash on {DEPOSIT}" in out, out
     code, out = said_by(["show", HOLD, str(root)], capsys)
-    assert code == 0 and "Hold length" in out, out
+    assert code == 0, out
+    assert "Hold length" in out, out
     code, out = said_by(["resolve", str(root)], capsys)
     assert code == 1, out
     for person, text in ASKS.items():
@@ -536,30 +539,37 @@ def test_two_wordings_of_a_question_are_asked_with_who_wrote_each(shop, people, 
     assert said_by(["check", str(root)], capsys)[0] == 0
 
 
-def test_what_only_one_side_changed_stands_beside_the_chosen_wording(shop, capsys):
+def test_what_only_one_side_changed_stands_beside_the_chosen_wording(shop: Path, capsys: pytest.CaptureFixture[str]) -> None:
     options = [*CARDS["deposit"]["options"], option("monthly")]
-    fields = {"Anna": {"says": ASKS["Anna"]}, "Bob": {"says": ASKS["Bob"], "options": options}}
+    fields: dict[str, dict[str, object]] = {"Anna": {"says": ASKS["Anna"]}, "Bob": {"says": ASKS["Bob"], "options": options}}
     root = rewritten_apart(shop, ("Anna", "Bob"), fields)
     resolve(shop, {f"{DEPOSIT} says": ASKS["Anna"]}, capsys)
-    assert data(root, DEPOSIT)["says"] == ASKS["Anna"] and len(load(root).entries[DEPOSIT].options()) == 4
+    assert data(root, DEPOSIT)["says"] == ASKS["Anna"]
+    assert len(load(root).entries[DEPOSIT].options()) == 4
     assert said_by(["check", str(root)], capsys)[0] == 0
 
 
 @pytest.mark.parametrize("side", ["Anna", "Bob"])
 @pytest.mark.parametrize("people", [("Anna", "Bob"), ("Bob", "Anna")], ids=["anna-first", "bob-first"])
-def test_text_typed_inside_the_markers_of_an_unrecorded_entry_is_not_written_over(shop, people, side, capsys):
+def test_text_typed_inside_the_markers_of_an_unrecorded_entry_is_not_written_over(
+    shop: Path, people: tuple[str, str], side: str, capsys: pytest.CaptureFixture[str]
+) -> None:
     root = rewritten_apart(shop, people, {name: {"says": text} for name, text in ASKS.items()})
     file = root / f"{DEPOSIT}.yml"
     typed = file.read_text().replace(ASKS[side], "Typed by hand?")
     file.write_text(typed)
     code, out = said_by(["check", str(root)], capsys)
-    assert code == 3 and "its history does not record (says)" in out, out
+    assert code == 3, out
+    assert "its history does not record (says)" in out, out
     assert said_by(["resolve", str(root)], capsys)[0] == 3
-    assert file.read_text() == typed and unmerged(shop)
+    assert file.read_text() == typed
+    assert unmerged(shop)
 
 
 @pytest.mark.parametrize("people", [("Anna", "Bob"), ("Bob", "Anna")], ids=["anna-first", "bob-first"])
-def test_an_unrecorded_entry_settles_under_diff3_markers_too(shop, people, capsys):
+def test_an_unrecorded_entry_settles_under_diff3_markers_too(
+    shop: Path, people: tuple[str, str], capsys: pytest.CaptureFixture[str]
+) -> None:
     git(shop, "config", "merge.conflictStyle", "diff3")
     root = rewritten_apart(shop, people, {name: {"says": text} for name, text in ASKS.items()})
     assert "|||||||" in (root / f"{DEPOSIT}.yml").read_text()
@@ -568,18 +578,19 @@ def test_an_unrecorded_entry_settles_under_diff3_markers_too(shop, people, capsy
     assert said_by(["check", str(root)], capsys)[0] == 0
 
 
-def test_two_fields_changed_apart_where_git_stopped_both_stand_without_a_question(shop, capsys):
+def test_two_fields_changed_apart_where_git_stopped_both_stand_without_a_question(shop: Path, capsys: pytest.CaptureFixture[str]) -> None:
     proposal = {"chose": "yes", "why": "Most do.", "heard": "Take one."}
-    # Both write a field the entry lacked, in the same place of the file, so Git cannot merge the two.
-    root = rewritten_apart(shop, ("Anna", "Bob"), {"Anna": {"because": ["area/shop"]}, "Bob": {"proposal": proposal}})
+    fields: dict[str, dict[str, object]] = {"Anna": {"because": ["area/shop"]}, "Bob": {"proposal": proposal}}
+    root = rewritten_apart(shop, ("Anna", "Bob"), fields)
     resolve(shop, {}, capsys)
-    assert data(root, DEPOSIT)["because"] == ["area/shop"] and data(root, DEPOSIT)["proposal"]["chose"] == "yes"
+    assert data(root, DEPOSIT)["because"] == ["area/shop"]
+    assert data(root, DEPOSIT)["proposal"]["chose"] == "yes"
     assert said_by(["check", str(root)], capsys)[0] == 0
     write(root, DEPOSIT, {"says": "Written after."})
     assert said_by(["check", str(root)], capsys)[0] == 0
 
 
-def test_nothing_else_is_written_while_two_wordings_stand(shop, capsys):
+def test_nothing_else_is_written_while_two_wordings_stand(shop: Path, capsys: pytest.CaptureFixture[str]) -> None:
     root = rewritten_apart(shop, ("Anna", "Bob"), {name: {"says": text} for name, text in ASKS.items()})
     before = held(shop)
     baseline = read_baseline(root)

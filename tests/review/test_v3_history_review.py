@@ -1,5 +1,3 @@
-"""Reviewed history is coherent at import, projection and locked publication."""
-
 import json
 from dataclasses import replace
 from itertools import permutations
@@ -150,7 +148,8 @@ def test_effect_target_must_be_part_of_recorded_transition(tmp_path):
     event = account(baseline.snapshot, identity="incomplete", include_duration=False)
     before = contents(root)
     result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"incomplete": event})
-    assert not result.can_save and any("receipt missing set target: parameter/duration" in f.text for f in result.findings)
+    assert not result.can_save
+    assert any("receipt missing set target: parameter/duration" in f.text for f in result.findings)
     assert contents(root) == before
 
 
@@ -199,12 +198,14 @@ def test_unresolved_or_invalid_history_fills_cannot_grant_gaps(tmp_path, pending
     answers = effective_answers(loaded)
     assert bool(answers) is (valid and not pending)
     gaps = [f for f in check(loaded) if f.subject == "flow/launch#steps/spawn" and f.check in {"C5d", "C5f"}]
-    assert gaps and all(bool(f.accepted_by) is (valid and not pending) for f in gaps)
+    assert gaps
+    assert all(bool(f.accepted_by) is (valid and not pending) for f in gaps)
     assert not pending or not prescriptions(loaded)
     if not valid:
         broken = contents(root)
         saved = save_batch(root, read_baseline(root), {"members": [], "inspection": {}})
-        assert not saved.can_save and any(expected in f.text for f in saved.findings)
+        assert not saved.can_save
+        assert any(expected in f.text for f in saved.findings)
         assert contents(root) == broken
 
 
@@ -313,7 +314,6 @@ def replay_or_unrelated(snapshot, kind) -> dict[str, Value]:
 @pytest.mark.parametrize("explicit", ["effective", "pending", "empty", "matching"])
 @pytest.mark.parametrize("stale", [False, True])
 def test_writes_require_explicit_checking_inputs_to_match_durable_answers(tmp_path, imported, explicit, stale):
-    """S1: unrecorded effects and silently lost pending/empty inputs never reach storage."""
     root = tmp_path / "entries"
     seed(root)
     any_yaml.replace(root / "parameter/duration.yml", {"kind": "parameter", "id": "duration", "area": "work", "value": 5, "unit": "days"})
@@ -335,13 +335,13 @@ def test_writes_require_explicit_checking_inputs_to_match_durable_answers(tmp_pa
         assert any(f.check == "R1" and "durable history cannot rebuild reviewed prescriptions" in f.text for f in result.findings)
         assert contents(tmp_path) == before
     else:
-        assert result.snapshot is not None and result.snapshot.answers is None
+        assert result.snapshot is not None
+        assert result.snapshot.answers is None
 
 
 @pytest.mark.parametrize("imported", ["none", "replay", "unrelated"])
 @pytest.mark.parametrize("racing", [False, True])
 def test_carried_bindings_use_locked_history_even_with_imports(tmp_path, monkeypatch, imported, racing):
-    """A1: a carried pre-answer binding is stale even if entry content did not change."""
     root = tmp_path / "entries"
     seed(root)
     baseline = read_baseline(root)
@@ -371,13 +371,13 @@ def test_carried_bindings_use_locked_history_even_with_imports(tmp_path, monkeyp
         assert any(f.check == "R2" and "displayed binding is missing or stale" in f.text for f in preview_batch(load(root), batch).findings)
     events: dict[str, Value] = {"approved": event} if imported == "replay" else replay_or_unrelated(baseline.snapshot, imported)
     saved = save_batch(root, baseline, batch, events=events)
-    assert not saved.can_save and any(f.check == "R2" and "displayed binding is missing or stale" in f.text for f in saved.findings)
+    assert not saved.can_save
+    assert any(f.check == "R2" and "displayed binding is missing or stale" in f.text for f in saved.findings)
     assert contents(tmp_path) == before[-1]
 
 
 @pytest.mark.parametrize("imported", [False, True])
 def test_returned_save_projection_tracks_history_replacement(tmp_path, imported):
-    """A2: returned snapshots have the same evidence lifetime as reopened snapshots."""
     root = tmp_path / "entries"
     copytree(Path("tests/fixtures/v3/delegate-missing/entries"), root)
     raw = cast("dict[str, Value]", any_yaml.load_plain(Path("tests/fixtures/v3/gap-decisions/accepted.yml").read_text(encoding="utf-8")))
@@ -399,7 +399,6 @@ def test_returned_save_projection_tracks_history_replacement(tmp_path, imported)
 
 @pytest.mark.parametrize("key", [1, ("parameter", "duration")])
 def test_non_text_imported_fill_keys_refuse_integrity(tmp_path, key):
-    """C1: programmatic fill data is refused through the same integrity boundary."""
     root = tmp_path / "entries"
     seed(root, options=[{"id": "fill", "sets": {"fill": "effects"}}])
     baseline = read_baseline(root)
@@ -409,13 +408,13 @@ def test_non_text_imported_fill_keys_refuse_integrity(tmp_path, key):
         seal_answer("malformed", event)
     before = contents(tmp_path)
     result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"malformed": event})
-    assert not result.can_save and any("answer binding requires canonical event content" in f.text for f in result.findings)
+    assert not result.can_save
+    assert any("answer binding requires canonical event content" in f.text for f in result.findings)
     assert contents(tmp_path) == before
 
 
 @pytest.mark.parametrize("imported", ["none", "replay", "unrelated"])
 def test_unrecorded_withdrawal_never_reaches_publication(tmp_path, imported):
-    """S1: an unapproved parameter cannot be withdrawn by a checking-only choice."""
     root = tmp_path / "entries"
     seed(root, options=[{"id": "remove", "sets": {"parameter/duration": None}}])
     baseline = read_baseline(root)
@@ -425,15 +424,13 @@ def test_unrecorded_withdrawal_never_reaches_publication(tmp_path, imported):
     baseline.snapshot.answers = (EffectiveAnswer("fake", "decision/policy", baseline.snapshot.entries["decision/policy"].options()[0]),)
     before = contents(tmp_path)
     result = save_batch(root, baseline, {"members": [], "inspection": {}}, events=replay_or_unrelated(baseline.snapshot, imported))
-    assert not result.can_save and any(
-        f.check == "R1" and "durable history cannot rebuild reviewed prescriptions" in f.text for f in result.findings
-    )
+    assert not result.can_save
+    assert any(f.check == "R1" and "durable history cannot rebuild reviewed prescriptions" in f.text for f in result.findings)
     assert contents(tmp_path) == before
 
 
 @pytest.mark.parametrize("pending", [False, True])
 def test_reconstructible_empty_and_pending_checking_inputs_save_as_history(tmp_path, pending):
-    """S1 controls: the boundary compares complete accounts, including pending and empty."""
     root = tmp_path / "entries"
     seed(root)
     baseline = read_baseline(root)
@@ -454,7 +451,6 @@ def test_reconstructible_empty_and_pending_checking_inputs_save_as_history(tmp_p
 
 @pytest.mark.parametrize("binding", [False, True])
 def test_new_imports_participate_in_carried_binding_validation(tmp_path, binding):
-    """A1 controls: combined imported history governs explicit bindings, not implicit read sets."""
     root = tmp_path / "entries"
     seed(root)
     baseline = read_baseline(root)
@@ -477,7 +473,6 @@ def test_new_imports_participate_in_carried_binding_validation(tmp_path, binding
 
 @pytest.mark.parametrize("supplied", [False, True])
 def test_explicit_assertion_can_match_a_complete_imported_account(tmp_path, supplied):
-    """Complete imports, rather than checker overrides, authorize their recorded projection."""
     root = tmp_path / "entries"
     seed(root)
     baseline = read_baseline(root)
@@ -501,7 +496,6 @@ def test_explicit_assertion_can_match_a_complete_imported_account(tmp_path, supp
 @pytest.mark.parametrize("imported", ["none", "replay", "unrelated"])
 @pytest.mark.parametrize("change", ["protected", "rewrite", "unrelated"])
 def test_inspected_durable_prescriptions_detect_conflicts_before_locked_projection(tmp_path, monkeypatch, imported, change):
-    """S1: projection cannot repair away a concurrent protected edit; unrelated changes remain valid."""
     root = tmp_path / "entries"
     seed(root)
     initial = read_baseline(root)
@@ -546,7 +540,6 @@ def test_inspected_durable_prescriptions_detect_conflicts_before_locked_projecti
 @pytest.mark.parametrize("context", ["fresh", "replay", "supersede", "replay-at-lock", "supersede-at-lock"])
 @pytest.mark.parametrize("aligned", [False, True])
 def test_unchanged_import_cannot_discard_different_live_content(tmp_path, monkeypatch, binding, context, *, aligned):
-    """S2/S3: existing policy cannot erase the live before-image used to validate an import."""
     root = tmp_path / "entries"
     seed(root, options=[{"id": "strip", "sets": {"parameter/duration": {"unit": None}}}])
     retained: dict[str, Value] = {"kind": "parameter", "id": "duration", "area": "work", "value": 5}
@@ -607,7 +600,6 @@ def test_unchanged_import_cannot_discard_different_live_content(tmp_path, monkey
 
 @pytest.mark.parametrize("explicit", [False, True])
 def test_malformed_imported_choice_is_a_structured_refusal(tmp_path, explicit):
-    """C1: structural validation precedes decoding a choice, with or without checking inputs."""
     root = tmp_path / "entries"
     seed(root)
     baseline = read_baseline(root)
@@ -619,13 +611,13 @@ def test_malformed_imported_choice_is_a_structured_refusal(tmp_path, explicit):
     event = seal_answer("bad", event)
     before = contents(tmp_path)
     result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"bad": event})
-    assert not result.can_save and any("answer choice requires its retained decision baseline" in f.text for f in result.findings)
+    assert not result.can_save
+    assert any("answer choice requires its retained decision baseline" in f.text for f in result.findings)
     assert contents(tmp_path) == before
 
 
 @pytest.mark.parametrize("absence", [False, True])
 def test_imported_reservations_precede_carried_absence_validation(tmp_path, absence):
-    """A1: the permanent id is reserved across kinds before checking carried absence."""
     root = tmp_path / "entries"
     seed(root)
     baseline = read_baseline(root)
@@ -660,7 +652,6 @@ def test_imported_reservations_precede_carried_absence_validation(tmp_path, abse
 @pytest.mark.parametrize("field", ["events", "content", "baseline"])
 @pytest.mark.parametrize("mutation", ["public", "aliased"])
 def test_history_mappings_cannot_change_a_warm_projection_in_place(tmp_path, field, mutation):
-    """A2: exposed maps and constructor aliases cannot mutate retained review evidence."""
     root = tmp_path / "entries"
     copytree(Path("tests/fixtures/v3/delegate-missing/entries"), root)
     raw = cast("dict[str, Value]", any_yaml.load_plain(Path("tests/fixtures/v3/gap-decisions/accepted.yml").read_text(encoding="utf-8")))
@@ -688,7 +679,6 @@ def test_history_mappings_cannot_change_a_warm_projection_in_place(tmp_path, fie
 
 @pytest.mark.parametrize("retention", ["new", "existing", "at-lock"])
 def test_final_projection_retains_the_same_files_as_an_explicit_edit(tmp_path, monkeypatch, retention):
-    """ogy-rh55: retain displaced content, pruning only newly supplied content that becomes live."""
     versions: dict[Path, tuple[str, dict[str, Value]]] = {}
     protected: dict[Path, tuple[bytes, int]] = {}
     write_new = publication_recovery.write_new_bytes
@@ -750,7 +740,8 @@ def test_final_projection_retains_the_same_files_as_an_explicit_edit(tmp_path, m
         saved = save_batch(root, baseline, batch, events={"accepted": transition}, content={ref: three})
         assert saved.can_save, saved.findings
         loaded = load(root)
-        assert not loaded.errors and record_data(loaded.entries["parameter/duration"]) == three
+        assert not loaded.errors
+        assert record_data(loaded.entries["parameter/duration"]) == three
         assert loaded.history.resolve("parameter/duration", fingerprint(five), loaded.entries) == five
         outputs.append(
             {path.relative_to(root / "history"): (path.read_bytes(), path.stat().st_mode) for path in (root / "history").rglob("*.yml")}

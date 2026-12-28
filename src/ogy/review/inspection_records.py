@@ -1,5 +1,3 @@
-"""Inspection values shared by freshness and protected-meaning validation."""
-
 from dataclasses import dataclass
 
 

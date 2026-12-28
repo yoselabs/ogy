@@ -1,5 +1,3 @@
-"""Report controller and reaped worker CPU once, after xdist has shut down."""
-
 from __future__ import annotations
 
 import json
@@ -26,7 +24,6 @@ STARTED = pytest.StashKey[Started]()
 
 
 def pytest_sessionstart(session: pytest.Session) -> None:
-    # Inherited by xdist/subprocesses, and visible to pytester's inline sessions.
     if OWNER in os.environ or hasattr(session.config, "workerinput") or session.config.option.collectonly:
         return
     epoch_ns = time.time_ns()
@@ -38,7 +35,7 @@ def pytest_sessionstart(session: pytest.Session) -> None:
 @pytest.hookimpl(trylast=True)
 def pytest_unconfigure(config: pytest.Config) -> None:
     if STARTED not in config.stash:
-        return  # Nested sessions, --help and collection setup errors write nothing.
+        return
     started = config.stash[STARTED]
     finished = os.times()
     user = finished.user + finished.children_user - started.cpu.user - started.cpu.children_user

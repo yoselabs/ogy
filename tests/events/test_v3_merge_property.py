@@ -1,6 +1,3 @@
-"""Random branches of answers and field edits, merged by Git: both changes stand or a choice is offered, and every offered choice
-settles them."""
-
 from __future__ import annotations
 
 import os
@@ -53,7 +50,6 @@ def base(repo):
 
 
 def fields(value, path=()):
-    """The oracle's own notion of a field: walk mappings, take a list or a scalar whole."""
     if isinstance(value, dict):
         for key, child in value.items():
             yield from fields(child, (*path, key))
@@ -66,7 +62,6 @@ def state(root):
 
 
 def random_write(rng, root):
-    """One answer or field edit; a write ogy refuses (a protected field, say) changes nothing."""
     if rng.random() < 0.5:
         card, option = rng.choice(list(CARDS)), rng.choice(["apply", "apply", "omit"])
         shown = review_cards(load(root), [f"decision/{card}"]).fingerprint
@@ -115,12 +110,10 @@ def commit_any(repo, name):
 
 
 def counted(snapshot) -> set[str]:
-    """The answers in force, a repeat of one with it."""
     return {key for answer in effective_answers(snapshot) for key in given_as(snapshot, answer.id)}
 
 
 def same_answers(left: list[str], right: list[str]) -> set[str]:
-    """The cards each side answered exactly once, both alike."""
     given = [Counter(tuple(line.split()[1:3]) for line in log if line.startswith("answer ")) for log in (left, right)]
     once = [{card: option for card, option in side if sum(n for (c, _), n in side.items() if c == card) == 1} for side in given]
     return {card for card, option in once[0].items() if once[1].get(card) == option}
@@ -130,7 +123,6 @@ def overlap(left, right) -> bool:
     return any(a == b and (p == q[: len(p)] or q == p[: len(q)]) for a, p in left for b, q in right)
 
 
-# Seeds beyond the default range that once broke an invariant.
 PAIR_PINNED, GRAPH_PINNED = (209, 265), (31, 38, 57, 76, 221, 272, 319, 375)
 
 
@@ -140,7 +132,7 @@ def seeds(variable: str, count: int, pinned: tuple[int, ...]):
 
 @pytest.mark.parametrize("seed", seeds("OGY_MERGE_SEEDS", 50, PAIR_PINNED))
 def test_two_random_branches_never_lose_a_change_silently(tmp_path, seed, capsys):
-    rng = random.Random(seed)  # noqa: S311 - a reproducible story, not a secret
+    rng = random.Random(seed)  # noqa: S311
     root = base(tmp_path)
     alice = side(tmp_path, "alice", rng)
     bob = side(tmp_path, "bob", rng)
@@ -148,9 +140,8 @@ def test_two_random_branches_never_lose_a_change_silently(tmp_path, seed, capsys
     run_git(tmp_path, "checkout", "-q", "alice", ambient=os.environ)
     try:
         run_git(tmp_path, "-c", "user.name=t", "-c", "user.email=t@t", "merge", "--no-edit", "-q", "bob", ambient=os.environ)
-    except Exception:  # noqa: BLE001 - a Git text conflict is one of the three allowed ends
+    except Exception:  # noqa: BLE001
         assert run_git(tmp_path, "diff", "--name-only", "--diff-filter=U", ambient=os.environ).strip(), story
-        # The owner takes one side's files; what ogy lets him settle then loses nothing unasked.
         run_git(tmp_path, "checkout", "-q", "--ours", "--", "entries", ambient=os.environ)
         commit_any(tmp_path, "ours")
         picked = load(root)
@@ -167,7 +158,6 @@ def test_two_random_branches_never_lose_a_change_silently(tmp_path, seed, capsys
         return
     assert code == 0, f"{story}: {output}"
     assert "incompatible effective prescriptions" not in output, f"{story}: two answers apart and no fork: {output}"
-    # One answer given on both sides counts once: what it wrote alike on both is no change made apart.
     both = same_answers(alice[2], bob[2])
     theirs = {(CARDS[card][0], path) for card in both for path, _ in fields(CARDS[card][1])}
     alike = {key for key in theirs if alice[3].get(key) == bob[3].get(key)}
@@ -189,8 +179,6 @@ def test_two_random_branches_never_lose_a_change_silently(tmp_path, seed, capsys
 
 
 def every_path_loses_nothing_unasked(repo, sides, story):
-    """Some complete sets of the offered options: each accepted, closing every choice, keeping each edited field the other side
-    did not write."""
     found = clash(repo / "entries")
     offered = paths(found)
     for number, picks in enumerate(random.Random(len(offered)).sample(offered, min(4, len(offered)))):  # noqa: S311
@@ -206,7 +194,6 @@ def every_path_loses_nothing_unasked(repo, sides, story):
 
 
 def resolve(root, picks, story):
-    """Part 3, never stuck: a complete set of offered options is accepted and leaves nothing open."""
     result = settle(root, picks)
     assert result.can_save, f"{story}: {picks} refused: {result.findings}"
     after = load(root)
@@ -220,17 +207,15 @@ def superseded(snapshot) -> set[str]:
 
 
 def merge_taking(repo, other, take_side):
-    """Git's merge, with one side's files where its line merge stops."""
     try:
         run_git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "merge", "--no-edit", "-q", other, ambient=os.environ)
-    except Exception:  # noqa: BLE001 - a Git text conflict
+    except Exception:  # noqa: BLE001
         run_git(repo, "checkout", "-q", f"--{take_side}", "--", "entries", ambient=os.environ)
         run_git(repo, "add", "-A", ambient=os.environ)
         run_git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "--no-edit", "-q", ambient=os.environ)
 
 
 def changed_fields(snapshot) -> dict[str, dict]:
-    """What each event changed, read from the versions it stored and from nothing the merge computes."""
     result = {}
     for name, event in snapshot.history.events.items():
         changes = result[name] = {}
@@ -247,7 +232,6 @@ def changed_fields(snapshot) -> dict[str, dict]:
 
 
 def nothing_lost(root, story):
-    """Part 4: what an event wrote is in force, was written over by a later event, or a resolve names the event as set aside."""
     snapshot = load(root)
     events, ancestors = snapshot.history.events, snapshot.history.ancestors()
     changes, now = changed_fields(snapshot), state(root)
@@ -274,12 +258,10 @@ def nothing_lost(root, story):
 
 
 def offered(found):
-    """A reading as data, to compare two of them."""
     return [(c.id, c.target, c.path, [(n, o.value, sorted(o.events)) for n, o in c.options], c.when) for c in found.choices]
 
 
 def joined(repo, names, target: str, take_side: str, story: str):
-    """Every branch merged into a new one, in this order."""
     run_git(repo, "checkout", "-q", "-B", target, names[0], ambient=os.environ)
     for other in names[1:]:
         merge_taking(repo, other, take_side)
@@ -289,9 +271,7 @@ def joined(repo, names, target: str, take_side: str, story: str):
 
 @pytest.mark.parametrize("seed", seeds("OGY_SETTLEMENT_SEEDS", 20, GRAPH_PINNED))
 def test_a_random_merge_graph_with_settlements_on_the_way_stays_sound(tmp_path, seed, capsys):
-    """Three or four branches, merged in a random graph with resolves at random points, on branches apart and stale ones merged
-    again: the four parts of the invariant (function of the event set, sum, never stuck, nothing invented or lost)."""
-    rng = random.Random(seed)  # noqa: S311 - a reproducible story, not a secret
+    rng = random.Random(seed)  # noqa: S311
     repo = tmp_path / "repo"
     repo.mkdir()
     root = base(repo)
@@ -312,7 +292,7 @@ def test_a_random_merge_graph_with_settlements_on_the_way_stays_sound(tmp_path, 
         snapshot = load(root)
         assert not snapshot.errors, f"{story}: unloadable: {snapshot.errors}"
         found = clash(root)
-        red, open_now = bool(run(["check", str(root)])), bool(load(root).forks)  # part 2: red exactly when something is open
+        red, open_now = bool(run(["check", str(root)])), bool(load(root).forks)
         assert red == open_now, f"{story}: check {'red' if red else 'green'} with {load(root).forks}"
         capsys.readouterr()
         if found.choices and rng.random() < 0.7:
@@ -350,7 +330,6 @@ def part(value):
     return lambda root: write(root, "term/hold", {"facts": {"until": value}})
 
 
-# What one branch does: take a part or an option away, change inside them, or answer the card.
 MOVES = {
     "drop part": part(None),
     "part says": part({"says": "B."}),
@@ -364,8 +343,7 @@ MOVES = {
 
 @pytest.mark.parametrize("seed", seeds("OGY_REMOVAL_SEEDS", 30, (32, 40, 78, 84, 93, 103)))
 def test_a_removal_settled_before_a_third_branch_arrives_loses_nothing(tmp_path, seed, capsys):
-    """The card has no history before the branches part, the term has one for every other seed. Two meet, then a third."""
-    rng = random.Random(seed)  # noqa: S311 - a reproducible story, not a secret
+    rng = random.Random(seed)  # noqa: S311
     repo = tmp_path / "repo"
     repo.mkdir()
     init_repo(repo)
@@ -374,7 +352,7 @@ def test_a_removal_settled_before_a_third_branch_arrives_loses_nothing(tmp_path,
     create(root, {"term/hold": {"area": "shop", "says": "A hold.", "facts": {"age": {"says": "Age."}, "until": {"says": "A."}}}})
     create(root, {"decision/word": {"area": "shop", "says": "Which word?", "options": OPTIONS}})
     if seed % 2:
-        write(root, "term/hold", {"says": "The hold."})  # the term has a history before the branches part
+        write(root, "term/hold", {"says": "The hold."})
     commit(repo, "base")
     chosen = [rng.choice(["drop part", "drop option"]), rng.choice(list(MOVES)), rng.choice(list(MOVES))]
     for name, move in zip(("alice", "bob", "carol"), chosen, strict=True):
@@ -397,5 +375,5 @@ def test_a_removal_settled_before_a_third_branch_arrives_loses_nothing(tmp_path,
     capsys.readouterr()
     assert run(["check", str(root)]) == 0, f"{story}: {capsys.readouterr().out}"
     nothing_lost(root, story)
-    write(root, "decision/word", {"says": "Which, at last?"})  # the next write is accepted
+    write(root, "decision/word", {"says": "Which, at last?"})
     assert not load(root).errors, f"{story}: the next write: {load(root).errors}"

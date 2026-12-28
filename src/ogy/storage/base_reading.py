@@ -1,10 +1,3 @@
-"""How ogy reads the files of a base: YAML, remembered in one cache file per user, outside every base. A store is put
-together here only, and code above `ogy.storage` reads through the functions here; inside storage a single file that is no part
-of a load (a conflict side, a recovery image) is decoded with the format directly.
-
-`OGY_CACHE=off` reads the files only; `verify` decodes what the cache remembers as well and fails on a difference. A cache that
-cannot be used changes nothing but the time taken, and one line on stderr says why."""
-
 from __future__ import annotations
 
 import os
@@ -26,15 +19,11 @@ if TYPE_CHECKING:
     from ogy.storage.document_store import Memo, Plain, Stored
 
 MODES = ("on", "off", "verify")
-# The table layout's version: a new layout is a new file.
 FILE_NAME = "documents-v1.sqlite"
-# One line a command, however often it loads.
 said: ContextVar[bool] = ContextVar("ogy_cache_said", default=False)
 
 
 class CacheMismatchError(AppError):
-    """`verify` found the cache to hold something else than the file decodes to: said whole by the CLI and MCP, exit 3."""
-
     kind = "input"
     code = "cache_mismatch"
     cli_exit_code = 3
@@ -47,7 +36,6 @@ def report(reason: str) -> None:
 
 
 def cache_home() -> Path:
-    """`OGY_CACHE_HOME`, else `.cache/ogy` in the account's home, beside the lock folder."""
     override = os.environ.get("OGY_CACHE_HOME")
     return Path(override) if override is not None else Path(pwd.getpwuid(os.getuid()).pw_dir) / ".cache" / "ogy"
 
@@ -68,12 +56,10 @@ def memo_for(base: Path, mode: str) -> Memo:
 
 
 def parse_value(text: str) -> Plain:
-    """What a person passed in as text, read as a file of a base would be; never remembered."""
     return YAML.decode(text.encode("utf-8")).value
 
 
 def documents(files: Mapping[str, bytes], base: Path) -> Mapping[str, Stored]:
-    """The documents of files read from `base`, by their names below it, decoded or recalled."""
     mode = os.environ.get("OGY_CACHE") or "on"
     if mode not in MODES:
         report(f"OGY_CACHE is '{mode}', not one of {', '.join(MODES)}")

@@ -1,6 +1,3 @@
-"""History files a cancelled merge left behind: untracked, and naming events or versions the merge took with it. They are only
-named; the person deletes them."""
-
 from __future__ import annotations
 
 from copy import deepcopy
@@ -20,7 +17,6 @@ if TYPE_CHECKING:
 
 
 def links(event: object) -> tuple[set[str], set[str]]:
-    """The events an event follows and the versions it cites."""
     record = event if isinstance(event, dict) else {}
     follows: set[str] = set()
     for name in ("follows", "supersedes"):
@@ -33,7 +29,6 @@ def links(event: object) -> tuple[set[str], set[str]]:
 
 
 def leftovers(root: Path, files: Mapping[Path, Stored], entries: dict[str, Record]) -> list[Path]:
-    """The untracked history files without which the history reads again; none when that does not mend it."""
     try:
         repository = containing_repository(root)
         if repository is None or stopped_operation(repository) is not None:
@@ -53,7 +48,6 @@ def leftovers(root: Path, files: Mapping[Path, Stored], entries: dict[str, Recor
             left |= lost
         cited = {ref for path, (_, refs) in events.items() if path not in left for ref in refs}
         left |= {path for path in untracked if path.parent.name == "content" and path.stem not in cited}
-        # A copy each: the load read these documents once already, and a record is built on the very values it is given.
         rest = {path: lambda document=document: deepcopy(document.value()) for path, document in files.items() if path not in left}
         validate_history(decode_history(rest, root), entries, forks={})
     except OSError, UnicodeError, ValueError, GitError:

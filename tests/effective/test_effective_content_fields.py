@@ -1,5 +1,3 @@
-"""`effective_content` of a decision keeps every field of the kind but the two it replaces (ledger 100)."""
-
 from typing import TYPE_CHECKING
 
 from ogy.effective.assignments import effective_content

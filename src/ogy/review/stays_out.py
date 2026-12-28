@@ -1,5 +1,3 @@
-"""What a change of answer leaves out: said by the preview before it and by `answer` after it, in the same words (ogy-hsyb3)."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -14,9 +12,8 @@ if TYPE_CHECKING:
 
 
 def left_out(after: Snapshot, decision: str, option: str) -> list[str]:
-    """Addresses of what `decision`'s answer `option` removed and that is still out."""
     found = loss_ledger(after.history, after.entries)
-    gone: dict[str, str] = {}  # address -> the entry it is, or is a part of
+    gone: dict[str, str] = {}
     for key in found.out:
         for loss in found.losses[key]:
             if (loss.decision, loss.option) == (decision, option):
@@ -34,14 +31,12 @@ def story(addresses: list[str]) -> str:
 
 
 def returning(after: Snapshot, decision: str, option: str) -> set[str]:
-    """The entries `option` of `decision` would bring back after the change `after` holds."""
     back, _ = verdict(after.history, after.entries, decision, option)
     found = loss_ledger(after.history, after.entries)
     return {loss.address for key in back if key[0] == "entries" for loss in found.losses[key]}
 
 
 def came_back(before: Snapshot, after: Snapshot) -> str:
-    """Says which entries returned with what had been edited in them; empty when none was edited."""
     lines = []
     for target in sorted(after.entries.keys() - before.entries.keys()):
         removed = target.partition("/")[2] in before.reserved_ids
@@ -51,7 +46,6 @@ def came_back(before: Snapshot, after: Snapshot) -> str:
 
 
 def switched_stories(before: Snapshot, after: Snapshot) -> list[str]:
-    """One line for each answer that switched away from a removal."""
     held = {answer.decision: answer.option.text("id") for answer in effective_answers(after)}
     lines = [back] if (back := came_back(before, after)) else []
     for answer in effective_answers(before):

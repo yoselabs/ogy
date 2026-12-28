@@ -1,5 +1,3 @@
-"""Merged entries and imported chain roots retain independent session content (ogy-lmh64)."""
-
 from shutil import copytree
 
 import any_yaml
@@ -29,7 +27,7 @@ def test_merged_independent_fact_and_switched_answers_both_stand(tmp_path):
     assert len(load(root).history.events) == 1
     copytree(session / "history", root / "history", dirs_exist_ok=True)
     assert not load(root).errors
-    assert not load(root).forks  # one side changed `facts`, the other `says`: the live entry holds both
+    assert not load(root).forks
     patch(root, TARGET, {"avoid": ["beast"]})
     joined = load(root)
     assert not joined.errors
@@ -53,7 +51,6 @@ def test_imported_creation_checks_locked_before_image_even_when_projection_is_un
     batch = {"members": [{"address": TARGET, "create": entry}], "inspection": {"absent": [TARGET]}}
     if existing:
         independent = {**entry, "avoid": ["mine"]}
-        # The independently created entry has no answer history from the importing session.
         any_yaml.replace(root / "term/animal.yml", {"kind": "term", "id": "animal", **independent})
         baseline = read_baseline(root)
         batch = {"members": [], "inspection": {}}

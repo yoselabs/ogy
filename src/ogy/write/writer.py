@@ -1,5 +1,3 @@
-"""Publish a reader-checked candidate under one lock, restoring bytes and modes on failure."""
-
 from __future__ import annotations
 
 from dataclasses import replace
@@ -54,7 +52,6 @@ def prepare_save(
 def save_batch(
     root: Path, baseline: StorageBaseline, batch: Value, *, events: dict[str, Value] | None = None, content: dict[str, Value] | None = None
 ) -> BatchPreview:
-    """Publish candidates and declared history; imports verify neither displayed review nor authority."""
     if not isinstance(baseline, StorageBaseline) or baseline.snapshot.hypothetical:
         return refused(Snapshot(), "preview or hypothetical projections are not storage baselines (ogy-fmjr)")
     source = baseline.snapshot
@@ -78,7 +75,6 @@ def save_batch(
 def prepare_locked(
     current: Snapshot, source: Snapshot, batch: Value, events: dict[str, Value], content: dict[str, Value]
 ) -> tuple[Snapshot, BatchPreview]:
-    """Reconstruct all writing evidence from the locked history and declared imports."""
     combined = extend_history(current.history, events, content)
     result = prepare_save(current, batch, replay_base=source, creation_history=combined if events or content else None)
     authority = replace(current, history=result.snapshot.history) if result.snapshot is not None else current
@@ -121,7 +117,7 @@ def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Va
         candidate = result.snapshot
         generated = (
             {}
-            if result.moved  # the move events are already in the candidate's history
+            if result.moved
             else operation_events(
                 transition_projection(current, authority),
                 candidate,
@@ -131,7 +127,6 @@ def save_locked(root: Path, source: Snapshot, batch: Value, events: dict[str, Va
         )
         if generated.keys() & events.keys():
             shape_error("generated event identity collides with import")
-        # Only content present in the locked base is already immutable; imports remain provisional.
         combined = replace(extend_history(authority.history, generated, {}), baseline=authority.history.baseline)
         candidate.history = resolve_history(current, candidate, combined)
         candidate = replace(candidate, answers=None, hypothetical=False)

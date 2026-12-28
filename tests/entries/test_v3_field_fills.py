@@ -1,5 +1,3 @@
-"""One typed binding sequence serves candidate, history and review surfaces."""
-
 from copy import deepcopy
 
 import pytest
@@ -27,7 +25,8 @@ def test_shared_binding_tracks_names_across_alternatives_without_mutating_templa
     bound = field_fills.bind_supplied(templates, "Option", {"duration": 3})
     assert bound[0].data == {"id": "days", "sets": {"parameter/hold": {"value": 3}}}
     assert bound[1].data == {"id": "none"}
-    assert len(bound[0].supplied) == 1 and bound[1].supplied == ()
+    assert len(bound[0].supplied) == 1
+    assert bound[1].supplied == ()
     assert templates == before
 
 

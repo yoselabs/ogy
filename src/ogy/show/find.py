@@ -1,8 +1,7 @@
-"""Search by words or stable ids across live entries, removed entries and recorded answers."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import starmap
 from typing import TYPE_CHECKING
 
 from ogy.effective.agreement import subject_agreement
@@ -33,7 +32,6 @@ class Hit:
     detail: str = ""
 
     def line(self) -> str:
-        """One line per hit: authored text may span lines, so whitespace collapses."""
         text = " ".join(f"{self.status}: {self.address}: {self.text}".split())
         return text + (f" | {' '.join(self.detail.split())}" if self.detail else "")
 
@@ -42,7 +40,6 @@ NAMED = frozenset({"facts", "states", "sets"})
 
 
 def strings(value: Value, *, named: bool = False) -> Iterable[str]:
-    """Authored text and the names an author chose (facts, states, effect targets); never the schema's own field names."""
     if isinstance(value, str):
         yield value
     elif isinstance(value, dict):
@@ -56,7 +53,6 @@ def strings(value: Value, *, named: bool = False) -> Iterable[str]:
 
 
 def summary(data: dict[str, Value], words: tuple[str, ...]) -> str:
-    """The entry's says; without one, the first authored text that matched."""
     says = data.get("says")
     if isinstance(says, str) and says.strip():
         return says
@@ -77,13 +73,11 @@ def side(event: Record, name: str) -> dict[str, Value]:
 
 
 def parts_of(address: str, data: dict[str, Value]) -> set[str]:
-    """Qualified addresses of the entry's parts, from the one identity calculation."""
     return {part_address(*key) for key in entry_keys(address, data) if key[0] != "entries"}
 
 
 def removed_entries(snapshot: Snapshot) -> list[tuple[str, str, dict[str, Value]]]:
-    """Entries out of the base that an effective event retired as a whole, each once, as it last was: (event, address, old content)."""
-    out = {collision_key(name) for name in snapshot.reserved_ids}  # one that was brought back is not listed
+    out = {collision_key(name) for name in snapshot.reserved_ids}
     last: dict[str, tuple[str, str, dict[str, Value]]] = {}
     for key, address, old, retired in retirements(snapshot.history, snapshot.entries):
         identity = collision_key(address.partition("/")[2])
@@ -99,10 +93,6 @@ def content_texts(address: str, data: dict[str, Value]) -> list[str]:
 
 
 def earlier_wordings(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
-    """Live entries found by what an effective event took out of them: a retired part (`removed part`) or replaced wording (`earlier`).
-
-    A transition is credited only when the whole query matched the content before it, no longer matches the content after it and
-    does not match the live entry; an event's own metadata, or text it left in place, credits it with nothing."""
     hits = []
     for key, address, old, new in transitions(snapshot.history, snapshot.entries):
         entry = snapshot.entries.get(address)
@@ -111,7 +101,7 @@ def earlier_wordings(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
         before, after = content_texts(address, old), content_texts(address, new)
         if not matches(words, *before) or matches(words, *after) or matches(words, *content_texts(address, record_data(entry))):
             continue
-        gone = sorted(part_address(*part) for part in retired_keys(address, old, new))
+        gone = sorted(starmap(part_address, retired_keys(address, old, new)))
         vanished = [word for word in words if not matches((word,), *after)]
         part = any(matches((word,), *gone) for word in vanished)
         event = snapshot.history.events[key]
@@ -132,7 +122,7 @@ def search(snapshot: Snapshot, words: tuple[str, ...]) -> list[Hit]:
             hits.append(Hit("current", address, summary(data, words), detail))
     for key, address, old in removed_entries(snapshot):
         event = snapshot.history.events[key]
-        why = event.text("reason") or event.text("said") or event.text("note")  # an answer explains itself by its paraphrase
+        why = event.text("reason") or event.text("said") or event.text("note")
         if matches(words, address, key, why, *sorted(parts_of(address, old)), *strings(old)):
             detail = f"retired {event.text('at')} by {display_name(event)} ({event.text('operation')}): {why} (event {key})"
             hits.append(Hit("removed", address, summary(old, words), detail))

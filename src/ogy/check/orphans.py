@@ -1,5 +1,3 @@
-"""A live entry whose every reason is dropped, retired or withdrawn stands without one (C4d)."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -16,12 +14,10 @@ DROPPED = frozenset({"drop", "dropped", "retire", "retired"})
 
 
 def dropped_decisions(snapshot: Snapshot) -> set[str]:
-    """Decisions whose answer in force is a drop or retire option."""
     return {answer.decision for answer in effective_answers(snapshot) if answer.option.text("id") in DROPPED}
 
 
 def check_orphans(snapshot: Snapshot) -> list[Finding]:
-    """Flag a live entry with reasons, none of which is a live entry that was not dropped; an entry dropped itself is settled."""
     dropped = dropped_decisions(snapshot)
     removed = removed_identities(snapshot.history, snapshot.entries)[0]
     findings = []

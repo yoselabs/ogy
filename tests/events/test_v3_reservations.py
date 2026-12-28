@@ -1,5 +1,3 @@
-"""Durable global and qualified reservations, independent of placement (ogy-112p)."""
-
 import sys
 from copy import deepcopy
 from dataclasses import replace
@@ -95,12 +93,13 @@ def test_each_historical_image_has_the_same_global_identity_rule_as_live_check(
     monkeypatch.setattr(snapshot_module, "revision_files", immutable_files)
     status = run(["check", str(root), "--rev", revision])
     captured = capsys.readouterr()
-    output = captured.out + captured.err  # findings are a refusal (stderr) when they collide, else the answer
+    output = captured.out + captured.err
     assert (result.can_save, status) == (not collides, 3 if collides else 0)
     if collides:
         assert any("identity" in f.text and "already used" in f.text for f in result.findings)
         assert imported == original
-        assert "identity" in output and "already used" in output
+        assert "identity" in output
+        assert "already used" in output
     if revision != ".":
         assert "b" * 40 in output
 
@@ -129,7 +128,8 @@ def test_later_effective_before_image_cannot_consume_a_retired_identity(tmp_path
     content: dict[str, Value] = {fingerprint(first): first, fingerprint(second): second}
     original = contents(root)
     result = save_batch(root, read_baseline(root), {"members": [], "inspection": {}}, events=records, content=content)
-    assert not result.can_save and any("retired" in f.text for f in result.findings)
+    assert not result.can_save
+    assert any("retired" in f.text for f in result.findings)
     assert contents(root) == original
     for key, body in records.items():
         any_yaml.replace(root / f"history/events/{key}.yml", body)
@@ -165,7 +165,6 @@ def test_cli_cannot_hide_reintroduced_content_by_retiring_it_again(tmp_path, cap
 
 
 def test_independent_history_validation_scales_with_material_not_event_pairs():
-    """Count executed validator lines, avoiding clock thresholds or private loop structure."""
 
     def measure(size: int) -> int:
         events: dict[str, Value] = {}
@@ -232,7 +231,8 @@ def test_import_cannot_resurrect_a_retired_identity_then_remove_it_again(tmp_pat
     }
     original = contents(root)
     result = save_batch(root, baseline, {"members": [], "inspection": {}}, events=imported)
-    assert not result.can_save and any("retired" in f.text for f in result.findings)
+    assert not result.can_save
+    assert any("retired" in f.text for f in result.findings)
     assert contents(root) == original
 
 
@@ -264,7 +264,6 @@ def test_pending_accounts_can_reference_retired_content_without_restoring_it(tmp
 
 @pytest.mark.parametrize("operation", ["put", "remove"])
 def test_phase_four_qualified_loss_evidence_requires_an_explicit_loss_operation(tmp_path, operation):
-    """Slice 17 put-loss inputs need conversion; correctly authored loss records retain all evidence."""
     root = tmp_path / "entries"
     seed(root)
     old: dict[str, Value] = {"kind": "term", "id": "draft", "area": "work", "facts": {"old": {"says": "Old."}}}
@@ -304,7 +303,6 @@ def test_every_qualified_identity_is_reserved_after_loss_and_cannot_return_after
     before = contents(root)
     assert not save_batch(root, read_baseline(root), inspected(loaded, address, "patch", original)).can_save
     assert contents(root) == before
-    # A local id is scoped to its permanent parent, not its former area.
     separate: Value = {
         "members": [{"address": f"{kind}/separate", "create": {"area": "shop", **deepcopy(fields)}}],
         "inspection": {"absent": [f"{kind}/separate"]},

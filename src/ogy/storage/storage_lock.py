@@ -1,5 +1,3 @@
-"""One process-independent lock for every working-copy reader and writer of a base."""
-
 from __future__ import annotations
 
 import fcntl
@@ -24,20 +22,14 @@ if TYPE_CHECKING:
 
 
 class BusyError(OSError):
-    """A working-copy operation already holds this base's lock; retry after it finishes."""
+    pass
 
 
 IDENTITY_ATTEMPTS = 8
-DEFAULT_PRUNE_AGE_SECONDS = 86400  # one day: the one default for the API, the parser and its help
+DEFAULT_PRUNE_AGE_SECONDS = 86400
 
 
 def verified_lock(path: Path, label: str, *, timeout: float | None = 0.0) -> ProcessLock:
-    """Keep ownership only when the pathname still names the inode we locked.
-
-    Every contender must use this handshake before entering protected work. A pruner
-    may unlink while holding a verified lock; pre-opened contenders then retry rather
-    than entering on the orphaned inode. Old binaries must exit before pruning starts.
-    """
     began = monotonic()
     for _ in range(IDENTITY_ATTEMPTS):
         nonce = secrets.token_hex(32)
@@ -56,7 +48,6 @@ def verified_lock(path: Path, label: str, *, timeout: float | None = 0.0) -> Pro
 
 
 def working_root(root: Path, repository: Path | None = None) -> Path:
-    """Return one physical base identity; reserved `entries` is the single overlap rule."""
     repository = repository.resolve() if repository is not None else None
     requested = repository / root if repository is not None else root
     identity = physical_path(requested)
@@ -88,7 +79,6 @@ def working_root(root: Path, repository: Path | None = None) -> Path:
 
 
 def refuse_overlapping_descendants(identity: Path) -> None:
-    """Inspect only directories inside R, never file contents or B's neighbours."""
     metadata = inspect_path(identity, follow_symlinks=False)
     if metadata is None or not stat.S_ISDIR(metadata.st_mode):
         return
@@ -106,7 +96,6 @@ def refuse_overlapping_descendants(identity: Path) -> None:
 
 
 def lock_home() -> Path:
-    """Use an explicit namespace or the OS account's stable metadata directory."""
     override = os.environ.get("OGY_V3_LOCK_HOME")
     if override is not None:
         path = Path(override)
@@ -118,35 +107,21 @@ def lock_home() -> Path:
 
 
 def lock_path(root: Path) -> Path:
-    """Stable per-account cache metadata, unless an explicit lock namespace is selected.
-
-    Use the OS account home so differing HOME, XDG and temporary-directory settings cannot
-    split contenders. Only a verified holder may unlink; acquirers verify fd identity
-    or a writer nonce at the pathname before entering (including pre-opened contenders).
-    Failed bootstraps leave no metadata or speculative directories in the base's tree.
-    """
     return established_lock_path(working_root(root))
 
 
 def established_lock_path(root: Path) -> Path:
-    """The lock pathname of a root that `working_root` already established (one boundary scan, not two)."""
     return lock_home() / f"{digest(root.as_posix(), length=64)}.lock"
 
 
 def registration_needed(root: Path, path: Path) -> bool:
-    """Recovery may remove a first-save marker, so retained undo reserves its boundary."""
     return inspect_path(base_path(root), follow_symlinks=False) is None or inspect_path(path.with_suffix(".undo")) is not None
 
 
 @contextmanager
 def flock_lock(path: Path, *, shared: bool = True) -> Generator[os.stat_result]:
-    """Supply shared mode and a read-only exclusive probe missing from shelf (ogy-sjk4v).
-
-    Shared holders write no record; fd identity replaces the writer's nonce check.
-    Each open owns its lock independently, including nested reads in one process.
-    """
     for _ in range(IDENTITY_ATTEMPTS):
-        fd = os.open(path, os.O_RDWR | os.O_CREAT if shared else os.O_RDONLY, 0o600)  # non-inheritable (PEP 446)
+        fd = os.open(path, os.O_RDWR | os.O_CREAT if shared else os.O_RDONLY, 0o600)
         try:
             try:
                 fcntl.flock(fd, (fcntl.LOCK_SH if shared else fcntl.LOCK_EX) | fcntl.LOCK_NB)
@@ -166,12 +141,9 @@ def flock_lock(path: Path, *, shared: bool = True) -> Generator[os.stat_result]:
 
 
 def base_locks(root: Path, path: Path, label: str, *, shared: bool) -> ExitStack:
-    """Keep recovery exclusive; established reads share the original writer inode."""
     with ExitStack() as locks:
         if shared and not registration_needed(root, path):
             locks.enter_context(flock_lock(path))
-            # A writer may have left undo after discovery. Release SH before trying EX;
-            # never wait or upgrade a shared descriptor, which could deadlock readers.
             if not registration_needed(root, path):
                 return locks.pop_all()
             locks.close()
@@ -180,7 +152,6 @@ def base_locks(root: Path, path: Path, label: str, *, shared: bool) -> ExitStack
 
 
 def prepare_home(path: Path, *, create: bool = True) -> None:
-    """Create and validate the private metadata directory and its account-owned parents."""
     home = Path(pwd.getpwuid(os.getuid()).pw_dir)
     directories = [path]
     if path.is_relative_to(home):
@@ -205,17 +176,15 @@ def prepare_home(path: Path, *, create: bool = True) -> None:
 
 
 def acquire(root: Path, label: str, *, shared: bool = False) -> ExitStack:
-    lock_home()  # Refuse unstable metadata identity before inspecting the base.
+    lock_home()
     root = working_root(root)
     path = established_lock_path(root)
     prepare_home(path.parent)
     try:
         with ExitStack() as locks:
             locks.enter_context(base_locks(root, path, label, shared=shared))
-            # First-save recovery can remove an already-published marker; reserve its boundary too.
             if registration_needed(root, path):
                 locks.enter_context(verified_lock(path.with_name("registration.lock"), label, timeout=None))
-            # A contender may have registered a containing base since our first boundary scan.
             working_root(root)
             return locks.pop_all()
     except LockHeldError as error:
@@ -242,12 +211,6 @@ class PruneResult:
 
 
 def prune(*, min_age_seconds: float = DEFAULT_PRUNE_AGE_SECONDS, dry_run: bool = False) -> PruneResult:
-    """Reclaim old unheld lock metadata, streaming the namespace and retaining undo.
-
-    Both modes compare a read-only exclusive probe's descriptor with the original
-    age sample. Dry runs preserve records but can transiently make commands busy.
-    No active holder is broken; pre-opened contenders must verify pathname identity.
-    """
     if not 0 <= min_age_seconds < float("inf"):
         message = "minimum lock age must be finite and nonnegative"
         raise ValueError(message)

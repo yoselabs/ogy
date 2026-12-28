@@ -1,5 +1,3 @@
-"""Calls owe handling for every eventual result, failure and silence."""
-
 from __future__ import annotations
 
 from dataclasses import replace

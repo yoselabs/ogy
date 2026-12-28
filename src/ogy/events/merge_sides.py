@@ -1,28 +1,26 @@
-"""An entry nothing tracked yet, edited on both sides of a Git merge, as two events made apart: what Git holds of each side is
-written into the history, so the owner's choice between them is an ordinary settlement. The same sides give the same events,
-so the choices shown are the choices written."""
-
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, NamedTuple, cast
+from typing import TYPE_CHECKING, NamedTuple
 
 from ogy.entries.fingerprints import fingerprint
-from ogy.entries.model import literal_data, record_data
+from ogy.entries.model import literal_data
 from ogy.entries.qualified_ids import retired_keys
+from ogy.entries.records import record_data
 from ogy.events.bases import unbased_follows
-from ogy.events.history_events import require
+from ogy.events.history_keys import require
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from ogy.entries.model import Record, Value
+    from ogy.entries.records import Record
+    from ogy.entries.values import Value
 
 IDENTITY_LENGTH = 32
 
 
 class Side(NamedTuple):
     entry: Record
-    commit: str  # the commit that last changed the file on this side
+    commit: str
     author: str
     at: str
 
@@ -30,11 +28,10 @@ class Side(NamedTuple):
 class Sides(NamedTuple):
     events: dict[str, Value]
     content: dict[str, Value]
-    authors: dict[str, str]  # by event: the stored events name nobody
+    authors: dict[str, str]
 
 
 def side_events(address: str, base: Record, sides: tuple[Side, ...], events: Mapping[str, Record]) -> Sides:
-    """Each follows the answers recorded on the entry so far, as the first write of an untracked entry does."""
     started = record_data(base)
     before = fingerprint(started)
     found = Sides({}, {before: started}, {})
@@ -44,7 +41,8 @@ def side_events(address: str, base: Record, sides: tuple[Side, ...], events: Map
         if after == before:
             continue
         require(not retired_keys(address, started, value), "one side took a part of it away")
-        identity = fingerprint(cast("Value", [address, before, after, side.commit]))[-IDENTITY_LENGTH:]
+        parts: list[Value] = [address, before, after, side.commit]
+        identity = fingerprint(parts)[-IDENTITY_LENGTH:]
         found.content[after] = value
         found.authors[identity] = side.author
         found.events[identity] = {

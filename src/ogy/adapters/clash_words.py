@@ -1,5 +1,3 @@
-"""The words a clash is told in: entry and field names, values, who made each change and what an answer said."""
-
 from __future__ import annotations
 
 import json
@@ -28,7 +26,6 @@ def entry_title(address: str) -> str:
 
 
 def short_name(says: str) -> str:
-    """A description that is only a name ("Refund limit.") is what the entry is called; a sentence is not."""
     words = says.strip().removesuffix(".").split()
     if words[:1] and words[0].lower() in {"a", "an", "the"}:
         words = words[1:]
@@ -37,7 +34,6 @@ def short_name(says: str) -> str:
 
 
 def short_date(text: str) -> str:
-    """ "27 Dec", with the year only when it is another one and the time only when it is not midnight."""
     at = datetime.fromisoformat(text)
     day = f"{at.day} {at:%b}" + ("" if at.year == now().year else f" {at.year}")
     if at.time() == time(0):
@@ -50,7 +46,7 @@ def value_words(value: Value) -> str:
         return "removed"
     if isinstance(value, str):
         return json.dumps(value, ensure_ascii=False)
-    if isinstance(value, dict) and set(value) == {"says"}:  # a part that only describes itself
+    if isinstance(value, dict) and set(value) == {"says"}:
         return value_words(value["says"])
     if isinstance(value, dict):
         return "; ".join(f"{name} {value_words(item)}" for name, item in value.items())
@@ -60,7 +56,6 @@ def value_words(value: Value) -> str:
 
 
 def entry_words(value: Value) -> str:
-    """A whole entry is known by what it says, not by every field."""
     if isinstance(value, dict) and value.get("says"):
         return value_words(value["says"])
     return value_words(value)
@@ -77,13 +72,10 @@ class Telling:
         return self.snapshot.history.events[key]
 
     def in_order(self, keys: Iterable[str]) -> list[str]:
-        """Oldest first."""
         return sorted(keys, key=lambda key: (self.event(key).text("at"), key))
 
     def title(self, address: str, path: Path) -> str:
-        """The entry's name; a field other than the value is named after it."""
         entry = self.snapshot.entries.get(address)
-        # A description that is itself in question names nothing.
         named = short_name(entry.text("says")) if entry is not None and path[:1] != ("says",) and entry.has("says") else ""
         name = named or entry_title(address)
         if path in {(), ("value",)}:
@@ -113,7 +105,6 @@ class Telling:
         return " ".join(entry.text("says").split()) if entry is not None else entry_title(decision)
 
     def label(self, key: str) -> str:
-        """What the answer chose, in the words of its card; a postponement says so, with or without a leaning."""
         event = self.event(key)
         choice = event.child("choice")
         if not choice.text("option"):
@@ -126,19 +117,16 @@ class Telling:
         return f"{words}, {self.postponed(event)}" if event.text("condition") == "pending" else words
 
     def answered(self, key: str) -> str:
-        """Whose answer it is, to start a sentence with."""
         if name := person(self.event(key), self.authors.get(key)):
             return f'{name}\'s answer "{self.label(key)}"'
         return f'The answer "{self.label(key)}" by {self.name(key)}'
 
     def held_by(self, key: str) -> str:
-        """One holder of a value among several: who, when, and their words or what they did."""
         said = self.said(key)
         how = f' "{said}"' if said else f", {OPERATIONS.get(self.event(key).text('operation'), 'answer')}"
         return f"{self.name(key)} {self.day(key)}{how}"
 
     def wrote(self, key: str) -> str:
-        """The one holder of a value."""
         event = self.event(key)
         if is_answer(event):
             return f'{self.name(key)} answered "{self.question(event.child("choice").text("decision"))}": {self.label(key)}'

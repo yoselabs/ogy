@@ -1,5 +1,3 @@
-"""Rebuild affected targets from independent content and surviving prescriptions."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -44,7 +42,6 @@ def require_current_bases(snapshot: Snapshot, targets: set[str]) -> None:
 
 
 def compared(target: str, data: dict[str, Value], reserved: frozenset[PartKey]) -> dict[str, Value]:
-    """What two readings of an entry must agree on: a collection that removals left empty is the same as no collection."""
     emptied = {scope for scope, _ in reserved}
     return {name: value for name, value in data.items() if name not in IDENTITY and not (value == {} and f"{target}#{name}" in emptied)}
 
@@ -69,7 +66,7 @@ def projected_entries(snapshot: Snapshot, predecessor: str, targets: set[str], i
         _, base = current
         live = entries.get(target)
         if live is None and collision_key(target.partition("/")[2]) in snapshot.reserved_ids:
-            continue  # removed: rebuilding from the base never brings it back
+            continue
         identity = {key: value for key, value in record_data(live).items() if key in IDENTITY} if live is not None else {}
         if isinstance(base, dict):
             data = parse_fields({**base, **identity}, target.partition("/")[0])

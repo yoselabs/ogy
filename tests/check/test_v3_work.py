@@ -1,5 +1,3 @@
-"""Computed work at the checker surface (ogy-1ebi)."""
-
 from dataclasses import replace
 from pathlib import Path
 
@@ -41,7 +39,6 @@ def policy(snapshot: Snapshot) -> None:
 
 
 def test_five_day_meaning_stays_settled_beside_postponed_three():
-    """Given approved five and three postponed without a date, the proposal does not rewrite five."""
     snapshot = Snapshot()
     policy(snapshot)
     snapshot.add(Record({"kind": "parameter", "id": "hold", "area": "shop", "value": 5}))
@@ -82,7 +79,6 @@ def test_unknown_reasons_remain_agent_research_without_owner_questions():
 
 
 def test_check_prints_three_sections_without_changing_findings(capsys, v3_fixtures):
-    """Given the shop, plain check prints derived work while keeping its ordinary result."""
     assert run(["check", str(v3_fixtures / "pet-shop" / "entries")]) == 0
     output = capsys.readouterr().out
     assert "waiting:\n" in output
@@ -93,7 +89,6 @@ def test_check_prints_three_sections_without_changing_findings(capsys, v3_fixtur
 
 
 def test_loaded_five_remains_snapshot_settled_while_three_waits(monkeypatch, capsys):
-    """Plain loading trusts the pick provisionally; the display claims no verified assent."""
     snapshot = load_fixture(SHOP)
     snapshot.entries["parameter/hold"].write("value", 5)
     record_answer(snapshot, "decision/hold-policy", "long")
@@ -161,7 +156,6 @@ def test_shared_effective_view_supplies_the_proposal():
 
 
 def test_changed_proposal_under_same_pick_still_waits():
-    """Reusing the reviewed option id cannot conceal a newly proposed meaning."""
     snapshot = Snapshot()
     policy(snapshot)
     snapshot.entries["decision/policy"].write("proposal", {"chose": "five"})
@@ -178,7 +172,6 @@ def test_status_is_not_accepted_from_yaml(v3_root):
 
 
 def test_unknown_candidate_under_approved_pick_keeps_five_settled():
-    """An unknown candidate owns its projected holes even when it reuses the approved id."""
     snapshot = load_fixture(SHOP)
     snapshot.entries["parameter/hold"].write("value", 5)
     decision = snapshot.entries["decision/hold-policy"]
@@ -207,7 +200,8 @@ def test_plain_check_distinguishes_status_lines_from_finding_codes(capsys, t1_ca
     lines = capsys.readouterr().out.splitlines()
     assert lines[0].startswith("# snapshot:")
     assert "computed work (proposed; counts overlap)" in lines
-    assert "waiting:" in lines and "owner questions (to ask):" in lines
+    assert "waiting:" in lines
+    assert "owner questions (to ask):" in lines
     assert not any(line.startswith("status:") for line in lines)
     assert sum(line.startswith("C4a ") for line in lines) == 14
     assert sum(line.startswith("C4b ") for line in lines) == 17

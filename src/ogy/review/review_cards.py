@@ -1,5 +1,3 @@
-"""Deterministic, immutable review displays over the effective history projection."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -56,7 +54,6 @@ def field_value(snapshot: Snapshot, target: str, path: tuple[str, ...]) -> Value
 
 
 def patch_fields(value: Value, shape: str, path: tuple[str, ...] = ()) -> Iterator[tuple[tuple[str, ...], Value, str]]:
-    """Flatten sparse mappings only; ordered lists and authored literals remain whole."""
     if not isinstance(value, dict) or not value or binding_marker(value):
         yield path, value, shape
         return
@@ -144,7 +141,6 @@ def answer_lines(snapshot: Snapshot, address: str) -> list[str]:
 
 
 def earlier_choice(snapshot: Snapshot, record: Record) -> str:
-    """How an earlier answer is named: by its identity, or, while it is in a clash, by who gave it and when."""
     identity = record.text("id")
     if identity not in implicated(snapshot)[1]:
         return f"{identity} [superseded]" if record.text("condition") == "pending" else identity
@@ -175,7 +171,7 @@ def metadata(option: Record) -> dict[str, Value]:
 
 def card_authority(snapshot: Snapshot, identity: str) -> Record:
     if identity in implicated(snapshot)[0]:
-        return Record({"owner": "owner", "grants": {}}, readonly=True)  # a forked decision lends no authority
+        return Record({"owner": "owner", "grants": {}}, readonly=True)
     return authority(
         identity,
         area=snapshot.entries[identity].text("area"),
@@ -188,7 +184,6 @@ def card_authority(snapshot: Snapshot, identity: str) -> Record:
 
 
 def grant_members(snapshot: Snapshot, options: tuple[Record, ...]) -> Record:
-    """Compute every alternative's area boundary once for display and answer retention."""
     members: dict[str, Value] = {}
     for option in options:
         areas: dict[str, Value] = {}
@@ -295,7 +290,6 @@ def option_lines(
 
 
 def headline_lines(entry: Record, options: tuple[Record, ...], agreed: str) -> list[str]:
-    """The short plain block a reader may stop at: the question, the labels, one reason."""
     proposal = entry.value("proposal")
     chosen = Record(proposal).text("chose") if isinstance(proposal, dict) else ""
     lines = [exact(entry.value("says"))]
@@ -313,7 +307,6 @@ def review_cards(
     *,
     fills: dict[str, dict[str, Value]] | None = None,
 ) -> ReviewDisplay:
-    """Render precisely this ordered selection without writing receipts, answers or policy."""
     supplied = fills or {}
     if len(set(addresses)) != len(addresses) or set(supplied) - set(addresses):
         message = "review selection contains duplicate cards or fills for unselected cards"

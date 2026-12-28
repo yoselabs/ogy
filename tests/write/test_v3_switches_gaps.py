@@ -1,5 +1,3 @@
-"""Independent emptying and deletion stop older answers (ogy-xnsw0r2)."""
-
 import pytest
 from tests.review.test_v3_receipts import shop
 from tests.write.test_v3_switches_chain import answer_choice, patch, seed

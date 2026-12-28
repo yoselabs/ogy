@@ -1,5 +1,3 @@
-"""Render the text the lens skills share from its one source (D-B6, D-B34): `just lens-text` writes the copies, a test checks them."""
-
 from __future__ import annotations
 
 import re
@@ -30,7 +28,6 @@ def authority_text() -> str:
 
 
 def render(lens: str, text: str) -> str:
-    """The lens SKILL.md text with each shared block in place."""
     section = f"## Panel format\n\n{FORMAT_HEADER}\n{format_block()}\n\n"
     text = FORMAT_SECTION.sub(lambda _: section, text, count=1)
     if lens in AUTHORITY_LENSES:
@@ -40,7 +37,6 @@ def render(lens: str, text: str) -> str:
 
 
 def stale() -> list[str]:
-    """The lens skills whose SKILL.md differs from what the sources render."""
     out = []
     for lens in LENSES:
         path = SKILLS / lens / "SKILL.md"

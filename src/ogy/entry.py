@@ -1,5 +1,3 @@
-"""The console entry: the v3 CLI, with `ogy mcp` serving the v3 tools over stdio."""
-
 import sys
 lazy from collections.abc import Sequence
 

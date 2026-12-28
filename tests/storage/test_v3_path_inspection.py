@@ -1,5 +1,3 @@
-"""Storage metadata distinguishes absence, symlinks and failed inspection."""
-
 import errno
 import stat
 from pathlib import Path

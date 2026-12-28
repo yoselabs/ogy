@@ -1,5 +1,3 @@
-"""History-backed replacements for removed prototype protection scenarios."""
-
 from copy import deepcopy
 from typing import cast
 
@@ -74,11 +72,13 @@ def test_nested_candidate_rewrite_preserves_exact_approval_and_inspection(surfac
     current, findings = trial(snapshot, effects, surface)
     assert prescriptions(current) == before
     failures = [f for f in findings if f.check == "C10a"]
-    assert len(failures) == 1 and failures[0].field_path == "value"
+    assert len(failures) == 1
+    assert failures[0].field_path == "value"
     assert failures[0].variant.value == "C10a.meaning-preservation"
     assert any(f.subject.startswith(f"{DECISION}#options/candidate/") for f in failures)
     claim = Readiness(current, "flow/launch", findings)
-    assert claim.exit_code == 1 and claim.result("approval") == "blocked"
+    assert claim.exit_code == 1
+    assert claim.result("approval") == "blocked"
     assert fingerprint(binding_value(current, DECISION)) == fingerprint(binding_value(snapshot, DECISION))
 
 
@@ -221,7 +221,8 @@ def test_signed_zero_candidate_edit_preserves_binding_but_target_edit_is_refused
     assert preview.snapshot is not None
     assert fingerprint(binding_value(preview.snapshot, DECISION)) == before
     denied = preview_batch(snapshot, [{"address": "parameter/hold", "patch": {"value": replacement}}])
-    assert denied.snapshot is None and any(f.check == "R3" and "direct replacement of approved meaning" in f.text for f in denied.findings)
+    assert denied.snapshot is None
+    assert any(f.check == "R3" and "direct replacement of approved meaning" in f.text for f in denied.findings)
 
 
 @pytest.mark.parametrize("field,literal", [("says", '"\\uD800"'), ("value", "0x1" + "0" * 3572)], ids=["surrogate", "integer"])
@@ -231,7 +232,8 @@ def test_unfingerprintable_history_content_is_refused_before_publication(tmp_pat
     before = contents(root)
     invalid: dict[str, Value] = {"kind": "parameter", "id": "bad", "area": "work", field: cast("Value", any_yaml.load_plain(literal))}
     result = save_batch(root, read_baseline(root), {"members": [], "inspection": {}}, content={"a" * 64: invalid})
-    assert not result.can_save and all(f.check == "R1" for f in result.findings)
+    assert not result.can_save
+    assert all(f.check == "R1" for f in result.findings)
     assert contents(root) == before
 
 
@@ -335,7 +337,9 @@ def test_outer_approval_failure_does_not_hide_scoped_inner_failure(surface):
     review(snapshot, policy, "long", identity="remote")
     snapshot.approval_claims = remote_approval_claims()
     initial = Readiness(snapshot, "flow/launch", tuple(check(snapshot)))
-    assert initial.exit_code == 0 and remote not in initial.paths and policy not in initial.paths
+    assert initial.exit_code == 0
+    assert remote not in initial.paths
+    assert policy not in initial.paths
     if surface == "direct":
         snapshot.entries[policy].write("options", [approved, outer])
         current, findings = snapshot, tuple(check(snapshot))
@@ -346,7 +350,8 @@ def test_outer_approval_failure_does_not_hide_scoped_inner_failure(surface):
     readiness = Readiness(current, "flow/launch", findings)
     outer_subject = f"{policy}#options/outer/{remote}"
     inner_subject = f"{policy}#options/outer/{DECISION}#options/inner/{remote}"
-    assert readiness.exit_code == 1 and readiness.result("approval") == "blocked"
+    assert readiness.exit_code == 1
+    assert readiness.result("approval") == "blocked"
     assert {(f.subject, f.field_path) for f in findings if f.check == "C10a"} == {(outer_subject, "value"), (inner_subject, "value")}
     assert inner_subject in {f.subject for f in readiness.scoped}
     assert outer_subject not in {f.subject for f in readiness.scoped}

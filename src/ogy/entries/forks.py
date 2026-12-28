@@ -1,5 +1,3 @@
-"""Connected decisions and effects whose history cannot select an answer."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Protocol
@@ -24,7 +22,6 @@ class Snapshot(Protocol):
 
 
 def implicated(snapshot: Snapshot) -> tuple[set[str], set[str]]:
-    """Close forks over answer decisions and all their effects, including earlier answers."""
     if not snapshot.forks:
         return set(), set()
     targets = set(snapshot.forks)
@@ -46,7 +43,6 @@ def implicated(snapshot: Snapshot) -> tuple[set[str], set[str]]:
 
 
 def clash_line(target: str) -> str:
-    """The words `check` and `review` use for what `ogy resolve` asks about."""
     return f"clash on {target}: changes never met; nothing else moves until this is settled with ogy resolve"
 
 

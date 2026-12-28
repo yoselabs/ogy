@@ -1,5 +1,3 @@
-"""A no-effect answer follows earlier unbased events on its decision instead of forking (ogy-3d16l)."""
-
 from shutil import copytree
 
 from tests.events.test_v3_base_evidence import seed

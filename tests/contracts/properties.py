@@ -1,5 +1,3 @@
-"""Properties of either tool surface; this helper survives v1 retirement."""
-
 import asyncio
 import re
 

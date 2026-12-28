@@ -1,5 +1,3 @@
-"""Structure, selection and continuation obligations."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -114,8 +112,6 @@ def check_outcome(snapshot: Snapshot, step: Record, outcome: Record, local: str)
 def check_flow(snapshot: Snapshot, flow: Record, analysis: FlowAnalysis) -> list[Finding]:
     findings = []
     steps = flow.records("steps")
-    # Starts include every locally reachable step: continuation edges are a
-    # subset of the initiation graph, so another per-flow traversal adds none.
     reached = analysis.starts[flow.address]
     if not steps or not reached:
         findings.append(Finding(Rule.FLOW_START, flow.address, "declare steps and an external or caller start", snapshot=snapshot.context))
@@ -127,7 +123,6 @@ def check_flow(snapshot: Snapshot, flow: Record, analysis: FlowAnalysis) -> list
             findings.append(
                 Finding(Rule.STEP_REACHABILITY, subject, "step and its results are unreachable from a start", snapshot=snapshot.context)
             )
-        # A step with no performer is ogy's own (decision/performer-of-ogy-steps); only the action is required.
         if not step.text("does"):
             findings.append(Finding(Rule.STEP_ACTION, subject, "declare the action", snapshot=snapshot.context))
         if not step.records("outcomes"):

@@ -1,6 +1,3 @@
-"""decision/one-copy-of-the-base, decision/project-opens-ready and decision/constitution-fits-its-budget: `check` reports the file or
-the entry a base lacks, and the constitution's words over their budget."""
-
 import json
 from shutil import copytree
 from typing import TYPE_CHECKING
@@ -37,7 +34,8 @@ def found(home: Path, variant: Rule) -> list[str]:
 
 def test_a_clean_base_with_the_pinned_entry_reports_neither(tmp_path: Path) -> None:
     home = project(tmp_path)
-    assert found(home, Rule.STRAY_FILE) == [] and found(home, Rule.MCP_ENTRY) == []
+    assert found(home, Rule.STRAY_FILE) == []
+    assert found(home, Rule.MCP_ENTRY) == []
 
 
 def test_a_stray_file_in_the_base_is_reported_by_name(tmp_path: Path) -> None:

@@ -1,5 +1,3 @@
-"""R3 refuses replacement of approved meaning through ordinary batch writes."""
-
 from __future__ import annotations
 
 from dataclasses import replace
@@ -84,7 +82,6 @@ def check_history(
 
 
 def replacement_text(decision: str, target: str, candidate: Snapshot) -> str:
-    """A withdrawn target an answer prescribes is refused as replacing approved meaning; say how its question is named."""
     text = "direct replacement of approved meaning"
     return text if target in candidate.entries else f"{text}; withdraw {target} with set_by: {decision} to keep that answer in force"
 
@@ -119,7 +116,6 @@ def protect_batch(
     replay_base: Snapshot | None = None,
     inspected_base: Snapshot | None = None,
 ) -> tuple[Snapshot, tuple[Finding, ...]]:
-    """Keep reviewed meaning while ordinary batches edit candidate text."""
     retained = replay_base if replay_base is not None else snapshot
     inspected = replace(inspected_base, answers=None) if inspected_base is not None else retained
     findings = (
@@ -134,7 +130,6 @@ def protect_batch(
     authored_entries = candidate.entries
     candidate, displaced = switch_projection(retained, snapshot, candidate)
     projected = replace(candidate, history=snapshot.history.reviewed(snapshot.entries))
-    # Reapplying policy would erase inherited hypothetical fills; saves reject those bases upstream.
     if not snapshot.hypothetical:
         projected = effective_snapshot(projected)
     for event, transition in incoming_transitions(retained, snapshot.history):
@@ -157,7 +152,6 @@ def switch_projection(
     authority: Snapshot,
     candidate: Snapshot,
 ) -> tuple[Snapshot, frozenset[tuple[str, str, tuple[str, ...]]]]:
-    """Validate named transitions once, then restore their detached replay baselines."""
     displaced = set()
     for event, transition in incoming_transitions(retained, authority.history):
         decision = event.child("choice").text("decision")
@@ -184,7 +178,6 @@ def switch_projection(
 
 
 def named_displacement(expected: tuple[dict[str, Value], ...], supplied: list[Record], *, pending: frozenset[str] = frozenset()) -> bool:
-    """Require the whole edge set, retaining effective coverage and exact pending clarification."""
     if len(expected) != len(supplied):
         return False
     for wanted in expected:
@@ -195,7 +188,6 @@ def named_displacement(expected: tuple[dict[str, Value], ...], supplied: list[Re
         paths = matches[0].value("fields")
         if not isinstance(fields, list) or not isinstance(paths, list):
             return False
-        # Root retirement has the same meaning as the empty field list in the event codec.
         required = fields or [[]]
         named = paths or [[]]
         if matches[0].text("event") in pending:
@@ -208,7 +200,6 @@ def named_displacement(expected: tuple[dict[str, Value], ...], supplied: list[Re
 
 
 def validate_import_application(current: Snapshot, literal: Snapshot, authority: Snapshot, events: dict[str, Value]) -> None:
-    """An imported prescription cannot discard actual content absent from its transition."""
     for key, event in authority.history.events.items():
         if key not in events or key in current.history.events or event.text("condition") == "pending":
             continue

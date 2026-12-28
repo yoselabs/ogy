@@ -1,5 +1,3 @@
-"""The v3 find verb: words or stable ids across live and removed entries and answers."""
-
 from __future__ import annotations
 
 from typing import Annotated

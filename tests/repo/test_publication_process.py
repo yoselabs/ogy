@@ -1,5 +1,3 @@
-"""Lifecycle failures of the publication interruption helper."""
-
 from __future__ import annotations
 
 import os
@@ -97,7 +95,8 @@ def start_hang(helper: process_module.PublicationZygote, receive: Connection, ro
     helper.connection.send((root / "hang", {}, {}, 0, False))
     assert receive.poll(30), "grandchild did not publish its PID"
     pid = receive.recv()
-    assert isinstance(pid, int) and pid > 0
+    assert isinstance(pid, int)
+    assert pid > 0
     return pid
 
 
@@ -177,7 +176,9 @@ def test_close_before_start_and_failed_start(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setattr(helper, "start", fail_start)
     with pytest.raises(RuntimeError, match="start failed"), helper.running():
         pytest.fail("failed setup yielded")
-    assert helper.closed and helper.connection.closed and helper.child.closed
+    assert helper.closed
+    assert helper.connection.closed
+    assert helper.child.closed
     helper.close()
 
 
@@ -203,7 +204,9 @@ def test_start_failure_after_launch_still_closes_helper(monkeypatch: pytest.Monk
     monkeypatch.setattr(helper, "start", failed_start)
     with pytest.raises(RuntimeError, match="failed after launch"), helper.running():
         pytest.fail("failed setup yielded")
-    assert helper.closed and helper.connection.closed and helper.child.closed
+    assert helper.closed
+    assert helper.connection.closed
+    assert helper.child.closed
     helper.close()
 
 

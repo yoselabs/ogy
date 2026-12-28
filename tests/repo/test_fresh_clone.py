@@ -1,5 +1,3 @@
-"""A fresh clone opens ready (decision/project-opens-ready): `.mcp.json` names ogy, and it answers from tracked files alone."""
-
 import asyncio
 import json
 import os
@@ -27,7 +25,8 @@ def test_mcp_json_is_tracked_and_starts_ogy_the_pinned_way() -> None:
     assert entry["command"] == "uv"
     args = entry["args"]
     assert isinstance(args, list)
-    assert args[:3] == ["run", "--frozen", "--no-sync"] and tuple(args[-2:]) == SERVER
+    assert args[:3] == ["run", "--frozen", "--no-sync"]
+    assert tuple(args[-2:]) == SERVER
 
 
 def test_a_clone_of_tracked_files_answers_the_tool_list(tmp_path: Path) -> None:
@@ -37,7 +36,6 @@ def test_a_clone_of_tracked_files_answers_the_tool_list(tmp_path: Path) -> None:
             (clone / name).parent.mkdir(parents=True, exist_ok=True)
             copy2(REPO / name, clone / name)
     entry = ogy_entry(clone)
-    # The one thing a clone lacks is the environment `just install` makes; the command is run as the entry names it.
     scratch = tmp_path / "scratch"
     scratch.mkdir()
     env = {**os.environ, "TMPDIR": str(scratch), "UV_PROJECT_ENVIRONMENT": str(REPO / ".venv"), "MISE_TRUSTED_CONFIG_PATHS": str(clone)}

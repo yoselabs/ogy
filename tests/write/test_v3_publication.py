@@ -1,5 +1,3 @@
-"""Publication obstruction and restoration failures (ogy-108i)."""
-
 import errno
 import gc
 import os
@@ -82,15 +80,16 @@ def publication_fixture(root):
 
 
 def test_kill_at_every_publication_boundary_preserves_complete_answer_batch(tmp_path, run_interruption):
-    """ogy-qalc: partial writes and replacements recover atomically; clean exit commits."""
     template = tmp_path / "template" / "entries"
     baseline, events, content = publication_fixture(template)
     control = tmp_path / "control" / "entries"
     copy_base(template, control)
     status, trace = run_interruption(control, events, content)
-    assert status == 0 and not publication_recovery.journal_path(control).exists()
+    assert status == 0
+    assert not publication_recovery.journal_path(control).exists()
     completed = load(control)
-    assert not completed.errors and len(reviewed_history(completed)) == 2
+    assert not completed.errors
+    assert len(reviewed_history(completed)) == 2
     assert completed.entries["parameter/duration"].value("value") == 3
     assert "actor/helper" in completed.entries
     assert "term/obsolete" not in completed.entries
@@ -111,7 +110,8 @@ def test_kill_at_every_publication_boundary_preserves_complete_answer_batch(tmp_
         root = tmp_path / f"publication-{stop}" / "entries"
         copy_base(template, root)
         status, stopped = run_interruption(root, events, content, stop)
-        assert status == 73 and len(stopped) == stop
+        assert status == 73
+        assert len(stopped) == stop
         assert [kind for kind, _ in stopped] == [kind for kind, _ in trace[:stop]]
         unrelated = []
         kind, path = stopped[-1]
@@ -127,7 +127,6 @@ def test_kill_at_every_publication_boundary_preserves_complete_answer_batch(tmp_
 
 
 def test_kill_at_every_recovery_boundary_finishes_the_original_rollback(tmp_path, run_interruption):
-    """ogy-qalc: every recovery mutation, including recovery's partial writes, is restartable."""
     template = tmp_path / "template" / "entries"
     baseline, events, content = publication_fixture(template)
     control = tmp_path / "control" / "entries"
@@ -144,7 +143,8 @@ def test_kill_at_every_recovery_boundary_finishes_the_original_rollback(tmp_path
     assert run_interruption(checkpoint, events, content, stop_before_commit)[0] == 73
     assert publication_recovery.journal_path(checkpoint).exists()
     status, recovery_trace = run_interruption(checkpoint, events, content, recovering=True)
-    assert status == 0 and not publication_recovery.journal_path(checkpoint).exists()
+    assert status == 0
+    assert not publication_recovery.journal_path(checkpoint).exists()
     original = publication.candidate_meaning(baseline.snapshot)
     assert publication.candidate_meaning(load(checkpoint)) == original
     assert {"temporary", "write", "replace", "unlink", "chmod", "rmdir"} <= {kind for kind, _ in recovery_trace}
@@ -153,7 +153,8 @@ def test_kill_at_every_recovery_boundary_finishes_the_original_rollback(tmp_path
         copy_base(template, root)
         assert run_interruption(root, events, content, stop_before_commit)[0] == 73
         status, stopped = run_interruption(root, events, content, stop, recovering=True)
-        assert status == 73 and len(stopped) == stop
+        assert status == 73
+        assert len(stopped) == stop
         assert [kind for kind, _ in stopped] == [kind for kind, _ in recovery_trace[:stop]]
         reopened = load(root)
         assert not reopened.errors, reopened.errors
@@ -209,11 +210,14 @@ def test_persistent_read_failure_preserves_exact_base(tmp_path, monkeypatch, *, 
         except BaseExceptionGroup as error:
             exceptions.append(error)
     if phase == "verification":
-        assert exceptions and publication_recovery.journal_path(root).exists()
+        assert exceptions
+        assert publication_recovery.journal_path(root).exists()
         assert str(target) in str(exceptions[0])
     else:
         assert contents(tmp_path) == before
-        assert not exceptions and result is not None and not result.can_save
+        assert not exceptions
+        assert result is not None
+        assert not result.can_save
         assert any(finding.check == "R1" for finding in result.findings)
     assert failures
     assert not load(root).errors
@@ -224,7 +228,6 @@ def test_persistent_read_failure_preserves_exact_base(tmp_path, monkeypatch, *, 
 @pytest.mark.parametrize("persistent", [False, True])
 @pytest.mark.parametrize("first_failure", ["cleanup", "verification"])
 def test_staging_cleanup_retries_and_keeps_the_original_exception(tmp_path, monkeypatch, persistent, *, first_failure):
-    """ogy-9vnv: private staging cleanup shares the bounded witness retry and reports retained paths."""
     root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     baseline = read_baseline(root)
@@ -259,7 +262,8 @@ def test_staging_cleanup_retries_and_keeps_the_original_exception(tmp_path, monk
     try:
         original = faults[0] if first_failure == "cleanup" else verification_fault
         assert any(leaf is original for leaf in exception_leaves(caught.value))
-        assert directories and all(not Path(name).is_relative_to(root) for name in directories)
+        assert directories
+        assert all(not Path(name).is_relative_to(root) for name in directories)
         assert all(count == 2 for count in attempts.values())
         assert contents(tmp_path) == before
         if persistent:
@@ -287,7 +291,6 @@ def test_staging_cleanup_retries_and_keeps_the_original_exception(tmp_path, monk
     ],
 )
 def test_snapshot_known_file_cannot_prepare_an_absent_before_image(tmp_path, monkeypatch, missing_error, *, operation, constitution):
-    """ogy-br09, ogy-9fk1, ogy-obrp: reader knowledge protects entries and the mutable envelope."""
     root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     target = root / ("area/work.yml" if operation == "unchanged" else "parameter/duration.yml")
@@ -348,12 +351,13 @@ def test_snapshot_known_file_cannot_prepare_an_absent_before_image(tmp_path, mon
         result = save_batch(root, baseline, batch)
     assert contents(tmp_path) == before
     assert load(root).context.constitution == baseline.snapshot.context.constitution
-    assert not verified and not modified
-    assert result.snapshot is None and any(f.check == "R1" and str(target) in f.text for f in result.findings)
+    assert not verified
+    assert not modified
+    assert result.snapshot is None
+    assert any(f.check == "R1" and str(target) in f.text for f in result.findings)
 
 
 def test_snapshot_required_before_images_still_allow_genuine_creation(tmp_path):
-    """ogy-9fk1: absent new entries remain creatable alongside known mutable entries."""
     root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     baseline = read_baseline(root)
@@ -370,7 +374,6 @@ def test_snapshot_required_before_images_still_allow_genuine_creation(tmp_path):
 
 @pytest.mark.parametrize("existing", [False, True])
 def test_genuinely_absent_envelope_is_created(tmp_path, existing):
-    """ogy-obrp: a default context does not imply that an envelope was observed."""
     root = tmp_path / "entries"
     if existing:
         assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
@@ -436,18 +439,20 @@ def test_witness_cleanup_retries_owned_directories_and_preserves_original_failur
         patch.setattr(publication.tempfile.TemporaryDirectory, "cleanup", cleanup)
         if first_failure == "verification":
             patch.setattr(publication, "load_locked", verify)
-        # Match the contract without fixing the topology of independently failing cleanups.
         with pytest.raises(Exception, match=r"injected .*failure|publication failed|could not remove private") as caught:
             save_batch(root, baseline, edit(baseline.snapshot, 3), events={"changed": transition})
     original_fault = fault if first_failure == "cleanup" else verification_fault
     assert any(leaf is original_fault for leaf in exception_leaves(caught.value))
     if persistent:
-        assert isinstance(caught.value, BaseExceptionGroup) and len(failures) >= 2
-        assert failed_directories and all(attempts[name] == 2 for name in failed_directories)
+        assert isinstance(caught.value, BaseExceptionGroup)
+        assert len(failures) >= 2
+        assert failed_directories
+        assert all(attempts[name] == 2 for name in failed_directories)
         assert all(count <= 2 for count in attempts.values())
     else:
         assert contents(tmp_path) == before
-        assert caught.value is original_fault and max(attempts.values()) == 2
+        assert caught.value is original_fault
+        assert max(attempts.values()) == 2
 
 
 def test_file_ancestor_refuses_before_any_publication(tmp_path, monkeypatch):
@@ -456,7 +461,9 @@ def test_file_ancestor_refuses_before_any_publication(tmp_path, monkeypatch):
     (root / "term").write_text("An ordinary file.", encoding="utf-8")
     baseline = read_baseline(root)
     batch = edit(baseline.snapshot, 3)
-    assert isinstance(batch, dict) and isinstance(batch["members"], list) and isinstance(batch["inspection"], dict)
+    assert isinstance(batch, dict)
+    assert isinstance(batch["members"], list)
+    assert isinstance(batch["inspection"], dict)
     batch["members"].append({"address": "term/new", "create": {"area": "work"}})
     batch["inspection"]["absent"] = ["term/new"]
     before = contents(tmp_path)
@@ -522,7 +529,8 @@ def test_staging_stays_outside_entries_even_when_tmpdir_is_inside(tmp_path, monk
 
     monkeypatch.setattr(publication.tempfile, "TemporaryDirectory", observe)
     assert save_batch(root, baseline, edit(baseline.snapshot, 3)).can_save
-    assert staged and all(not path.is_relative_to(root) for path in staged)
+    assert staged
+    assert all(not path.is_relative_to(root) for path in staged)
     assert all(not path.exists() for path in staged)
 
 
@@ -558,7 +566,6 @@ def test_base_with_read_only_parent_remains_writable(tmp_path):
 @pytest.mark.parametrize("directory", ["parameter", "parameter/deeper"])
 @pytest.mark.parametrize("outside", [False, True])
 def test_symlink_directory_refuses_before_undo_or_live_writes(tmp_path, directory, outside):
-    """ogy-fb2wl: discovery and publication share the same directory boundary."""
     root = tmp_path / "a" / "entries"
     root.mkdir(parents=True)
     target = tmp_path / "b" if outside else root / "ordinary"
@@ -576,7 +583,6 @@ def test_symlink_directory_refuses_before_undo_or_live_writes(tmp_path, director
 
 
 def test_outside_publication_path_is_refused_before_capture(tmp_path):
-    """ogy-fb2wl: lexical parent components must never escape the canonical base."""
     root = tmp_path / "a" / "entries"
     root.mkdir(parents=True)
     target = root / ".." / ".." / "outside.yml"
@@ -589,7 +595,6 @@ def test_outside_publication_path_is_refused_before_capture(tmp_path):
 
 @pytest.mark.parametrize("recovering", [False, True])
 def test_redirected_rollback_preserves_other_bases_acknowledged_edit(tmp_path, recovering, run_interruption):
-    """ogy-fb2wl: neither interrupted nor concurrent rollback writes through a new directory link."""
     root, other = tmp_path / "a" / "entries", tmp_path / "b" / "entries"
     _baseline, events, content = publication_fixture(root)
     assert save_batch(other, read_baseline(other, bootstrap=True), creates()).can_save
@@ -624,7 +629,6 @@ def test_redirected_rollback_preserves_other_bases_acknowledged_edit(tmp_path, r
 
 
 def test_rejected_redirected_cleanup_never_deletes_implicitly(tmp_path):
-    """ogy-fb2wl Astra 1: garbage collection cannot bypass the directory boundary check."""
     root = tmp_path / "facts" / "entries"
     owner = root / "history/content"
     created = publication_recovery.ImmutableFiles({owner / "entry.yml"})
@@ -647,7 +651,6 @@ def test_rejected_redirected_cleanup_never_deletes_implicitly(tmp_path):
 
 
 def test_recovery_keeps_independent_put_merged_after_undo(tmp_path, capsys):
-    """ogy-d5grl: Given answered hold, when A crashes and B's put arrives, a read keeps B."""
     root, other = tmp_path / "a" / "entries", tmp_path / "b" / "entries"
     batch = tmp_path / "put.yml"
     members = [
@@ -702,7 +705,8 @@ def test_recovery_keeps_independent_put_merged_after_undo(tmp_path, capsys):
         process.close()
     assert publication_recovery.journal_path(root).exists()
     hold = any_yaml.load_plain((root / "parameter/hold.yml").read_text())
-    assert isinstance(hold, dict) and hold["value"] == 5
+    assert isinstance(hold, dict)
+    assert hold["value"] == 5
     baseline = load(other)
     any_yaml.replace(
         batch,
@@ -712,10 +716,10 @@ def test_recovery_keeps_independent_put_merged_after_undo(tmp_path, capsys):
         },
     )
     assert run(["put", str(other), "--file", str(batch)]) == 0
-    # Install the independent merge's entry bytes without invoking Git or recovering A early.
     copy2(other / "term/side.yml", root / "term/side.yml")
     side = any_yaml.load_plain((root / "term/side.yml").read_text())
-    assert isinstance(side, dict) and side["says"] == "Independent"
+    assert isinstance(side, dict)
+    assert side["says"] == "Independent"
     assert run(["show", "term/side", str(root)]) == 0
     reopened = load(root)
     assert reopened.entries["term/side"].text("says") == "Independent"
@@ -727,7 +731,6 @@ def test_recovery_keeps_independent_put_merged_after_undo(tmp_path, capsys):
 @pytest.mark.parametrize("recovering", [False, True], ids=["live-rollback", "read-recovery"])
 @pytest.mark.parametrize("state", ["after", "before", "third"])
 def test_restore_compares_live_image_and_reports_preserved_values(tmp_path, monkeypatch, capsys, recovering, state):
-    """ogy-d5grl: after rolls back, before is untouched, third survives with a named notice."""
     root = tmp_path / "facts" / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     target = root / "parameter/duration.yml"
@@ -754,14 +757,16 @@ def test_restore_compares_live_image_and_reports_preserved_values(tmp_path, monk
         with pytest.raises((SystemExit, RuntimeError, publication.ReloadRefusedError)) as caught:
             publish(root, {target: candidate}, set(), fail)
     if recovering:
-        assert isinstance(caught.value, SystemExit) and caught.value.code == 73
+        assert isinstance(caught.value, SystemExit)
+        assert caught.value.code == 73
         assert run(["show", "parameter/duration", str(root)]) == 0
     if state == "third":
         assert target.read_bytes() == untouched[0][2]
         report = capsys.readouterr().out if recovering else str(caught.value)
         assert str(target) in report
         assert not publication_recovery.journal_path(root).exists()
-        assert not load(root).errors and not load(root).errors
+        assert not load(root).errors
+        assert not load(root).errors
         baseline = read_baseline(root)
         assert save_batch(root, baseline, edit(baseline.snapshot, 8)).can_save
     else:
@@ -773,5 +778,6 @@ def test_restore_compares_live_image_and_reports_preserved_values(tmp_path, monk
             assert (target.stat().st_ino, target.stat().st_mtime_ns, target.read_bytes(), target.stat().st_mode) == untouched[0]
         assert not publication_recovery.journal_path(root).exists()
         first = contents(root)
-        assert not load(root).errors and not load(root).errors
+        assert not load(root).errors
+        assert not load(root).errors
         assert contents(root) == first

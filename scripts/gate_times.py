@@ -32,7 +32,6 @@ class Timing:
 
 
 def newest_summary(repo: Path) -> Path:
-    """Prefer this worktree's summary; accept a common summary only if it names this worktree."""
     directory = git_dir(repo)
     if directory is None:
         message = f"not a repository: {repo}"
@@ -55,8 +54,6 @@ def read_timing(summary: Path) -> Timing:
     run = data.get("run")
     if not isinstance(run, str) or not run:
         return unknown
-    # A failed step may have completed an earlier stage before a later one died.
-    # Without an expected-stage manifest, only a passing step proves coverage.
     if step["status"] != "pass" or not {"started", "finished"} <= step.keys():
         return unknown
     try:
@@ -78,7 +75,7 @@ def read_timing(summary: Path) -> Timing:
                 if isfinite(wall) and isfinite(user) and wall >= 0 and user >= 0:
                     records.append((wall, user))
         except OSError, ValueError, KeyError, TypeError:
-            continue  # An incomplete record cannot establish a session's timing.
+            continue
     if not records:
         return unknown
     return Timing(unknown.step, sum(wall for wall, _ in records), sum(user for _, user in records))

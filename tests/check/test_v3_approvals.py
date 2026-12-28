@@ -1,5 +1,3 @@
-"""Claimed meaning versus effective answer snapshots (ogy-iyeb)."""
-
 from dataclasses import replace
 lazy from pathlib import Path
 
@@ -14,7 +12,6 @@ from ogy.storage.snapshot import Snapshot, load
 
 @pytest.mark.parametrize("field", ["says", "label"])
 def test_literal_unknown_prose_keeps_identical_approval(v3_root: Path, field: str) -> None:
-    """ogy-iyeb: Given loaded unknown prose, identical effective content is approved."""
     (v3_root / "decision").mkdir()
     content: dict[str, Value] = {"kind": "decision", "id": "policy", "area": "shop"}
     patch: dict[str, Value] = {field: "unknown"} if field == "says" else {"options": [{"id": "keep", "label": "unknown"}]}
@@ -66,13 +63,14 @@ def shop(
     [(5, True, True, None), (3, True, True, "C10a.meaning-preservation"), (5, False, False, "C10a.missing-approval")],
 )
 def test_claim_needs_matching_effective_approval(value: Value, approved: bool, pending: bool, expected: str | None) -> None:
-    """Given five approved and three pending, only five may be claimed approved."""
     findings = [f for f in plain_check(shop(value, approved=approved, pending=pending)) if f.check == "C10a"]
     assert [f.variant.value for f in findings] == ([] if expected is None else [expected])
     for finding in findings:
-        assert finding.category == "approval" and finding.responsible_party == "owner"
+        assert finding.category == "approval"
+        assert finding.responsible_party == "owner"
         assert finding.next_action.startswith("ask:")
-        assert finding.subject == "parameter/hold" and finding.occurrence == ("value",)
+        assert finding.subject == "parameter/hold"
+        assert finding.occurrence == ("value",)
         assert replace(finding, text="Different wording").identity == finding.identity
 
 
@@ -95,7 +93,8 @@ def test_option_projection_diffs_claim_against_parent() -> None:
     assert findings[0].occurrence == ("value",)
     snapshot.entries["parameter/hold"] = snapshot.entries["parameter/hold"].patched(Record({"value": 3}))
     findings = [f for f in check(snapshot) if f.check == "C10a"]
-    assert len(findings) == 1 and findings[0].subject == "parameter/hold"
+    assert len(findings) == 1
+    assert findings[0].subject == "parameter/hold"
 
 
 def test_supersession_uses_only_surviving_effective_prescriptions() -> None:
@@ -202,13 +201,13 @@ def test_approval_in_cycle_keeps_both_effective_meanings(reverse: bool) -> None:
     if reverse:
         snapshot.answers = tuple(reversed(snapshot.answers))
     findings = [f for f in plain_check(snapshot) if f.check == "C10a"]
-    assert len(findings) == 1 and findings[0].variant.value == "C10a.meaning-preservation"
+    assert len(findings) == 1
+    assert findings[0].variant.value == "C10a.meaning-preservation"
     assert {"decision/five", "decision/three"} <= set(findings[0].addresses)
 
 
 @pytest.mark.parametrize("pick", [None, "unknown"])
 def test_unknown_option_cannot_establish_approval(pick: str | None) -> None:
-    """ogy-oh0h: Given a reserved option, an absent or unknown pick grants nothing."""
     snapshot = shop()
     snapshot.answers = None
     snapshot.entries["decision/policy"] = Record(
@@ -228,7 +227,6 @@ def test_unknown_option_cannot_establish_approval(pick: str | None) -> None:
 
 @pytest.mark.parametrize("approved,rewritten", [(1, True), (True, 1), (1, 1.0)])
 def test_type_only_option_rewrite_checks_child(approved: Value, rewritten: Value) -> None:
-    """ogy-oxop: Given a nested rewrite of only literal type, check the new child."""
     snapshot = shop(approved)
     snapshot.answers = (EffectiveAnswer("a", "decision/policy", Record({"sets": {"parameter/hold": {"value": approved}}})),)
     inner: dict[str, Value] = {"id": "same", "sets": {"parameter/hold": {"value": approved}}}
@@ -265,7 +263,6 @@ def test_type_only_option_rewrite_checks_child(approved: Value, rewritten: Value
 
 
 def test_claim_on_superseded_decision_field_fails() -> None:
-    """A surviving supersession cannot approve an old candidate field value."""
     snapshot = shop()
     snapshot.entries["decision/policy"] = snapshot.entries["decision/policy"].patched(Record({"says": "Old policy."}))
     snapshot.answers = (

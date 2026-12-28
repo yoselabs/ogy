@@ -1,5 +1,3 @@
-"""Snapshot context and explicit read scenarios (phase 3, slice 1)."""
-
 import os
 from dataclasses import replace
 from pathlib import Path
@@ -32,7 +30,6 @@ SOL = Path("evals/T1-capture/sol")
 
 @pytest.mark.parametrize("identity,reused", [("Former", "former"), ("Straße", "STRASSE"), ("café", "CAFÉ")])
 def test_removed_ledger_reserves_global_ids_at_later_revisions(git_repo, monkeypatch, capsys, identity, reused):
-    """ogy-sr30: Given removal then recreation commits, HEAD and the working copy refuse reuse as R1."""
     monkeypatch.chdir(git_repo)
     root = git_repo / "entries"
     copytree(Path(__file__).parents[1] / "fixtures/v3/pet-shop/entries", root)
@@ -70,7 +67,6 @@ def test_removed_ledger_reserves_global_ids_at_later_revisions(git_repo, monkeyp
         assert any(f.check == "R1" and f.subject == f"term/{reused}" and "reserved" in f.text for f in check(snapshot))
         assert run(["check", str(root), "--rev", revision]) == 3
         assert "reserved" in capsys.readouterr().err
-    # The immutable removal revision stays valid even after the checkout changes.
     assert not load(root, revision=removed_commit).errors
     assert not any(f.check == "R1" for f in check(load(root, revision=removed_commit)))
     (root / "history/events/first.yml").write_text("[")
@@ -84,7 +80,6 @@ def test_removed_ledger_reserves_global_ids_at_later_revisions(git_repo, monkeyp
     ["[", "format: 99\nitems: []", "format: 1\nitems: [{}]", "format: 1\nitems: [{id: []}, {id: []}]", "format: 1\nitems: [{1: x}]"],
 )
 def test_malformed_removed_ledger_is_a_finding(git_repo, monkeypatch, content, revision):
-    """ogy-sr30: Given a malformed ledger, check explains the file rather than crashing."""
     monkeypatch.chdir(git_repo)
     root = git_repo / "entries"
     path = root / "product/shop/removed.yml"
@@ -98,7 +93,6 @@ def test_malformed_removed_ledger_is_a_finding(git_repo, monkeypatch, content, r
 
 
 def test_area_without_removed_ledger_has_no_reservations(v3_root):
-    """ogy-sr30: Given an area without a ledger, no global ids are reserved."""
     (v3_root / "area").mkdir()
     any_yaml.replace(v3_root / "area/shop.yml", {"kind": "area", "id": "shop", "area": "shop"})
     snapshot = load(v3_root)
@@ -107,7 +101,6 @@ def test_area_without_removed_ledger_has_no_reservations(v3_root):
 
 
 def test_removed_is_still_a_valid_entry_id(v3_root):
-    """ogy-sr30: A kind/removed.yml entry must not be mistaken for an area's ledger."""
     (v3_root / "term").mkdir()
     any_yaml.replace(v3_root / "term/removed.yml", {"kind": "term", "id": "removed", "area": "shop", "says": "No longer live."})
     snapshot = load(v3_root)
@@ -133,7 +126,6 @@ def test_removed_is_still_a_valid_entry_id(v3_root):
     ],
 )
 def test_removed_parts_keep_parent_and_area_scope(git_repo, monkeypatch, capsys, address, subject):
-    """The v3 reader requires conversion; a v1 ledger cannot supply parallel reservations."""
     monkeypatch.chdir(git_repo)
     root = git_repo / "entries"
     copytree(Path(__file__).parents[1] / "fixtures/v3/pet-shop/entries", root)
@@ -141,7 +133,8 @@ def test_removed_parts_keep_parent_and_area_scope(git_repo, monkeypatch, capsys,
     commit(git_repo, "legacy qualified reservation")
     for revision in (".", "HEAD"):
         snapshot = load(root, revision=revision)
-        assert snapshot.errors and not snapshot.reserved_parts
+        assert snapshot.errors
+        assert not snapshot.reserved_parts
         assert any("version-specific conversion" in error.text for error in snapshot.errors)
         assert run(["check", str(root), "--rev", revision]) == 3
         assert "removed.yml" in capsys.readouterr().err
@@ -175,7 +168,6 @@ QUALIFIED_PARTS = {
     ),
 )
 def test_qualified_removed_parts_differential_matches_v1(tmp_path, address):
-    """Former v1 differential inputs now require conversion rather than a second ledger."""
     copytree(Path(__file__).parents[1] / "fixtures/v3/pet-shop/entries", tmp_path / "entries")
     write_removed_ledger(tmp_path / "entries", address)
     snapshot = load(tmp_path / "entries")
@@ -187,7 +179,6 @@ def test_qualified_removed_parts_differential_matches_v1(tmp_path, address):
 @pytest.mark.parametrize("revision", [".", "HEAD"])
 @pytest.mark.parametrize("content", [b"[", b"\xff"])
 def test_deep_legacy_ledgers_require_conversion_before_decoding(git_repo, monkeypatch, revision, content):
-    """A deep v1 ledger cannot silently suppress reservation evidence."""
     monkeypatch.chdir(git_repo)
     root = git_repo / "entries"
     copytree(Path(__file__).parents[1] / "fixtures/v3/pet-shop/entries", root)
@@ -196,14 +187,14 @@ def test_deep_legacy_ledgers_require_conversion_before_decoding(git_repo, monkey
     ledger.write_bytes(content)
     commit(git_repo, "ignored malformed deep ledger")
     snapshot = load(root, revision=revision)
-    assert snapshot.errors and any("version-specific conversion" in error.text for error in snapshot.errors)
+    assert snapshot.errors
+    assert any("version-specific conversion" in error.text for error in snapshot.errors)
     assert not snapshot.reserved_ids
     assert not snapshot.reserved_parts
 
 
 @pytest.mark.parametrize("shape", ["symlink", "gitlink", "directory", "invalid-utf8"])
 def test_removed_ledger_file_types_have_revision_parity(git_repo, monkeypatch, capsys, shape):
-    """ogy-sr30: Given a nonregular or undecodable ledger, checkout and HEAD both refuse readiness."""
     monkeypatch.chdir(git_repo)
     root = git_repo / "entries"
     copytree(Path(__file__).parents[1] / "fixtures/v3/pet-shop/entries", root)
@@ -235,7 +226,6 @@ def test_removed_ledger_file_types_have_revision_parity(git_repo, monkeypatch, c
 
 @pytest.mark.parametrize("home", ["constitution", "product/shop", "product/shop/deeper"])
 def test_legacy_reservation_files_require_conversion_at_every_depth(git_repo, monkeypatch, home):
-    """No v1 reservation layout supplies a parallel ledger to v3."""
     monkeypatch.chdir(git_repo)
     root = git_repo / "entries"
     copytree(Path(__file__).parents[1] / "fixtures/v3/pet-shop/entries", root)
@@ -249,7 +239,6 @@ def test_legacy_reservation_files_require_conversion_at_every_depth(git_repo, mo
 
 
 def test_removed_entry_identity_stays_reserved_across_areas(git_repo, monkeypatch):
-    """A global event reservation follows identity across area and kind changes."""
 
     monkeypatch.chdir(git_repo)
     root = git_repo / "entries"
@@ -268,7 +257,6 @@ def test_removed_entry_identity_stays_reserved_across_areas(git_repo, monkeypatc
 
 @pytest.mark.parametrize("projected", [False, True])
 def test_unknown_option_id_is_reserved(v3_root, projected):
-    """ogy-oh0h: Given a literal unknown option id, both load and projection report R1."""
     data: dict[str, Value] = {"kind": "decision", "id": "policy", "area": "shop", "options": [{"id": "unknown"}]}
     if projected:
         snapshot = option_snapshot(Snapshot(), Record({"sets": {"decision/policy": data}}))
@@ -281,7 +269,6 @@ def test_unknown_option_id_is_reserved(v3_root, projected):
 
 
 def test_unresolved_fields_and_literal_prose_round_trip(v3_root):
-    """ogy-oh0h: Given unknown references and quoted prose, null still means deletion."""
     (v3_root / "flow").mkdir()
     for identity in ("one", "two"):
         any_yaml.replace(
@@ -328,7 +315,6 @@ def test_unresolved_fields_and_literal_prose_round_trip(v3_root):
 @pytest.mark.parametrize("group", ["steps", "outcomes"])
 @pytest.mark.parametrize("projected", [False, True])
 def test_duplicate_local_ids_are_refused_before_indexing(v3_root, group, projected):
-    """ogy-nmch: Loaded and projected duplicate qualified subjects are integrity failures."""
     step = Record({"id": "work", "outcomes": [{"id": "done"}]})
     if group == "outcomes":
         step.write("outcomes", [{"id": "done"}, {"id": "done"}])
@@ -342,18 +328,20 @@ def test_duplicate_local_ids_are_refused_before_indexing(v3_root, group, project
     )
     if projected:
         snapshot = option_snapshot(Snapshot(), Record({"sets": {"flow/launch": record_data(entry)}}))
-        assert not snapshot.subjects and not snapshot.entries
+        assert not snapshot.subjects
+        assert not snapshot.entries
         assert snapshot.errors
         assert any(f.check == "R1" for f in check(snapshot))
     else:
         (v3_root / "flow").mkdir()
         any_yaml.replace((v3_root / "flow/launch.yml"), record_data(entry))
         snapshot = load(v3_root)
-        assert snapshot.errors and not snapshot.subjects and not snapshot.entries
+        assert snapshot.errors
+        assert not snapshot.subjects
+        assert not snapshot.entries
 
 
 def test_duplicate_qualified_subject_keeps_original_index():
-    """ogy-nmch: Repeated top-level subjects cannot overwrite the original entry."""
     snapshot = Snapshot()
     original = Record({"kind": "flow", "id": "launch", "area": "shop"})
     replacement = Record({**record_data(original), "says": "Replacement.", "because": ["goal/missing"]})
@@ -372,7 +360,6 @@ def test_duplicate_qualified_subject_keeps_original_index():
 @pytest.mark.parametrize("replacement", [False, True])
 @pytest.mark.parametrize("group", ["steps", "outcomes"])
 def test_snapshot_construction_rejects_subject_collisions(group, replacement):
-    """ogy-5deg: Given either duplicate order, construction refuses indexing before checks."""
     diagnostics = []
     for reverse in (False, True):
         parts: list[Value] = [{"id": "same", "says": text} for text in ("First.", "Last.")]
@@ -382,19 +369,22 @@ def test_snapshot_construction_rejects_subject_collisions(group, replacement):
         entry = Record({"kind": "flow", "id": "launch", "area": "shop", "steps": steps})
         entries = {entry.address: entry}
         snapshot = replace(Snapshot(), entries=entries) if replacement else Snapshot(entries=entries)
-        assert snapshot.errors and not snapshot.entries and not snapshot.subjects
+        assert snapshot.errors
+        assert not snapshot.entries
+        assert not snapshot.subjects
         findings = check(snapshot)
         assert len(findings) == 1
         finding = findings[0]
         assert finding.variant == Rule.SUBJECT_ID
-        assert finding.category == "integrity" and finding.responsible_party == "agent"
-        assert finding.next_action and finding.snapshot == snapshot.context
+        assert finding.category == "integrity"
+        assert finding.responsible_party == "agent"
+        assert finding.next_action
+        assert finding.snapshot == snapshot.context
         diagnostics.append(finding)
     assert diagnostics[0] == diagnostics[1]
 
 
 def test_separate_flows_keep_repeated_local_ids(v3_root):
-    """ogy-nmch: The same step/outcome ids in separate flows have distinct qualified subjects."""
     (v3_root / "flow").mkdir()
     for identity in ("first", "second"):
         any_yaml.replace(
@@ -439,7 +429,6 @@ def revision_mode_snapshot(git_repo, monkeypatch):
 @pytest.mark.parametrize("mode", ["120000", "160000"])
 @pytest.mark.parametrize("command", [["check"], ["show", "area/constitution"]])
 def test_revision_nonregular_files_fail_integrity_before_decoding(revision_mode_snapshot, path, mode, command, *, capsys, monkeypatch):
-    """ogy-ovtp: Given a committed link at an entry or base, --rev refuses it with R1 and revision identity."""
     root, sha = revision_mode_snapshot(path, mode)
 
     def forbidden_decode(*args, **kwargs):
@@ -464,7 +453,6 @@ def test_revision_nonregular_files_fail_integrity_before_decoding(revision_mode_
 @pytest.mark.parametrize("path", ["entries/area/constitution.yml", "base.yml"])
 @pytest.mark.parametrize("mode", ["100644", "100755"])
 def test_revision_regular_blob_modes_are_decoded(revision_mode_snapshot, path, mode, capsys):
-    """ogy-ovtp: Given either regular Git mode at an entry or base, --rev loads its YAML."""
     root, sha = revision_mode_snapshot(path, mode)
     snapshot = load(root, revision="HEAD")
     assert not snapshot.errors
@@ -477,7 +465,6 @@ def test_revision_regular_blob_modes_are_decoded(revision_mode_snapshot, path, m
 @pytest.mark.parametrize("path", ["knowledge/entries", "knowledge"])
 @pytest.mark.parametrize("mode", ["120000", "160000"])
 def test_revision_nonregular_directories_name_obstruction(git_repo, monkeypatch, capsys, path, mode):
-    """ogy-uxh9: Given a linked directory or ancestor, check reports its mode and revision as R1."""
     monkeypatch.chdir(git_repo)
     original = run_git(git_repo, "rev-parse", "HEAD", ambient=os.environ).strip()
     if mode == "120000":
@@ -498,14 +485,20 @@ def test_revision_nonregular_directories_name_obstruction(git_repo, monkeypatch,
     findings = check(snapshot)
     assert len(findings) == 1
     finding = findings[0]
-    assert finding.variant == Rule.SUBJECT_ID and finding.check == "R1"
-    assert finding.category == "integrity" and finding.responsible_party == "agent"
-    assert finding.next_action and finding.snapshot == snapshot.context
-    assert snapshot.context.revision == sha and snapshot.context.requested_revision == "HEAD"
+    assert finding.variant == Rule.SUBJECT_ID
+    assert finding.check == "R1"
+    assert finding.category == "integrity"
+    assert finding.responsible_party == "agent"
+    assert finding.next_action
+    assert finding.snapshot == snapshot.context
+    assert snapshot.context.revision == sha
+    assert snapshot.context.requested_revision == "HEAD"
     assert run(["check", str(root), "--rev", "HEAD"]) == 3
     output = capsys.readouterr().err
-    assert output.startswith("R1 ") and expected in output
-    assert "requested revision: HEAD" in output and f"snapshot: {sha}" in output
+    assert output.startswith("R1 ")
+    assert expected in output
+    assert "requested revision: HEAD" in output
+    assert f"snapshot: {sha}" in output
 
 
 def test_t1_base_context_preserves_findings(tmp_path, capsys):
@@ -573,7 +566,8 @@ def test_explicit_snapshot_reads_base_and_entries_from_same_tree(tmp_path, monke
 
         def run(self, cwd, *args, pin):
             assert cwd == tmp_path
-            assert args == ("rev-parse", "--show-toplevel") and pin is False
+            assert args == ("rev-parse", "--show-toplevel")
+            assert pin is False
             return SimpleNamespace(out=str(tmp_path))
 
         def commit(self, revision):
@@ -625,7 +619,8 @@ def unsupported_snapshot(tmp_path, monkeypatch):
 
         def run(self, cwd, *args, pin):
             assert cwd == Path.cwd()
-            assert args == ("rev-parse", "--show-toplevel") and pin is False
+            assert args == ("rev-parse", "--show-toplevel")
+            assert pin is False
             return SimpleNamespace(out=str(tmp_path))
 
         def commit(self, revision):
@@ -650,7 +645,6 @@ def unsupported_snapshot(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("command", [["check"], ["show", "flow/launch"]])
 def test_invalid_revision_base_retains_requested_revision_and_commit(unsupported_snapshot, command, capsys):
-    """ogy-3eqp: a resolved saved snapshot keeps its identity when base validation fails."""
     snapshot = load(unsupported_snapshot / "entries", revision="saved")
     assert snapshot.errors
     assert snapshot.context.revision == "a" * 40
@@ -666,7 +660,6 @@ def test_invalid_revision_base_retains_requested_revision_and_commit(unsupported
 @pytest.mark.parametrize("command", [["check"], ["show", "flow/launch"]])
 @pytest.mark.parametrize("missing_tree", [False, True])
 def test_revision_read_failure_retains_resolved_commit(unsupported_snapshot, command, missing_tree, monkeypatch, capsys):
-    """ogy-3eqp: failures after commit resolution retain the known snapshot identity."""
     tree = None if missing_tree else Tree(Sha("a" * 40), dict, lambda path: None)
     monkeypatch.setattr(git_reader.RealRepo, "tree", lambda self, revision: tree)
     assert run([*command, str(unsupported_snapshot / "entries"), "--rev", "saved"]) == 3
@@ -681,7 +674,6 @@ def test_revision_read_failure_retains_resolved_commit(unsupported_snapshot, com
     [(command, directory) for command in ("check", "show") for directory in (".", "../entries", "absolute")] + [("show", "default")],
 )
 def test_unsupported_base_cannot_be_bypassed_by_path_form(unsupported_snapshot, revision, directory, command, capsys):
-    """ogy-sh1w: sibling base context applies to every CLI path spelling."""
     path = str(unsupported_snapshot / "entries") if directory == "absolute" else directory
     args = ["check", path, "--ready", "flow/launch"] if command == "check" else ["show", "flow/launch", path]
     if directory == "default":
@@ -695,7 +687,6 @@ def test_unsupported_base_cannot_be_bypassed_by_path_form(unsupported_snapshot, 
     [["check", ".", "--ready", "flow/launch"], ["show", "flow/launch"], ["check", "absolute"], ["show", "flow/launch", "absolute"]],
 )
 def test_revision_base_ignores_working_copy_symlink(unsupported_snapshot, command, capsys):
-    """ogy-sh1w: a valid working target cannot replace unsupported committed context."""
     base(unsupported_snapshot, format="ogy-v3")
     target = unsupported_snapshot / "valid.yml"
     (unsupported_snapshot / "base.yml").rename(target)
@@ -707,7 +698,6 @@ def test_revision_base_ignores_working_copy_symlink(unsupported_snapshot, comman
 
 @pytest.mark.parametrize("command", [["check", "sol/entries", "--ready", "flow/launch"], ["show", "flow/launch", "sol/entries"]])
 def test_revision_repository_is_not_selected_through_target_symlink(unsupported_snapshot, tmp_path, monkeypatch, command, capsys):
-    """ogy-sh1w: discover from cwd even when the target links to another repository."""
     other = tmp_path / "other"
     unsupported_snapshot.rename(other)
     (other / ".git").mkdir()
@@ -721,14 +711,12 @@ def test_revision_repository_is_not_selected_through_target_symlink(unsupported_
 @pytest.mark.parametrize("revision", ["HEAD^{tree}", "HEAD:tests/fixtures", "HEAD:README.md"])
 @pytest.mark.parametrize("command", [["check"], ["show", "flow/launch"]])
 def test_revision_requires_a_commit(revision, command, capsys):
-    """ogy-sh1w: trees cannot be presented as commit snapshots."""
     assert run([*command, str(SOL / "entries"), "--rev", revision]) == 2
     assert "revision must name a commit" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("command", [["check"], ["show", "flow/launch"]])
 def test_revision_target_cannot_lexically_leave_repository(tmp_path, command, capsys):
-    """ogy-sh1w: outside targets are usage errors before any snapshot read."""
     assert run([*command, str(tmp_path / "entries"), "--rev", "HEAD"]) == 2
     assert "outside repository" in capsys.readouterr().err
 
@@ -744,7 +732,6 @@ def test_revision_target_cannot_lexically_leave_repository(tmp_path, command, ca
     ],
 )
 def test_plain_yaml_load_failures_keep_integrity_code_and_path(tmp_path, capsys, target, payload, location):
-    """ogy-rumi: Invalid plain YAML at either snapshot boundary reports R1 with its structural path."""
     entries = tmp_path / "entries"
     entries.mkdir()
     path = tmp_path / "base.yml" if target == "base" else entries / "area/shop.yml"
@@ -755,4 +742,5 @@ def test_plain_yaml_load_failures_keep_integrity_code_and_path(tmp_path, capsys,
     assert location in snapshot.errors[0].text
     assert run(["check", str(entries)]) == 3
     output = capsys.readouterr().err
-    assert output.startswith("R1 ") and location in output
+    assert output.startswith("R1 ")
+    assert location in output

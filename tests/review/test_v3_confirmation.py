@@ -1,5 +1,3 @@
-"""An owner's same-option answer is a confirmation (ogy-zicm4): no content change, pending stays, edits are not hidden."""
-
 import pytest
 from tests.review.test_v3_receipts import persist_snapshot, shop
 from tests.write.test_v3_answers import files
@@ -68,7 +66,6 @@ def test_confirming_an_option_that_prescribes_its_own_decision_is_refused_withou
 
 @pytest.mark.parametrize(("prescribed", "live"), [(3, 3.0), (1, True), (0, False), (1.0, True), (3, "3")])
 def test_confirmation_sees_a_live_value_of_another_type_as_changed(tmp_path, prescribed, live):
-    """ogy-yaehv: 3 and 3.0, or 1 and True, are different content, so the live copy is not what the option sets."""
     root = tmp_path / "entries"
     snapshot = shop()
     snapshot.entries["decision/policy"].write("options", [{"id": "five", "sets": {"parameter/hold": {"value": prescribed}}}])

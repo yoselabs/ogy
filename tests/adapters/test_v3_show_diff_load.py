@@ -1,5 +1,3 @@
-"""ogy-lcul: `show --view diff` and `check --since` read their earlier snapshot through one loader, with these answers."""
-
 from pathlib import Path
 from shutil import copytree
 

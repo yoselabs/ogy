@@ -1,10 +1,3 @@
-"""Documents of a base: where the bytes are (source), how they decode (format) and what they decoded to before (memo).
-
-Nothing here knows an entry, a lock or Git, so another product with other files can use it (docs/thoughts/shared-storage-layer.md).
-A decoding is remembered under a hash of the format's name, its stamp and the very bytes; file times are never looked at. What is
-remembered is JSON, and only when it reads back exactly equal, types and key order included, so a remembered value and a decoded one
-cannot be told apart."""
-
 from __future__ import annotations
 
 import json
@@ -21,11 +14,11 @@ type Plain = bool | int | float | str | list[Plain] | dict[str, Plain] | None
 
 
 class FormatError(ValueError):
-    """The bytes are not a document of the format. Its text is the parser's own."""
+    pass
 
 
 class MemoMismatchError(RuntimeError):
-    """A remembered decoding differs from what the same bytes decode to now (looked for in verify mode). Its text is the file's name."""
+    pass
 
 
 @dataclass(frozen=True)
@@ -53,7 +46,6 @@ class Stored:
     content: Document | Unreadable
 
     def value(self) -> Plain:
-        """What the file holds; raises what decoding it raised."""
         if isinstance(self.content, Unreadable):
             raise self.content.error
         return self.content.value
@@ -72,20 +64,13 @@ class Format(Protocol):
     suffix: str
 
     @property
-    def stamp(self) -> str:
-        """Changes whenever `decode` could return something else for some bytes."""
-        ...
+    def stamp(self) -> str: ...
 
-    def decode(self, data: bytes) -> Document:
-        """Raises `FormatError`, or another `ValueError` for bytes that are no text."""
-        ...
+    def decode(self, data: bytes) -> Document: ...
 
 
 class Source(Protocol):
-    def files(self, at: str | None = None) -> Mapping[str, bytes]:
-        """Name below the base, with `/` between its parts, to the file's bytes: as they are now, or as the commit `at` holds them.
-        A `ValueError` that names the base when it has no such old state."""
-        ...
+    def files(self, at: str | None = None) -> Mapping[str, bytes]: ...
 
 
 class Memo(Protocol):
@@ -95,9 +80,7 @@ class Memo(Protocol):
 
 
 class NoMemo:
-    """Remembers nothing: every file is decoded."""
-
-    def get_many(self, keys: Collection[str]) -> Mapping[str, bytes]:  # noqa: ARG002 - the Memo's signature
+    def get_many(self, keys: Collection[str]) -> Mapping[str, bytes]:  # noqa: ARG002
         return {}
 
     def put_many(self, items: Mapping[str, bytes]) -> None:
@@ -118,11 +101,10 @@ class Read:
 
 
 class DocumentStore:
-    def __init__(self, source: Source, format: Format, memo: Memo, *, verify: bool = False) -> None:  # noqa: A002 - the design's word
+    def __init__(self, source: Source, format: Format, memo: Memo, *, verify: bool = False) -> None:  # noqa: A002
         self.source, self.format, self.memo, self.verify = source, format, memo, verify
 
     def read(self, at: str | None = None) -> View:
-        """Every file of the source with the format's suffix, in the source's order."""
         files = {name: data for name, data in self.source.files(at).items() if name.endswith(self.format.suffix)}
         head = f"{self.format.name}\0{self.format.stamp}\0".encode()
         keys = {name: digest_bytes(head + data, length=64) for name, data in files.items()}
@@ -155,7 +137,6 @@ class DocumentStore:
 
 
 def remembered(document: Document) -> bytes | None:
-    """The document as the memo keeps it; None when that would not read back as the very same document."""
     try:
         if shares_a_container(document.value, set()):
             return None
@@ -175,7 +156,6 @@ def recalled(text: bytes) -> Document | None:
 
 
 def shares_a_container(value: object, seen: set[int]) -> bool:
-    """One list or mapping in two places would come back as two."""
     if not isinstance(value, (dict, list)):
         return False
     if id(value) in seen:
@@ -185,7 +165,6 @@ def shares_a_container(value: object, seen: set[int]) -> bool:
 
 
 def identical(one: object, other: object) -> bool:
-    """Equal with types, key order and the sign of zero: `==` alone takes True, 1 and 1.0 for one value."""
     if type(one) is not type(other):
         return False
     if isinstance(one, dict) and isinstance(other, dict):

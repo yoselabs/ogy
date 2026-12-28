@@ -1,5 +1,3 @@
-"""Every schema reference declaration has a concrete traversal witness."""
-
 import pytest
 
 from ogy.entries.model import Record, reference_form, validate
@@ -57,7 +55,6 @@ WITNESSES: dict[str, dict[str, Value]] = {
 
 @pytest.mark.parametrize("shape,fields", [("common", COMMON), *SHAPES.items()])
 def test_every_reference_declaration_has_a_traversal_witness(shape: str, fields: dict[str, str]) -> None:
-    """ogy-nsps: A new reference field without fixture content fails here."""
     if shape == "common":
         shape = "area"
         data: dict[str, Value] = {"id": "shop", "kind": "area", "area": "shop", "because": ["pain/delay"]}
@@ -144,7 +141,6 @@ def test_reference_literal_alternatives_are_not_edges(shape):
 
 
 def test_reference_cardinality_is_shared_with_validation(monkeypatch):
-    """Changing a descriptor's cardinality affects both validation and traversal."""
     descriptor = Reference("links:parameter")
     monkeypatch.setitem(SHAPES["Step"], "uses", descriptor)
     validate({"id": "wait", "uses": ["parameter/delay"]}, "Step")

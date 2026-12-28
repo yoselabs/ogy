@@ -1,5 +1,3 @@
-"""One answer given twice counts once (decision/same-answer-twice): which of the two counts, and which repeat it."""
-
 from __future__ import annotations
 
 import json
@@ -18,7 +16,6 @@ __all__ = ["counted_once"]
 
 
 def displaced(reviewed: tuple[EffectiveAnswer, ...]) -> set[str]:
-    """The answers a later one replaced on their own card; a postponement replaces no answer in force."""
     cards = {answer.id: answer.decision for answer in reviewed}
     in_force = {answer.id for answer in reviewed if answer.effective}
     return {
@@ -32,7 +29,6 @@ def displaced(reviewed: tuple[EffectiveAnswer, ...]) -> set[str]:
 def counted_once(
     events: Mapping[str, Record], reviewed: tuple[EffectiveAnswer, ...], twins: Callable[[str, str], bool]
 ) -> tuple[tuple[EffectiveAnswer, ...], dict[str, tuple[str, ...]]]:
-    """`reviewed` with each answer still standing twice kept once, and for each kept one the ids of its repeats."""
     gone = displaced(reviewed)
     alike: dict[tuple[str, str], list[EffectiveAnswer]] = {}
     for answer in reviewed:
@@ -51,7 +47,6 @@ def counted_once(
             first, *others = (by_id[key] for key in sorted(group, key=lambda key: counting_order(events[key], key)))
             repeats[first.id] = tuple(answer.id for answer in others)
             dropped.update(repeats[first.id])
-            # What any of them replaced stays replaced.
             edges = dict.fromkeys(edge for answer in (first, *others) for edge in answer.supersedes)
             merged[first.id] = replace(first, supersedes=tuple(edges))
     return tuple(merged.get(answer.id, answer) for answer in reviewed if answer.id not in dropped), repeats

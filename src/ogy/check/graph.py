@@ -1,5 +1,3 @@
-"""Declared continuations and the dependency closure of a readiness claim."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -61,7 +59,6 @@ def starts(snapshot: Snapshot, flows: list[Record], continuations: dict[str, set
                 roots.add(target)
             elif entry.text("kind") == "event":
                 edges.setdefault(source, set()).add(target)
-        # Later interactions can resume a flow only after it has been initiated.
         interactions = {entry.text("to") for entry in caller.records("entries") if entry.text("kind") == "interaction" and entry.text("to")}
         for step in caller.records("steps"):
             edges[f"{caller.address}#steps/{step.text('id')}"].update(interactions)
@@ -69,7 +66,6 @@ def starts(snapshot: Snapshot, flows: list[Record], continuations: dict[str, set
 
 
 def by_flow(subjects: set[str], flows: list[Record]) -> dict[str, set[str]]:
-    """Each flow's own steps among `subjects`: a flow owns every step whose subject starts with its address and `#steps/`."""
     result: dict[str, set[str]] = {flow.address: set() for flow in flows}
     for subject in subjects:
         cut = subject.find("#steps/")
@@ -81,7 +77,6 @@ def by_flow(subjects: set[str], flows: list[Record]) -> dict[str, set[str]]:
 
 
 def live_references(snapshot: Snapshot) -> Iterator[tuple[str, str, Link]]:
-    """Every live (owner, subject, link): ordinary entries plus decisions as their answers leave them."""
     for address, entry in snapshot.entries.items():
         if entry.text("kind") != "decision":
             yield from ((address, subject, link) for subject, link in walked(snapshot, entry, entry.text("kind"), address, address))
@@ -89,7 +84,6 @@ def live_references(snapshot: Snapshot) -> Iterator[tuple[str, str, Link]]:
 
 
 def dependency_graph(snapshot: Snapshot) -> dict[str, set[str]]:
-    """Qualified containment, reference and eventual call-result edges of the closure."""
     edges: dict[str, set[str]] = {}
     for subject in snapshot.subjects:
         owner = subject.split("#")[0]
@@ -114,5 +108,4 @@ def dependency_graph(snapshot: Snapshot) -> dict[str, set[str]]:
 
 
 def dependency_paths(snapshot: Snapshot, claimed: str) -> dict[str, tuple[str, ...]]:
-    """Explain the closure with real-edge paths, preferring qualified subjects on ties."""
     return path_witnesses({claimed}, dependency_graph(snapshot), key=lambda address: ("#" not in address, address))

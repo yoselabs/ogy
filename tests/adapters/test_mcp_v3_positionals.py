@@ -1,5 +1,3 @@
-"""Literal argv encoding at the v3 tool boundary, compared with the real CLI."""
-
 import asyncio
 import re
 from shutil import copytree, rmtree
@@ -23,7 +21,6 @@ from ogy.storage.snapshot import load
 def test_directory_view_address_usage_is_actionable_when_pinned(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, pinned: bool, view: str, directory: bool
 ) -> None:
-    """ogy-4diy4: HTTP names the directory argument; stdio keeps the CLI positional convention."""
     home = pinned_repo(tmp_path)
     commit(home, "baseline")
     monkeypatch.chdir(home)
@@ -44,9 +41,11 @@ def test_directory_view_address_usage_is_actionable_when_pinned(
             addressed = await server.call_tool("show", arguments)
             by_directory = await server.call_tool("show", {**arguments, "address": None, "directory": "kb"})
             assert addressed.structured_content == by_directory.structured_content
-            assert addressed.structured_content is not None and addressed.structured_content["exit_code"] == 0
+            assert addressed.structured_content is not None
+            assert addressed.structured_content["exit_code"] == 0
         corrected = await server.call_tool("show", {**arguments, "address": None, "directory": "kb"})
-        assert corrected.structured_content is not None and corrected.structured_content["exit_code"] == 0
+        assert corrected.structured_content is not None
+        assert corrected.structured_content["exit_code"] == 0
         expected = {"context": "glossary:", "readback": "Recorded today: 0 answers", "diff": "no differences"}[view]
         assert expected in corrected.structured_content["output"]
 
@@ -56,7 +55,6 @@ def test_directory_view_address_usage_is_actionable_when_pinned(
 @pytest.mark.parametrize("verb", sorted(v3_verbs()))
 @pytest.mark.parametrize("flags", [False, True])
 def test_attached_options_and_separator_match_every_verb_cli(tmp_path: Path, capsys, verb: str, flags: bool) -> None:
-    """Probe encoding before adopting it: defaults, flags, lists and a real answer all pass through the dispatcher."""
     seed, root = tmp_path / "seed", tmp_path / "base"
     if verb == "answer":
         persist_snapshot(seed / "entries", shop())
@@ -78,7 +76,7 @@ def test_attached_options_and_separator_match_every_verb_cli(tmp_path: Path, cap
             options.update(file=str(root / ".batch.json"), preview=flags)
         elif flags and verb in {"review", "check", "resolve"}:
             extra = {"review": {"cards": ["decision/hold-policy"]}, "check": {"ready": "flow/missing"}}
-            extra["resolve"] = {"file": str(root / ".batch.json")}  # no fork here: the same answer through both encodings
+            extra["resolve"] = {"file": str(root / ".batch.json")}
             options.update(extra[verb])
         elif verb == "answer":
             positions += ["decision/policy", "three"]
@@ -114,7 +112,8 @@ def test_answer_stores_option_looking_said_verbatim(tmp_path: Path, pinned: bool
         "by": "owner",
     }
     answered = asyncio.run(build_v3(home if pinned else None).call_tool("answer", arguments)).structured_content
-    assert answered is not None and answered["exit_code"] == 0
+    assert answered is not None
+    assert answered["exit_code"] == 0
     events = list(load(root).history.events.values())
     assert len(events) == 1
     assert events[0].text("said") == "--pending"
@@ -123,7 +122,6 @@ def test_answer_stores_option_looking_said_verbatim(tmp_path: Path, pinned: bool
 
 @pytest.mark.parametrize("pinned", [False, True])
 def test_pinned_injection_never_fills_the_address_slot(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, pinned: bool) -> None:
-    """ogy-q5osl: an omitted address is reported by the CLI, not read as the repository the server pins."""
     home = pinned_repo(tmp_path)
     monkeypatch.chdir(home / "kb")
 
@@ -136,7 +134,6 @@ def test_pinned_injection_never_fills_the_address_slot(tmp_path: Path, monkeypat
 
 
 def test_pinned_errors_are_not_rewritten_by_matching_their_text(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """ogy-q5osl: the advice follows from the call, never from words in an address the caller chose."""
     home = pinned_repo(tmp_path)
     monkeypatch.chdir(home)
     address = "--view context takes a directory only"

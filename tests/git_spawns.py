@@ -1,5 +1,3 @@
-"""Count Git processes at the shared process boundary without loading v1."""
-
 from typing import TypedDict, Unpack
 lazy from collections.abc import Mapping
 lazy from pathlib import Path

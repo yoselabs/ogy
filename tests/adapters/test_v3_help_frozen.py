@@ -1,9 +1,3 @@
-"""The exact --help text of the v3 root parser and of each verb is frozen (ogy-9yye).
-
-A golden file per help lives in tests/golden/v3-help; `OGY_WRITE_GOLDENS=1 pytest tests/adapters/test_v3_help_frozen.py` rewrites them,
-and the diff is the review.
-"""
-
 import argparse
 import os
 from pathlib import Path

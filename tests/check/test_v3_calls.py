@@ -1,5 +1,3 @@
-"""Call completion and recipient acceptance through the checker CLI."""
-
 import shutil
 from pathlib import Path
 
@@ -21,7 +19,8 @@ def test_new_remote_completion_reopens_ready_caller(v3_root, capsys):
     entry = load(v3_root).entries["flow/worker"]
     data = record_data(entry)
     steps = data["steps"]
-    assert isinstance(steps, list) and isinstance(steps[0], dict)
+    assert isinstance(steps, list)
+    assert isinstance(steps[0], dict)
     outcomes = steps[0]["outcomes"]
     assert isinstance(outcomes, list)
     outcomes.insert(
