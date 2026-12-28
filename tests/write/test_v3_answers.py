@@ -1,5 +1,3 @@
-"""Owner choice transactions through the real writer (ogy-f51g)."""
-
 from pathlib import Path
 from shutil import copy2, copytree
 from typing import cast
@@ -44,7 +42,6 @@ def retained_content(snapshot: Snapshot) -> dict[str, Value]:
 
 @pytest.mark.parametrize("arrival", ["new", "move"])
 def test_area_grant_answer_uses_visibly_reviewed_membership(tmp_path, capsys, arrival):
-    """ogy-31e11: Given a review, arrivals invalidate it before authority can expand."""
     root = tmp_path / "entries"
     area_grant(root, answered=False)
     fields = {"area": "work", "options": [{"id": "keep"}]}
@@ -73,7 +70,6 @@ def test_area_grant_answer_uses_visibly_reviewed_membership(tmp_path, capsys, ar
 
 @pytest.mark.parametrize("chosen", ["empty", "both"])
 def test_area_grant_review_shows_each_option_and_empty_area(tmp_path, chosen):
-    """ogy-31e11: Every alternative exposes its boundary, including empty areas."""
     snapshot = shop()
     snapshot.add(Record({"kind": "area", "id": "empty", "area": "empty"}))
     snapshot.add(Record({"kind": "area", "id": "shop", "area": "shop"}))
@@ -99,7 +95,6 @@ def test_area_grant_review_shows_each_option_and_empty_area(tmp_path, chosen):
 
 @pytest.mark.parametrize("damage", ["membership", "display"])
 def test_area_grant_receipt_boundary_matches_its_display(tmp_path, damage):
-    """ogy-31e11: Resealing structured membership cannot change what the owner saw."""
     root = tmp_path / "entries"
     permission = area_grant(root)
     snapshot = load(root)
@@ -120,7 +115,6 @@ def test_area_grant_receipt_boundary_matches_its_display(tmp_path, damage):
 @pytest.mark.parametrize("operation", ["review", "answer"])
 @pytest.mark.parametrize("alias", [False, True])
 def test_relative_repository_and_parent_alias_share_answer_identity(git_repo, monkeypatch, operation, alias):
-    """ogy-fqcen: review and answer resolve --git_repo and parent links exactly like readers."""
     root = git_repo / "entries"
     persist_snapshot(root, shop())
     meaning = review_cards(load(root), ["decision/policy"]).fingerprint
@@ -157,7 +151,6 @@ def test_relative_repository_and_parent_alias_share_answer_identity(git_repo, mo
 
 
 def test_effective_fixture_uses_the_production_answer_builder(monkeypatch):
-    """ogy-pwb9: ordinary fixtures exercise the same transition builder as live answers."""
     built = []
     original = answers.answer_data
 
@@ -421,7 +414,6 @@ def test_fresh_t1_notification_and_bound_deadline_answer_batch(tmp_path):
 @pytest.mark.parametrize("target", ["parameter/hold", "parameter/other"])
 @pytest.mark.parametrize("recreate", [False, True])
 def test_reviewed_removal_retains_content_and_reserves_identity_once(tmp_path, target, recreate):
-    """ogy-bk04: new retirements take effect after their reviewed removal is projected."""
     root = tmp_path / "entries"
     snapshot = shop()
     if target == "parameter/other":
@@ -471,7 +463,6 @@ def test_reviewed_removal_retains_content_and_reserves_identity_once(tmp_path, t
 
 @pytest.mark.parametrize("option", ["bounded", "unbounded", "exception"])
 def test_every_t1_timing_option_uses_the_same_displayed_fills(tmp_path, option):
-    """ogy-yijj: fills belong to the whole displayed decision, even for an unchosen branch."""
     root = tmp_path / "entries"
     copy_template(root, timed_capture)
     snapshot = load(root)

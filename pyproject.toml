@@ -49,26 +49,26 @@ dev = [
 ]
 
 [tool.uv.sources]
-child-env = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/child-env", tag = "blueprint-v0.46.0" }
-static-page-check = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/static-page-check", tag = "blueprint-v0.46.0" }
-any-knowledge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-knowledge", tag = "blueprint-v0.46.0" }
-blueprint = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/blueprint", tag = "blueprint-v0.46.0" }
-gate-runner-python = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner-python", tag = "blueprint-v0.46.0" }
-stream-proc = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/stream-proc", tag = "blueprint-v0.46.0" }
-any-lease = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-lease", tag = "blueprint-v0.46.0" }
-gate-runner = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner", tag = "blueprint-v0.46.0" }
-test-reach = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/test-reach", tag = "blueprint-v0.46.0" }
-atomic-io = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/atomic-io", tag = "blueprint-v0.46.0" }
-process-lock = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/process-lock", tag = "blueprint-v0.46.0" }
-git-porcelain = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/git-porcelain", tag = "blueprint-v0.46.0" }
-any-yaml = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-yaml", tag = "blueprint-v0.46.0" }
-a2effect = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/a2effect", tag = "blueprint-v0.46.0" }
-verb-cli = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/verb-cli", tag = "blueprint-v0.46.0" }
-verbs = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/verbs", tag = "blueprint-v0.46.0" }
-content-digest = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/content-digest", tag = "blueprint-v0.46.0" }
-py-symbols = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/py-symbols", tag = "blueprint-v0.46.0" }
-sqlite-sidecar = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/sqlite-sidecar", tag = "blueprint-v0.46.0" }
-yaml-merge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/yaml-merge", tag = "blueprint-v0.46.0" }
+child-env = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/child-env", tag = "blueprint-v0.47.0" }
+static-page-check = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/static-page-check", tag = "blueprint-v0.47.0" }
+any-knowledge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-knowledge", tag = "blueprint-v0.47.0" }
+blueprint = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/blueprint", tag = "blueprint-v0.47.0" }
+gate-runner-python = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner-python", tag = "blueprint-v0.47.0" }
+stream-proc = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/stream-proc", tag = "blueprint-v0.47.0" }
+any-lease = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-lease", tag = "blueprint-v0.47.0" }
+gate-runner = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner", tag = "blueprint-v0.47.0" }
+test-reach = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/test-reach", tag = "blueprint-v0.47.0" }
+atomic-io = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/atomic-io", tag = "blueprint-v0.47.0" }
+process-lock = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/process-lock", tag = "blueprint-v0.47.0" }
+git-porcelain = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/git-porcelain", tag = "blueprint-v0.47.0" }
+any-yaml = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-yaml", tag = "blueprint-v0.47.0" }
+a2effect = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/a2effect", tag = "blueprint-v0.47.0" }
+verb-cli = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/verb-cli", tag = "blueprint-v0.47.0" }
+verbs = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/verbs", tag = "blueprint-v0.47.0" }
+content-digest = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/content-digest", tag = "blueprint-v0.47.0" }
+py-symbols = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/py-symbols", tag = "blueprint-v0.47.0" }
+sqlite-sidecar = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/sqlite-sidecar", tag = "blueprint-v0.47.0" }
+yaml-merge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/yaml-merge", tag = "blueprint-v0.47.0" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ogy"]
@@ -110,87 +110,18 @@ required-version = ">=0.13.0"
 constraint-dependencies = ["mcp<2"]
 
 [tool.ruff]
+extend = ".config/blueprint/ruff.base.toml"
 target-version = "py315"
 cache-dir = ".cache/ruff"
 src = ["src"]
-extend-exclude = ["skills/_fixtures"]  # sample products the skill cases run against, written sloppy on purpose
 line-length = 140
 output-format = "concise"
 
 [tool.ruff.format]
 # ruff 0.17 formats the python fenced in markdown. The READMEs' snippets are hand-aligned prose
 # illustrations, not code under test, and the catalog projects some of them: keep them as written.
-exclude = ["*.md"]
 
 [tool.ruff.lint]
-preview = true
-explicit-preview-rules = true  # only PLW1514 (a shelf preset rule) is preview
-select = [
-    # correctness & the core
-    "ASYNC401", "PLE0211", "RUF202",  # new in the shelf preset (ruff 0.17.6)
-    "F",    # pyflakes — real bugs (undefined names, unused imports)
-    "E", "W",  # pycodestyle
-    "PLC", "PLE", "PLR", "PLW", "PLW1514",  # pylint — the useful quarter of it; 1514: open() names its encoding
-    "B",    # bugbear — likely-wrong constructs
-    "BLE",  # no blind `except:` / `except Exception` swallowing
-    "TRY",  # tryceratops — exception antipatterns
-    "RSE",  # raise — no needless parens on re-raise
-    "EM",   # exception messages assigned to a var (clean tracebacks)
-    "RET",  # return-branch hygiene
-    "SIM",  # simplifiable constructs
-    "C4",   # comprehension quality
-    "C90",  # mccabe — cyclomatic complexity ceiling
-    "PIE",  # misc lints
-    "FURB", # refurb — modernizations
-    "FLY",  # f-string over str.join
-    # typing & annotations
-    "ANN",  # full annotation enforcement — everything typed
-    "UP",   # pyupgrade — modern syntax for the target version
-    "FA",   # future annotations where needed
-    "TC",   # type-checking-only imports go under TYPE_CHECKING
-    "PYI",  # stub/typing hygiene
-    # imports & structure
-    "I",    # isort
-    "TID",  # tidy-imports (no relative parent imports)
-    "ICN",  # import-convention (np, pd, …)
-    "INP",  # no implicit-namespace packages (missing __init__)
-    "A",    # flake8-builtins — the builtin-named-concept convention
-    "N",    # pep8-naming
-    "SLF",  # no private-member access across boundaries
-    # safety & correctness of effects
-    "S",    # bandit — security (subprocess, eval, tmp, etc.)
-    "DTZ",  # timezone-aware datetimes only
-    "LOG", "G",  # logging done right (no f-strings in log calls)
-    "T10",  # no leftover breakpoint()/pdb
-    "T20",  # no stray print() in library code
-    "ASYNC",# async pitfalls
-    "PTH",  # pathlib over os.path
-    "FBT",  # no boolean-trap positional args
-    "ISC",  # implicit string concat (ISC001 off — formatter owns it)
-    # docs & rot
-    # `D` (pydocstyle) is deliberately absent. Docstrings are written where they carry
-    # a decision — why this exists, what breaks without it — not on every public name.
-    # The full google convention would have a2kay writing 379 of them, 110 of those on
-    # methods whose signature already says everything. The owner's call, 2026-09-12. The
-    # docstrings already written here stay; they just stop being mandatory.
-    "ERA",  # no commented-out code (leave it smaller, constitution III/VIII)
-    "ARG",  # no unused arguments
-    "PERF", # obvious performance footguns
-    "RUF",  # ruff's own rules (RUF100 catches stale noqa)
-]
-ignore = [
-    "ANN401",  # allow `Any` in genuinely-variadic *args/**kwargs
-    "PLR0913", # arg count — deep functions legitimately take many args
-    "PLR2004", # magic values — too noisy at this scale; revisit if it bites
-    "ISC001",  # single-line implicit concat — the formatter owns this; would conflict
-    "TRY003",  # long messages in raise — EM handles the real concern; TRY003 over-fires
-    "S603",    # subprocess call w/ shell=False — the whole point of git-porcelain; audited by design
-    # S607 partial path: `git-porcelain` shells out to `git` BY NAME on purpose, and
-    # hardcoding `/usr/bin/git` is wrong on any machine that is not this one. Global
-    # rather than per-file so a consumer that shells out from `src/` inherits the same
-    # answer instead of rediscovering it.
-    "S607",
-]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 # OGY's own rules (AGENTS.md): processes, YAML, hashes, Python symbols, test reach and MCP tools go through shelf packages.
@@ -203,17 +134,14 @@ ignore = [
 "git_porcelain.run_git".msg = "Use the typed git-porcelain API (RealRepo, head, git_dir ...), not raw git."
 
 [tool.ruff.lint.mccabe]
-max-complexity = 12
 
 [tool.ruff.lint.flake8-builtins]
 # our modules are named for the concept they own; that is the convention, not a clash.
-builtins-allowed-modules = ["types"]
 
 [tool.ruff.lint.flake8-type-checking]
 # Pydantic resolves field annotations at runtime, so a model's imports must NOT move
 # behind `TYPE_CHECKING`. Found in a2kay: `TC --fix` moved them and every model failed
 # to build. Five packages here declare pydantic, so this repo is exposed the same way.
-runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 
 [tool.ruff.lint.per-file-ignores]
 # Rollback aggregates all restoration failures before raising; no independent path is skipped.
@@ -287,15 +215,10 @@ exclude_lines = [
 
 # Shared SLOC caps, copied to consumers with the linter preset.
 [tool.pyrefly]
-preset = "strict"
+extends = ".config/blueprint/pyrefly.base.toml"
 use-ignore-files = false
 search-path = [".", "tests"]
 # the fixtures are other products: their own tests import their own code, which is not on the path
-project-excludes = ["tests/fixtures/**", "skills/_fixtures/**"]
-
-[tool.shelf-preset]
-# Literal assertions must fail typecheck rather than silently weakening CLI help tests.
-pyrefly-errors-extra = ["redundant-condition"]
 
 [tool.pyrefly.errors]
 redundant-condition = "error"
@@ -319,19 +242,6 @@ unused-coroutine = "error"
 explicit-any = "error"
 unused-call-result = false
 
-[[tool.pyrefly.sub-config]]
-matches = "tests/**"
-
-[tool.pyrefly.sub-config.errors]
-implicit-any-parameter = false
-implicit-any-type-argument = false
-implicit-any-lambda = false
-implicit-any-attribute = false
-implicit-any-empty-container = false
-unannotated-return = false
-
-
-# ── architecture: import edges (import-linter); banned APIs live in [tool.ruff.lint.flake8-tidy-imports.banned-api] ──
 [tool.importlinter]
 root_package = "ogy"
 include_external_packages = true

@@ -1,5 +1,3 @@
-"""Reason completeness and rooted justification for behavior and modeled data."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -18,7 +16,6 @@ if TYPE_CHECKING:
 
 
 def constitutional(snapshot: Snapshot, entry: Record) -> bool:
-    """A decision in the constitution's area: a principle."""
     return entry.text("kind") == "decision" and f"area/{entry.text('area')}" == snapshot.context.constitution
 
 

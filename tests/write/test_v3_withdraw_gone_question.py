@@ -1,5 +1,3 @@
-"""A rule goes with one event when the question that set it is gone, or when that question's answer sets nothing."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -23,7 +21,6 @@ OPTIONS: list[Value] = [
 
 
 def drop_question(root) -> None:
-    """Withdraw `decision/question` itself: its answer stays in history and still sets `decision/rule`."""
     baseline = read_baseline(root)
     batch: Value = {
         "members": [{"address": "decision/question", "withdraw": {"reason": "The question is retired."}}],
@@ -34,7 +31,6 @@ def drop_question(root) -> None:
 
 
 def settle(root) -> None:
-    """Answer `decision/question` with the option `settled`, which sets nothing, while `plain` still sets the rule."""
     baseline = read_baseline(root)
     batch: Value = {
         "members": [{"address": "decision/question", "patch": {"options": [*OPTIONS, {"id": "settled", "label": "Settled"}]}}],
@@ -143,7 +139,6 @@ def test_a_plain_withdraw_of_a_set_rule_is_still_refused(gone):
 
 
 def test_two_rules_of_one_answered_question_go_in_one_batch(settled):
-    """Both remove events rewrite the question; each must not fork its history chain."""
     baseline = read_baseline(settled)
     members: list[Value] = [
         {"address": rule, "withdraw": {"reason": REASON, "set_by": "decision/question"}} for rule in ("decision/rule", "decision/other")

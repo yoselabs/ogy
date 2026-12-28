@@ -1,5 +1,3 @@
-"""Builder show views: opening context, generated schemas, reverse impact and snapshot differences."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -27,7 +25,6 @@ def section(title: str, lines: list[str], *, indent: str = "") -> str:
 
 
 def context_view(snapshot: Snapshot) -> str:
-    """The constitution, the glossary and the work counts: what a builder needs before reading anything else."""
     return context_text(snapshot, computed_work(snapshot, check(snapshot)).counts_line())
 
 
@@ -42,8 +39,6 @@ def shape_block(title: str, fields: Mapping[str, object], required: Collection[s
 
 
 def schema_view(kind: str) -> str:
-    """Generated from the schema tables, never typed twice; `all` for every kind. One kind ends with an entry of it from the
-    reference case. The caller validates the kind."""
     blocks: list[str] = []
     pending: list[str | None] = []
     shown: set[str] = set()
@@ -63,8 +58,6 @@ def schema_view(kind: str) -> str:
 
 
 def impact_view(snapshot: Snapshot, address: str, named: Collection[str] = ()) -> str | None:
-    """Reasons say why an entry exists; impact says what depends on it, leaving out what the caller has `named`. None when the
-    entry is absent."""
     entry = snapshot.entries.get(address)
     if entry is None:
         return None
@@ -97,7 +90,6 @@ def impact_view(snapshot: Snapshot, address: str, named: Collection[str] = ()) -
 
 
 def option_mark(source: str, link: Link, chosen: Mapping[tuple[str, str, str], str]) -> str:
-    """` [effective: id]` for a reference an answer's chosen option leaves live, ` [proposed: id]` for one in an unanswered option."""
     if option := chosen.get((source, link.field_path, link.target)):
         return f" [effective: {option}]"
     option = link.field_path.partition(".")[0].removeprefix("options/") if link.field_path.startswith("options/") else ""
@@ -105,7 +97,6 @@ def option_mark(source: str, link: Link, chosen: Mapping[tuple[str, str, str], s
 
 
 def diff_view(before: Snapshot, after: Snapshot) -> str:
-    """Added, removed and changed entries from `before` to `after`; changed names the top-level fields, compared by typed literal."""
     old = {address: record_data(entry) for address, entry in before.entries.items()}
     new = {address: record_data(entry) for address, entry in after.entries.items()}
     changed = [
@@ -122,7 +113,6 @@ def diff_view(before: Snapshot, after: Snapshot) -> str:
 
 
 def answer_states(snapshot: Snapshot) -> dict[str, tuple[str, str]]:
-    """Each recorded answer by its event id: what it chose, and whether it is effective or postponed."""
     states = {answer.id: (chose(answer.decision, answer.option.text("id")), "effective") for answer in effective_answers(snapshot)}
     for answer in pending_answers(snapshot):
         words = postponed_words(snapshot.history.events.get(answer.id))
@@ -131,7 +121,6 @@ def answer_states(snapshot: Snapshot) -> dict[str, tuple[str, str]]:
 
 
 def answer_differences(before: Snapshot, after: Snapshot) -> str:
-    """Answers recorded, taken out or moved between postponed and effective; they live in history, not in entries."""
     old, new = answer_states(before), answer_states(after)
     blocks = {
         "added": [f"{key}: {new[key][0]} [{new[key][1]}]" for key in sorted(new.keys() - old.keys())],

@@ -1,5 +1,3 @@
-"""The real answer verb shares one speaker policy across CLI, MCP and history."""
-
 import asyncio
 from inspect import signature
 
@@ -57,7 +55,8 @@ def test_generated_answer_tool_shares_the_real_speaker_surface(reviewed_answer, 
             tool = next(tool for tool in tools if tool.name == "answer")
             assert tool.inputSchema["properties"]["by"]["enum"] == list(speaker.CHOICES)
             assert "by" not in tool.inputSchema.get("required", [])
-            assert tool.annotations is not None and tool.annotations.readOnlyHint is False
+            assert tool.annotations is not None
+            assert tool.annotations.readOnlyHint is False
             arguments = {"directory": str(root), "decision": "decision/policy", "option": "three", "seen": seen, "said": "Use three days."}
             if by is not None:
                 arguments["by"] = by
@@ -135,7 +134,6 @@ def printed(capsys, *args):
 
 
 def test_two_people_on_one_base_are_shown_by_name(tmp_path, capsys, monkeypatch):
-    """ogy-5q3kz: an older unnamed answer stays `owner`; Git's name is the default and --name states another person."""
     root = tmp_path / "entries"
     snapshot = shop()
     for name in ("other", "old"):
@@ -158,7 +156,8 @@ def test_two_people_on_one_base_are_shown_by_name(tmp_path, capsys, monkeypatch)
         assert f"Agreed by: {who}" in printed(capsys, "review", str(root), "--cards", card)
     assert 'name: "Alice Doe"' in printed(capsys, "review", str(root), "--cards", "decision/policy")
     found = printed(capsys, "find", str(root), "Choose")
-    assert "by Alice Doe, event" in found and "by Bob Roe, event" in found
+    assert "by Alice Doe, event" in found
+    assert "by Bob Roe, event" in found
     assert {path: data for path, data in files(root).items() if path in old} == old
     assert not load(root).errors
 
@@ -215,7 +214,6 @@ def test_an_agent_answer_records_no_name_and_needs_a_grant(reviewed_answer, caps
 
 
 def test_a_name_on_an_agents_event_is_not_readable_even_resealed(reviewed_answer):
-    """An event that arrives by merge or hand edit, not through the answer verb, is held to the same rule."""
     root, _ = reviewed_answer
     assert answer_as(root, "decision/policy", "three", "--delegated", "permission") == 0
     key, event = next((key, event) for key, event in load(root).history.events.items() if event.text("by") == "agent")

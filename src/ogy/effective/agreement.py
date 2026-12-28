@@ -1,5 +1,3 @@
-"""The computed agreement line: who agreed to a decision, derived from its answers alone."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -13,7 +11,6 @@ if TYPE_CHECKING:
 
 
 def agreement_text(snapshot: Snapshot, address: str) -> str:
-    """Who agreed (a name, else `owner`), with `(postponed until ...)`, an agent under its delegation, or nobody yet; never stored."""
     parts: list[str] = []
     for postponed, answers in ((False, effective_answers(snapshot)), (True, pending_answers(snapshot))):
         for answer in answers:
@@ -28,7 +25,7 @@ def agreement_text(snapshot: Snapshot, address: str) -> str:
                     (f"agent under delegation {grant}" if by == "agent" and grant else by)
                     + (f" ({postponed_words(event)})" if postponed else "")
                 )
-            parts.extend(dict.fromkeys(names))  # one person who gave it twice is named once
+            parts.extend(dict.fromkeys(names))
     return ", ".join(parts) or "nobody yet (proposal only)"
 
 
@@ -37,7 +34,6 @@ def agreement_line(snapshot: Snapshot, address: str) -> str:
 
 
 def subject_agreement(snapshot: Snapshot, subject: str) -> str:
-    """` | agreed by: ...` for a subject inside a decision (`decision/x`, `decision/x#question`); empty for any other subject."""
     entry = snapshot.entries.get(subject.partition("#")[0])
     return (
         f" | agreed by: {agreement_text(snapshot, subject.partition('#')[0])}"

@@ -1,24 +1,3 @@
-"""Fail when the facts of exercise.md lean on the vocabulary of any arm.
-
-Usage: python3 -I check-neutral.py        (run from anywhere; reads its own folder)
-
-Three checks over the text between "## Facts" and "## Your output" (code spans left out). All also match plain
-inflections, so that "named", "names" and "naming" all match `name`; a name is also matched through the word it is
-built on (`shows` through "show", `handler` through "handles"):
-
-1. Names. No kind name and no field name of any arm. Names come from the "Map of kinds" block of every
-   inputs/<arm>.md (the word before a line's colon and the field words after it; enum members in brackets and the
-   "as above" filler left out; from the legend line, the fields every kind takes) and from names-extra.txt.
-   ALLOWED lists the names no English sentence avoids. All of them are field names in every arm built so far.
-2. Enum members. No member that the map of some arm prints in brackets and the map of another arm does not
-   (`http` and `message` of one arm's `form`, `one` and `list` of another's `type`): such a word hands one arm a
-   field value. A member every arm prints (`number`, `write`) favours none and is not checked.
-3. Arm-only words. No content word that the map and glossary of some arm's input use and those of another arm's
-   input do not (the like/unlike lines, a reworded glossary line). The prompt above the map is not read.
-
-Checks 2 and 3 skip a STOP word and a word listed with its reason in overlap-allowed.txt.
-"""
-
 import re
 import sys
 from pathlib import Path
@@ -152,7 +131,6 @@ def say(text: str) -> None:
 
 
 def forms(word: str) -> set[str]:
-    """The word and its plain inflections: plural, past, -ing, with a dropped e or a doubled last letter."""
     base = word.removesuffix("e")
     out = {word, word + "s", word + "es", word + "d", base + "ed", base + "ing", word + "ing"}
     out |= {word + word[-1] + "ed", word + word[-1] + "ing"}
@@ -162,7 +140,6 @@ def forms(word: str) -> set[str]:
 
 
 def roots(name: str) -> set[str]:
-    """A name and what it is built on: `shows` is also show, `handler` also handle, `satisfies` also satisfy."""
     out = {name}
     if name.endswith("ies") and len(name) > 5:
         out.add(name[:-3] + "y")
@@ -185,7 +162,7 @@ def map_names(text: str) -> set[str]:
     for line in block.splitlines():
         if line.startswith(("rules:", "kinds, like and unlike:")):
             break
-        if line.startswith("!"):  # the legend line: only the fields every kind takes
+        if line.startswith("!"):
             names.update(words(line.partition("every kind also takes")[2]))
             continue
         head, _, fields = line.partition(":")
@@ -197,12 +174,10 @@ def map_names(text: str) -> set[str]:
 
 
 def given_words(text: str) -> set[str]:
-    """The words of the map and the glossary of one input: not the prompt above them, not the exercise below."""
     return set(words(text.split("## Map of kinds", 1)[1].split("# Exercise", 1)[0]))
 
 
 def map_members(text: str) -> set[str]:
-    """The enum members a map prints in brackets: `form(web|cli|http)` gives web, cli, http."""
     block = text.split("## Map of kinds", 1)[1].split("## Glossary", 1)[0].split("\nrules:", 1)[0]
     return {word for group in re.findall(r"\(([a-z_|]+)\)", block) for word in group.split("|")}
 

@@ -1,5 +1,3 @@
-"""One copy of the base (decision/one-copy-of-the-base): CLI and MCP agree before and after a write; no stray file in a base."""
-
 import asyncio
 import re
 from pathlib import Path
@@ -15,7 +13,6 @@ from ogy.adapters.mcp_server import build_v3
 REPO = Path(__file__).parents[2]
 BASES = [REPO / "docs/kb", *sorted(path.parent for path in (REPO / "tests/fixtures/v3").glob("*/base.yml"))]
 READS = [("check", []), ("show", ["--view", "context"]), ("show", ["--view", "readback"])]
-# The only modules that name `base.yml`: the readers/writers of the base and the checker that labels its load error.
 BASE_FILE_NAMERS = {"snapshot.py", "path_inspection.py", "storage_lock.py", "checks.py"}
 
 
@@ -47,7 +44,6 @@ def test_cli_and_mcp_read_the_same_copy_before_and_after_a_write(tmp_path: Path,
 
 
 def stray_files(base: Path) -> list[Path]:
-    """Files in a base that are not `base.yml`, an entry, or history."""
     allowed_top = {"base.yml", "entries"}
     found = [path for path in base.iterdir() if path.name not in allowed_top and path.suffix != ".md"]
     found += [path for path in (base / "entries").rglob("*") if path.is_file() and path.suffix != ".yml"]

@@ -1,5 +1,3 @@
-"""Directed graph algorithms; callers own edge meaning and witness tie order."""
-
 from __future__ import annotations
 
 from collections import deque
@@ -16,7 +14,6 @@ type Order = Callable[[str], tuple[bool, str]]
 def parents(
     roots: Iterable[str], edges: Edges, *, key: Order = lambda node: (False, node), excluded: AbstractSet[str] = frozenset()
 ) -> dict[str, str | None]:
-    """Breadth-first discovery through real edges, with an explicit neighbor order."""
     result: dict[str, str | None] = {root: None for root in sorted(roots, key=key) if root not in excluded}
     pending = deque(result)
     while pending:
@@ -29,12 +26,10 @@ def parents(
 
 
 def reachable(roots: Iterable[str], edges: Edges) -> set[str]:
-    """Include roots and every node reachable from them, including target-only nodes."""
     return set(parents(roots, edges))
 
 
 def path_witnesses(roots: Iterable[str], edges: Edges, *, key: Order = lambda node: (False, node)) -> dict[str, tuple[str, ...]]:
-    """Return a shortest real-edge path per reached node, choosing ties by key."""
     pointers = parents(roots, edges, key=key)
     paths = {}
     for target in pointers:
@@ -46,7 +41,6 @@ def path_witnesses(roots: Iterable[str], edges: Edges, *, key: Order = lambda no
 
 
 def reversed_edges(edges: Edges) -> dict[str, set[str]]:
-    """Every vertex of `edges`, with the sources that point at it."""
     reverse: dict[str, set[str]] = {node: set() for node in edges}
     for source, targets in edges.items():
         for target in targets:
@@ -55,7 +49,6 @@ def reversed_edges(edges: Edges) -> dict[str, set[str]]:
 
 
 def strongly_connected_components(edges: Edges) -> set[frozenset[str]]:
-    """Partition all vertices with two iterative passes, including isolated nodes."""
     reverse = reversed_edges(edges)
     seen: set[str] = set()
     finished = []
@@ -84,7 +77,6 @@ def strongly_connected_components(edges: Edges) -> set[frozenset[str]]:
 
 
 def cyclic_components(edges: Edges) -> set[frozenset[str]]:
-    """Return maximal cyclic components; singleton components require a self edge."""
     return {
         group
         for group in strongly_connected_components(edges)
@@ -93,11 +85,6 @@ def cyclic_components(edges: Edges) -> set[frozenset[str]]:
 
 
 def derived_closure(roots: AbstractSet[str], requirements: Edges) -> set[str]:
-    """Grow from supplied roots only when every input of a nonempty derivation exists.
-
-    Requirements point from a derived node to its inputs. Empty requirements provide
-    no grounding; a provider or writer must explicitly seed that node in roots.
-    """
     supplied = set(roots)
     remaining = {node: len(inputs) for node, inputs in requirements.items() if inputs}
     consumers = reversed_edges(requirements)

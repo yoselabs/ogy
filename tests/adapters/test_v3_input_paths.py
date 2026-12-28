@@ -1,7 +1,3 @@
-"""Every input path the v3 help documents for `put` is exercised end to end through the CLI (ogy-tk6v; carried forward from the
-v1 bug ogy-3qe6, where standard input was refused while an argument worked). The paths are read from the parser, so a path added
-to the help without a test here fails `test_a_path_the_help_documents_is_tested`."""
-
 import argparse
 import io
 import json
@@ -25,8 +21,6 @@ from ogy.storage.snapshot import load
 SHOP = Path("tests/fixtures/v3/pet-shop/entries")
 TESTED_FILE_OPTIONS = {"put": {"--file"}, "review": set(), "answer": {"--file"}, "resolve": {"--file"}}
 TESTED_STANDARD_INPUT = {"put": False, "review": False, "answer": False, "resolve": False}
-# Every argument of a verb, classified: input paths are tested below; the rest read no batch. A new argument fails the tripwire until
-# it is added here, on one side or the other.
 BATCH_FREE_ARGUMENTS = {
     "resolve": {"-h", "--help", "--repo", "--rev", "directory", "--name"},
     "put": {"-h", "--help", "--preview", "--repo", "--rev", "directory"},
@@ -60,7 +54,6 @@ def subparser(name: str) -> argparse.ArgumentParser:
 
 
 def file_options(name: str) -> set[str]:
-    """The options of a verb that name an input file: their metavar (else their name) is FILE, as the help prints it."""
     named = (a for a in subparser(name)._actions if a.option_strings)
     return {flag for a in named if str(a.metavar or a.dest).upper() == "FILE" for flag in a.option_strings}
 
@@ -85,7 +78,7 @@ def tree(root: Path) -> dict[str, bytes]:
 
 
 @pytest.mark.parametrize("option", sorted(file_options("put")))
-@pytest.mark.parametrize("suffix", [".yml", ".json"], ids=["yaml", "json"])  # the help says "YAML or JSON batch file"
+@pytest.mark.parametrize("suffix", [".yml", ".json"], ids=["yaml", "json"])
 def test_put_previews_a_batch_given_as_a_file(tmp_path, capsys, option, suffix):
     root = copytree(SHOP, tmp_path / "shop" / "entries")
     path = tmp_path / f"batch{suffix}"
@@ -94,7 +87,7 @@ def test_put_previews_a_batch_given_as_a_file(tmp_path, capsys, option, suffix):
     assert run(["put", str(root), "--preview", option, str(path)]) == 0
     output = capsys.readouterr().out
     assert "preview valid; no files saved" in output
-    assert "Updated shop." in output  # the candidate shows the batch's change, not the unchanged snapshot
+    assert "Updated shop." in output
     assert tree(root) == before
 
 
@@ -108,11 +101,11 @@ def test_put_saves_a_batch_given_as_a_file(tmp_path, capsys, option, suffix):
     assert run(["put", str(root), option, str(path)]) == 0
     assert "candidate saved atomically" in capsys.readouterr().out
     after = tree(root)
-    assert after != before and "Updated shop." in after["area/shop.yml"].decode()
+    assert after != before
+    assert "Updated shop." in after["area/shop.yml"].decode()
 
 
 def test_a_path_the_help_documents_is_tested(capsys):
-    """Given a verb's help, every file option and every mention of standard input has a test in this file."""
     for name, tested_options in TESTED_FILE_OPTIONS.items():
         assert file_options(name) == tested_options, f"{name}: a file option was added or removed; test it here"
         arguments = {a.option_strings[0] if a.option_strings else a.dest for a in subparser(name)._actions}
@@ -121,10 +114,9 @@ def test_a_path_the_help_documents_is_tested(capsys):
         text = " ".join(subparser(name).format_help().lower().split())
         documents_stdin = bool(re.search(r"stdin|standard input|piped|(^|\s)'?-'?(\s|$|[,.;)])", text))
         assert documents_stdin == TESTED_STANDARD_INPUT[name], f"{name}: the help documents standard input; test it here (ogy-3qe6)"
-    # find takes words and a directory only: no file option, and its help names no standard input.
     assert not file_options("find")
     assert "stdin" not in " ".join(subparser("find").format_help().lower().split())
-    assert not file_options("locks")  # Account metadata is selected by OGY_V3_LOCK_HOME, never by an input file.
+    assert not file_options("locks")
     assert "stdin" not in " ".join(subparser("locks").format_help().lower().split())
     assert {tool.name for tool in cli.app().build_tools()} == {"check", "show", "put", "review", "find", "answer", "resolve", "locks"}, (
         "a verb was added: test every input path its help documents here (answer: ogy-tk6v)"
@@ -132,14 +124,13 @@ def test_a_path_the_help_documents_is_tested(capsys):
 
 
 def test_put_refuses_a_dash_file_cleanly_while_standard_input_is_undocumented(tmp_path, capsys, monkeypatch):
-    """Given `--file -`, which the help does not document, the answer is a refusal on stdout with exit 3 and nothing written."""
     root = copytree(SHOP, tmp_path / "shop" / "entries")
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(sys, "stdin", io.StringIO("[]"))  # offered, and never read
+    monkeypatch.setattr(sys, "stdin", io.StringIO("[]"))
     before = tree(root)
     assert run(["put", str(root), "--preview", "--file", "-"]) == 3
     assert "R1 batch" in capsys.readouterr().err
-    assert sys.stdin.tell() == 0  # not read
+    assert sys.stdin.tell() == 0
     assert tree(root) == before
 
 

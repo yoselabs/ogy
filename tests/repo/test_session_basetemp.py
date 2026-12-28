@@ -1,5 +1,3 @@
-"""A session's temporary root is its own, not the shared numbered one (ogy-ujz27)."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING

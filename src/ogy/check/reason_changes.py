@@ -1,5 +1,3 @@
-"""Answered decisions whose reason was since answered differently (decision reason-changed-is-work): computed, nothing stored."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -29,7 +27,6 @@ class Answered:
 
 
 def answered(snapshot: Snapshot) -> dict[str, list[Answered]]:
-    """Each decision's unconditional answers, oldest first."""
     found: dict[str, list[Answered]] = {}
     for answer in reviewed_history(snapshot):
         event = snapshot.history.events.get(answer.id)
@@ -40,9 +37,6 @@ def answered(snapshot: Snapshot) -> dict[str, list[Answered]]:
 
 
 def reason_changes(snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...]) -> list[ReasonChange]:
-    """A decision cites a decision in `because`, and that one now holds another option than when the citer was last answered.
-
-    One not yet answered at that time is compared with its first answer. Only direct citations count."""
     history = answered(snapshot)
     effective = {answer.id for answer in answers}
     current = {decision: [item for item in records if item.id in effective] for decision, records in history.items()}
@@ -62,5 +56,4 @@ def reason_changes(snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...]) -> 
 
 
 def cited(entry: Record) -> set[str]:
-    """The entries an entry's `because` names, an option or a member counting as its entry."""
     return {reason.partition("#")[0] for reason in entry.strings("because")}

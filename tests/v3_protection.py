@@ -1,5 +1,3 @@
-"""Shared history-backed protected-meaning scenarios."""
-
 from copy import deepcopy
 from pathlib import Path
 

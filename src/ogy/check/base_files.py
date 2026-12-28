@@ -1,5 +1,3 @@
-"""What a base and its project hold besides entries (decision/one-copy-of-the-base, decision/project-opens-ready)."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -12,7 +10,6 @@ if TYPE_CHECKING:
 
 
 def check_base_files(snapshot: Snapshot) -> list[Finding]:
-    """C14a for each stray file in the base, C14b when `.mcp.json` does not start ogy; both come from the stored working copy."""
     strays = [
         Finding(
             Rule.STRAY_FILE,

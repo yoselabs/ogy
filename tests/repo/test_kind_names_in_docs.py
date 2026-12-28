@@ -1,5 +1,3 @@
-"""A kind named in the agent-facing text exists: `rule` once stood for a kind that is not in `KINDS` (ledger 103)."""
-
 import re
 from pathlib import Path
 

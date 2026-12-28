@@ -1,5 +1,3 @@
-"""C15 receipts bind live review and validate retained history without rendering."""
-
 from dataclasses import replace
 from typing import TYPE_CHECKING, cast
 
@@ -282,7 +280,6 @@ def test_live_stale_review_refuses_with_fresh_card_fingerprints(v3_root, change)
         snapshot = granted_shop()
         original = build_receipt(display)
         assert build_receipt(review_cards(snapshot, ["decision/policy"]))["authority"] != original["authority"]
-        # A newly eligible authority changes the review even without changing policy.
         for address, entry in snapshot.entries.items():
             any_yaml.replace(v3_root / f"{address}.yml", record_data(entry))
         for ref, entry in snapshot.history.content.items():
@@ -386,7 +383,8 @@ def test_invalid_historical_receipt_is_an_integrity_error_on_load_and_import(tmp
     baseline = read_baseline(root)
     content: dict[str, Value] = {ref: record_data(entry) for ref, entry in snapshot.history.content.items()}
     imported = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"bad": event}, content=content)
-    assert not imported.can_save and any("receipt meaning mismatch" in f.text for f in imported.findings)
+    assert not imported.can_save
+    assert any("receipt meaning mismatch" in f.text for f in imported.findings)
     any_yaml.replace(root / "history/events/bad.yml", event)
     assert any("receipt meaning mismatch" in error.text for error in load(root).errors)
 
@@ -615,7 +613,6 @@ def test_locked_review_refuses_an_empty_answer_selection(tmp_path):
 
 @pytest.mark.parametrize("edit", ["activate", "displace"])
 def test_answer_event_edits_cannot_change_grant_effects(tmp_path, edit):
-    """ogy-pky4 / ogy-8kxu: unchanged review evidence cannot authorize event edits."""
     snapshot = shop()
     grant: dict[str, Value] = {"targets": ["decision/policy"], "when": {"text": "Only reversible changes."}}
     snapshot.add(
@@ -639,7 +636,6 @@ def test_answer_event_edits_cannot_change_grant_effects(tmp_path, edit):
     else:
         map_at(event, "supersedes", 0)["fields"] = [["options", "allow", "delegates"]]
     assert event["receipt"] == original_receipt
-    # Import into a fresh history, so immutable-event conflict cannot mask the gap.
     fresh = tmp_path / "import" / "entries"
     for address, entry in snapshot.entries.items():
         any_yaml.replace(fresh / f"{address}.yml", record_data(entry))
@@ -658,7 +654,6 @@ def test_answer_binding_covers_every_declared_event_member(member):
     event = record_data(record_answer(snapshot, "decision/policy", "three"))
     sealed = event["binding"]
     assert answer_binding("reviewed", event) == sealed
-    # Enumerate the decoder's schema, not a second list of projection fields.
     event[member] = {"edited": True}
     assert answer_binding("reviewed", event) != sealed, member
 
@@ -698,7 +693,6 @@ def test_answer_writer_seals_after_generating_the_instant():
 
 
 def test_swapped_answer_filenames_cannot_redirect_grant_supersession(tmp_path):
-    """A content-ordered grant and refusal keep their identities across load and import."""
     snapshot = granted_shop()
     grant = snapshot.entries["decision/grant"]
     grant.write("options", [*[record_data(option) for option in grant.options()], {"id": "stop"}])
@@ -733,7 +727,8 @@ def test_swapped_answer_filenames_cannot_redirect_grant_supersession(tmp_path):
         any_yaml.replace(fresh / f"{address}.yml", record_data(entry))
     content: dict[str, Value] = {key: record_data(value) for key, value in snapshot.history.content.items()}
     imported = save_batch(fresh, read_baseline(fresh), {"members": [], "inspection": {}}, events=events, content=content)
-    assert not imported.can_save and any("answer binding mismatch" in finding.text for finding in imported.findings)
+    assert not imported.can_save
+    assert any("answer binding mismatch" in finding.text for finding in imported.findings)
     for key in ("permission", "second"):
         any_yaml.replace(root / "history/events" / f"{key}.yml", events[key])
     assert any("answer binding mismatch" in error.text for error in load(root).errors)

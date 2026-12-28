@@ -1,5 +1,3 @@
-"""Load a v3 snapshot, recovering interrupted working-copy publication under its lock."""
-
 from __future__ import annotations
 
 from contextlib import contextmanager
@@ -21,7 +19,7 @@ from ogy.entries.model import (
     validate_entry,
 )
 from ogy.entries.qualified_ids import part_address, reused_part_keys, subject_items
-from ogy.events.history import History, decode_history, validate_history
+from ogy.events.history import History, decode_history, extend_history, validate_history
 from ogy.events.history_answers import reviewed_answers
 from ogy.events.history_keys import HISTORY_DIRECTORY
 from ogy.events.history_moves import followed_entries
@@ -43,7 +41,7 @@ from ogy.storage.publication_recovery import recover_publication
 from ogy.storage.reuse import remember, reuse
 from ogy.storage.sources import RevisionSource, WorktreeSource, ledger_path, require_contained
 from ogy.storage.storage_lock import reading, working_root
-from ogy.storage.unmerged import from_history, same_content, unmerged_causes, unmerged_in, unreadable_line
+from ogy.storage.unmerged import same_content, stand_in_for, unmerged_causes, unmerged_in, unreadable_line
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Mapping
@@ -76,8 +74,9 @@ class Snapshot:
     selection_origins: dict[str, Record | None] = field(default_factory=dict)
     history: History = field(default_factory=History)
     forks: dict[str, tuple[str, ...]] = field(default_factory=dict)
-    unmerged: frozenset[str] = frozenset()  # read from history, their files still hold conflict markers
-    two_ways: tuple[Path, ...] = ()  # content files Git left with markers around two spellings of one content
+    unmerged: frozenset[str] = frozenset()
+    side_authors: dict[str, str] = field(default_factory=dict)
+    two_ways: tuple[Path, ...] = ()
     hypothetical: bool = False
     recovery_notices: tuple[str, ...] = field(default=(), repr=False, compare=False)
     observed_files: frozenset[Path] = field(default_factory=frozenset, repr=False, compare=False)
@@ -99,8 +98,6 @@ class Snapshot:
 
     @contextmanager
     def trusted_index(self) -> Generator[Snapshot]:
-        """Trust a detached index and pure record work until the block ends, even on failure; records must remain unchanged.
-        Only the computed effective view is retained by this snapshot."""
         detached = replace(self)
         detached.index_trust = Trust()
         token = active_trust.set(detached.index_trust)
@@ -114,8 +111,6 @@ class Snapshot:
             self.answer_source = detached.answer_source or self.answer_source
 
     def derive(self, entries: dict[str, Record], touched: Iterable[str], **changes: object) -> Snapshot:
-        """Index only touched entries during a check (ogy-e9kc). Rebuild outside `trusted_index`, for empty addresses, or subjects whose
-        survivor depends on insertion order."""
         touched = list(touched)
         if self.index_trust is None or not self.index_trust.valid or not all(touched):
             return replace(self, entries=entries, subjects={}, **changes)
@@ -135,7 +130,6 @@ class Snapshot:
         return derived
 
     def add(self, entry: Record, address: str = "") -> bool:
-        """Index the entry under its qualified subjects; False (and an error) when one of them is already taken."""
         self.effective_view = None
         address = address or entry.address
         subjects = subject_items(address, entry)
@@ -153,11 +147,9 @@ class Snapshot:
         return True
 
     def reused_parts(self) -> list[LoadError]:
-        """A qualified identity remains reserved across placement changes."""
         return [
             LoadError(part_address(scope, identity), "removed qualified identity cannot be reused")
             for scope, identity in reused_part_keys(self)
-            # While an entry is open its file is whichever side Git kept: the choice, not the file, says whether the part is back.
             if part_address(scope, identity).partition("#")[0] not in self.forks
         ]
 
@@ -173,7 +165,6 @@ class Snapshot:
 
 
 def working_copy_root(root: Path, repository: Path | None = None) -> Path:
-    """Validate the requested scope before following links; return the one physical storage identity."""
     requested = (repository / root if repository is not None else root).absolute()
     owner = working_repository(repository_path(requested), repository)
     require_contained(requested, owner)
@@ -200,15 +191,11 @@ def load_locked(
     recover: bool = True,
     known: Snapshot | None = None,
 ) -> Snapshot:
-    """Internal reader: caller supplies the canonical working-copy root under its lock, or an isolated staging root.
-
-    `known` is an earlier load in this command: files that are byte for byte what it read are not parsed again."""
     snapshot = Snapshot(
         context=Context(revision="." if revision == "." else None, requested_revision=revision), repository=repository, storage_root=root
     )
     try:
         if revision != ".":
-            # A Git tree path must not follow the checkout's symlinks.
             root = document_root(repository_path(root, repository))
             snapshot.storage_root = root
         if revision == "." and recover:
@@ -219,7 +206,6 @@ def load_locked(
         return snapshot
     except (OSError, UnicodeError, ValueError, GitError) as error:
         snapshot.errors.append(LoadError(str(root), str(error)))
-        # Only a file that does not read is put to Git: a base of another format is what it says it is.
         if revision == "." and isinstance(error, (ShapeError, FormatError)) and (causes := unmerged_causes(root)):
             snapshot.errors = [LoadError(str(root), line) for line in causes]
         return snapshot
@@ -236,7 +222,6 @@ def load_locked(
             relative = path.relative_to(root)
             if ledger_path(relative):
                 shape_error("legacy removed.yml requires version-specific conversion to history events")
-            # Plain values are a subset of v3 Value; mutable containers are invariant.
             data = cast("Value", stored[path].value())
             add_entry(snapshot, read_entry(data, path, root), path, identities)
         except (OSError, UnicodeError, ValueError) as error:
@@ -256,8 +241,7 @@ def read_history(
     unread: dict[Path, tuple[bytes, LoadError]],
     identities: dict[str, Path],
 ) -> None:
-    """Read and validate the history, first adding from it the entries Git left unmerged."""
-    working = snapshot.context.revision == "."  # a commit read is left as it is
+    working = snapshot.context.revision == "."
     history_files = {path: data for path, (data, _) in retained.items()}
     documents_as_held = {path: document for path, (_, document) in retained.items()}
     try:
@@ -265,12 +249,11 @@ def read_history(
         snapshot.two_ways = tuple(sorted(path for path in read if read[path] != history_files[path]))
         chosen: dict[Path, Stored] = {}
         if snapshot.two_ways:
-            # The side that is read is history as any file is; the documents of the files themselves hold the markers.
             sides = {path.relative_to(root.parent).as_posix(): read[path] for path in snapshot.two_ways}
             chosen = by_path(root.parent, documents(sides, root.parent))
         history = decode_history({path: document.value for path, document in (documents_as_held | chosen).items()}, root)
         conflicts = {path: content for path, (content, _) in unread.items()} if working else {}
-        opened = stand_in(snapshot, root, conflicts, history, identities)
+        history, opened = stand_in(snapshot, root, conflicts, history, identities)
         snapshot.errors.extend(error for _, error in unread.values() if error.subject not in opened)
         snapshot.entries.update(followed_entries(snapshot.entries, history.stored_events))
         validate_history(history, snapshot.entries, forks=snapshot.forks)
@@ -283,7 +266,7 @@ def read_history(
         snapshot.history = history
         snapshot.reserved_ids, snapshot.reserved_parts = reserved, parts
     except (OSError, UnicodeError, ValueError) as error:
-        snapshot.forks.clear()  # forks name events of a history that was not kept
+        snapshot.forks.clear()
         snapshot.errors.extend(found for _, found in unread.values() if found not in snapshot.errors)
         snapshot.errors.append(LoadError("history", str(error)))
         if working and (causes := unmerged_causes(root)):
@@ -302,21 +285,23 @@ def add_entry(snapshot: Snapshot, entry: Record, path: Path, identities: dict[st
 
 def stand_in(
     snapshot: Snapshot, root: Path, unread: dict[Path, bytes], history: History, identities: dict[str, Path]
-) -> dict[str, tuple[str, ...]]:
-    """Add the entries Git left unmerged from their history; each with the events its settlement follows."""
+) -> tuple[History, dict[str, tuple[str, ...]]]:
     marked = {path for path, content in unread.items() if b"<<<<<<< " in content}
     conflicted = unmerged_in(root) if marked else frozenset()
     opened: dict[str, tuple[str, ...]] = {}
     for path in sorted(conflicted & marked):
         address = path.relative_to(root).with_suffix("").as_posix()
         try:
-            entry, tips = from_history(root, path, unread[path], history, snapshot.entries)
+            entry, tips, sides = stand_in_for(root, path, unread[path], history, snapshot.entries)
+            if sides is not None:
+                history = extend_history(history, sides.events, sides.content)
+                snapshot.side_authors |= sides.authors
             add_entry(snapshot, entry, path, identities)
-        except (UnicodeError, ValueError) as error:
+        except (OSError, UnicodeError, ValueError, GitError) as error:
             snapshot.errors.append(LoadError(address, unreadable_line(root, path, error, history, snapshot.entries)))
             continue
         opened[address] = tips
-    return opened
+    return history, opened
 
 
 def snapshot_files(root: Path, revision: str, snapshot: Snapshot, *, bootstrap: bool = False) -> dict[Path, bytes]:
@@ -343,12 +328,10 @@ def working_repository(root: Path, selected: Path | None) -> Path | None:
     if selected is not None:
         return repository_root(selected).resolve()
     repository = containing_repository(Path.cwd())
-    # Standalone snapshots outside cwd's repository remain usable without --repo.
     return repository if repository is not None and root.is_relative_to(repository) else None
 
 
 def by_path[V](base: Path, named: Mapping[str, V]) -> dict[Path, V]:
-    """What the sources and the store key by name below the base, keyed by the path errors and checks name."""
     return {base / name: value for name, value in named.items()}
 
 
@@ -367,7 +350,6 @@ def unique_identity(identity: str, identities: dict[str, Path]) -> None:
 
 def read_entry(data: Value, path: Path, root: Path) -> Record:
     entry = validate_entry(data)
-    # Built here: decision software/storage/decision/v3-entry-envelope
     if path != entry_path(root, entry.address):
         message = f"path must match identity {entry.address}.yml"
         raise ValueError(message)

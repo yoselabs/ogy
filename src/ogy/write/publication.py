@@ -1,5 +1,3 @@
-"""Serialize, check and publish candidates with exact rollback."""
-
 from __future__ import annotations
 
 import tempfile
@@ -83,15 +81,13 @@ def finding_meanings(findings: tuple[Finding, ...]) -> list[tuple[object, ...]]:
 def reload_candidate(
     root: Path, candidate: Snapshot, findings: tuple[Finding, ...], *, repository: Path | None = None, verified: Snapshot | None = None
 ) -> Snapshot:
-    """Prove the files at `root` hold the candidate. Files that are byte for byte those of `verified`, a copy this has already
-    proved, are not parsed and checked a second time; anything else is read in full."""
     reloaded = load_locked(root, repository=repository, recover=False, known=verified)
     reloaded.approval_claims = candidate.approval_claims
     reloaded.stray_files, reloaded.mcp_problem = (
         candidate.stray_files,
         candidate.mcp_problem,
-    )  # what sits beside the staged copy is not its content
-    if reloaded.repository is None:  # a staged copy sits outside the work tree; its source checks read the candidate's
+    )
+    if reloaded.repository is None:
         reloaded.repository = candidate.repository or work_tree(candidate.storage_root)
     if reloaded.errors:
         message = "serialized candidate cannot reload: " + "; ".join(error.text for error in reloaded.errors)
@@ -115,11 +111,10 @@ def stage_candidate(
 
 
 def require_opens(root: Path, changes: dict[Path, Value], removed: set[Path], *, repository: Path | None) -> None:
-    """Refuse a write whose result `ogy check` could not trust: it is staged, read and checked before anything is published."""
 
     def judge(staged: Path) -> Snapshot:
         loaded = load_locked(staged, recover=False)
-        loaded.repository = loaded.repository or repository or work_tree(root)  # a staged copy sits outside the work tree
+        loaded.repository = loaded.repository or repository or work_tree(root)
         broken = [f"{error.subject}: {error.text}" for error in loaded.errors]
         broken = broken or [f"{f.subject}: {f.text}" for f in check(loaded) if f.category == "integrity" and f.variant != Rule.HISTORY_FORK]
         if broken:
@@ -131,7 +126,6 @@ def require_opens(root: Path, changes: dict[Path, Value], removed: set[Path], *,
 
 
 def in_staging(root: Path, changes: dict[Path, Value], removed: set[Path], judge: Callable[[Path], Snapshot]) -> Snapshot:
-    """Lay the write out beside the base, let `judge` read it, and clear it away."""
     owner = base_path(root).parent
     parent = lock_path(root).parent
     if parent.is_relative_to(root):
@@ -144,7 +138,6 @@ def in_staging(root: Path, changes: dict[Path, Value], removed: set[Path], judge
         staging = Path(temporary.name)
         staged_root = staging / "entries"
         staged_root.mkdir(parents=True, exist_ok=True)
-        # Retain ledgers and other reader-visible files; copy no non-YAML project files.
         unchanged = working_paths(root, None, bootstrap=True) - changes.keys() - removed
         envelope = base_path(root)
         if inspect_path(envelope) is not None and envelope not in changes and envelope not in removed:
@@ -182,7 +175,6 @@ def publish(
     if immutable & removed or any(inspect_path(path) is not None for path in immutable):
         message = "history publication is create-only; an immutable destination already exists or was removed"
         raise ReloadRefusedError(message)
-    # Inspect observed documents before filtering; absence is never an unchanged file.
     required = removed | (required or set())
     before = {path: before_image(path, required=path in required) for path in sorted((paths | required) - immutable)}
     serialized = {path: document_bytes(path, value) for path, value in changes.items() if path not in immutable}
@@ -193,7 +185,7 @@ def publish(
     }
     parents = {parent for path in paths for parent in path.parents} | {root, *root.parents}
     missing = {parent for parent in parents if parent.is_relative_to(base_path(root).parent) and inspect_path(parent) is None}
-    written = sorted(serialized.keys() | immutable | removed | (changes.keys() & unmerged))  # unchanged, and Git waits
+    written = sorted(serialized.keys() | immutable | removed | (changes.keys() & unmerged))
     index = index_for(root, written) if written else None
     journal = journal_path(root)
     created = ImmutableFiles(immutable)
@@ -217,7 +209,7 @@ def publish(
         validate_destinations(root, {Path(temporary.name) for temporary in created.temporaries})
         created.cleanup()
         if index is not None:
-            stage(index, written)  # last: nothing after it can fail, and a refusal here still takes every file back
+            stage(index, written)
     except BaseException as error:
         notices = rollback(root, mutable, missing, error, created)
         if notices:

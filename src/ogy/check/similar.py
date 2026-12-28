@@ -1,5 +1,3 @@
-"""Decisions that ask or set the same thing: pairs flagged by `ogy check` (C8b), candidates shown by `ogy put`."""
-
 from __future__ import annotations
 
 import re
@@ -19,7 +17,7 @@ WORD = re.compile(r"[a-z][a-z-]{3,}")
 STOP = frozenset(
     ["what", "which", "when", "where", "does", "should", "that", "this", "with", "from", "have", "into", "than", "then", "whether"]
 )
-OVERLAP = 0.5  # Jaccard share of the main words of two questions
+OVERLAP = 0.5
 
 
 def decisions(snapshot: Snapshot) -> dict[str, Record]:
@@ -27,13 +25,11 @@ def decisions(snapshot: Snapshot) -> dict[str, Record]:
 
 
 def option_sets(option: Record) -> dict[str, Value]:
-    """The option's `sets` mapping; empty when it sets nothing or holds a fill-in marker instead of a mapping."""
     sets = thaw_value(option.sets()) if option.has("sets") else None
     return sets if isinstance(sets, dict) else {}
 
 
 def set_keys(entry: Record) -> dict[str, str]:
-    """Each option's whole `sets` mapping, as a fingerprint keyed to the option id; an option that sets nothing is left out."""
     return {option.text("id"): fingerprint(sets) for option in entry.options() if (sets := option_sets(option))}
 
 
@@ -46,7 +42,6 @@ def main_words(entry: Record) -> set[str]:
 
 
 def same_sets_pairs(snapshot: Snapshot) -> list[tuple[str, str, str, str]]:
-    """(first, second, option of first, option of second) once per pair of decisions with options that set equal mappings."""
     by_key: dict[str, list[tuple[str, str]]] = {}
     for address, entry in decisions(snapshot).items():
         for option, key in set_keys(entry).items():
@@ -74,7 +69,6 @@ def check_same_sets(snapshot: Snapshot) -> list[Finding]:
 
 
 def similar_decisions(snapshot: Snapshot, entry: Record, address: str) -> list[tuple[str, str]]:
-    """Decisions of `snapshot` like `entry`: (other address, why): same area and a set address, or most of the question's words."""
     area, addresses, words = entry.text("area"), set_addresses(entry), main_words(entry)
     found = []
     for other, candidate in sorted(decisions(snapshot).items()):

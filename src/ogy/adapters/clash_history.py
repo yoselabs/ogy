@@ -1,6 +1,3 @@
-"""What a question of a clash must also tell: that it was settled twice, what a value went through before its last change, and
-which answered cards a choice would ask again."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -9,13 +6,12 @@ from math import prod
 from typing import TYPE_CHECKING
 
 from ogy.adapters.clash_words import Telling, value_words
-from ogy.effective.assignments import effective_answers
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.values import is_missing
 from ogy.events.history_plan import active
 from ogy.events.history_resolve import Pick, settle
 from ogy.events.history_writes import CARD, at, choices_of, chosen_option, field_path, in_chain, legacy, option_value
-from ogy.review.review_history import review_base, review_changes
+from ogy.review.review_history import changed_cards
 from ogy.write.resolve import preview
 
 if TYPE_CHECKING:
@@ -27,9 +23,9 @@ if TYPE_CHECKING:
     from ogy.events.history_resolve import Clash
     from ogy.storage.snapshot import Snapshot
 
-__all__ = ["Notes", "earlier_changes", "reopened_cards", "reopenings", "rivals"]
+__all__ = ["Notes", "earlier_changes", "reopenings", "rivals"]
 
-COMBINATIONS = 64  # more ways to choose than this are not tried one by one; the report still says what was asked again
+COMBINATIONS = 64
 
 UNTRIED = "Some choices may ask an answered question again; the report after settling says which."
 
@@ -45,7 +41,6 @@ def chosen_words(telling: Telling, record: Record) -> str:
 
 
 def rivals(telling: Telling, clash: Clash, choice: Choice) -> list[str]:
-    """Two settlements of this question, made apart, that chose differently: without this it reads like the first clash."""
     ledger = clash.ledger
     found = [
         (key, record)
@@ -68,7 +63,6 @@ def rivals(telling: Telling, clash: Clash, choice: Choice) -> list[str]:
 
 
 def steps(clash: Clash, choice: Choice, holder: str, common: frozenset[str]) -> list[tuple[str, Value, Value]]:
-    """Each change of the field on the way to what `holder` wrote, oldest first, after what every side had seen."""
     ledger = clash.ledger
     found = []
     for key in sorted((ledger.ancestors[holder] | {holder}) - common, key=lambda name: (len(ledger.ancestors[name]), name)):
@@ -83,7 +77,6 @@ def steps(clash: Clash, choice: Choice, holder: str, common: frozenset[str]) -> 
 
 
 def earlier_changes(telling: Telling, clash: Clash, choice: Choice, holders: Sequence[str]) -> list[str]:
-    """A side that changed another person's value, not the one the question says it was: that value is said too."""
     was = next((option.value for _, option in choice.options if option.as_before), None)
     every = [key for _, option in choice.options for key in option.events]
     if was is None or not every:
@@ -103,16 +96,9 @@ def earlier_changes(telling: Telling, clash: Clash, choice: Choice, holders: Seq
     return list(lines)
 
 
-def reopened_cards(snapshot: Snapshot) -> frozenset[str]:
-    """The answered cards review asks again, because something they rest on changed."""
-    base = review_base(snapshot)
-    answered = {answer.decision for answer in effective_answers(snapshot)}
-    return frozenset(decision for decision in answered if review_changes(snapshot, decision, base))
-
-
 @dataclass(frozen=True)
 class Notes:
-    lines: Mapping[tuple[str, str], tuple[str, ...]]  # by (question, option)
+    lines: Mapping[tuple[str, str], tuple[str, ...]]
     always: tuple[str, ...] = ()
 
     def of(self, question: str, option: str) -> tuple[str, ...]:
@@ -120,9 +106,8 @@ class Notes:
 
 
 def outcomes(snapshot: Snapshot, clash: Clash) -> dict[Picks, frozenset[str]]:
-    """Every complete way to choose, to the cards it would newly ask again; a way ogy would refuse is left out."""
     questions = [choice for choice in clash.choices if not choice.tied]
-    standing = reopened_cards(snapshot)  # asked again already, whatever is chosen: no choice causes it
+    standing = frozenset(changed_cards(snapshot))
     found: dict[Picks, frozenset[str]] = {}
     for names in product(*([name for name, _ in choice.options] for choice in questions)):
         every = {choice.id: name for choice, name in zip(questions, names, strict=True)}
@@ -131,14 +116,13 @@ def outcomes(snapshot: Snapshot, clash: Clash) -> dict[Picks, frozenset[str]]:
             continue
         try:
             settlement = settle(clash, snapshot.entries, {number: Pick(name, "-") for number, name in picks}, where="-")
-            found[picks] = reopened_cards(preview(snapshot, settlement)) - standing
+            found[picks] = frozenset(changed_cards(preview(snapshot, settlement))) - standing
         except ValueError:
             continue
     return found
 
 
 def least(found: Mapping[Picks, frozenset[str]], card: str) -> list[Picks]:
-    """The smallest sets of picks that each, alone, make `card` asked again."""
     result: list[Picks] = []
     for picks in sorted((picks for picks, cards in found.items() if card in cards), key=sorted):
         for size in range(len(picks) + 1):
@@ -154,7 +138,6 @@ def least(found: Mapping[Picks, frozenset[str]], card: str) -> list[Picks]:
 
 
 def reopenings(snapshot: Snapshot, clash: Clash) -> Notes:
-    """Which option asks which answered card again, said under the last question that decides it."""
     if prod(len(choice.options) for choice in clash.choices if not choice.tied) > COMBINATIONS:
         return Notes({}, (UNTRIED,))
     found = outcomes(snapshot, clash)

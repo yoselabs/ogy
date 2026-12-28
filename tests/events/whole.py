@@ -1,5 +1,3 @@
-"""Changes about a whole entry, one per branch: every pair a clean Git merge can bring together."""
-
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
@@ -16,13 +14,11 @@ from ogy.storage.storage import read_baseline
 from ogy.write.answers import answer_batch
 from ogy.write.writer import save_batch
 
-# An option "a" sets nothing, "b" sets nothing, "c" sets this.
 SETS: dict[str, dict] = {
     "mk": {
         "term/cap": {"area": "shop", "says": "Most holds.", "because": ["decision/mk"]},
     },
     "rm": {"term/noise": None},
-    # Sets the questions "word" and "mk" too: a move of an entry without a history leaves no record (every-entry-keeps-history).
     "keep": {
         "term/noise": {"says": "Noise."},
         "term/rate": {"says": "Rate."},
@@ -79,7 +75,6 @@ def withdraw(address, set_by=None):
 
 
 def asked_anew(address, name, says="Born apart."):
-    """A question born on this branch whose answer creates `address`."""
 
     def run(root) -> None:
         sets = {address: {"area": "shop", "says": says, "because": ["pain/lost"]}}
@@ -122,14 +117,12 @@ def postpone(decision, option="c"):
     return run
 
 
-# (name, what every branch starts after, the operations either side may make)
 GROUPS = [
     (
         "absent",
         [],
         {"answer c": flips("mk", "c"), "c,a": flips("mk", "c", "a")},
     ),
-    # Two questions born apart, each creating one id: no branch may ask about an id another of its questions creates.
     (
         "apart",
         [],
@@ -188,7 +181,6 @@ GROUPS = [
         },
     ),
 ]
-# Two sides making one of these is no whole-entry pair: the field slices cover them.
 FIELDS_ONLY = {
     ("patch", "patch"),
     ("answer", "answer"),

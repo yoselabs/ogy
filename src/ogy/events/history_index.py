@@ -1,5 +1,3 @@
-"""The events by what they touch, and the order they put each other in."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -32,7 +30,6 @@ class HistoryIndex:
 
 
 def index_history(events: Mapping[str, Record], stored: Mapping[str, Record], unread: Container[str]) -> HistoryIndex:
-    """`events` as readers see them; `stored` as written, of which those in `unread` have not passed `read_event` yet."""
     index = HistoryIndex()
     identities: set[str] = set()
     for key, event in events.items():
@@ -41,7 +38,7 @@ def index_history(events: Mapping[str, Record], stored: Mapping[str, Record], un
         identities.add(identity)
         data = record_data(event)
         if key in unread:
-            read_event(key, record_data(stored[key]))  # sealed as written, before moves are applied
+            read_event(key, record_data(stored[key]))
         before, after = references(data["before"]), references(data["after"])
         raw = data.get("supersedes", [])
         supersedes = tuple(Record(item) for item in raw if isinstance(item, dict)) if isinstance(raw, list) else ()
@@ -81,7 +78,6 @@ def precedence(index: HistoryIndex) -> dict[str, set[str]]:
     explicit = {key: reachable({key}, edges) for key in edges}
     for match in index.producers.keys() & index.consumers.keys():
         producers, consumers = index.producers[match], index.consumers[match]
-        # A fingerprint names content, not its occurrence. A repeated baseline cannot order a fork.
         if len(producers) != 1 or len(consumers) != 1:
             continue
         left, right = next(iter(producers)), next(iter(consumers))
@@ -92,7 +88,6 @@ def precedence(index: HistoryIndex) -> dict[str, set[str]]:
 
 
 def closure_of(index: HistoryIndex) -> dict[str, set[str]]:
-    """Each event with everything that follows it."""
     edges = precedence(index)
     require(not cyclic_components(edges), "history conflict: ambiguous before/after fork cycle")
     return {key: reachable({key}, edges) for key in edges}

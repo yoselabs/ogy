@@ -1,5 +1,3 @@
-"""Pure computed work: findings retain responsibility, claims and structured identity."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -51,7 +49,6 @@ class WorkItem:
         if party == "agent" and self.finding and self.finding.check in {"C4a", "C4b"}:
             party = "agent research"
         action = f" | {party}: {self.finding.next_action}" if self.finding else ""
-        # A clash is said in words; the name of the rule behind it tells a person nothing.
         named = self.finding and self.finding.variant != Rule.HISTORY_FORK
         detail = f" | {self.finding.variant.value} {self.finding.field_path}" if self.finding and named else ""
         agreed = subject_agreement(snapshot, self.subject) if snapshot is not None else ""
@@ -108,7 +105,6 @@ def unresolved(finding: Finding) -> bool:
 
 
 def effects(option: Record) -> Value:
-    """Compare a proposal with its effective answer without inferring label meaning."""
     return {
         "sets": thaw_value(option.sets()),
         "delegates": option.child("delegates").data,
@@ -131,7 +127,6 @@ def proposal_matches(entry: Record, answer: EffectiveAnswer, supplied: Value = N
 
 
 def postponed_item(item: Postponed) -> WorkItem:
-    """Until its date a postponed card is only listed; from then on it is asked again."""
     leaning = "" if item.option else ", no option named"
     label, note = Status.POSTPONED, f"until {item.until}{leaning}"
     if item.due:
@@ -173,7 +168,6 @@ def decision_work(snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...]) -> l
 
 
 def asked_again(snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...], reopened: tuple[str, ...]) -> list[WorkItem]:
-    """Answered decisions to ask again: each changed reason, and each card review reopened over its recorded answer."""
     items = [
         WorkItem(
             f"{change.decision}#reason-changed/{change.cited}",
@@ -204,7 +198,6 @@ def settled_work(snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...], findi
             unresolved(finding)
             and any(address in targets or any(names_work(target, address) for target in targets) for address in finding.addresses)
             for finding in findings
-            # Candidate projections never describe the unchanged effective answer, even under the same option id.
             if "#options/" not in finding.subject
         ):
             continue
@@ -213,10 +206,6 @@ def settled_work(snapshot: Snapshot, answers: tuple[EffectiveAnswer, ...], findi
 
 
 def computed_work(snapshot: Snapshot, findings: list[Finding], reopened: tuple[str, ...] = ()) -> WorkReport:
-    """Classify one check result and effective decision facts, without adding findings.
-
-    `reopened` is review's own computation (`changed_cards`), which this layer cannot run: such a card is not settled."""
-    # Duplicate ids already have an integrity finding; their effective view is undefined.
     if duplicate_answer_ids(snapshot.answers or ()):
         return WorkReport(tuple(WorkItem(f.subject, (), f) for f in findings))
     answers = effective_answers(snapshot)

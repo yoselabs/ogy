@@ -1,5 +1,3 @@
-"""One owner-grant rule for displayed eligibility and answer activation."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -15,14 +13,12 @@ if TYPE_CHECKING:
 
 
 def live_target(target: str, entries: Mapping[str, Record], retired: set[str]) -> bool:
-    """A covering address must resolve to its current entry, with the named kind."""
     entry = entries.get(target)
     kind, _, identity = target.partition("/")
     return target not in retired and entry is not None and entry.text("kind") == kind and entry.text("id") == identity
 
 
 def retired_entries(accounts: Mapping[str, Record]) -> set[str]:
-    """Effective whole-entry loss is permanent even if an interrupted write left a file."""
     return {
         target
         for event in accounts.values()
@@ -33,7 +29,6 @@ def retired_entries(accounts: Mapping[str, Record]) -> set[str]:
 
 
 def unchanged_option(answer: EffectiveAnswer, source: Record, entries: Mapping[str, Record]) -> bool:
-    """Compare current meaning using the owner's retained fill binding."""
     entry = entries.get(answer.decision)
     if entry is None or entry.text("kind") != "decision":
         return False
@@ -44,7 +39,6 @@ def unchanged_option(answer: EffectiveAnswer, source: Record, entries: Mapping[s
     try:
         current = bind_retained_option(option, fills if isinstance(fills, dict) else {})
     except ValueError:
-        # A removed or renamed marker can make the retained fill binding inapplicable.
         return False
     return current == answer.option
 
@@ -85,7 +79,6 @@ def membership_diagnostic(
     decision: str, area: str, delegated: str | None, accounts: Mapping[str, Record], answers: tuple[EffectiveAnswer, ...]
 ) -> str:
     source = accounts.get(delegated or "", Record({}))
-    # Diagnose only the missing retained boundary; other revocation messages stay precise.
     if decision not in source.child("area_members").strings(f"area/{area}") and any(
         answer.id == delegated and f"area/{area}" in answer.option.child("delegates").strings("targets") for answer in answers
     ):
@@ -106,12 +99,6 @@ def authority(
     entries: Mapping[str, Record] | None = None,
     unchanged_inputs: Callable[[EffectiveAnswer], bool] | None = None,
 ) -> Record:
-    """Compute live owner grants; validate answers against live and retained eligibility.
-
-    Historical receipt decoding supplies only retained eligibility and event references:
-    later revocation must not retroactively invalidate an earlier authorized answer.
-    Activation supplies the current effective projection while holding the writer lock.
-    """
     accounts = events or {}
     owners = {answer.id for answer in answers if answer.decision == decision and accounts.get(answer.id, Record({})).text("by") == "owner"}
     if live and not owners:

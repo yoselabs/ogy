@@ -1,5 +1,3 @@
-"""One public review rendering shared by review and focused YAML show."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING

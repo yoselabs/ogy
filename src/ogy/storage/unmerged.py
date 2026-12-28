@@ -1,7 +1,3 @@
-"""A file Git left unmerged. An entry with history is read from it, as a clash the owner settles; the conflicted file is only
-asked whether both sides hold nothing the history lacks. Every other file is named for the person to fix by hand.
-Git is asked only when a file does not read, so an ordinary load costs nothing."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, cast
@@ -13,7 +9,18 @@ from ogy.events.history_keys import HISTORY_DIRECTORY
 from ogy.events.history_merge import touching
 from ogy.events.history_resolve import heads, unrecorded
 from ogy.events.history_writes import in_chain
-from ogy.storage.git_reader import GitError, containing_repository, one_sided, stopped_operation, takes_away, unmerged_paths
+from ogy.events.merge_sides import Side, side_events
+from ogy.storage.git_reader import (
+    GitError,
+    containing_repository,
+    last_change,
+    one_sided,
+    read_at,
+    stopped_operation,
+    stopped_sides,
+    takes_away,
+    unmerged_paths,
+)
 from ogy.storage.path_inspection import base_path, entry_path
 from ogy.storage.yaml_format import YAML
 
@@ -23,12 +30,12 @@ if TYPE_CHECKING:
 
     from ogy.entries.model import Value
     from ogy.events.history import History
+    from ogy.events.merge_sides import Sides
 
 BY_HAND = "settle that file by hand, then git add it"
 
 
 def unmerged_in(root: Path) -> frozenset[Path]:
-    """The unmerged files of the repository holding the base; none when Git cannot say, and the reading error then stands."""
     try:
         repository = containing_repository(root)
         return frozenset() if repository is None else unmerged_paths(repository)
@@ -37,7 +44,6 @@ def unmerged_in(root: Path) -> frozenset[Path]:
 
 
 def one_side(root: Path, path: Path) -> tuple[str | None, str | None]:
-    """The stopped operation and what it met in this entry (`removed`, `created` or neither)."""
     try:
         repository = containing_repository(root)
         operation = None if repository is None else stopped_operation(repository)
@@ -49,7 +55,6 @@ def one_side(root: Path, path: Path) -> tuple[str | None, str | None]:
 
 
 def created_apart(path: Path, operation: str) -> str:
-    """The line for an entry both sides created, which ogy cannot settle from Git's two files yet, with the way that does work."""
     return (
         f"Git left {path} unmerged: both sides created this entry, each with its own content, and ogy cannot settle that yet."
         f" `git {operation} --abort` puts the base back as it was before the {operation}"
@@ -63,7 +68,6 @@ def history_line(root: Path, path: Path) -> str:
 
 
 def history_taken_away(root: Path) -> str | None:
-    """A stopped revert of a commit that wrote history removes events, which no settlement can bring back."""
     try:
         repository = containing_repository(root)
         if repository is None or stopped_operation(repository) != "revert":
@@ -79,8 +83,6 @@ def history_taken_away(root: Path) -> str | None:
 
 
 def unmerged_causes(root: Path) -> list[str]:
-    """Why a base could not be read at all, when the reason is a file Git left unmerged. `base.yml` alone, else the history files,
-    else the entries both sides created: each is what to do before anything else can be read."""
     base = base_path(root)
     unmerged = unmerged_in(root)
     if base in unmerged:
@@ -99,7 +101,6 @@ def unmerged_causes(root: Path) -> list[str]:
 
 
 def unreadable_line(root: Path, path: Path, reason: Exception, history: History, entries: Mapping[str, Record]) -> str:
-    """What to say of an unmerged entry that cannot be read from its history."""
     address = path.relative_to(root).with_suffix("").as_posix()
     if touching(history.ledger(entries), address) or one_side(root, path)[1] != "created":
         return f"Git left {path} unmerged and ogy cannot read it from its history, as {reason}: {BY_HAND}"
@@ -110,7 +111,6 @@ def unreadable_line(root: Path, path: Path, reason: Exception, history: History,
 
 
 def conflict_sides(content: bytes) -> tuple[bytes, bytes] | None:
-    """The two files Git's conflict markers hold (a diff3 base section belongs to neither); None without a whole set of markers."""
     sides: tuple[list[bytes], list[bytes]] = ([], [])
     state, found = "both", False
     for line in content.splitlines(keepends=True):
@@ -131,8 +131,6 @@ def conflict_sides(content: bytes) -> tuple[bytes, bytes] | None:
 
 
 def same_content(path: Path, content: bytes) -> bytes:
-    """A content file is named by what it holds. Two versions of ogy write the same content in different bytes, so Git may leave
-    one unmerged; when both sides hold what the name stands for there is nothing to ask, and one side is read."""
     sides = conflict_sides(content) if b"<<<<<<< " in content else None
     if sides is None:
         return content
@@ -147,29 +145,59 @@ def read_side(content: bytes) -> Record:
     return validate_entry(cast("Value", YAML.decode(content).value))
 
 
+def recorded_sides(content: bytes, recorded: list[Value]) -> tuple[Record, Record]:
+    sides = conflict_sides(content)
+    if sides is None:
+        message = "it is not a whole conflict and not an entry"
+        raise ValueError(message)
+    ours, theirs = (read_side(side) for side in sides)
+    lost = sorted({field for side in (ours, theirs) for field in unrecorded(side, recorded)})
+    require(not lost, f"a side holds what its history does not record ({', '.join(lost)})")
+    return ours, theirs
+
+
+def from_git(root: Path, path: Path, content: bytes, events: Mapping[str, Record]) -> tuple[Record, Sides]:
+    repository = containing_repository(root)
+    operation = None if repository is None else stopped_operation(repository)
+    if repository is None or operation is None:
+        message = "it has no history"
+        raise ValueError(message)
+    commits = stopped_sides(repository, operation)
+    held = [read_at(repository, commit, path) for commit in commits]
+    require(None not in held, "it has no history")
+    base, ours, theirs = (read_side(version) for version in held if version is not None)
+    recorded_sides(content, [record_data(entry) for entry in (base, ours, theirs)])
+    address = path.relative_to(root).with_suffix("").as_posix()
+    require(path == entry_path(root, ours.address), "it names another file")
+    sides = tuple(Side(entry, *last_change(repository, commit, path)) for entry, commit in zip((ours, theirs), commits[1:], strict=True))
+    return ours, side_events(address, base, sides, events)
+
+
+def stand_in_for(
+    root: Path, path: Path, content: bytes, history: History, entries: Mapping[str, Record]
+) -> tuple[Record, tuple[str, ...], Sides | None]:
+    address = path.relative_to(root).with_suffix("").as_posix()
+    ledger = history.ledger(entries)
+    if any(in_chain(ledger.events[key], address) for key in touching(ledger, address)):
+        return (*from_history(root, path, content, history, entries), None)
+    entry, sides = from_git(root, path, content, history.events)
+    return entry, tuple(sorted(sides.events)), sides
+
+
 def from_history(root: Path, path: Path, content: bytes, history: History, entries: Mapping[str, Record]) -> tuple[Record, tuple[str, ...]]:
-    """The recorded version that stands in for a conflicted entry file, and the events the settlement follows. Refused when the
-    history cannot give it, or a side of the file holds something no recorded version does."""
     address = path.relative_to(root).with_suffix("").as_posix()
     ledger = history.ledger(entries)
     keys = touching(ledger, address)
-    require(any(in_chain(ledger.events[key], address) for key in keys), "it has no history")
-    sides = conflict_sides(content)
-    require(sides is not None, "it is not a whole conflict and not an entry")
-    assert sides is not None  # noqa: S101 - required above
     recorded = [
         ledger.version(key, address, side)
         for key in sorted(keys)
         for side in ("before", "after")
         if isinstance(ledger.events[key].child(side).value(address), str)
     ]
-    ours, theirs = (read_side(side) for side in sides)
-    lost = sorted({field for side in (ours, theirs) for field in unrecorded(side, recorded)})
-    require(not lost, f"a side holds what its history does not record ({', '.join(lost)})")
+    ours, _ = recorded_sides(content, recorded)
     tips = tuple(heads(ledger, address))
     ends = [ledger.version(key, address, "after") for key in tips if isinstance(ledger.events[key].child("after").value(address), str)]
     require(bool(ends), "its history ends without it")
-    # The side Git calls ours, when it is one of the ends; either gives the same settlement.
     chosen = next((end for end in ends if same_literal(end, record_data(ours))), ends[0])
     entry = Record(cast("dict[str, Value]", chosen), readonly=True)
     require(path == entry_path(root, entry.address), "its history names another file")

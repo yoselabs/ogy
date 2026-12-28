@@ -1,5 +1,3 @@
-"""The v3 MCP adapter: the CLI's verbs served as tools over stdio, or pinned to a repository over HTTP."""
-
 from __future__ import annotations
 
 lazy from pathlib import Path
@@ -13,8 +11,6 @@ __all__ = ["build_v3", "main"]
 
 
 def build_v3(repo: Path | None = None) -> FastMCP:
-    """One tool per verb the CLI shares with MCP. Stdio tools name their own repository and revision. HTTP tools are pinned to `repo`:
-    they take no repo or rev (a call that sends one is refused), and `directory` and a batch file stay inside it."""
     declared = app()
     if repo is None:
         return declared.build_server(shared=Target)
@@ -22,7 +18,6 @@ def build_v3(repo: Path | None = None) -> FastMCP:
 
 
 def main() -> None:
-    """Serve the v3 tools over stdio."""
     build_v3().run("stdio")
 
 

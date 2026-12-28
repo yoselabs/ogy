@@ -1,5 +1,3 @@
-"""Imported history and inspected batches share one protection verdict with one entries layout."""
-
 from typing import cast
 lazy from pathlib import Path
 

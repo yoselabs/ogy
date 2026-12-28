@@ -1,5 +1,3 @@
-"""Drive `ogy resolve` as an agent does: read the open choices, pick, and write them; or walk every path through them."""
-
 from __future__ import annotations
 
 import os
@@ -39,19 +37,16 @@ def key(choice) -> str:
 
 
 def described(option):
-    """An option as a scenario names it: the card's option id, a field's value, or "as before"."""
     if option.as_before:
         return BEFORE
     return option.value["option"] if isinstance(option.value, dict) and "option" in option.value else option.value
 
 
 def offers(root) -> dict[str, list]:
-    """Each open question with the options it shows."""
     return {key(choice): [described(option) for _, option in choice.options] for choice in clash(root).choices if not choice.tied}
 
 
 def paths(found) -> list[dict[str, str]]:
-    """Every complete set of picks a reading offers."""
     primary = [choice for choice in found.choices if not choice.when and not choice.tied]
     result = []
     for first in product(*(choice.options for choice in primary)):
@@ -75,7 +70,6 @@ def settle(root, picks: dict[str, str], *, seen=None, by="owner"):
 
 
 def picked(found, wants: dict) -> dict[str, str]:
-    """The picks that choose what `wants` names, one entry per question asked."""
     chosen: dict[str, str] = {}
     for choice in found.choices:
         if choice.tied:
@@ -127,7 +121,6 @@ def commit_all(repo, name: str):
 
 
 def branch(repo, name: str, *writes, start: str = "main"):
-    """A branch from `start` with each of `writes` applied to its base."""
     run_git(repo, "checkout", "-q", "-b", name, start, ambient=os.environ)
     for item in writes:
         item(repo / "entries")
@@ -135,19 +128,17 @@ def branch(repo, name: str, *writes, start: str = "main"):
 
 
 def merge(repo, into: str, *others: str, take_side: str = "ours"):
-    """Git's merge, with one side's files where its line merge stops."""
     run_git(repo, "checkout", "-q", into, ambient=os.environ)
     for other in others:
         try:
             run_git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "merge", "--no-edit", "-q", other, ambient=os.environ)
-        except Exception:  # noqa: BLE001 - a Git text conflict
+        except Exception:  # noqa: BLE001
             run_git(repo, "checkout", "-q", f"--{take_side}", "--", "entries", ambient=os.environ)
             run_git(repo, "add", "-A", ambient=os.environ)
             run_git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "--no-edit", "-q", ambient=os.environ)
 
 
 def every_path_settles(repo, capsys) -> int:
-    """Each complete set of offered options, on its own copy: accepted, `check` green, and the next write is taken."""
     found = clash(repo / "entries")
     for number, picks in enumerate(paths(found)):
         copy = repo.parent / f"{repo.name}-path-{number}"

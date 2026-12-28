@@ -1,5 +1,3 @@
-"""Hard-stop publication children forked by one single-threaded spawned helper per test."""
-
 from __future__ import annotations
 
 import fcntl
@@ -29,8 +27,6 @@ from ogy.write.writer import save_batch
 
 
 class InterruptedStream:
-    """Put a real partial write on disk before the uncatchable stop."""
-
     def __init__(self, stream, boundary):
         self.stream, self.boundary = stream, boundary
 
@@ -53,15 +49,13 @@ class InterruptedStream:
 
 
 def descriptor_path(fd: int) -> Path:
-    """The resolved path an open descriptor names: `/proc` on Linux, `F_GETPATH` where it exists (macOS has no `/proc`)."""
     if hasattr(fcntl, "F_GETPATH"):
         return Path(os.fsdecode(fcntl.fcntl(fd, fcntl.F_GETPATH, b"\0" * 1024).split(b"\0", 1)[0]))
     return Path(f"/proc/self/fd/{fd}").readlink()
 
 
 def publication_boundaries(root, stop, connection):
-    """Observe file creation, partial writes and every durable recovery operation."""
-    root = root.resolve()  # a descriptor names the resolved path; macOS temporary folders sit behind /var -> /private/var
+    root = root.resolve()
     journal = publication_recovery.journal_path(root)
     boundaries = []
 
@@ -135,8 +129,6 @@ def interrupted_publication(root, events, content, stop, connection, *, recoveri
 
 
 class PublicationZygote:
-    """Spawn once per test; fork hard-stopped publications only in that single-threaded helper."""
-
     def __init__(self) -> None:
         context = get_context("spawn")
         self.connection, self.child = context.Pipe()
@@ -272,7 +264,6 @@ def zygote(connection: Connection) -> None:
 
 
 def interrupt_command_after_undo(argv):
-    """Stop a real command after durable undo, as the publication boundary helper does."""
     retain = publication.retain_undo
 
     def retaining(*args, **kwargs):

@@ -1,6 +1,3 @@
-"""The words for what an answer asks again, the same in the preview, after `answer` and in bare `review`: the question and the
-option's label first, the address in brackets, for an owner who does not read ids."""
-
 from __future__ import annotations
 
 import re
@@ -17,7 +14,7 @@ if TYPE_CHECKING:
 NOT_CHECKED = "Not checked: what depends on this only in its wording. Search: ogy find <words>"
 PENDING_PREVIEW = "With --until, none of this applies yet."
 PENDING_SAVED = "Recorded as postponed: nothing it sets applies yet, and no one is asked to confirm."
-NAMED = 3  # questions spelled out on one summary line
+NAMED = 3
 
 
 def plural(count: int, noun: str, many: str = "") -> str:
@@ -25,7 +22,6 @@ def plural(count: int, noun: str, many: str = "") -> str:
 
 
 def said(snapshot: Snapshot, decision: str) -> str:
-    """The question's own text, quoted; the address when it has none."""
     entry = snapshot.entries.get(decision)
     return exact(entry.value("says")) if entry is not None and entry.has("says") else exact(decision)
 
@@ -47,7 +43,6 @@ def named(snapshot: Snapshot, decisions: Iterable[str]) -> str:
 
 
 def why(snapshot: Snapshot, changes: Iterable[ReasonChange], reasons: Iterable[str]) -> str:
-    """Why one decision is to be confirmed: the changed reasons in labels, then review's own reasons without event ids."""
     parts = [
         f"answered while [{change.cited}] was {label(snapshot, change.cited, change.was)}; "
         f"it is now {label(snapshot, change.cited, change.now)}"

@@ -1,6 +1,3 @@
-"""The screens `ogy resolve` prints (docs/thoughts/settling-a-clash.md, section 1; ogy-9x9wu slice 2, ogy-bth9b): a person who
-knows nothing of ogy's insides chooses from them."""
-
 from __future__ import annotations
 
 import os
@@ -69,7 +66,6 @@ def shop(tmp_path):
 
 
 def on(repo, name: str, *writes, start: str = "main"):
-    """A branch of the person's name with each of their writes, committed as them."""
     run_git(repo, "checkout", "-q", "-b", name.lower(), start, ambient=os.environ)
     as_person(repo, name)
     for item in writes:
@@ -86,7 +82,6 @@ def says(capsys, decision: str, chosen: str, said: str):
 
 
 def answered(root, capsys, decision: str, *arguments: str, said: str, name: str | None = None):
-    """An owner's answer as the command records it: the card reviewed, then answered."""
     capsys.readouterr()
     assert run(["review", str(root), "--cards", f"decision/{decision}"]) == 0
     found = re.search(r"Display fingerprint: (\w+)", capsys.readouterr().out)
@@ -98,7 +93,6 @@ def answered(root, capsys, decision: str, *arguments: str, said: str, name: str 
 
 
 def printed(repo, capsys, *arguments: str, keep_days: bool = False) -> str:
-    """The command's screen, with what differs between runs replaced: the day, the time and the fingerprint."""
     capsys.readouterr()
     run(["resolve", str(repo / "entries"), *arguments])
     shown = capsys.readouterr().out
@@ -126,7 +120,6 @@ Nothing is written yet. To write it: ogy resolve KB --file <file>, with this in 
 
 
 def test_two_answers_one_of_which_also_set_a_value(shop, capsys):
-    """Screen B."""
     on(shop, "Alice", says(capsys, "approver", "manager", "the manager signs off"))
     on(shop, "Bob", says(capsys, "approver", "lead", "support lead, they are on shift"))
     merge(shop, "bob", "alice")
@@ -160,7 +153,6 @@ Next: git add the entries and git commit, then ogy review.
 
 
 def test_two_questions_set_one_field(shop, capsys):
-    """Screen C."""
     on(shop, "Alice", says(capsys, "how-long", "three", "three"))
     on(shop, "Bob", says(capsys, "which-time", "nine", "nine"))
     merge(shop, "alice", "bob")
@@ -185,7 +177,6 @@ Next: git add the entries and git commit, then ogy review.
 
 
 def test_three_people_are_one_question_and_another_field_stands(shop, capsys):
-    """Screen D."""
     on(shop, "Alice", patch(HOLD, {"value": 3}))
     on(shop, "Bob", patch(HOLD, {"value": 7}))
     on(shop, "Carol", patch(HOLD, {"value": 7}), patch(HOLD, {"says": "How long we hold."}))
@@ -208,7 +199,7 @@ def test_an_edit_nobody_committed_is_named_by_its_session_and_time(shop, capsys)
     on(shop, "Alice", patch(HOLD, {"value": 3}))
     on(shop, "Bob", patch(HOLD, {"value": 7}))
     merge(shop, "alice", "bob")
-    rmtree(shop / ".git")  # no commit holds an event: nobody is left to name
+    rmtree(shop / ".git")
     init_repo(shop)
     shown = printed(shop, capsys)
     assert re.search(r"a\. 3   someone, edit, DAY \d\d:\d\d\n", shown), shown
@@ -246,7 +237,6 @@ def test_a_postponement_without_an_option_says_so_on_every_screen(shop, capsys):
 
 
 def test_two_settlements_merged_say_whether_each_answer_counts(shop, capsys):
-    """ogy-bth9b: one value stands twice, from the answer and from "as before"; each option says what it does to the answer."""
     on(shop, "Bob", says(capsys, "how-long", "three", "three"))
     on(shop, "Dave", patch(HOLD, {"value": 7}))
     merge(shop, "dave", "bob")
@@ -275,7 +265,8 @@ def test_check_uses_the_screens_words(shop, capsys):
     assert run(["check", str(shop / "entries")]) == 1
     shown = capsys.readouterr().out
     assert f"clash on {HOLD}: changes never met; nothing else moves until this is settled with ogy resolve" in shown, shown
-    assert "Undo the merge" not in shown and load(shop / "entries").forks
+    assert "Undo the merge" not in shown
+    assert load(shop / "entries").forks
 
 
 def test_each_answer_that_created_an_entry_is_asked_with_what_it_added(shop, capsys):

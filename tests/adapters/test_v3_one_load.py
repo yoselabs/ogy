@@ -1,5 +1,3 @@
-"""A command reads the base from disk once per process (decision/one-load-per-process; the slow reads are bead ogy-gdoa6)."""
-
 import json
 from pathlib import Path
 from shutil import copytree
@@ -15,7 +13,6 @@ from ogy.write import writer as writer_module
 
 POND = Path(__file__).parents[2] / "tests/fixtures/v3/pet-shop/entries"
 POLICY = "decision/hold-policy"
-# Commands that read the base more than once today; ogy-gdoa6 is the speed fix, and the xfail turns into a failure when it lands.
 RELOADS = {
     "answer": "answer reads the base 5 times: every read after the first is compared or proves a save (ogy-gdoa6)",
     "put": "put reads the base 4 times today (ogy-gdoa6)",
@@ -46,7 +43,6 @@ def arguments(command: str, root: Path, tmp_path: Path) -> list[str]:
     ],
 )
 def test_command_reads_the_base_once(command, tmp_path, monkeypatch, capsys):
-    """Given a synthetic base, each command reads the files of the base once, however many snapshots it builds."""
     root = copytree(POND, tmp_path / "shop" / "entries")
     argv = arguments(command, root, tmp_path)
     capsys.readouterr()
@@ -64,7 +60,6 @@ def test_command_reads_the_base_once(command, tmp_path, monkeypatch, capsys):
 
 @pytest.mark.parametrize("command", ["answer", "put"])
 def test_write_parses_only_what_it_has_not_parsed(command, tmp_path, monkeypatch, capsys):
-    """Given unchanged files, a write parses them once before saving and once as staged; the saved copy is compared (ogy-gdoa6)."""
     root = copytree(POND, tmp_path / "shop" / "entries")
     argv = arguments(command, root, tmp_path)
     capsys.readouterr()
@@ -82,7 +77,6 @@ def test_write_parses_only_what_it_has_not_parsed(command, tmp_path, monkeypatch
 
 
 def test_answer_reads_again_what_changed_before_the_lock(tmp_path, monkeypatch, capsys):
-    """Given an entry edited after the answer's first load, the answer is judged against the edited file."""
     root = copytree(POND, tmp_path / "shop" / "entries")
     argv = arguments("answer", root, tmp_path)
     capsys.readouterr()
@@ -100,7 +94,6 @@ def test_answer_reads_again_what_changed_before_the_lock(tmp_path, monkeypatch, 
 
 @pytest.mark.parametrize("command", ["answer", "put"])
 def test_what_a_write_reuses_equals_a_fresh_parse(command, tmp_path, monkeypatch, capsys):
-    """Given a write that reuses a parse, every part of that snapshot equals what parsing the files then gives (ogy-gdoa6)."""
     root = copytree(POND, tmp_path / "shop" / "entries")
     argv = arguments(command, root, tmp_path)
     reuse, reused = snapshot_module.reuse, []
@@ -148,7 +141,6 @@ def break_written(root: Path) -> None:
 
 @pytest.mark.parametrize("damage", [alter_written, alter_untouched, add_file, remove_untouched, break_written])
 def test_a_file_changed_after_publication_is_still_caught(damage, tmp_path, monkeypatch, capsys):
-    """Given a saved file that is not what staging proved, the write is refused and the base is put back (ogy-gdoa6)."""
     root = copytree(POND, tmp_path / "shop" / "entries")
     argv = arguments("put", root, tmp_path)
     capsys.readouterr()
@@ -165,7 +157,6 @@ def test_a_file_changed_after_publication_is_still_caught(damage, tmp_path, monk
     monkeypatch.setattr(writer_module, "publish", damaged)
     assert run(argv) == 3, capsys.readouterr()
     after = saved_bytes(root)
-    # The write is undone, except where the file it wrote was changed by someone else: that edit is kept.
     assert ("term/leash.yml" in after) == (damage in {alter_written, break_written}), after.keys()
     assert damage is not alter_written or b"A lead." in after["term/leash.yml"]
     if damage in {alter_written, break_written}:
@@ -182,7 +173,6 @@ def base_file(root: Path) -> Path:
 
 @pytest.mark.parametrize("find", [added_event, base_file])
 def test_history_or_base_changed_after_publication_is_still_caught(find, tmp_path, monkeypatch, capsys):
-    """Given an event or base.yml that is not what staging proved, the answer is refused (ogy-gdoa6)."""
     root = copytree(POND, tmp_path / "shop" / "entries")
     base_file(root).write_text("format: ogy-v3\nconstitution: area/shop\n")
     argv = arguments("answer", root, tmp_path)

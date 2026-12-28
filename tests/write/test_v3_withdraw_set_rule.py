@@ -1,5 +1,3 @@
-"""`withdraw: {reason, set_by}` removes a rule an answered question sets, in one write, and the answer stays in force."""
-
 from __future__ import annotations
 
 from typing import cast
@@ -23,7 +21,6 @@ REASON = "The question holds the answer; the rule only repeated it."
 
 
 def seed(root):
-    """`question` is answered `plain`, which sets the `says` of `rule`; `citer` cites `rule`; `open` is still unanswered."""
     members: list[dict[str, Value]] = [
         {"address": "area/work", "create": {"area": "work", "says": "Work."}},
         {
@@ -239,7 +236,6 @@ def test_an_older_form_of_the_question_is_followed_too(kb):
 
 
 def test_a_second_withdrawal_for_a_question_with_a_move_before_it_is_accepted(kb):
-    """The move event keeps its base; two withdrawals rewrite the question twice, and every form leads on to the last one."""
     baseline = read_baseline(kb)
     create: Value = {
         "members": [{"address": "area/elsewhere", "create": {"area": "elsewhere", "says": "Elsewhere."}}],

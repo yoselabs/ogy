@@ -1,5 +1,3 @@
-"""The v3 put verb: validate and atomically save a candidate batch."""
-
 from __future__ import annotations
 
 from typing import Annotated
@@ -30,7 +28,6 @@ NAME = "put"
 
 
 def print_similar(before: Snapshot, after: Snapshot, out: Out) -> None:
-    """For each decision the batch creates, the existing ones that ask or set alike; the agent says whether each is the same question."""
     for address in sorted(set(after.entries) - set(before.entries)):
         if after.entries[address].text("kind") != "decision":
             continue
@@ -95,7 +92,7 @@ class Put:
         target = verbs.shared()
         batch = contain_batch(target, directory, file)
         where = locate(target, directory)
-        assert batch is not None  # noqa: S101 - a required argument
+        assert batch is not None  # noqa: S101
 
         def run(out: Out, snapshot: Snapshot, baseline: StorageBaseline | None) -> int:
             return preview_command(out, snapshot, batch, root=None if preview else where, baseline=baseline)

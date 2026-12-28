@@ -1,5 +1,3 @@
-"""Independent changes before the first answer retain evidence (ogy-pxa28)."""
-
 from shutil import copytree
 
 import pytest
@@ -293,7 +291,7 @@ def test_a_retained_pending_answer_keeps_its_target_answerable_after_the_option_
     patch(root, "decision/policy", {"options": [{"id": "apply"}, {"id": "omit"}]})
     patch(root, TARGET, effect)
     puts = [sorted(event.child("after").data) for event in load(root).history.events.values() if event.text("operation") == "put"]
-    assert [TARGET] in puts, puts  # the retained pending answer names the target: the put leaves evidence
+    assert [TARGET] in puts, puts
     assert choose(session, "apply").can_save
     copytree(session / "history", root / "history", dirs_exist_ok=True)
     before = contents(root)

@@ -1,5 +1,3 @@
-"""decision/change-names-its-eval: a guarded commit names its eval or says untested; a named record exists (ogy-046k5)."""
-
 import os
 from types import SimpleNamespace
 lazy from pathlib import Path
@@ -61,7 +59,6 @@ def test_hook_reads_the_message_file(tmp_path, monkeypatch):
 
 
 def test_every_named_record_in_the_log_exists():
-    """The last 300 commits: each `(evals: <record>)` resolves to a ledger file or says untested."""
     repo = RealRepo(ROOT, ambient=os.environ)
     subjects = [entry.subject for entry in repo.history(["HEAD"], limit=300)]
     missing = [(s, r) for s in subjects if (r := named(s)) and not resolves(r)]

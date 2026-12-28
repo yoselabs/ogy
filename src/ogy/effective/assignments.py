@@ -1,5 +1,3 @@
-"""Compare effective sparse field prescriptions without inferring policy precedence."""
-
 from __future__ import annotations
 
 from dataclasses import replace
@@ -45,7 +43,6 @@ if TYPE_CHECKING:
 
 
 def build_effective_view(snapshot: Snapshot) -> EffectiveView:
-    """Own answer selection, supersession and surviving option reconstruction."""
     targets, events = implicated(snapshot)
     standing = tuple(answer for answer in reviewed_history(snapshot) if answer.id not in events and answer.decision not in targets)
     history = snapshot.history
@@ -75,7 +72,6 @@ def surviving_choices(
     *,
     successors: tuple[EffectiveAnswer, ...] | None = None,
 ) -> tuple[EffectiveAnswer, ...]:
-    """Displace choice metadata only at explicitly named decision fields."""
     displaced: dict[tuple[str, str], list[tuple[str, ...]]] = {}
     for successor in answers if successors is None else successors:
         for item in successor.supersedes:
@@ -98,7 +94,6 @@ def surviving_choices(
 
 
 def projection(snapshot: Snapshot) -> EffectiveView:
-    """Cache immutable reviewed evidence; candidate options never select effective answers."""
     source = snapshot.answers
     previous = snapshot.answer_source
     if snapshot.effective_view is None or previous is None or source is not previous[0] or snapshot.history is not previous[1]:
@@ -108,7 +103,6 @@ def projection(snapshot: Snapshot) -> EffectiveView:
 
 
 def effective_content(snapshot: Snapshot, address: str) -> Value:
-    """Bind decision meaning to surviving prescriptions, never mutable candidate choices."""
     entry = snapshot.subjects.get(address)
     if entry is None:
         return Unresolved.MISSING
@@ -141,12 +135,10 @@ def pending_answers(snapshot: Snapshot) -> tuple[EffectiveAnswer, ...]:
 
 
 def given_as(snapshot: Snapshot, answer: str) -> tuple[str, ...]:
-    """The counted answer `answer` with each answer that gave the same one."""
     return answer, *projection(snapshot).repeats.get(answer, ())
 
 
 def answer_states(snapshot: Snapshot) -> Callable[[str], str]:
-    """An answer event's state: in a clash, set aside by a resolve, pending, effective or superseded; callers word it for their reader."""
     effective = {key for answer in effective_answers(snapshot) for key in given_as(snapshot, answer.id)}
     pending = {key for answer in pending_answers(snapshot) for key in given_as(snapshot, answer.id)}
     forked, aside = implicated(snapshot)[1], snapshot.history.set_aside
@@ -177,7 +169,6 @@ def prescriptions(snapshot: Snapshot) -> list[Prescription]:
 
 
 def proposed_prescriptions(snapshot: Snapshot) -> list[Prescription]:
-    """Compare a hypothetical candidate rewrite against its immutable reviewed prescription."""
     proposed = []
     for answer in effective_answers(snapshot):
         original = snapshot.selection_origins.get(answer.decision)
@@ -218,27 +209,22 @@ def placed(snapshot: Snapshot) -> frozenset[tuple[str, str, str]]:
 
 
 def effective_snapshot(snapshot: Snapshot) -> Snapshot:
-    """Apply the full surviving prescription view through the shared option projection."""
     for answer, (owner, option) in surviving_answers(snapshot):
         snapshot = option_snapshot(snapshot, option, owner, answer=answer.id)
     return snapshot
 
 
 def surviving_answers(snapshot: Snapshot) -> Iterator[tuple[EffectiveAnswer, tuple[str, Record]]]:
-    """Each effective answer with its surviving (owner, option) prescription, strictly paired in answer order."""
     return zip(effective_answers(snapshot), prescribed_options(snapshot), strict=True)
 
 
 def prescribed_options(snapshot: Snapshot) -> Iterator[tuple[str, Record]]:
-    """Reconstruct only surviving fields for the schema-typed reference walker."""
     yield from projection(snapshot).options
 
 
 def reconstruct_options(
     answers: tuple[EffectiveAnswer, ...], fields: list[Prescription], *, only_setting: bool = False
 ) -> Iterator[tuple[str, Record]]:
-    """Each answer's surviving option. `only_setting`: skip the answers that set nothing, except the last (the replay then still ends
-    in a projection); replaying every answer of a large base per call is what made a read of one entry take minutes."""
     patches: dict[tuple[str, str], dict[str, Value]] = {(answer.id, answer.decision): {} for answer in answers}
     for item in fields:
         targets = patches.setdefault((item.answer, item.decision), {})
@@ -260,7 +246,6 @@ def reconstruct_options(
 
 
 def projection_sources(snapshot: Snapshot) -> Iterator[OptionProjection]:
-    """One source list for checks and inspection, preserving candidate and prescription origins."""
     yield from per_snapshot(snapshot, ("projection-sources",), lambda: tuple(build_projection_sources(snapshot)))
 
 
@@ -289,9 +274,6 @@ def build_projection_sources(snapshot: Snapshot) -> Iterator[OptionProjection]:
 
 
 def patches_removed(snapshot: Snapshot, option: Record) -> bool:
-    """Whether an option patches, without creating, an entry the world has removed.
-
-    For an unchosen option of an answered decision that makes it inert: only the chosen option's sets apply."""
     sets = thaw_value(option.sets())
     if not isinstance(sets, dict):
         return False
@@ -304,7 +286,6 @@ def patches_removed(snapshot: Snapshot, option: Record) -> bool:
 
 
 def displaced_candidate(snapshot: Snapshot, answer: EffectiveAnswer) -> bool:
-    """Keep unchanged displaced creations and retirements historical; rewritten candidates are checked."""
     displaced = {
         edge.target
         for current in reviewed_history(snapshot)
@@ -335,14 +316,12 @@ def entry_sources(owner: str, entry: Record, parents: list[OptionProjection]) ->
 
 
 def reviewed_sources(snapshot: Snapshot) -> Iterator[OptionProjection]:
-    """Read surviving reviewed origins without mixing in hypothetical traversal sources."""
     for answer, (owner, option) in surviving_answers(snapshot):
         if option.sets() or not answer.option.sets():
             yield OptionProjection(owner, option, answer.id)
 
 
 def answer_links(snapshot: Snapshot) -> Iterator[tuple[EffectiveAnswer, str, Link]]:
-    """Every (answer, subject, link) its chosen option contributes: the references an effective answer leaves live."""
     for answer in effective_answers(snapshot):
         subject = f"{answer.decision}#options/{answer.option.text('id')}"
         for local, link in walked(
@@ -352,14 +331,12 @@ def answer_links(snapshot: Snapshot) -> Iterator[tuple[EffectiveAnswer, str, Lin
 
 
 def prescribed_links(snapshot: Snapshot) -> Iterator[tuple[str, str, str, Link]]:
-    """Every (decision, option id, subject, link) a surviving prescription leaves live."""
     for decision, option in prescribed_options(snapshot):
         for subject, link in walked(snapshot, option, "Option", decision, decision):
             yield decision, option.text("id"), subject, link
 
 
 def live_decision_references(snapshot: Snapshot) -> Iterator[tuple[str, str, Link]]:
-    """Answered decisions follow effective prescriptions; unanswered ones follow every option."""
     answers = effective_answers(snapshot)
     answered = {answer.decision for answer in answers}
     for address, entry in snapshot.entries.items():

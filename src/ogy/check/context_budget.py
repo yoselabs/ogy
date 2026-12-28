@@ -1,8 +1,3 @@
-"""The opening context and its size (decision/context-reading-is-bounded): `show --view context` prints it, `check` bounds its words.
-
-One count of the whole printed text (constitution, principles, glossary, work line); the work line is counted as a fixed
-placeholder so the check never needs the check it is part of."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -19,9 +14,7 @@ from ogy.entries.rules import Rule
 if TYPE_CHECKING:
     from ogy.storage.snapshot import Snapshot
 
-MAX_CONTEXT_WORDS = 2000  # the real context was 1954 words on 2026-12-20
-# decision/constitution-fits-its-budget: the owner picked 300 as the aim; the owner-confirmed cut brought the real constitution
-# to 326 words on 2026-12-23, so the limit stands just above that and cannot grow back.
+MAX_CONTEXT_WORDS = 2000
 MAX_CONSTITUTION_WORDS = 340
 WORK_PLACEHOLDER = "none: 0"
 
@@ -31,7 +24,6 @@ def section(title: str, lines: list[str]) -> str:
 
 
 def context_text(snapshot: Snapshot, work_line: str) -> str:
-    """The constitution, the glossary and the work counts: what a builder needs before reading anything else."""
     address = snapshot.context.constitution
     entry = snapshot.entries.get(address)
     terms = [
@@ -69,7 +61,6 @@ def context_words(snapshot: Snapshot) -> int:
 
 
 def check_context_budget(snapshot: Snapshot) -> list[Finding]:
-    """C13a repair when the whole opening context is over its word budget."""
     words = context_words(snapshot)
     if words <= MAX_CONTEXT_WORDS:
         return []
@@ -85,7 +76,6 @@ def check_context_budget(snapshot: Snapshot) -> list[Finding]:
 
 
 def constitution_words(snapshot: Snapshot) -> int:
-    """The words of the constitution area's sentence and of every principle's sentence, as the context prints them."""
     entry = snapshot.entries.get(snapshot.context.constitution)
     sentences = [entry.text("says")] if entry else []
     sentences += [item.text("says") for item in snapshot.entries.values() if constitutional(snapshot, item)]
@@ -93,7 +83,6 @@ def constitution_words(snapshot: Snapshot) -> int:
 
 
 def check_constitution_budget(snapshot: Snapshot) -> list[Finding]:
-    """C13b repair when the constitution's sentences are over their word budget."""
     words = constitution_words(snapshot)
     if words <= MAX_CONSTITUTION_WORDS:
         return []

@@ -1,5 +1,3 @@
-"""Stale inspection refuses a batch before applying any member (ogy-9ncx)."""
-
 from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
@@ -29,7 +27,6 @@ SHOP = Path("tests/fixtures/v3/pet-shop/entries")
 @pytest.mark.parametrize("binding", [False, True])
 @pytest.mark.parametrize("change", ["reviewed", "candidate", "unrelated"])
 def test_cross_call_save_checks_only_carried_reviewed_meaning(tmp_path, capsys, binding, change):
-    """ogy-njo7: Given a CLI preview, a later save refuses changed carried meaning only."""
     root = tmp_path / "entries"
     copytree(SHOP, root)
     decision = "decision/hold-policy"
@@ -90,7 +87,6 @@ def hypothetical_base(case):
     policy = "decision/remote-policy"
     snapshot.answers = None
     approved, effects = remote_policy(snapshot)
-    # Retain the reviewed answer before adding checking-only evidence.
     record_answer(snapshot, policy, "long", identity="remote")
     snapshot.approval_claims = remote_approval_claims()
     outer = Record(effects)
@@ -111,7 +107,6 @@ def description_batch(snapshot) -> dict[str, Value]:
 
 @pytest.mark.parametrize("case", ["data-only", "round-trip", "nested-scopes", "nested-round-trip"])
 def test_hypothetical_bases_cannot_authorize_inspected_edits(case):
-    """ogy-lmpg A14/A15: provenance survives data-only effects and nested selection round trips."""
     snapshot = hypothetical_base(case)
     before = deepcopy(snapshot)
     result = preview_batch(snapshot, description_batch(snapshot))
@@ -123,7 +118,6 @@ def test_hypothetical_bases_cannot_authorize_inspected_edits(case):
 @pytest.mark.parametrize("case", ["data-only", "round-trip", "nested-scopes", "nested-round-trip"])
 @pytest.mark.parametrize("envelope", [False, True])
 def test_detached_edits_keep_hypothetical_provenance(case, envelope):
-    """ogy-lmpg: detached exploration works but cannot launder a projected base for storage."""
     snapshot = hypothetical_base(case)
     batch = description_batch(snapshot)
     result = preview_batch(snapshot, batch if envelope else batch["members"], preview_only=True)
@@ -132,12 +126,12 @@ def test_detached_edits_keep_hypothetical_provenance(case, envelope):
     assert reviewed_history(result.snapshot) == reviewed_history(snapshot)
     assert result.snapshot.hypothetical
     protected = preview_batch(result.snapshot, description_batch(result.snapshot))
-    assert protected.snapshot is None and not protected.can_save
+    assert protected.snapshot is None
+    assert not protected.can_save
 
 
 @pytest.mark.parametrize("encoding", ["inline", "explicit", "mirrored"])
 def test_reviewed_bases_still_authorize_inspected_edits(encoding):
-    """ogy-lmpg: genuine reviewed bases retain history and raw assent through unrelated edits."""
     snapshot = shop()
     snapshot.answers = None
     encoded_policy(snapshot, encoding)
@@ -152,7 +146,6 @@ def test_reviewed_bases_still_authorize_inspected_edits(encoding):
 
 @pytest.mark.parametrize("reverse", [False, True])
 def test_signed_zero_prescriptions_refuse_inspection_in_either_answer_order(reverse):
-    """ogy-sr4b: Round-2 B1: signed-zero projections cannot select a binding by answer order."""
     snapshot = load_fixture(SHOP)
     owner = "decision/hold-policy"
     snapshot.add(Record({"kind": "parameter", "id": "scale", "area": "shop", "value": 0.0, "unit": "degrees"}))
@@ -177,12 +170,12 @@ def test_signed_zero_prescriptions_refuse_inspection_in_either_answer_order(reve
     }
     assert binding_value(snapshot, "parameter/scale", ("value",), owner, "short") is Unresolved.MISSING
     result = preview_batch(snapshot, batch)
-    assert not result.can_save and any(finding.check == "R2" for finding in result.findings)
+    assert not result.can_save
+    assert any(finding.check == "R2" for finding in result.findings)
 
 
 @pytest.mark.parametrize("edit", ["empty", "omitted", "base-value"])
 def test_empty_edited_candidate_invalidates_a_reviewed_projection_binding(edit):
-    """ogy-sr4b: Round-2 B2: dropping effects projects the base value and must not retain old assent."""
     snapshot = load_fixture(SHOP)
     owner = "decision/hold-policy"
     snapshot.entries["parameter/hold"].write("value", 5)
@@ -208,13 +201,13 @@ def test_empty_edited_candidate_invalidates_a_reviewed_projection_binding(edit):
         },
     }
     result = preview_batch(snapshot, batch)
-    assert not result.can_save and any(finding.check == "R2" for finding in result.findings)
+    assert not result.can_save
+    assert any(finding.check == "R2" for finding in result.findings)
 
 
 @pytest.mark.parametrize("inspection", [None, {}, {"targets": []}])
 @pytest.mark.parametrize("operation,address", [("patch", "parameter/hold"), ("create", "pain/new")])
 def test_save_requires_inspection_for_each_member(inspection, operation, address):
-    """ogy-9ncx: An omitted read cannot authorize a stale patch or an unchecked create."""
     snapshot = load_fixture(SHOP)
     snapshot.entries["parameter/hold"].write("value", 5)
     batch: dict[str, Value] = {"members": [{"address": address, operation: {"area": "shop"}}]}
@@ -247,7 +240,8 @@ def test_partial_inspection_cannot_save_two_targets(second):
 def test_uninspected_preview_is_explicitly_unsaveable():
     batch: Value = [{"address": "parameter/hold", "patch": {"value": 5}}]
     preview = preview_batch(load_fixture(SHOP), batch)
-    assert preview.snapshot is not None and preview.preview_only
+    assert preview.snapshot is not None
+    assert preview.preview_only
     assert not preview.can_save
     assert preview_batch(load_fixture(SHOP), batch, preview_only=False).findings[0].check == "R2"
 
@@ -267,11 +261,11 @@ def test_repeated_answer_with_empty_superseded_projection_keeps_binding():
     }
     result = preview_batch(snapshot, batch)
     assert binding_value(snapshot, "parameter/hold", ("value",), decision, "short") == 3
-    assert result.snapshot is not None and not result.findings
+    assert result.snapshot is not None
+    assert not result.findings
 
 
 def test_changed_shop_hold_rejects_entire_batch(tmp_path, capsys, v3_fixtures):
-    """Given an inspected hold, changing it requires showing it again to the agent."""
     snapshot = load_fixture(SHOP)
     batch: Value = {
         "members": [{"address": "parameter/hold", "patch": {"value": 7}}],
@@ -282,11 +276,14 @@ def test_changed_shop_hold_rejects_entire_batch(tmp_path, capsys, v3_fixtures):
     assert changed is not None
     before = deepcopy(changed)
     result = preview_batch(changed, batch)
-    assert result.snapshot is None and changed == before
+    assert result.snapshot is None
+    assert changed == before
     assert len(result.findings) == 1
     finding = result.findings[0]
-    assert finding.check == "R2" and finding.subject == "parameter/hold"
-    assert finding.responsible_party == "agent" and finding.category == "integrity"
+    assert finding.check == "R2"
+    assert finding.subject == "parameter/hold"
+    assert finding.responsible_party == "agent"
+    assert finding.category == "integrity"
     assert not finding.next_action.startswith("ask:")
     assert finding.addresses == ("parameter/hold",)
     batch_file = tmp_path / "batch.yml"
@@ -339,7 +336,8 @@ def test_displayed_field_binding_ignores_unrelated_fields(patch, stale):
     result = preview_batch(changed, batch)
     assert (result.snapshot is None) == stale
     if stale:
-        assert result.findings[0].check == "R2" and result.findings[0].field_path == "value"
+        assert result.findings[0].check == "R2"
+        assert result.findings[0].field_path == "value"
 
 
 def test_unrelated_entry_passes_but_whole_target_includes_all_fields():
@@ -349,9 +347,11 @@ def test_unrelated_entry_passes_but_whole_target_includes_all_fields():
         "inspection": {"targets": [{"address": "parameter/hold", "seen": fingerprint(record_data(snapshot.entries["parameter/hold"]))}]},
     }
     unrelated = preview_batch(snapshot, [{"address": "actor/clerk", "patch": {"says": "Shop clerk."}}]).snapshot
-    assert unrelated is not None and preview_batch(unrelated, batch).snapshot is not None
+    assert unrelated is not None
+    assert preview_batch(unrelated, batch).snapshot is not None
     same_entry = preview_batch(snapshot, [{"address": "parameter/hold", "patch": {"says": "Changed."}}]).snapshot
-    assert same_entry is not None and preview_batch(same_entry, batch).snapshot is None
+    assert same_entry is not None
+    assert preview_batch(same_entry, batch).snapshot is None
 
 
 def test_option_binding_uses_surviving_effective_view():
@@ -382,7 +382,6 @@ def test_option_binding_uses_surviving_effective_view():
 
 
 def test_option_binding_cannot_hide_a_changed_candidate_behind_its_reviewed_id():
-    """ogy-sr4b: Sonnet D: bindings disclose the same distinct candidate effects checked for identity."""
     snapshot = load_fixture(SHOP)
     owner = "decision/hold-policy"
     snapshot.answers = (EffectiveAnswer("reviewed", owner, snapshot.entries[owner].options()[0]),)
@@ -461,7 +460,8 @@ def test_reserved_absence_and_missing_projection_fail():
         },
     }
     result = preview_batch(snapshot, batch)
-    assert result.snapshot is None and len(result.findings) == 2
+    assert result.snapshot is None
+    assert len(result.findings) == 2
     assert all(finding.check == "R2" for finding in result.findings)
 
 
@@ -494,7 +494,8 @@ def test_missing_or_altered_binding_fails_even_for_answer_path(seen):
     batch: Value = {"members": [], "inspection": {"bindings": [{"address": "decision/hold-policy", "path": ["answer"], "seen": seen}]}}
     result = preview_batch(snapshot, batch)
     assert result.snapshot is None
-    assert result.findings[0].check == "R2" and result.findings[0].responsible_party == "agent"
+    assert result.findings[0].check == "R2"
+    assert result.findings[0].responsible_party == "agent"
 
 
 @pytest.mark.parametrize(
@@ -509,7 +510,8 @@ def test_missing_or_altered_binding_fails_even_for_answer_path(seen):
 )
 def test_malformed_inspection_is_r1(inspection):
     result = preview_batch(load_fixture(SHOP), {"members": [], "inspection": inspection})
-    assert result.snapshot is None and result.findings[0].check == "R1"
+    assert result.snapshot is None
+    assert result.findings[0].check == "R1"
 
 
 def identified_fill_edit(root, case):
@@ -568,7 +570,6 @@ def identified_fill_edit(root, case):
     ],
 )
 def test_inherited_fills_follow_qualified_parts(tmp_path, monkeypatch, capsys, surface, *, case):
-    """ogy-5x56 A1: moving a part retains its hole; changing any ancestor cannot transfer it."""
     root = tmp_path / "entries"
     copytree(SHOP, root)
     source, members = identified_fill_edit(root, case)
@@ -588,7 +589,8 @@ def test_inherited_fills_follow_qualified_parts(tmp_path, monkeypatch, capsys, s
         if not accepted:
             assert any(f.variant.value == "R1.entry-shape" for f in result.findings), result.findings
         if result.snapshot is not None:
-            assert result.snapshot.hypothetical and not result.can_save
+            assert result.snapshot.hypothetical
+            assert not result.can_save
     assert source == before
 
 
@@ -596,7 +598,6 @@ def test_inherited_fills_follow_qualified_parts(tmp_path, monkeypatch, capsys, s
 @pytest.mark.parametrize("field", ["value", "verify"])
 @pytest.mark.parametrize("reviewed", [False, True])
 def test_detached_unrelated_edit_preserves_projected_fills(tmp_path, monkeypatch, capsys, surface, *, field, reviewed):
-    """ogy-5x56: inherited option holes remain hypothetical across an unrelated detached edit."""
     root = tmp_path / "entries"
     root.mkdir()
     any_yaml.replace(base_path(root), {"format": "ogy-v3", "constitution": "area/constitution"})
@@ -652,14 +653,15 @@ def test_detached_unrelated_edit_preserves_projected_fills(tmp_path, monkeypatch
 @pytest.mark.parametrize("surface", ["api", "cli"])
 @pytest.mark.parametrize("replacement", [FillValue("new"), {"fill": "new"}, FillValue("amount")])
 def test_detached_projection_refuses_new_direct_fills(tmp_path, monkeypatch, capsys, surface, *, replacement):
-    """ogy-5x56: retaining an inherited hole never authorizes a new direct hole."""
     source = option_snapshot(shop(), Record({"id": "hole", "sets": {"parameter/hold": {"value": FillValue("amount")}}}))
     members: list[Value] = [{"address": "parameter/hold", "patch": {"unit": replacement}}]
     if surface == "api":
         result = preview_batch(source, members)
-        assert result.snapshot is None and any(f.check == "R1" for f in result.findings)
+        assert result.snapshot is None
+        assert any(f.check == "R1" for f in result.findings)
         result = preview_batch(source, description_batch(source))
-        assert result.snapshot is None and any(f.check == "R2" for f in result.findings)
+        assert result.snapshot is None
+        assert any(f.check == "R2" for f in result.findings)
     else:
         root = tmp_path / "entries"
         root.mkdir()

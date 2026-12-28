@@ -1,5 +1,3 @@
-"""One pure receipt builder and lock-held live review validation (C8/C15)."""
-
 from __future__ import annotations
 
 from contextlib import contextmanager
@@ -41,8 +39,6 @@ def reviewed_under_lock(
     repository: Path | None = None,
     known: Snapshot | None = None,
 ) -> Generator[tuple[Snapshot, dict[str, Value]]]:
-    """Keep the writer lock through receipt validation and the caller's answer publication; yields the snapshot the receipt was
-    validated against with the receipt, so the caller does not load the working copy a second time."""
     if not addresses:
         code, message = "R3", "answer selection must not be empty"
         raise ReceiptError(code, message, {})
@@ -92,6 +88,5 @@ def locked_review(
     fills: dict[str, dict[str, Value]] | None = None,
     repository: Path | None = None,
 ) -> Generator[dict[str, Value]]:
-    """The receipt alone, under the same lock (`reviewed_under_lock` takes the same options)."""
     with reviewed_under_lock(root, addresses, meaning, by=by, delegated=delegated, fills=fills, repository=repository) as (_, receipt):
         yield receipt

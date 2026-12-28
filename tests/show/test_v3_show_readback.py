@@ -1,5 +1,3 @@
-"""show --view readback: every recorded answer with its paraphrase, speaker, delegation and note, from history alone (ogy-13eh)."""
-
 from datetime import date
 
 import pytest
@@ -16,7 +14,6 @@ lazy from ogy.entries.model import Value
 
 
 def reseal(snapshot, key: str, **changes: Value) -> None:
-    """The recorded event again with other members, sealed again at the fixture boundary."""
     data = {member: value for member, value in record_data(snapshot.history.events[key]).items() if member != "binding"}
     event = read_event(key, seal_answer(key, {**data, **changes}))
     snapshot.history = History({**snapshot.history.events, key: event}, snapshot.history.content, snapshot.history.baseline)
@@ -27,13 +24,11 @@ DAY = date(2026, 12, 14)
 
 @pytest.fixture(autouse=True)
 def fixed_day(monkeypatch):
-    """The answers below were recorded on DAY; the CLI reads the day from this function."""
     monkeypatch.setattr(show_readback, "current_day", lambda: DAY)
 
 
 @pytest.fixture
 def root(v3_root):
-    """The owner allowed the agent to choose; the agent then chose, pending, in another session."""
     snapshot = granted_shop()
     reseal(snapshot, "permission", where="ai:claude/s1", said="Let the agent pick reversible changes.", note="Only while I am away.")
     record_answer(snapshot, "decision/policy", "three", identity="selected", pending=True)
@@ -112,7 +107,6 @@ def test_a_show_usage_error_names_the_show_option(tmp_path, capsys):
 
 
 def test_readback_counts_and_lists_only_the_answers_of_the_day(root):
-    """A day with no answers prints zero; the next day sees the later answer alone; no cumulative figure is printed."""
     before = show_readback.readback_view(load(root), today=date(2026, 12, 13))
     assert before == "Recorded today: 0 answers, 0 with a note\n"
     later = show_readback.readback_view(load(root), today=date(2026, 12, 14))

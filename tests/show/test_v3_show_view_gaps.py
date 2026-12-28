@@ -1,5 +1,3 @@
-"""ogy-le51: the show views' remaining test gaps: one golden per view, the order of what they list, and the MCP tool beside the CLI."""
-
 import asyncio
 import re
 from pathlib import Path
@@ -31,7 +29,6 @@ VIEWS = {
 
 @pytest.fixture
 def base(tmp_path: Path) -> Path:
-    """The pet shop in a repository: one answer recorded, committed, then one value changed in the working copy."""
     (tmp_path / "repo").mkdir()
     repo = init_repo(tmp_path / "repo")
     copytree(PET_SHOP / "entries", repo / "shop" / "entries")
@@ -49,13 +46,11 @@ def shown(base: Path, view: str, capsys: pytest.CaptureFixture[str]) -> str:
 
 @pytest.mark.parametrize("view", VIEWS)
 def test_every_view_prints_its_golden_bytes(base, capsys, view):
-    """Each show view, on one shop, byte for byte; a golden changes only with a reason said in the commit."""
     assert shown(base, view, capsys) == (GOLDENS / f"{view}.txt").read_text()
 
 
 @pytest.mark.parametrize("view", VIEWS)
 def test_every_view_answers_alike_over_mcp(base, capsys, view):
-    """The tool reads the same views as the command line, with the same bytes."""
     argv = VIEWS[view]
     arguments: dict[str, object] = {"directory": "shop/entries"}
     if argv[0] == "show" and argv[1] != "--view":
@@ -74,7 +69,6 @@ def test_every_view_answers_alike_over_mcp(base, capsys, view):
 
 
 def test_directory_views_default_to_the_pinned_repository_when_nothing_is_named(tmp_path):
-    """ogy-a1co: a directory view with no positional reads the repository the server is pinned to, never an empty slot."""
     home = pinned_repo(tmp_path)
     copytree(PET_SHOP / "entries", home / "entries")
     commit(home, "base")
@@ -87,7 +81,6 @@ def test_directory_views_default_to_the_pinned_repository_when_nothing_is_named(
 
 
 def test_views_do_not_depend_on_the_order_entries_arrive_in(base):
-    """A hash seed only reorders what a set or a dict yields; reversing the arrival order of the snapshot stands in for it."""
     snapshot = load(base / "shop" / "entries")
     flipped = load(base / "shop" / "entries")
     flipped.entries = dict(reversed(snapshot.entries.items()))
@@ -98,7 +91,6 @@ def test_views_do_not_depend_on_the_order_entries_arrive_in(base):
 
 
 def test_context_names_pending_options_by_id_when_they_have_no_label(tmp_path, capsys):
-    """An option without a label stands for itself in the principle line, effective and pending alike."""
     root = copytree(PET_SHOP / "entries", tmp_path / "shop" / "entries")
     (root / "area/constitution.yml").write_text("id: constitution\nkind: area\narea: constitution\nsays: Principles.\n")
     (root / "decision/be-kind.yml").write_text(
@@ -114,7 +106,6 @@ def test_context_names_pending_options_by_id_when_they_have_no_label(tmp_path, c
     ("reason", "target"), [("decision/hold-policy#options/short", "decision/hold-policy"), ("actor/clerk", "actor/clerk")]
 )
 def test_impact_lists_a_qualified_or_wrong_kind_reason_under_referenced_by(base, reason, target):
-    """The reference the checker refuses is still a reference: it shows under `referenced by`, never under `grounds`."""
     hold = base / "shop/entries/parameter/hold.yml"
     hold.write_text(hold.read_text().replace("- decision/hold-policy", f"- {reason}"))
     text = show_views.impact_view(load(base / "shop" / "entries"), target)
@@ -124,7 +115,6 @@ def test_impact_lists_a_qualified_or_wrong_kind_reason_under_referenced_by(base,
 
 
 def test_a_standalone_current_revision_validates_the_schema_without_repo(base, monkeypatch, capsys):
-    """`--rev .` alone loads the snapshot: a good base prints the schema, a corrupt one refuses it, no `--repo` needed."""
     monkeypatch.chdir(base)
     assert run([*SHOP, "schema", "pain", "shop/entries", "--rev", "."]) == 0
     assert "kind pain" in capsys.readouterr().out

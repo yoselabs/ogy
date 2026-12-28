@@ -1,8 +1,3 @@
-"""Regressions for the stage-7 panel script findings (skills/panel/merge_panel.py and route_items.py).
-
-The scripts are loaded in process and driven through their main() with sys.argv patched.
-"""
-
 import importlib.util
 import json
 import re
@@ -20,7 +15,7 @@ ARCH = "minimalist-architect"
 LANG = "language-designer"
 
 
-NNBSP = chr(0x202F)  # a narrow no-break space, as in `4 000`
+NNBSP = chr(0x202F)
 Json = dict[str, Any]  # pyrefly: ignore[explicit-any]
 
 
@@ -67,7 +62,7 @@ class TestPanelScripts:
             code = exit_.code
         captured = self.capsys.readouterr()
         stderr = captured.err
-        if isinstance(code, str):  # sys.exit("message") prints the message to stderr and exits 1
+        if isinstance(code, str):
             stderr += code
             code = 1
         result = Result(code or 0, captured.out, stderr)
@@ -155,7 +150,6 @@ class TestPanelScripts:
         assert "Y" in json.dumps(merged["problems"])
         assert merged["items"][1]["missing_lenses"] == [ARCH]
 
-        # A completely absent third lens must be reported and block strong.
         routing = self.routing({"X": [ARCH, LANG, "product-designer"]})
         merged = self.merge(routing, self.lens(), self.lens(LANG))
         assert "product-designer" in json.dumps(merged["problems"])
@@ -357,7 +351,6 @@ class TestPanelScripts:
 
     def test_a_prompt_only_role_is_not_a_lens_alias(self):
         reg = json.loads((PANEL / "roles.json").read_text())
-        # exactly one prompt-only role: with several, an ambiguous match would hide the bug
         reg["roles"] = [r for r in reg["roles"] if r.get("skill")] + [
             {"name": "requirements-engineer", "prompt": "Review.", "types": ["field"], "moves": {"keep": "stay"}}
         ]

@@ -1,5 +1,3 @@
-"""One document root, conservative legacy refusal and old journal protection (ogy-psjy7)."""
-
 import asyncio
 import os
 from multiprocessing import get_context
@@ -162,10 +160,12 @@ def test_opposite_first_put_spellings_exclude_each_other(tmp_path, first_spellin
     try:
         process.start()
         child.close()
-        assert parent.poll(20) and parent.recv() == "locked"
+        assert parent.poll(20)
+        assert parent.recv() == "locked"
         assert run(["put", str(other), "--file", str(batch)]) == 3
         parent.send("continue")
-        assert parent.poll(20) and parent.recv() == 0
+        assert parent.poll(20)
+        assert parent.recv() == 0
         process.join(20)
         assert process.exitcode == 0
     finally:
@@ -216,8 +216,10 @@ def test_history_only_first_save_recovers_through_other_alias(tmp_path, first_sp
     assert journal.is_file()
     recovered = load(other, bootstrap=True)
     assert not recovered.errors
-    assert not recovered.entries and not recovered.history.events
-    assert not journal.exists() and not (base / "base.yml").exists()
+    assert not recovered.entries
+    assert not recovered.history.events
+    assert not journal.exists()
+    assert not (base / "base.yml").exists()
     history_first_save(other, interrupt=False)
     assert "retired" in load(first).history.events
     assert load(first).history == load(other).history
@@ -226,7 +228,6 @@ def test_history_only_first_save_recovers_through_other_alias(tmp_path, first_sp
 
 @pytest.mark.parametrize("shape", ["format", "utf8", "fifo", "symlink", "huge", "bool", "deep"])
 def test_bootstrap_never_opens_unrelated_sibling_files(tmp_path, monkeypatch, shape):
-    """ogy-psjy7: Given hostile configuration beside R, bootstrap neither reads nor classifies it."""
     base = tmp_path / "facts"
     config = base / "config/base.yml"
     config.parent.mkdir(parents=True)
@@ -273,7 +274,8 @@ def test_history_only_parent_refuses_nested_put_without_changing_parent(tmp_path
     batch = area_batch(tmp_path / "work.yml", "work")
     assert run(["put", str(base / "entries/notes"), "--file", str(batch)]) == 3
     output = capsys.readouterr().err
-    assert str(base / "entries") in output and "nested" in output
+    assert str(base / "entries") in output
+    assert "nested" in output
     assert contents(base) == before
     assert run(["check", str(base)]) == 0
     assert run(["put", str(base), "--file", str(batch)]) == 0
@@ -281,7 +283,6 @@ def test_history_only_parent_refuses_nested_put_without_changing_parent(tmp_path
 
 @pytest.mark.parametrize("spelling", ["base.yml", "base.yml/entries", "base.yml/notes"])
 def test_a_directory_named_like_the_parent_envelope_is_refused(tmp_path, capsys, spelling):
-    """A history-only parent has no envelope yet; its envelope name is still not a base directory."""
     base = tmp_path / "facts"
     history_first_save(base, interrupt=False)
     before = contents(base)
@@ -326,21 +327,25 @@ def test_sibling_put_does_not_preempt_pending_parent_recovery(tmp_path, monkeypa
     assert journal.exists()
     assert run(["put", str(base / "notes"), "--file", str(batch)]) == 0
     recovered = load(base, bootstrap=True)
-    assert not recovered.errors and not recovered.entries
+    assert not recovered.errors
+    assert not recovered.entries
     assert not journal.exists()
     assert run(["put", str(base), "--file", str(batch)]) == 0
-    assert not load(base).errors and not load(base / "notes").errors
+    assert not load(base).errors
+    assert not load(base / "notes").errors
 
 
 def test_entries_and_history_events_named_base_are_ordinary_documents(tmp_path):
-    """ogy-psjy7: Names inside R never become envelope evidence for overlap."""
     root = tmp_path / "facts/entries"
     batch = area_batch(tmp_path / "base.json", "base")
     assert run(["put", str(root), "--file", str(batch)]) == 0
     history_first_save(root, interrupt=False, history_event="base")
     saved = load(root)
-    assert not saved.errors and "area/base" in saved.entries and "base" in saved.history.events
-    assert (root / "area/base.yml").is_file() and (root / "history/events/base.yml").is_file()
+    assert not saved.errors
+    assert "area/base" in saved.entries
+    assert "base" in saved.history.events
+    assert (root / "area/base.yml").is_file()
+    assert (root / "history/events/base.yml").is_file()
     before = contents(root / "history")
     assert run(["show", "area/base", str(root)]) == 0
     side = area_batch(tmp_path / "side.json", "side")
@@ -385,7 +390,6 @@ def test_http_entries_pin_agrees_for_read_and_write(tmp_path, top_is_entries):
 
 @pytest.mark.parametrize("shape", ["file", "fifo", "symlink"])
 def test_overlap_walk_ignores_non_directory_entries_without_opening_files(tmp_path, monkeypatch, shape):
-    """ogy-psjy7: Only real directories named entries reserve a descendant root."""
     root = tmp_path / "facts/entries"
     path = root / "history/content/entries"
     path.parent.mkdir(parents=True)

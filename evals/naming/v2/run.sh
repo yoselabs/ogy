@@ -1,20 +1,4 @@
 #!/usr/bin/env bash
-# One run of one arm on one model through `claude -p`, isolated from this machine's Claude Code customisation.
-# Usage: evals/naming/v2/run.sh TAG MODEL EFFORT ARM N      e.g. run.sh small claude-<full id> medium C0 3
-# MODEL is a full model id, never an alias. Writes runs/TAG/ARM-N.md (the answer), runs/TAG/meta/ARM-N.json (the
-# harness result) and one line in runs/models.txt. Exit 0: the run counts. Exit 3: the run is excluded (harness
-# error, no answer file, malformed table, or a main model that is not MODEL); its answer, if any, goes to
-# runs/TAG/excluded/ and one line goes to runs/excluded.txt. Exit 2: wrong call, nothing was run.
-# Flags read from `claude --help` of 2.1.326 and confirmed by the smoke runs of GO.md (2026-11-20):
-#   --safe-mode               no CLAUDE.md, skills, plugins, hooks, MCP servers, custom agents (auth stays normal;
-#                             --bare would also do it but needs an API key, not a subscription login)
-#   --restricted              no user, project or local settings; file tools confined to the working folder
-#   --disable-slash-commands  no skills or commands
-#   --strict-mcp-config       no MCP servers from any configuration
-#   --tools Write             the one tool the prompt needs; no reading, no shell, no web
-#   --permission-prompts none nothing waits for a person; --permission-mode acceptEdits lets the one file be written
-#   --no-session-persistence  nothing kept for a later run to find
-# The run starts in an empty temporary folder, so no project file is in reach.
 set -euo pipefail
 if [ $# -ne 5 ]; then
   echo "usage: run.sh TAG MODEL EFFORT ARM N" >&2
@@ -38,14 +22,14 @@ if [ -e "$out/$arm-$n.md" ] || [ -e "$out/meta/$arm-$n.json" ]; then
 fi
 mkdir -p "$out/meta" "$out/excluded"
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT # the folder holds the run's own copies; what matters was copied out below
+trap 'rm -rf "$work"' EXIT
 {
   cat "$here/inputs/$arm.md"
   printf '\nOutput path: answer.md\n'
 } | (cd "$work" && claude -p \
   --model "$model" --effort "$effort" --safe-mode --restricted --disable-slash-commands --strict-mcp-config \
   --no-session-persistence --tools Write --permission-mode acceptEdits --permission-prompts none \
-  --output-format json) >"$out/meta/$arm-$n.json" || true # a failed call reaches the classifier below, which excludes the run
+  --output-format json) >"$out/meta/$arm-$n.json" || true
 harness=$(claude --version || echo unknown)
 python3 -I - "$here" "$tag" "$arm-$n" "$model" "$effort" "$work/answer.md" "$harness" <<'PY'
 import json

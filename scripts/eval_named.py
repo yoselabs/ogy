@@ -1,8 +1,3 @@
-"""A change to the ontology, a skill or the checker names its eval (decision/change-names-its-eval).
-
-The commit-msg hook calls `main`: a commit that stages a guarded path must end its subject with `(evals: <ledger record>)` or
-`(evals: untested)`. A named record must exist as `evals/records/ledger/*<record>*.md`; `tests/repo/test_eval_named.py` checks the log."""
-
 from __future__ import annotations
 
 import os
@@ -28,13 +23,11 @@ def guarded(paths: Sequence[str]) -> list[str]:
 
 
 def named(subject: str) -> str | None:
-    """The record (or `untested`) the subject ends with, if any."""
     found = NAMED.search(subject.strip())
     return found.group(1).strip() if found else None
 
 
 def resolves(named_text: str, root: Path = ROOT) -> bool:
-    """`untested` anywhere in a comma list passes; otherwise every listed record must exist."""
     parts = [part.strip() for part in named_text.split(",")]
     return UNTESTED in parts or all(record_exists(part, root) for part in parts)
 
@@ -44,7 +37,6 @@ def record_exists(record: str, root: Path = ROOT) -> bool:
 
 
 def refusal(subject: str, paths: Sequence[str], root: Path = ROOT) -> str | None:
-    """Why this commit may not land, or None. Merges and commits touching no guarded path pass."""
     touched = guarded(paths)
     if not touched or subject.startswith("Merge "):
         return None
@@ -57,7 +49,6 @@ def refusal(subject: str, paths: Sequence[str], root: Path = ROOT) -> str | None
 
 
 def main(argv: Sequence[str]) -> int:
-    """commit-msg hook: `argv[0]` is the message file."""
     subject = Path(argv[0]).read_text(encoding="utf-8").splitlines()[0] if argv else ""
     staged = RealRepo(ROOT, ambient=os.environ).index_from_env(os.environ).changed_paths()
     problem = refusal(subject, staged)

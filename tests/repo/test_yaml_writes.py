@@ -1,5 +1,3 @@
-"""Canonical test YAML writes use shelf's exact replacement (ogy-pf6w)."""
-
 import ast
 from pathlib import Path
 
@@ -60,7 +58,6 @@ def test_dumped_write_guard_allows_other_writes(source):
 
 
 def test_yaml_write_guard_fails_on_planted_violation(tmp_path, monkeypatch):
-    """The repository guard itself goes red when a new multiline dumped write is planted."""
     monkeypatch.chdir(tmp_path)
     tests = tmp_path / "tests"
     tests.mkdir()

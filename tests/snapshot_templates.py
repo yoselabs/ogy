@@ -1,5 +1,3 @@
-"""Build v3 setup once per worker; materialize independent, byte-identical test bases."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -24,7 +22,6 @@ class StoredPath:
 
 @cache
 def template(build: Callable[[Path, str], None], variant: str, *, existed: bool) -> tuple[StoredPath, ...]:
-    """The image of one build, made where the test would make it: `existed` says whether the destination was already an empty folder."""
     with TemporaryDirectory(prefix="ogy-v3-template-") as temporary:
         root = Path(temporary) / "entries"
         if existed:
@@ -48,15 +45,11 @@ def inside_repository(root: Path) -> bool:
 
 
 def copy_template(root: Path, build: Callable[[Path, str], None], variant: str = "", *, copy_root_mode: bool = False) -> None:
-    """Materialise the build's files at `root`. A destination inside a Git repository, or whose parent folder does not exist yet, is
-    built for real, as its tests need that context (a bootstrap beside an existing HEAD; one that creates its own parents); an absent
-    or an existing empty destination under an existing parent each gets an image built in the same state."""
     if inside_repository(root) or not root.parent.exists():
         build(root, variant)
         return
     original_mode = root.stat().st_mode & 0o7777 if root.exists() else None
     image = template(build, variant, existed=root.exists())
-    # The cache holds only frozen records and bytes, never a mutable snapshot or a live directory.
     assert all(item.content is None or isinstance(item.content, bytes) for item in image)
     for item in image:
         path = root / item.relative

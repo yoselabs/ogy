@@ -1,5 +1,3 @@
-"""Coverage and alternative hints at the checker surface (ogy-z5gn)."""
-
 from dataclasses import replace
 from pathlib import Path
 from shutil import copytree
@@ -24,7 +22,6 @@ def add(snapshot, kind, identity, **fields):
 
 @pytest.mark.parametrize("response", ["none", "flow", "proposal", "deferred", "pending", "unselected", "text"])
 def test_pain_needs_a_linked_response_or_effective_named_deferral(response):
-    """A pain remains unanswered until typed intent or an effective deferral names it."""
     snapshot = Snapshot()
     add(snapshot, "pain", "delay")
     add(snapshot, "pain", "other")
@@ -51,7 +48,6 @@ def test_pain_needs_a_linked_response_or_effective_named_deferral(response):
     ],
 )
 def test_choices_hint_only_when_alternatives_are_missing(options, expected):
-    """Missing alternatives hint; two options need no comparison of their effects."""
     snapshot = Snapshot()
     add(snapshot, "decision", "policy", options=options)
     findings = [f for f in check(snapshot) if f.check == "C8a" and f.subject == "decision/policy"]
@@ -63,7 +59,6 @@ def test_choices_hint_only_when_alternatives_are_missing(options, expected):
 
 @pytest.mark.parametrize("other", [{}, {"fill": "other"}, {"fill": "changes"}, None])
 def test_whole_sets_fill_retains_single_option_exemption(other):
-    """ogy-z5gn: A whole-sets fill permits one option."""
     options: list[Value] = [{"id": "specify", "sets": {"fill": "changes"}}]
     if other is not None:
         options.append({"id": "keep", "sets": other})
@@ -75,7 +70,6 @@ def test_whole_sets_fill_retains_single_option_exemption(other):
 
 @pytest.mark.parametrize("value,exempt", [({"fill": "duration"}, True), ("unknown", False), ("fill", False)])
 def test_fill_in_exemption_is_explicit_and_survives_load(v3_root, value, exempt):
-    """A named field fill-in permits one option; unknown or prose does not imply one."""
     copytree(SHOP, v3_root, dirs_exist_ok=True)
     decision = load(v3_root).entries["decision/hold-policy"]
     decision.drop("answer")
@@ -92,7 +86,6 @@ def test_fill_in_exemption_is_explicit_and_survives_load(v3_root, value, exempt)
 
 
 def test_hints_do_not_block_plain_check_or_scoped_readiness(v3_root, capsys):
-    """A complete shop with weak choices and an unrelated pain still passes both claims."""
     copytree(SHOP, v3_root, dirs_exist_ok=True)
     decision = load(v3_root).entries["decision/hold-policy"]
     decision.write("options", [record_data(option) for option in decision.options() if option.text("id") == "short"])
@@ -109,7 +102,6 @@ def test_hints_do_not_block_plain_check_or_scoped_readiness(v3_root, capsys):
 
 
 def test_projected_response_hint_diffs_against_parent():
-    """Removing a response is checked by full option projection."""
     snapshot = Snapshot()
     add(snapshot, "pain", "delay")
     add(snapshot, "decision", "policy", because=["pain/delay"], options=[{"id": "keep"}])
@@ -135,7 +127,6 @@ def test_projected_response_hint_diffs_against_parent():
 
 
 def test_t1_adds_five_single_option_hints_without_changing_blockers():
-    """Frozen T1 gains five hints and keeps the earlier spawn, reason/data and source holes."""
     findings = check(load_fixture(T1))
     hints = [f for f in findings if f.check == "C8a"]
     assert len(hints) == 5
@@ -146,7 +137,6 @@ def test_t1_adds_five_single_option_hints_without_changing_blockers():
 
 @pytest.mark.parametrize("destination", ["unknown", {"fill": "next"}])
 def test_unresolved_projected_destination_blocks_structure_and_readiness(v3_root, capsys, destination):
-    """ogy-z5gn: A projected collect destination remains owed for both claim surfaces."""
     copytree(SHOP, v3_root, dirs_exist_ok=True)
     flow = load(v3_root).entries["flow/launch"]
     steps = flow.records("steps")

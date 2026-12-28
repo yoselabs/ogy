@@ -1,5 +1,3 @@
-"""An id changes only through a move: citations are rewritten, history follows, the old id stays reserved (ogy-b9515)."""
-
 from __future__ import annotations
 
 import pytest
@@ -21,7 +19,6 @@ from ogy.write.writer import save_batch
 
 
 def seed(root):
-    """Two answered decisions: `second` sets the `says` of `first`; `third` cites `first`; `fourth` is still open."""
     members: list[dict[str, Value]] = [
         {"address": "area/work", "create": {"area": "work", "says": "Work."}},
         {"address": "decision/first", "create": {"area": "work", "says": "Which way?", "options": [{"id": "a"}, {"id": "b"}]}},

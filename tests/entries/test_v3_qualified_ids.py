@@ -1,5 +1,3 @@
-"""Qualified inheritance includes positional containers and embedded identified records."""
-
 from copy import deepcopy
 from shutil import copytree
 from typing import cast
@@ -88,7 +86,6 @@ def acceptance_edit(root, case):
     ],
 )
 def test_acceptance_fill_inheritance_keeps_its_full_ancestry(tmp_path, monkeypatch, capsys, surface, *, case):
-    """ogy-5x56 round 3: acceptance positions, reviewed ids and local outcome ids all own the hole."""
     root = tmp_path / "entries"
     copytree("tests/fixtures/v3/pet-shop/entries", root)
     source, members = acceptance_edit(root, case)
@@ -100,7 +97,8 @@ def test_acceptance_fill_inheritance_keeps_its_full_ancestry(tmp_path, monkeypat
         assert (result.snapshot is not None) is accepted, result.findings
         assert any(f.check == "R1" for f in result.findings) is not accepted
         if result.snapshot is not None:
-            assert result.snapshot.hypothetical and not result.can_save
+            assert result.snapshot.hypothetical
+            assert not result.can_save
     else:
         monkeypatch.setattr("ogy.storage.storage.load", lambda *args, **kwargs: deepcopy(source))
         batch_file = tmp_path / "batch.yml"
@@ -112,7 +110,6 @@ def test_acceptance_fill_inheritance_keeps_its_full_ancestry(tmp_path, monkeypat
 
 @pytest.mark.parametrize("side", ["candidate", "inherited"])
 def test_duplicate_qualified_inheritance_keys_are_refused(side):
-    """ogy-5x56 round 3: repeated qualified keys cannot silently choose the last record."""
     data: dict[str, Value] = {"steps": [{"id": "same", "does": FillValue("action")}]}
     duplicate = deepcopy(data)
     cast("list[Value]", duplicate["steps"]).append({"id": "same", "does": "Known"})
@@ -141,7 +138,6 @@ def concrete_acceptances(root):
 @pytest.mark.parametrize("surface", ["api", "cli"])
 @pytest.mark.parametrize("collection", ["accepts", "obligations"])
 def test_concrete_ancestry_reorders_save_without_identity_losses(tmp_path, capsys, surface, *, collection):
-    """ogy-5x56 rebuild: matching ancestry never enters allocation, reservations or durable losses."""
     root = tmp_path / "entries"
     copytree("tests/fixtures/v3/pet-shop/entries", root)
     baseline = concrete_acceptances(root)
@@ -180,7 +176,6 @@ def test_concrete_ancestry_reorders_save_without_identity_losses(tmp_path, capsy
 
 @pytest.mark.parametrize("surface", ["api", "cli"])
 def test_missing_reviewed_identity_refuses_without_allocation(tmp_path, monkeypatch, capsys, surface):
-    """ogy-5x56 rebuild: embedded historical records require authored ids."""
     root = tmp_path / "entries"
     copytree("tests/fixtures/v3/pet-shop/entries", root)
     baseline = concrete_acceptances(root)
@@ -191,7 +186,8 @@ def test_missing_reviewed_identity_refuses_without_allocation(tmp_path, monkeypa
     monkeypatch.setattr("ogy.write.allocation.allocate_id", lambda *args: pytest.fail("embedded reviewed id must not be allocated"))
     if surface == "api":
         result = preview_batch(baseline.snapshot, members)
-        assert result.snapshot is None and any(f.check == "R1" and "id" in f.text for f in result.findings)
+        assert result.snapshot is None
+        assert any(f.check == "R1" and "id" in f.text for f in result.findings)
     else:
         path = tmp_path / "batch.yml"
         any_yaml.replace(path, members)
@@ -200,7 +196,6 @@ def test_missing_reviewed_identity_refuses_without_allocation(tmp_path, monkeypa
 
 
 def test_ordinary_anonymous_creations_keep_their_existing_ids():
-    """ogy-5x56 rebuild: inherited matching cannot change established allocation seeds."""
     result = preview_batch(
         Snapshot(),
         [
@@ -215,7 +210,8 @@ def test_ordinary_anonymous_creations_keep_their_existing_ids():
             }
         ],
     )
-    assert result.snapshot is not None and result.allocated
+    assert result.snapshot is not None
+    assert result.allocated
     step = result.snapshot.entries["flow/f"].records("steps")[0]
     assert step.text("id") == "step-a385aa64f9e8cbb8"
     assert step.records("outcomes")[0].text("id") == "outcome-546fe42a509a3319"

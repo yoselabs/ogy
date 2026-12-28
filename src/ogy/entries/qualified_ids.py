@@ -1,5 +1,3 @@
-"""Schema-owned qualified identity traversal shared by allocation and durable history."""
-
 from __future__ import annotations
 
 from typing import Protocol
@@ -19,7 +17,6 @@ class PartSnapshot(Scoped, Protocol):
 
 
 def subject_items(address: str, entry: Record) -> list[tuple[str, Record]]:
-    """The entry and its facts, states, steps and outcomes under their qualified subjects."""
     subjects = [(address, entry)]
     for group in ("facts", "states"):
         subjects.extend((f"{address}#{group}/{key}", part) for key, part in entry.mapping(group).items())
@@ -105,7 +102,6 @@ def collection_items(value: Value, form: str) -> Iterator[tuple[str, dict[str, V
 def part_values(
     data: dict[str, Value], shape: str, owner: str, *, effects: bool = True, ancestry: bool = False
 ) -> Iterator[tuple[PartKey, Value]]:
-    """One traversal; optional matching ancestry never enters the durable key view."""
     for form, scope, value, _ in owned_collections(data, shape, owner, effects=effects, ancestry=ancestry):
         if form == "target":
             if isinstance(value, str):
@@ -116,7 +112,6 @@ def part_values(
         for index, identity, item in collection_members(value, form):
             if identified and identity and scope:
                 yield (scope, identity), item
-            # Anonymous parents have no qualified child scope yet; sets still names its target.
             child_owner = f"{scope}/{identity}" if identified and identity and scope else "" if identified else scope
             if ancestry and not identified and form.startswith("list:") and scope:
                 child_owner = f"{scope}/[{index}]"
@@ -137,7 +132,6 @@ def inheritance_index(data: dict[str, Value], shape: str, owner: str) -> dict[Pa
 
 
 def aligned_inheritance(data: dict[str, Value], prior: dict[str, Value], shape: str, owner: str) -> Value:
-    """Match inherited fills with positional and embedded ancestry, separate from durable identities."""
     current: dict[int, PartKey] = {}
     for key, value in inheritance_index(data, shape, owner).items():
         if isinstance(value, dict):
@@ -160,7 +154,6 @@ def _aligned_value(value: Value, prior: Value, current: dict[int, PartKey], prev
 
 
 def entry_keys(address: str, data: dict[str, Value] | None) -> set[PartKey]:
-    """Material identities only; ancestry may guide matching without changing these durable keys."""
     if data is None:
         return set()
     kind, _, identity = address.partition("/")
@@ -168,5 +161,4 @@ def entry_keys(address: str, data: dict[str, Value] | None) -> set[PartKey]:
 
 
 def retired_keys(address: str, before: dict[str, Value] | None, after: dict[str, Value] | None) -> set[PartKey]:
-    """One loss calculation includes descendants and excludes hypothetical option effects."""
     return entry_keys(address, before) - entry_keys(address, after)

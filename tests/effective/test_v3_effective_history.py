@@ -1,5 +1,3 @@
-"""Reviewed events own effective meaning (ogy-xipo); candidates cannot rewrite it."""
-
 from pathlib import Path
 from types import SimpleNamespace
 from typing import cast
@@ -58,7 +56,8 @@ def test_edited_candidate_cannot_change_reviewed_choice_or_deferral(tmp_path):
     snapshot = load(root)
     assert not snapshot.errors
     original = effective_answers(snapshot)
-    assert len(original) == 1 and original[0].option.child("delegates").strings("targets") == ["area/delay"]
+    assert len(original) == 1
+    assert original[0].option.child("delegates").strings("targets") == ["area/delay"]
     snapshot.entries["decision/policy"].write("options", [{"id": "five", "sets": {"parameter/hold": {"value": 3}}}])
     assert effective_answers(snapshot) == original
     assert any(item.value == 5 for item in prescriptions(snapshot))
@@ -83,7 +82,6 @@ def test_pending_event_does_not_select_or_defer(tmp_path):
 
 
 def test_inline_answer_without_history_is_refused_instead_of_establishing_policy(tmp_path):
-    """ogy-pl65: Given a raw pick without history, loading refuses assent."""
     root = tmp_path / "entries"
     policy: dict[str, Value] = {"kind": "decision", "id": "policy", "area": "shop", "options": [{"id": "five"}]}
     policy["answer"] = {"chose": "five"}
@@ -97,7 +95,6 @@ def test_inline_answer_without_history_is_refused_instead_of_establishing_policy
 
 @pytest.mark.parametrize("receipt", ["valid", "missing", "changed"])
 def test_plain_load_counts_only_receipt_backed_history(tmp_path, receipt):
-    """ogy-pl65: Given an answer event, only its intact retained review establishes an answer."""
     root = tmp_path / "entries"
     reviewed_shop(root)
     event_path = root / "history/events/approved.yml"
@@ -122,7 +119,6 @@ def test_plain_load_counts_only_receipt_backed_history(tmp_path, receipt):
 
 
 def test_each_revision_uses_its_constitution_for_reviewed_foundations(tmp_path, monkeypatch):
-    """ogy-pl65: Saved selectors and the absent-config default ignore working-copy settings."""
     root = tmp_path / "entries"
     config = tmp_path / "base.yml"
     for identity in ("constitution", "policy"):
@@ -141,7 +137,6 @@ def test_each_revision_uses_its_constitution_for_reviewed_foundations(tmp_path, 
         any_yaml.replace(config, {"format": "ogy-v3", "constitution": f"area/{selector}"})
         revisions[revision] = {path.relative_to(tmp_path).as_posix(): path.read_bytes() for path in tmp_path.rglob("*.yml")}
     revisions["c"] = {path: content for path, content in revisions["b"].items() if path != config.relative_to(tmp_path).as_posix()}
-    # The working copy disagrees with all immutable revisions and must never be consulted.
     any_yaml.replace(config, {"format": "ogy-v3", "constitution": "area/working"})
 
     def open_revision(revision, *, targets, start):
@@ -170,7 +165,8 @@ def test_wholly_superseded_metadata_only_choice_is_no_longer_effective(tmp_path)
     any_yaml.replace(root / "decision/policy.yml", policy)
     first = cast("dict[str, Value]", any_yaml.load_plain((root / "history/events/approved.yml").read_text()))
     before, after = first["before"], first["after"]
-    assert isinstance(before, dict) and isinstance(after, dict)
+    assert isinstance(before, dict)
+    assert isinstance(after, dict)
     before["decision/policy"] = after["decision/policy"] = fingerprint(policy)
     first["receipt"] = build_receipt(
         review_cards(Snapshot(entries={"decision/policy": Record(policy), "parameter/hold": Record(hold)}), ["decision/policy"])
@@ -199,7 +195,8 @@ def test_supersession_preserves_only_surviving_reviewed_meaning(tmp_path, pendin
     any_yaml.replace(root / "decision/policy.yml", policy)
     first = cast("dict[str, Value]", any_yaml.load_plain((root / "history/events/approved.yml").read_text()))
     before, after = first["before"], first["after"]
-    assert isinstance(before, dict) and isinstance(after, dict)
+    assert isinstance(before, dict)
+    assert isinstance(after, dict)
     before["decision/policy"] = after["decision/policy"] = fingerprint(policy)
     first["receipt"] = build_receipt(
         review_cards(Snapshot(entries={"decision/policy": Record(policy), "parameter/hold": Record(hold)}), ["decision/policy"])
@@ -236,7 +233,9 @@ def test_bound_history_fill_uses_reviewed_template_instead_of_live_option(tmp_pa
     reviewed_ref = fingerprint(record_data(validate_entry(policy)))
     first = cast("dict[str, Value]", any_yaml.load_plain((root / "history/events/approved.yml").read_text()))
     before, after, choice = first["before"], first["after"], first["choice"]
-    assert isinstance(before, dict) and isinstance(after, dict) and isinstance(choice, dict)
+    assert isinstance(before, dict)
+    assert isinstance(after, dict)
+    assert isinstance(choice, dict)
     before["decision/policy"] = after["decision/policy"] = reviewed_ref
     choice["fills"] = {"duration": 5}
     first["receipt"] = build_receipt(

@@ -1,5 +1,3 @@
-"""What every verb shares: the options all verbs take, how a verb reads its snapshot, and how its text and exit code leave it."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -26,7 +24,7 @@ if TYPE_CHECKING:
 
 __all__ = ["EarlierError", "Out", "PinnedTarget", "Target", "contain_batch", "execute", "explicit", "load_earlier", "locate"]
 
-FINDINGS = 1  # the verb ran and found something: still an answer; from 2 the call is refused
+FINDINGS = 1
 
 
 @dataclass(frozen=True)
@@ -43,12 +41,10 @@ class PinnedTarget(Target):
 
 
 def explicit(target: Target) -> bool:
-    """Whether the caller named a repository or a revision."""
     return target.repo is not None or target.rev is not None
 
 
 def locate(target: Target, directory: Path | None, default: Path = Path()) -> Path:
-    """The directory a verb reads: as given; over a pinned server read against its repository, held inside it, symlinks resolved."""
     if not isinstance(target, PinnedTarget) or target.repo is None:
         return default if directory is None else directory
     home = target.repo.resolve()
@@ -60,9 +56,6 @@ def locate(target: Target, directory: Path | None, default: Path = Path()) -> Pa
 
 
 def contain_batch(target: Target, directory: Path | None, batch: Path | None) -> Path | None:
-    """A batch file named by an MCP caller, made absolute and held inside the repository (the pinned one, else `repo`, else the
-    directory), symlinks resolved: a relative name is read against that folder, not the server's working directory. The CLI reads
-    it against the working directory as the shell does."""
     if batch is None or verbs.surface() != "mcp":
         return batch
     home = (target.repo or directory or Path()).resolve()
@@ -74,15 +67,12 @@ def contain_batch(target: Target, directory: Path | None, batch: Path | None) ->
 
 
 class EarlierError(Exception):
-    """An earlier snapshot that cannot be compared: `usage` for a revision the caller named wrongly, else `errors` or `detail`."""
-
     def __init__(self, detail: str, *, usage: bool = False, errors: tuple[LoadError, ...] = ()) -> None:
         super().__init__(detail)
         self.detail, self.usage, self.errors = detail, usage, errors
 
 
 def load_earlier(directory: Path, revision: str, repository: Path | None) -> Snapshot:
-    """The same base at `revision`, the one way `show --view diff` and `check --since` read it; `EarlierError` when it cannot be read."""
     try:
         earlier = load(directory, revision=revision, repository=repository)
     except SnapshotUsageError as error:
@@ -105,10 +95,6 @@ def execute(
     hint: str = "",
     clash_notice: bool = True,
 ) -> verbs.Outcome:
-    """Read the snapshot the target names, run `body` on it and answer what it wrote with its exit code.
-
-    A snapshot that cannot be read is a refusal (`unbuilt` follows its message); so is a body that ends with 2 to 4.
-    """
     out = Out()
     try:
         repository = None
@@ -139,7 +125,6 @@ def execute(
 
 
 def answer(out: Out, code: int, hint: str = "") -> verbs.Outcome:
-    """What a verb wrote, as its answer when it ran (exit 0 or 1) and as a refusal from exit 2."""
     if code > FINDINGS:
         raise refusal(code, out.text())
     if code == 0:

@@ -1,5 +1,3 @@
-"""Schema-typed reference traversal for entries, options and sparse patches."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
@@ -28,7 +26,6 @@ class Link:
 
 
 def references(value: str | list[str]) -> Iterator[str]:
-    """Select addresses from explicit diagnostic fields, never from entry text."""
     if isinstance(value, str):
         base, _, part = value.partition("#")
         parts_valid = all(text_matches(piece, "id") for piece in part.split("/")) if "#" in value else True
@@ -73,7 +70,6 @@ def walk(
     path: str = "",
     occurrence: tuple[str | int, ...] = (),
 ) -> Iterator[tuple[str, Link]]:
-    """Extract declared references, preserving each occurrence and its patch role."""
     fields = fields_of(shape)
     for key, form in fields.items():
         value = field_value(record, shape, key)
@@ -116,7 +112,6 @@ def walk(
                     occurrence=(*occurrence, key, identity),
                 )
         elif form in SHAPES:
-            # Evidence keeps resolvable addresses without imposing today's typed constraints.
             yield from walk(
                 record.child(key),
                 form,

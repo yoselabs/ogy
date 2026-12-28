@@ -1,5 +1,3 @@
-"""Explicit storage classification, shared by discovery and publication."""
-
 from __future__ import annotations
 
 import errno
@@ -17,15 +15,14 @@ if TYPE_CHECKING:
 
 
 class MissingRootError(ValueError):
-    """The entry directory is absent or not a directory: the caller named the wrong place, the base is not corrupt."""
+    pass
 
 
 class InspectionError(ValueError):
-    """Storage metadata could not establish presence or genuine absence."""
+    pass
 
 
 def classify_root(root: Path, *, bootstrap: bool) -> bool:
-    """Only a genuinely absent bootstrap root can have no entries."""
     inspected = inspect_path(root)
     if inspected is None and bootstrap:
         return False
@@ -39,7 +36,6 @@ def classify_root(root: Path, *, bootstrap: bool) -> bool:
 
 
 def read_document(path: Path) -> bytes:
-    """Read selected regular targets only; containment is checked before following file links."""
     inspected = inspect_path(path)
     if inspected is not None and stat.S_ISDIR(inspected.st_mode):
         raise IsADirectoryError(errno.EISDIR, "Is a directory", str(path))
@@ -59,7 +55,6 @@ def base_path(root: Path) -> Path:
 
 
 def physical_path(path: Path) -> Path:
-    """Resolve aliases while refusing dangling links instead of treating them as absent."""
     try:
         return path.resolve(strict=True)
     except FileNotFoundError:
@@ -73,7 +68,6 @@ def entry_path(root: Path, address: str) -> Path:
 
 
 def inspect_path(path: Path, *, follow_symlinks: bool = True) -> stat_result | None:
-    """Return metadata or confirmed absence; never conceal an inspection failure."""
     try:
         try:
             return path.stat() if follow_symlinks else path.lstat()
@@ -92,7 +86,6 @@ def inspect_path(path: Path, *, follow_symlinks: bool = True) -> stat_result | N
 
 
 def document_root(path: Path) -> Path:
-    """The directory boundary accepts a base or its reserved document-root spelling."""
     root = path if path.name == "entries" else path / "entries"
     if root.parent.name == "entries":
         message = f"{root}: entries is reserved for document roots; a base cannot be named entries"
@@ -101,7 +94,6 @@ def document_root(path: Path) -> Path:
 
 
 def refuse_legacy(root: Path, exists: Callable[[Path], bool]) -> None:
-    """Fixed metadata probes refuse missing storage without reading speculative content."""
     if exists(root):
         return
     base = root.parent
@@ -124,9 +116,7 @@ def refuse_legacy(root: Path, exists: Callable[[Path], bool]) -> None:
 
 
 def stray_files(root: Path, repository: Path) -> tuple[str, ...]:
-    """Files in a base that are not `base.yml`, an entry or history: a second copy or cache (decision/one-copy-of-the-base)."""
     base = root.parent
-    # A base that is the repository itself shares its top level with the project, so only `entries/` is the base's own.
     top = () if base.resolve() == repository.resolve() else tuple(base.iterdir())
     found = [path for path in top if path.name not in {"base.yml", root.name} and path.suffix != ".md"]
     for path in root.rglob("*"):
@@ -137,7 +127,6 @@ def stray_files(root: Path, repository: Path) -> tuple[str, ...]:
 
 
 def mcp_problem(repository: Path) -> str:
-    """Why `.mcp.json` does not start ogy the pinned way, or empty (decision/project-opens-ready)."""
     path = repository / ".mcp.json"
     if inspect_path(path) is None:
         return "there is no .mcp.json"

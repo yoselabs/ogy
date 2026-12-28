@@ -1,5 +1,3 @@
-"""Ordinary candidate writes preserve history-backed approved meaning."""
-
 from copy import deepcopy
 from typing import cast
 

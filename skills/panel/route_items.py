@@ -30,8 +30,8 @@ from typing import Any
 HERE = pathlib.Path(os.path.normpath(pathlib.Path(__file__).absolute())).parent
 DEFAULT_ROLES = str(HERE / "roles.json")
 TYPE_KEYS = ("type", "kind of part", "class", "cls")
-JSONL_TYPE_KEYS = ("cls", "class", "kind of part", "kind", "type")  # in jsonl, `type` is often a field's data type
-Json = dict[str, Any]  # pyrefly: ignore[explicit-any]  (open JSON: roles.json and the routing say the fields)
+JSONL_TYPE_KEYS = ("cls", "class", "kind of part", "kind", "type")
+Json = dict[str, Any]  # pyrefly: ignore[explicit-any]
 GRILL_FIELDS = ("lens", "move", "finding", "evidence", "risk", "impact", "confidence")
 
 
@@ -145,7 +145,7 @@ def _picks(it: Json, t: str, item_risk: str, reg: Json, only: set[str] | None) -
 def route(items: list[Json], reg: Json, risk: str, only: set[str] | None = None) -> Json:
     levels = reg["settings"]["risk_levels"]
     aliases = {norm(k): norm(v) for k, v in reg.get("aliases", {}).items()}
-    roles = reg["roles"]  # rules run on the full registry; --only filters afterwards
+    roles = reg["roles"]
     out: list[Json] = []
     unmatched: list[Json] = []
     for it in items:
@@ -186,7 +186,6 @@ def cmd_route(a: argparse.Namespace) -> None:
 
 
 def _classify(res: Json, picks: Json, names: set[str], now: str) -> tuple[list[str], list[str], list[str]]:
-    """Fold the classifier picks into the unmatched records; return (log lines, problems, picks `--only` dropped)."""
     only = set(res.get("only") or [])
     bad: list[str] = []
     lines: list[str] = []
@@ -224,12 +223,11 @@ def _classify(res: Json, picks: Json, names: set[str], now: str) -> tuple[list[s
 
 
 def cmd_log(a: argparse.Namespace) -> None:
-    """CLASSIFIER_JSON: {"ID": {"roles": [...], "why": "..."}, ...} from the cheap classifier."""
     res = _load(a.routing)
     reg = load_roles(res.get("registry") or a.roles)
     names = {r["name"] for r in reg["roles"]}
     picks = _load(a.classifier)
-    shown = os.path.expanduser(os.environ.get("PANEL_ROUTING_LOG") or reg["settings"]["routing_log"])  # noqa: PTH111  the reported path keeps the caller's spelling ("./log"), which Path drops
+    shown = os.path.expanduser(os.environ.get("PANEL_ROUTING_LOG") or reg["settings"]["routing_log"])  # noqa: PTH111
     path = pathlib.Path(shown)
     now = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
     lines, bad, dropped = _classify(res, picks, names, now)
@@ -252,7 +250,6 @@ def cmd_log(a: argparse.Namespace) -> None:
 
 
 def _check_external(r: Json, errs: list[str], externals: list[str]) -> None:
-    """An external role names a skill another plugin ships (`plugin:skill`); it is reported, not looked for on disk."""
     n, skill = r.get("name"), str(r.get("skill") or "")
     if EXTERNAL_SKILL.fullmatch(skill):
         externals.append(f"{n}: {skill}")
@@ -307,7 +304,6 @@ def cmd_batches(a: argparse.Namespace) -> None:
 
 
 def _recorded_batch_size(merged: Json, fallback: str) -> int:
-    """Batch size of the registry the routing recorded, else of `fallback`; an unreadable recorded path refuses, writing nothing."""
     path = merged.get("routing")
     try:
         recorded = _load(path).get("registry") if path else None
@@ -321,7 +317,6 @@ def _recorded_batch_size(merged: Json, fallback: str) -> int:
 
 
 def cmd_grill_input(a: argparse.Namespace) -> None:
-    """Write MERGED's rows, keyed by inventory id or a new row's full `new: ...` id, as OUTDIR/input-grill-N.json (batch_size ids each)."""
     merged = _load(a.merged)
     size = _recorded_batch_size(merged, a.roles)
     held = sorted(pathlib.Path(a.outdir).glob("input-grill-*.json"))
@@ -337,7 +332,7 @@ def cmd_grill_input(a: argparse.Namespace) -> None:
     for n, i in enumerate(range(0, len(keys), size), 1):
         path = pathlib.Path(a.outdir) / f"input-grill-{n}.json"
         try:
-            with path.open("x", encoding="utf-8") as f:  # exclusive: a file another run created is never overwritten
+            with path.open("x", encoding="utf-8") as f:
                 json.dump({k: keyed[k] for k in keys[i : i + size]}, f, indent=1)
         except FileExistsError:
             sys.exit(f"refused: {path} already exists; a run uses a folder of its own (earlier files of this call stay: remove them)")

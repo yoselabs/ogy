@@ -1,4 +1,4 @@
-<!-- rendered by `blueprint gate render` sha256=d69da23d85aefdb2: never edit -->
+<!-- rendered by `blueprint gate render` sha256=933ea2d4eccf1843: never edit -->
 # Shell conventions
 
 Stack: shell (sh and bash scripts). Gate: `just check`.
@@ -17,10 +17,10 @@ Both tools pinned in `.config/mise.toml`.
 
 ## Rules
 
-- `set -euo pipefail` on the line after the header comment.
+- `set -euo pipefail` on the line after the shebang. No comments but `shellcheck` directives.
 - A script that must run on after a failure (a probe, a report) keeps `-u` and `pipefail`, excused by an `[[override]]` in
   `.config/blueprint.toml` (`id = "stack.shell.strict-mode"`, `scope` = the script path, a reason, `expires` or
-  `adr`). The old `# strict: no -e` comment still works for now; it is reported with the override to write instead.
+  `adr`).
 - Quote every expansion: `"$var"`, `"$@"`; `rm -rf "${dir:?}"/*` (an empty variable → `rm -rf /*`).
 - A library meant to be sourced: not executable (mode 644), sets no modes.
 - `#!/usr/bin/env bash` for bash; bash 4+ features only if the header says so (macOS ships 3.2).

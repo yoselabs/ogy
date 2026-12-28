@@ -1,5 +1,3 @@
-"""Leaf edits and absences survive reviewed predecessor chains (ogy-xnsw0)."""
-
 import pytest
 from tests.review.test_v3_receipts import shop
 from tests.write.test_v3_switches_chain import answer_choice, patch, seed
@@ -13,7 +11,6 @@ from ogy.storage.snapshot import load
 
 
 def assert_omission(root, surface, target, expected):
-    """The reviewed leaf results, published content and sealed account agree."""
     before = load(root)
     display = review_cards(before, ["decision/policy"])
     branch = display.render().split("  Option omit:")[1].split("  Option ")[0].split("  Question details:")[0]

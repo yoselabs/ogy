@@ -1,5 +1,3 @@
-"""C15 retained receipt codec and historical cross-checks, independent of rendering."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, cast
@@ -22,7 +20,6 @@ type KnownCards = dict[tuple[str, str, tuple[str, ...]], str]
 
 
 def display_fingerprints(display: Record, known: KnownCards | None = None) -> list[str]:
-    """`known` holds the cards one pass has read: many answers retain the same reviewed card."""
     known = {} if known is None else known
     header, result = display.text("header"), list[str]()
     for card in display.records("cards"):
@@ -35,7 +32,6 @@ def display_fingerprints(display: Record, known: KnownCards | None = None) -> li
 
 
 def receipt_meaning(data: dict[str, Value], fingerprints: list[str] | None = None) -> str:
-    """`fingerprints` are `display_fingerprints` of the data's display, where the caller has them already."""
     display = Record(data).child("display")
     cards: list[Value] = [
         {
@@ -51,7 +47,6 @@ def receipt_meaning(data: dict[str, Value], fingerprints: list[str] | None = Non
 
 
 def area_member_lines(members: Record) -> list[str]:
-    """Encode retained option boundaries in the exact fingerprinted display lines."""
     lines = []
     for option, raw in sorted(members.data.items()):
         require(isinstance(raw, dict), "invalid reviewed area membership")
@@ -69,7 +64,6 @@ def area_member_lines(members: Record) -> list[str]:
 
 
 def reviewed_area_members(receipt: Record, decision: str, option: str) -> dict[str, Value]:
-    """Read the selected boundary already computed by the lock-held rendered review."""
     return next(
         card.child("area_members").child(option).data for card in receipt.child("display").records("cards") if card.text("id") == decision
     )

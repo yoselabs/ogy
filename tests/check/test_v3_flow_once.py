@@ -1,5 +1,3 @@
-"""One check owns flow analysis; a later check sees edits (ogy-ry5c)."""
-
 from collections import Counter
 from functools import wraps
 from pathlib import Path

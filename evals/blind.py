@@ -1,10 +1,3 @@
-"""Blind-rename eval runs and split them into scorer groups (OGY eval protocol, step 5).
-
-Usage: python3 -I blind.py RUNS_DIR OUT_DIR SEED
-Runs are files named <arm><n>.md (A1.md, B3.md, ...). Writes OUT_DIR/blind/R<id>.md and OUT_DIR/map.txt, and prints
-the groups: each holds two runs of every arm, shuffled. The first run of each group goes to the agreement scorer.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -18,8 +11,6 @@ if TYPE_CHECKING:
 
 
 def assign(rng: random.Random, runs: list[str], out_dir: Path, text_of: Callable[[str], str]) -> dict[str, str]:
-    """Give each run a three-digit blind name (R123), write its text, from `text_of(run)`, to OUT_DIR/blind/<name>.md and the
-    pairs to OUT_DIR/map.txt. The one place the naming eval's blinding is done: evals/naming/v2/blind.py loads this file for it."""
     if not runs:
         sys.exit("blind: no run files (*.md) to blind; check the runs folder")
     ids = rng.sample(range(100, 1000), len(runs))

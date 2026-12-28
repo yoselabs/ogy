@@ -1,5 +1,3 @@
-"""Render scoped claims from the single full check, without running contracts."""
-
 from __future__ import annotations
 
 import json
@@ -20,7 +18,6 @@ if TYPE_CHECKING:
 
 
 def unbuilt_checks() -> str:
-    """Disclose every agreed but unbuilt check, independently of claim validity."""
     return (
         "not checked: V1a evidence freshness (not built)\n"
         "not checked: V1b selected execution (not built)\n"
@@ -130,7 +127,6 @@ class Readiness:
             lines.append(f"status: {' / '.join(statuses) or 'separate claim'}")
             lines.extend(self.meaning(findings[0].obligation_subject))
             lines.extend(explanation(finding, self.paths) for finding in sorted(findings))
-        # Satisfied entries still disclose their exact meaning and approval.
         grouped = {finding.obligation_subject.split("#")[0] for findings in groups.values() for finding in findings}
         for address in sorted(self.paths):
             if "#" not in address and address in self.snapshot.entries and address not in grouped:

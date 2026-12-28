@@ -1,5 +1,3 @@
-"""Revision reads use the single entries layout without consulting the checkout."""
-
 import os
 from pathlib import Path
 from shutil import copytree
@@ -51,7 +49,8 @@ def test_revision_base_alias_and_diff_ignore_checkout_links(git_repo, monkeypatc
     assert "parameter/hold" in snapshot.entries
     assert run(["show", spelling, "--repo", str(git_repo), "--rev", "HEAD", "--view", "diff", "--against", earlier]) == 0
     output = capsys.readouterr().out
-    assert "# since:" in output and "parameter/hold" in output
+    assert "# since:" in output
+    assert "parameter/hold" in output
 
 
 def test_selected_fifo_is_refused_without_opening(tmp_path, monkeypatch, capsys):
