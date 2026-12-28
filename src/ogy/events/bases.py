@@ -1,5 +1,3 @@
-"""Store independent content at the locked event-writing boundary."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Protocol
@@ -22,8 +20,6 @@ class Events(Protocol):
 
 
 class Snapshot(Protocol):
-    """What the writer reads: the live entries and the retained events (no import of the snapshot module)."""
-
     @property
     def entries(self) -> Mapping[str, Record]: ...
 
@@ -45,7 +41,6 @@ def unbased_follows(snapshot: Snapshot, target: str) -> list[Value]:
 
 
 def event_bases(snapshot: Snapshot, data: dict[str, Value], *, initializes: frozenset[str] = frozenset()) -> dict[str, Value]:
-    """Answers restate bases; authored operation diffs alone update independent content."""
     before = data["before"]
     if not isinstance(before, dict):
         return data
@@ -59,7 +54,6 @@ def event_bases(snapshot: Snapshot, data: dict[str, Value], *, initializes: froz
             bases[target] = base
             follows.extend({"event": key, "target": target} for key in keys)
         elif target in initializes or (effective_answer and unbased_follows(snapshot, target)):
-            # A no-effect answer after unbased history still orders after it; an edge needs a base to carry it.
             value = independent(snapshot, target)
             bases[target] = None if is_missing(value) else value
             follows.extend(unbased_follows(snapshot, target))

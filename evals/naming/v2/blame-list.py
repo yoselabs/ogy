@@ -1,9 +1,3 @@
-"""List the errors the blame pass reads: where both scorers gave K 0, or F 0, or the same item 0.
-
-Usage: python3 -I blame-list.py SCORING_DIR RUNS_DIR
-Prints, per error, `run fact what`, the scorers' notes, and the run's original row (not the rewritten copy).
-"""
-
 import argparse
 import re
 import runpy
@@ -19,7 +13,7 @@ def say(text: str) -> None:
 
 def main(scoring: Path, runs: Path) -> None:
     arm_of = {blind: label for label, blind in (line.split() for line in (scoring / "map.txt").read_text().splitlines())}
-    parse = runpy.run_path(str(HERE / "tally.py"))["parse"]  # the one reader of a scorer's file; -I leaves no sibling to import
+    parse = runpy.run_path(str(HERE / "tally.py"))["parse"]
     marks = {}
     for path in sorted((scoring / "scores").glob("*.md")):
         for run, facts in parse(path).items():

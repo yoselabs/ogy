@@ -1,5 +1,3 @@
-"""A `src` must resolve to a file and symbol (C1c); an answered behaviour claim must name a proof (C7c)."""
-
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -149,7 +147,6 @@ def test_unbuilt_is_a_hint_not_a_blocker(tree):
 
 
 def test_a_write_saves_while_a_dead_src_stands(tree):
-    """The staged reload sits outside the work tree: it must read the candidate's sources, or every write is refused (R1)."""
     (tree / ".git").mkdir()
     root = tree / "kb"
     seeded: Value = {
@@ -158,7 +155,7 @@ def test_a_write_saves_while_a_dead_src_stands(tree):
     }
     first = save_batch(root, read_baseline(root, bootstrap=True), seeded)
     assert first.can_save, [(f.variant, f.text) for f in first.findings]
-    (tree / "src" / "shop.py").unlink()  # the code moved on: the citation is dead now
+    (tree / "src" / "shop.py").unlink()
     more: Value = {
         "members": [{"address": "actor/cook", "create": {"area": "shop", "nature": "human"}}],
         "inspection": {"absent": ["actor/cook"]},

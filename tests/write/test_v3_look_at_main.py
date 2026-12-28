@@ -1,8 +1,3 @@
-"""Before an answer is saved, and when a decision is created, ogy looks at the remote's main (ogy-7himn).
-
-The remote is a bare repository on disk and its main branch is named `trunk`, so no name is assumed.
-"""
-
 from __future__ import annotations
 
 import json
@@ -39,7 +34,6 @@ def git(where: Path, *args: str) -> str:
 
 @pytest.fixture
 def two(tmp_path: Path) -> tuple[Path, Path, Path]:
-    """The shop published to a bare remote, and two clones of it: `mine` and `theirs`, each as its base directory."""
     remote = tmp_path / "remote.git"
     remote.mkdir()
     git(remote, "init", "-q", "--bare", "-b", "trunk")
@@ -64,8 +58,6 @@ def refs(root: Path) -> str:
 
 
 def test_an_answer_main_already_holds_saves_nothing_and_says_who_answered_what(two, capsys):
-    """Given main gained an answer to the same decision, when a person answers, then nothing is saved and ogy shows who
-    answered what and asks to fetch and merge. Only the remote-tracking ref moves: no tag, branch or file."""
     mine, theirs, _ = two
     assert command_answer(theirs, POLICY, "three", said="Three days is enough.") == 0
     publish(theirs)
@@ -122,7 +114,6 @@ def test_an_unmoved_main_is_not_fetched_and_the_answer_saves(two, capsys, monkey
     ],
 )
 def test_without_a_main_to_look_at_ogy_says_so_in_one_line_and_saves(two, tmp_path, capsys, case, why):
-    """Given no network, no remote or no main, when a person answers, then ogy says it could not look and still saves."""
     mine = two[0]
     if case == "unreachable":
         git(mine.parent, "remote", "set-url", "origin", str(tmp_path / "gone.git"))
@@ -233,7 +224,6 @@ def test_a_file_of_answers_saves_none_when_main_holds_one_of_them(two, tmp_path,
 
 
 def test_put_names_a_similar_question_that_only_main_has(two, tmp_path, capsys):
-    """Given main has a similar question, when ogy put creates a decision, then ogy names it."""
     mine, theirs, _ = two
     question = "How long does the shop keep a reserved animal waiting?"
 

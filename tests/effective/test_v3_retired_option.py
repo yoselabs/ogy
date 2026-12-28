@@ -1,5 +1,3 @@
-"""An answered option that nulls an entity is not refused because the unchosen options still patch it (ogy-f2kz4)."""
-
 from tests.review.test_v3_receipts import persist_snapshot
 from tests.v3_records import choose
 

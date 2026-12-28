@@ -1,5 +1,3 @@
-"""Stable variants declared once for every v3 check rule."""
-
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Literal

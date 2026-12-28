@@ -1,5 +1,3 @@
-"""A switch cannot share a target with another effective answer of the same batch (ogy-xeuj6)."""
-
 import pytest
 from tests.review.test_v3_receipts import persist_snapshot
 from tests.v3_records import choose, files

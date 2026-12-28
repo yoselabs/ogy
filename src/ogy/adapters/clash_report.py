@@ -1,5 +1,3 @@
-"""What a settlement did, in plain words: each choice as it now stands and each question it leaves to be asked again."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -32,7 +30,6 @@ def postponed(telling: Telling, key: str) -> bool:
 
 
 def choice_words(before: Telling, after: Telling, record: Record, unseated: list[str], *, same: Sequence[str], follower: str) -> str:
-    """One chosen option as it now stands; empty for a card left without an answer."""
     target, path = record.text("target"), field_path(record)
     option = chosen_option(record)
     holders, value = option.strings("events"), option_value(option)
@@ -55,8 +52,6 @@ def choice_words(before: Telling, after: Telling, record: Record, unseated: list
 
 
 def settled(before: Telling, clash: Clash, after: Telling, closing: str = "") -> list[str]:
-    """What this settlement did: each choice as it now stands, and each question left to be asked again. `closing` says what is
-    left in Git when the settlement was staged; without it the files still need `git add`."""
     history, old = after.snapshot.history, before.snapshot.history
     fresh = {key: event for key, event in history.events.items() if key not in old.events}
     if not fresh:
@@ -75,7 +70,6 @@ def settled(before: Telling, clash: Clash, after: Telling, closing: str = "") ->
         if line := choice_words(before, after, record, unseated, same=repeats, follower=follower):
             lines.append(line)
     chosen = {record.text("target"): chosen_option(record).strings("events") for record in records if field_path(record) == CARD}
-    # A chosen postponement is said above, once: it is not also open.
     waiting = {target for target, holders in chosen.items() if holders and postponed(before, holders[0])}
     cards = {history.events[key].child("choice").text("decision") for key in unseated} | set(chosen)
     reopened = sorted(cards - waiting - {answer.decision for answer in effective_answers(after.snapshot)})
@@ -85,7 +79,6 @@ def settled(before: Telling, clash: Clash, after: Telling, closing: str = "") ->
         said |= set(lost)
         kept = "".join(f" {name}'s answer stays in the history, not counted." for name in dict.fromkeys(map(before.name, lost)))
         lines.append(f'  Open again: "{after.question(card)}"{kept}')
-    # Only what this settlement causes: a card review was asking again before it is not its news.
     lines += changed_under(after, reopened_cards(after.snapshot) - reopened_cards(before.snapshot))
     lines += [
         f"  {before.answered(key)} stays in the history, not counted."
@@ -96,7 +89,6 @@ def settled(before: Telling, clash: Clash, after: Telling, closing: str = "") ->
 
 
 def changed_under(after: Telling, cards: frozenset[str]) -> list[str]:
-    """An answer that still counts but was given before something it rests on changed."""
     lines = []
     for card in sorted(cards):
         held = sorted(answer.id for answer in effective_answers(after.snapshot) if answer.decision == card)

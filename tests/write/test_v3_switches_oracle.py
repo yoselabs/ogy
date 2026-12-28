@@ -1,11 +1,3 @@
-"""An operation-based oracle for switches: replay what happened without the displaced answer (ogy-zl2fy).
-
-The oracle shares no code and no representation with `ogy.review.transitions`. It keeps the real timeline of one target as
-operations (answers and independent edits), then asks what the target would be had the answer chain never happened:
-start from the state before the first answer and replay every independent edit as the change it made. A removed fact is
-the one thing never replayed back (ogy-hsyb3): see `Removed`.
-"""
-
 import copy
 import random
 
@@ -51,7 +43,6 @@ PATHS = [
 
 
 def single_patch(rng: random.Random) -> Tree:
-    """One edit at one node: a value, an empty mapping or a deletion."""
     path = rng.choice(PATHS)
     value: Value = rng.choice([None, None, {}, "x", "y"]) if len(path) < 3 or path[-1] == "says" else rng.choice([None, []])
     if path == ("facts",):
@@ -67,7 +58,6 @@ def single_patch(rng: random.Random) -> Tree:
 
 
 def random_patch(rng: random.Random) -> Tree:
-    """A patch over `says` and `facts.f1/f2`: sets, empty mappings and deletions at every depth."""
     if rng.randrange(10) < 7:
         return single_patch(rng)
     patch: Tree = {}
@@ -93,7 +83,6 @@ def random_patch(rng: random.Random) -> Tree:
 
 
 def merged(tree: Tree | None, patch: Tree | None) -> Tree | None:
-    """Apply a patch; None as a patch removes the whole entry, `area` places the entry and is not content."""
     if patch is None:
         return None
     result = copy.deepcopy(tree) if tree is not None else {}
@@ -111,7 +100,6 @@ def merged(tree: Tree | None, patch: Tree | None) -> Tree | None:
 
 
 def nodes(tree: Tree | None, path: tuple[str, ...] = ()) -> dict[tuple[str, ...], tuple[str, Value]]:
-    """Every node with its state: a present mapping or a value; an absent node has no entry."""
     found: dict[tuple[str, ...], tuple[str, Value]] = {}
     if tree is None:
         return found
@@ -119,15 +107,14 @@ def nodes(tree: Tree | None, path: tuple[str, ...] = ()) -> dict[tuple[str, ...]
         found[()] = ("map", None)
     for key, value in tree.items():
         if isinstance(value, dict):
-            found[(*path, key)] = ("map", None)
+            found[*path, key] = ("map", None)
             found.update(nodes(value, (*path, key)))
         else:
-            found[(*path, key)] = ("val", value)
+            found[*path, key] = ("val", value)
     return found
 
 
 def change(before: Tree | None, after: Tree | None) -> Diff:
-    """What one independent edit did: each node whose state differs, None meaning it became absent."""
     old, new = nodes(before), nodes(after)
     return {path: new.get(path) for path in old.keys() | new.keys() if old.get(path) != new.get(path)}
 
@@ -142,7 +129,6 @@ def holder(tree: Tree, path: tuple[str, ...]) -> Tree:
 
 
 def realize(tree: Tree | None, diff: Diff) -> Tree | None:
-    """Make one recorded change happen on a different base: ancestors are created, deletions drop the subtree."""
     if diff.get(()) is None and () in diff:
         return None
     result: Tree = {} if tree is None else tree
@@ -184,7 +170,6 @@ DEFAULT = "policy"
 
 
 def split(name: str) -> tuple[str, str]:
-    """`option` is on the default decision; `decision:option` names another one."""
     decision, _, option = name.rpartition(":")
     return decision or DEFAULT, option
 
@@ -214,8 +199,6 @@ def seeded(root, start: Tree | None, patches: dict[str, Tree | None]) -> None:
 
 
 def replayed(start: Tree | None, entries: list[tuple], current: dict[str, int], patches: dict[str, Tree | None]) -> Tree | None:
-    """The target had the displaced answers never happened: the start, every independent edit as the change it made,
-    and each decision's latest answer in the order the answers were given."""
     state = merged(None, start) if start is not None else None
     for index, entry in enumerate(entries):
         if entry[0] == "put":
@@ -231,7 +214,6 @@ def facts(tree: Tree | None) -> set[str]:
 
 
 def nulls(patch: Tree | None, name: str) -> bool:
-    """Whether a patch removes the fact by `null`, at it or above it."""
     if patch is None:
         return True
     if "facts" not in patch:
@@ -241,17 +223,13 @@ def nulls(patch: Tree | None, name: str) -> bool:
 
 
 class Removed:
-    """Which facts are out. One a `null` or an edit took stays out. One a decision's change of answer undid comes back when the
-    decision chooses an option that had it."""
-
     def __init__(self) -> None:
         self.dead: set[str] = set()
-        self.undone: dict[str, str] = {}  # fact -> the decision that may bring it back
+        self.undone: dict[str, str] = {}
         self.holders: dict[tuple[str, str], set[str]] = {}
         self.created: set[tuple[str, str]] = set()
 
     def answer(self, decision: str, option: str, patch: Tree | None, before: Tree | None, expected: Tree | None) -> Tree | None:
-        """`expected` from the replay, without what stays out."""
         for name, owner in list(self.undone.items()):
             if owner == decision and option in self.holders.get((decision, name), ()) and not nulls(patch, name):
                 del self.undone[name]
@@ -259,7 +237,6 @@ class Removed:
         if expected is not None and isinstance(found := expected.get("facts"), dict) and found.keys() & out:
             kept = {name: value for name, value in found.items() if name not in out}
             expected = {key: value for key, value in expected.items() if key != "facts"}
-            # An empty mapping stays where one was, or where the option writes one without writing what is out.
             wrote = patch.get("facts") if patch else None
             empty = isinstance(wrote, dict) and all(wrote[name] is None for name in wrote.keys() & out)
             if kept or empty or (before is not None and "facts" in before):
@@ -279,14 +256,13 @@ class Removed:
 def run_ops(
     root, start: Tree | None, patches: dict[str, Tree | None], ops: list[tuple[str, str | Tree]], *, strict: bool = False
 ) -> list[str]:
-    """Play puts and answers through ogy; every expectation comes from the operations alone, never from ogy's output."""
     seeded(root, start, patches)
     patches = {f"{split(name)[0]}:{split(name)[1]}": patch for name, patch in patches.items()}
     patches |= {f"{decision}:omit": {} for decision in {name.rpartition(":")[0] for name in patches}}
     actual = merged(None, start) if start is not None else None
     assert content(root) == actual
     log: list[str] = []
-    entries: list[tuple] = []  # ("put", diff) or ("answer", decision, qualified option)
+    entries: list[tuple] = []
     current: dict[str, int] = {}
     removed = Removed()
     for step, (kind, argument) in enumerate(ops):
@@ -351,19 +327,16 @@ SCRIPTS: dict[str, tuple[Tree | None, dict[str, Tree | None], list[tuple[str, st
         {"o0": {"facts": {"f1": {"reads": []}}}},
         [("put", {"facts": {"f1": {"says": "a"}}}), ("answer", "o0"), ("answer", "omit")],
     ),
-    # An answer adds a field to a fact; an independent edit removes its other field; the answer is withdrawn.
     "fact-emptied-independently": (
         {"facts": {"f1": {"says": "a"}}},
         {"o0": {"facts": {"f1": {"reads": []}}}},
         [("answer", "o0"), ("put", {"facts": {"f1": {"says": None}}}), ("answer", "omit")],
     ),
-    # An answer creates the term's only fact content; an independent edit adds a fact; the answer is withdrawn.
     "answer-created-fact-keeps-independent-fact": (
         {},
         {"o0": {"facts": {"f1": {"reads": []}}}},
         [("answer", "o0"), ("put", {"facts": {"f2": {"says": "b"}}}), ("answer", "omit")],
     ),
-    # An independently deleted mapping stays deleted when the answer is withdrawn.
     "empty-mapping-restored": (
         {"facts": {}},
         {"o0": {"facts": {"f1": {"says": "a"}}}},
@@ -374,7 +347,6 @@ SCRIPTS: dict[str, tuple[Tree | None, dict[str, Tree | None], list[tuple[str, st
         {"o0": {"facts": {"f1": {"reads": []}}}},
         [("answer", "o0"), ("put", {"facts": {"f2": None}}), ("answer", "omit")],
     ),
-    # Retained events that are not the answer's (a removal) still show what was edited independently.
     "independent-removal-event-keeps-emptied-fact": (
         {"facts": {"f2": {"says": "b"}}},
         {"o0": {"facts": {"f1": {"reads": []}}}},
@@ -385,7 +357,6 @@ SCRIPTS: dict[str, tuple[Tree | None, dict[str, Tree | None], list[tuple[str, st
             ("answer", "omit"),
         ],
     ),
-    # A pending answer shows the target between independent edits; it never applies.
     "pending-answer-keeps-independent-entry": (
         None,
         {"o0": {"area": "shop", "facts": {"f1": {"reads": []}}}, "hold": None},
@@ -397,7 +368,6 @@ SCRIPTS: dict[str, tuple[Tree | None, dict[str, Tree | None], list[tuple[str, st
             ("answer", "omit"),
         ],
     ),
-    # The same, with the pending answer choosing an option that has no effects at all.
     "pending-omit-keeps-independent-entry": (
         None,
         {"o0": {"area": "shop", "facts": {"f1": {"reads": []}}}},
@@ -409,7 +379,6 @@ SCRIPTS: dict[str, tuple[Tree | None, dict[str, Tree | None], list[tuple[str, st
             ("answer", "omit"),
         ],
     ),
-    # Two independent edits that undo each other leave no event of their own; the entry must still survive.
     "put-and-revert-keeps-independent-entry": (
         None,
         {"o0": {"area": "shop", "facts": {"f1": {"reads": []}}}},
@@ -420,7 +389,6 @@ SCRIPTS: dict[str, tuple[Tree | None, dict[str, Tree | None], list[tuple[str, st
             ("answer", "omit"),
         ],
     ),
-    # Two decisions on one term; the facts mapping is deleted independently between their answers.
     "two-decisions-independent-delete-a-first": (
         {"facts": {"f2": {"says": "x"}}},
         {"a:o0": {"facts": {"f1": {"says": "a"}}}, "b:o0": {"facts": {"f1": {"reads": []}}}},
@@ -462,7 +430,6 @@ def test_scripted_switches_match_the_replay_oracle(tmp_path, name):
 
 
 def reconstructions(log: list[str]) -> int:
-    """Answers that undid an earlier answer after an accepted independent edit: the cases that exercise reconstruction."""
     count, answered, edited = 0, False, False
     for line in log:
         kind = line.split()[1]
@@ -483,7 +450,6 @@ def test_switches_match_the_replay_oracle(tmp_path, block):
 
 
 def switching(tmp_path, *options: dict[str, Value]):
-    """A shop whose decision/policy offers `options` as a, b, c, with a in force."""
     root = tmp_path / "entries"
     snapshot = shop()
     offered: list[Value] = [{"id": name, "sets": sets} if sets else {"id": name} for name, sets in zip("abc", options, strict=False)]
@@ -497,7 +463,6 @@ CREATES: dict[str, Value] = {CAP: {"area": "shop", "value": 9, "unit": "days"}}
 
 
 def test_what_something_else_removed_is_not_written_back_by_another_decision(tmp_path, capsys):
-    # Given an option writes into an entry, and another decision removed that entry
     root = switching(tmp_path, {}, {"parameter/hold": {"value": 4}})
     snapshot = load(root)
     snapshot.add(Record({"kind": "decision", "id": "drop", "area": "shop", "options": [{"id": "gone", "sets": {"parameter/hold": None}}]}))
@@ -506,11 +471,9 @@ def test_what_something_else_removed_is_not_written_back_by_another_decision(tmp
     assert choose(root, "a").can_save
     assert choose(root, "gone", decision="decision/drop").can_save
     capsys.readouterr()
-    # When the person asks for that option again
     assert run(["show", "decision/policy", str(root), "--view", "impact"]) == 0
     preview = capsys.readouterr().out
     result = choose(root, "b")
-    # Then it is refused, and the preview said so
     assert "cannot be chosen" in preview, preview
     assert not result.can_save
     assert "parameter/hold" not in load(root).entries
@@ -518,7 +481,6 @@ def test_what_something_else_removed_is_not_written_back_by_another_decision(tmp
 
 @pytest.mark.parametrize("moved", [False, True])
 def test_an_edited_created_entry_leaves_whole_and_comes_back_with_the_edit(tmp_path, capsys, moved):
-    # Given b created an entry that was then edited by hand, or moved
     root = switching(tmp_path, {}, CREATES)
     assert choose(root, "b").can_save
     address = CAP
@@ -531,12 +493,10 @@ def test_an_edited_created_entry_leaves_whole_and_comes_back_with_the_edit(tmp_p
         address = "parameter/cap2"
     else:
         edit(root, CAP, "says", "Edited by hand.")
-    # When the person confirms it, changes away and back, twice
     for round_ in range(2):
         for option in ("b", "a"):
             result = choose(root, option)
             assert result.can_save, (round_, option, result.findings)
-        # Then it is out whole, its kept copy holds the edit, and nothing else can take its id
         assert address not in load(root).entries
         capsys.readouterr()
         assert run(["show", address, str(root)]) == 0

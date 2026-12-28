@@ -1,5 +1,3 @@
-"""Inspected operations retain losses through the single durable event writer."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -76,7 +74,6 @@ def retained_targets(source: Snapshot, candidate: Snapshot, members: tuple[Batch
 
 
 def preview_losses(source: Snapshot, candidate: Snapshot, members: tuple[BatchMember, ...]) -> dict[str, Value]:
-    """List the exact displaced values before a withdrawal or conversion is saved; a moved entry is not displaced."""
     moved = move_aliases(candidate.history.stored_events)
     return {
         address: {
@@ -91,15 +88,13 @@ def preview_losses(source: Snapshot, candidate: Snapshot, members: tuple[BatchMe
 
 
 def changed_fields(before: Value, after: Value) -> list[Value]:
-    """Use the prescription owner's field boundaries; untouched prescriptions survive."""
     paths = sorted(changed_values(before, after))
-    return [] if () in paths else [[*path] for path in paths]  # The root path is a whole-entry loss.
+    return [] if () in paths else [[*path] for path in paths]
 
 
 def operation_events(
     source: Snapshot, candidate: Snapshot, members: tuple[BatchMember, ...], *, imported: frozenset[str] = frozenset()
 ) -> dict[str, Value]:
-    """Retain losses, conversions and every independent change to a based target."""
     events: dict[str, Value] = {}
     targets = retained_targets(source, candidate, members)
     possible = [answerable(snapshot) for snapshot in (source, candidate)]
@@ -122,9 +117,9 @@ def operation_events(
             and source.history.events[key].child("after").value(address) == (fingerprint(after_data) if after else None)
             for key in imported
         ):
-            continue  # The imported transition already accounts for this after-image.
+            continue
         if same_literal(before_data, after_data):
-            continue  # Only semantic conversions need a durable account.
+            continue
         fields = changed_fields(before_data, after_data)
         supersedes: list[Value] = [
             {"event": key, "target": address, "fields": fields}

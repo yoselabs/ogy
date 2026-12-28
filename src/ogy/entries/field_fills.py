@@ -1,5 +1,3 @@
-"""Bind typed field fills once for candidate batches and reviewed history."""
-
 from __future__ import annotations
 
 from copy import deepcopy
@@ -38,7 +36,6 @@ def bind_options(entry: Record, supplied: dict[str, Value]) -> tuple[Record, ...
 
 
 def bind_retained_option(option: Record, supplied: dict[str, Value]) -> Record:
-    """Rebind one selected option; fills retained for other alternatives are irrelevant."""
     filled: list[FieldFill] = []
     data = bind_fills(record_data(option), "Option", supplied, set(), filled)
     validate_fills(data, filled)
@@ -50,10 +47,6 @@ def bind_retained_option(option: Record, supplied: dict[str, Value]) -> Record:
 def bind_supplied(
     records: Sequence[dict[str, Value]], shape: str, supplied: dict[str, Value], *, defer_validation: bool = False
 ) -> tuple[BoundFields, ...]:
-    """Bind once, refuse unused names across the group, and validate inherited field types.
-
-    Candidate batches defer type validation until anonymous supplied records have identities.
-    """
     used: set[str] = set()
     bound = []
     for data in records:
@@ -77,7 +70,6 @@ def bind_fills(
     path: str = "entry",
     keys: tuple[str | int, ...] = (),
 ) -> dict[str, Value]:
-    """Bind authored markers once; supplied replacements are complete field values, not new templates."""
     if shape not in SHAPES:
         shape_error(f"{path}: invalid patch target", path)
     fields = fields_of(shape)
@@ -126,7 +118,6 @@ def bind_fills(
 
 
 def validate_fills(data: dict[str, Value], filled: tuple[FieldFill, ...] | list[FieldFill]) -> None:
-    """Validate supplied values at their inherited field types, including deletion null."""
     for fill in filled:
         value: Value = data
         for key in fill.path:

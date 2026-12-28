@@ -1,5 +1,3 @@
-"""Pure R2 comparisons for batch-carried inspection records, without receipt authority."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -19,7 +17,6 @@ if TYPE_CHECKING:
 
 
 def binding_value(snapshot: Snapshot, address: str, path: tuple[str, ...] = (), decision: str = "", option: str = "") -> Value:
-    """Resolve a displayed field through the shared effective view, optionally in one projection."""
     if decision:
         selected = [projected for item, projected in projection_steps(snapshot, projection_sources) if item.choice == (decision, option)]
         if len(selected) != 1:
@@ -84,7 +81,6 @@ def unpack_batch(batch: Value) -> tuple[Value, Inspection]:
 
 
 def check_coverage(snapshot: Snapshot, members: list[Value], inspection: Inspection) -> tuple[Finding, ...]:
-    """Every saving operation needs its own inspected target or absence assertion."""
     findings = []
     targets = {target.address for target in inspection.targets}
     absent = set(inspection.absent)
@@ -110,7 +106,6 @@ def check_coverage(snapshot: Snapshot, members: list[Value], inspection: Inspect
 
 
 def check_inspection(snapshot: Snapshot, inspection: Inspection) -> tuple[Finding, ...]:
-    """Identify every stale target, absence and displayed field against the live baseline."""
     findings = []
     for index, target in enumerate(inspection.targets):
         entry = snapshot.subjects.get(target.address)

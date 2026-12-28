@@ -1,5 +1,3 @@
-"""The files of a base read through the document store (bead ogy-a8g9t.1): with the cache off, on, hurt or shared, the same base."""
-
 import asyncio
 import json
 import random
@@ -39,7 +37,6 @@ def pond(tmp_path: Path) -> Path:
 
 
 def state(snapshot):
-    """Everything a load makes of the files."""
     return (
         {address: record_data(entry) for address, entry in snapshot.entries.items()},
         sorted((error.subject, error.text, error.field_path) for error in snapshot.errors),
@@ -67,7 +64,7 @@ def change(root: Path, address: str, operation: str, fields) -> bool:
     )
     try:
         return save_batch(root, baseline, {"members": [member], "inspection": inspection}).can_save
-    except ValueError:  # the step before left the base in a state ogy writes nothing to
+    except ValueError:
         return False
 
 
@@ -84,11 +81,9 @@ def restore(root: Path, files: dict[Path, bytes]) -> None:
 
 
 class History:
-    """A seeded sequence of the things that happen to a base; `step` does one and names it."""
-
     def __init__(self, root: Path, seed: int, monkeypatch):
         self.root, self.monkeypatch = root, monkeypatch
-        self.random = random.Random(seed)  # noqa: S311 - reproducible test data
+        self.random = random.Random(seed)  # noqa: S311
         self.earlier = [contents(root)]
         self.count = 0
         self.saved: set[str] = set()
@@ -103,7 +98,6 @@ class History:
         self.earlier.append(contents(self.root))
 
     def term(self) -> str | None:
-        """A term made here, when the base still reads and holds one."""
         found = sorted(load(self.root).entries.keys() & {f"term/{path.stem}" for path in self.root.glob("term/made-*.yml")})
         return self.random.choice(found) if found else None
 
@@ -155,12 +149,10 @@ KINDS_OF_STEP = ("create", "patch", "withdraw", "answer", "hand_edit", "broken",
 
 @pytest.mark.parametrize("seed", [1, 2])
 def test_cached_and_uncached_loads_agree_after_every_step(seed, tmp_path, monkeypatch):
-    """Given a random history, after every step no cache, a new one and one kept throughout and shared by two folders load the same."""
     root, kept = pond(tmp_path), tmp_path / "kept"
     history = History(root, seed, monkeypatch)
     damage = [*KINDS_OF_STEP, *history.random.choices(KINDS_OF_STEP, k=2)]
     history.random.shuffle(damage)
-    # ogy's own writes come first, while the base still reads.
     steps = ["create", "patch", "create", "withdraw", "answer", *damage]
     previous = contents(root)
     other = copytree(root, tmp_path / "other" / "entries")
@@ -180,7 +172,6 @@ def test_cached_and_uncached_loads_agree_after_every_step(seed, tmp_path, monkey
 
 
 def test_every_commit_reads_the_same_with_and_without_the_cache(tmp_path, monkeypatch):
-    """Given the steps committed one by one, `--rev` of each commit loads the same with the cache off, filling and filled."""
     init_repo(tmp_path)
     root, cache = copytree(POND, tmp_path / "entries"), tmp_path.parent / f"{tmp_path.name}-cache"
     history = History(root, 3, monkeypatch)
@@ -221,7 +212,6 @@ def shown(monkeypatch, capsys, root: Path, mode: str = "on") -> tuple[int, str, 
 
 @pytest.fixture
 def cached(tmp_path, monkeypatch, capsys):
-    """A base, its own cache filled by one run, and what a run without any cache prints."""
     root, home = pond(tmp_path), tmp_path / "cache"
     monkeypatch.setenv("OGY_CACHE_HOME", str(home))
     plain = shown(monkeypatch, capsys, root, "off")
@@ -433,7 +423,6 @@ def load_in_a_process(root: str, results) -> None:
 
 def test_two_processes_on_an_empty_cache_both_read_right(tmp_path, monkeypatch):
     root, home = pond(tmp_path), tmp_path / "cache"
-    # A marked base: readers share its lock.
     (root.parent / "base.yml").write_text("format: ogy-v3\nconstitution: area/shop\n")
     expected = loaded(monkeypatch, "off", home, root)
     monkeypatch.setenv("OGY_CACHE", "verify")

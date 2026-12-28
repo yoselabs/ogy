@@ -1,5 +1,3 @@
-"""Strict versioned publication evidence and its durable lifetime."""
-
 from __future__ import annotations
 
 import re
@@ -16,7 +14,7 @@ lazy from ogy.entries.model import Value
 
 
 class ReloadRefusedError(ValueError):
-    """The real reader could not reconstruct the validated candidate."""
+    pass
 
 
 @dataclass(frozen=True)
@@ -55,7 +53,6 @@ def encode(record: UndoRecord) -> bytes:
         "witnesses": {str(path): {"dev": dev, "ino": ino} for path, (dev, ino) in sorted(record.witnesses.items())},
         "directories": [str(path) for path in sorted(record.directories)],
     }
-    # A sequence makes old readers refuse before their permissive child("before") lookup.
     return any_yaml.dump(["ogy-publication-undo", 1, body]).encode("utf-8")
 
 

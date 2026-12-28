@@ -1,13 +1,4 @@
 #!/usr/bin/env python3
-"""Check a panel report against grilled.json: `merge_panel.py check-report grilled.json panel-report.md`.
-
-A parse-and-compare. The report is parsed into a structure (the Synthesis counts as integers; each table as rows of cells; each
-position cell as (lens, move) pairs; each new row as (label, lens, move, verdict)), the expected structure is derived from grilled.json,
-and the two are compared in `check`. A row or cell that does not parse is an error, never skipped. Free prose (evidence, reasons,
-recommendations, the question) and the Roles, Routing and Validation lines are not parsed and not judged: that is the reader's to check.
-
-Prints JSON `{"checked": {...}, "errors": [...]}` and exits 1 on any error. `merge_panel.py` loads this file by path.
-"""
 
 import json
 import pathlib
@@ -20,8 +11,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 Json = dict[str, Any]  # pyrefly: ignore[explicit-any]
-Pair = tuple[str, str]  # (lens, move)
-Rows = list[tuple[str, list[str]]]  # (item id, cells)
+Pair = tuple[str, str]
+Rows = list[tuple[str, list[str]]]
 
 HEADS = {
     "Strong": "strong",
@@ -31,7 +22,7 @@ HEADS = {
     "New items": "new",
 }
 WIDTH = {"strong": 4, "differ": 3, "decisions": 5, "single": 4}
-HEADER = {  # the first word of each header cell
+HEADER = {
     "strong": ("item", "move", "lenses", "strongest"),
     "differ": ("item", "moves", "the"),
     "decisions": ("item", "the", "position", "position", "recommendation"),
@@ -40,12 +31,11 @@ HEADER = {  # the first word of each header cell
 LABELS = ("splits", "strong", "new rows")
 CLAIM = re.compile(r"(splits|strong|new rows) (\d+) of (\d+)(?: [A-Za-z].*)?")
 MOVED = re.compile(r"moves changed (\d+)(?: [A-Za-z].*)?")
-QUOTE = re.compile(r'(?: "[^"]*")?')  # what may stand between a new row's item and its tuple
+QUOTE = re.compile(r'(?: "[^"]*")?')
 NEW_TUPLE = re.compile(r"\(([^(),;]+),\s*([^(),;]+);\s*([a-z]+)\s*\)")
 
 
 def parse(text: str, errors: list[str]) -> tuple[list[str], dict[str, list[str]]]:
-    """The Synthesis lines, and the lines under each named section (a header's own remainder first)."""
     synthesis: list[str] = []
     found: dict[str, list[str]] = {}
     current = ""
@@ -70,7 +60,6 @@ def parse(text: str, errors: list[str]) -> tuple[list[str], dict[str, list[str]]
 
 
 def table(name: str, lines: list[str], errors: list[str]) -> Rows:
-    """The rows of a section's table: a header row, a divider, then data rows of the right width, every cell filled. Else an error."""
     rows: Rows = []
     framed = [ln for ln in lines if ln]
     if len(framed) == 1 and not framed[0].startswith("|"):
@@ -95,7 +84,6 @@ def table(name: str, lines: list[str], errors: list[str]) -> Rows:
 
 
 def claims(synthesis: list[str], errors: list[str]) -> dict[str, tuple[int, int]]:
-    """The counts the Synthesis line states, once each; a clause that opens with a count word but does not parse is an error."""
     if len(synthesis) != 1:
         errors.append(f"report needs one Synthesis line, has {len(synthesis)}")
     clauses = [c.strip() for line in synthesis for c in re.split(r";|:|, ", line)]
@@ -118,8 +106,6 @@ def claims(synthesis: list[str], errors: list[str]) -> dict[str, tuple[int, int]
 
 
 class Vocab:
-    """The lens names and moves grilled.json uses; a position cell is read for these and nothing else."""
-
     def __init__(self, items: list[Json], new: list[Json]) -> None:
         rows = [r for it in items for r in it["rows"]] + new
         self.lenses: list[str] = sorted({r["lens"] for r in rows}, key=len, reverse=True)
@@ -131,8 +117,6 @@ class Vocab:
         self.move = re.compile(move_alt)
 
     def reads(self, rows: list[Json], *cells: str) -> bool:
-        """True when the cells hold exactly the rows' (lens, move) positions. Each cell starts with a position; each position ends at
-        a colon or the cell's end, after an optional `(direction)` that must be the row's own. Then comes prose."""
         got: list[tuple[str, str, str | None]] = []
         for cell in cells:
             found = list(self.pair.finditer(cell))
@@ -226,7 +210,6 @@ def _expected_single(items: dict[str, Json]) -> Counter[tuple[str, str, str]]:
 
 
 def _single(rows: Rows, items: dict[str, Json], voc: Vocab, errors: list[str]) -> None:
-    """One row per lens: the item, one lens name, and `move` or `move (direction)`; compared with grilled.json's single and open rows."""
     got: Counter[tuple[str, str, str]] = Counter()
     move = re.compile(rf"({voc.move.pattern})(?: \(([\w-]+)\))?")
     for item, cells in rows:
@@ -237,14 +220,13 @@ def _single(rows: Rows, items: dict[str, Json], voc: Vocab, errors: list[str]) -
         elif row is not None and m.group(2) and row.get("direction") not in (None, m.group(2)):
             errors.append(f"Single and open row {item} gives {cells[1]} the direction `{m.group(2)}`, grilled.json has another")
         else:
-            got[(item, cells[1], m.group(1))] += 1
+            got[item, cells[1], m.group(1)] += 1
     want = _expected_single(items)
     errors += [f"Single and open lacks {k[0]}: {k[1]} {k[2]}" for k in sorted((want - got).elements())]
     errors += [f"Single and open lists {k[0]}: {k[1]} {k[2]}, which grilled.json does not have" for k in sorted((got - want).elements())]
 
 
 def _new(lines: list[str], new: list[Json], errors: list[str]) -> int:
-    """Each new row has one line: `new: <item> (lens, move; verdict)`; returns how many carry their own lens, move and verdict."""
     said_none = any(ln.strip(". ").lower() == "none" for ln in lines)
     pool = [re.sub(r"^[-*] *", "", ln) for ln in lines if ln and ln.strip(". ").lower() != "none"]
     if said_none and pool:
@@ -293,7 +275,6 @@ def _malformed(grilled: Json) -> list[str]:
 
 
 def _stated(line: str, labels: tuple[str, ...], *, after: bool) -> dict[str, int | None]:
-    """Each label's count on a summary line: `label N` (Plain) or `N label` (Grilling); None when it is missing, repeated or malformed."""
     end = r"(?!\w|[\s.,]\d)"
     out: dict[str, int | None] = {}
     for label in labels:
@@ -305,7 +286,6 @@ def _stated(line: str, labels: tuple[str, ...], *, after: bool) -> dict[str, int
 
 
 def summaries(grilled: Json, text: str, errors: list[str]) -> None:
-    """The Plain and Grilling lines state counts; each must equal what grilled.json gives (the prose around them is not read)."""
     items = [it for it in grilled["items"] if it["id"] != "_new"]
     new = next((it["new"] for it in grilled["items"] if it["id"] == "_new"), [])
     rows = [r for it in items for r in it["rows"]] + new
@@ -333,7 +313,6 @@ def summaries(grilled: Json, text: str, errors: list[str]) -> None:
 
 
 def _agreed_lines(text: str) -> list[str]:
-    """The Agreed without strong label's own line and the item lines after it, up to the next `Label:` line."""
     out: list[str] = []
     for ln in text.splitlines():
         if out and re.match(r"(Fallen|New items|Pressure|Not checked|Open|Hand-off):", ln):
@@ -344,7 +323,6 @@ def _agreed_lines(text: str) -> list[str]:
 
 
 def _stay_moves(items: dict[str, Json], text: str, errors: list[str]) -> None:
-    """A non-strong stay with different moves has one place: an Agreed without strong line naming each lens's move."""
     lines = _agreed_lines(text)
     for i, it in sorted(items.items()):
         rows = judged(it)

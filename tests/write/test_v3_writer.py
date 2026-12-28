@@ -1,5 +1,3 @@
-"""Atomic candidate storage through the shared batch validator (ogy-108i)."""
-
 from concurrent.futures import ThreadPoolExecutor
 from copy import copy, deepcopy
 from dataclasses import replace
@@ -60,13 +58,16 @@ def test_save_reloads_partial_facts_and_stale_inspection_refuses_whole_batch(tmp
     batch = creates()
     original = deepcopy(batch)
     result = save_batch(root, read_baseline(root, bootstrap=True), batch)
-    assert result.can_save and batch == original
+    assert result.can_save
+    assert batch == original
     inspected = read_baseline(root)
-    assert not inspected.snapshot.errors and inspected.snapshot.entries["parameter/duration"].value("value") == 5
+    assert not inspected.snapshot.errors
+    assert inspected.snapshot.entries["parameter/duration"].value("value") == 5
     assert save_batch(root, inspected, edit(inspected.snapshot, 3)).can_save
     before = contents(tmp_path)
     stale = save_batch(root, inspected, edit(inspected.snapshot, 2))
-    assert stale.snapshot is None and any(f.check == "R2" for f in stale.findings)
+    assert stale.snapshot is None
+    assert any(f.check == "R2" for f in stale.findings)
     assert contents(tmp_path) == before
     assert load(root).entries["parameter/duration"].value("value") == 3
 
@@ -96,19 +97,20 @@ def test_validation_refusal_leaves_original_bytes(tmp_path, bad):
         )
     before = contents(tmp_path)
     result = save_batch(root, snapshot, batch)
-    assert result.snapshot is None and any(f.check == ("R1" if bad == "shape" else "R3") for f in result.findings)
+    assert result.snapshot is None
+    assert any(f.check == ("R1" if bad == "shape" else "R3") for f in result.findings)
     assert contents(tmp_path) == before
 
 
 @pytest.mark.parametrize("origin", ["batch", "save-validation", "option", "nested"])
 def test_writer_refuses_preview_snapshots_structurally(tmp_path, origin):
-    """ogy-fmjr: replacing or projecting a preview cannot turn it into a writable baseline."""
     candidate = preview_batch(Snapshot(), creates(), preview_only=origin != "save-validation").snapshot
     assert candidate is not None
     if origin in {"option", "nested"}:
         candidate = option_snapshot(Snapshot() if origin == "option" else candidate, Record({"sets": {}}))
     result = save_batch(tmp_path / "entries", cast("StorageBaseline", replace(candidate)), creates())
-    assert result.snapshot is None and any("preview" in f.text for f in result.findings)
+    assert result.snapshot is None
+    assert any("preview" in f.text for f in result.findings)
     assert not (tmp_path / "entries").exists()
 
 
@@ -129,9 +131,9 @@ def test_reader_literals_survive_save_and_reload(tmp_path, literal):
 
 @pytest.mark.parametrize("value", ["x\x85y", ["x\x85y"]])
 def test_writer_preserves_next_line_values(tmp_path, value):
-    """shelf-akdx: any-yaml 0.2.1 preserves U+0085 through the real reader."""
     batch = creates()
-    assert isinstance(batch, dict) and isinstance(batch["members"], list)
+    assert isinstance(batch, dict)
+    assert isinstance(batch["members"], list)
     batch["members"].append({"address": "parameter/preserved", "create": {"area": "work", "value": value}})
     assert isinstance(batch["inspection"], dict)
     batch["inspection"]["absent"] = ["area/work", "parameter/duration", "parameter/preserved"]
@@ -142,9 +144,10 @@ def test_writer_preserves_next_line_values(tmp_path, value):
 
 
 def test_writer_preserves_next_line_in_nested_option_list(tmp_path):
-    """shelf-akdx: preserve a list nested inside an option's prescription."""
     batch = creates()
-    assert isinstance(batch, dict) and isinstance(batch["members"], list) and isinstance(batch["inspection"], dict)
+    assert isinstance(batch, dict)
+    assert isinstance(batch["members"], list)
+    assert isinstance(batch["inspection"], dict)
     options: Value = [{"id": "keep", "sets": {"parameter/duration": {"value": ["a\x85b"]}}}]
     batch["members"].append({"address": "decision/policy", "create": {"area": "work", "options": options}})
     batch["inspection"]["absent"] = ["area/work", "parameter/duration", "decision/policy"]
@@ -155,7 +158,6 @@ def test_writer_preserves_next_line_in_nested_option_list(tmp_path):
 
 
 def test_unrelated_edit_preserves_existing_next_line_value(tmp_path):
-    """shelf-akdx: an existing U+0085 value does not make unrelated edits unsaveable."""
     root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     any_yaml.replace(root / "parameter/preserved.yml", {"kind": "parameter", "id": "preserved", "area": "work", "value": "a\x85b"})
@@ -171,9 +173,11 @@ def test_revised_t1_saves_and_reloads_with_the_same_handling_holes(tmp_path):
     envelope: Value = {"members": batch, "inspection": {"absent": [m["address"] for m in batch if isinstance(m, dict)]}}
     expected = preview_batch(Snapshot(), envelope)
     result = save_batch(tmp_path / "entries", read_baseline(tmp_path / "entries", bootstrap=True), envelope)
-    assert result.can_save and expected.snapshot is not None
+    assert result.can_save
+    assert expected.snapshot is not None
     reloaded = load(tmp_path / "entries")
-    assert not reloaded.errors and len(reloaded.entries) == 38
+    assert not reloaded.errors
+    assert len(reloaded.entries) == 38
     assert same_literal(
         {a: record_data(e) for a, e in expected.snapshot.entries.items()}, {a: record_data(e) for a, e in reloaded.entries.items()}
     )
@@ -192,7 +196,8 @@ def test_lock_contention_refuses_without_touching_the_base(tmp_path):
     before = contents(tmp_path)
     with ProcessLock.acquire_exclusive(lock_path(root)):
         result = save_batch(root, snapshot, edit(snapshot.snapshot, 3))
-    assert result.snapshot is None and any("writer holds" in f.text for f in result.findings)
+    assert result.snapshot is None
+    assert any("writer holds" in f.text for f in result.findings)
     assert contents(tmp_path) == before
 
 
@@ -217,12 +222,14 @@ def test_concurrent_writers_leave_one_complete_candidate(tmp_path, monkeypatch):
         try:
             assert publishing.wait(10)
             second = pool.submit(save_batch, root, snapshot, edit(snapshot.snapshot, 2)).result(timeout=10)
-            assert second.snapshot is None and any("writer holds" in f.text for f in second.findings)
+            assert second.snapshot is None
+            assert any("writer holds" in f.text for f in second.findings)
         finally:
             release.set()
         assert first.result(timeout=10).can_save
     reloaded = load(root)
-    assert not reloaded.errors and reloaded.entries["parameter/duration"].value("value") == 3
+    assert not reloaded.errors
+    assert reloaded.entries["parameter/duration"].value("value") == 3
     assert not save_batch(root, snapshot, edit(snapshot.snapshot, 2)).can_save
 
 
@@ -238,7 +245,9 @@ def test_each_publication_failure_rolls_back_exact_bytes_and_new_files(tmp_path,
     path.chmod(0o640)
     snapshot = read_baseline(root)
     batch = edit(snapshot.snapshot, 3)
-    assert isinstance(batch, dict) and isinstance(batch["members"], list) and isinstance(batch["inspection"], dict)
+    assert isinstance(batch, dict)
+    assert isinstance(batch["members"], list)
+    assert isinstance(batch["inspection"], dict)
     batch["members"].append({"address": "term/new", "create": {"area": "work", "says": "New."}})
     batch["inspection"]["absent"] = ["term/new"]
     before = contents(tmp_path)
@@ -267,7 +276,8 @@ def test_each_publication_failure_rolls_back_exact_bytes_and_new_files(tmp_path,
     assert contents(tmp_path) == before
     assert {p for p in tmp_path.rglob("*") if p.is_dir()} == directories
     reloaded = load(root)
-    assert not reloaded.errors and reloaded.entries["parameter/duration"].value("value") == 5
+    assert not reloaded.errors
+    assert reloaded.entries["parameter/duration"].value("value") == 5
     assert save_batch(root, snapshot, batch).can_save
 
 
@@ -293,7 +303,8 @@ def test_bootstrap_publication_failure_restores_absence(tmp_path, monkeypatch, s
         patch.setattr(publication, "atomic_replace_bytes", fail)
         with pytest.raises(OSError, match="injected"):
             save_batch(root, read_baseline(root, bootstrap=True), creates())
-    assert not root.exists() and (not (tmp_path / "base.yml").exists())
+    assert not root.exists()
+    assert not (tmp_path / "base.yml").exists()
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
 
 
@@ -304,7 +315,8 @@ def test_put_saves_only_inspected_batches_and_preview_stays_read_only(tmp_path, 
     before = contents(tmp_path)
     assert run(["put", str(root), "--file", str(path), "--preview"]) == 0
     assert "preview valid; no files saved" in capsys.readouterr().out
-    assert contents(tmp_path) == before and (not root.exists())
+    assert contents(tmp_path) == before
+    assert not root.exists()
     assert run(["put", str(root), "--file", str(path)]) == 0
     assert "candidate saved atomically" in capsys.readouterr().out
     assert load(root).entries["parameter/duration"].value("value") == 5
@@ -352,10 +364,12 @@ def test_failure_after_publishing_a_reviewed_withdrawal_restores_the_base(tmp_pa
         patch.setattr(Path, "unlink", fail)
         with pytest.raises(OSError, match="injected"):
             save_batch(root, snapshot, batch)
-    assert contents(tmp_path) == before and (not load(root).errors)
+    assert contents(tmp_path) == before
+    assert not load(root).errors
     assert save_batch(root, snapshot, batch).can_save
     loaded = load(root)
-    assert not loaded.errors and "parameter/duration" not in loaded.entries
+    assert not loaded.errors
+    assert "parameter/duration" not in loaded.entries
     assert "duration" in loaded.reserved_ids
     old = record_data(snapshot.snapshot.entries["parameter/duration"])
     assert loaded.history.resolve("parameter/duration", fingerprint(old), loaded.entries) == old
@@ -378,10 +392,12 @@ def test_preview_and_save_preserve_inspected_answers(tmp_path):
     source.snapshot.answers = reviewed_history(source.snapshot)
     batch = edit(source.snapshot, 2)
     preview = preview_batch(source.snapshot, batch)
-    assert preview.snapshot is None and any(f.check == "R3" for f in preview.findings)
+    assert preview.snapshot is None
+    assert any(f.check == "R3" for f in preview.findings)
     before = contents(tmp_path)
     saved = save_batch(root, source, batch)
-    assert saved.snapshot is None and saved.findings == preview.findings
+    assert saved.snapshot is None
+    assert saved.findings == preview.findings
     assert contents(tmp_path) == before
 
 
@@ -393,25 +409,28 @@ def test_preview_and_save_preserve_approval_claims(tmp_path):
     batch = edit(source.snapshot, 2)
     preview = preview_batch(source.snapshot, batch)
     saved = save_batch(root, source, batch)
-    assert preview.can_save and saved.can_save
+    assert preview.can_save
+    assert saved.can_save
     assert any(f.check == "C10a" for f in preview.findings)
     assert saved.findings == preview.findings
-    assert saved.snapshot is not None and saved.snapshot.approval_claims == source.snapshot.approval_claims
+    assert saved.snapshot is not None
+    assert saved.snapshot.approval_claims == source.snapshot.approval_claims
 
 
 @pytest.mark.parametrize("explicit", [False, True])
 def test_serialized_direct_fill_refuses_without_publishing(tmp_path, *, explicit):
-    """ogy-ul5v must not become a successful persistence of unreadable storage."""
     root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     source = read_baseline(root)
     step: Value = {"does": {"fill": "job"}, **({"id": "work"} if explicit else {})}
     batch: Value = {"members": [{"address": "flow/f", "create": {"area": "work", "steps": [step]}}], "inspection": {"absent": ["flow/f"]}}
     preview = preview_batch(source.snapshot, batch)
-    assert not preview.can_save and any(f.check == "R1" for f in preview.findings)
+    assert not preview.can_save
+    assert any(f.check == "R1" for f in preview.findings)
     before = contents(tmp_path)
     result = save_batch(root, source, batch)
-    assert result.snapshot is None and any(f.check == "R1" for f in result.findings)
+    assert result.snapshot is None
+    assert any(f.check == "R1" for f in result.findings)
     assert result.findings == preview.findings
     assert contents(tmp_path) == before
 
@@ -480,7 +499,8 @@ def test_locked_reread_keeps_integrity_errors_with_effective_answers(tmp_path):
     }
     before = contents(tmp_path)
     saved = save_batch(root, source, batch)
-    assert saved.snapshot is None and any(f.check == "R1" for f in saved.findings)
+    assert saved.snapshot is None
+    assert any(f.check == "R1" for f in saved.findings)
     assert contents(tmp_path) == before
 
 
@@ -518,7 +538,8 @@ def test_allocation_changes_refuse_but_unrelated_edits_pass(tmp_path, change):
     before = contents(tmp_path)
     saved = save_batch(root, source, batch)
     if change == "collision":
-        assert saved.snapshot is None and any(f.check == "R2" for f in saved.findings)
+        assert saved.snapshot is None
+        assert any(f.check == "R2" for f in saved.findings)
         assert contents(tmp_path) == before
     else:
         assert saved.snapshot is not None
@@ -568,7 +589,8 @@ def test_unrebuildable_reviewed_prescriptions_are_refused_explicitly(tmp_path):
     assert preview_batch(baseline.snapshot, batch).can_save
     before = contents(tmp_path)
     result = save_batch(root, baseline, batch)
-    assert result.snapshot is None and any("reviewed prescriptions" in f.text for f in result.findings)
+    assert result.snapshot is None
+    assert any("reviewed prescriptions" in f.text for f in result.findings)
     assert contents(tmp_path) == before
 
 
@@ -581,7 +603,8 @@ def test_pending_reviewed_answers_cannot_be_silently_lost_on_save(tmp_path):
     assert preview_batch(baseline.snapshot, batch).can_save
     before = contents(tmp_path)
     saved = save_batch(root, baseline, batch)
-    assert saved.snapshot is None and any("reviewed answer history" in f.text for f in saved.findings)
+    assert saved.snapshot is None
+    assert any("reviewed answer history" in f.text for f in saved.findings)
     assert contents(tmp_path) == before
 
 
@@ -602,7 +625,6 @@ def test_retired_identity_reservations_roundtrip_in_durable_events(tmp_path):
 
 @pytest.mark.parametrize("scenario", ["empty", "bootstrap", "anonymous", "inline", "reviewed-literals", "claims", "literals", "t1"])
 def test_saveable_candidates_round_trip_through_the_real_reader(tmp_path, scenario):
-    """Shared invariant: meanings, reviewed prescriptions, identities and complete findings match preview."""
     root = tmp_path / "store" / "entries"
     if scenario in {"anonymous", "inline", "reviewed-literals", "claims"}:
         assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
@@ -651,13 +673,16 @@ def test_saveable_candidates_round_trip_through_the_real_reader(tmp_path, scenar
         assert isinstance(members, list)
         batch = {"members": members, "inspection": {"absent": [member["address"] for member in members if isinstance(member, dict)]}}
     expected = preview_batch(baseline.snapshot, batch)
-    assert expected.can_save and expected.snapshot is not None
+    assert expected.can_save
+    assert expected.snapshot is not None
     batch = carry_ids(batch, expected)
     result = save_batch(root, baseline, batch)
-    assert result.can_save and result.snapshot is not None
+    assert result.can_save
+    assert result.snapshot is not None
     decoded = read_baseline(root).snapshot
     decoded.approval_claims = baseline.snapshot.approval_claims
-    assert not decoded.errors and base_path(root).is_file()
+    assert not decoded.errors
+    assert base_path(root).is_file()
     assert same_projection(expected.snapshot, decoded)
     assert same_literal(
         [{"answer": p.answer, "target": p.target, "path": list(p.path), "value": p.value} for p in prescriptions(expected.snapshot)],

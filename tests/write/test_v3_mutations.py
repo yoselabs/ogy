@@ -1,5 +1,3 @@
-"""Moves and durable losses through ordinary inspected put batches (ogy-112p)."""
-
 from pathlib import Path
 from typing import cast
 
@@ -82,7 +80,8 @@ def test_mixed_batch_move_refusal_names_the_responsible_member(tmp_path, reverse
     original = contents(root)
     preview = preview_batch(baseline.snapshot, batch)
     saved = save_batch(root, baseline, batch)
-    assert not preview.can_save and preview.findings == saved.findings
+    assert not preview.can_save
+    assert preview.findings == saved.findings
     finding = next(f for f in preview.findings if "move" in f.text and "projection" in f.text)
     assert finding.subject == "parameter/duration"
     assert finding.occurrence == ("batch", 1 if reverse else 0, "area")
@@ -133,7 +132,8 @@ def test_preview_and_save_both_refuse_option_reuse_of_a_prospectively_retired_fa
     original = contents(root)
     preview = preview_batch(baseline.snapshot, batch)
     saved = save_batch(root, baseline, batch)
-    assert preview.snapshot is None and saved.snapshot is None
+    assert preview.snapshot is None
+    assert saved.snapshot is None
     assert preview.findings == saved.findings
     assert any(
         f.subject.startswith("decision/policy#options/restore") and "term/animal#facts/old" in f.subject and "removed" in f.text
@@ -175,7 +175,8 @@ def test_malformed_event_imports_are_structured_refusals(tmp_path, bad):
     seed(root)
     original = contents(root)
     result = save_batch(root, read_baseline(root), {"members": [], "inspection": {}}, events=bad)
-    assert not result.can_save and any("mappings" in f.text for f in result.findings)
+    assert not result.can_save
+    assert any("mappings" in f.text for f in result.findings)
     assert contents(root) == original
 
 
@@ -219,7 +220,8 @@ def test_publication_inspection_failure_refuses_before_withdrawal_and_preserves_
         patch.setattr(writer, "publish", publishing)
         patch.setattr(writer, "reload_candidate", verify)
         result = save_batch(root, baseline, inspected(baseline.snapshot, "parameter/duration", "withdraw", {"reason": "Retire draft."}))
-    assert failed and not result.can_save
+    assert failed
+    assert not result.can_save
     assert not verifications
     assert contents(root) == original
 
@@ -253,7 +255,9 @@ def test_withdraw_requires_reason_and_retains_recoverable_content(tmp_path, reas
     assert "duration" in snapshot.reserved_ids
     assert snapshot.history.resolve("parameter/duration", fingerprint(before), snapshot.entries) == before
     events = list(snapshot.history.events.values())
-    assert len(events) == 1 and events[0].text("operation") == "remove" and events[0].text("reason") == reason
+    assert len(events) == 1
+    assert events[0].text("operation") == "remove"
+    assert events[0].text("reason") == reason
     recreate: Value = {
         "members": [{"address": "term/duration", "create": {"area": "shop", "says": "Again."}}],
         "inspection": {"absent": ["term/duration"]},
@@ -283,7 +287,6 @@ def test_qualified_losses_reserve_keys_after_reload_and_keep_other_parents_valid
 @pytest.mark.parametrize("qualified", [False, True])
 @pytest.mark.parametrize("loss", ["before-preview", "between-calls"])
 def test_missing_committed_removal_is_an_integrity_fault_across_cli_calls(tmp_path, monkeypatch, capsys, *, qualified, loss):
-    """Finding 12: HEAD evidence survives neither fresh-preview nor fresh-save amnesia."""
 
     root = tmp_path / "entries"
     seed(root)
@@ -326,7 +329,9 @@ def test_unrelated_additions_do_not_invalidate_committed_reservations(tmp_path, 
     baseline = read_baseline(root)
     any_yaml.replace(root / "term/unrelated.yml", {"kind": "term", "id": "unrelated", "area": "work"})
     result = save_batch(root, baseline, inspected(baseline.snapshot, "area/work", "patch", {"says": "Updated work."}))
-    assert result.can_save and result.snapshot is not None and "duration" in result.snapshot.reserved_ids
+    assert result.can_save
+    assert result.snapshot is not None
+    assert "duration" in result.snapshot.reserved_ids
 
 
 @pytest.mark.parametrize("operation,fields", [("withdraw", {"reason": "Retired."}), ("convert", {"value": 3})])
@@ -342,7 +347,8 @@ def test_approved_content_cannot_be_withdrawn_or_changed_by_conversion(tmp_path,
     original = contents(root)
     extra = {"reason": "Convert draft meaning."} if operation == "convert" else {}
     result = save_batch(root, baseline, inspected(baseline.snapshot, "parameter/duration", operation, fields, **extra))
-    assert not result.can_save and any(f.check == "R3" for f in result.findings)
+    assert not result.can_save
+    assert any(f.check == "R3" for f in result.findings)
     assert contents(root) == original
 
 
@@ -352,7 +358,6 @@ def test_t1_draft_withdrawal_retains_exact_content_without_changing_the_capture(
     assert isinstance(members, list)
     batch: Value = {"members": members, "inspection": {"absent": [m["address"] for m in members if isinstance(m, dict)]}}
     assert save_batch(root, read_baseline(root, bootstrap=True), batch).can_save
-    # This original T1 card has no incoming references and no answer.
     address = "decision/late-and-concurrent-results"
     baseline = read_baseline(root)
     before = record_data(baseline.snapshot.entries[address])
@@ -375,7 +380,9 @@ def test_loss_preview_displays_reason_and_exact_displaced_values(tmp_path, capsy
     original = contents(root)
     assert run(["put", str(root), "--file", str(file), "--preview"]) == 0
     output = capsys.readouterr().out
-    assert "losses:" in output and "value: 5" in output and "Retire draft timing." in output
+    assert "losses:" in output
+    assert "value: 5" in output
+    assert "Retire draft timing." in output
     assert contents(root) == original
 
 
@@ -402,5 +409,6 @@ def test_failed_loss_publication_restores_exact_entries_events_content_and_direc
     fields: Value = {"reason": "Retired draft."} if operation == "withdraw" else {"value": 3}
     extra = {} if operation == "withdraw" else {"reason": "Convert the draft."}
     result = save_batch(root, baseline, inspected(baseline.snapshot, "parameter/duration", operation, fields, **extra))
-    assert not result.can_save and any("injected final read failure" in f.text for f in result.findings)
+    assert not result.can_save
+    assert any("injected final read failure" in f.text for f in result.findings)
     assert contents(root) == original

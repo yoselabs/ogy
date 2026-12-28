@@ -1,5 +1,3 @@
-"""ogy-2aeb: every field and link of every kind changes the entry fingerprint (v1 bug ogy-xdtq: a link-only put kept it)."""
-
 from copy import deepcopy
 lazy from collections.abc import Callable
 
@@ -36,7 +34,6 @@ def reference_sample(form: Reference) -> Value:
 
 
 def sample(form: str, seen: Seen, tag: str) -> Value:
-    """A filled value of a field's form; every shape field it fills is recorded in `seen`."""
     if isinstance(form, Reference):
         return reference_sample(form)
     if form in SCALARS:
@@ -46,7 +43,7 @@ def sample(form: str, seen: Seen, tag: str) -> Value:
     if form.startswith(("list:", "map:")):
         inner = sample(form.partition(":")[2], seen, tag)
         return [inner] if form.startswith("list") else {"name": inner}
-    if form == "Destination":  # exactly one tag is valid: each tag is walked inside the entry in its own run
+    if form == "Destination":
         seen.add((form, tag))
         return {tag: "flow/known#steps/one"}
     return filled(form, seen, tag)
@@ -98,7 +95,6 @@ def changed(value: Value) -> Value:
 
 
 def edits(data: dict[str, Value]) -> list[tuple[str, dict[str, Value]]]:
-    """Every single change of one field, link or nested leaf: its value changed, the field dropped, or set to unknown."""
     result: list[tuple[str, dict[str, Value]]] = []
     for path in paths(data):
         label = "/".join(str(step) for step in path)
@@ -126,7 +122,6 @@ def insensitive(digest: Callable[[Value], str], data: dict[str, Value]) -> list[
 
 
 def collisions(digest: Callable[[Value], str], data: dict[str, Value]) -> list[str]:
-    """Different edits of one field, link or leaf (changed, unknown, renamed, dropped) must not share a fingerprint."""
     seen: dict[str, str] = {}
     found: list[str] = []
     for label, edited in edits(data):
@@ -138,7 +133,6 @@ def collisions(digest: Callable[[Value], str], data: dict[str, Value]) -> list[s
 
 
 def stored_fingerprint(data: Value) -> str:
-    """The production path: the data becomes a record, is serialized, then fingerprinted."""
     assert isinstance(data, dict)
     return fingerprint(record_data(Record(data)))
 

@@ -1,5 +1,3 @@
-"""Read-back of recorded answers, derived from sealed history events alone (no verb, no stored "already shown" position)."""
-
 from __future__ import annotations
 
 from datetime import UTC, date, datetime
@@ -17,7 +15,6 @@ if TYPE_CHECKING:
 
 
 def option_name(snapshot: Snapshot, event: Record) -> str:
-    """The reviewed option as it stood when it was chosen, named by its label when it has one."""
     option = snapshot.history.reviewed_option(event, snapshot.entries)
     label = option.text("label")
     return f"{option.text('id')} ({label})" if label else option.text("id")
@@ -37,7 +34,6 @@ def answer_lines(snapshot: Snapshot, key: str, event: Record, state_of: Callable
         lines.append(f"  note: {event.text('note')}")
     if event.text("condition") == "pending" and state_of(key) != "pending":
         lines.append(f"  {postponement.postponed_words(event)} (superseded)")
-    # An answer in a clash is settled from `ogy resolve`, which names it by who and when; its identity says nothing.
     return lines if state == "in a clash" else [*lines, f"  event: {key}"]
 
 
@@ -46,7 +42,6 @@ def current_day() -> date:
 
 
 def readback_view(snapshot: Snapshot, where: str | None = None, today: date | None = None) -> str:
-    """The answers of one UTC day (`today`, else now) with paraphrase, speaker, delegation and note; `where` keeps one session's."""
     state_of = answer_states(snapshot)
     day = today or current_day()
     events = sorted(

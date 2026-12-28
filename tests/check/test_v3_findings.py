@@ -1,5 +1,3 @@
-"""Structured claim findings preserve the existing checker and readiness evidence."""
-
 import ast
 import re
 from collections import defaultdict
@@ -31,7 +29,6 @@ SOL = Path("evals/T1-capture/sol/entries")
 
 
 def test_hint_registry_governs_every_built_variant():
-    """Every remaining hint variant is nonblocking without an emit-site severity argument."""
     families = {"C1c", "C4d", "C6b", "C7a", "C7b", "C7c", "C8a", "C8b", "C11a", "C12a", "C12b"}
     for rule in Rule:
         finding = Finding(rule, "flow/launch", "Arbitrary text.", snapshot=Context())
@@ -40,7 +37,6 @@ def test_hint_registry_governs_every_built_variant():
 
 
 def test_diagnostic_requires_context_at_construction():
-    """ogy-a0md: Given an emitter without a snapshot, construction fails immediately."""
     construct = cast("Callable[..., Finding]", Finding)
     with pytest.raises(TypeError, match="snapshot"):
         construct(Rule.FLOW_START, "flow/work", "Missing start.")
@@ -49,14 +45,12 @@ def test_diagnostic_requires_context_at_construction():
 
 
 def test_unregistered_policy_fails_at_construction(monkeypatch):
-    """ogy-a0md: A known rule with missing routing cannot become a diagnostic."""
     monkeypatch.delitem(POLICIES, "C5a")
     with pytest.raises(KeyError, match="C5a"):
         Finding(Rule.FLOW_START, "flow/work", "Missing start.", snapshot=Context())
 
 
 def test_diagnostic_registry_covers_every_used_code():
-    """ogy-a0md: Any v3 rule reference or diagnostic code literal must be registered."""
     for path in sorted(Path("src/ogy").rglob("*.py")):
         for node in ast.walk(ast.parse(path.read_text())):
             if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "Rule":
@@ -71,7 +65,6 @@ def test_diagnostic_registry_covers_every_used_code():
 
 @pytest.mark.parametrize("missing", ["category", "party", "action"])
 def test_registry_policy_requires_every_field(missing):
-    """ogy-a0md: Missing metadata is rejected while registering its policy."""
     fields = {"category": "structure", "party": "agent", "action": "Repair it."}
     del fields[missing]
     construct = cast("Callable[..., DiagnosticPolicy]", DiagnosticPolicy)
@@ -82,7 +75,6 @@ def test_registry_policy_requires_every_field(missing):
 @pytest.mark.parametrize("rule", list(Rule))
 @pytest.mark.parametrize("revision", [".", "a" * 40, None])
 def test_every_registered_diagnostic_renders_complete_context(rule, revision):
-    """ogy-a0md: Even failed resolution renders category, repair party, action and revision."""
     context = Context(revision=revision, requested_revision="requested")
     finding = Finding(rule, "decision/policy", "Failure.", snapshot=context)
     rendered = finding.line() + finding.details()
@@ -95,7 +87,6 @@ def test_every_registered_diagnostic_renders_complete_context(rule, revision):
 
 
 def test_recursion_failure_renders_bound_context():
-    """ogy-a0md: Given an exhausted projection branch, its refusal keeps the input revision."""
     snapshot = Snapshot(context=Context(revision="b" * 40))
     option = Record({"id": "add", "sets": {"area/shop": {"area": "shop"}}})
     snapshot.add(Record({"kind": "decision", "id": "policy", "options": [record_data(option)]}))
@@ -107,7 +98,6 @@ def test_recursion_failure_renders_bound_context():
 
 @pytest.mark.parametrize("ready", [False, True])
 def test_reviewed_outcome_keeps_option_path(v3_root, capsys, ready):
-    """ogy-nmch: An unchosen option adding the same reviewed outcome still blocks readiness."""
     reviewed = {"id": "work", "outcomes": [{"id": "done", "reads": ["term/missing#facts/value"]}]}
     option = {"id": "a", "accepts": [{"call": "unknown", "reviewed": reviewed, "obligations": []}]}
     entries = [
@@ -158,7 +148,6 @@ def test_reviewed_outcome_keeps_option_path(v3_root, capsys, ready):
 
 @pytest.mark.parametrize("projected", [False, True])
 def test_duplicate_selected_options_report_integrity(v3_root, capsys, projected):
-    """ogy-nmch: Loaded and option-produced duplicate chosen ids report R1 without crashing."""
     target = {"kind": "decision", "id": "target", "area": "shop", "options": [{"id": "x"}, {"id": "x"}]}
     entry = (
         {"kind": "decision", "id": "policy", "area": "shop", "options": [{"id": "add", "sets": {"decision/target": target}}]}
@@ -173,7 +162,6 @@ def test_duplicate_selected_options_report_integrity(v3_root, capsys, projected)
 
 @pytest.mark.parametrize("variant", ["C1", "C1.option-link", None])
 def test_finding_alias_rejects_unregistered_variant(variant):
-    """ogy-nmch: Constructor validation also governs aliases and dataclass replacement."""
     constructor = Finding
     with pytest.raises(TypeError, match="registered rule variant"):
         constructor(variant, "decision/d", "Invalid.", snapshot=Context())
@@ -182,7 +170,6 @@ def test_finding_alias_rejects_unregistered_variant(variant):
 
 
 def test_reference_occurrences_preserve_nested_patch_and_mapping_keys():
-    """ogy-nmch: Entry-root paths retain every option, patch, mapping and list component."""
     entry = Record(
         {
             "options": [
@@ -220,7 +207,6 @@ def test_reference_occurrences_preserve_nested_patch_and_mapping_keys():
 
 
 def test_missing_description_survives_existing_missing_start():
-    """ogy-nmch: Given a startless flow, removing its description adds an option failure."""
     snapshot = Snapshot()
     snapshot.add(Record({"kind": "flow", "id": "work", "area": "shop", "says": "Work."}))
     snapshot.add(
@@ -232,7 +218,6 @@ def test_missing_description_survives_existing_missing_start():
 
 
 def test_missing_guards_have_distinct_occurrences():
-    """ogy-nmch: Given two unexplained guards, both survive deduplication and option differences."""
     snapshot = Snapshot()
     step = Record(
         {
@@ -279,7 +264,6 @@ def test_missing_guards_have_distinct_occurrences():
 @pytest.mark.parametrize("projected", ["loaded", "option", "replacement", "preview"])
 @pytest.mark.parametrize("reverse", [False, True])
 def test_duplicate_answer_ids_fail_before_indexing(projected, reverse, monkeypatch, capsys):
-    """ogy-5deg: Either duplicate order fails before indexing, including inactive answers."""
     snapshot = Snapshot(
         answers=(
             EffectiveAnswer("same", "decision/first", Record({})),
@@ -299,8 +283,10 @@ def test_duplicate_answer_ids_fail_before_indexing(projected, reverse, monkeypat
     findings = check(snapshot)
     assert any(f.check == "R1" and "duplicate answer id same" in f.text for f in findings)
     duplicate = next(f for f in findings if f.variant == Rule.DUPLICATE_ANSWER)
-    assert duplicate.category == "integrity" and duplicate.responsible_party == "agent"
-    assert duplicate.next_action and duplicate.snapshot == snapshot.context
+    assert duplicate.category == "integrity"
+    assert duplicate.responsible_party == "agent"
+    assert duplicate.next_action
+    assert duplicate.snapshot == snapshot.context
     assert check(replace(snapshot, answers=tuple(reversed(snapshot.answers or ())))) == findings
     with pytest.raises(ValueError, match="duplicate answer id same"):
         effective_answers(snapshot)
@@ -313,7 +299,6 @@ def test_duplicate_answer_ids_fail_before_indexing(projected, reverse, monkeypat
 
 
 def test_rewording_creates_no_delta_or_duplicate():
-    """ogy-nmch: Given the same rule occurrence, changed wording and snapshot add no finding."""
     finding = Finding(Rule.FLOW_START, "flow/work", "First wording.", snapshot=Context())
     reworded = replace(finding, text="Second wording.", snapshot=Context(revision="a" * 40))
     assert len({finding, reworded}) == 1
@@ -336,7 +321,6 @@ def test_rewording_creates_no_delta_or_duplicate():
 
 
 def test_emit_sites_use_registered_variants_without_ambiguous_reuse():
-    """ogy-nmch: Every emitting rule is registered; shared sites need distinct explicit occurrences."""
     sites = defaultdict(list)
     for path in sorted(Path("src/ogy").rglob("*.py")):
         tree = ast.parse(path.read_text())
@@ -354,7 +338,8 @@ def test_emit_sites_use_registered_variants_without_ambiguous_reuse():
                 if isinstance(variant, ast.Name):
                     if variant.id in bindings:
                         selection = bindings[variant.id]
-                        assert isinstance(selection, ast.Subscript) and isinstance(selection.value, ast.Dict)
+                        assert isinstance(selection, ast.Subscript)
+                        assert isinstance(selection.value, ast.Dict)
                         variants = selection.value.values
                     else:
                         parameter = [arg.arg for arg in function.args.args].index(variant.id)
@@ -367,7 +352,9 @@ def test_emit_sites_use_registered_variants_without_ambiguous_reuse():
                         variants = list({ast.dump(node.args[parameter]): node.args[parameter] for node in callers}.values())
                 occurrence = next((ast.dump(kw.value) for kw in call.keywords if kw.arg == "occurrence"), "")
                 for item in variants:
-                    assert isinstance(item, ast.Attribute) and isinstance(item.value, ast.Name) and item.value.id == "Rule"
+                    assert isinstance(item, ast.Attribute)
+                    assert isinstance(item.value, ast.Name)
+                    assert item.value.id == "Rule"
                     assert item.attr in Rule.__members__, (path, call.lineno)
                     sites[item.attr].append((path, call.lineno, occurrence))
     assert sites
@@ -389,7 +376,6 @@ def test_emit_sites_use_registered_variants_without_ambiguous_reuse():
     ],
 )
 def test_category_and_next_action_do_not_depend_on_message_parsing(code, hint, category):
-    """Given any check family, its category follows the code rather than diagnostic words."""
     variant = next(rule for rule in Rule if rule.check == code)
     finding = Finding(variant, "flow/launch", "Recover the missing fact.", snapshot=Context())
     assert finding.hint == hint
@@ -402,7 +388,6 @@ def test_category_and_next_action_do_not_depend_on_message_parsing(code, hint, c
 
 
 def test_t1_findings_carry_context_without_changing_identities_or_edges():
-    """Given frozen T1, metadata preserves structure and observation identities and explanation paths."""
     snapshot = load_fixture(SOL)
     baseline = check(snapshot)
     snapshot.context = Context(constitution="area/foundation", revision="a" * 40)
@@ -423,18 +408,17 @@ def test_t1_findings_carry_context_without_changing_identities_or_edges():
 
 
 def test_option_differences_preserve_claim_metadata_and_snapshot():
-    """Given an option that adds a hole, only new findings retain the option and input context."""
     snapshot = load_fixture(SOL)
     snapshot.context = Context(revision="b" * 40)
     policy = snapshot.entries["decision/result-timing"]
     policy.write("options", [{"id": "missing", "sets": {"parameter/follow-up-deadline": {"uses": []}}}])
-    # The invalid field is an integrity fault in the projection, not a new structural obligation.
     projected = [f for f in check(snapshot) if "#options/missing/" in f.subject]
     assert len(projected) == 1
     finding = projected[0]
     assert finding.category == "integrity"
     assert finding.snapshot == snapshot.context
-    assert finding.responsible_party == "agent" and finding.next_action
+    assert finding.responsible_party == "agent"
+    assert finding.next_action
     assert " | category: integrity | snapshot: " + "b" * 40 + " | responsible: agent | next: " in finding.details()
     assert {"parameter/follow-up-deadline", "decision/result-timing#options/missing"} <= set(finding.addresses)
     policy.write("options", [{"id": "unchanged", "sets": {"parameter/follow-up-deadline": {"value": "unknown"}}}])
@@ -442,7 +426,6 @@ def test_option_differences_preserve_claim_metadata_and_snapshot():
 
 
 def test_cli_displays_metadata_beside_existing_explanations(tmp_path, capsys):
-    """Given a structural readiness claim, the user sees category, snapshot, repair party and action."""
     copytree(SOL.parent, tmp_path, dirs_exist_ok=True)
     assert run(["check", str(tmp_path / "entries"), "--ready", "flow/launch"]) == 1
     lines = [line for line in capsys.readouterr().out.splitlines() if " | category: " in line]
@@ -456,7 +439,6 @@ def test_cli_displays_metadata_beside_existing_explanations(tmp_path, capsys):
 
 
 def test_accepted_gaps_retain_structural_category_and_owner_repair_party():
-    """An accepted limitation remains visible without inventing runtime responsibility or owner authority."""
     snapshot = load_fixture(Path("tests/fixtures/v3/delegate-missing/entries"))
     finding = next(f for f in check(snapshot) if f.check == "C5d")
     accepted = replace(finding, accepted_by="decision/exception")
@@ -469,7 +451,6 @@ def test_accepted_gaps_retain_structural_category_and_owner_repair_party():
 
 @pytest.mark.parametrize("identity", ["expiry", "deadline"])
 def test_unknown_policy_value_requires_owner_answer(v3_root, identity):
-    """ogy-3eqp: an unknown duration needs an answer, without an effective grant."""
     (v3_root / "parameter").mkdir()
     any_yaml.replace(
         (v3_root / f"parameter/{identity}.yml"), {"id": identity, "kind": "parameter", "area": "shop", "value": "unknown", "unit": "days"}
@@ -483,7 +464,6 @@ def test_unknown_policy_value_requires_owner_answer(v3_root, identity):
 
 @pytest.mark.parametrize("answer,code", [({}, "R1"), ({"chose": "missing"}, "R1"), ({"chose": 3}, "R1")])
 def test_answer_shape_is_agent_repair_and_missing_choice_requires_owner(v3_root, capsys, answer, code):
-    """ogy-xjmg: R1 repairs structure; a valid but missing choice still needs the owner."""
     (v3_root / "decision").mkdir()
     any_yaml.replace(
         (v3_root / "decision/policy.yml"),
@@ -499,7 +479,6 @@ def test_answer_shape_is_agent_repair_and_missing_choice_requires_owner(v3_root,
 
 
 def test_dangling_reference_is_agent_repair():
-    """ogy-3eqp: a typed dangling address permits a structural repair, without a policy choice."""
     snapshot = load_fixture(SOL)
     snapshot.entries["decision/result-timing"].write("uses", ["parameter/missing"])
     finding = next(f for f in check(snapshot) if f.check == "C1" and f.field_path == "uses[0]")
@@ -509,7 +488,6 @@ def test_dangling_reference_is_agent_repair():
 
 @pytest.mark.parametrize("command", ["check", "show"])
 def test_loader_integrity_diagnostic_carries_metadata(tmp_path, capsys, command):
-    """ogy-3eqp: both commands render loader refusals through structured findings."""
     (tmp_path / "entries").mkdir()
     (tmp_path / "entries" / "broken.yml").write_text("[broken")
     args = [command, *(["flow/launch"] if command == "show" else []), str(tmp_path / "entries")]
@@ -518,7 +496,6 @@ def test_loader_integrity_diagnostic_carries_metadata(tmp_path, capsys, command)
 
 
 def test_invalid_readiness_diagnostic_carries_metadata(tmp_path, capsys):
-    """ogy-3eqp: a nonexistent readiness target remains a C1 failure with context."""
     copytree(SOL.parent, tmp_path, dirs_exist_ok=True)
     assert run(["check", str(tmp_path / "entries"), "--ready", "flow/missing"]) == 1
     line = capsys.readouterr().out.splitlines()[-1]

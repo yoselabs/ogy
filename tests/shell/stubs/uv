@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Stand-in for uv: logs its arguments and prints what `ogy kinds --map` and `ogy glossary` would.
 set -euo pipefail
 printf 'uv %s\n' "$*" >>"$STUB_LOG"
 case "$*" in

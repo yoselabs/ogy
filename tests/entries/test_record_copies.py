@@ -1,5 +1,3 @@
-"""A read-only record copies once on the way in and once per container it hands out; its children share its own store (ogy-gdoa6)."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING

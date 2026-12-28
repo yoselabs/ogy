@@ -1,5 +1,3 @@
-"""Read-only review selection and disclosure of immutable recorded choices."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
@@ -24,8 +22,6 @@ if TYPE_CHECKING:
     from ogy.entries.model import EffectiveAnswer, Prescription
     from ogy.storage.snapshot import Snapshot
 
-# A reason and a source are not the question: `because`, `src` and the agent's `proposal` may change under an answer
-# without reopening it (owner, 2026-12-20: src-not-bound).
 NOT_THE_QUESTION = frozenset({"proposal", "because", "src"})
 NOT_THE_TARGET = frozenset({"because", "src"})
 
@@ -50,13 +46,11 @@ def review_base(snapshot: Snapshot) -> ReviewBase:
 
 
 def review_changes(snapshot: Snapshot, address: str, base: ReviewBase | None = None) -> tuple[str, ...]:
-    """Explain reopened meaning using current work, reviewed choices and receipt baselines."""
     base = base or review_base(snapshot)
     return tuple(sorted({*base.reasons.get(address, ()), *recorded_changes(snapshot, address, base)}))
 
 
 def recorded_changes(snapshot: Snapshot, address: str, base: ReviewBase) -> set[str]:
-    """Why the recorded answers no longer hold, apart from the decision's own work rows."""
     answers, active = base.answers, base.active
     reasons: set[str] = set()
     for answer in answers:
@@ -72,7 +66,6 @@ def recorded_changes(snapshot: Snapshot, address: str, base: ReviewBase) -> set[
 
 
 def changed_cards(snapshot: Snapshot) -> tuple[str, ...]:
-    """The answered cards of the review selection that are open because their recorded answer no longer holds."""
     base = review_base(snapshot)
     answered = sorted({answer.decision for answer in base.answers} & snapshot.entries.keys())
     return tuple(address for address in answered if recorded_changes(snapshot, address, base))
@@ -106,16 +99,12 @@ def answer_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAnswer
 
 
 def permission_source(snapshot: Snapshot, answer: EffectiveAnswer) -> tuple[str, str] | None:
-    """The decision and option whose permission this answer was given under, if it was."""
     event = snapshot.history.events.get(answer.id)
     source = snapshot.history.events.get(event.text("delegated")) if event and event.has("delegated") else None
     return None if source is None else (source.child("choice").text("decision"), source.child("choice").text("option"))
 
 
 def permission_changes(snapshot: Snapshot, answer: EffectiveAnswer) -> set[str]:
-    """An answer given under a permission rests on the answer that granted it: asked again once that decision holds another option.
-
-    The grant is compared, not its event: confirming or flipping back the granting decision keeps the permission."""
     event = snapshot.history.events.get(answer.id)
     granted = permission_source(snapshot, answer)
     if event is None or granted is None:
@@ -130,13 +119,11 @@ def permission_changes(snapshot: Snapshot, answer: EffectiveAnswer) -> set[str]:
 
 
 def reviewed_inputs(snapshot: Snapshot) -> Callable[[EffectiveAnswer], bool]:
-    """Supply live authority with the same dependency comparison used by reopened reviews."""
     active = effective_snapshot(snapshot)
     return lambda answer: not dependency_changes(snapshot, active, answer)
 
 
 def dependency_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAnswer) -> set[str]:
-    """Compare reviewed membership and baselines, accounting for the answer's own writes."""
     address = answer.decision
     entry = snapshot.entries[address]
     event = snapshot.history.events.get(answer.id)
@@ -149,8 +136,8 @@ def dependency_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAn
     withdrawn = snapshot.history.freed() - snapshot.entries.keys()
     previous, current_targets = previous - withdrawn, current_targets - withdrawn
     reviewed = previous
-    if event.child("before").value(address) in rewritten.values():  # the form the owner answered, not the live one: later edits keep it
-        previous = previous | current_targets  # the question took over what a withdrawn rule applied to
+    if event.child("before").value(address) in rewritten.values():
+        previous = previous | current_targets
     if current_targets != previous:
         old_members: list[Value] = [*sorted(previous)]
         new_members: list[Value] = [*sorted(current_targets)]
@@ -172,7 +159,7 @@ def dependency_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAn
             expected_ref = None if is_missing(reviewed_value) else fingerprint(reviewed_value)
         value = binding_value(active, target)
         current_ref = None if is_missing(value) else fingerprint(value)
-        if isinstance(expected_ref, str):  # a move rewrote the citation only: the reviewed content is its rewritten form
+        if isinstance(expected_ref, str):
             expected_ref = rewritten.get(expected_ref, expected_ref)
         if current_ref != expected_ref and not reason_only_change(snapshot, event, target, expected_ref, value):
             reasons.add(f"{target} changed since {answer.id}")
@@ -180,10 +167,7 @@ def dependency_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAn
 
 
 def reason_only_change(snapshot: Snapshot, event: Record, target: str, expected_ref: Value, current: Value) -> bool:
-    """A cited whole entry whose only difference from its stored image is `because` or `src` is the same thing cited."""
     root = target.partition("#")[0]
-    # The stored record's own fingerprint; the receipt's covers its effective view. An answer holds an image only for what it wrote,
-    # so a cited entry it did not write falls back to the receipt's fingerprint (resolve raises when that is not stored content).
     image = event.child("before").value(root)
     image = image if isinstance(image, str) else expected_ref
     if target != root or not isinstance(image, str) or not isinstance(expected_ref, str) or not isinstance(current, dict):
@@ -208,7 +192,6 @@ def review_selection(snapshot: Snapshot, base: ReviewBase | None = None) -> tupl
 
 
 def related_decisions(snapshot: Snapshot, address: str) -> tuple[str, ...]:
-    """Find review cards for this entry, including dependencies retained in past receipts."""
     related = {address} if snapshot.entries[address].text("kind") == "decision" else set()
     active = effective_snapshot(snapshot)
     for identity, entry in snapshot.entries.items():

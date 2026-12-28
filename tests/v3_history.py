@@ -1,5 +1,3 @@
-"""Authored event fixtures, independent of the operation writer and reservation derivation."""
-
 import any_yaml
 
 from ogy.review.inspections import fingerprint

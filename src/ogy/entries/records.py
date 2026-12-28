@@ -1,5 +1,3 @@
-"""Typed decision fields, separated from generic entry metadata."""
-
 from __future__ import annotations
 
 from copy import deepcopy
@@ -16,7 +14,6 @@ type ReadOnlyValue = (
 
 
 def copy_value[T](value: T) -> T:
-    """A detached copy of stored content. `deepcopy` keeps a memo of every node, which plain trees never need."""
     if type(value) is str:
         return value
     if type(value) is dict:
@@ -54,26 +51,21 @@ class Record:
 
     @classmethod
     def _shared(cls, data: dict[str, Value], *, readonly: bool) -> Record:
-        """A sub-record of this record's own store: a read-only parent never changes and copies on every way out, so its children may
-        share its parts instead of copying them again."""
         record = cls.__new__(cls)
         object.__setattr__(record, "_Record__stored", data)
         object.__setattr__(record, "_Record__readonly", readonly)
         return record
 
     def _part(self, key: str) -> Value:
-        """One key as stored, uncopied: for building children of a record, never for callers."""
         found = self.__stored.get(key, Unresolved.MISSING) if key not in {"options", "sets"} else Unresolved.MISSING
         return found if self.__readonly else self.value(key)
 
     @property
     def frozen(self) -> bool:
-        """A read-only record never changes, so holders may share it instead of copying it."""
         return self.__readonly
 
     @property
     def data(self) -> dict[str, Value]:
-        """Generic metadata only; decision content has typed readers and an explicit codec."""
         data = {key: value for key, value in self.__stored.items() if key not in {"options", "sets"}}
         return copy_value(data) if self.__readonly else data
 
@@ -94,7 +86,6 @@ class Record:
         return isinstance(other, Record) and same_literal(self.__stored, other.__stored)
 
     def value(self, key: str) -> Value:
-        """One key of `data`, read without building the rest of it (every reader calls this; ogy-e9kc)."""
         if key in {"options", "sets"} or key not in self.__stored:
             return Unresolved.MISSING
         found = self.__stored[key]
@@ -104,12 +95,10 @@ class Record:
         return key in self.__stored
 
     def holds(self, key: str, name: str) -> bool:
-        """`child(key).has(name)` without building the child: history checks ask it of every event for every target."""
         found = self.__stored.get(key)
         return isinstance(found, dict) and key not in {"options", "sets"} and name in found
 
     def sets(self) -> ReadOnlyValue:
-        """Read option effects without erasing an unresolved whole-map value."""
         return freeze_value(self.__stored.get("sets", {}))
 
     def options(self) -> tuple[Record, ...]:
@@ -177,5 +166,4 @@ class Record:
 
 
 def record_data(record: Record) -> dict[str, Value]:
-    """Serialize complete stored content at validation, display and fingerprint boundaries."""
     return copy_value(record._Record__stored)

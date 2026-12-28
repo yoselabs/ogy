@@ -1,5 +1,3 @@
-"""Pure record work runs once across projections and expires with each check (ogy-i6bl)."""
-
 from collections import Counter
 from copy import deepcopy
 from typing import TYPE_CHECKING
@@ -62,7 +60,9 @@ def test_check_reuses_validation_and_walks_for_unchanged_records(monkeypatch: py
         if hasattr(module, "walk"):
             monkeypatch.setattr(module, "walk", counted_walk)
     check(snapshot)
-    assert serialized and validated and traversed
+    assert serialized
+    assert validated
+    assert traversed
     assert max(serialized.values()) == 1, serialized
     assert max(validated.values()) == 1, validated
     assert max(traversed.values()) == 1, traversed
@@ -87,7 +87,8 @@ def test_check_discards_its_memo_and_sees_in_place_edits(monkeypatch: pytest.Mon
     assert not any(finding.check == "C1" and "decision/extra" in finding.addresses for finding in check(snapshot))
     assert retained
     scope = retained[0].index_trust
-    assert scope is not None and not scope.valid
+    assert scope is not None
+    assert not scope.valid
     assert not scope.memo
     assert not deepcopy(scope).memo
     del snapshot.entries["decision/extra"]
@@ -143,9 +144,12 @@ def test_failed_check_scope_discards_work_and_deep_copies_expire() -> None:
         record = indexed.entries["flow/launch"]
         links.walked(indexed, record, "flow", record.address, record.address)
         scope = indexed.index_trust
-        assert scope is not None and scope.memo
+        assert scope is not None
+        assert scope.memo
         detached = deepcopy(scope)
-        assert not detached.valid and not detached.memo
+        assert not detached.valid
+        assert not detached.memo
         message = "interrupted"
         raise RuntimeError(message)
-    assert not scope.valid and not scope.memo
+    assert not scope.valid
+    assert not scope.memo

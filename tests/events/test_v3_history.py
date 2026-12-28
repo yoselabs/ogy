@@ -1,5 +1,3 @@
-"""Durable records recover operations between commits (ogy-vs8s)."""
-
 import os
 from copy import deepcopy
 from datetime import UTC, datetime
@@ -86,7 +84,8 @@ def test_successive_precommit_snapshots_are_recoverable_and_every_cited_version_
     assert {p.stem for p in (history / "content").glob("*.yml")} == {fingerprint(five), fingerprint(three), fingerprint(two)}
     for path in (history / "events").glob("*.yml"):
         raw = any_yaml.load_plain(path.read_text(encoding="utf-8"))
-        assert isinstance(raw, dict) and "id" not in raw
+        assert isinstance(raw, dict)
+        assert "id" not in raw
 
 
 @pytest.mark.parametrize("operation", ["put", "answer", "remove", "convert"])
@@ -110,7 +109,8 @@ def test_operation_specific_records_roundtrip_without_activating_answers(tmp_pat
     recovered = loaded.history.events["independent-event"].data
     assert all(recovered[key] == value for key, value in data.items())
     assert loaded.history.resolve("parameter/hold", ref, loaded.entries) == snapshot
-    assert not effective_answers(loaded) and not prescriptions(loaded)
+    assert not effective_answers(loaded)
+    assert not prescriptions(loaded)
 
 
 @pytest.mark.parametrize("fault", ["fingerprint", "dangling", "orphan", "unknown-member", "missing-said", "bad-operation"])
@@ -162,11 +162,11 @@ def test_unordered_answers_conflict_even_with_different_timestamps(tmp_path):
     any_yaml.replace(root / "parameter/hold.yml", data)
     any_yaml.replace(root / "decision/policy.yml", policy())
     first = event("answer", {"parameter/hold": ref}, {"parameter/hold": ref}, identity="first")
-    postponed = {"condition": "pending", "until": "2030-01-03T00:00:00+00:00"}  # not the answer the first one is
+    postponed = {"condition": "pending", "until": "2030-01-03T00:00:00+00:00"}
     second = seal_answer("second", {**first, "at": "2030-01-01T00:00:00+00:00", **postponed})
     for key, value in (("first", first), ("second", second)):
         any_yaml.replace(root / "history/events" / f"{key}.yml", value)
-    assert set(load(root).forks) == {"decision/policy"}  # the card was answered twice; neither answer changed the parameter
+    assert set(load(root).forks) == {"decision/policy"}
     assert not load(root).errors
     second["supersedes"] = [{"event": "first", "target": target, "fields": []} for target in ("parameter/hold", "decision/policy")]
     any_yaml.replace(root / "history/events/second.yml", seal_answer("second", second))
@@ -181,7 +181,6 @@ def test_import_publication_retains_five_day_baseline_and_rejects_event_replacem
     five = record_data(baseline.snapshot.entries["parameter/duration"])
     ref = fingerprint(five)
     imported = event("answer", {"parameter/duration": ref}, {"parameter/duration": ref}, condition="pending", note="If stock allows.")
-    # Import is structural storage, not an answer transaction or activation.
     result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"pending": imported}, content=policy_content())
     assert result.can_save
     reloaded = load(root)
@@ -191,7 +190,8 @@ def test_import_publication_retains_five_day_baseline_and_rejects_event_replacem
     changed["said"] = "Replace the account."
     changed = seal_answer("pending", changed)
     refused = save_batch(root, read_baseline(root), {"members": [], "inspection": {}}, events={"pending": changed})
-    assert not refused.can_save and any("immutable event conflict: pending" in finding.text for finding in refused.findings)
+    assert not refused.can_save
+    assert any("immutable event conflict: pending" in finding.text for finding in refused.findings)
     assert contents(tmp_path) == before
 
 
@@ -202,7 +202,8 @@ def test_revised_t1_retains_meaning_and_evidence_for_answerable_drafts(tmp_path)
     batch: Value = {"members": members, "inspection": {"absent": [m["address"] for m in members if isinstance(m, dict)]}}
     assert save_batch(root, read_baseline(root, bootstrap=True), batch).can_save
     loaded = load(root)
-    assert len(loaded.entries) == 38 and not loaded.errors
+    assert len(loaded.entries) == 38
+    assert not loaded.errors
     assert len(loaded.history.events) == 1
     event = next(iter(loaded.history.events.values()))
     assert event.text("operation") == "put"
@@ -326,8 +327,10 @@ def test_generated_event_identity_is_independent_and_content_is_readonly(monkeyp
     }
     first, a = new_event(data)
     second, b = new_event(data)
-    assert first != second and first != fingerprint(a.data)
-    assert "id" not in a.data and "at" in a.data
+    assert first != second
+    assert first != fingerprint(a.data)
+    assert "id" not in a.data
+    assert "at" in a.data
     assert a.value("before") == b.value("before")
     changed = a.data
     changed["before"] = {}
@@ -340,7 +343,6 @@ def test_generated_event_identity_is_independent_and_content_is_readonly(monkeyp
 def test_retained_literals_reuse_the_entry_fingerprint_owner(tmp_path, value):
     root = tmp_path / "facts" / "entries"
     before: dict[str, Value] = {"kind": "parameter", "id": "hold", "area": "shop", "value": value}
-    # Plain parameter values keep quoted unknown as a literal, as the existing reader does.
     any_yaml.replace(root / "parameter/hold.yml", before)
     baseline = read_baseline(root)
     stored = record_data(baseline.snapshot.entries["parameter/hold"])
@@ -355,7 +357,8 @@ def test_retained_literals_reuse_the_entry_fingerprint_owner(tmp_path, value):
     assert save_batch(root, baseline, batch).can_save
     loaded = load(root)
     recovered = loaded.history.resolve("parameter/hold", ref, loaded.entries)
-    assert same_literal(stored, recovered) and fingerprint(recovered) == ref
+    assert same_literal(stored, recovered)
+    assert fingerprint(recovered) == ref
 
 
 def test_a_chain_orders_whole_events_with_an_unchanged_shared_target(tmp_path):
@@ -404,14 +407,14 @@ def test_pet_shop_pending_three_days_retains_the_five_day_baseline(tmp_path):
     approved, pending = seal_answer("five-days", approved), seal_answer("pending-three", pending)
     assert save_batch(root, baseline, {"members": [], "inspection": {}}, events={"five-days": approved, "pending-three": pending}).can_save
     baseline = read_baseline(root)
-    # Revising the candidate question cannot rewrite what either account refers to.
     patch: Value = {
         "members": [{"address": "decision/hold-policy", "patch": {"says": "How many calendar days may a reservation last?"}}],
         "inspection": {"targets": [{"address": "decision/hold-policy", "seen": fingerprint(decision)}]},
     }
     assert save_batch(root, baseline, patch).can_save
     loaded = load(root)
-    assert not loaded.errors and loaded.entries["parameter/hold"].value("value") == 5
+    assert not loaded.errors
+    assert loaded.entries["parameter/hold"].value("value") == 5
     assert loaded.history.resolve("parameter/hold", fingerprint(five), loaded.entries) == five
     assert loaded.history.resolve("decision/hold-policy", fingerprint(decision), loaded.entries) == decision
     assert loaded.history.events["pending-three"].text("condition") == "pending"
@@ -466,8 +469,10 @@ def test_agent_answer_refuses_missing_and_unimplemented_rule_bases(tmp_path, del
     data = seal_answer("account", data)
     result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"account": data}, content=policy_content())
     expected = "every agent answer requires delegated authority" if delegated is None else "missing displayed authority basis"
-    assert not result.can_save and any(expected in finding.text for finding in result.findings)
-    assert not effective_answers(load(root)) and not prescriptions(load(root))
+    assert not result.can_save
+    assert any(expected in finding.text for finding in result.findings)
+    assert not effective_answers(load(root))
+    assert not prescriptions(load(root))
 
 
 @pytest.mark.parametrize("operation", ["replace", "remove"])
@@ -558,11 +563,13 @@ def test_discovery_failure_refuses_before_publication_and_retains_baseline(tmp_p
             baseline = read_baseline(root)
             assert baseline.snapshot.errors
         result = save_batch(root, baseline, batch)
-        assert not result.can_save and not published
+        assert not result.can_save
+        assert not published
         assert any("injected" in finding.text for finding in result.findings)
     assert contents(tmp_path) == before
     recovered = load(root)
-    assert not recovered.errors and "approved" in recovered.history.events
+    assert not recovered.errors
+    assert "approved" in recovered.history.events
     assert recovered.entries["parameter/duration"].value("value") == 5
 
 
@@ -580,7 +587,8 @@ def test_unchanged_account_cannot_order_a_competing_change(tmp_path, transitions
     result = save_batch(
         root, baseline, {"members": [], "inspection": {}}, events=events, content={fingerprint(value): value for value in versions.values()}
     )
-    assert not result.can_save and any("fork" in f.text or "conflict" in f.text for f in result.findings)
+    assert not result.can_save
+    assert any("fork" in f.text or "conflict" in f.text for f in result.findings)
 
 
 def test_reversal_cannot_hide_a_shared_baseline_fork(tmp_path):
@@ -598,7 +606,8 @@ def test_reversal_cannot_hide_a_shared_baseline_fork(tmp_path):
     second["supersedes"] = [{"event": "a", "target": "parameter/duration", "fields": []}]
     supplied: dict[str, Value] = {fingerprint(value): value for value in versions.values()}
     result = save_batch(root, baseline, {"members": [], "inspection": {}}, events=events, content=supplied)
-    assert not result.can_save and any("fork" in f.text for f in result.findings)
+    assert not result.can_save
+    assert any("fork" in f.text for f in result.findings)
     third = events["c"]
     assert isinstance(third, dict)
     third["supersedes"] = [{"event": "b", "target": "parameter/duration", "fields": []}]
@@ -612,7 +621,8 @@ def test_put_cannot_disguise_an_unexplained_removal(tmp_path):
     ref = fingerprint(record_data(baseline.snapshot.entries["parameter/duration"]))
     data = event("put", {"parameter/duration": ref}, {"parameter/duration": None})
     result = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"loss": data})
-    assert not result.can_save and any("put" in f.text and "remov" in f.text for f in result.findings)
+    assert not result.can_save
+    assert any("put" in f.text and "remov" in f.text for f in result.findings)
 
 
 @pytest.mark.parametrize("operation", ["convert", "remove"])
@@ -624,7 +634,6 @@ def test_explained_and_reviewed_removal_records_remain_importable(tmp_path, oper
     ref = fingerprint(five)
     data = event(operation, {"parameter/duration": ref}, {"parameter/duration": None}, identity="loss")
     supplied: dict[str, Value] = {}
-    # Importing a removal does not remove a live entry; the reservation makes its reuse invalid.
     before = contents(root)
     refused = save_batch(root, baseline, {"members": [], "inspection": {}}, events={"loss": data}, content=supplied)
     assert not refused.can_save and any("identity duration is already used or reserved" in f.text for f in refused.findings), (
@@ -725,7 +734,6 @@ def test_failure_after_witness_cleanup_still_rolls_back_publication(tmp_path, mo
             raise failure
 
     monkeypatch.setattr(publication.tempfile.TemporaryDirectory, "cleanup", cleanup)
-    # The number of cleanup failures may vary; require every original exception below.
     with pytest.raises(Exception, match=r"post-cleanup failure|could not remove private witness directories") as caught:
         save_batch(root, baseline, edit(baseline.snapshot, 3), events={"changed": transition})
     pending: list[BaseException] = [caught.value]
@@ -736,7 +744,8 @@ def test_failure_after_witness_cleanup_still_rolls_back_publication(tmp_path, mo
             pending.extend(error.exceptions)
         else:
             observed.append(error)
-    assert len(observed) == len(failures) and all(any(error is failure for error in observed) for failure in failures)
+    assert len(observed) == len(failures)
+    assert all(any(error is failure for error in observed) for failure in failures)
     assert contents(tmp_path) == before
 
 

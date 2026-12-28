@@ -1,5 +1,3 @@
-"""An effective answer's recorded after-state is the before-state patched by what its option sets, and nothing else."""
-
 from typing import cast
 
 import pytest
@@ -17,7 +15,6 @@ NOTHING: dict[str, Value] = {"members": [], "inspection": {}}
 
 
 def forged(snapshot, changes: dict[str, dict[str, Value]]):
-    """An answer to the five-day option; each target in `changes` is recorded with those fields added on top of what it should hold."""
     event = account(snapshot, chose="five")
     before: dict[str, Value] = dict(cast("dict[str, Value]", event["before"]))
     after: dict[str, Value] = dict(cast("dict[str, Value]", event["after"]))

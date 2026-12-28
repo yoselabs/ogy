@@ -1,5 +1,3 @@
-"""A decision whose reason changed is work again, read through `ogy check` (decision reason-changed-is-work)."""
-
 import re
 
 import pytest
@@ -14,7 +12,6 @@ from ogy.storage.snapshot import load
 
 @pytest.fixture
 def base(tmp_path):
-    """`cause` is cited by `citer`, `citer` by `second`; `reader` uses the parameter `cause` sets."""
     snapshot = shop()
     del snapshot.entries["decision/policy"]
     snapshot.add(Record({"kind": "area", "id": "shop", "area": "shop", "says": "Shop."}))
@@ -63,7 +60,7 @@ def test_a_changed_reason_lists_the_direct_citer_until_it_flips_back(base, capsy
     assert run(["review", str(base)]) == 0
     reviewed = capsys.readouterr().out
     assert "[decision/citer], answered while" in reviewed
-    assert "Card: decision/citer" not in reviewed  # listed to confirm, not a reopened card: `because` reopens nothing
+    assert "Card: decision/citer" not in reviewed
     assert rows(out) == {("citer", "cause")}
     assert "decision/cause is now three, was five" in out
     assert settled(out) == {"cause", "second"}
@@ -90,8 +87,8 @@ def test_confirming_the_cited_decision_is_no_change(base, capsys):
 @pytest.mark.parametrize(
     ("choices", "expected"),
     [
-        (("citer=keep",), set()),  # the cited decision was never answered
-        (("citer=keep", "cause=five"), set()),  # its first answer is not "another option"
+        (("citer=keep",), set()),
+        (("citer=keep", "cause=five"), set()),
         (("citer=keep", "cause=five", "cause=three"), {("citer", "cause")}),
         (("citer=keep", "cause=five", "cause=three", "cause=five"), set()),
     ],

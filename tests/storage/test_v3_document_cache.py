@@ -1,5 +1,3 @@
-"""The cache file and the stamp: other decoding code, other damage, what stays readable on disk."""
-
 import sqlite3
 from contextlib import closing
 from contextvars import copy_context
@@ -23,12 +21,11 @@ def memo_at(folder: Path, said: list[str], **settings) -> sqlite_memo.SqliteMemo
     return sqlite_memo.SqliteMemo(folder / NAME, report=said.append, **settings)
 
 
-def value(format, memo) -> object:  # noqa: A002 - the design's word
+def value(format, memo) -> object:  # noqa: A002
     return DocumentStore(Read(FILES), format, memo).read().documents["entries/a.yml"].value()
 
 
 def copy_of_the_format(path: Path, old: str, new: str):
-    """The format module as another checkout would have it, loaded from its own file."""
     source = Path(yaml_format.__file__).read_text(encoding="utf-8")
     assert old in source
     path.write_text(source.replace(old, new), encoding="utf-8")
@@ -64,7 +61,6 @@ def test_a_changed_library_is_another_stamp(tmp_path, monkeypatch):
 def test_without_a_stamp_nothing_is_remembered(tmp_path, monkeypatch, capsys):
     monkeypatch.setitem(YAML.__dict__, "stamp", "")
     monkeypatch.setenv("OGY_CACHE_HOME", str(tmp_path / "cache"))
-    # In its own context: that a command has said its line is remembered in the context.
     stored = copy_context().run(documents, FILES, tmp_path / "base")
     assert stored["entries/a.yml"].value() == {"says": "kept"}
     assert "nothing is remembered" in capsys.readouterr().err
@@ -146,7 +142,6 @@ def test_a_name_that_is_no_text_is_still_listed():
 
 
 def test_a_read_that_is_busy_at_once_is_tried_again(tmp_path, monkeypatch):
-    """SQLite waits for nothing while another process turns a new file to WAL."""
     folder, said, real, calls = tmp_path / "cache", [], sqlite_memo.connect, []
     filled(folder)
 

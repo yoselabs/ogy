@@ -1,5 +1,3 @@
-"""The eval scripts are run directly (`python3 -I <script>`); each answers `--help` with its usage and refuses an unknown flag."""
-
 import runpy
 import sys
 from pathlib import Path
@@ -38,7 +36,6 @@ def test_unknown_flag_exits_two_and_writes_nothing(script: str, monkeypatch: pyt
 
 
 def test_both_blindings_name_the_runs_the_same_way(tmp_path: Path) -> None:
-    """The v1 and v2 blinders share `assign`: the same seed and run count give the same blind names."""
     v1_runs, v2_runs = tmp_path / "v1", tmp_path / "v2"
     for folder, stems in ((v1_runs, ("A1", "A2", "B1")), (v2_runs, ("A-1", "A-2", "B-1"))):
         folder.mkdir()

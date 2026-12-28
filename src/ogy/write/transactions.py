@@ -1,5 +1,3 @@
-"""Pure all-or-nothing batch validation, without a storage or approval writer."""
-
 from __future__ import annotations
 
 from copy import deepcopy
@@ -49,11 +47,10 @@ class BatchPreview:
     preview_only: bool = True
     members: tuple[BatchMember, ...] = ()
     allocated: bool = False
-    moved: bool = False  # the batch renamed ids: the candidate already carries its move events
+    moved: bool = False
 
     @property
     def can_save(self) -> bool:
-        """Concrete members may be saved; anonymous original input still requires those allocated ids."""
         return self.snapshot is not None and not self.preview_only
 
 
@@ -108,7 +105,6 @@ def apply_member(snapshot: Snapshot, member: BatchMember, seen: set[str]) -> Non
 def import_authority(
     snapshot: Snapshot, candidate: Snapshot, history: History | None, inspection: Inspection, *, saving: bool
 ) -> tuple[Snapshot, tuple[Finding, ...]]:
-    """Prepare the single history, transition and inspection verdict used by preview and save."""
     imported = history is not None
     history = snapshot.history if history is None else history
     incoming: dict[str, Value] = {
@@ -126,7 +122,6 @@ def import_authority(
                 shape_error(f"initial placement contradicts creating answer: {target}", "area")
     validate_import_application(snapshot, candidate, authority, incoming)
     if saving and imported:
-        # Policy losses are reserved by projection; other imported retirements constrain this batch now.
         projected = transition_projection(snapshot, authority)
         deferred = {key for address in authority.entries for key in lost_keys(authority, projected, address)}
         reserved, parts = removed_identities(authority.history, candidate.entries)
@@ -164,7 +159,6 @@ def preview_renames(
     preview_only: bool,
     base_findings: tuple[Finding, ...],
 ) -> BatchPreview:
-    """A batch of id moves: inspected like any batch, then one renamed base checked as a candidate (and as storage when saving)."""
     stale = (*check_inspection(snapshot, inspection), *(check_coverage(snapshot, members, inspection) if saving else ()))
     if stale or base_findings:
         return BatchPreview(None, (*stale, *base_findings))
@@ -188,7 +182,6 @@ def preview_set_by(
     preview_only: bool,
     base_findings: tuple[Finding, ...],
 ) -> BatchPreview:
-    """A batch of withdrawals that name their question: inspected like any batch, then one base checked as a candidate."""
     stale = (*check_inspection(snapshot, inspection), *(check_coverage(snapshot, members, inspection) if saving else ()))
     if stale or base_findings:
         return BatchPreview(None, (*stale, *base_findings))
@@ -208,7 +201,6 @@ def preview_set_by(
 def standalone_preview(
     snapshot: Snapshot, batch: list[Value], inspection: Inspection, *, saving: bool, preview_only: bool, base_findings: tuple[Finding, ...]
 ) -> BatchPreview | None:
-    """The batches that stand alone: id moves, and withdrawals that name their question; None for any other batch."""
     if (renames := rename_requests(batch)) is not None:
         return preview_renames(snapshot, batch, inspection, renames, saving=saving, preview_only=preview_only, base_findings=base_findings)
     if (rules := set_by_requests(batch)) is not None:
@@ -224,7 +216,6 @@ def preview_batch(
     creation_history: History | None = None,
     replay_base: Snapshot | None = None,
 ) -> BatchPreview:
-    """Return a detached complete candidate or R1/R2/R3 repairs; never mutate either input."""
     if snapshot.forks or snapshot.errors or duplicate_answer_ids(snapshot.answers or ()) or reuses_retired(snapshot):
         return BatchPreview(None, refuse_forks(snapshot) or tuple(check(snapshot)))
     subject = "batch"

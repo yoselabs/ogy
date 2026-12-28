@@ -1,5 +1,3 @@
-"""The impact of an answer, previewed: each option's answer is built and checked as `answer` does it, and never saved."""
-
 from __future__ import annotations
 
 from dataclasses import replace
@@ -31,13 +29,10 @@ if TYPE_CHECKING:
 
 
 class RefusedError(ValueError):
-    """What `answer` would say instead of saving."""
+    pass
 
 
 def answered(snapshot: Snapshot, decision: str, option: str, receipt: dict[str, Value], *, protect: bool) -> Snapshot:
-    """The base as `answer` would leave it: its own event builder, then the protection it runs before saving. The integrity
-    pass over the whole base that follows there is left out: it costs seconds per option. So is the protection where the answer
-    has nothing it could overwrite (`protect`): it costs as much."""
     record = Record({"decision": decision, "option": option, "fills": {}})
     data, content = answer_data(snapshot, record, receipt, said="preview", where="preview", by="owner", delegated=None)
     identity, event = new_event(data)
@@ -54,7 +49,6 @@ def answered(snapshot: Snapshot, decision: str, option: str, receipt: dict[str, 
 
 
 def refused_words(snapshot: Snapshot, finding: Finding) -> str:
-    """One protection finding for the owner: whose answer wrote what this one would overwrite."""
     holders = [address for address in finding.addresses if address.startswith("decision/") and address != finding.subject]
     if not holders:
         return f"{finding.subject}: {finding.text}"
@@ -62,7 +56,6 @@ def refused_words(snapshot: Snapshot, finding: Finding) -> str:
 
 
 def refusal(snapshot: Snapshot, option: Record, error: ValueError) -> str:
-    """The refusal in words. One concerns a removed entry: an answer that never had it names it, and would bring it back."""
     text = str(error)
     reserved = {collision_key(name) for name in snapshot.reserved_ids}
     if "retired identity" not in text:
@@ -78,7 +71,6 @@ def impact_options(snapshot: Snapshot, decision: str) -> tuple[Record, ...]:
 
 
 def writes(before: Snapshot, after: Snapshot, targets: set[str], incoming: dict[str, Value]) -> Choice:
-    """What the answer itself changes: a created or removed entry in one line, otherwise one line per changed field."""
     lines: list[str] = []
     created = tuple(sorted(t for t in targets if t not in before.entries and t in after.entries))
     removed = tuple(sorted(t for t in targets if t in before.entries and t not in after.entries))
@@ -102,7 +94,7 @@ def preview(impact: Impact, decision: str, option: Record, receipt: dict[str, Va
         after = answered(snapshot, decision, name, receipt, protect=drifted or holds or bool(set_effects(option)))
         targets = set(answer_transition(snapshot, decision, option).targets) - {decision}
         changed = writes(impact.base.active, after, targets, set_effects(option))
-        with after.trusted_index() as saved:  # only read from here
+        with after.trusted_index() as saved:
             held = impact.answers.get(decision)
             if held is not None and (old := held.option.text("id")) != name:
                 back = tuple(sorted(returning(saved, decision, old)))
@@ -114,7 +106,6 @@ def preview(impact: Impact, decision: str, option: Record, receipt: dict[str, Va
 
 
 def preview_text(snapshot: Snapshot, decision: str, option: str | None) -> tuple[str, frozenset[str]]:
-    """The preview, and the decisions it lists one by one. ValueError: `decision` has no such option."""
     impact = Impact(snapshot)
     options = impact_options(snapshot, decision)
     if option is not None:
@@ -126,6 +117,6 @@ def preview_text(snapshot: Snapshot, decision: str, option: str | None) -> tuple
         receipt = build_receipt(review_cards(snapshot, [decision]))
     except ValueError as error:
         return f"{decision}: no preview: {error}\n", frozenset()
-    drifted = bool(check_history(snapshot, snapshot))  # a value edited since its answer: every answer is then refused or not by name
+    drifted = bool(check_history(snapshot, snapshot))
     choices = [preview(impact, decision, item, receipt, drifted=drifted) for item in options]
     return impact_text(impact, decision, choices, detail=option is not None)

@@ -1,5 +1,3 @@
-"""One source for the text the six lens skills share: a copy that differs from what `scripts/lens_text.py` renders fails here."""
-
 from __future__ import annotations
 
 import pytest

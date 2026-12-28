@@ -1,5 +1,3 @@
-"""Repository-wide exact-flag guards, independent of the retiring tracker runner."""
-
 import argparse
 import ast
 lazy from pathlib import Path
@@ -33,7 +31,6 @@ def _abbreviating_parsers(source: str) -> list[int]:
 
 
 def test_all_parser_constructors_disable_abbreviations() -> None:
-    """ogy-fi13: Every root and subparser in the command trees requires exact flags."""
     root = Path(__file__).resolve().parents[2]
     violations = [
         f"{path.relative_to(root)}:{line}"

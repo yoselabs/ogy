@@ -1,11 +1,7 @@
-"""What rests on a decision, and what one of its answers would ask again: computed before the answer is saved, nothing stored.
-
-No rule of its own: who is asked again comes from the `reason-changed` rows and review's recorded-answer comparison, run over
-the base as the answer leaves it (the saved one, or the preview's). The structural walk only says how far a change could travel."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import starmap
 from typing import TYPE_CHECKING
 
 from ogy.check.graph import live_references
@@ -23,7 +19,6 @@ if TYPE_CHECKING:
     from ogy.entries.model import EffectiveAnswer, Record, Value
     from ogy.storage.snapshot import Snapshot
 
-#: the fields through which one decision leans on another entry without setting it
 LEANS = frozenset({"because", "applies_to", "uses"})
 
 
@@ -36,8 +31,8 @@ class Choice:
     values: int = 0
     created: tuple[str, ...] = ()
     removed: tuple[str, ...] = ()
-    returning: tuple[str, ...] = ()  # the removed ones the held answer, chosen again, brings back
-    stays: str = ""  # what the held answer removed and this one leaves out
+    returning: tuple[str, ...] = ()
+    stays: str = ""
     asked: tuple[tuple[str, str], ...] = ()
     refused: str = ""
 
@@ -58,8 +53,6 @@ class Impact:
         self.open: dict[str, set[str]] = {}
 
     def resting(self) -> dict[str, dict[str, str]]:
-        """cause -> {answered decision a new answer to it can ask again: the link}. `because` wins over a permission, a permission
-        over a review."""
         setters, content = effects_of(self.decisions)
         edges: dict[str, dict[str, str]] = {}
 
@@ -80,12 +73,11 @@ class Impact:
         return edges
 
     def reach(self, decision: str) -> tuple[dict[str, str], dict[str, str]]:
-        """Each decision resting on `decision` once, with its shortest path: the direct ones, then those further on."""
         direct = {address: f"{decision} -> {address} ({how})" for address, how in sorted(self.edges.get(decision, {}).items())}
         further: dict[str, str] = {}
         paths = dict(direct)
         queue = list(direct)
-        for cause in queue:  # grows while walked: breadth first, so the first path found is a shortest one
+        for cause in queue:
             for address, how in sorted(self.edges.get(cause, {}).items()):
                 if address != decision and address not in paths:
                     paths[address] = further[address] = f"{paths[cause]} -> {address} ({how})"
@@ -93,9 +85,6 @@ class Impact:
         return direct, further
 
     def affected(self, decision: str, counted: set[str]) -> dict[str, str]:
-        """Answered decisions outside `counted` that name `decision`, directly or through entries that are not decisions.
-
-        No rule asks them again, so they are only listed."""
         named: dict[str, dict[str, str]] = {}
         for source, _, link in live_references(self.snapshot):
             field = link.field_path.partition("[")[0]
@@ -116,15 +105,14 @@ class Impact:
         return found
 
     def asked(self, after: Snapshot, active: Snapshot) -> dict[str, str]:
-        """The answered decisions that open in `after`, whose effective view is `active`, and are closed now, each with why."""
-        later = ReviewBase(effective_answers(after), active, {}, tuple(prescriptions(after)))  # the comparison never reads `reasons`
+        later = ReviewBase(effective_answers(after), active, {}, tuple(prescriptions(after)))
         was = {(change.decision, change.cited) for change in reason_changes(self.snapshot, self.base.answers)}
         changes = [c for c in reason_changes(after, later.answers) if (c.decision, c.cited) not in was]
         reasons: dict[str, set[str]] = {}
         held = {answer.decision: answer for answer in later.answers}
         changed = {t for t in set().union(*self.reviewed.values()) if not same_literal(self.was(t), binding_value(active, t))}
         for address, answer in self.answers.items():
-            if (current := held.get(address)) is None or current.id != answer.id:  # this answer is the one just given
+            if (current := held.get(address)) is None or current.id != answer.id:
                 continue
             revoked = permission_changes(after, answer) and not permission_changes(self.snapshot, answer)
             if (revoked or self.reviewed[address] & changed) and (new := recorded_changes(after, address, later) - self.stale(address)):
@@ -135,20 +123,17 @@ class Impact:
         }
 
     def was(self, target: str) -> Value:
-        """What a reviewed entry holds now, read once: every option of a preview compares with the same."""
         if target not in self.held:
             self.held[target] = binding_value(self.base.active, target)
         return self.held[target]
 
     def stale(self, address: str) -> set[str]:
-        """Why this recorded answer already fails today, read once."""
         if address not in self.open:
             self.open[address] = recorded_changes(self.snapshot, address, self.base)
         return self.open[address]
 
 
 def effects_of(decisions: dict[str, Record]) -> tuple[dict[str, set[str]], set[str]]:
-    """Which decisions set each entry, and the decisions whose answer changes what a reviewer of the decision itself saw."""
     setters: dict[str, set[str]] = {}
     content: set[str] = set()
     for address, entry in decisions.items():
@@ -162,9 +147,6 @@ def effects_of(decisions: dict[str, Record]) -> tuple[dict[str, set[str]], set[s
 
 
 def open_rows(snapshot: Snapshot, base: ReviewBase, selection: tuple[str, ...]) -> dict[str, str]:
-    """The answered decisions `check` says to ask again, each with why: its two kinds of row, from the same functions.
-
-    `selection` is review's own (`review_selection`): every reopened card is in it, so no other card is compared again."""
     quiet = not_yet_due(snapshot)
     changes = [change for change in reason_changes(snapshot, base.answers) if change.decision not in quiet]
     answered = {answer.decision for answer in base.answers}
@@ -214,8 +196,6 @@ def summary(impact: Impact, decision: str, choice: Choice) -> str:
 
 
 def impact_text(impact: Impact, decision: str, choices: list[Choice], *, detail: bool) -> tuple[str, frozenset[str]]:
-    """The summary of each choice; with `detail`, the writes of the only one and every resting decision. Also the decisions it
-    lists one by one."""
     snapshot = impact.snapshot
     direct, further = impact.reach(decision)
     affected = impact.affected(decision, {decision, *direct, *further, *(a for choice in choices for a, _ in choice.asked)})
@@ -251,8 +231,8 @@ def impact_text(impact: Impact, decision: str, choices: list[Choice], *, detail:
         )
     )
     lines.extend(listing("not asked by this answer", [entry(a, p) for a, p in direct.items() if a not in asked]))
-    lines.extend(listing("only if that answer changes", [entry(a, p) for a, p in sorted(further.items())]))
-    lines.extend(listing("may be affected, not asked", [entry(a, p) for a, p in sorted(affected.items())]))
+    lines.extend(listing("only if that answer changes", list(starmap(entry, sorted(further.items())))))
+    lines.extend(listing("may be affected, not asked", list(starmap(entry, sorted(affected.items())))))
     return "\n".join(lines) + "\n", frozenset({*direct, *further, *asked, *affected})
 
 
@@ -261,7 +241,6 @@ def listing(title: str, lines: list[str]) -> list[str]:
 
 
 def round_text(before: Snapshot, after: Snapshot) -> str:
-    """Said after an answer is saved: the direct dependants it opened are the next round's questions."""
     pending = {a.id for a in pending_answers(after)} - {a.id for a in pending_answers(before)}
     if pending:
         return words.PENDING_SAVED
@@ -271,7 +250,7 @@ def round_text(before: Snapshot, after: Snapshot) -> str:
         return ""
     answered = {a.decision for a in effective_answers(after) if a.id not in {b.id for b in impact.base.answers}}
     queue = list(asked)
-    for source in queue:  # grows while walked: everything that could follow, each once
+    for source in queue:
         queue.extend(a for a in impact.edges.get(source, {}) if a not in queue and a not in answered)
     later = queue[len(asked) :]
     lines = words.to_confirm(after, asked)

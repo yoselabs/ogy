@@ -1,5 +1,3 @@
-"""`put` refuses a stale pick, an unnamed removal and a reasonless creation, and only for the batch's own writes."""
-
 import pytest
 from tests.v3_records import record_answer
 

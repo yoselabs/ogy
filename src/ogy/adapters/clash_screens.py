@@ -1,8 +1,6 @@
-"""The question screen of a clash in plain words (docs/thoughts/settling-a-clash.md, section 1): every question with each value
-written and who wrote it, and what stands without asking."""
-
 from __future__ import annotations
 
+import string
 from dataclasses import dataclass, replace
 from datetime import datetime
 from itertools import combinations
@@ -32,15 +30,15 @@ if TYPE_CHECKING:
 __all__ = ["asked"]
 
 COUNTS = ("Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine")
-WIDE = 40  # a longer value takes its own line, and who wrote it the next
+WIDE = 40
 
 
 @dataclass(frozen=True)
 class Row:
     head: str
     details: tuple[str, ...] = ()
-    trace: str = ""  # tells apart two rows that would read the same
-    below: bool = False  # a sentence, not a value: what follows it goes under it, outside the column
+    trace: str = ""
+    below: bool = False
 
 
 def unit_of(telling: Telling, choice: Choice) -> str:
@@ -58,7 +56,6 @@ def traced(telling: Telling, keys: Sequence[str]) -> str:
 
 
 def laid_out(rows: Sequence[Row]) -> list[str]:
-    """Each option as a letter, its value, and who wrote it in one column; rows that read alike are told apart."""
     read = [(row.head, row.details) for row in rows]
     rows = [
         replace(row, details=(f"{row.details[0]}, {row.trace}", *row.details[1:])) if row.trace and read.count(shown) > 1 else row
@@ -66,7 +63,7 @@ def laid_out(rows: Sequence[Row]) -> list[str]:
     ]
     width = max((len(row.head) for row in rows if row.details and not row.below), default=0) + 3
     lines: list[str] = []
-    for letter, row in zip("abcdefghijklmnopqrstuvwxyz", rows, strict=False):
+    for letter, row in zip(string.ascii_lowercase, rows, strict=False):
         first = f"  {letter}. {row.head}"
         if not row.details:
             lines.append(first)
@@ -79,7 +76,6 @@ def laid_out(rows: Sequence[Row]) -> list[str]:
 
 
 def carried_words(telling: Telling, clash: Clash, key: str) -> list[str]:
-    """What else the answer changed."""
     lines: list[str] = []
     for target in sorted(telling.event(key).child("before").data):
         for path in carried_paths(clash.ledger, key, target):
@@ -100,7 +96,6 @@ def card_row(telling: Telling, clash: Clash, choice: Choice, name: str, option: 
     for key in holders:
         said = telling.said(key)
         details.append(f"{telling.name(key)}, {telling.day(key)}" + (f': "{said}"' if said else ""))
-    # One letter for two people's same answer: what it also changed is said once.
     details += dict.fromkeys(line for key in holders for line in carried_words(telling, clash, key))
     for field in clash.choices:
         for card, picked, own in field.tied:
@@ -125,26 +120,22 @@ def card_row(telling: Telling, clash: Clash, choice: Choice, name: str, option: 
 
 
 def aside_after(clash: Clash, choice: Choice, name: str) -> frozenset[str]:
-    """What would be set aside with this option taken: the same rule that reads the settlement once it is written."""
     follows: list[Value] = [{"event": key, "target": target} for target in clash.targets for key in heads(clash.ledger, target)]
     taken: dict[str, Value] = {"operation": "resolve", "follows": follows, "resolve": {"choices": [record_of(choice, Pick(name, "-"))]}}
     return set_aside({**clash.ledger.events, "the choice": Record(taken, readonly=True)})
 
 
 def at_stake(telling: Telling, choice: Choice) -> list[str]:
-    """The answers this question decides about, in the order they were given."""
     named = {key for _, option in choice.options for key in (*option.events, *option.set_aside)}
     return telling.in_order(key for key in named if is_answer(telling.event(key)))
 
 
 def counting(telling: Telling, clash: Clash, choice: Choice) -> dict[str, set[str]]:
-    """Each option's letter to the answers at stake that count once it is taken."""
     stake = at_stake(telling, choice)
     return {name: set(stake) - aside_after(clash, choice, name) for name, _ in choice.options}
 
 
 def one_each(telling: Telling, choice: Choice, counts: dict[str, set[str]]) -> bool:
-    """The plain case, told once for all options: every value is its own question's answer, and only that one then counts."""
     valued = [option for _, option in choice.options if not option.as_before]
     cards = [{telling.event(key).child("choice").text("decision") for key in option.events} for option in valued]
     return (
@@ -156,13 +147,12 @@ def one_each(telling: Telling, choice: Choice, counts: dict[str, set[str]]) -> b
 
 
 def still_open(clash: Clash, key: str) -> str:
-    """An answer a question about its card can still drop counts only if that question keeps it."""
     asked = [choice.id for choice in clash.choices if choice.path == CARD and any(key in option.events for _, option in choice.options)]
     return f", if question {asked[0]} keeps it" if asked else ""
 
 
 def counting_words(telling: Telling, clash: Clash, stake: list[str], counted: set[str]) -> list[str]:
-    lines: dict[str, None] = {}  # one person's same answer given twice reads once
+    lines: dict[str, None] = {}
     for key in stake:
         card = telling.event(key).child("choice").text("decision")
         if key in counted:
@@ -193,7 +183,6 @@ def field_row(telling: Telling, clash: Clash, choice: Choice, option: Option) ->
 
 
 def whole_row(telling: Telling, option: Option) -> Row:
-    """One way to have or not have an entry: keep it as Bob changed it, remove it as Alice did, as before."""
     holders = telling.in_order(option.events)
     gone = is_missing(option.value)
     says = () if gone or not holders else (entry_words(option.value),)
@@ -222,7 +211,6 @@ def heading(telling: Telling, choice: Choice) -> str:
 
 
 def follow_up(telling: Telling, choice: Choice, notes: Notes) -> list[str]:
-    """A further change of an answer that may no longer count: it stays or goes back."""
     (_, stays), (_, back) = choice.options
     labels = " and ".join(f'"{label}"' for label in dict.fromkeys(telling.label(key) for key in stays.events))
     one = len(stays.events) == 1
@@ -284,7 +272,6 @@ def question_lines(telling: Telling, clash: Clash, choice: Choice, total: int, n
 
 
 def standing(telling: Telling, clash: Clash) -> list[str]:
-    """Each change made apart that no question covers: it is written as it is."""
     questions = [(choice.target, choice.path) for choice in clash.choices]
     lines = []
     for target in clash.targets:
@@ -328,7 +315,6 @@ def how_to_write(clash: Clash, directory: str) -> list[str]:
 
 
 def asked(telling: Telling, clash: Clash, directory: str) -> list[str]:
-    """Everything there is to choose, and how to write the choices; nothing is written."""
     questions = [choice for choice in clash.choices if not choice.tied]
     blocks = []
     if not questions:

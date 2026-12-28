@@ -1,5 +1,3 @@
-"""Reason, parameter, data supply and readiness explanation scenarios."""
-
 from dataclasses import replace
 from itertools import pairwise, permutations
 from pathlib import Path
@@ -21,7 +19,6 @@ lazy from ogy.entries.model import Record, Value
 
 @pytest.mark.parametrize("seed", [False, True])
 def test_fact_cycles_need_external_supply_under_every_entry_order(seed):
-    """ogy-lhq1: Cycles cannot supply themselves, and derivations require every input."""
     entries = {
         "actor/provider": Record({"kind": "actor", "id": "provider"}),
         "term/a": Record({"kind": "term", "id": "a", "facts": {"value": {"reads": ["term/b#facts/value"]}}}),
@@ -45,7 +42,6 @@ def test_fact_cycles_need_external_supply_under_every_entry_order(seed):
 
 @pytest.mark.parametrize("seed", [False, True])
 def test_reason_cycles_need_external_grounding_under_every_entry_order(seed):
-    """ogy-lhq1: Only a real path to pain grounds a circular chain of reasons."""
     entries = {
         "decision/a": Record({"kind": "decision", "id": "a", "because": ["decision/b", *(["pain/root"] if seed else [])]}),
         "decision/b": Record({"kind": "decision", "id": "b", "because": ["decision/a"]}),
@@ -60,7 +56,6 @@ def test_reason_cycles_need_external_grounding_under_every_entry_order(seed):
 @pytest.mark.parametrize("writer", [False, True])
 @pytest.mark.parametrize("fields", [("after",), ("reads",), ("writes",), ("after", "reads", "writes")])
 def test_data_roles_survive_reference_path_formatting(v3_root, monkeypatch, writer, fields):
-    """ogy-nsps: Formatting cannot hide timers, consumers or writers."""
     fixture(v3_root, **{"parameter/hold": {"value": 0}})
     snapshot = load(v3_root)
     snapshot.entries["term/item"].mapping("facts")["contact"].drop("source")
@@ -117,7 +112,6 @@ def fixture(root, **changes):
 
 
 def test_unknown_movement_does_not_supply_an_onward_state_action(v3_root):
-    """ogy-oh0h: An unresolved move remains incomplete and creates no onward state edge."""
     fixture(v3_root)
     term = v3_root / "term/item.yml"
     any_yaml.replace(
@@ -346,7 +340,6 @@ def test_unused_parameter_hint_does_not_block_readiness(v3_root, capsys):
 
 
 def test_unanswered_unknown_option_is_not_constitutional_assent(v3_root):
-    """ogy-uirf: Given an unknown option without an answer, no dependent is grounded."""
     fixture(v3_root, **{"decision/policy": {"area": "constitution", "because": None, "options": [{"id": "unknown"}]}})
     findings = check(load(v3_root))
     assert any(f.check == "C4b" and f.subject == "flow/launch" for f in findings)
@@ -354,21 +347,18 @@ def test_unanswered_unknown_option_is_not_constitutional_assent(v3_root):
 
 @pytest.mark.parametrize("kind", ["actor/service", "area/shop", "term/item"])
 def test_optional_reason_chains_also_need_grounding(v3_root, kind):
-    """ogy-uirf: Every schema reason participates in C4b, even if optional."""
     fixture(v3_root, **{kind: {"because": ["decision/policy"]}, "decision/policy": {"because": []}})
     assert any(f.check == "C4b" and f.subject == kind for f in check(load(v3_root)))
 
 
 @pytest.mark.parametrize("value", [float("nan"), float("inf"), -float("inf")])
 def test_parameter_value_must_be_finite(v3_root, value):
-    """ogy-uirf: A nonfinite deadline is not an exact parameter."""
     fixture(v3_root, **{"parameter/hold": {"value": value}})
     assert any(f.check == "C6a" and f.subject == "parameter/hold" for f in check(load(v3_root)))
 
 
 @pytest.mark.parametrize("value,unit", [(3, " \t"), (float("nan"), "days"), (float("inf"), "days"), (0, "days"), (-1, "days"), (3, "EUR")])
 def test_timer_requires_positive_finite_duration_in_time_units(v3_root, value, unit):
-    """ogy-uirf: Given an invalid duration, a timer cannot establish readiness."""
     fixture(v3_root, **{"parameter/hold": {"value": value, "unit": unit}})
     flow = load(v3_root).entries["flow/launch"]
     flow.records("steps")[0].records("outcomes")[0].write("after", "parameter/hold")
@@ -379,7 +369,6 @@ def test_timer_requires_positive_finite_duration_in_time_units(v3_root, value, u
 
 @pytest.mark.parametrize("answered", [False, True])
 def test_answered_delegation_condition_consumes_facts_and_parameters(v3_root, capsys, answered):
-    """ogy-uirf: A chosen grant condition reads an unsupplied fact and uses its parameter."""
     fixture(v3_root)
     snapshot = load(v3_root)
     snapshot.entries["term/item"].write("because", ["pain/delay"])
@@ -407,7 +396,6 @@ def test_answered_delegation_condition_consumes_facts_and_parameters(v3_root, ca
 
 
 def test_sibling_fact_explanations_do_not_invent_edges(v3_root, capsys):
-    """ogy-uirf: Reading siblings does not make one depend on the other."""
     fixture(v3_root, **{"term/item": {"facts": {"a": {"says": "A."}, "b": {"says": "B."}}}})
     flow = load(v3_root).entries["flow/launch"]
     flow.records("steps")[0].write("reads", ["term/item#facts/a", "term/item#facts/b"])
@@ -430,7 +418,6 @@ def test_sibling_fact_explanations_do_not_invent_edges(v3_root, capsys):
     ids=lambda path: path.name,
 )
 def test_every_displayed_chain_edge_exists_in_closure_graph(directory, v3_root, capsys):
-    """ogy-uirf: Every fixture's displayed readiness chain follows actual closure edges."""
     destination = v3_root.parent / "fixture"
     directory = copy_frozen_fixture(directory, destination, reviewed=False, dirs_exist_ok=directory.is_file())
     snapshot = load(directory)
@@ -447,7 +434,6 @@ def test_every_displayed_chain_edge_exists_in_closure_graph(directory, v3_root, 
 
 
 def test_frozen_t1_reason_and_data_findings_are_unchanged():
-    """ogy-uirf: T1 keeps its fourteen spawn findings and the same 32 C4/C6 findings."""
     findings = check(load_fixture(Path("evals/T1-capture/sol/entries")))
     decisions = {
         f"decision/{identity}"

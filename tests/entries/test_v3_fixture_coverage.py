@@ -1,5 +1,3 @@
-"""V3 fixture entries exercise the declared ontology, including nested fields (ogy-d926g)."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -18,7 +16,6 @@ from ogy.entries.values import FillValue, Unresolved, Value
 from ogy.storage.snapshot import load
 
 ROOT = Path(__file__).parents[1] / "fixtures/v3"
-# Shape.field (or a whole shape) -> why no fixture entry exercises it.
 UNEXERCISED = {
     "area.because": "Fixture areas group the examples; no decision or pain motivates their placement.",
     "pain.because": "Fixture pains are starting observations, without an earlier pain or decision as their reason.",
@@ -39,7 +36,6 @@ def filled(value: Value) -> bool:
 
 
 def exercised(data: dict[str, Value], shape: str) -> set[str]:
-    """Count concrete fields and descend only through schema-declared nested shapes."""
     found = {shape}
     for field, form in fields_of(shape).items():
         value = data.get(field)
@@ -66,7 +62,6 @@ def fixture_coverage(root: Path = ROOT) -> set[str]:
     assert paths, "No v3 fixture entries discovered"
     found: set[str] = set()
     for path in paths:
-        # The put manifest and generated history are not authored schema entries.
         if ".ogy" in path.relative_to(root).parts:
             continue
         raw = cast("Value", any_yaml.load_plain(path.read_text(encoding="utf-8")))
@@ -88,7 +83,6 @@ def assert_coverage() -> None:
 
 
 def test_every_v3_kind_and_field_is_exercised_or_listed() -> None:
-    """Given v3 fixtures, every declared shape and field has data or an explicit reason."""
     assert_coverage()
 
 
@@ -109,12 +103,10 @@ def test_every_v3_kind_and_field_is_exercised_or_listed() -> None:
     ],
 )
 def test_only_concrete_content_exercises_a_field(value: Value, expected: bool) -> None:
-    """Unknown-only containers cannot satisfy coverage; false and zero are real values."""
     assert filled(value) is expected
 
 
 def test_an_entry_named_base_is_exercised(tmp_path: Path) -> None:
-    """A base marker is skipped, while pain/base.yml contributes its concrete fields."""
     base = tmp_path / "library"
     base.mkdir()
     (base / "base.yml").write_bytes((ROOT / "tool-library/base.yml").read_bytes())
@@ -127,7 +119,6 @@ def test_an_entry_named_base_is_exercised(tmp_path: Path) -> None:
 
 
 def test_tool_library_findings_and_work_are_written_down(tmp_path: Path) -> None:
-    """Given the put-written example, its deliberately unfinished work stays visible."""
     snapshot = load(copytree(ROOT / "tool-library", tmp_path / "library") / "entries")
     assert not snapshot.errors
     findings = check(snapshot)
@@ -154,7 +145,6 @@ def test_tool_library_findings_and_work_are_written_down(tmp_path: Path) -> None
 
 @pytest.mark.parametrize("shape,field", [("parameter", "dummy_field"), ("Step", "dummy_link"), ("dummy_kind", "says")])
 def test_new_schema_items_fail_coverage(monkeypatch: pytest.MonkeyPatch, shape: str, field: str) -> None:
-    """Given an added declaration, the unchanged fixtures fail with its name."""
     if shape not in SHAPES:
         monkeypatch.setitem(SHAPES, shape, {})
     monkeypatch.setitem(SHAPES[shape], field, Reference("links:term") if field == "dummy_link" else "text")
@@ -164,7 +154,6 @@ def test_new_schema_items_fail_coverage(monkeypatch: pytest.MonkeyPatch, shape: 
 
 @pytest.mark.parametrize("mutation", ["missing", "stale", "obsolete"])
 def test_exemptions_must_match_real_gaps(monkeypatch: pytest.MonkeyPatch, mutation: str) -> None:
-    """Given a removed, exercised or nonexistent exemption, coverage refuses it."""
     if mutation == "missing":
         monkeypatch.delitem(UNEXERCISED, "Source.revision")
         message = r"unexercised:.*Source\.revision"

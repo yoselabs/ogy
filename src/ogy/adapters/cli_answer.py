@@ -1,5 +1,3 @@
-"""One answer verb for a single choice or the ordered choices of a displayed review."""
-
 from __future__ import annotations
 
 from typing import Annotated, Literal

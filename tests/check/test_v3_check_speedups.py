@@ -1,5 +1,3 @@
-"""Count shared option, reservation and source work across hypothetical checks."""
-
 from collections import Counter
 from typing import TYPE_CHECKING
 
@@ -135,7 +133,8 @@ def test_projection_sources_enumerated_once_per_snapshot(monkeypatch: pytest.Mon
     check(snapshot)
     assert len(builds) > 10
     assert set(builds.values()) == {1}
-    assert entries and set(entries.values()) == {1}
+    assert entries
+    assert set(entries.values()) == {1}
 
 
 def test_derived_sources_preserve_order_and_refresh_touched_decisions() -> None:

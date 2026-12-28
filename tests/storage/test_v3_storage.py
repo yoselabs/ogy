@@ -1,5 +1,3 @@
-"""Inspected reservations and projected identity normalization (ogy-108i)."""
-
 import ast
 import errno
 import os
@@ -68,7 +66,6 @@ def test_storage_predicate_guard_detects_alternative_spellings(source):
 
 
 def test_storage_has_no_error_swallowing_path_predicates():
-    """ogy-o8rp: all storage classification uses the explicit inspector."""
     source = Path(__file__).parents[2] / "src/ogy"
     violations = []
     for path in source.rglob("*.py"):
@@ -78,7 +75,6 @@ def test_storage_has_no_error_swallowing_path_predicates():
 
 @pytest.mark.parametrize("failure", [errno.EIO, errno.EACCES])
 def test_locked_envelope_inspection_failure_preserves_constitution(tmp_path, monkeypatch, failure):
-    """ogy-o8rp: an unreadable envelope is never an absent default envelope."""
     root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     envelope = base_path(root)
@@ -104,7 +100,8 @@ def test_locked_envelope_inspection_failure_preserves_constitution(tmp_path, mon
         patch.setattr(writer, "acquire", acquire)
         patch.setattr(os, "stat", inspect)
         result = save_batch(root, baseline, edit(baseline.snapshot, 3))
-    assert injected and not result.can_save
+    assert injected
+    assert not result.can_save
     assert any(finding.check == "R1" for finding in result.findings)
     assert contents(tmp_path) == before
     assert load(root).context.constitution == "area/work"
@@ -189,7 +186,8 @@ def test_root_classification_is_reused_through_the_complete_read(tmp_path, monke
     with monkeypatch.context() as patch:
         patch.setattr(Path, "stat", inspect)
         snapshot = load(root)
-    assert not snapshot.errors and len(inspections) == 1
+    assert not snapshot.errors
+    assert len(inspections) == 1
     assert set(snapshot.entries) == {"area/work", "parameter/duration"}
 
 
@@ -232,10 +230,12 @@ def test_inspected_historical_reservations_cannot_disappear(tmp_path, change):
     result = save_batch(root, baseline, edit(baseline.snapshot, 3))
     if change == "unchanged":
         assert result.can_save
-        assert result.snapshot is not None and "former" in result.snapshot.reserved_ids
+        assert result.snapshot is not None
+        assert "former" in result.snapshot.reserved_ids
         assert ("flow/f#steps", "old") in result.snapshot.allocated_ids
     else:
-        assert result.snapshot is None and any(f.check == ("R1" if change == "lost-ledger" else "R2") for f in result.findings)
+        assert result.snapshot is None
+        assert any(f.check == ("R1" if change == "lost-ledger" else "R2") for f in result.findings)
         assert contents(tmp_path) == before
 
 
@@ -260,7 +260,8 @@ def test_inline_projection_introducing_a_step_matches_saved_identity_state(tmp_p
     }
     preview = preview_batch(baseline.snapshot, batch)
     saved = save_batch(root, baseline, batch)
-    assert preview.snapshot is not None and saved.snapshot is not None
+    assert preview.snapshot is not None
+    assert saved.snapshot is not None
     assert ("flow/f#steps", "work") in preview.snapshot.allocated_ids
     assert same_projection(preview.snapshot, saved.snapshot)
 
@@ -306,7 +307,6 @@ def test_separate_cli_calls_require_the_previewed_ids(tmp_path, capsys, *, carry
 @pytest.mark.parametrize("surface", ["api-inline", "api-explicit", "cli-inline"])
 @pytest.mark.parametrize("changed", [False, True])
 def test_locked_read_preserves_inspected_reviewed_meaning(tmp_path, monkeypatch, capsys, surface, *, changed):
-    """A candidate rewrite at lock acquisition cannot replace a reviewed prescription."""
     root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     policy = {
@@ -354,7 +354,6 @@ def test_locked_read_preserves_inspected_reviewed_meaning(tmp_path, monkeypatch,
 
 @pytest.mark.parametrize("pending", [False, True])
 def test_writer_refuses_hypothetical_reviewed_projection_state(tmp_path, *, pending):
-    """ogy-108i: isolated reviewed projections are not storage evidence."""
     root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     baseline = read_baseline(root)
@@ -364,5 +363,6 @@ def test_writer_refuses_hypothetical_reviewed_projection_state(tmp_path, *, pend
     baseline.snapshot.hypothetical = True
     before = contents(root)
     result = save_batch(root, baseline, edit(baseline.snapshot, 3))
-    assert not result.can_save and any("hypothetical" in finding.text for finding in result.findings)
+    assert not result.can_save
+    assert any("hypothetical" in finding.text for finding in result.findings)
     assert contents(root) == before

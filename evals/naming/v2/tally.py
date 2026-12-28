@@ -1,12 +1,3 @@
-"""Unblind and tally the scorers' marks by the README's rules (naming eval v2).
-
-Usage: python3 -I tally.py SCORING_DIR      (e.g. evals/naming/v2/scoring/small)
-Reads SCORING_DIR/map.txt and SCORING_DIR/scores/*.md (per-fact lines `n: K F | items | wrong links: n | note`).
-A run's marks are the mean of its two scorers. Prints per arm: link items of 51, common homes of 45, names subset
-of 19, misplacements of 27, false friends, wrong links; the things given apart; scorer disagreement both ways;
-per item hits; A against C0 with the gates, the counting rule and the 90% Welch interval.
-"""
-
 import argparse
 import math
 import re
@@ -21,16 +12,14 @@ def say(*parts: object) -> None:
     sys.stdout.write(" ".join(str(part) for part in parts) + "\n")
 
 
-# The scorers' marks mix counts and per-item maps and are only read back by key: one open shape, written once.
 Open = dict[str, Any]  # pyrefly: ignore[explicit-any]
-LINE = re.compile(r"^(\d+): ([01-]) ([01-]) \|(.*?)\| wrong links: (\d+)(?: \|?(.*))?")  # fact [1] has no K or F (dashes)
+LINE = re.compile(r"^(\d+): ([01-]) ([01-]) \|(.*?)\| wrong links: (\d+)(?: \|?(.*))?")
 ITEM = re.compile(r"(\d+[a-z])=([01])")
 NOT_45 = {"10a", "10b", "18a", "18b", "20b", "13b"}
 NAME_ITEMS = ["4b", "6b", "7a", "9b", "15b", "19a", "22c", "26a"]
 NAME_FACTS = [2, 5, 8, 10, 12, 13, 14, 16, 20, 25, 27]
 ABSENCE = ["9b", "11b", "21c", "25b"]
 ARMS = ["A", "C0", "C", "B"]
-# Welch t, two-sided 90% (0.95 quantile), by degrees of freedom; linear between rows.
 T95 = [
     (1, 6.314),
     (2, 2.920),
@@ -50,7 +39,6 @@ T95 = [
 
 
 def parse(path: Path) -> dict[str, dict[int, Open]]:
-    """One scorer's file: per run (`## R<id>`), per fact, the marks, item marks, wrong-link count and note. blame-list.py loads this."""
     runs: dict[str, dict[int, Open]] = {}
     current: dict[int, Open] | None = None
     for line in path.read_text(encoding="utf-8").splitlines():

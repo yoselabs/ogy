@@ -1,5 +1,3 @@
-"""Three barriers and scoped readiness at the public CLI (ogy-f1eo, ogy-ldge)."""
-
 from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
@@ -26,7 +24,6 @@ SHOP = Path("tests/fixtures/v3/pet-shop/entries")
 @pytest.mark.parametrize("field,value", [("id", "renamed"), ("kind", "term"), ("area", "elsewhere")])
 @pytest.mark.parametrize("assignment", ["rewrite", "repeat", "remove", "fill"])
 def test_nested_identity_prescriptions_refuse_all_barriers(monkeypatch, capsys, *, depth, same_id, field, value, assignment):
-    """ogy-f1eo: Nested identity rewrites fail save, handoff and readiness, even with ancestor ids."""
     snapshot = load_fixture(SHOP)
     if assignment == "repeat":
         value = snapshot.entries["parameter/hold"].value(field)
@@ -43,12 +40,12 @@ def test_nested_identity_prescriptions_refuse_all_barriers(monkeypatch, capsys, 
         assert cli.run(["check", ".", *flags]) == 3
         assert "R1 " in capsys.readouterr().err
     candidate = preview_batch(snapshot, {"members": [], "inspection": {}})
-    assert not candidate.can_save and candidate.snapshot is None
+    assert not candidate.can_save
+    assert candidate.snapshot is None
     assert any(f.check == "R1" for f in candidate.findings)
 
 
 def test_projected_verification_names_unbuilt_checks(monkeypatch, capsys):
-    """ogy-ss29: Given a projected policy with verify, readiness names the unbuilt checks."""
     snapshot = load_fixture(SHOP)
     snapshot.entries["parameter/hold"].write("verify", [{"runner": "expiry-boundary"}])
     monkeypatch.setattr("ogy.adapters.verb_run.load", lambda *a, **kw: snapshot)
@@ -57,7 +54,6 @@ def test_projected_verification_names_unbuilt_checks(monkeypatch, capsys):
 
 
 def test_reordered_inline_patch_names_unbuilt_checks():
-    """ogy-ss29: Given reordered policy fields, cached and uncached claims disclose unbuilt verification."""
     snapshot = load_fixture(SHOP)
     decision = snapshot.entries["decision/hold-policy"]
     decision.write("options", [{"id": i, "sets": {"parameter/hold": {"value": 3, "unit": "calendar days"}}} for i in ("short", "long")])
@@ -80,7 +76,6 @@ def test_reordered_inline_patch_names_unbuilt_checks():
 
 
 def test_partial_capture_can_save_and_hand_over_but_cannot_claim_ready(capsys, t1_capture):
-    """Given T1's holes, preview and handoff succeed; readiness retains the blockers."""
     candidate = preview_batch(load_fixture(T1), {"members": [], "inspection": {}})
     assert candidate.can_save
     assert cli.run(["check", str(t1_capture / "sol/entries")]) == 0
@@ -92,11 +87,11 @@ def test_partial_capture_can_save_and_hand_over_but_cannot_claim_ready(capsys, t
     assert "claim: flow/launch" in output
     assert "structural completeness: blocked" in output
     assert "not universal correctness" in output
-    assert "obligation:" in output and "status: hole" in output
+    assert "obligation:" in output
+    assert "status: hole" in output
 
 
 def test_save_refusal_keeps_other_applicable_diagnostics():
-    """Given an identity fault in a projected option, refuse while retaining T1's holes."""
     batch: Value = [
         {
             "address": "decision/result-timing",
@@ -104,27 +99,27 @@ def test_save_refusal_keeps_other_applicable_diagnostics():
         }
     ]
     result = preview_batch(load_fixture(T1), batch)
-    assert result.snapshot is None and not result.can_save
+    assert result.snapshot is None
+    assert not result.can_save
     assert any(f.check == "R1" for f in result.findings)
     assert sum(f.check in {"C5d", "C5f"} for f in result.findings) == 14
 
 
 def test_shop_separates_approval_from_unbuilt_verification(monkeypatch, capsys):
-    """ogy-ss29: Given unapproved meaning and declared verification, C10a still blocks."""
     snapshot = load_fixture(SHOP)
     snapshot.entries["parameter/hold"].write("value", 5)
     snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)),)
     monkeypatch.setattr("ogy.adapters.verb_run.load", lambda *a, **kw: snapshot)
     assert cli.run(["check", ".", "--ready", "flow/launch"]) == 1
     output = capsys.readouterr().out
-    assert "current approval: blocked" in output and "C10a " in output
+    assert "current approval: blocked" in output
+    assert "C10a " in output
     assert '"value": 5' in output
     assert "ready" not in output.splitlines()
     assert_unbuilt_checks(output)
 
 
 def test_source_declaration_names_unbuilt_observation(monkeypatch, capsys):
-    """ogy-ss29: Given an unknown source revision, readiness discloses the missing inspection."""
     snapshot = load_fixture(SHOP)
     snapshot.entries["flow/launch"].write("src", [{"location": "missing.py", "revision": "unknown"}])
     monkeypatch.setattr("ogy.adapters.verb_run.load", lambda *a, **kw: snapshot)
@@ -135,23 +130,21 @@ def test_source_declaration_names_unbuilt_observation(monkeypatch, capsys):
 
 
 def test_loaded_choice_is_never_presented_as_receipt_verified(monkeypatch, capsys):
-    """Given a plain YAML choice, readiness names its actual trust boundary."""
     snapshot = load_fixture(SHOP)
     snapshot.entries["parameter/hold"].write("value", 5)
     record_answer(snapshot, "decision/hold-policy", "long")
     snapshot.approval_claims = (ApprovalClaim("parameter/hold", (("value",),)),)
     monkeypatch.setattr("ogy.adapters.verb_run.load", lambda *a, **kw: snapshot)
-    # The full check also compares the proposed three-day projection to the recorded five.
     assert cli.run(["check", ".", "--ready", "flow/launch"]) == 1
     output = capsys.readouterr().out
     assert "recorded in the base, not receipt-verified" in output
     assert "five calendar days" in output
-    assert '"value": 3' in output and "candidate choices (not approval)" in output
+    assert '"value": 3' in output
+    assert "candidate choices (not approval)" in output
     assert "C10a decision/hold-policy#options/short/parameter/hold" in output
 
 
 def test_integrity_outside_closure_still_refuses_claim(tmp_path, capsys):
-    """Given corrupt unrelated input, no scoped readiness claim promises a trustworthy base."""
     (tmp_path / "entries").mkdir()
     (tmp_path / "entries" / "bad.yml").write_text("kind: invalid\n")
     assert cli.run(["check", str(tmp_path / "entries"), "--ready", "flow/launch"]) == 3
@@ -159,7 +152,6 @@ def test_integrity_outside_closure_still_refuses_claim(tmp_path, capsys):
 
 
 def test_outside_work_is_visible_without_vetoing_shop(monkeypatch, capsys):
-    """Given unrelated unfinished work, readiness explains its exclusion and still passes."""
     snapshot = load_fixture(SHOP)
     snapshot.add(Record({"kind": "flow", "id": "outside", "area": "shop"}))
     monkeypatch.setattr("ogy.adapters.verb_run.load", lambda *a, **kw: snapshot)
@@ -171,7 +163,6 @@ def test_outside_work_is_visible_without_vetoing_shop(monkeypatch, capsys):
 
 
 def test_outside_parameter_finding_displays_registered_context(capsys, v3_fixtures):
-    """ogy-q8iz: Given an unused parameter, scoped readiness shows its registered diagnostic context."""
     assert cli.run(["check", str(v3_fixtures / "delegate-missing" / "entries"), "--ready", "flow/launch"]) == 1
     outside = next(line for line in capsys.readouterr().out.splitlines() if line.startswith("outside: C6b "))
     assert outside == (
@@ -188,7 +179,6 @@ def test_removed_claim_flags_are_refused(flags):
 
 
 def test_declared_execution_names_unbuilt_checks(monkeypatch, capsys):
-    """ogy-ss29: Given a declared runner, readiness cannot claim it was executed."""
     snapshot = load_fixture(SHOP)
     monkeypatch.setattr("ogy.adapters.verb_run.load", lambda *a, **kw: snapshot)
     assert cli.run(["check", ".", "--ready", "flow/launch"]) == 0
@@ -198,7 +188,6 @@ def test_declared_execution_names_unbuilt_checks(monkeypatch, capsys):
 
 
 def test_verification_declaration_cannot_certify_success(monkeypatch, capsys):
-    """ogy-ss29: With result claims removed, even a fixed policy discloses unbuilt success checking."""
     snapshot = load_fixture(SHOP)
     snapshot.entries["decision/hold-policy"].write("options", [])
     snapshot.entries["decision/hold-policy"].drop("proposal")
@@ -210,7 +199,6 @@ def test_verification_declaration_cannot_certify_success(monkeypatch, capsys):
 
 
 def generated_entries(depth, variant, defect):
-    """Small schema subset: private actors/reasons, cross-area grants and a detached faulty island."""
     entries = {}
 
     def add(kind, identity, area, **fields):
@@ -247,7 +235,6 @@ def generated_entries(depth, variant, defect):
                 grant["delegates"] = {"targets": [f"decision/grant-{index + 1}"]}
             choice = {} if variant == "unanswered" else {"reviewed_choice": {"chose": "skip" if variant == "rejected" else "grant"}}
             add("decision", f"grant-{index}", area, because=reason, applies_to=[f"flow/{name}"], options=[grant, {"id": "skip"}], **choice)
-    # Every snapshot has outside defects, even when the subject is ready. Same area never joins it.
     entries[f"flow/node-{depth + 1}"]["says"] = ""
     entries[f"parameter/limit-{depth + 1}"]["area"] = "outside-absent"
     target = entries[f"parameter/limit-{depth}"]
@@ -277,7 +264,6 @@ def oracle_relations(owner, value, relations, areas):
 
 
 def entry_closure(entries, subject):
-    """Relational fixed point over this generator's vocabulary; no production graph/link helpers."""
     relations = set()
     areas = set()
 
@@ -298,7 +284,6 @@ def entry_closure(entries, subject):
 
 
 def expected_identities(entries, subject):
-    """Enumerate all possible faults of the generated subset, independently of plain check too."""
     closure = entry_closure(entries, subject)
     identities: set[tuple[str, str, str, tuple[tuple[str, str], ...], tuple[str, ...]]] = set()
     for address, entry in entries.items():
@@ -323,7 +308,6 @@ def assert_generated_readiness(entries, claim):
 @pytest.mark.parametrize("variant", ["accepted", "unanswered", "rejected"])
 @pytest.mark.parametrize("defect", ["none", "value", "area", "description"])
 def test_generated_readiness_matches_independent_entry_oracle(v3_root, capsys, depth, variant, defect):
-    """ogy-3cqi: exact identities/status for nested grants, cross-area links and unrelated defects."""
     entries = generated_entries(depth, variant, defect)
     for address, data in entries.items():
         path = v3_root / f"{address}.yml"
@@ -345,7 +329,6 @@ def test_generated_readiness_matches_independent_entry_oracle(v3_root, capsys, d
 
 @pytest.mark.parametrize("mutation", ["drop-edge", "no-findings"])
 def test_independent_oracle_detects_broken_readiness(monkeypatch, mutation):
-    """ogy-3cqi: the same assertion fails for a lost grant edge and for an empty finding result."""
     entries = generated_entries(2, "accepted", "value")
     snapshot = Snapshot()
     for data in entries.values():
@@ -356,7 +339,6 @@ def test_independent_oracle_detects_broken_readiness(monkeypatch, mutation):
     claim = Readiness(snapshot, "flow/node-0", tuple(check(snapshot)))
     assert_generated_readiness(entries, claim)
     if mutation == "drop-edge":
-        # Only remove the grant-1 -> grant-2 edge; the independent expectation retains it.
         broken_entries = deepcopy(entries)
         broken_entries["decision/grant-1"]["options"][0].pop("delegates")
         broken = Snapshot()
@@ -386,7 +368,6 @@ def assert_unbuilt_checks(output):
 @pytest.mark.parametrize("subject", ["flow/launch", "actor/clerk"])
 @pytest.mark.parametrize("corrupt", [False, True])
 def test_every_readiness_claim_names_the_same_unbuilt_checks(subject, corrupt):
-    """ogy-ss29: The six disclosures are unconditional, including claims with no source or contract and corrupt bases."""
     snapshot = load_fixture(SHOP)
     for entry in snapshot.entries.values():
         entry.drop("src")
@@ -404,14 +385,13 @@ def test_every_readiness_claim_names_the_same_unbuilt_checks(subject, corrupt):
     [("flow/launch", True, 3), ("flow/missing", False, 1), ("actor/clerk", False, 1)],
 )
 def test_cli_early_readiness_refusals_disclose_all_unbuilt_checks(tmp_path, capsys, target, malformed, exit_code):
-    """ogy-ss29: Loader integrity and invalid readiness targets still disclose the fixed six checks exactly once."""
     directory = tmp_path / "shop" / "entries"
     copytree(SHOP, directory)
     if malformed:
         (directory / "actor/broken.yml").write_text("kind: actor\nid: broken\narea: shop\nsays: []\n")
     assert cli.run(["check", str(directory), "--ready", target]) == exit_code
     captured = capsys.readouterr()
-    output = captured.err if malformed else captured.out  # a refused base is an error; an unfound target is a finding
+    output = captured.err if malformed else captured.out
     assert ("R1 " if malformed else "readiness claim must name a live flow") in output
     assert [line for line in output.splitlines() if line.startswith("not checked:")] == [
         "not checked: V1a evidence freshness (not built)",

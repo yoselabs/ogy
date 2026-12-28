@@ -1,5 +1,3 @@
-"""C19 review: replay preserves live content and preview agrees with publication."""
-
 from typing import cast
 lazy from pathlib import Path
 
@@ -40,7 +38,6 @@ def duplicate_creation(root: Path) -> None:
 
 def test_creation_history_checks_do_not_leak_between_alternating_views(tmp_path):
     snapshot = saved_creation(tmp_path / "entries")
-    # The live entry already exists: only its creating event permits replay to omit placement.
     with snapshot.trusted_index() as indexed:
         verdicts = [
             any(finding.check == "R1" for finding in check(indexed, creation_history=history))
@@ -171,7 +168,9 @@ def test_superseding_duplicate_creation_reports_integrity_finding(tmp_path, caps
     else:
         assert run(["check", str(root)]) == 3
         output = capsys.readouterr().err
-        assert "R1" in output and FRESH in output and "two answers" in output
+        assert "R1" in output
+        assert FRESH in output
+        assert "two answers" in output
 
 
 @pytest.mark.parametrize("conversion", [False, True])
@@ -189,7 +188,8 @@ def test_ordinary_live_revert_is_not_a_first_application(tmp_path, conversion):
     baseline = read_baseline(root)
     batch = inspected(baseline.snapshot, "parameter/duration", "convert" if conversion else "patch", {"says": "Described."})
     if conversion:
-        assert isinstance(batch, dict) and isinstance(batch["members"], list)
+        assert isinstance(batch, dict)
+        assert isinstance(batch["members"], list)
         member = batch["members"][0]
         assert isinstance(member, dict)
         member["reason"] = "Describe the duration."
@@ -247,7 +247,9 @@ def test_readiness_reports_duplicate_creation_without_raising(tmp_path, capsys):
     duplicate_creation(root)
     assert run(["check", str(root), "--ready", "flow/order"]) == 3
     output = capsys.readouterr().err
-    assert "R1" in output and FRESH in output and "two answers" in output
+    assert "R1" in output
+    assert FRESH in output
+    assert "two answers" in output
 
 
 def test_unrelated_creation_does_not_block_first_step_application(tmp_path):

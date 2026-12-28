@@ -1,5 +1,3 @@
-"""The one answer command accepts explicit choices and refuses ambiguous assent."""
-
 import json
 
 import pytest
@@ -18,7 +16,6 @@ lazy from ogy.entries.model import Value
 
 @pytest.mark.parametrize("refusal", ["self-grant", "owner-replacement"])
 def test_agent_authority_refusals_are_specific_and_read_only(tmp_path, capsys, refusal):
-    """Given an owner grant, an agent cannot mint grants or replace the owner's policy."""
     snapshot = granted_shop()
     if refusal == "self-grant":
         snapshot.entries["decision/policy"].write(
@@ -102,7 +99,6 @@ def test_review_binds_supplied_fills_for_answer(tmp_path, capsys):
 
 @pytest.mark.parametrize("batch", [False, True])
 def test_answer_command_publishes_and_reads_back_at_owner_boundary(tmp_path, capsys, batch):
-    """Explicit owner attribution reaches the same real writer for single and batch choices."""
     root = tmp_path / "entries"
     snapshot = shop()
     choices: list[Value] = [{"decision": "decision/policy", "option": "three", "said": "Use three days."}]

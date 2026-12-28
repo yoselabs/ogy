@@ -1,5 +1,3 @@
-"""Schema types shared by entry and sparse-patch validation."""
-
 from __future__ import annotations
 
 from typing import Literal, Self
@@ -8,8 +6,6 @@ type ReferenceRole = Literal["reference", "reason", "area", "patch", "timer", "r
 
 
 class Reference(str):
-    """A scalar form with compiled reference semantics, shared by validation and traversal."""
-
     role: ReferenceRole
     multiple: bool
     kinds: tuple[str, ...]
@@ -39,7 +35,7 @@ class Reference(str):
         return result
 
 
-IDENTITY = frozenset({"id", "kind", "area"})  # the fields every entry names; a patch never changes them
+IDENTITY = frozenset({"id", "kind", "area"})
 
 COMMON = {
     "id": "id",
@@ -49,7 +45,6 @@ COMMON = {
     "because": Reference("reason", role="reason"),
     "src": "list:Source",
 }
-# The entry-route kinds, once: each names the kinds its source may be (and the fields it may name); `Entry.kind` is their keys, in order.
 ENTRY_SOURCES: dict[str, tuple[tuple[str, ...], str]] = {
     "start": (("actor",), ""),
     "interaction": (("actor",), ""),
@@ -135,8 +130,6 @@ KINDS = tuple(name for name in SHAPES if name.islower())
 
 
 def fields_of(shape: str, *, strict: bool = True) -> dict[str, str]:
-    """The fields of an entry kind (with the common ones) or a nested shape, as an independent map; an unknown shape is a
-    `KeyError`, or no fields when not `strict`."""
     declared = SHAPES[shape] if strict else SHAPES.get(shape, {})
     return {**COMMON, **declared} if shape in KINDS else dict(declared)
 

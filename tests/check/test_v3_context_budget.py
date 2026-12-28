@@ -1,5 +1,3 @@
-"""decision/context-reading-is-bounded: one check bounds the words of the whole `show --view context` output (ogy-046k5)."""
-
 from ogy.check import context_budget
 from ogy.check.checks import check
 from ogy.check.context_budget import context_text, context_words

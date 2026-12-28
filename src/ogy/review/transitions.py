@@ -1,5 +1,3 @@
-"""Pure reconstruction of the reviewed change from one choice to another."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
@@ -43,7 +41,7 @@ class AnswerTransition:
     predecessor: str = ""
     previous_option: str = ""
     displaced_paths: tuple[tuple[str, tuple[str, ...]], ...] = ()
-    returned: frozenset[tuple[str, str]] = frozenset()  # identities this change brings back
+    returned: frozenset[tuple[str, str]] = frozenset()
 
     def apply(self, snapshot: Snapshot) -> Snapshot:
         entries = dict(snapshot.entries)
@@ -62,7 +60,6 @@ def base_of(snapshot: Snapshot, target: str) -> Value:
 
 
 def edited(base: Value) -> dict[str, Value]:
-    """What was written by hand into an entry an answer created: its independent base, identity and emptied mappings aside."""
     if not isinstance(base, dict):
         return {}
     return {key: value for key, value in base.items() if key not in IDENTITY and holds_text(value)}
@@ -98,7 +95,6 @@ def classified_effects(
 
 
 def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pending: bool = False) -> AnswerTransition:
-    """Compute the card and activation result without adding history or permanent prescriptions."""
     waiting = [a for a in pending_answers(snapshot) if a.decision == decision]
     require(len(waiting) <= 1, f"ambiguous postponed answers: {decision}")
     predecessors = [a for a in effective_answers(snapshot) if a.decision == decision]
@@ -117,7 +113,6 @@ def answer_transition(snapshot: Snapshot, decision: str, option: Record, *, pend
         for key in given_as(snapshot, a.id)
     ]
     if pending:
-        # A postponement also observes the targets its effective answer holds: it shows what was edited meanwhile.
         return AnswerTransition(snapshot, frozenset({decision, *incoming, *held}), tuple(supersedes))
     if not predecessors:
         projected = option_snapshot(snapshot, option, decision)
@@ -178,15 +173,12 @@ def created_entries(
     incoming: dict[str, Value],
     back: frozenset[tuple[str, str]],
 ) -> Snapshot:
-    """An entry this decision created leaves whole when the new option no longer writes it, hand edits included (they stay in its
-    kept copy), and comes back with those edits (ogy-hsyb3)."""
     made = created_by(snapshot.history, decision, implicated(snapshot)[1])
     others = {item.target for item in prescriptions(snapshot) if item.answer != predecessor}
     settled = {t for event in snapshot.history.events.values() if event.text("operation") == "resolve" for t in event.child("before").data}
     leaving = {
         target
         for target in made - others - incoming.keys()
-        # Settled "as before", a stub holding only its identity would stay and could never be created again.
         if target in projected.entries
         and (edited(base_of(snapshot, target)) or (target in settled and record_data(projected.entries[target]).keys() <= IDENTITY))
     }
@@ -201,7 +193,6 @@ def created_entries(
 
 
 def confirmation(snapshot: Snapshot, decision: str, option: Record, prior: EffectiveAnswer) -> AnswerTransition:
-    """The owner repeats the option in force: nothing is restored or displaced."""
     raw = thaw_value(option.sets())
     incoming = raw if isinstance(raw, dict) else {}
     targets = {item.target for item in prescriptions(snapshot) if item.answer == prior.id} | set(incoming)
@@ -210,7 +201,7 @@ def confirmation(snapshot: Snapshot, decision: str, option: Record, prior: Effec
     projected = option_snapshot(restored, option, decision)
     unchanged = all(same_literal(content(projected, target), content(snapshot, target)) for target in targets)
     require(unchanged, f"option changed since it was answered: {decision}#{option.text('id')}; answer it as a new choice")
-    covered = sorted({decision, *targets})  # an entry it removed is absent before and after, and still its own
+    covered = sorted({decision, *targets})
     ordinary: list[dict[str, Value]] = [
         {"event": key, "target": target, "fields": [["options", prior.option.text("id")]] if target == decision else []}
         for key in given_as(snapshot, prior.id)
@@ -220,7 +211,6 @@ def confirmation(snapshot: Snapshot, decision: str, option: Record, prior: Effec
 
 
 def incoming_transitions(snapshot: Snapshot, history: History) -> Iterator[tuple[Record, AnswerTransition]]:
-    """Locate effective switches and first activations that close pending accounts."""
     previous = {a.decision: a for a in effective_answers(snapshot)}
     for key, event in history.events.items():
         if key in snapshot.history.events or event.text("operation") != "answer" or event.text("condition") == "pending":
@@ -235,7 +225,6 @@ def incoming_transitions(snapshot: Snapshot, history: History) -> Iterator[tuple
 
 
 def transition_projection(snapshot: Snapshot, authority: Snapshot) -> Snapshot:
-    """One-time reversals supply the baseline for reservations and generated operations too."""
     for _, transition in incoming_transitions(snapshot, authority.history):
         snapshot = transition.apply(snapshot)
     return effective_snapshot(replace(authority, entries=snapshot.entries))

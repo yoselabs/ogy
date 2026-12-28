@@ -1,9 +1,3 @@
-"""The v3 client contract over stdio and repository-pinned HTTP.
-
-Update deliberately with `OGY_UPDATE_SNAPSHOT=1 uv run --frozen --no-sync pytest tests/contracts/test_v3_tool_list.py`,
-then read the diff of `ogy.snapshot.json` and rerun without the flag. Update mode always fails.
-"""
-
 from __future__ import annotations
 
 import json
@@ -19,7 +13,6 @@ from ogy.adapters.mcp_server import build_v3
 SNAPSHOT = Path(__file__).parent / "ogy.snapshot.json"
 READS = {"check", "show", "find", "review"}
 WRITES = {"put", "answer", "resolve"}
-# Serialized wire-list bytes, with approximately 25% headroom per surface.
 SIZE_BUDGET = {"stdio": 12_500, "http": 12_500}
 
 
@@ -77,7 +70,6 @@ def test_the_lists_stay_within_their_size_budgets(surfaces: dict[str, list[dict]
 
 
 def test_snapshot_update_writes_then_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """An inherited update flag cannot approve the snapshot it just overwrote."""
     monkeypatch.setattr(__name__ + ".SNAPSHOT", tmp_path / "snapshot.json")
     monkeypatch.setenv("OGY_UPDATE_SNAPSHOT", "1")
     with pytest.raises(pytest.fail.Exception, match="read the diff and rerun without OGY_UPDATE_SNAPSHOT"):
@@ -86,7 +78,6 @@ def test_snapshot_update_writes_then_fails(tmp_path: Path, monkeypatch: pytest.M
 
 
 def test_snapshot_normal_mode_compares_without_writing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Normal mode accepts matching bytes and refuses changed bytes without rewriting them."""
     monkeypatch.setattr(__name__ + ".SNAPSHOT", tmp_path / "snapshot.json")
     monkeypatch.delenv("OGY_UPDATE_SNAPSHOT", raising=False)
     wire = json.dumps({"stdio": []}, indent=2, sort_keys=True) + "\n"

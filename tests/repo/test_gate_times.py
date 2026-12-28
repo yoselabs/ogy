@@ -1,5 +1,3 @@
-"""Gate timing separates a queued run from CPU used by its tests (ogy-wkke)."""
-
 import json
 import os
 from pathlib import Path
@@ -62,7 +60,6 @@ def test_multiple_pytest_stages_are_added(tmp_path, capsys):
 
 @pytest.mark.parametrize("second", ["missing", "temporary", "incomplete", "complete"])
 def test_failed_step_requires_all_stage_records(tmp_path, capsys, second):
-    """ogy-fslp: A finished first stage cannot account for an unfinished second stage."""
     timing_record(tmp_path)
     if second != "missing":
         path = timing_record(tmp_path, "second")
@@ -76,7 +73,6 @@ def test_failed_step_requires_all_stage_records(tmp_path, capsys, second):
 
 @pytest.mark.parametrize("failure", ["mkdir", "write_text", "replace"])
 def test_timing_publication_failure_keeps_green_verdict(pytester, monkeypatch, failure):
-    """ogy-fslp: Optional timing I/O cannot turn successful tests into a failed session."""
     monkeypatch.delenv(session_timing.OWNER, raising=False)
     pytester.makeconftest(f'''
         from pathlib import Path
@@ -135,7 +131,6 @@ def test_gate_run_identity_must_match(tmp_path, capsys, gate_run):
 
 @pytest.mark.parametrize("run", [None, "", 42])
 def test_summary_without_verifiable_run_is_unknown(tmp_path, capsys, run):
-    """ogy-fslp: An overlapping session alone does not establish ownership."""
     path = timing_record(tmp_path)
     summary = timing_summary(tmp_path)
     body = json.loads(summary.read_text())
@@ -198,7 +193,6 @@ def test_unverified_timing_is_unknown(tmp_path, capsys, problem):
         record.unlink()
     if problem == "malformed":
         record.write_text("{")
-    # Compact can omit this line or replay it twice. Neither is timing evidence.
     (tmp_path / "test.log").write_text("ogy-test-time: tests wall 999s, cpu user 999s sys 1s\n" * 2)
     summary = timing_summary(tmp_path, window=problem != "no-window", status="running" if problem == "running" else "pass")
     if problem in {"bad-window", "reversed-window"}:
@@ -257,7 +251,6 @@ def test_worker_session_writes_no_timing(pytester, monkeypatch):
 
 
 def test_session_cpu_and_atomic_publication(tmp_path, monkeypatch, capsys):
-    """Only a complete controller-plus-reaped-worker record becomes visible."""
     started = session_timing.Started(100, os.times_result((1, 2, 3, 4, 0)), 1000, "123-1000")
     config = SimpleNamespace(stash={session_timing.STARTED: started}, rootpath=tmp_path)
     monkeypatch.setattr(session_timing.time, "monotonic", lambda: 110)

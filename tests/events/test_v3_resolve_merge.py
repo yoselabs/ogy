@@ -1,6 +1,3 @@
-"""A merge Git stopped on still opens: an unmerged entry is read from its history, `resolve` writes and stages it, and only the
-commit is left to the person (ogy-9x9wu, slice 3 of docs/thoughts/settling-a-clash.md)."""
-
 from __future__ import annotations
 
 import json
@@ -26,14 +23,12 @@ def git(repo, *args: str) -> str:
 
 
 def stopped(repo, *args: str):
-    """Run a Git command that must stop on a conflict."""
     with pytest.raises(GitError):
         git(repo, *args)
     assert unmerged(repo)
 
 
 def apart(repo, alice: list, bob: list, *command: str):
-    """Alice and Bob change the base apart; Alice then takes Bob's work and Git stops."""
     branch(repo, "alice", *alice)
     branch(repo, "bob", *bob)
     git(repo, "checkout", "-q", "alice")
@@ -50,7 +45,6 @@ def unmerged(repo) -> list[str]:
 
 
 def resolve(repo, wants: dict, capsys) -> str:
-    """`ogy resolve` with the owner's picks, through the command."""
     return choose(repo, picked(clash(repo / "entries"), wants), capsys)
 
 
@@ -81,7 +75,6 @@ def data(root, address: str):
 
 @pytest.fixture
 def refunds(shop):
-    """Screen A: a limit a card sets, its history begun."""
     root = shop / "entries"
     create(root, {CEILING: {"area": "shop", "says": "Refund limit.", "value": 50, "unit": "usd"}})
     create(root, {"decision/refund": card(option("low", {CEILING: {"value": 20}}), option("high", {CEILING: {"value": 90}}))})
@@ -145,7 +138,6 @@ def test_a_disputed_field_is_asked_and_the_persons_own_files_are_left_as_they_we
     git(shop, "add", "notes.txt")
     (shop / "notes.txt").write_text("and then edited\n")
     (shop / "scratch.txt").write_text("untracked\n")
-    # Git refuses to merge over a staged change, so the person's work is staged after the merge stopped.
     git(shop, "reset", "-q", "notes.txt")
     git(shop, "checkout", "-q", "notes.txt")
     stopped(shop, "merge", "--no-edit", "-q", "bob")
@@ -164,14 +156,14 @@ def test_a_disputed_field_is_asked_and_the_persons_own_files_are_left_as_they_we
 
 
 def data_at_head(root, capsys) -> int:
-    """`--rev` reads a commit, so the unfinished merge does not reach it."""
     return said_by(["show", HOLD, str(root), "--rev", "HEAD", "--repo", str(root.parent)], capsys)[0]
 
 
 def test_an_abandoned_merge_leaves_nothing_of_the_settlement_behind(shop, capsys):
     root = apart(shop, [*SAME_FIELD[0], patch({"says": "A."}, TERM)], [*SAME_FIELD[1], patch({"says": "B."}, TERM)])
     before = {name: (shop / "entries" / f"{name}.yml").read_text() for name in (HOLD, TERM)}
-    assert len(unmerged(shop)) == 2 and before
+    assert len(unmerged(shop)) == 2
+    assert before
     found = clash(root)
     one = next(choice for choice in found.choices)
     file = shop / "choices.json"
@@ -203,7 +195,8 @@ def test_a_stopped_rebase_or_cherry_pick_is_settled_the_same_way(shop, command, 
     assert f"Next: {next_step}, then ogy review." in out, out
     git(shop, "-c", "core.editor=true", *next_step.split()[1:])
     assert said_by(["check", str(root)], capsys)[0] == 0
-    assert data(root, HOLD)["value"] == 9 and not status(shop)
+    assert data(root, HOLD)["value"] == 9
+    assert not status(shop)
 
 
 def test_an_unmerged_file_of_the_persons_own_is_named_with_the_commit(shop, capsys):
@@ -255,7 +248,8 @@ def test_a_conflicted_file_edited_to_hold_something_unrecorded_is_not_written_ov
     file.write_text(held)
     code, out = said_by(["check", str(root)], capsys)
     assert code == 3 and "its history does not record (value)" in out, out
-    assert file.read_text() == held and unmerged(shop)
+    assert file.read_text() == held
+    assert unmerged(shop)
 
 
 def test_two_answers_that_set_the_conflicted_field_are_asked_and_either_is_kept(shop, capsys):
@@ -265,7 +259,8 @@ def test_two_answers_that_set_the_conflicted_field_are_asked_and_either_is_kept(
     assert data(root, HOLD)["value"] == 7
     assert answered(root) == {("decision/hold-policy", "long")}
     git(shop, "commit", "-q", "--no-edit")
-    assert said_by(["check", str(root)], capsys)[0] == 0 and not status(shop)
+    assert said_by(["check", str(root)], capsys)[0] == 0
+    assert not status(shop)
 
 
 def choices_file(repo, wants: dict):
@@ -286,7 +281,6 @@ def events_ignored(repo):
 
 
 def adding_fails(repo):
-    """Git takes every question and then refuses the add itself: it cannot write the new file into its object store."""
     for folder in [repo / ".git" / "objects", *(repo / ".git" / "objects").iterdir()]:
         folder.chmod(0o500)
 
@@ -322,7 +316,8 @@ def test_a_settlement_that_cannot_be_staged_leaves_nothing_behind(shop, obstacle
     assert after[1] == before[1]
     (shop / "choices.json").unlink()
     git(shop, "merge", "--abort")
-    assert said_by(["check", str(root)], capsys)[0] == 0 and not status(shop)
+    assert said_by(["check", str(root)], capsys)[0] == 0
+    assert not status(shop)
 
 
 def test_what_is_written_after_the_settlement_leaves_with_an_abandoned_merge(shop, capsys):
@@ -360,12 +355,14 @@ def test_history_files_a_cancelled_merge_left_behind_are_named_and_not_deleted(s
     git(shop, "reset", "-q", "--", *written)
     git(shop, "merge", "--abort")
     left = sorted(shop / line[3:] for line in status(shop))
-    assert left and all(line.startswith("?? ") for line in status(shop))
+    assert left
+    assert all(line.startswith("?? ") for line in status(shop))
     code, out = said_by(["check", str(root)], capsys)
     first = out.splitlines()[0]
     assert code == 3 and "left from a cancelled merge and can be deleted" in first, out
     named = [path for path in left if str(path) in first]
-    assert named and all(path.exists() for path in left)
+    assert named
+    assert all(path.exists() for path in left)
     for path in named:
         path.unlink()
     assert said_by(["check", str(root)], capsys)[0] == 0
@@ -455,11 +452,11 @@ def test_an_entry_two_answers_created_is_asked_and_the_merge_can_be_finished(sho
     assert not unmerged(shop) and not [line for line in status(shop) if line[1] != " "], status(shop)
     assert ("parameter/cap" in load(root).entries) is (picked_option != "c")
     git(shop, "commit", "-q", "--no-edit")
-    assert said_by(["check", str(root)], capsys)[0] == 0 and not status(shop)
+    assert said_by(["check", str(root)], capsys)[0] == 0
+    assert not status(shop)
 
 
 def test_a_clash_no_merge_holds_open_is_written_and_left_for_the_person_to_add(shop, capsys):
-    """The merge was committed with both histories in it: nothing is unmerged, so ogy leaves the index alone."""
     branch(shop, "alice", *SAME_FIELD[0])
     branch(shop, "bob", *SAME_FIELD[1])
     git(shop, "checkout", "-q", "alice")
@@ -472,7 +469,6 @@ def test_a_clash_no_merge_holds_open_is_written_and_left_for_the_person_to_add(s
 
 
 def test_a_stopped_revert_says_ogy_cannot_settle_it_and_the_abort_works(shop, capsys):
-    """Reverting a commit ogy wrote removes its events, which history never allows."""
     write(shop / "entries", HOLD, {"value": 9})
     commit(shop, "nine")
     write(shop / "entries", HOLD, {"value": 8})
@@ -482,4 +478,5 @@ def test_a_stopped_revert_says_ogy_cannot_settle_it_and_the_abort_works(shop, ca
     code, out = said_by(["check", str(root)], capsys)
     assert code == 3 and "takes history files away" in out and "`git revert --abort`" in out, out
     git(shop, "revert", "--abort")
-    assert said_by(["check", str(root)], capsys)[0] == 0 and not status(shop)
+    assert said_by(["check", str(root)], capsys)[0] == 0
+    assert not status(shop)

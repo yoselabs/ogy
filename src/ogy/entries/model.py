@@ -1,5 +1,3 @@
-"""The v3 entry envelope and nested record shapes; unknown semantics remain drafts."""
-
 from __future__ import annotations
 
 from collections import Counter
@@ -17,7 +15,6 @@ if TYPE_CHECKING:
 
 
 def literal_data(value: Value, *, inherited: Value = Unresolved.MISSING) -> Value:
-    """Render markers; validation supplies inherited values aligned by the qualified identity owner."""
     if isinstance(value, FillValue):
         return value if same_literal(value, inherited) else {"fill": value.name}
     if value is Unresolved.UNKNOWN:
@@ -95,7 +92,7 @@ class EffectiveView:
     prescriptions: tuple[Prescription, ...]
     options: tuple[tuple[str, Record], ...]
     pending: tuple[EffectiveAnswer, ...] = ()
-    repeats: Mapping[str, tuple[str, ...]] = field(default_factory=dict)  # counted answer -> the same answer given again
+    repeats: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
 
 
 def read_answers(answers: tuple[EffectiveAnswer, ...]) -> tuple[EffectiveAnswer, ...]:
@@ -136,7 +133,6 @@ def reference_form(form: str) -> bool:
 
 
 def admits_unknown(form: str) -> bool:
-    """A question-mark suffix explicitly admits the unresolved marker alongside a scalar."""
     return (
         form.endswith("?")
         or reference_form(form)
@@ -146,7 +142,6 @@ def admits_unknown(form: str) -> bool:
 
 
 def parse_fields(data: dict[str, Value], shape: str, *, patch: bool = False) -> dict[str, Value]:
-    """Keep prose and deletion null literal; parse unresolved semantic fields at load."""
     fields = fields_of(shape)
     parsed = dict(data)
     for key, value in data.items():
@@ -291,7 +286,6 @@ def validate_collection(value: Value, form: str, path: str) -> None:
 
 @lru_cache(maxsize=65536)
 def address_key(value: str) -> bool:
-    """A base `kind/id` address; pure in the string, so repeated reference validation costs one lookup."""
     kind, slash, identity = value.partition("/")
     return bool(slash) and kind in KINDS and text_matches(identity, "id")
 
@@ -313,7 +307,6 @@ def validate_patches(value: Value, path: str) -> None:
 
 
 def validate_patch(patch: dict[str, Value], shape: str, path: str = "entry") -> None:
-    """Validate sparse mappings against their schema, preserving deletion and field fills."""
     fields = fields_of(shape)
     parsed = parse_fields(patch, shape, patch=True)
     for key, value in parsed.items():

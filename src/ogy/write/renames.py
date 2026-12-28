@@ -1,5 +1,3 @@
-"""An id changes only through a move: the batch member `move: {id}` renames an entry and every citation of it in one write."""
-
 from __future__ import annotations
 
 from dataclasses import replace
@@ -18,7 +16,6 @@ if TYPE_CHECKING:
 
 
 def rename_requests(batch: Value) -> dict[str, str] | None:
-    """Old address -> new address for a batch of id moves; None when the batch asks for none. An id move stands alone in its batch."""
     if not isinstance(batch, list) or not any(
         isinstance(item, dict) and isinstance(item.get("move"), dict) and "id" in item["move"] for item in batch
     ):
@@ -42,7 +39,6 @@ def rename_requests(batch: Value) -> dict[str, str] | None:
 
 
 def moved_entries(snapshot: Snapshot, renames: dict[str, str]) -> dict[str, Record]:
-    """Every entry under its new address with each citation of a moved address renamed; untouched entries stay the same objects."""
     chosen: list[str] = []
     for old, new in renames.items():
         if old not in snapshot.entries:
@@ -60,7 +56,6 @@ def moved_entries(snapshot: Snapshot, renames: dict[str, str]) -> dict[str, Reco
 
 
 def move_events(snapshot: Snapshot, renames: dict[str, str], entries: dict[str, Record]) -> dict[str, Record]:
-    """One move event per rename, joined to the entry's earlier events so its answers and bases carry on."""
     drafts = {}
     rewritten: dict[str, Value] = {
         fingerprint(record_data(entry)): fingerprint(record_data(entries[moved_address(address, renames)]))
@@ -103,7 +98,6 @@ def move_events(snapshot: Snapshot, renames: dict[str, str], entries: dict[str, 
 
 
 def renamed_snapshot(snapshot: Snapshot, renames: dict[str, str]) -> Snapshot:
-    """The base after the renames: entries moved and rewritten, move events recorded, old ids reserved; nothing else changes."""
     entries = moved_entries(snapshot, renames)
     history = History({**snapshot.history.stored_events, **move_events(snapshot, renames, entries)}, snapshot.history.stored_content)
     candidate = replace(

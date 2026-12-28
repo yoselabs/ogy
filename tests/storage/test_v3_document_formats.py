@@ -1,5 +1,3 @@
-"""What the YAML format decodes, what of it is remembered, and who may name the store's parts."""
-
 import ast
 import os
 import pwd
@@ -13,7 +11,6 @@ from ogy.storage.yaml_format import YAML
 
 SOURCE = Path(__file__).parents[2] / "src" / "ogy"
 
-# What the format decodes now. A difference here is a change of what a base means; the cache follows it by itself (the stamp).
 DECODED = {
     b"a: yes\non: off\n": {"a": "yes", "on": "off"},
     b"n: 007\nf: 1.0\ne: 1e3\nb: true\nz: ~\n": {"n": 7, "f": 1.0, "e": 1000.0, "b": True, "z": None},
@@ -110,7 +107,6 @@ def test_only_the_format_module_parses_yaml():
 
 
 def test_code_above_storage_names_no_source_format_or_memo():
-    """The inside of the files adapter is chosen in storage only, so another store can stand in for it."""
     inside = {"Source", "Format", "Memo", "NoMemo", "SqliteMemo", "WorktreeSource", "RevisionSource", "YAML", "YamlFormat", "Read"}
     modules = {f"module ogy.storage.{name}" for name in ("yaml_format", "sqlite_memo")}
     above = [path for path in SOURCE.rglob("*.py") if path.relative_to(SOURCE).parts[0] != "storage"]

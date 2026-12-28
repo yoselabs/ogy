@@ -1,5 +1,3 @@
-"""Every tool is declared with verbs.read or verbs.write: no raw registration, no registry access (shelf's `verbs.lint`)."""
-
 from verbs.lint import main
 
 

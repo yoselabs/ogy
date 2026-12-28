@@ -1,5 +1,3 @@
-"""Equal fingerprints cannot order events backwards into a lost edit (ogy-zl2fy, Astra round 2)."""
-
 from datetime import UTC, datetime
 from typing import override
 
@@ -72,7 +70,6 @@ def test_equal_recorded_instants_never_lose_an_independent_edit(tmp_path, monkey
 
 
 def test_an_edit_made_before_a_later_clear_is_never_lost_by_withdrawing_it(tmp_path):
-    """Explicit target chains preserve the edit even when restored fingerprints repeat."""
     root = tmp_path / "entries"
     persist_snapshot(root, world())
     steps = [

@@ -1,9 +1,3 @@
-"""The memo as one SQLite file in a private folder: a hash of the bytes and of the format's stamp to what they decoded to.
-
-The file is derived and may be deleted at any time. Whatever goes wrong with it, the caller decodes: `report` is told why, a
-file that does not work as written here is made anew, and nothing here raises. A row is believed only when its checksum, over key
-and value, holds."""
-
 from __future__ import annotations
 
 import json
@@ -24,14 +18,11 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 DEFAULT_MAX_BYTES = 256 * 1024 * 1024
-# A row above this share of the whole is decoded each time instead.
 ROW_SHARE = 16
 UNUSED_DAYS = 30
-# How long to wait for another process's lock before going without: a write is only skipped, so it waits least.
 READ_WAIT_SECONDS = 1.0
 WRITE_WAIT_SECONDS = 0.05
 RETRY_SECONDS = 0.01
-# Primary result codes that say something about the machine, not about the file: making the file anew would not help.
 NOT_THE_FILE = frozenset(
     {
         sqlite3.SQLITE_AUTH,
@@ -62,13 +53,11 @@ def today() -> int:
 
 
 def file_is_at_fault(error: Exception) -> bool:
-    """Damage SQLite names, bytes that are no text, another table layout: anything a new file would not have."""
     code = getattr(error, "sqlite_errorcode", None)
     return isinstance(error, sqlite3.Error) and (code is None or code & 0xFF not in NOT_THE_FILE)
 
 
 def keep_private(path: Path) -> None:
-    """Refuse a link or anything but a plain file at `path`; take what group and others may do with it away."""
     mode = path.lstat().st_mode
     if not stat.S_ISREG(mode):
         message = f"{path} is a symbolic link or no plain file"
@@ -99,7 +88,6 @@ class SqliteMemo:
         return found
 
     def put_many(self, items: Mapping[str, bytes]) -> None:
-        """Store what was decoded, mark what was used today, and once a day drop what has not been used."""
         day = today()
         stale = self.stale
         self.stale = list[str]()
@@ -111,20 +99,17 @@ class SqliteMemo:
                 rows = (
                     (key, checksum(key, value), value, day) for key, value in items.items() if len(value) <= self.max_bytes // ROW_SHARE
                 )
-                # Replace, not ignore: a row that failed its checksum is still there.
                 connection.executemany("INSERT OR REPLACE INTO documents VALUES (?, ?, ?, ?)", rows)
                 connection.executemany("UPDATE documents SET used = ? WHERE key = ?", ((day, key) for key in stale))
                 due = connection.execute("SELECT day FROM pruned").fetchone() != (day,)
                 removed = self.prune(connection, day) if due else 0
             if removed:
-                # What was dropped leaves the file and its log too: it is the text of a knowledge base.
                 connection.execute("VACUUM")
                 connection.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchall()
 
         self.on_file(write, writing=True)
 
     def prune(self, connection: sqlite3.Connection, day: int) -> int:
-        """Drop what is unused or over the size, and say how many rows went."""
         removed = connection.execute("DELETE FROM documents WHERE used < ?", [day - UNUSED_DAYS]).rowcount
         total = connection.execute("SELECT coalesce(sum(length(value)), 0) FROM documents").fetchone()[0]
         dropped = []
@@ -148,7 +133,6 @@ class SqliteMemo:
                 self.attempt(work, wait)
             except (sqlite3.Error, OSError) as error:
                 busy = is_busy(error)
-                # SQLite says busy at once, whatever the timeout, while another process turns a new file to WAL.
                 if busy and not writing and monotonic() < until:
                     sleep(RETRY_SECONDS)
                     continue
@@ -169,21 +153,17 @@ class SqliteMemo:
             self.on_file(work, writing=writing, rebuilt=True)
             return
         self.unusable = True
-        # A write that another process's lock kept out is only skipped: nothing was read for want of it.
         if not (busy and writing):
             self.report(f"{self.path} is not used: {error}")
 
     def prepare(self) -> None:
-        """A private folder and file (0700, 0600): they hold the text of knowledge bases, outside their repositories."""
         prepare_home(self.path.parent)
         if not os.access(self.path.parent, os.W_OK):
             message = f"{self.path.parent} is read-only"
             raise PermissionError(message)
         for name in (self.path.name, f"{self.path.name}-wal", f"{self.path.name}-shm"):
-            # Another process removes the side files as it closes.
             with suppress(FileNotFoundError):
                 keep_private(self.path.with_name(name))
-        # An existing file is not opened here: closing a descriptor would drop the locks SQLite holds on it in this process.
         try:
             os.close(os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
         except FileExistsError:

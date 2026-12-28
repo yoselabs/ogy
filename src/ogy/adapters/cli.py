@@ -1,5 +1,3 @@
-"""The v3 command line and tool list: one app of the verbs in `ogy.cli_*`, read by the CLI here and by the MCP adapter."""
-
 from __future__ import annotations
 
 import asyncio
@@ -29,7 +27,6 @@ DESCRIPTION = "V3 requirements checker and candidate writer"
 
 
 def app() -> verbs.App:
-    """The verbs, declared once: `locks` is the only one the CLI alone has."""
     declared = verbs.App("ogy", version="3", instructions=DESCRIPTION)
     for owner in (Check(), Show(), Put(), Review(), Find(), Answer(), Resolve(), Locks()):
         declared.include(owner, group=None)
@@ -37,12 +34,10 @@ def app() -> verbs.App:
 
 
 def build() -> Cli:
-    """The command line: `--repo` and `--rev` stand before or after the command."""
     return app().build_cli(shared=Target, description=DESCRIPTION)
 
 
 def run(argv: Sequence[str] | None = None) -> int:
-    """Run one command line and answer its exit code: the composition root of a sync caller."""
     return asyncio.run(build().run(list(sys.argv[1:] if argv is None else argv), prog="ogy"))
 
 

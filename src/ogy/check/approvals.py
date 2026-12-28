@@ -1,5 +1,3 @@
-"""Compare explicitly claimed fields with the surviving effective prescriptions."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -29,7 +27,6 @@ def current_content(snapshot: Snapshot, target: str, path: tuple[str, ...]) -> t
 
 
 def matches(content: tuple[bool, Value], approved: Value) -> bool:
-    # Mapping prescriptions require presence; only their named descendants constrain content.
     present, current = content
     if approved is None:
         return not present
@@ -41,7 +38,6 @@ def check_approvals(snapshot: Snapshot) -> list[Finding]:
 
 
 def check_proposed_claims(snapshot: Snapshot) -> list[Finding]:
-    """Reject inconsistent projected claims; this comparison cannot supply approval."""
     return claim_differences(snapshot, proposed_prescriptions(snapshot))
 
 
