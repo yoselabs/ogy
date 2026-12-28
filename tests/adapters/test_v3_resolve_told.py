@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import re
 from datetime import UTC, datetime, timedelta
+from typing import TYPE_CHECKING
 
 import pytest
 from git_porcelain import run_git
@@ -12,6 +13,9 @@ from tests.events.test_v3_base_evidence import create
 
 from ogy.adapters.cli import run
 from ogy.storage.snapshot import load
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 __all__ = ["shop"]
 
@@ -65,6 +69,17 @@ def test_a_card_that_was_asked_again_before_the_clash_is_not_the_settlements_new
 def test_nothing_is_asked_again_when_the_value_goes_back(shop, capsys):
     two_answers(shop, capsys)
     assert "Open again" not in settling(shop, capsys, one("1", "a") + one("2", "b"))
+
+
+def test_an_answer_against_the_proposal_is_not_called_open_again(shop: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    proposal = {"chose": "shop", "why": "This is what we do.", "heard": "The shop pays."}
+    pays = card("Who pays?", option("shop", "Shop"), option("buyer", "Buyer"), option("split", "Split"))
+    create(shop / "entries", {"decision/who-pays": {**pays, "proposal": proposal}})
+    committed(shop, "Seed", "a card with a proposal")
+    on(shop, "Alice", says(capsys, "who-pays", "buyer", "buyer"))
+    on(shop, "Bob", says(capsys, "who-pays", "split", "split"))
+    merge(shop, "bob", "alice")
+    assert "Open again" not in settling(shop, capsys, one("1", "a"))
 
 
 def test_a_chosen_postponement_is_one_line(shop, capsys):

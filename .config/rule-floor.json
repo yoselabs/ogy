@@ -714,7 +714,7 @@
   "pyrefly:unknown-argument-type tests/events/test_v3_reservations.py": 95,
   "pyrefly:unknown-argument-type tests/events/test_v3_resolve.py": 100,
   "pyrefly:unknown-argument-type tests/events/test_v3_resolve_cases.py": 259,
-  "pyrefly:unknown-argument-type tests/events/test_v3_resolve_merge.py": 255,
+  "pyrefly:unknown-argument-type tests/events/test_v3_resolve_merge.py": 253,
   "pyrefly:unknown-argument-type tests/events/test_v3_speaker.py": 43,
   "pyrefly:unknown-argument-type tests/events/test_v3_switch_after_resolve.py": 44,
   "pyrefly:unknown-argument-type tests/events/test_v3_whole_entry_merge.py": 125,

@@ -14,7 +14,6 @@
   "noqa:S101 src/ogy/adapters/cli_put.py": 1,
   "noqa:S101 src/ogy/events/history_merge.py": 3,
   "noqa:S101 src/ogy/events/history_resolve.py": 3,
-  "noqa:S101 src/ogy/storage/unmerged.py": 1,
   "noqa:S101 src/ogy/write/resolve.py": 2,
   "noqa:S311 skills/experimental-scientist/stats.py": 1,
   "noqa:S311 tests/events/test_v3_concurrent_observers.py": 1,

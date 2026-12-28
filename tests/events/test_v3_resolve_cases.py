@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from typing import cast
+from shutil import copytree
+from typing import TYPE_CHECKING, cast
 
 import pytest
 from tests.conftest import commit, init_repo
@@ -15,6 +16,7 @@ from tests.events.settling import (
     field,
     merge,
     offers,
+    paths,
     settle,
     take,
     write,
@@ -25,7 +27,11 @@ from tests.write.test_v3_writer import contents
 
 from ogy.adapters.cli import run
 from ogy.entries.model import record_data
+from ogy.review.review_history import review_selection
 from ogy.storage.snapshot import load
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 HOLD = "parameter/hold"
 TERM = "term/reservation"
@@ -479,3 +485,29 @@ def test_members_added_apart_are_stored_in_one_order_whichever_side_git_kept(sho
     capsys.readouterr()
     facts = record_data(load(root).entries[TERM])["facts"]
     assert list(cast("dict[str, object]", facts)) == ["animal", "until", "who", "why"]
+
+
+MID: dict[str, object] = option("mid", {HOLD: {"value": 4}})
+
+
+@BOTH
+@pytest.mark.parametrize("swapped", [False, True])
+@pytest.mark.parametrize("before", ["long", None], ids=["answered-before", "never-answered"])
+def test_an_option_added_and_answered_on_one_side_ends_by_any_choice(
+    shop: Path, take_side: str, swapped: bool, before: str | None, capsys: pytest.CaptureFixture[str]
+) -> None:
+    if before:
+        answer(shop / "entries", "hold-policy", before)
+        commit(shop, before)
+    adds = [patch({"options": [*CARDS["hold-policy"]["options"], MID]}, "decision/hold-policy"), says("hold-policy", "mid")]
+    other = [says("hold-policy", "short")]
+    root: Path = sides(shop, *((other, adds) if swapped else (adds, other)), take_side=take_side)
+    assert every_path_settles(shop, capsys) == 3
+    for number, picks in enumerate(paths(clash(root))):
+        copy = shop.parent / f"kept-{number}" / "entries"
+        copytree(root, copy)
+        assert settle(copy, picks).can_save
+        after = load(copy)
+        assert [item.text("id") for item in after.entries["decision/hold-policy"].options()] == ["short", "long", "mid"]
+        chosen = {name for _, name in answered(copy)}
+        assert not chosen or "decision/hold-policy" not in review_selection(after), chosen

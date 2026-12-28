@@ -13,6 +13,7 @@ from ogy.entries.field_fills import bind_options
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Record, ShapeError, Value, record_data, same_literal
 from ogy.entries.values import is_missing
+from ogy.events.history_writes import CARD, choices_of, chosen_option, field_path
 from ogy.review.inspections import binding_value
 from ogy.review.review_dependencies import question_targets, retained_targets
 
@@ -71,6 +72,38 @@ def changed_cards(snapshot: Snapshot) -> tuple[str, ...]:
     return tuple(address for address in answered if recorded_changes(snapshot, address, base))
 
 
+def settlements(snapshot: Snapshot) -> dict[str, str]:
+    found = snapshot.history.memo.get("settled cards")
+    if isinstance(found, dict):
+        return found
+    seen: dict[str, str] = {}
+    snapshot.history.memo["settled cards"] = seen
+    events = snapshot.history.events.values()
+    for event in sorted((e for e in events if e.text("operation") == "resolve"), key=lambda e: e.text("at")):
+        for choice in choices_of(event):
+            card = choice.text("target")
+            if field_path(choice) == CARD and event.child("after").value(card) is not None:
+                seen.update(dict.fromkeys(chosen_option(choice).strings("events"), event.child("after").text(card)))
+    return seen
+
+
+def question_seen(snapshot: Snapshot, answer: EffectiveAnswer, event: Record) -> tuple[Record, Record]:
+
+    def stored(ref: str) -> Record:
+        return Record(snapshot.history.resolve(answer.decision, ref, snapshot.entries))
+
+    before = stored(event.child("before").text(answer.decision))
+    after = settlements(snapshot).get(answer.id)
+    return before, before if after is None else stored(after)
+
+
+def added_apart(snapshot: Snapshot, active: Snapshot, answer: EffectiveAnswer, event: Record) -> set[str]:
+    answered, settled = question_seen(snapshot, answer, event)
+    if settled is answered:
+        return set()
+    return question_targets(active, settled) - question_targets(active, answered)
+
+
 def answer_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAnswer) -> set[str]:
     address = answer.decision
     entry = snapshot.entries[address]
@@ -88,7 +121,7 @@ def answer_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAnswer
         reasons.add(f"option {reviewed.text('id')} differs from recorded choice {answer.id}")
     if event is None:
         return reasons
-    before = Record(snapshot.history.resolve(address, event.child("before").text(address), snapshot.entries))
+    _, before = question_seen(snapshot, answer, event)
     old = {key: value for key, value in record_data(decision_body(before)).items() if key not in NOT_THE_QUESTION}
     new = {key: value for key, value in record_data(decision_body(entry)).items() if key not in NOT_THE_QUESTION}
     old_options: list[Value] = [record_data(option) for option in bind_options(before, supplied)]
@@ -136,6 +169,7 @@ def dependency_changes(snapshot: Snapshot, active: Snapshot, answer: EffectiveAn
     withdrawn = snapshot.history.freed() - snapshot.entries.keys()
     previous, current_targets = previous - withdrawn, current_targets - withdrawn
     reviewed = previous
+    previous = previous.union(added_apart(snapshot, active, answer, event))
     if event.child("before").value(address) in rewritten.values():
         previous = previous | current_targets
     if current_targets != previous:
