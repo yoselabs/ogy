@@ -1,4 +1,4 @@
-"""One version of everything in skills/: no two files there hold the same bytes (a shared fixture lives once, in skills/_fixtures)."""
+"""One version of everything in skills/: no two files there hold the same bytes (a shared fixture lives once, in evals/skills/fixtures)."""
 
 from pathlib import Path
 

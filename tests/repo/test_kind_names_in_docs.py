@@ -10,7 +10,7 @@ NAMED = re.compile(r"`([a-z][a-z-]*)`\s+(?:entry|kind)\b|\bkinds?\s+`([a-z][a-z-
 
 
 def texts():
-    skills = (path for path in (ROOT / "skills").rglob("*.md") if "_fixtures" not in path.parts)
+    skills = (ROOT / "skills").rglob("*.md")
     return [ROOT / "AGENTS.md", ROOT / "README.md", *skills, *(ROOT / "docs" / "agents").glob("*.md")]
 
 

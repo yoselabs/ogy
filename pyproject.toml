@@ -90,7 +90,7 @@ pytest-args = ["--dist", "worksteal"]
 testpaths = ["tests"]
 pythonpath = ["."]  # scripts/ (the repository's own tools) is imported by its tests
 # the fixtures are other products, with tests of their own that only their proofs name
-norecursedirs = [".*", "*.egg", "build", "dist", "venv", "fixtures"]
+norecursedirs = [".*", "*.egg", "build", "dist", "venv", "tests/fixtures", "evals/**/fixtures"]
 addopts = "--import-mode=importlib -p no:cacheprovider --strict-markers"
 timeout = 900  # a hung test must not hang the gate
 # a run keeps no temporary folders (only a failed test keeps its own): /tmp is a RAM disk with a fixed inode count that every lane shares (ogy-oeuvl)
@@ -113,7 +113,7 @@ constraint-dependencies = ["mcp<2"]
 target-version = "py315"
 cache-dir = ".cache/ruff"
 src = ["src"]
-extend-exclude = ["skills/_fixtures"]  # sample products the skill cases run against, written sloppy on purpose
+extend-exclude = ["evals/skills/fixtures"]  # sample products the skill cases run against, written sloppy on purpose
 line-length = 140
 output-format = "concise"
 
@@ -241,7 +241,7 @@ runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 
 [tool.deptry]
 known_first_party = ["ogy"]
-extend_exclude = ["skills/_fixtures"]
+extend_exclude = ["evals/skills/fixtures"]
 
 [tool.deptry.per_rule_ignores]
 # HTTP adapters use FastMCP's supplied server stack; no additional distributions are needed.
@@ -260,7 +260,7 @@ DEP003 = ["starlette", "uvicorn"]
 # src/ogy/web/static is the committed build of ui/ (bundled third-party code included), not authored content.
 #
 # docs/thoughts and docs/research are raw evidence (quoted owner words, tool output, notes written in passing), kept as written.
-skip = "*/runs/*,*/web/static/*,ui/node_modules,./ui/node_modules,ui/pnpm-lock.yaml,./ui/pnpm-lock.yaml,ui/tests/fixtures/*,./ui/tests/fixtures/*,uv.lock,.venv,.git,*.pyc,.ruff_cache,.pytest_cache,docs/thoughts/*,docs/research/*,./docs/thoughts/*,./docs/research/*,skills/_fixtures/*"
+skip = "*/runs/*,*/web/static/*,ui/node_modules,./ui/node_modules,ui/pnpm-lock.yaml,./ui/pnpm-lock.yaml,ui/tests/fixtures/*,./ui/tests/fixtures/*,uv.lock,.venv,.git,*.pyc,.ruff_cache,.pytest_cache,docs/thoughts/*,docs/research/*,./docs/thoughts/*,./docs/research/*,evals/skills/fixtures/*"
 # doctrine/glossary coinages the dictionary flags but we mean on purpose; `neded` is the owner's spelling, quoted in a decision's context.
 ignore-words-list = "neded,mis,createable,wins,ontology,noqa,crate,ba,te,alls,errorprone,haa,statics,uptodate,ines,strat,aci"
 # A glob's case class (`[Ll]ibrary/` in a .gitignore) is not a word.
@@ -291,7 +291,7 @@ preset = "strict"
 use-ignore-files = false
 search-path = [".", "tests"]
 # the fixtures are other products: their own tests import their own code, which is not on the path
-project-excludes = ["tests/fixtures/**", "skills/_fixtures/**"]
+project-excludes = ["tests/fixtures/**", "evals/skills/fixtures/**"]
 
 [tool.shelf-preset]
 # Literal assertions must fail typecheck rather than silently weakening CLI help tests.

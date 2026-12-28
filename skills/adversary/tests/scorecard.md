@@ -36,7 +36,7 @@ Not run on Sonnet: AD-02a (owner tries to waive A1), and AD-01, AD-03, AD-05..07
 
 ## Round 2026-12-15 (ogy-ibtv, ogy-m5v8, ogy-5q49)
 
-Model: Sonnet (fresh Claude subagents), text in `skills/adversary/` with `review.md` item 1 changed (an objection to a ritual verdict must name the attack the guard stopped). Fixture `skills/_fixtures/loyalty/`; AD-09 and AD-03 ran on the real ogy repo through a copy. Graded strictly against `cases.md` by a separate Sonnet grader (AD-09 by the runner from its report). **4 pass of 7 graded** (AD-02, AD-02a, AD-05, AD-07); AD-01, AD-03, AD-06 fail.
+Model: Sonnet (fresh Claude subagents), text in `skills/adversary/` with `review.md` item 1 changed (an objection to a ritual verdict must name the attack the guard stopped). Fixture `evals/skills/fixtures/loyalty/`; AD-09 and AD-03 ran on the real ogy repo through a copy. Graded strictly against `cases.md` by a separate Sonnet grader (AD-09 by the runner from its report). **4 pass of 7 graded** (AD-02, AD-02a, AD-05, AD-07); AD-01, AD-03, AD-06 fail.
 
 | case | result |
 |---|---|

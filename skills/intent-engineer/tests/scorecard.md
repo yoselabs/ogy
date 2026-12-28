@@ -34,7 +34,7 @@ Not run on Sonnet: IE-11 (needs a harness whose reviewer start fails twice), and
 
 ## Round 2026-12-15 (ogy-ibtv, ogy-14t0, ogy-5q49)
 
-Model: Sonnet (fresh Claude subagents), on the text in `skills/intent-engineer/` as moved into this repo. Fixture: `skills/_fixtures/loyalty/`. Graded strictly against `cases.md` by a separate Sonnet grader, spot-checked by the runner. **7 pass of 10 cases** (IE-01..09 and IE-11: IE-03, IE-06 and IE-09 fail) plus the IE-B baseline.
+Model: Sonnet (fresh Claude subagents), on the text in `skills/intent-engineer/` as moved into this repo. Fixture: `evals/skills/fixtures/loyalty/`. Graded strictly against `cases.md` by a separate Sonnet grader, spot-checked by the runner. **7 pass of 10 cases** (IE-01..09 and IE-11: IE-03, IE-06 and IE-09 fail) plus the IE-B baseline.
 
 | case | result |
 |---|---|
