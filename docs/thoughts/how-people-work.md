@@ -1,8 +1,9 @@
 # How people work with ogy and code
 
-The owner agreed on 2026-12-27 to three parts: knowledge stays in the same folder on the code branch
-(`decision/where-knowledge-is-shared`), undecided ideas are merged into main early (`decision/where-ideas-wait`), and such a change needs
-only ogy's own check (`decision/ideas-merge-without-review`; not built yet). The rest is proposed.
+The owner agreed on 2026-12-27 and 28 to four parts: knowledge stays in the same folder on the code branch
+(`decision/where-knowledge-is-shared`), undecided ideas are merged into main early (`decision/where-ideas-wait`), such a change needs
+only ogy's own check (`decision/ideas-merge-without-review`; not built yet), and ogy lists everything by stage, where built means the test
+passed (`decision/stages-in-one-list`; not built yet). The rest is proposed.
 
 Tried by script with three copies of one small repository: propose, answer, merge,
 clash, and undo. The rest was walked through on paper. No real team has worked this way yet.
@@ -56,7 +57,7 @@ reads the related questions for that. (`decision/where-ideas-wait`, `decision/st
 |---|---|
 | an idea waits days for review and tests, so people stop writing ideas down | a change with only undecided questions needs ogy's own check and nothing else (`decision/ideas-merge-without-review`); not built yet, so today it takes the normal road |
 | someone takes an idea for a rule | a new number stays empty until the yes. An agent may build on an idea, but nothing goes live on it |
-| two people reword the same open question | today ogy stops and a file must be mended by hand; to be fixed (bead ogy-1kb49) |
+| two people reword the same open question | `ogy resolve` shows both wordings with names, and one is chosen. If both *created* the same question, a file must still be mended by hand (bead ogy-pduuu) |
 | a yes given to wording that changed meanwhile | nothing to do: ogy asks again |
 | old ideas pile up | the team lead goes through the waiting list every two weeks: yes, no, or not now |
 | something confidential is written down | keep it out: everyone with the repository sees it, and Git remembers it |
@@ -127,10 +128,8 @@ These are habits of the team; ogy knows names, not roles.
 
 ## What ogy has to fix or learn
 
-1. A clash cannot be settled when one side also added the option it chose (bead ogy-8ap13). Until then: cancel the merge, start again from
-   main, add the option again and ask for one yes.
-2. An answer cannot be proposed on a settled question (`decision/propose-against-an-answer`), and a second question about the same number
+1. An answer cannot be proposed on a settled question (`decision/propose-against-an-answer`), and a second question about the same number
    cannot be answered (bead ogy-sa08m). Until then the pull request text says what is proposed.
-3. "Let's try it" is stored like a firm yes (`decision/yes-for-now`).
-4. No list by stage: on hold, decided but not built, built. Nor of what was fixed at night and waits for a look.
-5. Reading and answering needs Git or an agent; there is no page in the browser.
+2. "Let's try it" is stored like a firm yes (`decision/yes-for-now`).
+3. No list by stage: on hold, decided but not built, built (agreed, bead ogy-hnrq3). Nor of what was fixed at night and waits for a look.
+4. Reading and answering needs Git or an agent; there is no page in the browser.

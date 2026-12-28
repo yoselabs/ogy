@@ -1,0 +1,59 @@
+condition: effective
+supersedes: []
+operation: answer
+where: coordinator session 2026-12-28
+by: owner
+before:
+  decision/stages-in-one-list: 8a424f426cf2b06c20a2e2e4307e6160719ecaf9e426b9d36e6989a1c8ee4420
+after:
+  decision/stages-in-one-list: 8a424f426cf2b06c20a2e2e4307e6160719ecaf9e426b9d36e6989a1c8ee4420
+choice:
+  decision: decision/stages-in-one-list
+  option: one-list
+said: Yes, the list shows something as built only when its test has passed.
+receipt:
+  cards:
+  - decision/stages-in-one-list
+  targets: {}
+  effects:
+    decision/stages-in-one-list#one-list: 854f55770c0f4bfb5e7b639f8b0aafcdf4f2d071fa82eb2b3b7f6f5feada19a9
+    decision/stages-in-one-list#named-test: f994601e94913ea9cc66a6e08adbaff96377a167db9536ed91393e476add8f1f
+    decision/stages-in-one-list#no-list: 95fa474bb6535db9b02fe78e4fdc0ffcbceaad7c1dd40028e1575ad6d270cb76
+  authority:
+    decision/stages-in-one-list:
+      owner: owner
+      grants: {}
+  display:
+    header: "# snapshot: . | format: ogy-v3\nconstitution: area/principles\nLocal trust: history does not authenticate the speaker.\n"
+    cards:
+    - id: decision/stages-in-one-list
+      lines:
+      - '"Does ogy list everything by stage: idea, on hold, decided but not built, built?"'
+      - '  - "Yes, one computed list with all four stages; built means the named test passed on this version." [proposed]'
+      - '  - "Yes, but built only means that a test is named, as the present hint does; nobody checks that it passed."'
+      - '  - "No list; search and the present hints are enough."'
+      - "  Why: \"The owner already agreed that a passed proof makes something built. Today's checker only hints that no test is named, and an idea on hold looks like any settled question.\""
+      - '  Agreed by: nobody yet (proposal only)'
+      - '  Details:'
+      - '  Card: decision/stages-in-one-list'
+      - '  Common effects: none'
+      - '  Option one-list: "Yes, one computed list with all four stages; built means the named test passed on this version." [proposed]'
+      - "    Proposal: {\"chose\": \"one-list\", \"heard\": \"There used to be a registry of what is built, known by proofs, so everything could be merged into main. People need to know what is on hold and what would clash.\", \"why\": \"The owner already agreed that a passed proof makes something built. Today's checker only hints that no test is named, and an idea on hold looks like any settled question.\"}"
+      - '    Reviewed option: {"id": "one-list", "label": "Yes, one computed list with all four stages; built means the named test passed on this version."}'
+      - '    Additional effects: none'
+      - '  Option named-test: "Yes, but built only means that a test is named, as the present hint does; nobody checks that it passed."'
+      - '    Reviewed option: {"id": "named-test", "label": "Yes, but built only means that a test is named, as the present hint does; nobody checks that it passed."}'
+      - '    Additional effects: none'
+      - '  Option no-list: "No list; search and the present hints are enough."'
+      - '    Reviewed option: {"id": "no-list", "label": "No list; search and the present hints are enough."}'
+      - '    Additional effects: none'
+      - '  Question details: {"area": "writes", "because": ["pain/built-is-unknown", "decision/built-line-writer", "decision/delivery-record"]}'
+      - '  Current effective answers: none'
+      - '  Postponed answers: none'
+      - '  Authority: {"grants": {}, "owner": "owner"}'
+      - '  Baselines (effective; omitted fields stay unchanged): none'
+      targets: []
+  meaning: 3c8f6af5f8a46a2483958899a53b04a55a4bb9c00c199c526af2627f25ff4658
+name: iorlas
+at: '2026-12-28T17:55:03.093061+00:00'
+binding: db6ef56a30b6ef2ff0775d8490f8909ff5cce08e71f417519d00aca263393aab
