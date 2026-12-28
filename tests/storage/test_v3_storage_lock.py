@@ -1,5 +1,3 @@
-"""Working-copy consistency and process-independent writer exclusion (ogy-108i)."""
-
 import os
 import pwd
 import tempfile
@@ -25,7 +23,6 @@ from ogy.write.writer import save_batch
 
 
 def hold_registration(path: Path, **kwargs):
-    """Reserve registration through the primitive's bounded wait (ogy-5188b)."""
     return storage_lock.ProcessLock.acquire_exclusive(path, timeout=60, **kwargs)
 
 
@@ -77,7 +74,6 @@ def nested_publication(root, batch, connection):
 @pytest.mark.parametrize("directory", ["parameter", "notes/deeper"])
 @pytest.mark.parametrize("marked", [False, True])
 def test_nested_publication_cannot_recover_or_roll_back_an_acknowledged_entry(tmp_path, *, directory, marked):
-    """ogy-fb2wl Astra 1: a second base is refused before locking or retaining undo."""
     root = tmp_path / "project" / "entries"
     nested = root / directory
     journal = storage_lock.established_lock_path(nested / "entries").with_suffix(".undo")
@@ -118,7 +114,6 @@ def test_nested_publication_cannot_recover_or_roll_back_an_acknowledged_entry(tm
 @pytest.mark.parametrize("command", ["check", "put"])
 @pytest.mark.parametrize("side", ["ancestor", "descendant"])
 def test_containing_base_is_refused_before_lock_or_write(tmp_path, monkeypatch, capsys, *, command, side):
-    """ogy-psjy7: reserved directory names alone establish both sides of overlap."""
     outer = tmp_path / "container/entries"
     inner = outer / "notes/entries"
     inner.mkdir(parents=True)
@@ -136,13 +131,13 @@ def test_containing_base_is_refused_before_lock_or_write(tmp_path, monkeypatch, 
     arguments = [command, str(root), *(["--file", str(batch)] if command == "put" else [])]
     assert run(arguments) == 3
     output = capsys.readouterr().err
-    assert "nested base" in output and str(conflict) in output
+    assert "nested base" in output
+    assert str(conflict) in output
     assert not locks
     assert not storage_lock.base_path(root).exists()
 
 
 def test_base_identity_never_reads_format_outside_selected_repository(git_repo, monkeypatch):
-    """ogy-fb2wl Astra 1: ownership discovery preserves the repository's read boundary."""
     outside = git_repo.with_name(git_repo.name + "-outside")
     root = outside / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
@@ -158,7 +153,8 @@ def test_base_identity_never_reads_format_outside_selected_repository(git_repo, 
 
     monkeypatch.setattr(Path, "read_text", read)
     snapshot = load(alias, repository=git_repo)
-    assert snapshot.errors and "outside repository" in snapshot.errors[0].text
+    assert snapshot.errors
+    assert "outside repository" in snapshot.errors[0].text
     assert not reads
 
 
@@ -185,7 +181,8 @@ def test_processes_with_different_temporary_directories_cannot_lose_an_edit(tmp_
         second_result = receive(second)
         first.send("continue")
         first_result = receive(first)
-        assert first_result["saved"] and not second_result["saved"]
+        assert first_result["saved"]
+        assert not second_result["saved"]
     finally:
         for connection in connections:
             with suppress(OSError):
@@ -208,7 +205,8 @@ def test_working_reads_are_busy_during_publication_and_rollback(tmp_path, monkey
     batch = edit(baseline.snapshot, 3)
     assert isinstance(batch, dict)
     members, inspection = batch["members"], batch["inspection"]
-    assert isinstance(members, list) and isinstance(inspection, dict)
+    assert isinstance(members, list)
+    assert isinstance(inspection, dict)
     targets = inspection["targets"]
     assert isinstance(targets, list)
     members.append({"address": "parameter/other", "patch": {"value": 3}})
@@ -244,7 +242,8 @@ def test_working_reads_are_busy_during_publication_and_rollback(tmp_path, monkey
                 read_baseline(root)
             assert run(["check", str(root)]) == 3
             output = capsys.readouterr().err
-            assert "busy" in output and "Integrity corrupt" not in output
+            assert "busy" in output
+            assert "Integrity corrupt" not in output
         finally:
             resume.set()
         if rollback:
@@ -257,7 +256,6 @@ def test_working_reads_are_busy_during_publication_and_rollback(tmp_path, monkey
 
 
 def test_users_have_independent_private_namespaces(tmp_path, monkeypatch):
-    """ogy-108i finding 15: independently owned homes never share lock metadata."""
     monkeypatch.delenv("OGY_V3_LOCK_HOME")
     root = tmp_path / "entries"
     paths = []
@@ -278,7 +276,6 @@ def test_users_have_independent_private_namespaces(tmp_path, monkeypatch):
 
 
 def test_symlink_parent_spelling_reads_the_base_it_locks_during_publication(tmp_path, monkeypatch):
-    """ogy-qalc: a symlink followed by .. cannot recover another base's active undo."""
     project, other = tmp_path / "project", tmp_path / "other"
     (other / "subdir").mkdir(parents=True)
     project.mkdir()
@@ -316,7 +313,6 @@ def test_symlink_parent_spelling_reads_the_base_it_locks_during_publication(tmp_
 
 
 def test_registration_does_not_exclude_unrelated_marked_bases(tmp_path, monkeypatch):
-    """ogy-5188b: established bases retain concurrency and same-base busy results."""
     root, other = tmp_path / "one" / "entries", tmp_path / "two" / "entries"
     assert save_batch(other, read_baseline(other, bootstrap=True), creates()).can_save
     baseline = read_baseline(other)
@@ -336,7 +332,6 @@ def test_registration_does_not_exclude_unrelated_marked_bases(tmp_path, monkeypa
 
 
 def test_registration_rechecks_boundary_and_releases_locks_on_refusal(tmp_path, monkeypatch):
-    """ogy-5188b: a registration between discovery and acquisition cannot leave a stale scope."""
     root = tmp_path / "project" / "entries"
     nested = root / "parameter/entries"
     original = storage_lock.ProcessLock.acquire_exclusive
@@ -353,14 +348,13 @@ def test_registration_rechecks_boundary_and_releases_locks_on_refusal(tmp_path, 
     with pytest.raises(ValueError, match="nested base"), storage_lock.acquire(root, "stale boundary"):
         pass
     with storage_lock.acquire(tmp_path / "other" / "entries", "released registration"):
-        assert inserted and not storage_lock.base_path(root).exists()
+        assert inserted
+        assert not storage_lock.base_path(root).exists()
 
 
 @pytest.mark.parametrize("metadata", [None, "unrelated", "same"])
 def test_unrelated_or_unrecorded_registration_queues_without_false_busy(tmp_path, monkeypatch, metadata):
-    """ogy-5188b: registration queues without trusting an informational holder record."""
     root = tmp_path / "facts/entries"
-    # Establish the protected metadata directory before taking the primitive directly.
     with storage_lock.acquire(root, "setup"):
         pass
     registration = lock_path(root).with_name("registration.lock")
@@ -381,7 +375,6 @@ def test_unrelated_or_unrecorded_registration_queues_without_false_busy(tmp_path
 
 
 def test_registration_uses_the_physical_envelope_for_aliases(tmp_path, monkeypatch):
-    """ogy-5188b: marker classification uses the physical identity, including an alias's layout."""
     actual, alias = tmp_path / "actual", tmp_path / "alias"
     assert save_batch(actual / "entries", read_baseline(actual / "entries", bootstrap=True), creates()).can_save
     alias.symlink_to(actual / "entries", target_is_directory=True)
@@ -399,7 +392,6 @@ def test_registration_uses_the_physical_envelope_for_aliases(tmp_path, monkeypat
 
 
 def observe_registration(monkeypatch, waiting):
-    """Observe a blocked acquisition at the primitive's handshake, without polling or timeouts."""
     original = storage_lock.ProcessLock.acquire_exclusive
 
     def acquire(path, **kwargs):
@@ -411,7 +403,6 @@ def observe_registration(monkeypatch, waiting):
 
 
 def test_marked_interrupted_first_save_takes_registration_before_recovery(tmp_path, monkeypatch):
-    """ogy-5188b: retained undo can remove a published marker, so it still reserves registration."""
     root = tmp_path / "facts/entries"
     with storage_lock.acquire(root, "setup"):
         pass
@@ -438,11 +429,13 @@ def test_marked_interrupted_first_save_takes_registration_before_recovery(tmp_pa
         try:
             waiting.wait()
             assert not pending.done()
-            assert marker.exists() and journal.exists()
+            assert marker.exists()
+            assert journal.exists()
         finally:
             held.release()
         assert not pending.result().errors
-    assert not marker.exists() and not journal.exists()
+    assert not marker.exists()
+    assert not journal.exists()
 
 
 def held_reader(root, connection):
@@ -453,7 +446,6 @@ def held_reader(root, connection):
 
 
 def old_writer(path, connection):
-    """The pre-shared-read protocol takes only the original base lock."""
     try:
         with storage_lock.ProcessLock.acquire_exclusive(path, create_parent=False):
             connection.send("writing")
@@ -465,7 +457,6 @@ def old_writer(path, connection):
 
 @pytest.mark.parametrize("reader_first", [False, True])
 def test_old_protocol_writer_and_shared_reader_exclude_each_other(tmp_path, *, reader_first):
-    """ogy-bcmm7: the kernel enforces exclusion across writer versions."""
     root = tmp_path / "facts/entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     context = get_context("spawn")
@@ -496,7 +487,6 @@ def test_old_protocol_writer_and_shared_reader_exclude_each_other(tmp_path, *, r
 
 @pytest.mark.parametrize("killed", [False, True])
 def test_shared_readers_overlap_and_release_on_process_exit(tmp_path, *, killed):
-    """ogy-lha9: independent readers overlap; writer exclusion ends even on SIGKILL."""
     root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     context = get_context("spawn")
@@ -527,7 +517,6 @@ def test_shared_readers_overlap_and_release_on_process_exit(tmp_path, *, killed)
 
 
 def test_many_nested_readers_and_unwind_errors(tmp_path):
-    """ogy-bcmm7: shared reads have no slot cap; failed reads leak no locks."""
     root, other = tmp_path / "entries", tmp_path / "other" / "entries"
     for base in (root, other):
         assert save_batch(base, read_baseline(base, bootstrap=True), creates()).can_save
@@ -550,7 +539,6 @@ def test_many_nested_readers_and_unwind_errors(tmp_path):
 
 @pytest.mark.parametrize("state", ["unmarked", "undo", "established"])
 def test_readers_preserve_registration_and_recovery_exclusion(tmp_path, monkeypatch, state):
-    """ogy-lha9: potentially mutating reads retain writer and registration ownership."""
     root = tmp_path / "facts/entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     if state == "unmarked":
@@ -585,7 +573,6 @@ def test_readers_preserve_registration_and_recovery_exclusion(tmp_path, monkeypa
 
 @pytest.mark.parametrize("command", ["check", "show"])
 def test_cli_reads_overlap_and_put_remains_busy(tmp_path, monkeypatch, capsys, command):
-    """ogy-lha9: both CLI reads enter the loader while the first still holds its lock."""
     root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     batch = tmp_path / "batch.yml"

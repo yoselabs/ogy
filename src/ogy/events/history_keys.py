@@ -1,5 +1,3 @@
-"""Shared identities and integrity requirements for durable event records."""
-
 from __future__ import annotations
 
 from ogy.entries.model import Value, text_matches

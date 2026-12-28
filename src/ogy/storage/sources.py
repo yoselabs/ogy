@@ -1,5 +1,3 @@
-"""Where the bytes of a base's files are: the folder as it stands, or a Git commit. Keyed by the name below the base."""
-
 from __future__ import annotations
 
 import os
@@ -36,7 +34,6 @@ class WorktreeSource:
             paths.add(base)
         for path in sorted(paths):
             require_contained(path, self.repository)
-        # What is loaded keeps the order of these files (answers among them), and a set of paths has a new order in each process.
         return {path.relative_to(base.parent).as_posix(): read_document(path) for path in sorted(paths)}
 
 
@@ -99,7 +96,6 @@ def working_paths(root: Path, repository: Path | None, *, bootstrap: bool = Fals
                     path = directory / entry.name
                     if discovered_directory(path, root):
                         pending.append(path)
-                    # Include YAML directories for the reader to refuse; follow no directory links.
                     if entry.name.endswith(YAML.suffix):
                         paths.add(path)
         except OSError as error:
@@ -125,5 +121,4 @@ def require_contained(path: Path, repository: Path | None) -> None:
 
 
 def ledger_path(relative: Path) -> bool:
-    """Recognize legacy evidence without stealing a normal kind/removed.yml entry."""
     return relative.name == "removed.yml" and not (len(relative.parts) == 2 and relative.parts[0] in KINDS)

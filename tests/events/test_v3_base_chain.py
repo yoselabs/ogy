@@ -1,5 +1,3 @@
-"""Stored independent bases and target-local event chains (ogy-lmh64)."""
-
 import any_yaml
 import pytest
 from tests.publication_process import PublicationZygote
@@ -189,11 +187,12 @@ def test_pending_omit_follows_head_without_changing_base(tmp_path):
     assert result.can_save, result.findings
     loaded = load(root)
     current, value = stored(root)
-    # The observation hangs off the head instead of becoming it, so a concurrent edit of the head does not fork.
-    assert current == previous and same_literal(value, base)
+    assert current == previous
+    assert same_literal(value, base)
     (event,) = (e for e in loaded.history.events.values() if e.text("condition") == "pending")
     follows = event.value("follows")
-    assert isinstance(follows, list) and {"event": previous, "target": TARGET} in follows
+    assert isinstance(follows, list)
+    assert {"event": previous, "target": TARGET} in follows
 
 
 def test_failed_publication_rolls_back_based_put_and_its_content(tmp_path, monkeypatch):

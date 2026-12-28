@@ -1,4 +1,4 @@
-<!-- rendered by `blueprint gate render` sha256=e1d95d9f3524c2e7: never edit -->
+<!-- rendered by `blueprint gate render` sha256=3cf9b79bc8a9f5e0: never edit -->
 # Python conventions
 
 Stack: python-uv. Gate: `just check`. One tool per role, strictest preset; always `uv run <tool>`, never a global interpreter or `pip`.
@@ -21,7 +21,7 @@ Inner loop: `uv run pytest path::name` (one test while iterating); `just ogy che
 ## Code rules
 
 - `pathlib` over `os.path`; `from __future__ import annotations`; `X | None`.
-- Comments say why, never what; a docstring only states a public contract.
+- No comments, and no docstrings but those a program reads (tool, schema, CLI). Code that needs explaining gets renamed or rewritten.
 - No `print` in library code → return values or log.
 - Dependencies injected at the edge; no module-level I/O or global state ([testing.md](testing.md)).
 - Every command answers `--help` with usage, changes nothing, refuses an unknown flag (ADR 0025): `parse_args`, never

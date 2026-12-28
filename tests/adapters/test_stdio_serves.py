@@ -1,5 +1,3 @@
-"""`python -m ogy mcp` as a client starts it: a real process on stdio, the handshake, the tool list, one call and one bad call."""
-
 import asyncio
 import sys
 from shutil import copytree
@@ -23,11 +21,14 @@ def test_the_real_server_lists_its_tools_answers_a_call_and_survives_a_bad_one(t
             assert {tool.name for tool in await client.list_tools()} == expected
             done = await client.call_tool("show", {"view": "schema", "address": "pain"})
             assert done.structured_content is not None
-            assert done.structured_content["exit_code"] == 0 and "kind pain" in done.structured_content["output"]
+            assert done.structured_content["exit_code"] == 0
+            assert "kind pain" in done.structured_content["output"]
             bad = await client.call_tool("show", {"directory": str(root), "address": "flow/no-such-flow"}, raise_on_error=False)
-            assert bad.is_error and "not found" in bad.content[0].model_dump()["text"]  # an error result, not a dead transport
+            assert bad.is_error
+            assert "not found" in bad.content[0].model_dump()["text"]
             again = await client.call_tool("check", {"directory": str(root)})
-            assert not again.is_error and again.structured_content is not None
-            assert again.structured_content["exit_code"] == 0  # and the server goes on
+            assert not again.is_error
+            assert again.structured_content is not None
+            assert again.structured_content["exit_code"] == 0
 
     asyncio.run(session())

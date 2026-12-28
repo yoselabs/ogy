@@ -1,5 +1,3 @@
-"""One answer given twice counts once: whoever brought the two together is told, and nothing fails."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -15,8 +13,6 @@ __all__ = ["told"]
 
 
 def told(snapshot: Snapshot) -> list[str]:
-    """A line for each answer given twice that no commit before HEAD held both of: said in the merge, silent from the next
-    commit on."""
     root = snapshot.storage_root
     if root is None:
         return []

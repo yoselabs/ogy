@@ -1,6 +1,3 @@
-"""The owner's choices end a clash: one sealed event records each question, what was shown and what was chosen, and the entries
-are written as the sum of every change in force, whichever side Git kept."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -29,7 +26,7 @@ class Clash:
     """What is open, as read: the questions, and the fingerprint the choices must name."""
 
     ledger: Ledger
-    targets: tuple[str, ...]  # the entries that are not settled or not written
+    targets: tuple[str, ...]
     choices: tuple[Choice, ...]
     fingerprint: str
 
@@ -42,18 +39,16 @@ class Pick:
 
 @dataclass(frozen=True)
 class Settlement:
-    data: dict[str, Value] | None  # the resolve event; none when nothing was chosen
-    results: dict[str, Value]  # each settled entry's content
+    data: dict[str, Value] | None
+    results: dict[str, Value]
 
 
 def heads(ledger: Ledger, target: str) -> list[str]:
-    """The events of `target` that no other of them follows."""
     found = touching(ledger, target)
     return sorted(key for key in found if not any(key != other and key in ledger.ancestors[other] for other in found))
 
 
 def unrecorded(entry: Record, versions: list[Value]) -> list[str]:
-    """The fields of a live entry that no recorded version holds: writing over the file would lose them."""
     known = [dict(prescribed_fields(version)) for version in versions]
     return sorted(
         ".".join(path)
@@ -72,7 +67,6 @@ def require_recorded(ledger: Ledger, entries: Mapping[str, Record], target: str)
         for side in ("before", "after")
         if isinstance(ledger.events[key].child(side).value(target), str)
     ]
-    # An entry written apart from a rename still cites the old id; the history reads it as the new one.
     lost = unrecorded(Record(follow_mapping(record_data(live), move_aliases(ledger.events)), readonly=True), versions)
     require(
         not lost,
@@ -89,7 +83,6 @@ def shown(option: Option) -> dict[str, Value]:
 
 
 def read_clash(ledger: Ledger, entries: Mapping[str, Record], forked: Collection[str]) -> Clash:
-    """The questions about the forked entries. Pure but for the last look at the files a settlement would write over."""
     aside = aside_within(ledger, ledger.events.keys())
     choices = open_choices(ledger, forked, aside)
     targets = tuple(sorted({*forked, *(choice.target for choice in choices)}))
@@ -120,7 +113,6 @@ def read_clash(ledger: Ledger, entries: Mapping[str, Record], forked: Collection
 
 def chosen_questions(clash: Clash, picks: Mapping[str, Pick]) -> list[Choice]:
     open_ones = [choice for choice in clash.choices if not choice.tied]
-    # A wrong letter first: with it, a follow-up that the right one raises would read as "not asked".
     for choice in open_ones:
         if choice.id in picks:
             name, letters = picks[choice.id].option, ", ".join(key for key, _ in choice.options)
@@ -137,7 +129,6 @@ def chosen_questions(clash: Clash, picks: Mapping[str, Pick]) -> list[Choice]:
 
 
 def following_picks(clash: Clash, picks: Mapping[str, Pick]) -> dict[str, Pick]:
-    """The picks with those of the fields that follow an answer, each in the words said for that answer."""
     result = dict(picks)
     for choice in clash.choices:
         for card, name, own in choice.tied:
@@ -148,7 +139,7 @@ def following_picks(clash: Clash, picks: Mapping[str, Pick]) -> dict[str, Pick]:
 
 def record_of(choice: Choice, pick: Pick) -> dict[str, Value]:
     option = choice.option(pick.option)
-    assert option is not None  # noqa: S101 - checked with the picks
+    assert option is not None  # noqa: S101
     return {
         "choice": choice.id,
         "target": choice.target,
@@ -163,7 +154,6 @@ def record_of(choice: Choice, pick: Pick) -> dict[str, Value]:
 def event_data(
     clash: Clash, entries: Mapping[str, Record], records: list[Value], targets: list[str], *, where: str, said: str
 ) -> tuple[dict[str, Value], dict[str, Value]]:
-    """The resolve event and the content it leaves: the sum of everything it follows and its own choices."""
     ledger = clash.ledger
     follows: list[Value] = []
     ancestors: set[str] = {PROVISIONAL}
@@ -200,7 +190,7 @@ def event_data(
         if target in based:
             merged = fold(after, target, keys)
             require(merged is not None, f"cannot resolve {target}: its lines do not add up to one entry")
-            assert merged is not None  # noqa: S101 - required above
+            assert merged is not None  # noqa: S101
             results[target], bases[target] = merged.image, merged.base
         else:
             require(target in entries, f"cannot resolve {target}: it is not in the base")
@@ -210,7 +200,6 @@ def event_data(
 
 
 def settle(clash: Clash, entries: Mapping[str, Record], picks: Mapping[str, Pick], *, where: str) -> Settlement:
-    """The event and files for a complete set of picks, or the reason they cannot be taken; nothing is written here."""
     asked = chosen_questions(clash, picks)
     if asked:
         every = following_picks(clash, picks)
@@ -219,11 +208,10 @@ def settle(clash: Clash, entries: Mapping[str, Record], picks: Mapping[str, Pick
         said = "; ".join(picks[choice.id].said for choice in asked)
         data, results = event_data(clash, entries, records, list(clash.targets), where=where, said=said)
         return Settlement(data, results)
-    # Nobody disagrees: only the files lag behind the sum of the changes.
     results = {}
     for target in clash.targets:
         merged = fold(clash.ledger, target, touching(clash.ledger, target))
         require(merged is not None, f"cannot resolve {target}: its lines do not add up to one entry")
-        assert merged is not None  # noqa: S101 - required above
+        assert merged is not None  # noqa: S101
         results[target] = merged.image
     return Settlement(None, results)

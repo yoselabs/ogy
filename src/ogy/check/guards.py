@@ -1,5 +1,3 @@
-"""A pain owes a guard: a citing decision names a refusal, check or test, or says why none can exist."""
-
 from __future__ import annotations
 
 import re
@@ -20,13 +18,11 @@ MIN_REASON_WORDS = 4
 
 
 def option_guards(option: Record) -> bool:
-    """An option other than `unguardable` and `not-now` whose id or label names a refusal, check or test."""
     identity = option.text("id")
     return identity not in EXCLUDED and bool(GUARD_WORDS.search(f"{identity} {option.text('label')}"))
 
 
 def option_unguardable(option: Record) -> bool:
-    """The option `unguardable` with a label of at least a few words: the reason, not the bare id."""
     return option.text("id") == UNGUARDABLE and len(option.text("label").split()) >= MIN_REASON_WORDS
 
 

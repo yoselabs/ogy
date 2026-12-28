@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-# Build one arm's input: prompt.md filled with that commit's `ogy kinds --map`, `ogy glossary` and the exercise.
-# Usage: evals/naming/v2/prepare.sh ARM COMMIT [--no-like]      (ARM is A, C0, C or B)
-# --no-like removes the "kinds, like and unlike:" block from the map and from the glossary (arm C0).
-# Writes evals/naming/v2/inputs/ARM.md, replaces the ARM line of inputs/arms.txt ("ARM <full commit> <sha256 of
-# exercise.md> <like or no-like>"), then runs check-neutral.py over every built input and fails when a fact uses a
-# name of any arm or a content word that only some arms' map and glossary carry.
-# The commit is exported to a temporary folder; no checkout or worktree of this repository changes.
 set -euo pipefail
 arm=$1
 commit=$2

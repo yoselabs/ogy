@@ -1,5 +1,3 @@
-"""Prepare durable files as part of the existing candidate publication."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -27,8 +25,6 @@ def cited_by(events: Mapping[str, Record]) -> set[tuple[str, str]]:
 
 
 def new_images(source: Snapshot, candidate: Snapshot, history: History) -> dict[str, Record]:
-    """Every version a new event cites, kept even while it is live: another branch may change the live file, and merging the two
-    lines needs each side's versions (history_merge)."""
     images: dict[str, Record] = {}
     fresh = {key: event for key, event in history.stored_events.items() if key not in source.history.stored_events}
     for address, ref in sorted(cited_by(fresh)):
@@ -39,18 +35,15 @@ def new_images(source: Snapshot, candidate: Snapshot, history: History) -> dict[
 
 
 def resolve_history(source: Snapshot, candidate: Snapshot, history: History) -> History:
-    """Resolve references and retain content against candidate entries and the locked base."""
     images = new_images(source, candidate, history)
     retained = {**history.stored_content, **images}
     live = {fingerprint(record_data(entry)) for entry in candidate.entries.values()}
     for address, ref in sorted(cited_by(history.stored_events)):
         if ref not in live and ref not in retained:
-            # Reuse validated references or the locked entry; never invent missing content.
             retained[ref] = Record(history.resolve(address, ref, source.entries), readonly=True)
     result = History(history.stored_events, retained)
     validate_history(result, candidate.entries)
-    # Imported content already live that no new event cites needs no file. Existing immutable files stay.
-    kept = set(history.rewritten().values())  # the forms a withdrawal rewrote to stay, live or not
+    kept = set(history.rewritten().values())
     return History(
         history.stored_events,
         {

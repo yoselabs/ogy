@@ -1,5 +1,3 @@
-"""The v3 show verb: one entry, or a builder view (context, schema, impact, snapshot difference)."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -30,7 +28,6 @@ DIRECTORY_ONLY = ("context", "diff", "readback")
 
 
 def option_usage(view: str, where: str | None, against: str | None, option: str | None) -> str | None:
-    """`--against` belongs to diff and `--where` to readback; each needs a non-empty value."""
     if (view == "diff") != (against is not None) or against == "":
         return "--against belongs to --view diff, which needs a revision"
     if option is not None and view != "impact":
@@ -43,7 +40,6 @@ def option_usage(view: str, where: str | None, against: str | None, option: str 
 def normalize(
     address: str | None, directory: Path | None, view: View, where: str | None, against: str | None, *, option: str | None, pinned: bool
 ) -> tuple[str | None, Path | None]:
-    """The address and directory the view reads, or its usage error; a directory-only view takes it in the first position."""
     if usage := option_usage(view, where, against, option):
         raise UsageRefusedError(usage)
     if address == "" and view in {"entry", "impact", "schema"}:
@@ -80,7 +76,6 @@ def diff_command(out: Out, snapshot: Snapshot, directory: Path, against: str) ->
 
 
 def impact(snapshot: Snapshot, address: str, option: str | None) -> str | None:
-    """The preview of answering first (a decision only), then what names the entry."""
     entry = snapshot.entries.get(address)
     if entry is None:
         return None
@@ -117,7 +112,6 @@ def render(snapshot: Snapshot, view: View, address: str | None, where: str | Non
 
 
 def static(target: Target, view: View, address: str | None) -> str | None:
-    """The schema is generated from the tables, so it needs no snapshot; an explicit repo or revision still loads one."""
     return show_views.schema_view(str(address)) if view == "schema" and not explicit(target) else None
 
 
@@ -157,7 +151,6 @@ class Show:
             del baseline
             if view == "diff":
                 return diff_command(out, snapshot, where_to, str(against))
-            # show only reads: every projection indexes just what it changes, not the whole base again per decision
             with snapshot.trusted_index() as indexed:
                 text = render(indexed, view, address, where, option)
             out.write(f"not found: {address}\n" if text is None else text)

@@ -1,5 +1,3 @@
-"""Review consequences at the pure display surface (ogy-ksru)."""
-
 from dataclasses import replace
 from pathlib import Path
 from typing import cast
@@ -40,7 +38,6 @@ def shop() -> Snapshot:
 
 
 def test_sparse_review_golden_keeps_current_meaning_and_all_alternatives():
-    """Given five days, review shows the proposed three without changing policy or omitted units."""
     snapshot = shop()
     record_answer(snapshot, "decision/hold", "five")
     display = review_cards(snapshot, ["decision/hold"])
@@ -141,7 +138,6 @@ def delegate() -> Snapshot:
 
 
 def test_delegate_review_separates_immediate_eventual_common_and_branch_effects():
-    """Given T1's detached launch, polling, notification and a bounded exception remain distinguishable."""
     snapshot = delegate()
     display = review_cards(snapshot, ["decision/follow-up"])
     rendered = display.render()
@@ -153,12 +149,15 @@ def test_delegate_review_separates_immediate_eventual_common_and_branch_effects(
     assert "Call context:" in rendered
     common, branches = rendered.split("  Option poll:", 1)
     assert "Common effects:" in common
-    assert "parameter/deadline.unit:" in common and "parameter/deadline.value:" in common
-    assert "parameter/deadline.unit:" not in branches and "parameter/deadline.value:" not in branches
+    assert "parameter/deadline.unit:" in common
+    assert "parameter/deadline.value:" in common
+    assert "parameter/deadline.unit:" not in branches
+    assert "parameter/deadline.value:" not in branches
     assert "Coordinator polls by run id." in branches
     assert "independent watcher detects silence" in branches
     assert "requester may never learn of failure" in branches
-    assert "accepts:" in branches and '"kind": "timing", "result": "silence"' in branches
+    assert "accepts:" in branches
+    assert '"kind": "timing", "result": "silence"' in branches
     assert "fill duration <value>" in common
     assert rendered.index("Option poll:") < rendered.index("Option notify:") < rendered.index("Option exception:")
 
@@ -239,7 +238,8 @@ def test_null_field_target_create_and_unknown_effects_are_explicit():
     )
     rendered = review_cards(snapshot, ["decision/hold"]).render()
     assert 'parameter/hold.unit: "days" -> remove field' in rendered
-    assert "parameter/hold: " in rendered and "-> remove entry" in rendered
+    assert "parameter/hold: " in rendered
+    assert "-> remove entry" in rendered
     assert "parameter/new: absent" in rendered
     assert "parameter/new.value: absent -> 3" in rendered
     assert 'Unresolved sets: {"fill": "effects"}' in rendered
@@ -299,8 +299,9 @@ def test_frozen_t1_review_matches_golden_without_inventing_policy():
         'Immediate: flow/launch#outcomes/spawn/ack -> {"step": "flow/launch#steps/show-link"}; writes=["term/session#facts/id"' in rendered
     )
     assert "Eventual: flow/worker#outcomes/execute/report" in rendered
-    assert "Option poll:" in rendered and "Option notify:" in rendered and "Option bounded-exception:" in rendered
-    # Frozen T1 has labels, not handling assignments: the display must not manufacture any.
+    assert "Option poll:" in rendered
+    assert "Option notify:" in rendered
+    assert "Option bounded-exception:" in rendered
     responsibility = rendered.split("  Card: decision/result-timing", 1)[0]
     assert responsibility.count("Additional effects: none") == 3
 
@@ -318,9 +319,11 @@ def test_changed_eventual_result_meaning_changes_the_display_binding():
     before = review_cards(snapshot, ["decision/follow-up"]).fingerprint
     worker = record_data(snapshot.entries["flow/worker"])
     steps = worker["steps"]
-    assert isinstance(steps, list) and isinstance(steps[0], dict)
+    assert isinstance(steps, list)
+    assert isinstance(steps[0], dict)
     outcomes = steps[0]["outcomes"]
-    assert isinstance(outcomes, list) and isinstance(outcomes[0], dict)
+    assert isinstance(outcomes, list)
+    assert isinstance(outcomes[0], dict)
     outcomes[0]["label"] = "A different reviewed result"
     changed = replace(snapshot, entries={**snapshot.entries, "flow/worker": Record(worker)})
     assert review_cards(changed, ["decision/follow-up"]).fingerprint != before
@@ -355,7 +358,6 @@ def test_result_handlers_are_distinct_from_immediate_acknowledgement():
 
 
 def test_multiline_option_text_cannot_forge_other_alternatives_and_effects():
-    """S1: authored lines cannot impersonate generated option and consequence lines."""
     snapshot = shop()
     entry = snapshot.entries["decision/hold"]
     entry.drop("proposal")
@@ -532,7 +534,6 @@ def test_collapsed_call_recipient_distinguishes_missing_from_literal_absent():
 
 
 def test_card_headline_holds_no_id_address_or_backtick_that_details_holds():
-    """decision/lean-card-headline-first: the first block is plain; ids and addresses wait under Details."""
     snapshot = shop()
     rendered = review_cards(snapshot, ["decision/hold"]).render()
     headline, details = rendered.split("  Details:\n", 1)

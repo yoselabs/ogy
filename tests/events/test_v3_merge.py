@@ -1,5 +1,3 @@
-"""Two branches that changed different fields of one entry merge into one history; the same field stays a fork (ogy-9x9wu base)."""
-
 from __future__ import annotations
 
 import os
@@ -22,7 +20,6 @@ TARGET = "term/animal"
 
 
 def base(repo):
-    """A term with a few fields, and one card per field whose options set it."""
     init_repo(repo)
     root = repo / "entries"
     create(root, {"area/shop": {"area": "shop", "says": "Shop."}})
@@ -57,7 +54,6 @@ def edit(root, fields, target=TARGET):
 
 
 def merged(repo, alice, bob) -> list[str]:
-    """Run each side's writes on its own branch and merge Bob's into Alice's; the conflicted files Git leaves."""
     for name, write in (("alice", alice), ("bob", bob)):
         run_git(repo, "checkout", "-q", "-b", name, "main", ambient=os.environ)
         write(repo / "entries")
@@ -65,7 +61,7 @@ def merged(repo, alice, bob) -> list[str]:
     run_git(repo, "checkout", "-q", "alice", ambient=os.environ)
     try:
         run_git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "merge", "--no-edit", "-q", "bob", ambient=os.environ)
-    except Exception:  # noqa: BLE001 - git reports a conflict as a failed command
+    except Exception:  # noqa: BLE001
         return run_git(repo, "diff", "--name-only", "--diff-filter=U", ambient=os.environ).split()
     return []
 

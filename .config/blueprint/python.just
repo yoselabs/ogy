@@ -1,4 +1,4 @@
-# rendered by `blueprint gate render` sha256=c5dafd3ad7fcf49f: never edit
+# rendered by `blueprint gate render` sha256=1a4a68925e1dd4f8: never edit
 # Rendered by `blueprint gate render` -- never edit; a recipe of the same name in the repo's justfile replaces it only through a declared override (gate.recipe-shadowing).
 # The python+uv stack: its linter (ruff and codespell), type, dependency and test steps.
 
@@ -24,27 +24,12 @@ format:
 fix:
     uv run blueprint gate fix
 
-# A type warning fails the build (pyrefly's config). No slow rot. In a workspace only the packages the change reaches are checked (their own files and
-# everything depending on them, the same set `deps` reads: `gate_runner_python packages`), each under the repo's one pyrefly config; the whole project
-# when every package is reached (a config, lock or tools change) or the adapter is absent. Pyrefly has no incremental mode: cost scales with files read.
+# A type warning fails the build (pyrefly's config). No slow rot. Every Python file is named to pyrefly under the stack's one config, so
+# no folder is skipped. In a workspace only the packages the change reaches are read, and the files outside them (`blueprint gate typecheck`).
 [arg('scope', pattern='changed|all')]
 [group('gate')]
-[script]
 typecheck scope="changed":
-    if [ -d packages ]; then
-        every=$(cd packages && printf '%s\n' */pyproject.toml | sed 's|/.*||')
-        if [ "{{ scope }}" = all ]; then pkgs=$every; else pkgs=$(uv run python -m gate_runner_python packages 2>/dev/null) || pkgs=$every; fi
-        [ -n "$pkgs" ] || { echo "skipped typecheck: no package reached"; exit 0; }
-        # The package names are a word list: split on purpose.
-        # shellcheck disable=SC2086
-        if [ "$(echo $pkgs | wc -w)" != "$(echo $every | wc -w)" ]; then
-            echo "gate-note: $(echo $pkgs | wc -w | tr -d ' ')/$(echo $every | wc -w | tr -d ' ') packages"
-            # shellcheck disable=SC2086
-            printf 'packages/%s/\n' $pkgs | xargs uv run pyrefly check
-            exit
-        fi
-    fi
-    uv run pyrefly check
+    uv run blueprint gate typecheck --scope '{{ scope }}'
 
 # Typos in code, docstrings and docs (`lint` runs this too; here it is alone).
 [group('gate')]
@@ -68,14 +53,11 @@ deps scope="changed":
         every=$(cd packages && printf '%s\n' */pyproject.toml | sed 's|/.*||')
         if [ "{{ scope }}" = all ]; then pkgs=$every; else pkgs=$(uv run python -m gate_runner_python packages 2>/dev/null) || pkgs=$every; fi
         [ -n "$pkgs" ] || { echo "skipped deps: no package reached"; exit 0; }
-        # The package names are a word list: split on purpose.
-        # shellcheck disable=SC2086
-        echo "gate-note: $(echo $pkgs | wc -w | tr -d ' ')/$(echo $every | wc -w | tr -d ' ') packages"
-        # $pkgs is a word list; $p and $imp expand in the inner bash, not here.
-        # shellcheck disable=SC2086,SC2016
+        echo "gate-note: $(printf '%s\n' "$pkgs" | wc -w | tr -d ' ')/$(printf '%s\n' "$every" | wc -w | tr -d ' ') packages"
+        # The inner bash's own variables are escaped here: they expand there, once per package.
         # One `uv run` for the whole fan-out: the project environment is resolved once, not once per package (about 0.2 CPU s each).
-        printf 'packages/%s/\0' $pkgs | uv run xargs -0 -P "$(getconf _NPROCESSORS_ONLN)" -I{} bash -c \
-            'p={}; imp=$(ls "$p/src"); out=$(cd "$p" && deptry . --known-first-party "$imp" 2>&1) || { printf -- "-- deptry %s\n%s\n" "$p" "$out"; exit 1; }'
+        one="p={}; imp=\$(ls \"\$p/src\"); out=\$(cd \"\$p\" && deptry . --known-first-party \"\$imp\" 2>&1) || { printf -- '-- deptry %s\\n%s\\n' \"\$p\" \"\$out\"; exit 1; }"
+        printf '%s\n' "$pkgs" | tr -s ' ' '\n' | sed 's|.*|packages/&/|' | tr '\n' '\0' | uv run xargs -0 -P "$(getconf _NPROCESSORS_ONLN)" -I{} bash -c "$one"
     else
         uv run deptry .
     fi
@@ -111,8 +93,9 @@ cov:
 sync:
     uv sync
 
-# The import graph against the contracts in [tool.importlinter] (pyproject.toml) or `.importlinter`. A violation prints the importing line.
+# The import graph against the contracts in [tool.importlinter] (pyproject.toml) or `.importlinter`. A violation prints the importing line. Then no two modules may import each other.
 # Rendered only when the repo declares contracts: the node twin of this slot is `arch` in the node folder's module (dependency-cruiser).
 [group('gate')]
 arch:
     uv run lint-imports --cache-dir {{ justfile_directory() }}/.cache/import_linter
+    uv run blueprint gate cycles

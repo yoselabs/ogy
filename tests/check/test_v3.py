@@ -1,5 +1,3 @@
-"""Read-only v3 checker acceptance scenarios (ogy-rhpn, slice 1)."""
-
 import runpy
 import shutil
 import sys
@@ -76,7 +74,8 @@ def test_malformed_entry_is_refused_per_file(v3_root, capsys, content):
     path.write_text(content)
     assert run(["check", str(v3_root)]) == 3
     output = capsys.readouterr().err
-    assert "R1" in output and str(path) in output
+    assert "R1" in output
+    assert str(path) in output
 
 
 def test_show_reads_entry(capsys, v3_fixtures):
@@ -178,7 +177,8 @@ def test_waiting_and_detached_calls_both_owe_result_handling(v3_root, capsys, wa
     launch.write_text(launch.read_text().replace("waits: false", "waits: " + waits))
     assert run(["check", str(v3_root)]) == 0
     output = capsys.readouterr().out
-    assert "C5d flow/launch#steps/spawn" in output and "C5f flow/launch#steps/spawn" in output
+    assert "C5d flow/launch#steps/spawn" in output
+    assert "C5f flow/launch#steps/spawn" in output
 
 
 def test_closed_cycle_requires_completion_or_designed_continuing_responsibility(v3_root, capsys):
@@ -201,7 +201,7 @@ def test_state_move_cannot_cross_term_owners(v3_root, capsys):
 
 def test_module_entry_point_help(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["ogy", "--help"])
-    with pytest.raises(SystemExit) as exited:  # `python -m ogy` exits the process with the CLI's code
+    with pytest.raises(SystemExit) as exited:
         runpy.run_module("ogy", run_name="__main__")
     assert exited.value.code == 0
     assert "candidate writer" in capsys.readouterr().out
@@ -360,7 +360,6 @@ def gap_lines(accepted=(), subject="flow/launch#steps/spawn"):
     ],
 )
 def test_bounded_gap_acceptance(v3_root, capsys, variant, accepted):
-    """Given a reviewed call, only obligations accepted by its answer cease blocking readiness (ogy-w4pr)."""
     gap_fixture(v3_root, variant)
     before = {path: path.read_bytes() for path in v3_root.rglob("*.yml")}
     assert run(["check", str(v3_root), "--ready", "flow/launch"]) == int(variant != "accepted")
@@ -370,7 +369,6 @@ def test_bounded_gap_acceptance(v3_root, capsys, variant, accepted):
 
 
 def test_new_completion_is_outside_reviewed_gap(v3_root, capsys):
-    """Given accepted gaps, a later worker completion still blocks the caller (ogy-w4pr)."""
     gap_fixture(v3_root)
     shutil.copyfile(FIXTURES / "gap-decisions/new-worker.yml", v3_root / "flow/worker.yml")
     assert run(["check", str(v3_root), "--ready", "flow/launch"]) == 1
@@ -383,7 +381,6 @@ def test_new_completion_is_outside_reviewed_gap(v3_root, capsys):
 
 @pytest.mark.parametrize("change", ["call", "result", "other-call"])
 def test_gap_acceptance_is_bound_to_reviewed_meaning(v3_root, capsys, change):
-    """A changed call, result, identity or invalid selection cannot inherit an exception (ogy-w4pr)."""
     gap_fixture(v3_root)
     if change in {"call", "other-call"}:
         path = v3_root / "flow/launch.yml"
@@ -403,7 +400,6 @@ def test_gap_acceptance_is_bound_to_reviewed_meaning(v3_root, capsys, change):
 
 
 def test_ready_includes_granting_decision_integrity(v3_root, capsys):
-    """A broken reference in the granting decision blocks its caller's claim (ogy-w4pr)."""
     gap_fixture(v3_root)
     path = v3_root / "decision/no-follow-up.yml"
     data = record_data(load(v3_root).entries["decision/no-follow-up"])
@@ -415,7 +411,6 @@ def test_ready_includes_granting_decision_integrity(v3_root, capsys):
 
 @pytest.mark.parametrize("recipient", [None, "unknown", "", "flow/missing"])
 def test_unidentified_recipient_cannot_be_accepted(v3_root, capsys, recipient):
-    """Even an exact reviewed call cannot excuse an unidentified recipient (ogy-w4pr)."""
     gap_fixture(v3_root)
     snapshot = load(v3_root)
     step = snapshot.entries["flow/launch"].records("steps")[0]
@@ -444,7 +439,6 @@ def test_unidentified_recipient_cannot_be_accepted(v3_root, capsys, recipient):
 
 
 def test_completion_handling_does_not_accept_missing_description(v3_root, capsys):
-    """Handling and description of the same reviewed completion are separate obligations (ogy-w4pr)."""
     gap_fixture(v3_root)
     snapshot = load(v3_root)
     report = snapshot.entries["flow/worker"].records("steps")[0].records("outcomes")[0]
@@ -469,7 +463,6 @@ def test_completion_handling_does_not_accept_missing_description(v3_root, capsys
         ],
     )
     any_yaml.replace((v3_root / "decision/no-follow-up.yml"), record_data(decision))
-    # The worker's independent C5c still blocks; both caller obligations are now accepted.
     write_answer(v3_root, "decision/no-follow-up", "accept", synthetic=True)
     assert run(["check", str(v3_root), "--ready", "flow/launch"]) == 1
     assert {line for line in diagnostic_lines(capsys.readouterr().out) if line.startswith(("C5d ", "C5f "))} == (
@@ -490,7 +483,6 @@ def test_completion_handling_does_not_accept_missing_description(v3_root, capsys
     ],
 )
 def test_invalid_obligation_kind_result_is_refused(v3_root, capsys, kind, result):
-    """An impossible timing/result combination is refused at load (ogy-w4pr)."""
     gap_fixture(v3_root)
     decision = load(v3_root).entries["decision/no-follow-up"]
     edit_options(decision)[0].records("accepts")[0].write("obligations", [{"kind": kind, "result": result}])
@@ -500,7 +492,6 @@ def test_invalid_obligation_kind_result_is_refused(v3_root, capsys, kind, result
 
 
 def test_gap_acceptance_does_not_cross_qualified_calls(v3_root, capsys):
-    """Identical spawn steps in different flows cannot share a bounded exception (ogy-w4pr)."""
     gap_fixture(v3_root)
     shutil.copyfile(FIXTURES / "gap-decisions/resume.yml", v3_root / "flow/resume.yml")
     snapshot = load(v3_root)
@@ -517,7 +508,6 @@ def test_gap_acceptance_does_not_cross_qualified_calls(v3_root, capsys):
     "mutation", ["uses", "created-outcome", "unchosen-reference", "patch-reference", "decision-chain", "flow-structure"]
 )
 def test_granting_closure_findings_block_readiness(v3_root, capsys, variant, mutation):
-    """Every variant checks inclusion/exclusion of granting-closure findings (ogy-3cqi)."""
     gap_fixture(v3_root, variant)
     run(["check", str(v3_root)])
     baseline = set(diagnostic_lines(capsys.readouterr().out))
@@ -582,7 +572,6 @@ def test_granting_closure_findings_block_readiness(v3_root, capsys, variant, mut
 
 @pytest.mark.parametrize("bypass", ["nested-grants", "cross-flow-start"])
 def test_readiness_rejects_grant_and_incoming_start_bypasses(v3_root, capsys, bypass):
-    """A granted flow cannot hide its next grant or an invalid incoming start (ogy-w4pr)."""
     gap_fixture(v3_root)
     shutil.copyfile(FIXTURES / "gap-decisions/resume.yml", v3_root / "flow/resume.yml")
     decision = load(v3_root).entries["decision/no-follow-up"]
@@ -615,7 +604,6 @@ def test_readiness_rejects_grant_and_incoming_start_bypasses(v3_root, capsys, by
     ["flow", "step", "outcome", "timer", "completion", "receiver", "grant", "option", "patch", "incoming"],
 )
 def test_ready_implies_no_unaccepted_plain_finding_in_closure(v3_root, capsys, broken, variant, mutation):
-    """Forty generated snapshots compare ready with plain check, including unrelated faults (ogy-w4pr)."""
     gap_fixture(v3_root, variant)
     snapshot = load(v3_root)
     flow = snapshot.entries["flow/launch"]
@@ -672,7 +660,6 @@ def test_ready_implies_no_unaccepted_plain_finding_in_closure(v3_root, capsys, b
         closure.update({"decision/created", "parameter/missing" if broken else "parameter/deadline"} if variant == "unanswered" else ())
     for entry in snapshot.entries.values():
         any_yaml.replace((v3_root / f"{entry.address}.yml"), record_data(entry))
-    # Sharing an area name alone is not an address-valued reference.
     any_yaml.replace((v3_root / "flow/unrelated.yml"), {"id": "unrelated", "kind": "flow", "area": "shop"})
     plain = check(load(v3_root))
     assert any(finding.subject == "flow/unrelated" for finding in plain)
@@ -685,7 +672,6 @@ def test_ready_implies_no_unaccepted_plain_finding_in_closure(v3_root, capsys, b
 
 
 def test_finding_naming_closure_blocks_even_when_its_subject_is_outside(v3_root, capsys):
-    """Readiness also considers addresses named by a plain-check finding (ogy-w4pr)."""
     gap_fixture(v3_root)
     shutil.copyfile(FIXTURES / "gap-decisions/resume.yml", v3_root / "flow/resume.yml")
     resume = load(v3_root).entries["flow/resume"]
@@ -703,7 +689,6 @@ def test_finding_naming_closure_blocks_even_when_its_subject_is_outside(v3_root,
 
 @pytest.mark.parametrize("counterexample", ["parameter-reason", "foreign-coverage"])
 def test_every_reference_joins_readiness_closure(v3_root, capsys, counterexample):
-    """Parameter patches and incoming coverage cannot bypass plain-check C1 (ogy-w4pr)."""
     gap_fixture(v3_root)
     if counterexample == "parameter-reason":
         worker = load(v3_root).entries["flow/worker"]
@@ -723,7 +708,6 @@ def test_every_reference_joins_readiness_closure(v3_root, capsys, counterexample
 
 
 def test_readiness_uses_structured_addresses_when_diagnostics_change(v3_root, capsys, monkeypatch):
-    """Diagnostic wording cannot alter the claim's findings (ogy-w4pr)."""
     gap_fixture(v3_root)
     findings = [finding for finding in check(load(v3_root)) if finding.subject != "parameter/deadline"]
     renamed = [replace(finding, text="Opaque diagnostic.") for finding in findings]
@@ -736,7 +720,6 @@ def test_readiness_uses_structured_addresses_when_diagnostics_change(v3_root, ca
 
 
 def test_new_address_field_is_checked_and_traversed(v3_root, capsys, monkeypatch):
-    """An added field needs no extractor, C1 or closure code change (ogy-w4pr)."""
     gap_fixture(v3_root)
     monkeypatch.setitem(SHAPES["parameter"], "new_reference", Reference("links"))
     parameter = load(v3_root).entries["parameter/deadline"]
@@ -751,7 +734,6 @@ def test_new_address_field_is_checked_and_traversed(v3_root, capsys, monkeypatch
 
 @pytest.mark.parametrize("mutation", ["applies_to", "targets", "inputs", "removed-patch", "removed-existing", "prose"])
 def test_schema_references_and_option_removals(v3_root, capsys, mutation):
-    """Declared links fail C1; prose never joins readiness (ogy-w4pr)."""
     gap_fixture(v3_root)
     snapshot = load(v3_root)
     decision = snapshot.entries["decision/no-follow-up"]
@@ -776,9 +758,9 @@ def test_schema_references_and_option_removals(v3_root, capsys, mutation):
         assert run(["check", str(v3_root), "--ready", "flow/launch"]) == 0
         assert "ready" in capsys.readouterr().out
     elif mutation == "removed-existing":
-        assert "C1 " not in plain  # the option is not chosen: its world is skipped (ogy-5soj8)
+        assert "C1 " not in plain
     elif mutation == "removed-patch":
-        assert "decision/no-follow-up#options/handle/decision/new" in plain  # its own new entry is still checked
+        assert "decision/no-follow-up#options/handle/decision/new" in plain
     else:
         assert "C1 " in plain
         assert run(["check", str(v3_root), "--ready", "flow/launch"]) == 1

@@ -1,5 +1,3 @@
-"""One resolve verb: without a file it shows the open choices of every clash and writes nothing; with one it settles them all."""
-
 from __future__ import annotations
 
 from typing import Annotated
@@ -53,7 +51,6 @@ def settle(out: Out, snapshot: Snapshot, directory: Path, file: Path, name: str 
         return 3
     result, _, left = resolve_clash(directory, request, name=name, repository=snapshot.repository)
     if not result.can_save:
-        # Every refusal here is the person's to settle: the text says how, so no policy line for an agent follows it.
         for finding in result.findings:
             out.write(f"{finding.text}\n")
         return 3
@@ -87,5 +84,4 @@ class Resolve:
             del baseline
             return show(out, snapshot, str(directory)) if batch is None else settle(out, snapshot, where_to, batch, name)
 
-        # A file settles every clash at once, so the line that counts the ones just settled would be untrue.
         return execute(shared, where_to, run, clash_notice=batch is None)

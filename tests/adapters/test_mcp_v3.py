@@ -1,5 +1,3 @@
-"""The MCP server (`ogy.adapters.mcp_server.build_v3`) offers one tool per verb the CLI shares with MCP and answers like the v3 CLI."""
-
 import asyncio
 import sys
 from pathlib import Path
@@ -21,7 +19,7 @@ VERBS = {"check", "show", "put", "review", "find", "answer", "resolve"}
 pytest_plugins = ("tests.show.test_v3_show_views",)
 
 
-PROTOCOL_VERSION = "2025-11-25"  # the revision this server negotiates; an SDK bump that moves it shows here as a diff
+PROTOCOL_VERSION = "2025-11-25"
 
 
 def test_the_negotiated_protocol_version_is_pinned() -> None:
@@ -38,7 +36,6 @@ def tool_schemas() -> dict[str, dict]:
 
 
 def call(name: str, arguments: dict[str, object]) -> dict[str, object]:
-    """The tool's structured answer: the exit code and the output."""
     answered = asyncio.run(build_v3().call_tool(name, arguments)).structured_content
     assert answered is not None
     return answered
@@ -56,7 +53,7 @@ def test_tools_take_the_repository_and_revision_and_require_their_positionals() 
     schemas = tool_schemas()
     for name, schema in schemas.items():
         assert {"repo", "rev"} <= set(schema["properties"]), name
-    assert schemas["show"].get("required", []) == []  # which positional a view needs is the CLI's usage error, not the schema's
+    assert schemas["show"].get("required", []) == []
     assert set(schemas["put"]["required"]) == {"directory", "file"}
 
 
@@ -84,7 +81,6 @@ def test_show_views_are_reachable_as_tool_arguments() -> None:
 @pytest.mark.parametrize("pinned", [False, True])
 @pytest.mark.parametrize("view", ["entry", "impact", "schema"])
 def test_show_refuses_directory_without_address(tmp_path: Path, pinned: bool, view: str) -> None:
-    """ogy-a1co: named positionals must not slide into an omitted earlier slot."""
     home = pinned_repo(tmp_path)
 
     needs = "a kind or all" if view == "schema" else "an address"
@@ -159,7 +155,8 @@ def test_show_trailing_directory_omission_is_valid(tmp_path: Path, monkeypatch: 
     copytree(PET_SHOP, home, dirs_exist_ok=True)
     monkeypatch.chdir(home)
     answered = asyncio.run(build_v3(home if pinned else None).call_tool("show", {"address": "term/animal"})).structured_content
-    assert answered is not None and answered["exit_code"] == 0
+    assert answered is not None
+    assert answered["exit_code"] == 0
     assert "An animal awaiting placement." in str(answered["output"])
 
 
@@ -170,7 +167,8 @@ def test_optional_positionals_can_all_be_omitted(tmp_path: Path, monkeypatch: py
     monkeypatch.chdir(tmp_path if pinned else root)
     arguments: dict[str, object] = {"view": "context"} if verb == "show" else {}
     answered = asyncio.run(build_v3(root if pinned else None).call_tool(verb, arguments)).structured_content
-    assert answered is not None and answered["exit_code"] == 0
+    assert answered is not None
+    assert answered["exit_code"] == 0
 
 
 @pytest.mark.parametrize("verb", ["show", "check"])
@@ -226,7 +224,7 @@ def test_put_previews_a_valid_change_without_saving(tmp_path: Path) -> None:
     answered = call("put", {"directory": str(root), "file": str(batch), "preview": True})
     assert answered["exit_code"] == 0
     assert "preview valid" in str(answered["output"])
-    assert files(root) == before  # contents, not only names
+    assert files(root) == before
 
 
 def test_findings_are_a_result_and_a_refused_call_leaves_the_server_answering(tmp_path: Path) -> None:
@@ -239,7 +237,8 @@ def test_findings_are_a_result_and_a_refused_call_leaves_the_server_answering(tm
             return (await client.call_tool("check", {"directory": str(root), "ready": "flow/missing"})).structured_content
 
     answered = asyncio.run(session())
-    assert answered is not None and answered["exit_code"] == 1
+    assert answered is not None
+    assert answered["exit_code"] == 1
     assert "flow/missing" in str(answered["output"])
 
 
@@ -248,9 +247,9 @@ def test_exit_two_from_the_dispatcher_and_from_argparse_are_tool_errors(tmp_path
 
     async def session() -> None:
         async with Client(build_v3()) as client:
-            with pytest.raises(ToolError):  # argparse: an unknown revision flag value type is not needed; a missing positional is
+            with pytest.raises(ToolError):
                 await client.call_tool("show", {"directory": str(root)})
-            with pytest.raises(ToolError):  # argparse: an empty readiness selection
+            with pytest.raises(ToolError):
                 await client.call_tool("check", {"directory": str(root), "ready": " "})
             assert not (await client.call_tool("check", {"directory": str(root)})).is_error
 
@@ -281,11 +280,9 @@ def test_dispatcher_exits_two_and_three_are_tool_errors_and_the_client_survives(
 
     async def session() -> None:
         async with Client(build_v3()) as client:
-            with pytest.raises(
-                ToolError, match="outside repository"
-            ):  # the dispatcher's own exit 2: a revision read of a folder Git does not hold
+            with pytest.raises(ToolError, match="outside repository"):
                 await client.call_tool("check", {"directory": str(root), "rev": "HEAD"})
-            with pytest.raises(ToolError, match="entry directory unavailable"):  # exit 3
+            with pytest.raises(ToolError, match="entry directory unavailable"):
                 await client.call_tool("check", {"directory": str(tmp_path / "nowhere")})
             assert (await client.call_tool("check", {"directory": str(root)})).structured_content == {"exit_code": 0, "output": ANY}
 
@@ -300,12 +297,11 @@ def test_a_relative_batch_name_is_read_inside_the_repository_not_the_working_dir
     elsewhere.mkdir()
     monkeypatch.chdir(elsewhere)
     answered = call("put", {"directory": str(root), "file": ".batch/batch.json", "preview": True})
-    assert answered["exit_code"] == 0 and "preview valid" in str(answered["output"])
+    assert answered["exit_code"] == 0
+    assert "preview valid" in str(answered["output"])
 
 
 def test_an_explicit_repository_is_the_base_of_a_relative_batch_name(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Given a repository above the entry directory, a batch name relative to the repository is read, one beside the
-    entries is not."""
     (tmp_path / "home").mkdir()
     home = init_repo(tmp_path / "home")
     root = copytree(PET_SHOP, home / "kb")
@@ -313,18 +309,18 @@ def test_an_explicit_repository_is_the_base_of_a_relative_batch_name(tmp_path: P
     monkeypatch.chdir(tmp_path)
     given = {"directory": str(root), "repo": str(home), "preview": True}
     answered = call("put", {**given, "file": "batch.json"})
-    assert answered["exit_code"] == 0 and "preview valid" in str(answered["output"])
+    assert answered["exit_code"] == 0
+    assert "preview valid" in str(answered["output"])
 
     async def refused() -> None:
         async with Client(build_v3()) as client:
-            with pytest.raises(ToolError):  # `repo` is the base, so this name is not found there
+            with pytest.raises(ToolError):
                 await client.call_tool("put", {**given, "file": "kb/batch.json"})
 
     asyncio.run(refused())
 
 
 def test_the_module_serves_v3_over_a_real_stdio_transport(tmp_path: Path) -> None:
-    """`python -m ogy.adapters.mcp_server` starts the v3 server on stdio; a refused call leaves it answering the next one."""
     root = copytree(PET_SHOP, tmp_path / "shop")
 
     async def session() -> tuple[set[str], object]:
@@ -338,11 +334,11 @@ def test_the_module_serves_v3_over_a_real_stdio_transport(tmp_path: Path) -> Non
 
     names, answered = asyncio.run(session())
     assert names == VERBS
-    assert isinstance(answered, dict) and answered["exit_code"] == 0
+    assert isinstance(answered, dict)
+    assert answered["exit_code"] == 0
 
 
 def pinned_repo(tmp_path: Path) -> Path:
-    """A Git repository holding the pet shop under `kb`, and a second copy of it outside, which a pinned server must not reach."""
     (tmp_path / "home").mkdir()
     home = init_repo(tmp_path / "home")
     copytree(PET_SHOP, home / "kb")
@@ -377,9 +373,9 @@ def test_a_pinned_call_cannot_name_another_repository_or_revision_or_leave_it(tm
                 await client.call_tool(name, arguments)
 
     async def scenario() -> None:
-        for field, value in (("repo", str(tmp_path / "other")), ("rev", "HEAD")):  # refused by name, even when valid
+        for field, value in (("repo", str(tmp_path / "other")), ("rev", "HEAD")):
             await refused("check", {"directory": "kb", field: value}, "pinned|forbidden|Unexpected|Additional")
-        for directory in (str(tmp_path / "other"), "../other", "kb/escape"):  # elsewhere, above, and through a symlink
+        for directory in (str(tmp_path / "other"), "../other", "kb/escape"):
             await refused("check", {"directory": directory}, "directory must stay inside the repository")
             await refused("show", {"address": "flow/x", "directory": directory}, "directory must stay inside the repository")
         for file in (str(tmp_path / "outside.json"), "../outside.json"):
@@ -388,12 +384,14 @@ def test_a_pinned_call_cannot_name_another_repository_or_revision_or_leave_it(tm
     asyncio.run(scenario())
     server = build_v3(home)
     previewed = asyncio.run(server.call_tool("put", {"directory": "kb", "file": ".batch/ok.json", "preview": True})).structured_content
-    assert previewed is not None and previewed["exit_code"] == 0 and "preview valid" in str(previewed["output"])
+    assert previewed is not None
+    assert previewed["exit_code"] == 0
+    assert "preview valid" in str(previewed["output"])
 
 
 def test_a_pinned_directory_may_be_spelled_any_way_inside_the_repository_or_left_out(tmp_path: Path) -> None:
     home = pinned_repo(tmp_path)
-    next(path for path in sorted((home / "kb").rglob("*.yml")) if path.parent.name == "term").unlink()  # the pinned copy differs
+    next(path for path in sorted((home / "kb").rglob("*.yml")) if path.parent.name == "term").unlink()
     server = build_v3(home)
 
     async def check(directory: str) -> str:
@@ -405,46 +403,52 @@ def test_a_pinned_directory_may_be_spelled_any_way_inside_the_repository_or_left
         return [await check(spelling) for spelling in ("kb", "./kb", "kb/", str(home / "kb"), "kb/../kb")]
 
     reads = asyncio.run(scenario())
-    assert len(set(reads)) == 1  # every spelling reads the same entries
+    assert len(set(reads)) == 1
     direct = asyncio.run(build_v3().call_tool("check", {"directory": str(home / "kb")})).structured_content
     outside = asyncio.run(build_v3().call_tool("check", {"directory": str(tmp_path / "other")})).structured_content
-    assert direct is not None and outside is not None
-    assert reads[0] == direct["output"] != outside["output"]  # the pinned copy's own answer, not the other copy's
+    assert direct is not None
+    assert outside is not None
+    assert reads[0] == direct["output"] != outside["output"]
 
 
 def test_a_pinned_server_reads_its_own_working_copy_whatever_the_process_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     home = pinned_repo(tmp_path)
     flow = next(path for path in sorted((home / "kb").rglob("*.yml")) if path.parent.name == "flow")
-    (tmp_path / "other" / "entries" / "flow" / flow.name).unlink()  # the copy the process runs in no longer holds this flow
+    (tmp_path / "other" / "entries" / "flow" / flow.name).unlink()
     monkeypatch.chdir(tmp_path / "other")
     answered = asyncio.run(build_v3(home).call_tool("show", {"address": f"flow/{flow.stem}", "directory": "kb"})).structured_content
-    assert answered is not None and answered["exit_code"] == 0 and flow.stem in str(answered["output"])
+    assert answered is not None
+    assert answered["exit_code"] == 0
+    assert flow.stem in str(answered["output"])
 
 
 def test_a_pinned_show_without_a_directory_reads_the_repository_itself(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     (tmp_path / "home").mkdir()
     home = init_repo(tmp_path / "home")
-    copytree(PET_SHOP, home, dirs_exist_ok=True)  # the base is the repository; documents sit under entries/
+    copytree(PET_SHOP, home, dirs_exist_ok=True)
     monkeypatch.chdir(tmp_path)
     flow = next(path for path in sorted(home.rglob("*.yml")) if path.parent.name == "flow")
     answered = asyncio.run(build_v3(home).call_tool("show", {"address": f"flow/{flow.stem}"})).structured_content
-    assert answered is not None and answered["exit_code"] == 0 and flow.stem in str(answered["output"])
+    assert answered is not None
+    assert answered["exit_code"] == 0
+    assert flow.stem in str(answered["output"])
 
 
 def test_a_relative_repository_is_resolved_once_when_the_server_is_built(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     home = pinned_repo(tmp_path)
     monkeypatch.chdir(tmp_path)
-    server = build_v3(Path("home"))  # relative to the directory the server was started in
-    monkeypatch.chdir(tmp_path / "other")  # the process moves on; the pinned repository does not
+    server = build_v3(Path("home"))
+    monkeypatch.chdir(tmp_path / "other")
     answered = asyncio.run(server.call_tool("check", {"directory": "kb"})).structured_content
-    assert answered is not None and answered["exit_code"] == 0
+    assert answered is not None
+    assert answered["exit_code"] == 0
     assert home.is_dir()
 
 
 def test_a_pinned_tool_does_not_describe_repo_or_rev(tmp_path: Path) -> None:
     pinned = {tool.name: tool.description or "" for tool in asyncio.run(build_v3(pinned_repo(tmp_path)).list_tools())}
     stdio = {tool.name: tool.description or "" for tool in asyncio.run(build_v3().list_tools())}
-    assert pinned == stdio  # the description is the verb's own; the repository options are arguments, not text
+    assert pinned == stdio
     for name, description in pinned.items():
         assert "--repo" not in description and "--rev" not in description, name
 

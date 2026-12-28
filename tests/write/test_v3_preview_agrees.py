@@ -1,5 +1,3 @@
-"""Save-bound previews and publication give the same creation-import verdict."""
-
 from dataclasses import replace
 from typing import cast
 
@@ -50,7 +48,8 @@ def inputs(root, case):
         view = snapshot
         if case == "updated":
             view = replace(snapshot, history=extend_history(snapshot.history, resealed(events), content).reviewed(snapshot.entries))
-        assert isinstance(batch, dict) and isinstance(batch["inspection"], dict)
+        assert isinstance(batch, dict)
+        assert isinstance(batch["inspection"], dict)
         batch["inspection"]["bindings"] = [{"address": "decision/policy", "seen": fingerprint(binding_value(view, "decision/policy"))}]
     elif case == "value":
         batch = create_member({**CREATED, "value": 9})

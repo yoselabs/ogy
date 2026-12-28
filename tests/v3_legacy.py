@@ -1,5 +1,3 @@
-"""Legacy input fixtures for v3's conversion refusal, without importing v1."""
-
 from datetime import datetime
 lazy from pathlib import Path
 
@@ -7,9 +5,6 @@ import any_yaml
 
 
 def write_removed_ledger(root: Path, address: str, *, home: str | None = None, part: bool = True) -> None:
-    """Write the bytes formerly produced by `removed.append(root, home, make(address), ok)`."""
-    # v3 writes history events, never this format. Keep the historical fixture's
-    # complete envelope so the reader must still reject an otherwise valid ledger.
     parts = address.split("/")
     parent = {"address": "/".join(parts[:-2]), "key": "steps", "position": 12} if part and len(parts) > 4 else None
     item = {

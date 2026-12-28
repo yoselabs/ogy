@@ -1,5 +1,3 @@
-"""Allocate candidate identities before the shared transaction validators run."""
-
 from __future__ import annotations
 
 from copy import deepcopy
@@ -27,7 +25,6 @@ class MemberError(ShapeError):
 
 
 def identity_content(value: Value) -> Value:
-    """Canonical multiset seed; authored collection order remains untouched."""
     if isinstance(value, float):
         return ["float", float.hex(value)]
     if isinstance(value, dict):
@@ -72,7 +69,6 @@ def allocate_fields(data: dict[str, Value], shape: str, owner: str, registry: Id
 
 
 def allocate_batch(snapshot: Snapshot, members: list[BatchMember]) -> tuple[list[BatchMember], frozenset[PartKey]]:
-    """Kind-only creates request an id; explicit entry and local ids are always retained."""
     batch = deepcopy(members)
     registry = identity_registry(snapshot)
     remembered = set(registry.known)

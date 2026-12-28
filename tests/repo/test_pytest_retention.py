@@ -1,5 +1,3 @@
-"""A gate run keeps no pytest temporary folders in the shared RAM disk (ogy-oeuvl)."""
-
 import tomllib
 from pathlib import Path
 

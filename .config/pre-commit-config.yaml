@@ -66,27 +66,15 @@ repos:
     always_run: true
     pass_filenames: false
     stages: [pre-commit]
-# The shelf's commit guard and ruff on staged files (shelf onboarding).
+# The shelf's commit guard and ruff on staged files, through blueprint: findings frozen in .config/rule-floor.json do not stop a commit.
 - repo: local
   hooks:
-  - id: shelf-guard
-    name: no local shelf source
-    entry: uv run blueprint gate guard
+  - id: blueprint-hook
+    name: staged files (secrets, guard, preset, ruff)
+    entry: uv run --frozen blueprint gate hook
     language: system
     always_run: true
     pass_filenames: false
-    stages: [pre-commit]
-  - id: ruff-check
-    name: ruff check
-    entry: uv run --frozen ruff check --force-exclude
-    language: system
-    types: [python]
-    stages: [pre-commit]
-  - id: ruff-format
-    name: ruff format
-    entry: uv run --frozen ruff format --check --force-exclude
-    language: system
-    types: [python]
     stages: [pre-commit]
 - repo: https://github.com/koalaman/shellcheck-precommit
   rev: v0.11.0

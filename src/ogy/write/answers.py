@@ -1,5 +1,3 @@
-"""Activate reviewed choices through the existing lock, receipt and atomic writer."""
-
 from __future__ import annotations
 
 from dataclasses import replace
@@ -60,7 +58,6 @@ def selections(value: Value, said: str) -> list[Record]:
 
 
 def reviewed_choice(snapshot: Snapshot, choice: Record) -> Record:
-    """The option the choice names, its fills bound; empty for a postponement that names none."""
     if not choice.has("option"):
         return Record({})
     address = choice.text("decision")
@@ -123,7 +120,6 @@ def answer_data(
 
 
 def refuse_shared_targets(prepared: list[tuple[str, dict[str, Value]]]) -> None:
-    """Every choice is prepared against the same reviewed state: a switch cannot share a target with another effective answer."""
     effective = [(decision, data) for decision, data in prepared if data["condition"] == "effective"]
     for index, (decision, data) in enumerate(effective):
         for other, rival in effective[index + 1 :]:
@@ -151,7 +147,6 @@ def answer_batch(
     repository: Path | None = None,
     known: Snapshot | None = None,
 ) -> BatchPreview:
-    """Reject any stale member before generating final events; publish all or none."""
     try:
         selected = selections(choices, said)
         addresses = [choice.text("decision") for choice in selected]
@@ -170,7 +165,7 @@ def answer_batch(
             refuse_shared_targets(prepared)
             for _, data in prepared:
                 if name is not None:
-                    data["name"] = name  # before new_event, so the seal covers it
+                    data["name"] = name
                 chained = replace(current, history=extend_history(current.history, events, {}))
                 bases = data.get("base", {})
                 completed = event_bases(chained, data, initializes=frozenset(bases) if isinstance(bases, dict) else frozenset())

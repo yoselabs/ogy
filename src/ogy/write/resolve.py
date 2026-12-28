@@ -1,5 +1,3 @@
-"""Settle every clash under the base's lock: at most one sealed event, written whole or not at all."""
-
 from __future__ import annotations
 
 from dataclasses import replace
@@ -34,22 +32,19 @@ if TYPE_CHECKING:
     from ogy.events.history_resolve import Clash, Settlement
 
 
-# What the printed choices file leaves for the person to write; taken back unchanged, it would be recorded as their words.
 SAID_HOLE = "<the owner's words>"
 WHERE_HOLE = "<session>"
 MEMBERS = ("choice", "option", "said")
 
 
 def open_clash(snapshot: Snapshot) -> Clash:
-    """What the loaded base has to settle; reads only."""
     return read_clash(snapshot.history.ledger(snapshot.entries), snapshot.entries, snapshot.forks)
 
 
 def require_members(member: Value, number: int) -> dict[str, Value]:
-    """One line of `choices`, or what is wrong with it."""
     shape = "each choice is {choice, option, said}"
     require(isinstance(member, dict), f"choices line {number}: {shape}; nothing was changed")
-    assert isinstance(member, dict)  # noqa: S101 - required above
+    assert isinstance(member, dict)  # noqa: S101
     missing = [name for name in MEMBERS if name not in member]
     extra = [repr(name) for name in member if name not in MEMBERS]
     wrong = [f"{', '.join(missing)} is missing"] if missing else []
@@ -76,9 +71,8 @@ def read_picks(choices: Value) -> dict[str, Pick]:
 
 
 def require_owner(request: Value) -> tuple[str, str, dict[str, Pick]]:
-    """The fingerprint, the session and the picks of a choices file."""
     require(isinstance(request, dict) and set(request) <= {"seen", "by", "where", "choices"}, "a choices file has seen, by, where, choices")
-    assert isinstance(request, dict)  # noqa: S101 - required above
+    assert isinstance(request, dict)  # noqa: S101
     require(request.get("by") == "owner", "a resolve records the owner's choices: the file needs by: owner")
     seen, where = request.get("seen"), request.get("where", "unknown")
     require(isinstance(seen, str) and bool(seen), "the choices file needs seen: the fingerprint ogy resolve printed")
@@ -90,7 +84,6 @@ def require_owner(request: Value) -> tuple[str, str, dict[str, Pick]]:
 
 
 def outcome(current: Snapshot, settlement: Settlement) -> tuple[dict[str, Record], History]:
-    """The entries and history as they would be once `settlement` is written; nothing is written here."""
     kept = {name: value for name, value in settlement.results.items() if not is_missing(value)}
     gone = settlement.results.keys() - kept.keys()
     entries = {
@@ -100,7 +93,6 @@ def outcome(current: Snapshot, settlement: Settlement) -> tuple[dict[str, Record
     history = current.history
     if settlement.data is not None:
         identity, event = new_event(settlement.data)
-        # A cited version that only the live file holds (a merged one) is filed before the file is written over.
         cited = {ref for _, ref in cited_by({**history.events, identity: event})}
         written = settlement.results
         held = [value for value in written.values() if not is_missing(value)]
@@ -111,7 +103,6 @@ def outcome(current: Snapshot, settlement: Settlement) -> tuple[dict[str, Record
 
 
 def preview(current: Snapshot, settlement: Settlement) -> Snapshot:
-    """The base a settlement would leave, for saying what a choice does before it is made."""
     entries, history = outcome(current, settlement)
     return replace(current, entries=entries, history=history, forks={}, answers=None, parsed=None)
 
@@ -125,7 +116,7 @@ def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: P
     validate_history(history, entries, forks=forks)
     require(not forks, f"cannot resolve: {', '.join(sorted(forks))} would still be forked after these choices; nothing was changed")
     changes = history_documents(root, history)
-    left_unmerged = unmerged_in(root)  # also an entry one side removed: its file reads as it is and Git still waits for it
+    left_unmerged = unmerged_in(root)
     changes |= {
         entry_path(root, name): literal_data(value)
         for name, value in kept.items()
@@ -143,7 +134,6 @@ def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: P
         require_current_bases(reloaded, targets)
         return reloaded
 
-    # An entry Git left unmerged by a removal has a file and no reading: choosing it removed takes the file.
     removed = {path for name in gone if inspect_path(path := entry_path(root, name)) is not None}
     require_opens(root, changes, removed, repository=repository)
     held = git_holds_a_conflict(root)
@@ -154,8 +144,6 @@ def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: P
 def resolve_clash(
     root: Path, request: Value, *, name: str | None = None, repository: Path | None = None
 ) -> tuple[BatchPreview, Mapping[str, Value], str]:
-    """Record the owner's choices, write the settled entries and stage what was written; a stale, partial or unsettleable request
-    changes nothing. The text says what is left to do in Git."""
     try:
         seen, where, picks = require_owner(request)
         root = working_copy_root(root, repository)
@@ -167,7 +155,7 @@ def resolve_clash(
             require(seen == clash.fingerprint, "stale seen: the clash changed or was not shown; run ogy resolve and read it again")
             require(bool(clash.targets), "nothing to resolve")
             settlement = settle(clash, current.entries, picks, where=where)
-            if settlement.data is not None:  # who made it, as an answer records it; inside before new_event, so the seal covers it
+            if settlement.data is not None:
                 person = person_name("owner", name, lambda: configured_user_name(root))
                 settlement.data["name"] = person
             result, left = save(root, current, settlement, repository=repository)

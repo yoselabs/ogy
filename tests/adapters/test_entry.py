@@ -1,5 +1,3 @@
-"""The console entry (`ogy`): the v3 CLI, and `ogy mcp` serving the v3 tools."""
-
 lazy import pytest
 
 from ogy import entry

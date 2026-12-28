@@ -1,5 +1,3 @@
-"""Atomic candidate previews and schema-typed fills (ogy-xjmg)."""
-
 from copy import deepcopy
 from pathlib import Path
 from shutil import copytree
@@ -38,7 +36,6 @@ from ogy.write.transactions import preview_batch
 @pytest.mark.parametrize("contract", [{}, {"runner": ""}, {"runner": " \t\n"}])
 @pytest.mark.parametrize("surface", ["load", "projection", "preview"])
 def test_blank_or_missing_contract_runner_is_r1(v3_root, contract, surface):
-    """ogy-ss29 D1: Runner declarations retain shape validation on every entry surface."""
     snapshot = load_fixture(Path("tests/fixtures/v3/pet-shop/entries"))
     patch: dict[str, Value] = {"verify": [contract]}
     if surface == "load":
@@ -46,7 +43,8 @@ def test_blank_or_missing_contract_runner_is_r1(v3_root, contract, surface):
         path.parent.mkdir()
         any_yaml.replace(path, {"kind": "parameter", "id": "hold", "area": "shop", **patch})
         snapshot = load(v3_root)
-        assert snapshot.errors and "verify[0].runner" in snapshot.errors[0].text
+        assert snapshot.errors
+        assert "verify[0].runner" in snapshot.errors[0].text
         findings = check(snapshot)
     elif surface == "projection":
         snapshot = option_snapshot(snapshot, Record({"sets": {"parameter/hold": patch}}))
@@ -63,7 +61,6 @@ T1 = Path("evals/T1-capture/sol/entries")
 
 
 def test_bad_shop_member_rejects_whole_preview_without_changing_store(tmp_path, capsys):
-    """Given a shop, when a middle member is invalid, no candidate or file changes."""
     copytree(SHOP, tmp_path / "entries")
     root = tmp_path / "entries"
     before = {path: path.read_bytes() for path in root.rglob("*.yml")}
@@ -79,7 +76,8 @@ def test_bad_shop_member_rejects_whole_preview_without_changing_store(tmp_path, 
     assert result.snapshot is None
     assert snapshot == original
     assert batch == original_batch
-    assert result.findings and all(f.check == "R1" and f.responsible_party == "agent" for f in result.findings)
+    assert result.findings
+    assert all(f.check == "R1" and f.responsible_party == "agent" for f in result.findings)
     assert result.findings[0].field_path == "steps"
     batch_file = tmp_path / "batch.yml"
     any_yaml.replace(batch_file, batch)
@@ -89,7 +87,6 @@ def test_bad_shop_member_rejects_whole_preview_without_changing_store(tmp_path, 
 
 
 def test_incomplete_t1_is_saveable_and_keeps_its_obligations():
-    """Given T1's partial launch, preview accepts holes and preserves the full check."""
     snapshot = load_fixture(T1)
     result = preview_batch(snapshot, [{"address": "flow/launch", "patch": {"because": "unknown"}}])
     assert result.snapshot is not None
@@ -124,7 +121,8 @@ def test_reserved_identity_and_malformed_batch_are_agent_repairs(batch):
     before = deepcopy(snapshot)
     result = preview_batch(snapshot, batch)
     assert result.snapshot is None
-    assert result.findings and all(f.check == "R1" and f.responsible_party == "agent" for f in result.findings)
+    assert result.findings
+    assert all(f.check == "R1" and f.responsible_party == "agent" for f in result.findings)
     assert snapshot == before
 
 
@@ -198,7 +196,6 @@ def test_imported_whole_sets_fill_remains_saveable(v3_root):
 @pytest.mark.parametrize("anonymous", [False, True])
 @pytest.mark.parametrize("effect", ["value", "nested", "whole"])
 def test_unbound_option_effect_previews_and_reloads_through_cli(tmp_path, capsys, anonymous, effect):
-    """Approved fill boundary: unresolved option effects remain holes in complete, reloadable candidate output."""
     marker: Value = {"fill": "days"}
     effects: Value = {"parameter/hold": {"value": marker}}
     if effect == "nested":
@@ -222,12 +219,14 @@ def test_unbound_option_effect_previews_and_reloads_through_cli(tmp_path, capsys
     any_yaml.replace(path, batch)
     assert run(["put", str(tmp_path / "entries"), "--preview", "--file", str(path)]) == 0
     rendered = any_yaml.load_plain(capsys.readouterr().out.split("# candidate\n")[1])
-    assert isinstance(rendered, dict) and isinstance(rendered["entries"], dict)
+    assert isinstance(rendered, dict)
+    assert isinstance(rendered["entries"], dict)
     for address, data in rendered["entries"].items():
         emitted = read_entry(cast("Value", data), Path(address + ".yml"), Path())
         assert emitted == result.snapshot.entries[address]
     saved = literal_data(record_data(result.snapshot.entries["decision/policy"].options()[0]))
-    assert isinstance(saved, dict) and saved["sets"] == effects
+    assert isinstance(saved, dict)
+    assert saved["sets"] == effects
 
 
 def test_schema_allows_parameter_type_change_and_typed_values_stay_distinct():
@@ -303,7 +302,6 @@ def test_projected_creates_obey_direct_identity_reservations(target):
 @pytest.mark.parametrize("restriction", ["reservation", "collision"])
 @pytest.mark.parametrize("state", ["superseded", "effective", "unanswered"])
 def test_projected_identity_checks_follow_effective_prescriptions(restriction, state):
-    """ogy-xjmg: Superseded creates pass; effective and unanswered reserved/colliding creates fail R1."""
     snapshot = load_fixture(SHOP)
     if restriction == "reservation":
         snapshot.reserved_ids = frozenset({"former"})
@@ -359,11 +357,11 @@ def test_loader_and_preview_share_area_schema(v3_root, area: Value, accepted):
 )
 @pytest.mark.parametrize("surface", ["preview", "check"])
 def test_unbound_record_fills_are_r1(address, patch, surface):
-    """ogy-ul5v: Direct markers outside option effects refuse in preview and check."""
     snapshot = load_fixture(SHOP)
     if surface == "preview":
         result = preview_batch(snapshot, [{"address": address, "patch": patch}])
-        assert result.snapshot is None and not result.can_save
+        assert result.snapshot is None
+        assert not result.can_save
         findings = result.findings
     else:
         parsed = Record(parse_fields(patch, address.partition("/")[0], patch=True))
@@ -407,12 +405,10 @@ def test_every_patch_field_with_a_hole_returns_preview_or_r1(kind, marker: Value
         snapshot = preview_batch(Snapshot(), [{"address": f"{kind}/probe", "create": {"area": "shop"}}]).snapshot
         assert snapshot is not None
         result = preview_batch(snapshot, [{"address": f"{kind}/probe", "patch": patch}])
-        # ogy-ul5v: Refusing R1 must not suppress other applicable diagnostics.
         assert result.snapshot is not None or any(f.check == "R1" for f in result.findings), patch
 
 
 def test_inspected_save_checks_reconstructible_history_but_detached_preview_keeps_supersession(tmp_path, capsys):
-    """ogy-ul5v A1: Supplied supersession cannot conceal a collision from the storage reader."""
     options = [Record({"id": "a", "sets": {"pain/former": {"area": "work"}}}), Record({"id": "b", "sets": {"pain/former": None}})]
     source = Snapshot(
         entries={
@@ -428,7 +424,8 @@ def test_inspected_save_checks_reconstructible_history_but_detached_preview_keep
     assert not [f for f in check(source) if f.check == "R1"]
     members: list[Value] = [{"address": "term/FORMER", "create": {"area": "work"}}]
     detached = preview_batch(source, members)
-    assert detached.snapshot is not None and not detached.can_save
+    assert detached.snapshot is not None
+    assert not detached.can_save
     assert not [f for f in detached.findings if f.check == "R1"]
     root = tmp_path / "entries"
     for address, entry in detached.snapshot.entries.items():
@@ -437,14 +434,15 @@ def test_inspected_save_checks_reconstructible_history_but_detached_preview_keep
     assert run(["check", str(root)]) == 3
     assert "identity former" in capsys.readouterr().err
     inspected = preview_batch(source, {"members": members, "inspection": {"absent": ["term/FORMER"]}})
-    assert not inspected.can_save and inspected.snapshot is None
+    assert not inspected.can_save
+    assert inspected.snapshot is None
     assert any(f.check == "R1" and "identity former" in f.text for f in inspected.findings)
-    assert source.answers is not None and len(source.answers) == 2
+    assert source.answers is not None
+    assert len(source.answers) == 2
 
 
 @pytest.mark.parametrize("surface", ["api", "cli"])
 def test_direct_fill_retains_independent_reference_finding_on_same_entry(tmp_path, capsys, surface):
-    """ogy-ul5v B1: A direct does fill and dangling who require both R1 and C1."""
     batch: Value = {
         "members": [
             {"address": "flow/f", "create": {"area": "work", "steps": [{"id": "start", "who": "actor/missing", "does": {"fill": "job"}}]}}
@@ -463,12 +461,13 @@ def test_direct_fill_retains_independent_reference_finding_on_same_entry(tmp_pat
         any_yaml.replace(path, batch)
         assert run(["put", str(root), "--preview", "--file", str(path)]) == 3
         output = capsys.readouterr().err
-        assert "R1 " in output and "C1 " in output and "target actor/missing" in output
+        assert "R1 " in output
+        assert "C1 " in output
+        assert "target actor/missing" in output
 
 
 @pytest.mark.parametrize("field", ["value", "label"])
 def test_history_refusal_includes_direct_fill_integrity_repair(field):
-    """ogy-ul5v B2: Approved values, reviewed labels and chosen options require R3 plus R1."""
     option: dict[str, Value] = {"id": "five", "label": "Use five.", "sets": {"parameter/p": {"value": 5}}}
     source = Snapshot(
         entries={
@@ -496,7 +495,6 @@ def test_history_refusal_includes_direct_fill_integrity_repair(field):
 
 @pytest.mark.parametrize("field", ["value", "verify"])
 def test_standalone_option_projection_keeps_permitted_fill_holes(field):
-    """ogy-ul5v B3: Checking a hypothetical root admits the same fills as recursive checking."""
     effect: Value = {"value": {"fill": "amount"}} if field == "value" else {"verify": [{"runner": {"fill": "adapter"}}]}
     option = Record(parse_fields({"id": "specify", "sets": {"parameter/p": effect}}, "Option"))
     source = Snapshot(
@@ -511,14 +509,15 @@ def test_standalone_option_projection_keeps_permitted_fill_holes(field):
     assert not [f for f in traversed if f.check == "R1"]
     assert not [f for f in projected if f.check == "R1"]
     if field == "value":
-        assert any(f.check == "C6a" for f in traversed) and any(f.check == "C6a" for f in projected)
+        assert any(f.check == "C6a" for f in traversed)
+        assert any(f.check == "C6a" for f in projected)
     storing = preview_batch(hypothetical, {"members": [], "inspection": {}})
-    assert storing.snapshot is None and any(f.check == "R1" for f in storing.findings)
+    assert storing.snapshot is None
+    assert any(f.check == "R1" for f in storing.findings)
 
 
 @pytest.mark.parametrize("surface", ["check", "detached", "inspected"])
 def test_unknown_typed_prose_is_not_erased_by_stored_validation(surface):
-    """ogy-ul5v C1: An invalid typed sentinel stays invalid, even beside an unrelated creation."""
     source = Snapshot(entries={"term/t": Record({"kind": "term", "id": "t", "area": "work", "says": Unresolved.UNKNOWN})})
     if surface == "check":
         findings = check(source)
@@ -526,7 +525,8 @@ def test_unknown_typed_prose_is_not_erased_by_stored_validation(surface):
         members: list[Value] = [{"address": "term/other", "create": {"area": "work", "says": "Other."}}]
         batch: Value = {"members": members, "inspection": {"absent": ["term/other"]}} if surface == "inspected" else members
         result = preview_batch(source, batch)
-        assert result.snapshot is None and not result.can_save
+        assert result.snapshot is None
+        assert not result.can_save
         findings = result.findings
     assert any(f.check == "R1" and f.subject == "term/t" and "says" in f.field_path for f in findings)
     assert source.entries["term/t"].value("says") is Unresolved.UNKNOWN
@@ -535,7 +535,6 @@ def test_unknown_typed_prose_is_not_erased_by_stored_validation(surface):
 @pytest.mark.parametrize("missing", [True, False])
 @pytest.mark.parametrize("surface", ["api", "cli"])
 def test_storage_gate_preserves_candidate_approval_diagnostics(tmp_path, monkeypatch, capsys, missing, surface):
-    """ogy-ul5v round 3 A1: Storage must neither grant missing approval nor revoke supplied approval."""
     option = Record({"id": "five", "sets": {"parameter/p": {"value": 5}}})
     source = Snapshot(
         storage_root=tmp_path / "entries",
@@ -561,7 +560,8 @@ def test_storage_gate_preserves_candidate_approval_diagnostics(tmp_path, monkeyp
     batch: Value = {"members": members, "inspection": {"absent": ["term/new"]}}
     if surface == "api":
         result = preview_batch(source, batch)
-        assert result.can_save and result.snapshot is not None
+        assert result.can_save
+        assert result.snapshot is not None
         assert result.snapshot.answers == source.answers
         assert any(f.check == "C10a" for f in result.findings) is missing
         assert {f.identity for f in result.findings if f.check != "R1"} == {f.identity for f in check(result.snapshot) if f.check != "R1"}
@@ -574,7 +574,6 @@ def test_storage_gate_preserves_candidate_approval_diagnostics(tmp_path, monkeyp
 
 
 def test_storage_gate_retains_candidate_integrity_findings(tmp_path):
-    """ogy-ul5v round 3 B1: A clean reload cannot conceal the supplied history's invalid replay."""
     option = Record({"id": "opt", "sets": {"term/extra": {"area": "work"}}})
     source = Snapshot(
         entries={"decision/d": Record({"kind": "decision", "id": "d", "area": "work", "options": [{"id": "opt"}]})},
@@ -583,7 +582,8 @@ def test_storage_gate_retains_candidate_integrity_findings(tmp_path):
     assert not [f for f in check(source) if f.check == "R1"]
     members: list[Value] = [{"address": "term/new", "create": {"area": "work"}}]
     detached = preview_batch(source, members)
-    assert detached.snapshot is None and any(f.check == "R1" for f in detached.findings)
+    assert detached.snapshot is None
+    assert any(f.check == "R1" for f in detached.findings)
     result = preview_batch(source, {"members": members, "inspection": {"absent": ["term/new"]}})
     if result.snapshot is not None:
         root = tmp_path / "entries"
@@ -591,7 +591,8 @@ def test_storage_gate_retains_candidate_integrity_findings(tmp_path):
             any_yaml.replace(root / f"{address}.yml", literal_data(record_data(entry)))
         assert not [f for f in check(load(root)) if f.check == "R1"]
         assert any(f.check == "R1" for f in check(result.snapshot))
-    assert not result.can_save and result.snapshot is None
+    assert not result.can_save
+    assert result.snapshot is None
     assert any(f.check == "R1" and "area cannot be written through sets" in f.text for f in result.findings)
 
 
@@ -600,27 +601,28 @@ def test_storage_gate_retains_candidate_integrity_findings(tmp_path):
     [(Context(format="other"), "unsupported format"), (Context(constitution="work"), "constitution must name an area/id")],
 )
 def test_preview_uses_reader_context_validation(tmp_path, capsys, context, message):
-    """ogy-ul5v round 3 C1: An API context refused by the reader must refuse preview with that same rule."""
     source = Snapshot(context=context)
     root = tmp_path / "entries"
     any_yaml.replace(base_path(root), {"format": context.format, "constitution": context.constitution})
     any_yaml.replace(root / "term/new.yml", {"kind": "term", "id": "new", "area": "work"})
     reloaded = load(root)
-    assert reloaded.errors and message in reloaded.errors[0].text
+    assert reloaded.errors
+    assert message in reloaded.errors[0].text
     assert run(["check", str(root)]) == 3
     assert message in capsys.readouterr().err
     result = preview_batch(
         source, {"members": [{"address": "term/new", "create": {"area": "work"}}], "inspection": {"absent": ["term/new"]}}
     )
-    assert not result.can_save and result.snapshot is None
+    assert not result.can_save
+    assert result.snapshot is None
     assert any(f.check == "R1" and message in f.text for f in result.findings)
-    assert source.context == context and not source.errors
+    assert source.context == context
+    assert not source.errors
 
 
 @pytest.mark.parametrize("operation", ["create", "patch"])
 @pytest.mark.parametrize("nested", [False, True])
 def test_batch_members_preserve_typed_unknown_prose_until_validation(operation, nested):
-    """ogy-ul5v round 3 C2: Neither entry prose nor nested prose may turn a typed unknown into text."""
     address = "flow/f" if nested else "term/t"
     content: dict[str, Value] = {"steps": [{"id": "start", "does": "Known."}]} if nested else {"says": "Known."}
     before = Record({"kind": "flow" if nested else "term", "id": "f" if nested else "t", "area": "work", **content})
@@ -636,17 +638,18 @@ def test_batch_members_preserve_typed_unknown_prose_until_validation(operation, 
         )
         result = preview_batch(source, {"members": [{"address": address, operation: patch}], "inspection": inspection})
         if value == "unknown":
-            assert result.can_save and result.snapshot is not None
+            assert result.can_save
+            assert result.snapshot is not None
             entry = result.snapshot.entries[address]
             assert (entry.records("steps")[0].value("does") if nested else entry.value("says")) == "unknown"
         else:
-            assert not result.can_save and result.snapshot is None
+            assert not result.can_save
+            assert result.snapshot is None
             assert any(f.check == "R1" and "expected text" in f.text for f in result.findings)
 
 
 @pytest.mark.parametrize("supplied", [False, True])
 def test_typed_and_literal_fill_markers_keep_the_same_binding_and_anonymous_identity(supplied):
-    """ogy-ul5v round 3: Preserving typed unknowns must keep existing marker normalization."""
     source = Snapshot(entries={"parameter/p": Record({"kind": "parameter", "id": "p", "area": "work", "value": 5, "unit": "days"})})
     markers: tuple[Value, ...] = ({"fill": "amount"}, FillValue("amount"))
     results = [
@@ -663,22 +666,23 @@ def test_typed_and_literal_fill_markers_keep_the_same_binding_and_anonymous_iden
         for marker in markers
     ]
     for result in results:
-        assert result.snapshot is not None and not [f for f in result.findings if f.check == "R1"]
+        assert result.snapshot is not None
+        assert not [f for f in result.findings if f.check == "R1"]
     assert results[0].members == results[1].members
     assert results[0].snapshot == results[1].snapshot
 
 
 def test_batch_typed_unknown_semantic_field_remains_a_hole():
-    """ogy-ul5v round 3: Typed unknowns remain valid where the schema admits them."""
     result = preview_batch(Snapshot(), [{"address": "term/t", "create": {"area": "work", "because": Unresolved.UNKNOWN}}])
-    assert result.snapshot is not None and result.snapshot.entries["term/t"].value("because") is Unresolved.UNKNOWN
+    assert result.snapshot is not None
+    assert result.snapshot.entries["term/t"].value("because") is Unresolved.UNKNOWN
     assert not [f for f in result.findings if f.check == "R1"]
 
 
 @pytest.mark.parametrize("name", ["", "bad name"])
 def test_typed_and_literal_binding_markers_share_name_validation(name):
-    """ogy-ul5v round 3: Typed markers must not bypass the existing authored-name grammar."""
     markers: tuple[Value, ...] = ({"fill": name}, FillValue(name))
     for marker in markers:
         result = preview_batch(Snapshot(), [{"address": "term/t", "create": {"area": "work", "says": marker}, "fills": {name: "Known."}}])
-        assert result.snapshot is None and any(f.check == "R1" for f in result.findings)
+        assert result.snapshot is None
+        assert any(f.check == "R1" for f in result.findings)

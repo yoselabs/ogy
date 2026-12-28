@@ -1,5 +1,3 @@
-"""Which answered cards a candidate batch would reopen, and the batch members that do it."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -14,7 +12,6 @@ __all__ = ["reopened_lines"]
 
 
 def reopened_lines(before: Snapshot, after: Snapshot, members: tuple[BatchMember, ...]) -> list[str]:
-    """One line per answered, closed card of `before` that is open in `after`, naming its reasons and the members behind them."""
     answered = sorted({answer.decision for answer in review_base(before).answers} & after.entries.keys())
     if not answered:
         return []

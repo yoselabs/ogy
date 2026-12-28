@@ -1,5 +1,3 @@
-"""Exact parameters and grounded supply for consumed facts."""
-
 from __future__ import annotations
 
 from math import isfinite

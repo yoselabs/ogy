@@ -1,5 +1,1 @@
 [allow]
-"skills/_fixtures" = { reason = "sample products the skill cases run against, written sloppy on purpose; fixture data, not source" }
-"skills/_fixtures/**" = { reason = "sample products the skill cases run against, written sloppy on purpose; fixture data, not source" }
-"tests/fixtures/**" = { reason = "recorded fixture data the tests compare against; not source" }
-"*.md" = { reason = "ruff format does not format markdown prose; the pattern keeps documentation out of the formatter" }

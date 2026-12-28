@@ -1,5 +1,3 @@
-"""Events a resolve set aside: stored for ever, counted by nothing. A later choice on the same field replaces an earlier one."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -16,21 +14,19 @@ if TYPE_CHECKING:
 
 
 def order(events: Mapping[str, Record]) -> dict[str, list[str]]:
-    """Each event to the events it follows or supersedes, on any target."""
     return {
         key: [edge.text("event") for name in ("follows", "supersedes") for edge in event.records(name)] for key, event in events.items()
     }
 
 
 def set_aside(events: Mapping[str, Record]) -> frozenset[str]:
-    """What the resolves in force set aside, latest first: an old resolve that a later one set aside decides nothing."""
     resolves = {key: event for key, event in events.items() if event.text("operation") == "resolve"}
     if not resolves:
         return frozenset()
     parents = order(events)
     history = {key: ancestry(parents, key) for key in resolves}
     aside: set[str] = set()
-    decided: list[tuple[str, str, tuple[str, ...]]] = []  # (resolve, entry, field) of each choice already read
+    decided: list[tuple[str, str, tuple[str, ...]]] = []
     for key in sorted(resolves, key=lambda name: (-len(history[name]), name)):
         if key in aside:
             continue
@@ -46,7 +42,6 @@ def set_aside(events: Mapping[str, Record]) -> frozenset[str]:
 
 
 def replaced_by(events: Mapping[str, Record], aside: set[str]) -> set[str]:
-    """The answers the dropped ones had replaced: a card whose answer is dropped opens again, it does not fall back."""
     found: set[str] = set()
     pending = list(aside)
     while pending:
@@ -63,7 +58,6 @@ def replaced_by(events: Mapping[str, Record], aside: set[str]) -> set[str]:
 def restored(
     events: Mapping[str, Record], aside: frozenset[str], images: Callable[[str, str], dict[str, Value]]
 ) -> frozenset[tuple[str, tuple[str, str]]]:
-    """(event, identity) of each removal now set aside: the content holds that identity again, so nothing retired it."""
     return frozenset((name, identity) for name, identity in put_back(events, images) if name in aside)
 
 
@@ -73,8 +67,6 @@ def set_aside_by(event: Record) -> set[str]:
 
 
 def put_back(events: Mapping[str, Record], images: Callable[[str, str], dict[str, Value]]) -> dict[tuple[str, tuple[str, str]], set[str]]:
-    """(removal, identity) to each resolve that set the removal aside and left the identity in place: its content had it again from
-    there on, whatever a later settlement chose."""
     found: dict[tuple[str, tuple[str, str]], set[str]] = {}
     for key, event in events.items():
         if event.text("operation") != "resolve":
@@ -88,7 +80,6 @@ def put_back(events: Mapping[str, Record], images: Callable[[str, str], dict[str
 
 
 def had_again(events: Mapping[str, Record], closure: Mapping[str, set[str]], resolves: set[str], event: str) -> bool:
-    """Whether `event` saw a settlement that put the identity back, and none after it that set that settlement aside."""
     return any(
         event in closure[name]
         and not any(
@@ -101,7 +92,6 @@ def had_again(events: Mapping[str, Record], closure: Mapping[str, set[str]], res
 
 
 def validate_resolves(events: Mapping[str, Record], ancestors: Mapping[str, frozenset[str]]) -> None:
-    """A resolve keeps and sets aside only what it had seen."""
     parents = order(events)
     for key, event in events.items():
         if event.text("operation") != "resolve":

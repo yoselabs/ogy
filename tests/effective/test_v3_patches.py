@@ -1,5 +1,3 @@
-"""Option-produced snapshots obey plain entry checks (ogy-w4pr)."""
-
 from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
@@ -117,7 +115,8 @@ def test_option_snapshot_resolves_its_own_creations(v3_root, capsys):
     for claim in ([], ["--ready", "flow/launch"]):
         assert run(["check", str(v3_root), *claim]) == 0
         output = capsys.readouterr().out
-        assert "C1 " not in output and "R1 " not in output
+        assert "C1 " not in output
+        assert "R1 " not in output
 
 
 def test_projected_findings_keep_option_and_entry_addresses(v3_root):
@@ -287,7 +286,6 @@ def test_nested_option_does_not_inherit_its_parent_findings(v3_root, capsys):
 
 
 def test_removal_by_an_unpicked_option_is_not_checked_against_unchanged_decision_options(v3_root, capsys):
-    """The removing option is not the chosen one, so its world is skipped (ogy-5soj8)."""
     patch_fixture(v3_root, {"parameter/deadline": None})
     policy = {
         "id": "policy",
@@ -324,7 +322,6 @@ def test_projected_reference_errors_keep_distinct_field_paths(v3_root, patch, pa
 
 
 def partially_superseded_shop(*, reverse=False, variant="same", identity="extra", owner="hold-policy"):
-    """Reviewed long retains only its term creation; short introduces a changed long."""
     snapshot = load_fixture(FIXTURES / "pet-shop" / "entries")
     creation: dict[str, Value] = {f"term/{identity}": {"area": "shop", "says": "Extra."}}
     reviewed = Record({"id": "long", "sets": {**creation, "flow/launch": {"src": [{"location": "old.py"}]}}})
@@ -359,18 +356,17 @@ def partially_superseded_shop(*, reverse=False, variant="same", identity="extra"
 @pytest.mark.parametrize("reverse", [False, True])
 @pytest.mark.parametrize("variant", ["same", "label", "fresh"])
 def test_partial_supersession_nested_collision_refuses_cli(monkeypatch, capsys, reverse, variant):
-    """ogy-sr4b: Given partial supersession, a changed nested choice still exposes R1 in either order."""
     snapshot = partially_superseded_shop(reverse=reverse, variant=variant)
     monkeypatch.setattr("ogy.adapters.verb_run.load", lambda *a, **kw: snapshot)
     for flags in ([], ["--ready", "flow/launch"]):
         assert cli.run(["check", ".", *flags]) == 3
         output = capsys.readouterr().err
-        assert "R1 " in output and "identity extra" in output
+        assert "R1 " in output
+        assert "identity extra" in output
 
 
 @pytest.mark.parametrize("reverse", [False, True])
 def test_changed_candidate_matching_survivor_is_projected(reverse):
-    """ogy-sr4b: When a changed candidate equals a survivor, its own nested snapshot is still checked."""
     snapshot = partially_superseded_shop(reverse=reverse)
     survivor = next(option for _, option in prescribed_options(snapshot) if option.text("id") == "long")
     waiting = snapshot.entries["decision/hold-policy"].options()[1]
@@ -390,7 +386,6 @@ def test_changed_candidate_matching_survivor_is_projected(reverse):
 @pytest.mark.parametrize("count", [1, 2, 4])
 @pytest.mark.parametrize("answers", ["history"])
 def test_independent_edits_keep_siblings_at_root_with_linear_steps(count, answers):
-    """ogy-sr4b: Given independent edited choices, only their own changed children are nested."""
     snapshot = load_fixture(FIXTURES / "pet-shop" / "entries")
     snapshot.entries.pop("decision/hold-policy")
     snapshot.answers = () if answers == "history" else None
@@ -400,7 +395,8 @@ def test_independent_edits_keep_siblings_at_root_with_linear_steps(count, answer
         entry = independent.entries[f"decision/{owner}"]
         snapshot.entries[f"decision/{owner}"] = entry
         if answers == "history":
-            assert independent.answers is not None and snapshot.answers is not None
+            assert independent.answers is not None
+            assert snapshot.answers is not None
             snapshot.answers += independent.answers
     steps = []
 
@@ -422,7 +418,6 @@ def test_independent_edits_keep_siblings_at_root_with_linear_steps(count, answer
                 if owner.startswith("decision/policy-") and entry.options()[1].text("id") == "empty"
             ]
             assert len(changed) == 1
-    # Each projection is observed twice (diff and recursive baseline), plus the root.
     assert len(steps) <= 1 + (8 if answers == "history" else 6) * count
 
 
@@ -445,7 +440,6 @@ def nested_answer_shop(depth, answers):
 @pytest.mark.parametrize("depth", [2, 4, 8, 10])
 @pytest.mark.parametrize("answers", ["events", "history"])
 def test_selected_nested_choices_use_one_projection_per_effect(depth, answers):
-    """ogy-sr4b: A reviewed event or checking input cannot duplicate a changed candidate's subtree."""
     snapshot = nested_answer_shop(depth, answers)
     observed = []
 
@@ -461,7 +455,6 @@ def test_selected_nested_choices_use_one_projection_per_effect(depth, answers):
 @pytest.mark.parametrize("reverse", [False, True])
 @pytest.mark.parametrize("label", [False, True])
 def test_label_edit_does_not_replay_a_superseded_creation(monkeypatch, capsys, reverse, label):
-    """ogy-sr4b: Sonnet C: a label edit cannot restore a superseded identity prescription."""
     snapshot = load_fixture(FIXTURES / "pet-shop" / "entries")
     owner = "decision/hold-policy"
     original = Record({"id": "short", "sets": {"actor/extra": {"area": "shop", "nature": "human"}, "parameter/hold": {"value": 3}}})

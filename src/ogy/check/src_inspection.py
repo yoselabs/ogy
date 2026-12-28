@@ -1,9 +1,3 @@
-"""A claim names its proof: every `src` location of a live entry resolves (C1c), and an answered behaviour claim names a proof (C7c).
-
-History entries are never read here: only the live entries of the snapshot are inspected. Python symbols are read with `ast`,
-Markdown anchors from headings; any other file type is only checked for existence and noted as not inspectable.
-"""
-
 from __future__ import annotations
 
 import ast
@@ -36,7 +30,6 @@ SLUG_DROP = re.compile(r"[^\w\- ]", re.UNICODE)
 
 
 def python_symbols(source: str) -> set[str] | None:
-    """Every def, class and assigned name, bare and dotted by its enclosing classes and functions; None when unparsable."""
     try:
         tree = ast.parse(source)
     except SyntaxError, ValueError:
@@ -73,7 +66,6 @@ def python_symbols(source: str) -> set[str] | None:
 
 
 def markdown_anchors(source: str) -> set[str]:
-    """The GitHub anchor of each heading outside a code fence, repeated ones suffixed `-1`, `-2`."""
     anchors: set[str] = set()
     seen: dict[str, int] = {}
     fence = ""
@@ -117,7 +109,6 @@ class Sources:
         return content is not None, (content or b"").decode("utf-8", errors="replace")
 
     def symbols(self, path: str) -> tuple[bool, set[str] | None]:
-        """(file exists, its symbols or anchors; None when this kind of file is not inspectable)."""
         if path not in self._cache:
             exists, text = self.read(path)
             suffix = PurePosixPath(path).suffix
@@ -126,7 +117,6 @@ class Sources:
         return self._cache[path]
 
     def resolve(self, location: str) -> str:
-        """ "" when the place resolves; NOT_INSPECTABLE when only the file is checked; else why it does not."""
         path, _, symbol = location.partition("#")
         clean = PurePosixPath(path)
         if not path or clean.is_absolute() or ".." in clean.parts:
@@ -142,7 +132,6 @@ class Sources:
 
 
 def work_tree(start: Path | None) -> Path | None:
-    """The nearest folder above `start` that holds a `.git`, found without running Git (a check must not add Git calls)."""
     if start is None:
         return None
     here = start.resolve()
@@ -154,7 +143,6 @@ def entry_sources(entry: Record) -> list[str]:
 
 
 def check_sources(snapshot: Snapshot) -> list[Finding]:
-    """C1.source-location for each dead `src`; a hint for a symbol in a file type nobody reads; C7c for an unproven behaviour claim."""
     repository = snapshot.repository or work_tree(snapshot.storage_root)
     if repository is None:
         return []
@@ -176,7 +164,6 @@ def check_sources(snapshot: Snapshot) -> list[Finding]:
 
 
 def names_proof(sources: Sources, decision: Record, label: str) -> bool:
-    """A resolving place is named in the option's label or cited as `src` by the decision, or the decision has a `verify` contract."""
     places = [*entry_sources(decision), *PROOF_PLACE.findall(label)]
     return bool(decision.records("verify")) or any(sources.resolve(place) in RESOLVES for place in places)
 

@@ -1,5 +1,3 @@
-"""One baseline display: call consequences and the remaining exact target fields."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -63,7 +61,6 @@ def call_lines(snapshot: Snapshot, targets: set[str]) -> tuple[str, ...]:
 
 
 def covered_subjects(snapshot: Snapshot, targets: set[str]) -> set[str]:
-    """These subjects are printed in full by the call display, so do not repeat them as raw targets."""
     covered = set()
     for entry in snapshot.flows():
         for step in entry.records("steps"):
@@ -101,7 +98,6 @@ def remaining_fields(target: str, value: Value, covered: set[str]) -> Value:
 
 
 def order_lines(target: str, value: Value, covered: set[str]) -> list[str]:
-    """Keep authored ordering visible when a whole flow's parts are printed separately."""
     if not isinstance(value, dict) or not isinstance(value.get("steps"), list):
         return []
     steps = value["steps"]
@@ -118,14 +114,12 @@ def order_lines(target: str, value: Value, covered: set[str]) -> list[str]:
 
 
 def baseline_lines(snapshot: Snapshot, targets: set[str], *, switching: bool = False, calls: tuple[str, ...] | None = None) -> list[str]:
-    """`calls`: the call display already built for these targets of this snapshot, so it is not built twice."""
     calls = call_lines(snapshot, targets) if calls is None else calls
     covered = covered_subjects(snapshot, targets)
     wording = "switches restore displaced paths; independent fields stay unchanged" if switching else "omitted fields stay unchanged"
     lines = [f"  Baselines (effective; {wording}):" + ("" if targets else " none")]
     lines.extend(f"    {line}" for line in calls)
     for target in sorted(targets - covered):
-        # A whole entry already contains its nested subjects.
         if "#" in target and target.partition("#")[0] in targets:
             continue
         value = binding_value(snapshot, target)

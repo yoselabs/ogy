@@ -1,5 +1,3 @@
-"""Eval records are one file each, so parallel PRs merge on GitHub without a conflict (ogy-xfe8s, was ogy-v18c4)."""
-
 from __future__ import annotations
 
 import os
@@ -26,7 +24,6 @@ def record(lane: str, *, convention: bool) -> str:
 
 
 def valid_new_records(text: str) -> bool:
-    """Validate only the supplied new prefix, never the historical document tail."""
     records = re.split(r"(?m)(?=^### )", text.strip())
     identifiers: set[str] = set()
     for item in filter(None, records):
@@ -62,7 +59,6 @@ def test_new_record_shape(text: str, valid: bool) -> None:
 
 
 def test_two_prs_adding_record_files_merge_without_a_conflict_and_without_attributes(tmp_path: Path) -> None:
-    """Given two lanes that each add a ledger and a metrics record file, the merge keeps all four and needs no merge driver."""
     init_repo(tmp_path)
     for kind in KINDS:
         (tmp_path / "evals" / "records" / kind).mkdir(parents=True)

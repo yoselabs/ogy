@@ -1,5 +1,3 @@
-"""Refusals at `put` that stop a known class of slip at the write: a stale pick, an unnamed removal, a reasonless creation."""
-
 from __future__ import annotations
 
 import re
@@ -20,7 +18,6 @@ if TYPE_CHECKING:
 
 
 def refuse_slips(source: Snapshot, candidate: Snapshot, members: tuple[BatchMember, ...]) -> list[Finding]:
-    """Findings (all R1) for the batch's own writes only; entries the batch does not touch are never examined."""
     touched = [member for member in members if member.operation in {"create", "patch"} and member.address in candidate.entries]
     decisions = [member for member in touched if member.address.startswith("decision/")]
     findings = unnamed_removals(source, candidate, decisions)
@@ -32,7 +29,6 @@ def refuse_slips(source: Snapshot, candidate: Snapshot, members: tuple[BatchMemb
 
 
 def names(address: str, text: str) -> bool:
-    """`text` names an address when it contains the whole address, its id (the part after the kind) or its last segment."""
     last = re.split(r"[/#]", address)[-1]
     wanted = {address, address.partition("/")[2], last} - {""}
     lowered = text.lower()
@@ -40,14 +36,13 @@ def names(address: str, text: str) -> bool:
 
 
 def nulled(entry: Record | None) -> dict[tuple[str, str], str]:
-    """(option id, address) -> the text an author gave the option, for every address its `sets` null."""
     result: dict[tuple[str, str], str] = {}
     for option in entry.options() if entry else ():
         sets = option.sets()
         if isinstance(sets, Mapping):
             for address, value in sets.items():
                 if value is None:
-                    result[(option.text("id"), address)] = f"{option.text('label')} {option.text('says')}"
+                    result[option.text("id"), address] = f"{option.text('label')} {option.text('says')}"
     return result
 
 
@@ -81,7 +76,6 @@ def reasonless_creations(candidate: Snapshot, creations: list[BatchMember]) -> l
 
 
 def stale_picks(source: Snapshot, candidate: Snapshot, decisions: list[BatchMember]) -> list[Finding]:
-    """A touched decision whose `proposal.chose` names an option other than an answer in force; options unchanged."""
     answered: dict[str, set[str]] = {}
     for answer in effective_answers(candidate):
         answered.setdefault(answer.decision, set()).add(answer.option.text("id"))
@@ -92,15 +86,14 @@ def stale_picks(source: Snapshot, candidate: Snapshot, decisions: list[BatchMemb
         if not chose or not answered.get(member.address) or chose in answered[member.address]:
             continue
         if before and before.child("proposal").text("chose") == chose and answered_before(source, member.address, chose):
-            continue  # already stale before this batch and left as it was: not a new write
+            continue
         if before and before.options() != entry.options():
-            continue  # the batch changes the options: it asks again
+            continue
         message = f"proposal.chose is {chose} but the answer in force is {', '.join(sorted(answered[member.address]))}; set chose to it"
         findings.append(Finding(Rule.STALE_PICK, member.address, message, field_path="proposal.chose", snapshot=candidate.context))
     return findings
 
 
 def answered_before(source: Snapshot, address: str, chose: str) -> bool:
-    """True when an answer already in force on `address` differed from `chose` (so the staleness is not from this batch)."""
     options = {answer.option.text("id") for answer in effective_answers(source) if answer.decision == address}
     return bool(options) and chose not in options

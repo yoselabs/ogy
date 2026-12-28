@@ -1,5 +1,3 @@
-"""Per-question dependencies shared by rendering, reopening and focused inspection."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -36,13 +34,11 @@ def relevant_targets(snapshot: Snapshot, entry: Record, options: tuple[Record, .
 
 
 def set_effects(option: Record) -> dict[str, Value]:
-    """What an option sets, by entry; nothing while the whole map is still to be filled."""
     effects = thaw_value(option.sets())
     return effects if isinstance(effects, dict) and not binding_marker(effects) else {}
 
 
 def call_targets(snapshot: Snapshot, targets: set[str]) -> set[str]:
-    """Bind complete results and the actions and timers read by call handling checks."""
     reached = set(targets)
     pending = True
     while pending:
@@ -62,7 +58,6 @@ def call_targets(snapshot: Snapshot, targets: set[str]) -> set[str]:
 
 
 def retained_targets(event: Record, address: str) -> set[str]:
-    """Use the exact per-question membership issued by the answered display."""
     return {
         target
         for card in event.child("receipt").child("display").records("cards")
@@ -72,9 +67,8 @@ def retained_targets(event: Record, address: str) -> set[str]:
 
 
 def question_targets(snapshot: Snapshot, entry: Record, options: tuple[Record, ...] | None = None) -> set[str]:
-    """Retain surviving and pending choices even after candidate alternatives lose their references."""
     historical = tuple(option for owner, option in prescribed_options(snapshot) if owner == entry.address)
-    leanings = (answer for answer in pending_answers(snapshot) if answer.option.has("id"))  # one may name no option
+    leanings = (answer for answer in pending_answers(snapshot) if answer.option.has("id"))
     historical += tuple(answer.option for answer in leanings if answer.decision == entry.address)
     alternatives = (*(entry.options() if options is None else options), *historical)
     targets = relevant_targets(snapshot, entry, alternatives)
@@ -84,7 +78,7 @@ def question_targets(snapshot: Snapshot, entry: Record, options: tuple[Record, .
             targets.update(retained_targets(event, entry.address))
     related = call_targets(snapshot, targets)
     if not any(target.startswith("flow/") for target in targets):
-        return related  # call_targets reaches further only from a flow, so projecting the options would add nothing
+        return related
     for option in alternatives:
         try:
             projected = answer_transition(snapshot, entry.address, option).snapshot

@@ -1,5 +1,3 @@
-"""Postponed (stored `pending`) answers change no policy; a date names when the card is asked again (ogy-ihzq, ogy-uit1k)."""
-
 from datetime import UTC, datetime, timedelta
 from functools import partial
 from shutil import copytree
@@ -116,7 +114,7 @@ def test_a_delegated_same_option_answer_is_refused(tmp_path):
     before = files(root)
     result = choose(root, "five", by="agent", delegated="decision/policy")
     assert not result.can_save
-    assert any("cannot replace a person's answer" in f.text for f in result.findings)  # R3 refuses it before any confirmation
+    assert any("cannot replace a person's answer" in f.text for f in result.findings)
     assert files(root) == before
 
 
@@ -263,7 +261,8 @@ def test_clarification_requires_exact_disclosed_edge_set(tmp_path, monkeypatch, 
     def altered(*args, **kwargs):
         data, retained = original(*args, **kwargs)
         edges = data["supersedes"]
-        assert isinstance(edges, list) and edges
+        assert isinstance(edges, list)
+        assert edges
         if tamper == "missing":
             data["supersedes"] = []
         elif tamper == "extra":
@@ -378,7 +377,8 @@ def test_fresh_shop_cli_conditional_answer_and_unconditional_clarification(captu
         assert f"value: {value}" in command("show", "parameter/hold", str(root))
     readback = command("show", "--view", "readback", str(root))
     assert "Recorded today: 4 answers, 1 with a note" in readback
-    assert "postponed until " in readback and " (superseded)" in readback
+    assert "postponed until " in readback
+    assert " (superseded)" in readback
     assert "Reminders must work first." in readback
     assert "#postponed/" not in command("check", str(root))
 
@@ -388,7 +388,6 @@ NOW = datetime(2030, 3, 4, 12, 0, tzinfo=UTC)
 
 @pytest.fixture
 def clock(monkeypatch):
-    """Set the one clock; call with a number of days after NOW."""
 
     def at(days: float = 0) -> None:
         monkeypatch.setattr(postponement, "now", lambda: NOW + timedelta(days=days))
@@ -427,7 +426,7 @@ def test_until_its_date_a_postponed_card_is_only_listed_and_then_asked_again(roo
     capsys.readouterr()
     assert run(["check", str(root)]) == 0
     assert "postponed: 1" in capsys.readouterr().out
-    clock(1.5)  # 2030-03-06T00:00Z
+    clock(1.5)
     (item,) = rows(root)
     assert item.labels == (Status.TO_ASK,)
     assert "2030-03-06T00:00:00+00:00, which has come" in item.note
@@ -550,7 +549,6 @@ def printed(capsys, *args):
 
 
 def test_a_date_alone_postpones_and_no_view_names_a_leaning(root, clock, capsys):
-    """ogy-pyahk: listed until the date, then asked again; every view says postponed and names no option."""
     before = load(root)
     assert command_date_only(root) == 0
     snapshot = load(root)
@@ -568,7 +566,8 @@ def test_a_date_alone_postpones_and_no_view_names_a_leaning(root, clock, capsys)
     (hit,) = search(snapshot, (identity,))
     assert hit.detail.startswith(f"({until}, ")
     (recorded,) = recorded_choices(snapshot, ("decision/policy",))
-    assert isinstance(recorded, dict) and "option" not in recorded
+    assert isinstance(recorded, dict)
+    assert "option" not in recorded
     assert f"{identity}: decision/policy [{until}]" in show_views.diff_view(before, snapshot)
     impact = printed(capsys, "show", "decision/policy", str(root), "--view", "impact")
     assert "Postponed: no option was named; nothing applies yet." in impact
@@ -591,7 +590,8 @@ def test_a_card_is_postponed_again_with_or_without_a_leaning_and_a_later_answer_
     assert (waiting.option, waiting.until) == (then or "", "2030-03-06T00:00:00+00:00")
     assert_saved(give(root, "three"))
     snapshot = load(root)
-    assert not snapshot.errors and not snapshot.forks
+    assert not snapshot.errors
+    assert not snapshot.forks
     assert not pending_answers(snapshot)
     assert snapshot.entries["parameter/hold"].value("value") == 3
     assert len(recorded_choices(snapshot, ("decision/policy",))) == 3
@@ -695,7 +695,8 @@ def test_a_date_given_apart_from_another_word_is_a_clash_that_resolve_settles(ro
     [taken] = [name for name, option in card.options if keys[kept] in option.events]
     assert_saved(settle(root, next(picks for picks in paths(found) if picks[card.id] == taken)))
     after = load(root)
-    assert not after.errors and not after.forks
+    assert not after.errors
+    assert not after.forks
     assert after.history.set_aside == {keys[1 - kept]}
     assert review_cards(after, ["decision/policy"]).render()
     assert readback_view(after, today=datetime.now(UTC).date())

@@ -1,13 +1,3 @@
-"""Changes made apart to different fields are one history, not a fork; those sharing a field wait for the owner.
-
-The hash chain: events and their `follows` edges are stored as written and no merge event is made. Until the next write an entry
-has several chain heads; what it holds is the version both lines started from plus every change in force, and the live entry must
-equal exactly that. The next event that touches it follows every head (several `follows` edges on one target, the only event
-besides a resolve that may), so its `before` names the merged version and its base is the merged base. A resolve is one more
-writer: it writes what the owner chose on each disputed field, after every event it saw. Lines that changed one field (with the
-same value too), answered one card, or took the entry away or created it while the other line wrote it stay a fork.
-"""
-
 from __future__ import annotations
 
 from itertools import combinations
@@ -44,20 +34,19 @@ if TYPE_CHECKING:
 
 
 class Merged(NamedTuple):
-    image: Value  # the entry's content, MISSING when it is absent
-    base: Value  # the independent content, as stored in an event's `base` (None when absent)
+    image: Value
+    base: Value
 
 
 def touching(ledger: Ledger, target: str) -> set[str]:
-    """The events that wrote on the entry: a pending answer only to its own card, where it is what the owner said."""
     found = ledger.memo.get(("touching", target))
     if found is None:
-        found = ledger.memo[("touching", target)] = {
+        found = ledger.memo["touching", target] = {
             key
             for key, event in ledger.named(target).items()
             if event.text("condition") != "pending" or event.child("choice").text("decision") == target
         }
-    assert isinstance(found, set)  # noqa: S101 - the memo holds what was stored above
+    assert isinstance(found, set)  # noqa: S101
     return found
 
 
@@ -66,15 +55,14 @@ def aside_within(ledger: Ledger, keys: Collection[str]) -> frozenset[str]:
     found = ledger.memo.get(memo)
     if found is None:
         found = ledger.memo[memo] = set_aside({key: ledger.events[key] for key in keys})
-    assert isinstance(found, frozenset)  # noqa: S101 - the memo holds what was stored above
+    assert isinstance(found, frozenset)  # noqa: S101
     return found
 
 
 def competing(ledger: Ledger, target: str, keys: Collection[str]) -> list[list[Write]]:
-    """The groups of changes among `keys` that never saw each other and share a field: one question each."""
     found = [write for key in sorted(set(keys) & touching(ledger, target)) for write in event_writes(ledger, key, target)]
     writes = restated(ledger, found)
-    aside = aside_within(ledger, ledger.events.keys())  # a settlement need not touch the entry to have dropped an answer
+    aside = aside_within(ledger, ledger.events.keys())
     live = [
         write
         for write in writes
@@ -98,8 +86,6 @@ def version(ledger: Ledger, key: str, target: str, side: str) -> Value:
 
 
 def origin_of(ledger: Ledger, lines: Mapping[str, frozenset[str]]) -> str | None:
-    """The version every side started from: the latest event all of `lines` follow, or the one before they part. A resolve is
-    added up again from what it saw, never taken at its word; an older one kept a whole line and starts the sum itself."""
 
     def starts(key: str) -> bool:
         event = ledger.events[key]
@@ -117,7 +103,6 @@ def common_to(ledger: Ledger, keys: Collection[str]) -> set[str]:
 
 
 def settled_base(ledger: Ledger, key: str, target: str, base: Value) -> Value:
-    """A resolve's effect on the independent content: what an answer in force holds stays out of it, anything else is written in."""
     event = ledger.events[key]
     claim = event.child("resolve")
     if "keep" in claim.data:
@@ -140,7 +125,7 @@ def settled_base(ledger: Ledger, key: str, target: str, base: Value) -> Value:
         everyone = [name for item in choice.records("shown") for name in item.strings("events")]
         standing = common_to(ledger, everyone) - set(choice.strings("set_aside"))
         if not holders and not any(name not in aside and holds(ledger, name, target, path, ledger.ancestors[key]) for name in standing):
-            base = assigned(base, path, value)  # "as before", held by no answer in force: it is the entry's own content
+            base = assigned(base, path, value)
             continue
         found = fold(ledger, target, standing)
         base = assigned(base, path, value if found is None else at(found.base, path))
@@ -148,12 +133,10 @@ def settled_base(ledger: Ledger, key: str, target: str, base: Value) -> Value:
 
 
 def holds(ledger: Ledger, key: str, target: str, path: tuple[str, ...], seen: Collection[str]) -> bool:
-    """Whether `key` is an answer whose option sets this field: its prescription holds the value, not the independent content."""
     return ledger.events[key].text("operation") == "answer" and any(related(path, other) for other in ledger.held(key, target, seen))
 
 
 def applied(ledger: Ledger, key: str, target: str, image: Value) -> Value:
-    """`image` after this event."""
     if ledger.events[key].text("operation") != "resolve":
         return carried(image, version(ledger, key, target, "before"), version(ledger, key, target, "after"))
     for path, value in assignments(ledger, key, target):
@@ -163,12 +146,11 @@ def applied(ledger: Ledger, key: str, target: str, image: Value) -> Value:
 
 
 def fold(ledger: Ledger, target: str, keys: Collection[str]) -> Merged | None:
-    """The sum of the chain events among `keys`, in causal order; None when they start from different versions."""
     memo = ("fold", target, frozenset(keys))
     if memo not in ledger.memo:
         ledger.memo[memo] = summed(ledger, target, keys)
     found = ledger.memo[memo]
-    assert found is None or isinstance(found, Merged)  # noqa: S101 - the memo holds what was stored above
+    assert found is None or isinstance(found, Merged)  # noqa: S101
     return found
 
 
@@ -178,7 +160,6 @@ def summed(ledger: Ledger, target: str, keys: Collection[str]) -> Merged | None:
         return None
     lines = {key: ledger.ancestors[key] & chain for key in chain}
     origin = origin_of(ledger, lines)
-    # Changes made apart apply in the order they were written, so that added members are stored in one order.
     rest = sorted(
         chain - lines.get(origin, set()) if origin else chain,
         key=lambda key: (len(ledger.ancestors[key]), ledger.events[key].text("at"), key),
@@ -186,12 +167,10 @@ def summed(ledger: Ledger, target: str, keys: Collection[str]) -> Merged | None:
     if origin:
         image = version(ledger, origin, target, "after")
         stored = ledger.events[origin].child("base")
-        # An entry nothing tracked yet has no base: all of what it held is its own content.
         base = stored.value(target) if target in stored.data else image
         base = Unresolved.MISSING if base is None else base
     else:
         firsts = [key for key in rest if not chain_parents(ledger.events, ledger.events[key], target)]
-        # An event that saw a change starts nothing, also where what it saw had no base to chain to.
         starts = [version(ledger, key, target, "before") for key in firsts if not lines[key] - {key}]
         if not starts or not all(same_literal(starts[0], other) for other in starts):
             return None
@@ -206,7 +185,6 @@ def summed(ledger: Ledger, target: str, keys: Collection[str]) -> Merged | None:
 
 
 def consistent(ledger: Ledger, target: str, keys: Collection[str]) -> bool:
-    """Whether each event started from the sum of what it follows."""
     chain = {key for key in keys if in_chain(ledger.events[key], target)}
     for key in chain:
         earlier = (ledger.ancestors[key] & chain) - {key}
@@ -222,7 +200,6 @@ def consistent(ledger: Ledger, target: str, keys: Collection[str]) -> bool:
 
 
 def merged_lines(ledger: Ledger, target: str, keys: Collection[str]) -> Merged | None:
-    """The one version the events `keys` (with everything they follow) add up to, or None when their lines do not merge."""
     if competing(ledger, target, keys) or not consistent(ledger, target, keys):
         return None
     return fold(ledger, target, keys)
@@ -233,7 +210,6 @@ def with_history(ledger: Ledger, keys: Collection[str]) -> set[str]:
 
 
 def merged_heads(ledger: Ledger, target: str, live: Value) -> bool:
-    """Whether the parted lines of `target` merge and, while no event joins them, the live entry is exactly their sum."""
     shape = chain_shape(ledger, target)
     if not (shape.competing or shape.split or len(shape.tips) > 1):
         return False
@@ -246,7 +222,6 @@ def follows_on(event: Record, target: str) -> bool:
 
 
 def untracked_tips(ledger: Ledger, target: str, found: tuple[tuple[str, ...], Value] | None) -> set[str]:
-    """What the next write must follow besides the chain: changes made apart while nothing tracked the entry."""
     changing = {key for key in touching(ledger, target) if any_change(ledger, target, (key, key))}
     if found is None:
         tops = {key for key in changing if not any(key != other and key in ledger.ancestors[other] for other in changing)}
@@ -263,7 +238,6 @@ def untracked_tips(ledger: Ledger, target: str, found: tuple[tuple[str, ...], Va
 
 
 def with_strays(ledger: Ledger, target: str, found: tuple[tuple[str, ...], Value] | None) -> tuple[tuple[str, ...], Value] | None:
-    """The chain head, joined with the changes made apart while the entry was untracked."""
     tips = untracked_tips(ledger, target, found)
     if not tips:
         return found
@@ -272,7 +246,6 @@ def with_strays(ledger: Ledger, target: str, found: tuple[tuple[str, ...], Value
 
 
 def unadded(ledger: Ledger, target: str, keys: Collection[str], pair: tuple[str, str], live: Value) -> bool:
-    """Whether the file lost one of two changes made apart: with one of them unchanging, only the other can be lost."""
     changed = [key for key in pair if any_change(ledger, target, (key, key))]
     if len(changed) == 1:
         return same_literal(version(ledger, changed[0], target, "before"), live)
@@ -283,7 +256,6 @@ def unadded(ledger: Ledger, target: str, keys: Collection[str], pair: tuple[str,
 def validate_order(
     ledger: Ledger, participants: Mapping[str, set[str]], live: Mapping[str, Value], *, forks: dict[str, tuple[str, ...]] | None
 ) -> None:
-    """Two events on one entry, neither after the other, are a fork unless they share no field and their lines add up."""
     for target, keys in sorted(participants.items()):
         loose = loose_observations(ledger, target)
         apart = [
@@ -301,7 +273,6 @@ def validate_order(
             if ledger.events[key].text("operation") == "resolve" or (key in based and follows_on(ledger.events[key], target))
         ]
         for left, right in apart:
-            # Unordered and outside the chain: nothing adds them up, unless a resolve saw both.
             joined = any({left, right} <= seen for seen in joins)
             if (
                 not joined
@@ -317,8 +288,6 @@ def validate_order(
 
 
 def lagging(ledger: Ledger, target: str, live: Value) -> tuple[str, ...]:
-    """The last events of a settled entry whose file holds an earlier version than their sum, else none. Git keeps a branch's
-    file where a settlement put the old value back, and only the sum says so."""
     keys = touching(ledger, target)
     if not any(ledger.events[key].text("operation") == "resolve" and not legacy(ledger.events[key]) for key in keys):
         return ()
@@ -327,12 +296,11 @@ def lagging(ledger: Ledger, target: str, live: Value) -> tuple[str, ...]:
         return ()
     refs = {ledger.events[key].child(side).value(target) for key in keys for side in ("before", "after")}
     if not any(isinstance(ref, str) and same_literal(ledger.images(target, ref), live) for ref in refs):
-        return ()  # no version at all: a hand edit, refused where it is written over
+        return ()
     return tuple(sorted(key for key in keys if not any(key != other and key in ledger.ancestors[other] for other in keys)))
 
 
 def mark_lagging(ledger: Ledger, live: Mapping[str, Value], forks: dict[str, tuple[str, ...]]) -> None:
-    """A settled entry whose file lags is open like a fork: nothing is written on it until `resolve` writes the sum."""
     for target, image in sorted(live.items()):
         if target not in forks and (last := lagging(ledger, target, image)):
             forks[target] = last

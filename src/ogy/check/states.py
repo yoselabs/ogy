@@ -1,5 +1,3 @@
-"""Lifecycle obligations are created by declared states and moves."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass

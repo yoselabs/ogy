@@ -1,5 +1,3 @@
-"""Discover possible prescription targets through the shared option binding machinery."""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Protocol
@@ -28,10 +26,6 @@ class Snapshot(Protocol):
 
 
 def answerable(snapshot: Snapshot) -> frozenset[str] | None:
-    """Return named targets, or None when an unresolved whole-map fill can name any target.
-
-    Targets of retained answers (pending ones too) stay answerable after their option is edited or removed.
-    """
     targets: set[str] = {
         target
         for event in snapshot.history.events.values()
@@ -48,4 +42,4 @@ def answerable(snapshot: Snapshot) -> frozenset[str] | None:
                 return None
             if isinstance(effects, dict):
                 targets.update(effects)
-    return frozenset(target for target in targets if not target.startswith("decision/"))  # a decision is observed, not edited around
+    return frozenset(target for target in targets if not target.startswith("decision/"))

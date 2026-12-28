@@ -1,5 +1,3 @@
-"""Read-only review of explicit ordered cards or current unanswered and reopened meanings."""
-
 from __future__ import annotations
 
 from typing import Annotated, cast
@@ -37,7 +35,7 @@ def review(out: Out, snapshot: Snapshot, shown: Snapshot, cards: list[str] | Non
         base = review_base(snapshot)
         addresses = review_selection(snapshot, base)
         rows = open_rows(snapshot, base, addresses)
-    if rows:  # said above the cards, outside what the display fingerprint covers
+    if rows:
         out.write("\n".join([*to_confirm(snapshot, rows), f"  each card: ogy review --cards {' '.join(rows)}"]) + "\n")
     if not addresses:
         if rows:
@@ -84,7 +82,7 @@ class Review:
 
         def run(out: Out, snapshot: Snapshot, baseline: StorageBaseline | None) -> int:
             del baseline
-            with snapshot.trusted_index() as indexed:  # review only reads: every projection indexes just what it changes
+            with snapshot.trusted_index() as indexed:
                 return review(out, indexed, snapshot, cards, everything=all_, fills=fills)
 
         return execute(target, locate(target, directory), run)

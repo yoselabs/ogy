@@ -1,5 +1,3 @@
-"""Durable undo and the single rollback implementation for v3 publication."""
-
 from __future__ import annotations
 
 import errno
@@ -73,7 +71,6 @@ class TemporaryDirectories:
         return failure
 
     def cleanup(self, *, retry: bool = False) -> None:
-        """Allow at most two attempts per owned directory, including a first attempt in rollback."""
         errors = []
         limit = 2 if retry else 1
         for temporary in tuple(self.temporaries):
@@ -97,7 +94,6 @@ class ImmutableFiles(TemporaryDirectories):
     persist: Callable[[], None] = field(default=lambda: None)
 
     def prepare(self) -> None:
-        """Allocate same-filesystem witnesses before retaining undo or touching live files."""
         for parent in sorted({path.parent for path in self.planned}):
             parent.mkdir(parents=True, exist_ok=True)
             temporary = tempfile.TemporaryDirectory(prefix=".ogy-v3-owned-", dir=parent, delete=False)
@@ -128,7 +124,6 @@ class ImmutableFiles(TemporaryDirectories):
 
 
 def inspect_path(path: Path, *, follow_symlinks: bool = True) -> stat_result | None:
-    """Only genuine absence can discard a before-image or mark a directory as new."""
     try:
         return inspect_storage_path(path, follow_symlinks=follow_symlinks)
     except ValueError as error:
@@ -137,7 +132,6 @@ def inspect_path(path: Path, *, follow_symlinks: bool = True) -> stat_result | N
 
 
 def listing(directory: Path) -> tuple[Path, ...] | None:
-    """Only confirmed absence can stand in for an empty recovery directory."""
     try:
         try:
             entries = os.scandir(directory)
@@ -151,7 +145,6 @@ def listing(directory: Path) -> tuple[Path, ...] | None:
 
 
 def read_bytes(path: Path) -> bytes:
-    """A failed recovery read names its path and never supplies absence or empty bytes."""
     try:
         return path.read_bytes()
     except OSError as error:
@@ -170,7 +163,6 @@ def before_image(path: Path, *, required: bool = False) -> tuple[bytes, int] | N
 
 
 def validate_destinations(root: Path, paths: set[Path]) -> None:
-    """Refuse escapes and linked directory components below the canonical base before any mutation."""
     root = working_root(root)
     base = base_path(root).parent
     for path in sorted(paths):
@@ -193,7 +185,6 @@ def validate_destinations(root: Path, paths: set[Path]) -> None:
 
 
 def restore_path(path: Path, image: UndoImage) -> bool:
-    """Restore only the recorded after-image; return whether a readable third value was kept."""
     live = before_image(path)
     content = None if live is None else live[0]
     before = None if image.before is None else image.before[0]
@@ -215,7 +206,6 @@ def remove_empty_directory(directory: Path) -> None:
     try:
         directory.rmdir()
     except OSError as failure:
-        # Unowned children, including interrupted atomic-write files, must survive.
         if failure.errno not in {errno.ENOTEMPTY, errno.EEXIST}:
             raise
 
@@ -236,7 +226,6 @@ def rollback(
             continue
         kept.extend([f"Recovery kept independent value: {path}"] if preserved else [])
         del record.mutable[path]
-        # Retire each resolved path before touching the next: retries cannot replay it.
         retain_undo(root, record)
     for path, witness in sorted(immutable.witnesses.items(), key=lambda item: (item[0].parent.name == "content", str(item[0]))):
         try:
@@ -269,7 +258,6 @@ def rollback(
 
 
 def retained_content(root: Path, path: Path) -> bool:
-    """An independently retained event keeps its referenced content, even an owned inode."""
     if path.parent != root / "history/content":
         return False
     for event in sorted(listing(root / "history/events") or ()):
@@ -297,14 +285,12 @@ def live_reference(root: Path, address: str, ref: str) -> bool:
     try:
         entry = validate_entry(cast("Value", YAML.decode(live[0]).value))
     except ValueError:
-        # Readable invalid content cannot satisfy the reference; the ordinary reader reports it.
         return False
     else:
         return fingerprint(record_data(entry)) == ref
 
 
 def recover_publication(root: Path) -> tuple[str, ...]:
-    """Retry unreadable work, retire resolved paths and preserve readable independent values."""
     try:
         root = working_root(root)
         journal = journal_path(root)
@@ -316,7 +302,6 @@ def recover_publication(root: Path) -> tuple[str, ...]:
         for name in sorted(record.directories):
             if inspect_path(name) is not None:
                 rmtree(name)
-        # Persist immutable cleanup evidence alongside only the still-unresolved mutable work.
         created.directories = {name: name for name in record.directories}
         return rollback(root, record.mutable, record.missing, ReloadRefusedError("interrupted publication"), created)
     except BaseExceptionGroup as error:

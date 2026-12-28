@@ -1,5 +1,3 @@
-"""The grilling round's input is written by `route_items.py grill-input`, and `log` names the classifier picks `--only` dropped."""
-
 import importlib.util
 import json
 from pathlib import Path
@@ -118,7 +116,7 @@ def test_grill_input_never_overwrites_a_file_another_run_created_after_the_check
     merged.write_text(json.dumps({"items": [{"id": "A", "rows": [_row("A", "x", "keep")], "new": []}]}))
     other = tmp_path / "input-grill-1.json"
     other.write_text("another run's input", encoding="utf-8")
-    monkeypatch.setattr(Path, "glob", lambda *_a, **_k: iter(()))  # the check saw nothing; the file appeared since
+    monkeypatch.setattr(Path, "glob", lambda *_a, **_k: iter(()))
     assert "already exists" in run("grill-input", merged, tmp_path, "--roles", _registry(tmp_path, 2), ok=False)
     assert other.read_text(encoding="utf-8") == "another run's input"
 
@@ -155,13 +153,13 @@ def test_grill_input_refuses_cleanly_when_the_recorded_registry_is_gone(run, tmp
 
 def test_grill_input_without_a_recorded_routing_uses_the_roles_option_and_a_readable_recorded_registry_wins(run, tmp_path):
     merged, _routing, registry = _routed(run, tmp_path, merged_routing=False)
-    assert len(json.loads(run("grill-input", merged, tmp_path, "--roles", registry))) == 2  # two items, batch size 1
+    assert len(json.loads(run("grill-input", merged, tmp_path, "--roles", registry))) == 2
     for stale in tmp_path.glob("input-grill-*.json"):
         stale.unlink()
     merged, _routing, _ = _routed(run, tmp_path)
     (tmp_path / "other").mkdir()
-    other = _registry(tmp_path / "other", 5)  # a different explicit registry; the recorded one (size 1) still decides
-    assert len(json.loads(run("grill-input", merged, tmp_path, "--roles", other))) == 2  # the recorded size 1 decides; size 5 would give 1
+    other = _registry(tmp_path / "other", 5)
+    assert len(json.loads(run("grill-input", merged, tmp_path, "--roles", other))) == 2
 
 
 @pytest.mark.parametrize("which", ["routing", "registry"])

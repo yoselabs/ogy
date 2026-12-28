@@ -1,5 +1,3 @@
-"""Answer attribution and owner authority, shared by interaction and history boundaries."""
-
 from __future__ import annotations
 
 from datetime import datetime
@@ -11,9 +9,9 @@ if TYPE_CHECKING:
 
     from ogy.entries.model import Record
 
-FLAG = "--by"  # Matches the durable event member and its diagnostics: one word at every boundary.
+FLAG = "--by"
 CHOICES = ("owner", "agent")
-NO_SESSION = "unknown"  # the `where` of an event whose session was not stated
+NO_SESSION = "unknown"
 NAME_LIMIT = 100
 NAME_PUNCTUATION = frozenset(" .'\u2019-")
 ROLE_WORDS = frozenset({*CHOICES, "nobody"})
@@ -21,7 +19,6 @@ HINT = f"Answer recorded by agent; use {FLAG} owner to record a person's answer.
 
 
 def resolve(by_flag: str | None) -> Literal["owner", "agent"]:
-    """Only an explicit owner flag credits the owner; omission credits the agent."""
     if by_flag == "owner":
         return "owner"
     if by_flag is None or by_flag == "agent":
@@ -35,14 +32,12 @@ def hint(by_flag: str | None) -> str:
 
 
 def validate_owner_delegation(by: str, delegated: object) -> None:
-    """An owner answer cannot claim an agent's delegated authority."""
     if by == "owner" and delegated is not None:
         message = "owner answers cannot claim delegated authority"
         raise ValueError(message)
 
 
 def person_name(by: str, stated: str | None, configured: Callable[[], str | None]) -> str | None:
-    """The name a new answer records: none for an agent; for a person the stated one, else Git's, which is read only then."""
     if by != "owner":
         if stated is not None:
             message = f"a name records the person who answered: pass {FLAG} owner with --name"
@@ -57,13 +52,10 @@ def person_name(by: str, stated: str | None, configured: Callable[[], str | None
 
 
 def plain_name(name: str) -> str:
-    """The stored form: NFKC, so both spellings of one letter are one name, with each run of whitespace as one space."""
     return " ".join(normalize("NFKC", name).split())
 
 
 def validate_name(by: str, name: object) -> None:
-    """Only a person's answer carries a name: stored form, at most 100 letters, marks, digits, spaces, dots, apostrophes and
-    hyphens, with a letter and no word `owner`, `agent` or `nobody`. Look-alike letters of other alphabets are out of scope."""
     if by != "owner":
         message = "only a person's answer carries a name"
         raise ValueError(message)
@@ -86,13 +78,10 @@ def validate_name(by: str, name: object) -> None:
 
 
 def display_name(event: Record) -> str:
-    """Who an event is shown as made by: the person's recorded name, else the role (`owner` or `agent`)."""
     return event.text("name") or event.text("by")
 
 
 def person(event: Record, author: str | None) -> str:
-    """Who to name for an event: the recorded person, else the Git author of the commit that added it; an agent's answer
-    is nobody's. Empty when there is no person to name."""
     if event.has("name"):
         return event.text("name")
     agents = event.text("operation") == "answer" and event.text("by") == "agent"
@@ -100,7 +89,6 @@ def person(event: Record, author: str | None) -> str:
 
 
 def made_by(event: Record, author: str | None) -> str:
-    """The person, else what the event does hold: its session. Never an invented name."""
     if name := person(event, author):
         return name
     actor = "an agent" if event.text("by") == "agent" and event.text("operation") == "answer" else "someone"
@@ -108,13 +96,11 @@ def made_by(event: Record, author: str | None) -> str:
 
 
 def in_session(event: Record) -> str:
-    """The session the event was made in, or nothing where it was recorded as not known."""
     where = event.text("where")
     return "" if where == NO_SESSION else f"in session {where}"
 
 
 def made_on(event: Record, author: str | None) -> str:
-    """The day; with the time when no person is named, so two changes can still be told apart."""
     at = datetime.fromisoformat(event.text("at"))
     day = f"{at.day} {at:%b}"
     return day if person(event, author) else f"{day} {at:%H:%M}"

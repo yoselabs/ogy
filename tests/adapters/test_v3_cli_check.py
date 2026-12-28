@@ -1,5 +1,3 @@
-"""The v3 check verb lives in its own module behind the dispatcher (lane C seam)."""
-
 import os
 import sys
 from pathlib import Path
@@ -20,10 +18,9 @@ POND = Path(__file__).parents[2] / "tests/fixtures/v3/pet-shop/entries"
 
 @pytest.mark.parametrize("verb, module", [("check", cli_check), ("put", cli_put), ("show", cli_show)], ids=["check", "put", "show"])
 def test_verb_is_declared_by_its_module(capsys, monkeypatch, verb, module):
-    """The app takes each verb from its own module, and the command line lists it with its first line."""
     assert verb == module.NAME
     assert verb in {tool.name for tool in cli.app().build_tools()}
-    monkeypatch.setenv("NO_COLOR", "1")  # a forced colour would put escapes between the verb and its help
+    monkeypatch.setenv("NO_COLOR", "1")
     monkeypatch.setenv("PYTHON_COLORS", "0")
     assert run(["--help"]) == 0
     first_line = next(iter((getattr(module, verb.capitalize()).__dict__[verb].__doc__ or "").strip().splitlines()))
@@ -31,13 +28,11 @@ def test_verb_is_declared_by_its_module(capsys, monkeypatch, verb, module):
 
 
 def test_check_ready_rejects_empty_selection(tmp_path, capsys):
-    """An empty --ready value is refused at parse time with exit 2."""
     assert run(["check", str(copytree(POND, tmp_path / "shop" / "entries")), "--ready", " "]) == 2
     assert "non-empty" in capsys.readouterr().err
 
 
 def test_check_help_changes_nothing(capsys):
-    """check --help prints usage and exits 0."""
     assert run(["check", "--help"]) == 0
     assert "--ready" in capsys.readouterr().out
 
@@ -46,7 +41,6 @@ UNBUILT = "not checked: V1a evidence freshness (not built)"
 
 
 def test_ready_discloses_unbuilt_checks_when_the_repository_is_refused(tmp_path, capsys):
-    """A --repo that is no repository exits 3, and the unbuilt checks are still named."""
     elsewhere = tmp_path / "plain"
     elsewhere.mkdir()
     assert run(["check", "--repo", str(elsewhere), str(copytree(POND, tmp_path / "shop" / "entries")), "--ready", "flow/launch"]) == 3
@@ -56,7 +50,6 @@ def test_ready_discloses_unbuilt_checks_when_the_repository_is_refused(tmp_path,
 
 
 def test_ready_discloses_unbuilt_checks_when_a_load_fails(tmp_path, capsys):
-    """An unreadable entry exits 3 as corrupt, and the unbuilt checks are still named."""
     shop = copytree(POND, tmp_path / "shop" / "entries")
     (next((shop / "pain").glob("*.yml"))).write_text("kind: [unclosed\n")
     assert run(["check", str(shop), "--ready", "flow/launch"]) == 3
@@ -74,7 +67,6 @@ def test_a_refused_run_without_ready_does_not_claim_unbuilt_checks(tmp_path, cap
 
 @pytest.mark.parametrize("cache", ["off", "on"])
 def test_check_prints_the_same_bytes_in_every_process(tmp_path, monkeypatch, cache):
-    """Each process hashes strings its own way; the order of the lines must not come from that."""
     snapshot = shop()
     snapshot.add(Record({"kind": "area", "id": "shop", "area": "shop", "says": "Placing animals in homes."}))
     snapshot.add(Record({"kind": "pain", "id": "waits", "area": "shop", "says": "Animals wait."}))
@@ -82,7 +74,7 @@ def test_check_prints_the_same_bytes_in_every_process(tmp_path, monkeypatch, cac
         question: dict[str, Value] = {"kind": "decision", "id": f"q-{number}", "area": "shop", "because": ["pain/waits"]}
         snapshot.add(Record(question | {"says": f"Question {number}?", "options": [{"id": "yes"}]}))
         record_answer(snapshot, f"decision/q-{number}", "yes", identity=f"answer-{number}")
-    root = tmp_path / "base" / "entries"  # the cache below stays outside it
+    root = tmp_path / "base" / "entries"
     persist_snapshot(root, snapshot)
     command = [sys.executable, "-m", "ogy", "check", str(root)]
     monkeypatch.setenv("OGY_CACHE", cache)
@@ -97,7 +89,6 @@ def test_check_prints_the_same_bytes_in_every_process(tmp_path, monkeypatch, cac
 
 @pytest.mark.parametrize("cache", ["off", "on"])
 def test_a_broken_history_names_the_same_error_in_every_process(tmp_path, monkeypatch, cache):
-    """Two history files that are wrong in two ways: one is named, the same one now and at a commit."""
     (tmp_path / "base").mkdir()
     init_repo(tmp_path / "base")
     root = copytree(POND, tmp_path / "base" / "entries")

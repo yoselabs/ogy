@@ -1,5 +1,3 @@
-"""What an answer will touch, shown before it is saved, and the rounds that follow (decision revert-reach: ask-in-steps)."""
-
 import re
 
 import pytest
@@ -11,8 +9,6 @@ from ogy.entries.model import Record, Value
 from ogy.review.review_cards import review_cards
 from ogy.storage.snapshot import load
 
-#: cause -> left, right (both cite it) -> bottom (diamond) -> tail -> cause (cycle); reader reviewed the parameter cause sets;
-#: notice is answered under cause's permission; lonely is rested on by nothing.
 CITES = {
     "cause": ["decision/tail"],
     "left": ["decision/cause"],
@@ -58,7 +54,6 @@ def answer(root, capsys, *choices):
 
 
 def settle(root, capsys):
-    """cause answered, notice answered under its permission, then every other card."""
     answer(root, capsys, "cause=five")
     grant = next(k for k, e in load(root).history.events.items() if e.child("choice").text("decision") == "decision/cause")
     assert command_answer(root, "decision/notice", "keep", by="agent", delegated=grant) == 0, capsys.readouterr()
@@ -77,19 +72,17 @@ def preview(root, capsys, name, option=None):
 
 
 def open_rows(root, capsys):
-    """The decisions `check` asks again."""
     out = output(root, capsys, "check")
     return set(re.findall(r"^decision/(\w+)#(?:reason-changed/\S+|reopened): to ask", out, re.MULTILINE))
 
 
 def block(text, title):
-    """The decisions listed under one `title:` of the details, by their bracketed address."""
     if re.search(rf"^  {title}: none$", text, re.MULTILINE):
         return []
     found = re.search(rf"^  {title}:\n((?:    .*\n)*)", text, re.MULTILINE)
     assert found, (title, text)
     names = [re.findall(r"\[decision/(\w+)\]", line) for line in found[1].splitlines()]
-    assert all(names), (title, text)  # every line names its decision
+    assert all(names), (title, text)
     return [line[0] for line in names]
 
 
@@ -99,12 +92,12 @@ def test_the_summary_names_the_question_and_each_options_label_before_any_addres
     text = preview(base, capsys, "cause")
 
     assert '"Question cause?" now: "Five days." [decision/cause]' in text
-    assert "rest on it: 4, and 2 more only if one of their answers changes" in text  # left, right, reader, notice; bottom, tail
+    assert "rest on it: 4, and 2 more only if one of their answers changes" in text
     assert '  "Five days." [five]: changes nothing; no earlier answer to confirm' in text
     assert re.search(r'^  "Three days." \[three\]: changes 1 value; 4 earlier answers to confirm: "Question ', text, re.MULTILINE)
     assert "and 1 more" in text
     assert "Not checked: what depends on this only in its wording. Search: ogy find <words>" in text
-    assert "to confirm now" not in text  # details on request
+    assert "to confirm now" not in text
 
 
 def test_the_details_name_each_once_with_its_path_though_links_form_a_diamond_and_a_cycle(base, capsys):
@@ -120,7 +113,7 @@ def test_the_details_name_each_once_with_its_path_though_links_form_a_diamond_an
     assert "decision/cause -> decision/left (because) -> decision/bottom (because)" in text
     assert "decision/bottom (because) -> decision/tail (because)" in text
     assert len(re.findall(r'^    "Question bottom\?"', text, re.MULTILINE)) == 1
-    assert "    decision/left\n" not in text.partition("impact:")[2]  # named once, above, not again as a reference
+    assert "    decision/left\n" not in text.partition("impact:")[2]
 
 
 def test_the_preview_of_an_option_names_exactly_what_the_answer_then_asks_and_saves_nothing(base, capsys):
@@ -207,7 +200,6 @@ def test_an_option_that_cannot_be_previewed_is_a_usage_error(base, capsys, argv,
 
 
 def built(tmp_path, decisions, **entries):
-    """A shop with one pain: `decisions` are name -> fields (options default to a and b), `entries` extra records."""
     snapshot = shop()
     del snapshot.entries["decision/policy"]
     snapshot.add(Record({"kind": "area", "id": "shop", "area": "shop", "says": "Shop."}))
@@ -227,7 +219,6 @@ def built(tmp_path, decisions, **entries):
 
 
 def setting(*effects):
-    """Options a, b, ... that each set what is given."""
     return [{"id": key, "label": f"{key.upper()} option.", "sets": sets} for key, sets in zip("abc", effects, strict=False)]
 
 
@@ -244,7 +235,7 @@ def test_the_view_still_prints_once_a_removing_option_is_in_force(tmp_path, caps
     text = preview(root, capsys, "d")
     assert '"B option." [b]: changes nothing; no earlier answer to confirm' in text
     assert '"A option." [a]: changes nothing; parameter/old stays out; its kept copy: ogy show parameter/old' in text
-    assert [command_answer(root, "decision/d", option) for option in ("b", "a")] == [0, 0]  # what the preview says of each
+    assert [command_answer(root, "decision/d", option) for option in ("b", "a")] == [0, 0]
 
 
 def test_a_choice_that_answer_refuses_is_shown_as_not_choosable_with_the_reason(tmp_path, capsys):
@@ -283,7 +274,7 @@ def test_bare_review_lists_what_to_confirm_and_why(tmp_path, capsys):
     out = capsys.readouterr().out
 
     assert "No questions awaiting review." not in out
-    assert out.splitlines()[1] == "To confirm now (1):"  # under the snapshot header
+    assert out.splitlines()[1] == "To confirm now (1):"
     assert '"Question c?" [decision/c], answered while [decision/d] was "A of d."; it is now "B of d."' in out
     assert "ogy review --cards decision/c" in out
 

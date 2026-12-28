@@ -1,5 +1,3 @@
-"""One identity registry combines live entries, event-derived reservations and candidate allocations."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -47,6 +45,5 @@ def normalize_allocations(snapshot: Snapshot) -> Snapshot:
 
 
 def reuses_retired(snapshot: Snapshot) -> bool:
-    """A batch cannot conceal corrupt material presence by retiring the identity again."""
     retired = identity_registry(snapshot).retired
     return any(entry_keys(address, record_data(entry)) & retired for address, entry in snapshot.entries.items())

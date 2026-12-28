@@ -1,5 +1,3 @@
-"""Byte ownership, strict journals and retryable recovery (ogy-d5grl)."""
-
 import asyncio
 import errno
 import os
@@ -52,7 +50,6 @@ def failure():
 @pytest.mark.parametrize("operation", ["remove", "create", "delete", "empty", "create-empty"])
 @pytest.mark.parametrize("surface", ["cli", "mcp"])
 def test_independent_creation_recreation_and_deletion_are_kept(tmp_path, monkeypatch, capsys, *, operation, surface):
-    """Given interrupted A, when B recreates, creates or deletes, reads keep and report B."""
     root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     target = root / "parameter/duration.yml"
@@ -78,18 +75,19 @@ def test_independent_creation_recreation_and_deletion_are_kept(tmp_path, monkeyp
     elif surface == "cli":
         code = run(["show", "area/work", str(root)])
         captured = capsys.readouterr()
-        output = captured.out + captured.err  # the recovery notice is the answer, or the refusal when the base is corrupt
+        output = captured.out + captured.err
     else:
         result = asyncio.run(build_v3().call_tool("show", {"address": "area/work", "directory": str(root)})).structured_content
         assert result is not None
         code, output = result["exit_code"], str(result["output"])
-    # An empty file is independently corrupt, but the recovery notice must still reach stdout.
     assert code == (3 if operation in {"empty", "create-empty"} else 0)
-    assert str(target) in output and "Recovery kept independent value" in output
+    assert str(target) in output
+    assert "Recovery kept independent value" in output
     assert (target.read_bytes() if target.exists() else None) == expected
     assert not journal.journal_path(root).exists()
     if operation not in {"empty", "create-empty"}:
-        assert not load(root).errors and not load(root).errors
+        assert not load(root).errors
+        assert not load(root).errors
         baseline = read_baseline(root)
         batch = (
             edit(baseline.snapshot, 8)
@@ -103,7 +101,6 @@ def test_independent_creation_recreation_and_deletion_are_kept(tmp_path, monkeyp
 
 
 def test_unchanged_candidates_preserve_inode_time_and_independent_mode(tmp_path):
-    """A byte-identical candidate creates no mutable undo work and performs no replacement."""
     root = tmp_path / "facts" / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     target = root / "parameter/duration.yml"
@@ -111,7 +108,6 @@ def test_unchanged_candidates_preserve_inode_time_and_independent_mode(tmp_path)
     original = target.stat()
     value = record_data(load(root).entries["parameter/duration"])
 
-    # Verification must not invoke recovery while publication is pending.
     publication.publish(root, {target: value}, set(), lambda: verify_record(root, target))
     after = target.stat()
     assert (after.st_ino, after.st_mtime_ns, after.st_mode) == (original.st_ino, original.st_mtime_ns, original.st_mode)
@@ -201,7 +197,6 @@ def corrupt_body(body: dict[str, Value], image: dict[str, Value], before: dict[s
     ],
 )
 def test_strict_journal_refuses_before_mutation(tmp_path, defect):
-    """Missing or mistyped evidence refuses by journal name before changing any live bytes."""
     root = tmp_path / "facts" / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     raw = corrupt_record(root, defect)
@@ -217,15 +212,12 @@ def test_strict_journal_refuses_before_mutation(tmp_path, defect):
 
 
 def test_new_envelope_fails_the_old_decoder_mapping_guard(tmp_path):
-    """Strict shape proves the old decoder refuses before its permissive child('before') lookup."""
     raw = any_yaml.load_plain(journal.encode(valid_record(tmp_path / "facts" / "entries")).decode())
-    # Old production code raises ReloadRefusedError at this guard, before any mutation.
     assert isinstance(raw, list)
     assert not isinstance(raw, dict)
 
 
 def test_retry_retires_resolved_paths_and_self_heals(tmp_path, monkeypatch):
-    """A partial recovery retires B's value even if B later installs A's after-bytes."""
     root = tmp_path / "facts" / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     first, second = root / "parameter/duration.yml", root / "area/work.yml"
@@ -262,7 +254,6 @@ def test_retry_retires_resolved_paths_and_self_heals(tmp_path, monkeypatch):
 
 
 def test_restored_mode_is_installed_before_replacement(tmp_path, monkeypatch):
-    """A process stop immediately after the swap cannot leave restored bytes with temporary mode."""
     root = tmp_path / "facts" / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     target = root / "parameter/duration.yml"
@@ -290,7 +281,6 @@ def test_restored_mode_is_installed_before_replacement(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("invalid_live", [False, True])
 def test_history_only_rollback_keeps_content_referenced_by_merged_event(tmp_path, monkeypatch, *, invalid_live):
-    """A history-only publication journals; B's surviving event keeps shared retained content."""
     root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     historical: dict[str, Value] = {"kind": "parameter", "id": "old", "area": "work", "value": 417}
@@ -302,7 +292,8 @@ def test_history_only_rollback_keeps_content_referenced_by_merged_event(tmp_path
 
     def merge():
         record = journal.decode(journal.journal_path(root).read_bytes(), journal.journal_path(root))
-        assert not record.mutable and record.planned
+        assert not record.mutable
+        assert record.planned
         any_yaml.replace(root / "history/events/independent.yml", deepcopy(data))
         if invalid_live:
             (root / "parameter/old.yml").write_bytes(b"")
@@ -311,7 +302,8 @@ def test_history_only_rollback_keeps_content_referenced_by_merged_event(tmp_path
     interrupted(root, changes, set(), merge, monkeypatch)
     reopened = load(root)
     if invalid_live:
-        assert reopened.errors and not journal.journal_path(root).exists()
+        assert reopened.errors
+        assert not journal.journal_path(root).exists()
         assert (root / "history/content" / f"{ref}.yml").exists()
         (root / "parameter/old.yml").unlink()
         reopened = load(root)
@@ -323,7 +315,6 @@ def test_history_only_rollback_keeps_content_referenced_by_merged_event(tmp_path
 
 
 def test_changed_envelope_recovers_exact_bytes_and_mode(tmp_path, monkeypatch):
-    """A changed envelope participates in the same after-image rollback as entries."""
     root = tmp_path / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     target = base_path(root)
@@ -340,7 +331,6 @@ def test_changed_envelope_recovers_exact_bytes_and_mode(tmp_path, monkeypatch):
 
 
 def test_before_image_keeps_independent_permissions_and_metadata(tmp_path, monkeypatch):
-    """An independent return to before-bytes keeps its inode, time and changed permissions."""
     root = tmp_path / "facts" / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     target = root / "parameter/duration.yml"
@@ -400,7 +390,6 @@ def merged_answer_fixture(tmp_path, capsys):
     assert run(answer_hold(root, "long", capsys)) == 0
     original = load(root)
     ref = fingerprint(record_data(original.entries["parameter/hold"]))
-    # A base written before cited versions were filed while live: the next write files it, so both sides' writes share that file.
     (root / "history/content" / f"{ref}.yml").unlink()
     copy_base(root, other)
     before = {path.name for path in (other / "history/events").iterdir()}
@@ -465,7 +454,6 @@ def history_fault(patch, root, fault, probe):
 @pytest.mark.parametrize("probe", ["open", "advance", "event-read", "live-read"])
 @pytest.mark.parametrize("recovering", [False, True])
 def test_history_enumeration_failure_preserves_merged_answer(tmp_path, monkeypatch, capsys, caplog, *, fault, probe, recovering):
-    """ogy-d5grl: a failed cleanup read preserves shared content and undo until retry."""
     root, ref, merge = merged_answer_fixture(tmp_path, capsys)
     command = answer_hold(root, "short", capsys)
 
@@ -477,7 +465,7 @@ def test_history_enumeration_failure_preserves_merged_answer(tmp_path, monkeypat
     def merged_verify(path, *args, **kwargs):
         result = verify(path, *args, **kwargs)
         if path == root:
-            with ThreadPoolExecutor(1) as other_loop:  # the merge runs a whole command, which needs a loop of its own
+            with ThreadPoolExecutor(1) as other_loop:
                 other_loop.submit(merge).result()
             failure()
         return result
@@ -494,19 +482,22 @@ def test_history_enumeration_failure_preserves_merged_answer(tmp_path, monkeypat
             output = capsys.readouterr().err
         else:
             patch.setattr(writer, "reload_candidate", merged_verify)
-            assert run(command) == 1  # an untyped failure is logged with its trace id and leaves as exit 1
+            assert run(command) == 1
             (failed,) = [record for record in caplog.records if record.exc_info]
             assert isinstance(failed.exc_info[1], ExceptionGroup)
             output = str(failed.exc_info[1])
     assert (root / "history/content" / f"{ref}.yml").exists()
     pending = journal.journal_path(root)
     assert pending.exists()
-    assert failures and str(failures[0]) in output
+    assert failures
+    assert str(failures[0]) in output
     assert not journal.decode(pending.read_bytes(), pending).mutable
     assert run(["show", "parameter/hold", str(root)]) == 0
     reopened = load(root)
-    assert not reopened.errors and reopened.entries["parameter/hold"].value("value") == 7
-    assert ref in reopened.history.content and not pending.exists()
+    assert not reopened.errors
+    assert reopened.entries["parameter/hold"].value("value") == 7
+    assert ref in reopened.history.content
+    assert not pending.exists()
     batch = tmp_path / "unrelated.yml"
     any_yaml.replace(
         batch,
@@ -521,7 +512,6 @@ def test_history_enumeration_failure_preserves_merged_answer(tmp_path, monkeypat
 @pytest.mark.parametrize("fault", [errno.EIO, errno.EACCES, errno.ENOTDIR])
 @pytest.mark.parametrize("probe", ["journal-read", "journal-stat", "witness-stat", "preflight-stat", "private-cleanup"])
 def test_recovery_inspection_failure_preserves_pending_work(tmp_path, monkeypatch, fault, probe):
-    """ogy-d5grl: journal and inode inspection failures refuse by path, then retry."""
     root = tmp_path / "facts" / "entries"
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     historical: dict[str, Value] = {"kind": "parameter", "id": "old", "area": "work", "value": 417}
@@ -564,7 +554,10 @@ def test_recovery_inspection_failure_preserves_pending_work(tmp_path, monkeypatc
         patch.setattr(Path, operation, unreadable)
         with pytest.raises(journal.ReloadRefusedError) as caught:
             recovery.recover_publication(root)
-    assert failures and str(target) in str(caught.value)
-    assert owned.exists() and pending.exists()
+    assert failures
+    assert str(target) in str(caught.value)
+    assert owned.exists()
+    assert pending.exists()
     assert recovery.recover_publication(root) == ()
-    assert not pending.exists() and not load(root).errors
+    assert not pending.exists()
+    assert not load(root).errors

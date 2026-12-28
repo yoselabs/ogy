@@ -1,5 +1,3 @@
-"""Test repositories ignore host config and ancestor repositories (ogy-ji3o)."""
-
 import ast
 import os
 from pathlib import Path
@@ -21,7 +19,6 @@ def test_repositories_ignore_host_config_and_keep_local_hooks(tmp_path: Path, mo
         f"[commit]\n gpgsign = true\n[init]\n defaultBranch = trunk\n[core]\n hooksPath = {hooks}\n"
         "[user]\n name = Host\n email = host@example.invalid\n"
     )
-    # Replace both config sources before applying the same isolation every test receives.
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(hostile))
     monkeypatch.setenv("GIT_CONFIG_SYSTEM", str(hostile))
     monkeypatch.setenv("GIT_CONFIG_COUNT", "0")
@@ -37,7 +34,6 @@ def test_repositories_ignore_host_config_and_keep_local_hooks(tmp_path: Path, mo
     assert run_git(root, "config", "user.name", ambient=os.environ).strip() == "ogy-test"
     assert run_git(root, "config", "user.email", ambient=os.environ).strip() == "test@ogy.invalid"
     assert os.environ["GIT_CONFIG_NOSYSTEM"] == "1"
-    # No identity or signing flags here: the common environment must suffice.
     run_git(root, "commit", "--allow-empty", "-qm", "empty", ambient=os.environ)
     local = root / ".git/hooks/pre-commit"
     local.parent.mkdir()
@@ -53,7 +49,6 @@ def test_discovery_stops_before_an_ancestor_repository(tmp_path: Path, monkeypat
     ceiling = tmp_path / "sandbox"
     child = ceiling / "outside"
     child.mkdir(parents=True)
-    # A real ancestor repository reproduces the stray /tmp/.git failure without touching /tmp.
     isolate_git(monkeypatch, ceiling)
     with pytest.raises(GitError):
         run_git(child, "rev-parse", "--show-toplevel", ambient=os.environ)

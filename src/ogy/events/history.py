@@ -1,5 +1,3 @@
-"""Retained event accounts and immutable entry content, without effective projection."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
@@ -36,12 +34,10 @@ if TYPE_CHECKING:
     from ogy.events.history_index import HistoryIndex
 
 
-# Memo names whose values follow from the stored records alone, which widening the baseline leaves as they are.
 FROM_RECORDS = frozenset({"read", "view", "set_aside", "freed", "rewritten", "unretained", "index", "closure", "ancestors", "merge"})
 
 
 def live_fingerprint(entry: Record) -> str:
-    """Once per check scope: many events cite a version that only the live entry holds."""
     return per_active_record(entry, ("fingerprint",), lambda: fingerprint(record_data(entry)))
 
 
@@ -53,11 +49,9 @@ class History:
     stored_content: Mapping[str, Record] = field(default_factory=dict)
     baseline: Mapping[str, Record] = field(default_factory=dict, repr=False, compare=False)
     follow: bool = True
-    # Pure functions of the immutable events; a replaced History starts empty.
     memo: dict[object, object] = field(default_factory=dict, init=False, repr=False, compare=False)
 
     def __getstate__(self) -> dict[str, object]:
-        """The memo is derived scratch, not content: copies and serialisations carry the records only."""
         return {name: value for name, value in self.__dict__.items() if name != "memo"}
 
     def __setstate__(self, state: dict[str, object]) -> None:
@@ -80,22 +74,19 @@ class History:
 
     @property
     def set_aside(self) -> frozenset[str]:
-        """The events a resolve set aside: kept in the history, counted by no answer and no creation."""
         found = self.memo.get("set_aside")
         if found is None:
             found = self.memo["set_aside"] = set_aside(self.events)
         return cast("frozenset[str]", found)
 
     def event_references(self, key: str) -> tuple[dict[str, Value], dict[str, Value]]:
-        """The validated before and after address-to-fingerprint maps of one event, parsed once per History."""
         found = self.memo.get(("refs", key))
         if found is None:
             event = self.events[key]
-            found = self.memo[("refs", key)] = (references(event.value("before")), references(event.value("after")))
+            found = self.memo["refs", key] = (references(event.value("before")), references(event.value("after")))
         return cast("tuple[dict[str, Value], dict[str, Value]]", found)
 
     def unretained_references(self) -> tuple[tuple[str, str], ...]:
-        """Distinct (address, fingerprint) pairs the events cite that no stored content holds, built once per History."""
         found = self.memo.get("unretained")
         if found is None:
             pairs = {
@@ -123,11 +114,9 @@ class History:
             )
 
     def __deepcopy__(self, memo: dict[int, object]) -> History:
-        """All mappings and their records are immutable; detached snapshots can share them."""
         return self
 
     def reviewed(self, entries: dict[str, Record]) -> History:
-        """Freeze live references for read-only projections without retaining new files."""
         baseline = dict(self.baseline)
         live_refs: dict[str, str] = {}
         for address, ref in self.unretained_references():
@@ -148,13 +137,11 @@ class History:
         return found
 
     def retained(self, address: str, ref: str) -> Record | None:
-        """The content `ref` names as this History holds it: the same whatever the live entries are."""
         saved = self.content.get(ref) or self.baseline.get(ref)
         return saved if saved is not None and saved.address == address else None
 
     @property
     def self_contained(self) -> bool:
-        """Every state the events cite is retained, so what is computed from them holds for any live entries."""
         found = self.memo.get("self_contained")
         if found is None:
             found = self.memo["self_contained"] = all(self.retained(*pair) is not None for pair in self.unretained_references())
@@ -174,7 +161,6 @@ class History:
         return partial(self.resolve, address, entries=entries)
 
     def unread(self, records: Mapping[str, Record]) -> dict[str, Record]:
-        """Those of `records` that did not pass their reader when this History was decoded."""
         read = cast("frozenset[tuple[str, int]]", self.memo.get("read", frozenset()))
         return {key: record for key, record in records.items() if (key, id(record)) not in read}
 
@@ -185,21 +171,18 @@ class History:
         return cast("HistoryIndex", found)
 
     def closure(self) -> Mapping[str, set[str]]:
-        """Each event with everything that follows it."""
         found = self.memo.get("closure")
         if found is None:
             found = self.memo["closure"] = closure_of(self.index())
         return cast("Mapping[str, set[str]]", found)
 
     def ancestors(self) -> Mapping[str, frozenset[str]]:
-        """Each event with everything it follows: the causal order the merge rules read."""
         found = self.memo.get("ancestors")
         if found is None:
             found = self.memo["ancestors"] = invert(self.closure())
         return cast("Mapping[str, frozenset[str]]", found)
 
     def ledger(self, entries: Mapping[str, Record]) -> Ledger:
-        """Ledgers share one memo: what they work out follows from the events and the versions their fingerprints name."""
         return Ledger(
             self.events,
             self.ancestors(),
@@ -209,16 +192,12 @@ class History:
         )
 
     def held(self, key: str, target: str, seen: Collection[str] | None = None, *, entries: Mapping[str, Record]) -> dict[FieldPath, Value]:
-        """The fields of `target` the option the answer `key` chose holds there. `seen` is what a settlement had seen."""
         patch = record_data(self.reviewed_option(self.events[key], entries)).get("sets")
         if seen is not None and not (isinstance(patch, dict) and target in patch) and self.withdrawn_unseen(target, seen):
-            # A withdrawal the settlement did not see took the rule out of the question; what the answer held then still counts,
-            # or what was written then would no longer add up.
             patch = self.offered_then(self.stored_events[key]).get("sets")
         return leaf_fields(patch[target]) if isinstance(patch, dict) and target in patch else {}
 
     def freed(self) -> frozenset[str]:
-        """What a withdrawal that names its question took out; one pass over the events."""
         found = self.memo.get("freed")
         if found is None:
             found = self.memo["freed"] = withdrawn_with_content(self.stored_events)
@@ -232,7 +211,6 @@ class History:
         )
 
     def offered_then(self, event: Record) -> dict[str, Value]:
-        """The option an answer chose, as its question stood then; nothing where that version is not retained."""
         choice = event.child("choice")
         ref = references(event.value("before")).get(choice.text("decision"))
         question = self.stored_content.get(ref) if isinstance(ref, str) else None
@@ -241,17 +219,15 @@ class History:
         return record_data(bound_option(event, question))
 
     def rewritten(self) -> Mapping[str, str]:
-        """Old fingerprint -> new, of the contents a move or a withdrawal rewrote."""
         found = self.memo.get("rewritten")
         if found is None:
             found = self.memo["rewritten"] = rewritten_content(self.stored_events)
         return cast("Mapping[str, str]", found)
 
     def head(self, target: str, entries: Mapping[str, Record]) -> tuple[tuple[str, ...], Value] | None:
-        """The chain head (or the merged heads) of `target`; raises on a fork."""
         ledger = self.ledger(entries)
         found = with_strays(ledger, target, head(ledger, target, partial(merged_lines, ledger, target)))
-        return None if found is None else (found[0], copy_value(found[1]))  # the ledger memo keeps its own
+        return None if found is None else (found[0], copy_value(found[1]))
 
     def data(self) -> Value:
         return {
@@ -260,13 +236,12 @@ class History:
         }
 
     def reviewed_option(self, event: Record, entries: Mapping[str, Record]) -> Record:
-        """Resolve and bind the selected option from its immutable before-image."""
         found = self.memo.get(("option", id(event)))
         if found is not None:
             return cast("tuple[Record, Record]", found)[1]
         choice = event.child("choice")
         if not choice.has("option"):
-            return Record({})  # a postponement that named no option
+            return Record({})
         decision = choice.text("decision")
         ref = references(event.value("before")).get(decision)
         require(isinstance(ref, str), "answer choice requires its retained decision baseline")
@@ -275,8 +250,7 @@ class History:
         option = bound_option(event, Record(self.resolve(decision, ref, entries)))
         require(option.text("id") == choice.text("option"), "dangling answer choice option")
         if self.retained(decision, ref) is not None:
-            # The event is kept beside its option so that its id is never reused.
-            self.memo[("option", id(event))] = event, option
+            self.memo["option", id(event)] = event, option
         return option
 
 
@@ -299,7 +273,6 @@ def decode_history(files: Mapping[Path, Callable[[], object]], root: Path) -> Hi
         else:
             content[key] = read_content(key, value)
     history = History(events, content)
-    # The record objects that passed their reader; the History holding them keeps those identities from being reused.
     history.memo["read"] = frozenset((key, id(record)) for records in (events, content) for key, record in records.items())
     return history
 
@@ -309,7 +282,7 @@ def validate_history(history: History, entries: dict[str, Record], *, forks: dic
     used = set()
     index = history.index()
     cards: KnownCards = {}
-    raw = replace(history, follow=False)  # what the owner saw and sealed is checked as stored
+    raw = replace(history, follow=False)
     for event_id, event in index.events.items():
         for side in (event.before, event.after):
             identities: dict[str, str] = {}
@@ -361,7 +334,6 @@ def validate_history(history: History, entries: dict[str, Record], *, forks: dic
 
 
 def validate_area_members(event: Record, option: Record, history: History, entries: dict[str, Record]) -> None:
-    """Retained membership may outlive a decision; removal keeps its historical identity."""
     if not event.has("area_members"):
         return
     members = event.child("area_members")

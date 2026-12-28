@@ -1,5 +1,3 @@
-"""Orphaned entries (C4d), pairs that set the same values (C8b) and similar decisions shown on put."""
-
 import json
 
 from ogy.adapters.cli_put import preview_command
