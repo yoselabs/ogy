@@ -4,10 +4,12 @@ import os
 import random
 from collections import Counter
 from shutil import copytree
+lazy from collections.abc import Iterator
+lazy from pathlib import Path
 
 import pytest
 from git_porcelain import run_git
-from tests.conftest import commit, init_repo
+from tests.conftest import commit_files, init_repo
 from tests.events.settling import answer, clash, paths, settle, write
 from tests.events.test_v3_base_evidence import create
 from tests.write.test_v3_mutations import inspected
@@ -20,6 +22,7 @@ from ogy.storage.snapshot import load
 from ogy.storage.storage import read_baseline
 from ogy.write.answers import answer_batch
 from ogy.write.writer import save_batch
+lazy from ogy.storage.snapshot import Snapshot
 
 TERMS = ("term/animal", "term/visitor")
 CARDS = {
@@ -32,7 +35,11 @@ CARDS = {
 }
 
 
-def base(repo):
+def base(repo: Path, repository_templates: Path) -> Path:
+    template = repository_templates / "merge-property"
+    if template.exists():
+        copytree(template, repo, dirs_exist_ok=True)
+        return repo / "entries"
     init_repo(repo)
     root = repo / "entries"
     create(root, {"area/shop": {"area": "shop", "says": "Shop."}})
@@ -45,11 +52,12 @@ def base(repo):
             for name, (target, patch) in CARDS.items()
         },
     )
-    commit(repo, "base")
+    commit_files(repo, "base")
+    copytree(repo, template)
     return root
 
 
-def fields(value, path=()):
+def fields(value: Value, path: tuple[str, ...] = ()) -> Iterator[tuple[tuple[str, ...], str]]:
     if isinstance(value, dict):
         for key, child in value.items():
             yield from fields(child, (*path, key))
@@ -57,8 +65,9 @@ def fields(value, path=()):
         yield path, repr(value)
 
 
-def state(root):
-    return {(address, path): value for address, entry in load(root).entries.items() for path, value in fields(record_data(entry))}
+def state(root: Path, *, snapshot: Snapshot | None = None) -> dict[tuple[str, tuple[str, ...]], str]:
+    snapshot = load(root) if snapshot is None else snapshot
+    return {(address, path): value for address, entry in snapshot.entries.items() for path, value in fields(record_data(entry))}
 
 
 def random_write(rng, root):
@@ -89,8 +98,8 @@ def side(repo, name, rng):
     root = repo / "entries"
     run_git(repo, "checkout", "-q", "-b", name, "main", ambient=os.environ)
     touched, cards, log, held, edited, seen = set(), set(), [], set(), set(), set()
+    before = state(root)
     for _ in range(rng.randint(1, 3)):
-        before = state(root)
         what, card, holds = random_write(rng, root)
         held |= holds
         after = state(root)
@@ -100,13 +109,15 @@ def side(repo, name, rng):
         edited |= changed if what.startswith("edit") else set()
         cards |= {card} - {None}
         log.append(what)
+        before = after
     commit_any(repo, name)
-    return touched, cards, log, state(root), {a.id for a in effective_answers(load(root))}, held, edited, seen
+    snapshot = load(root)
+    return touched, cards, log, state(root, snapshot=snapshot), {a.id for a in effective_answers(snapshot)}, held, edited, seen
 
 
 def commit_any(repo, name):
     if run_git(repo, "status", "--porcelain", ambient=os.environ).strip():
-        commit(repo, name)
+        commit_files(repo, name)
 
 
 def counted(snapshot) -> set[str]:
@@ -131,9 +142,9 @@ def seeds(variable: str, count: int, pinned: tuple[int, ...]):
 
 
 @pytest.mark.parametrize("seed", seeds("OGY_MERGE_SEEDS", 50, PAIR_PINNED))
-def test_two_random_branches_never_lose_a_change_silently(tmp_path, seed, capsys):
+def test_two_random_branches_never_lose_a_change_silently(tmp_path, seed, capsys, repository_templates: Path):
     rng = random.Random(seed)  # noqa: S311
-    root = base(tmp_path)
+    root = base(tmp_path, repository_templates)
     alice = side(tmp_path, "alice", rng)
     bob = side(tmp_path, "bob", rng)
     story = f"seed {seed}: alice {alice[2]} bob {bob[2]}"
@@ -234,7 +245,7 @@ def changed_fields(snapshot) -> dict[str, dict]:
 def nothing_lost(root, story):
     snapshot = load(root)
     events, ancestors = snapshot.history.events, snapshot.history.ancestors()
-    changes, now = changed_fields(snapshot), state(root)
+    changes, now = changed_fields(snapshot), state(root, snapshot=snapshot)
     named = [
         (name, choice.text("target"), tuple(choice.strings("field")))
         for event in events.values()
@@ -270,11 +281,11 @@ def joined(repo, names, target: str, take_side: str, story: str):
 
 
 @pytest.mark.parametrize("seed", seeds("OGY_SETTLEMENT_SEEDS", 20, GRAPH_PINNED))
-def test_a_random_merge_graph_with_settlements_on_the_way_stays_sound(tmp_path, seed, capsys):
+def test_a_random_merge_graph_with_settlements_on_the_way_stays_sound(tmp_path, seed, capsys, repository_templates: Path):
     rng = random.Random(seed)  # noqa: S311
     repo = tmp_path / "repo"
     repo.mkdir()
-    root = base(repo)
+    root = base(repo, repository_templates)
     names = ["alice", "bob", "carol", "dave"][: rng.randint(3, 4)]
     written = set(state(root).items())
     logs = []
@@ -291,7 +302,7 @@ def test_a_random_merge_graph_with_settlements_on_the_way_stays_sound(tmp_path, 
         merge_taking(repo, other, take_side)
         snapshot = load(root)
         assert not snapshot.errors, f"{story}: unloadable: {snapshot.errors}"
-        found = clash(root)
+        found = clash(root, snapshot=snapshot)
         red, open_now = bool(run(["check", str(root)])), bool(load(root).forks)
         assert red == open_now, f"{story}: check {'red' if red else 'green'} with {load(root).forks}"
         capsys.readouterr()
@@ -299,13 +310,18 @@ def test_a_random_merge_graph_with_settlements_on_the_way_stays_sound(tmp_path, 
             picks = rng.choice(paths(found))
             story += f"; resolve {picks}"
             resolve(root, picks, story)
-        if not load(root).forks and rng.random() < 0.4:
+        before_write = load(root)
+        if not before_write.forks and rng.random() < 0.4:
             story += f"; {random_write(rng, root)[0]}"
-        written |= set(state(root).items()) if not load(root).forks else set()
+            after_write = load(root)
+        else:
+            after_write = before_write
+        written |= set(state(root, snapshot=after_write).items()) if not after_write.forks else set()
         commit_any(repo, into)
     order = rng.sample(names, len(names))
     joined(repo, order, "one", "ours", story)
-    found, reading = clash(root), offered(clash(root))
+    found = clash(root)
+    reading = offered(found)
     picks = rng.choice(paths(found))
     story += f"; all merged {order}; resolve {picks}"
     if found.choices or run(["check", str(root)]):
@@ -341,19 +357,29 @@ MOVES = {
 }
 
 
-@pytest.mark.parametrize("seed", seeds("OGY_REMOVAL_SEEDS", 30, (32, 40, 78, 84, 93, 103)))
-def test_a_removal_settled_before_a_third_branch_arrives_loses_nothing(tmp_path, seed, capsys):
-    rng = random.Random(seed)  # noqa: S311
-    repo = tmp_path / "repo"
-    repo.mkdir()
+def removal_base(repo: Path, repository_templates: Path, *, edited: bool) -> Path:
+    template = repository_templates / ("removal-edited" if edited else "removal-original")
+    if template.exists():
+        copytree(template, repo, dirs_exist_ok=True)
+        return repo / "entries"
     init_repo(repo)
     root = repo / "entries"
     create(root, {"area/shop": {"area": "shop", "says": "Shop."}})
     create(root, {"term/hold": {"area": "shop", "says": "A hold.", "facts": {"age": {"says": "Age."}, "until": {"says": "A."}}}})
     create(root, {"decision/word": {"area": "shop", "says": "Which word?", "options": OPTIONS}})
-    if seed % 2:
+    if edited:
         write(root, "term/hold", {"says": "The hold."})
-    commit(repo, "base")
+    commit_files(repo, "base")
+    copytree(repo, template)
+    return root
+
+
+@pytest.mark.parametrize("seed", seeds("OGY_REMOVAL_SEEDS", 30, (32, 40, 78, 84, 93, 103)))
+def test_a_removal_settled_before_a_third_branch_arrives_loses_nothing(tmp_path, seed, capsys, repository_templates: Path):
+    rng = random.Random(seed)  # noqa: S311
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    root = removal_base(repo, repository_templates, edited=bool(seed % 2))
     chosen = [rng.choice(["drop part", "drop option"]), rng.choice(list(MOVES)), rng.choice(list(MOVES))]
     for name, move in zip(("alice", "bob", "carol"), chosen, strict=True):
         run_git(repo, "checkout", "-q", "-b", name, "main", ambient=os.environ)

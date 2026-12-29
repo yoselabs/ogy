@@ -7,10 +7,11 @@ from typing import TYPE_CHECKING
 
 import pytest
 from git_porcelain import GitError, run_git
-from tests.conftest import commit
+from tests.conftest import commit, commit_files
 from tests.events.settling import answer, answered, branch, clash, described, picked, write
 from tests.events.test_v3_base_evidence import create
 from tests.events.test_v3_resolve_cases import CARDS, HOLD, TERM, card, option, patch, says, shop
+from tests.repository_images import PreparedRepositories
 from tests.write.test_v3_mutations import inspected
 
 from ogy.adapters.cli import run
@@ -24,6 +25,7 @@ if TYPE_CHECKING:
 CEILING = "parameter/ceiling"
 AS_WRITTEN = ["-c", "user.name=t", "-c", "user.email=t@t"]
 __all__ = ["shop"]
+SETUPS = PreparedRepositories()
 
 
 def git(repo, *args: str) -> str:
@@ -53,15 +55,16 @@ def unmerged(repo) -> list[str]:
 
 
 def resolve(repo, wants: dict, capsys) -> str:
-    return choose(repo, picked(clash(repo / "entries"), wants), capsys)
+    found = clash(repo / "entries")
+    return choose(repo, picked(found, wants), capsys, seen=found.fingerprint)
 
 
-def choose(repo, picks: dict[str, str], capsys) -> str:
+def choose(repo, picks: dict[str, str], capsys, *, seen: str | None = None) -> str:
     root = repo / "entries"
-    found = clash(root)
+    seen = clash(root).fingerprint if seen is None else seen
     choices = [{"choice": name, "option": chosen, "said": "As said."} for name, chosen in picks.items()]
     file = repo / "choices.json"
-    file.write_text(json.dumps({"seen": found.fingerprint, "by": "owner", "where": "test", "choices": choices}))
+    file.write_text(json.dumps({"seen": seen, "by": "owner", "where": "test", "choices": choices}))
     capsys.readouterr()
     code = run(["resolve", str(root), "--file", str(file), "--repo", str(repo)])
     said = str(capsys.readouterr().out)
@@ -82,12 +85,15 @@ def data(root, address: str):
 
 
 @pytest.fixture
-def refunds(shop):
-    root = shop / "entries"
-    create(root, {CEILING: {"area": "shop", "says": "Refund limit.", "value": 50, "unit": "usd"}})
-    create(root, {"decision/refund": card(option("low", {CEILING: {"value": 20}}), option("high", {CEILING: {"value": 90}}))})
-    write(root, CEILING, {"unit": "eur"})
-    commit(shop, "refunds")
+def refunds(shop: Path) -> Path:
+    def build() -> None:
+        root = shop / "entries"
+        create(root, {CEILING: {"area": "shop", "says": "Refund limit.", "value": 50, "unit": "usd"}})
+        create(root, {"decision/refund": card(option("low", {CEILING: {"value": 20}}), option("high", {CEILING: {"value": 90}}))})
+        write(root, CEILING, {"unit": "eur"})
+        commit_files(shop, "refunds")
+
+    SETUPS.apply(shop, ("refunds",), build)
     return shop
 
 
@@ -438,13 +444,16 @@ def test_an_unmerged_history_file_is_named_as_unmerged(shop, capsys):
     assert said_by(["check", str(root)], capsys)[0] == 0
 
 
-def limit_card(shop):
-    made_by = {
-        name: {"parameter/cap": {"area": "shop", "says": f"Most holds in a {name}.", "value": count, "unit": "holds"}}
-        for name, count in (("day", 20), ("week", 90))
-    }
-    create(shop / "entries", {"decision/limit": card(option("day", made_by["day"]), option("week", made_by["week"]))})
-    commit(shop, "limit")
+def limit_card(shop: Path) -> None:
+    def build() -> None:
+        made_by = {
+            name: {"parameter/cap": {"area": "shop", "says": f"Most holds in a {name}.", "value": count, "unit": "holds"}}
+            for name, count in (("day", 20), ("week", 90))
+        }
+        create(shop / "entries", {"decision/limit": card(option("day", made_by["day"]), option("week", made_by["week"]))})
+        commit_files(shop, "limit")
+
+    SETUPS.apply(shop, ("limit-card",), build)
 
 
 @pytest.mark.parametrize("picked_option", ["a", "b", "c"])
@@ -493,14 +502,30 @@ ASKS = {"Anna": "From what amount is a deposit taken?", "Bob": "Which animals ne
 
 
 def rewritten_apart(repo: Path, people: tuple[str, str], fields: dict[str, dict[str, object]], *command: str) -> Path:
-    for person, start in zip(people, ("main", "main"), strict=True):
-        git(repo, "checkout", "-q", "-b", person.lower(), start)
-        patch(fields[person], DEPOSIT)(repo / "entries")
-        git(repo, "add", "-A")
-        git(repo, "commit", "-qm", person, f"--author={person} <{person.lower()}@example.com>")
+    def build() -> None:
+        for person, start in zip(people, ("main", "main"), strict=True):
+            git(repo, "checkout", "-q", "-b", person.lower(), start)
+            patch(fields[person], DEPOSIT)(repo / "entries")
+            git(repo, "add", "-A")
+            git(repo, "commit", "-qm", person, f"--author={person} <{person.lower()}@example.com>")
+
+    SETUPS.apply(repo, ("wordings", *people, json.dumps(fields)), build)
     git(repo, "checkout", "-q", people[0].lower())
     stopped(repo, *(command or ("merge", "--no-edit", "-q", people[1].lower())))
     return repo / "entries"
+
+
+def earlier_wording(repo: Path, earlier: str) -> None:
+    if earlier == "unanswered":
+        return
+
+    def build() -> None:
+        answer(repo / "entries", "deposit", "yes")
+        if earlier == "answered-then-reworded":
+            write(repo / "entries", DEPOSIT, {"says": "Which way, then?"})
+        commit_files(repo, earlier)
+
+    SETUPS.apply(repo, ("earlier-wording", earlier), build)
 
 
 @pytest.mark.parametrize("command", [(), ("rebase", "-q"), ("cherry-pick",)], ids=["merge", "rebase", "cherry-pick"])
@@ -509,11 +534,7 @@ def rewritten_apart(repo: Path, people: tuple[str, str], fields: dict[str, dict[
 def test_two_wordings_of_a_question_are_asked_with_who_wrote_each(
     shop: Path, people: tuple[str, str], command: tuple[str, ...], earlier: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    if earlier != "unanswered":
-        answer(shop / "entries", "deposit", "yes")
-        if earlier == "answered-then-reworded":
-            write(shop / "entries", DEPOSIT, {"says": "Which way, then?"})
-        commit(shop, earlier)
+    earlier_wording(shop, earlier)
     operation = (*command, people[1].lower()) if command else ()
     root = rewritten_apart(shop, people, {name: {"says": text} for name, text in ASKS.items()}, *operation)
     held = (root / f"{DEPOSIT}.yml").read_text()
