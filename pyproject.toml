@@ -20,6 +20,7 @@ dependencies = [
     "pydantic>=2.7,<3",
     "verb-cli>=0.10,<1",
     "verbs>=0.7,<1",
+    "any-document-store",
 ]
 
 [project.scripts]
@@ -69,6 +70,7 @@ content-digest = { git = "https://github.com/yoselabs/shelf", subdirectory = "py
 py-symbols = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/py-symbols", tag = "blueprint-v0.51.0" }
 sqlite-sidecar = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/sqlite-sidecar", tag = "blueprint-v0.51.0" }
 yaml-merge = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/yaml-merge", tag = "blueprint-v0.51.0" }
+any-document-store = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/any-document-store", tag = "blueprint-v0.51.0" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ogy"]

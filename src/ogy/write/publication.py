@@ -5,6 +5,10 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 lazy from pathlib import Path
 
+from any_document_store import CreateOnlyError, Delete, Document, Put, Store
+from any_document_store.file_journal import ReloadRefusedError
+from any_document_store.file_store import FilesStore
+from any_document_store.publication_recovery import TemporaryDirectories, before_image, inspect_link, inspect_path
 from atomic_io import atomic_replace_bytes, atomic_write_bytes
 from content_digest import digest_bytes
 
@@ -15,15 +19,11 @@ from ogy.entries.model import Value, literal_data, record_data, same_literal
 from ogy.entries.rules import Rule
 from ogy.entries.values import is_known
 from ogy.events.history import validate_history
-from ogy.storage.document_store import CreateOnlyError, Delete, Document, Put, Store
 from ogy.storage.documents import document_bytes
 from ogy.storage.history_write import history_documents
 from ogy.storage.part_ids import identity_registry, normalize_allocations
 from ogy.storage.path_inspection import refuse_legacy
 from ogy.storage.publication_recovery import settings_for, validate_destinations
-from ogy.storage.records.file_journal import ReloadRefusedError
-from ogy.storage.records.file_store import FilesStore
-from ogy.storage.records.publication_recovery import TemporaryDirectories, before_image, inspect_link, inspect_path
 from ogy.storage.snapshot import Snapshot, base_path, entry_path, load_locked
 from ogy.storage.sources import working_paths
 from ogy.storage.storage_lock import lock_path, working_root
@@ -34,7 +34,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
     from typing import TypeGuard
 
-    from ogy.storage.document_store import Plain
+    from any_document_store import Plain
 
 
 def document_value(value: Value) -> TypeGuard[Plain]:

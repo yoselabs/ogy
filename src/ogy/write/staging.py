@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 from typing import TYPE_CHECKING
 
+from any_document_store.file_journal import ReloadRefusedError
 from git_porcelain import GitError, RealRepo
 
 from ogy.storage.git_reader import (
@@ -14,7 +15,6 @@ from ogy.storage.git_reader import (
     unstaged_paths,
 )
 from ogy.storage.path_inspection import inspect_path
-from ogy.storage.records.file_journal import ReloadRefusedError
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

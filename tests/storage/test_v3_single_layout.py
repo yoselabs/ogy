@@ -4,6 +4,7 @@ from multiprocessing import get_context
 from pathlib import Path
 
 import pytest
+from any_document_store import publication as file_publication
 from tests.conftest import init_repo
 from tests.events.test_v3_history import event
 from tests.mcp_calls import refused
@@ -13,7 +14,6 @@ from tests.write.test_v3_writer import contents
 from ogy.adapters.cli import run
 from ogy.adapters.mcp_server import build_v3
 from ogy.review.inspections import fingerprint
-from ogy.storage.records import publication as file_publication
 from ogy.storage.snapshot import load
 from ogy.storage.storage import read_baseline
 from ogy.storage.storage_lock import established_lock_path, lock_path, working_root

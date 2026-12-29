@@ -4,10 +4,8 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 import any_yaml
+from any_document_store import Document, FormatError, document_store
 from content_digest import digest, digest_bytes
-
-from ogy.storage import document_store
-from ogy.storage.document_store import Document, FormatError
 
 PARSERS = ("ruamel.yaml",)
 

@@ -43,6 +43,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "any-document-store"
+version = "0.1.0"
+source = { git = "https://github.com/yoselabs/shelf?subdirectory=python%2Fany-document-store&tag=blueprint-v0.51.0#daae531a5d6b166e3a1a156e33598ee60f358b7e" }
+dependencies = [
+    { name = "any-yaml" },
+    { name = "atomic-io" },
+    { name = "content-digest" },
+]
+
+[[package]]
 name = "any-knowledge"
 version = "0.7.0"
 source = { git = "https://github.com/yoselabs/shelf?subdirectory=python%2Fany-knowledge&tag=blueprint-v0.51.0#daae531a5d6b166e3a1a156e33598ee60f358b7e" }
@@ -1081,6 +1091,7 @@ version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "a2effect" },
+    { name = "any-document-store" },
     { name = "any-yaml" },
     { name = "atomic-io" },
     { name = "content-digest" },
@@ -1119,6 +1130,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "a2effect", git = "https://github.com/yoselabs/shelf?subdirectory=python%2Fa2effect&tag=blueprint-v0.51.0" },
+    { name = "any-document-store", git = "https://github.com/yoselabs/shelf?subdirectory=python%2Fany-document-store&tag=blueprint-v0.51.0" },
     { name = "any-yaml", git = "https://github.com/yoselabs/shelf?subdirectory=python%2Fany-yaml&tag=blueprint-v0.51.0" },
     { name = "atomic-io", git = "https://github.com/yoselabs/shelf?subdirectory=python%2Fatomic-io&tag=blueprint-v0.51.0" },
     { name = "content-digest", git = "https://github.com/yoselabs/shelf?subdirectory=python%2Fcontent-digest&tag=blueprint-v0.51.0" },

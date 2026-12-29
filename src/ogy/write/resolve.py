@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import TYPE_CHECKING, cast
 
+from any_document_store.file_journal import ReloadRefusedError
+
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Record, literal_data, record_data, same_literal
 from ogy.entries.values import is_missing
@@ -14,7 +16,6 @@ from ogy.review.base_projection import require_current_bases
 from ogy.storage.git_reader import configured_user_name
 from ogy.storage.history_write import cited_by, history_documents
 from ogy.storage.path_inspection import inspect_path
-from ogy.storage.records.file_journal import ReloadRefusedError
 from ogy.storage.snapshot import Snapshot, entry_path, load_locked, working_copy_root
 from ogy.storage.storage_lock import BusyError, acquire
 from ogy.storage.unmerged import unmerged_in

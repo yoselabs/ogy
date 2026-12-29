@@ -8,6 +8,7 @@ from uuid import UUID
 
 import any_yaml
 import pytest
+from any_document_store import publication_recovery as file_recovery
 from tests.snapshot_templates import bootstrap
 from tests.write.test_v3_writer import contents, edit
 
@@ -19,7 +20,6 @@ from ogy.events.history_events import new_event, seal_answer
 from ogy.review.inspections import fingerprint
 from ogy.review.review_cards import review_cards
 from ogy.review.review_display import build_receipt
-from ogy.storage.records import publication_recovery as file_recovery
 from ogy.storage.snapshot import Snapshot, load
 from ogy.storage.storage import read_baseline
 from ogy.write import publication, writer

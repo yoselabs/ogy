@@ -10,6 +10,9 @@ from types import SimpleNamespace
 
 import any_yaml
 import pytest
+from any_document_store import publication as file_publication
+from any_document_store import publication_recovery as file_recovery
+from any_document_store.file_journal import UndoImage, UndoRecord
 from content_digest import digest_bytes
 from tests.write.test_v3_writer import creates, edit
 
@@ -17,9 +20,6 @@ from ogy.adapters.cli import run
 from ogy.review.inspections import fingerprint
 from ogy.storage import publication_recovery, snapshot, storage_lock
 from ogy.storage.publication_journal import journal_path, retain_undo
-from ogy.storage.records import publication as file_publication
-from ogy.storage.records import publication_recovery as file_recovery
-from ogy.storage.records.file_journal import UndoImage, UndoRecord
 from ogy.storage.snapshot import load
 from ogy.storage.storage import read_baseline
 from ogy.storage.storage_lock import lock_path

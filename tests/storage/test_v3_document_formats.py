@@ -4,9 +4,9 @@ import pwd
 from pathlib import Path
 
 import pytest
+from any_document_store import DocumentStore, FormatError, NoMemo, Read, Unreadable, identical
 
 from ogy.storage.base_reading import cache_home
-from ogy.storage.document_store import Document, DocumentStore, FormatError, NoMemo, Read, Unreadable, identical, recalled, remembered
 from ogy.storage.yaml_format import YAML
 
 SOURCE = Path(__file__).parents[2] / "src" / "ogy"
@@ -41,52 +41,28 @@ class Kept(dict):
 def test_a_changed_byte_or_stamp_is_another_key_and_a_refusal_is_not_remembered(monkeypatch):
     memo = Kept()
     files = {"entries/a.yml": b"a: 1\n", "entries/b.yml": b"a: [\n", "entries/c.yml": b"\xff", "note.md": b"a: 1\n"}
-    stored = DocumentStore(Read(files), YAML, memo).read().documents
+    stored = DocumentStore(Read(files), YAML, memo, verify=False).read().documents
     assert list(stored) == ["entries/a.yml", "entries/b.yml", "entries/c.yml"]
     assert len(memo) == 1
     for name in ("entries/b.yml", "entries/c.yml"):
         assert isinstance(stored[name].content, Unreadable)
         with pytest.raises(ValueError):
             stored[name].value()
-    DocumentStore(Read({"entries/a.yml": b"a: 1 \n"}), YAML, memo).read()
+    DocumentStore(Read({"entries/a.yml": b"a: 1 \n"}), YAML, memo, verify=False).read()
     assert len(memo) == 2
     monkeypatch.setitem(YAML.__dict__, "stamp", "another")
-    DocumentStore(Read(files), YAML, memo).read()
+    DocumentStore(Read(files), YAML, memo, verify=False).read()
     assert len(memo) == 3
 
 
 def test_a_document_is_the_same_decoded_recalled_and_never_remembered():
     data = b"z: 1\na: [true, 1.5, -0.0, null]\n"
-    plain = DocumentStore(Read({"a.yml": data}), YAML, NoMemo()).read().documents["a.yml"]
+    plain = DocumentStore(Read({"a.yml": data}), YAML, NoMemo(), verify=False).read().documents["a.yml"]
     memo = Kept()
     for _ in range(2):
         again = DocumentStore(Read({"a.yml": data}), YAML, memo, verify=True).read().documents["a.yml"]
         assert again.digest == plain.digest
         assert identical(again.value(), plain.value())
-
-
-def shared() -> list:
-    item = [1]
-    return [item, item]
-
-
-@pytest.mark.parametrize("value", [float("nan"), float("inf"), {1: "one"}, (1,), shared(), "\ud800", "\ud83d\ude00"])
-def test_what_would_not_read_back_the_same_is_not_remembered(value):
-    assert remembered(Document(value)) is None
-
-
-@pytest.mark.parametrize("value", [True, 1, 1.0, -0.0, {"b": 1, "a": "\u00e9"}, [None, ""]])
-def test_what_reads_back_the_same_is_remembered(value):
-    text = remembered(Document(value))
-    assert text is not None
-    found = recalled(text)
-    assert found is not None
-    assert identical(found.value, value)
-
-
-@pytest.mark.parametrize(("one", "other"), [(True, 1), (1, 1.0), (0.0, -0.0), ({"a": 1, "b": 2}, {"b": 2, "a": 1})])
-def test_identical_tells_apart_what_equality_does_not(one, other):
-    assert not identical(one, other)
 
 
 def names(path: Path) -> set[str]:

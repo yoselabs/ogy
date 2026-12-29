@@ -3,13 +3,13 @@ from pathlib import Path
 from shutil import copytree
 
 import pytest
+from any_document_store.file_journal import UndoImage, UndoRecord
 from tests.conftest import commit
 from tests.storage.test_v3_git_reader import blob_batches
 from tests.write.test_v3_publication_layout import area_batch
 
 from ogy.adapters.cli import run
 from ogy.storage.publication_journal import retain_undo
-from ogy.storage.records.file_journal import UndoImage, UndoRecord
 from ogy.storage.snapshot import load
 
 

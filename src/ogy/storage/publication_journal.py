@@ -2,14 +2,15 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ogy.storage.records import file_journal
+from any_document_store import file_journal
+
 from ogy.storage.storage_lock import lock_path
 from ogy.storage.yaml_format import YAML
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from ogy.storage.records.file_journal import UndoRecord
+    from any_document_store.file_journal import UndoRecord
 
 
 def journal_path(root: Path) -> Path:
