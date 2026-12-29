@@ -49,26 +49,26 @@ dev = [
 ]
 
 [tool.uv.sources]
-child-env = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/child-env", tag = "blueprint-v0.47.0" }
-static-page-check = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/static-page-check", tag = "blueprint-v0.47.0" }
-any-knowledge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-knowledge", tag = "blueprint-v0.47.0" }
-blueprint = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/blueprint", tag = "blueprint-v0.47.0" }
-gate-runner-python = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner-python", tag = "blueprint-v0.47.0" }
-stream-proc = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/stream-proc", tag = "blueprint-v0.47.0" }
-any-lease = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-lease", tag = "blueprint-v0.47.0" }
-gate-runner = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner", tag = "blueprint-v0.47.0" }
-test-reach = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/test-reach", tag = "blueprint-v0.47.0" }
-atomic-io = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/atomic-io", tag = "blueprint-v0.47.0" }
-process-lock = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/process-lock", tag = "blueprint-v0.47.0" }
-git-porcelain = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/git-porcelain", tag = "blueprint-v0.47.0" }
-any-yaml = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-yaml", tag = "blueprint-v0.47.0" }
-a2effect = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/a2effect", tag = "blueprint-v0.47.0" }
-verb-cli = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/verb-cli", tag = "blueprint-v0.47.0" }
-verbs = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/verbs", tag = "blueprint-v0.47.0" }
-content-digest = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/content-digest", tag = "blueprint-v0.47.0" }
-py-symbols = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/py-symbols", tag = "blueprint-v0.47.0" }
-sqlite-sidecar = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/sqlite-sidecar", tag = "blueprint-v0.47.0" }
-yaml-merge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/yaml-merge", tag = "blueprint-v0.47.0" }
+child-env = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/child-env", tag = "blueprint-v0.48.0" }
+static-page-check = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/static-page-check", tag = "blueprint-v0.48.0" }
+any-knowledge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-knowledge", tag = "blueprint-v0.48.0" }
+blueprint = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/blueprint", tag = "blueprint-v0.48.0" }
+gate-runner-python = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner-python", tag = "blueprint-v0.48.0" }
+stream-proc = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/stream-proc", tag = "blueprint-v0.48.0" }
+any-lease = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-lease", tag = "blueprint-v0.48.0" }
+gate-runner = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/gate-runner", tag = "blueprint-v0.48.0" }
+test-reach = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/test-reach", tag = "blueprint-v0.48.0" }
+atomic-io = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/atomic-io", tag = "blueprint-v0.48.0" }
+process-lock = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/process-lock", tag = "blueprint-v0.48.0" }
+git-porcelain = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/git-porcelain", tag = "blueprint-v0.48.0" }
+any-yaml = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/any-yaml", tag = "blueprint-v0.48.0" }
+a2effect = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/a2effect", tag = "blueprint-v0.48.0" }
+verb-cli = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/verb-cli", tag = "blueprint-v0.48.0" }
+verbs = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/verbs", tag = "blueprint-v0.48.0" }
+content-digest = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/content-digest", tag = "blueprint-v0.48.0" }
+py-symbols = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/py-symbols", tag = "blueprint-v0.48.0" }
+sqlite-sidecar = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/sqlite-sidecar", tag = "blueprint-v0.48.0" }
+yaml-merge = { git = "https://github.com/yoselabs/shelf", subdirectory = "packages/yaml-merge", tag = "blueprint-v0.48.0" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ogy"]
@@ -90,7 +90,7 @@ pytest-args = ["--dist", "worksteal"]
 testpaths = ["tests"]
 pythonpath = ["."]  # scripts/ (the repository's own tools) is imported by its tests
 # the fixtures are other products, with tests of their own that only their proofs name
-norecursedirs = [".*", "*.egg", "build", "dist", "venv", "fixtures"]
+norecursedirs = [".*", "*.egg", "build", "dist", "venv", "tests/fixtures", "evals/**/fixtures"]
 addopts = "--import-mode=importlib -p no:cacheprovider --strict-markers"
 timeout = 900  # a hung test must not hang the gate
 # a run keeps no temporary folders (only a failed test keeps its own): /tmp is a RAM disk with a fixed inode count that every lane shares (ogy-oeuvl)
@@ -169,7 +169,7 @@ output-format = "concise"
 
 [tool.deptry]
 known_first_party = ["ogy"]
-extend_exclude = ["skills/_fixtures"]
+extend_exclude = ["evals/skills/fixtures"]
 
 [tool.deptry.per_rule_ignores]
 # HTTP adapters use FastMCP's supplied server stack; no additional distributions are needed.
@@ -188,7 +188,7 @@ DEP003 = ["starlette", "uvicorn"]
 # src/ogy/web/static is the committed build of ui/ (bundled third-party code included), not authored content.
 #
 # docs/thoughts and docs/research are raw evidence (quoted owner words, tool output, notes written in passing), kept as written.
-skip = "*/runs/*,*/web/static/*,ui/node_modules,./ui/node_modules,ui/pnpm-lock.yaml,./ui/pnpm-lock.yaml,ui/tests/fixtures/*,./ui/tests/fixtures/*,uv.lock,.venv,.git,*.pyc,.ruff_cache,.pytest_cache,docs/thoughts/*,docs/research/*,./docs/thoughts/*,./docs/research/*,skills/_fixtures/*"
+skip = "*/runs/*,*/web/static/*,ui/node_modules,./ui/node_modules,ui/pnpm-lock.yaml,./ui/pnpm-lock.yaml,ui/tests/fixtures/*,./ui/tests/fixtures/*,uv.lock,.venv,.git,*.pyc,.ruff_cache,.pytest_cache,docs/thoughts/*,docs/research/*,./docs/thoughts/*,./docs/research/*"
 # doctrine/glossary coinages the dictionary flags but we mean on purpose; `neded` is the owner's spelling, quoted in a decision's context.
 ignore-words-list = "neded,mis,createable,wins,ontology,noqa,crate,ba,te,alls,errorprone,haa,statics,uptodate,ines,strat,aci"
 # A glob's case class (`[Ll]ibrary/` in a .gitignore) is not a word.

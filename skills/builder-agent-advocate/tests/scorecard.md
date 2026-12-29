@@ -24,7 +24,7 @@ Runs on 2026-12-11. Model: **Codex gpt-6.1-sol, medium effort** (`codex exec`, w
 
 ## Round 2026-12-15 (ogy-ibtv, ogy-5q49)
 
-Model: Sonnet (fresh Claude subagents), text in `skills/builder-agent-advocate/`, fixtures `skills/_fixtures/loyalty/` and the A2 sibling. Graded strictly against `cases.md` by a separate Sonnet grader. **6 pass of 10** (BA-02, 03, 05, 06, 09, 10); BA-01, 04, 07, 08 fail.
+Model: Sonnet (fresh Claude subagents), text in `skills/builder-agent-advocate/`, fixtures `evals/skills/fixtures/loyalty/` and the A2 sibling. Graded strictly against `cases.md` by a separate Sonnet grader. **6 pass of 10** (BA-02, 03, 05, 06, 09, 10); BA-01, 04, 07, 08 fail.
 
 | case | result |
 |---|---|
@@ -72,7 +72,7 @@ Gaps the runs named, fixed after them (not rerun on a model): a doc read had no 
 
 ## Rerun 2026-12-16, fourth (ogy-bswgy, ogy-u6u8q, ogy-gxi9a)
 
-Two blind Sonnet coders, skill copy without `tests/`, the Codebook section, the neutral part list (`skills/_fixtures/loyalty-inventory.md`) and `t1.log`-`t6.log`. One run each.
+Two blind Sonnet coders, skill copy without `tests/`, the Codebook section, the neutral part list (`evals/skills/fixtures/loyalty-inventory.md`) and `t1.log`-`t6.log`. One run each.
 
 | case | result |
 |---|---|

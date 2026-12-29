@@ -18,5 +18,5 @@ def test_no_two_files_under_skills_have_the_same_bytes():
             twins.append(f"{path.relative_to(SKILLS)} repeats {seen[key].relative_to(SKILLS)}")
         else:
             seen[key] = path
-    assert len(seen) > 50, "the walk found too few files to mean anything"
+    assert len(seen) > 30, "the walk found too few files to mean anything"
     assert twins == [], "one version of everything: keep one copy and point the others at it:\n" + "\n".join(twins)

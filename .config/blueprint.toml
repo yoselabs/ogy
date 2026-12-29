@@ -38,7 +38,7 @@ path = "evals/naming/v2"
 stack = "shell"
 
 [[module]]
-path = "skills/_fixtures/loyalty"
+path = "evals/skills/fixtures/loyalty"
 stack = "shell"
 
 [[module]]
