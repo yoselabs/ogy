@@ -45,7 +45,11 @@
       "Bash(bd list:*)",
       "Bash(bd show:*)",
       "Bash(bd ready:*)",
-      "Bash(just --list:*)"
+      "Bash(just --list:*)",
+      "Bash(just check)",
+      "Bash(uv run just check)",
+      "Bash(just test *)",
+      "Bash(uv run just test *)"
     ]
   },
   "env": {
