@@ -1,6 +1,6 @@
 # What `blueprint apply` wrote: path, sha256, row, version. Derived: never edit; commit it.
 [files]
-".claude/settings.json" = { sha256 = "829684059641e3a90a54ec815810bf52e32a4471a224bd3ddf20ed343e73af7a", row = "agents.read-only-allowlist", version = "0.44.5", write = "merged" }
+".claude/settings.json" = { sha256 = "1827c785724a31118a4741c84d113101922480be7b922cb4a46c3fa223633fbf", row = "agents.gate-allowlist", version = "0.50.0", write = "merged" }
 ".config/blueprint.toml" = { sha256 = "8efcb226fa2d691ce869e124541bdd3cdd6afa5ffe2bb981696147701b205eee", row = "stack.removed-config-keys", version = "0.44.5", write = "merged" }
 ".config/blueprint/base.just" = { sha256 = "0967f39a6f3b373a40bfc048459e3d332994a1dd45adf75c11ef167babbc24c5", row = "upgrade.shelf-pins", version = "0.49.0", write = "merged" }
 ".config/blueprint/pyrefly.base.toml" = { sha256 = "058e5573905667bc91d0988f35e6f156473b59e7dc39dbb1202124ce32a4eaea", row = "upgrade.shelf-pins", version = "0.47.0", write = "created" }
@@ -10,6 +10,7 @@
 ".config/blueprint/step-inputs.toml" = { sha256 = "7c55d8843b4137f4ac9dd524009f269361e670cf2ad26eade71956862fad4049", row = "upgrade.shelf-pins", version = "0.49.0", write = "merged" }
 ".config/blueprint/workspace-init" = { sha256 = "f4bc947facbb21e430e05e8c655eebdb002f9a5dfa53b39cbdf5f0f6c31bbf0b", row = "upgrade.shelf-pins", version = "0.47.0", write = "created" }
 ".config/pre-commit-config.yaml" = { sha256 = "236917d7398d297c979b4bb0ac5c15feb6e1afb2f209d6f1e0b2c463c3d1640d", row = "hooks.entry-is-the-recipe", version = "0.44.5", write = "merged" }
+".config/ratchets.json" = { sha256 = "61df4451e3dd5047714ba741eb29f3da9db9f342a9f35e30777af361f55cb153", row = "floor.remove-unused-directives", version = "0.50.0", write = "merged" }
 "AGENTS.md" = { sha256 = "207ca47703b4f2e7fb6a341cc169fb4715d239d8710ed4f457c6ac080e35c5c1", row = "upgrade.shelf-pins", version = "0.44.5", write = "merged" }
 "docs/agents/agent-briefs.md" = { sha256 = "899fdce0934f57c150f61ff487d0164ffa854d9231ef6f150bb63f895bc2b5da", row = "upgrade.shelf-pins", version = "0.44.5", write = "created" }
 "docs/agents/architecture.md" = { sha256 = "c72108fb0799564a62caf5df844901e682074cc8adaf89639079d565efdb503b", row = "upgrade.shelf-pins", version = "0.44.5", write = "merged" }
@@ -21,5 +22,5 @@
 "docs/agents/shell.md" = { sha256 = "64468af00665c15e376cb9c1d12f7e9e0378f11f76c0c5519c2b8a89bb5e631e", row = "upgrade.shelf-pins", version = "0.48.0", write = "merged" }
 "docs/agents/testing.md" = { sha256 = "a920d7af2b7344d31fe83c4b1aed888a879563eb0e797e0ba08fc756b6ca9038", row = "upgrade.shelf-pins", version = "0.44.5", write = "merged" }
 "docs/agents/working-with-agents.md" = { sha256 = "6cd630c0a22e3834915564ae59e9eace899f42a374b6f602f7cee20cd0428650", row = "upgrade.shelf-pins", version = "0.47.0", write = "merged" }
-"pyproject.toml" = { sha256 = "bfe3abc27234771ef2b98a375340ec37a0ad398d00cbc4e42a6c8a7167636593", row = "upgrade.shelf-pins", version = "0.49.0", write = "merged" }
-"uv.lock" = { sha256 = "bb4eb21eb415522e63384f2ba4e3c6925f7baee35af64d1f41f6c86136928d0f", row = "upgrade.shelf-pins", version = "0.49.0", write = "merged" }
+"pyproject.toml" = { sha256 = "3e31d7f155f4f218ec0be8081c31bea3ea200ec6cf26b97ebc5414b7d33c1933", row = "upgrade.shelf-pins", version = "0.50.0", write = "merged" }
+"uv.lock" = { sha256 = "3493896410ab168fa86e362248885dcbe234eb074e9960042705921b86c4334c", row = "upgrade.shelf-pins", version = "0.50.0", write = "merged" }
