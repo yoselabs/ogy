@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 _UNPRINTABLE = re.compile("[\x7f-\x9f\u2028\u2029\ufeff\ufffe\uffff]")
 
 
-def document_bytes(path: Path, value: Value) -> bytes:
+def document_bytes(path: Path, value: object) -> bytes:
     if path.parent.name == "content" and path.parent.parent.name == HISTORY_DIRECTORY:
         try:
             line = json.dumps(value, ensure_ascii=False, allow_nan=False)

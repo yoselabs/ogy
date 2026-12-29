@@ -13,10 +13,11 @@ from tests.write.test_v3_writer import contents
 from ogy.adapters.cli import run
 from ogy.adapters.mcp_server import build_v3
 from ogy.review.inspections import fingerprint
+from ogy.storage.records import publication as file_publication
 from ogy.storage.snapshot import load
 from ogy.storage.storage import read_baseline
 from ogy.storage.storage_lock import established_lock_path, lock_path, working_root
-from ogy.write import publication, writer
+from ogy.write import writer
 from ogy.write.writer import save_batch
 lazy from ogy.entries.model import Value
 
@@ -182,7 +183,7 @@ def history_first_save(root, *, interrupt, history_event="retired"):
     old: Value = {"kind": "parameter", "id": "duration", "area": "work", "value": 5}
     ref = fingerprint(old)
     transition = event("remove", {"parameter/duration": ref}, {"parameter/duration": None})
-    retain = publication.retain_undo
+    retain = file_publication.retain_undo
 
     def stopping(*args, **kwargs):
         retain(*args, **kwargs)
@@ -190,7 +191,7 @@ def history_first_save(root, *, interrupt, history_event="retired"):
 
     with pytest.MonkeyPatch.context() as patch:
         if interrupt:
-            patch.setattr(publication, "retain_undo", stopping)
+            patch.setattr(file_publication, "retain_undo", stopping)
         result = save_batch(
             root, read_baseline(root, bootstrap=True), {"members": []}, events={history_event: transition}, content={ref: old}
         )
@@ -295,14 +296,14 @@ def test_a_directory_named_like_the_parent_envelope_is_refused(tmp_path, capsys,
 
 
 def interrupted_first_put(base, batch):
-    retain = publication.retain_undo
+    retain = file_publication.retain_undo
 
     def stopping(*args, **kwargs):
         retain(*args, **kwargs)
         os._exit(73)
 
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(publication, "retain_undo", stopping)
+        patch.setattr(file_publication, "retain_undo", stopping)
         run(["put", str(base), "--file", str(batch)])
 
 

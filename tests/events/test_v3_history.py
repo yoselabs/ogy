@@ -19,7 +19,7 @@ from ogy.events.history_events import new_event, seal_answer
 from ogy.review.inspections import fingerprint
 from ogy.review.review_cards import review_cards
 from ogy.review.review_display import build_receipt
-from ogy.storage import publication_recovery
+from ogy.storage.records import publication_recovery as file_recovery
 from ogy.storage.snapshot import Snapshot, load
 from ogy.storage.storage import read_baseline
 from ogy.write import publication, writer
@@ -27,12 +27,7 @@ from ogy.write.writer import save_batch
 
 
 def policy() -> dict[str, Value]:
-    return {
-        "kind": "decision",
-        "id": "policy",
-        "area": "shop",
-        "options": [{"id": "five", "label": "Keep five days."}],
-    }
+    return {"kind": "decision", "id": "policy", "area": "shop", "options": [{"id": "five", "label": "Keep five days."}]}
 
 
 def policy_content() -> dict[str, Value]:
@@ -432,16 +427,19 @@ def test_a_live_cited_version_is_filed_and_existing_files_are_never_replaced(tmp
     baseline = read_baseline(root)
     assert save_batch(root, baseline, edit(baseline.snapshot, 3)).can_save
     immutable = {path: path.read_bytes() for path in (root / "history").rglob("*.yml")}
-    original = publication_recovery.write_new_bytes
+    original = file_recovery.write_new_bytes
+    created: list[Path] = []
 
-    def create(path, raw):
+    def create(path: Path, raw: bytes) -> None:
+        created.append(path)
         assert path not in immutable
         original(path, raw)
 
-    monkeypatch.setattr(publication_recovery, "write_new_bytes", create)
+    monkeypatch.setattr(file_recovery, "write_new_bytes", create)
     baseline = read_baseline(root)
-    assert save_batch(root, baseline, edit(baseline.snapshot, 5), events={"kept": data}).can_save
+    assert save_batch(root, baseline, edit(baseline.snapshot, 5), events={"kept": data, "another": data}).can_save
     assert all(path.read_bytes() == raw for path, raw in immutable.items())
+    assert created
     assert load(root).history.resolve("parameter/duration", ref, load(root).entries) == five
 
 

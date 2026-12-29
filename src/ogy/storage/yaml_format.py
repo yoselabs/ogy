@@ -37,5 +37,11 @@ class YamlFormat:
         except any_yaml.YAMLError as error:
             raise FormatError(str(error)) from error
 
+    def encode(self, _name: str, document: Document, /) -> bytes:
+        if document.body is not None:
+            message = "YAML documents cannot have a body"
+            raise FormatError(message)
+        return any_yaml.dump(document.value).encode("utf-8")
+
 
 YAML = YamlFormat()

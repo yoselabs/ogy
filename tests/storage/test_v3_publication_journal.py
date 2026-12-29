@@ -7,6 +7,8 @@ from copy import deepcopy
 from pathlib import Path
 from shutil import copy2
 from typing import cast
+lazy from collections.abc import Callable
+lazy from typing import Never
 
 import any_yaml
 import atomic_io
@@ -26,23 +28,32 @@ from ogy.review.inspections import fingerprint
 from ogy.storage import publication_journal as journal
 from ogy.storage import publication_recovery as recovery
 from ogy.storage.history_write import history_documents
-from ogy.storage.snapshot import base_path, load
+from ogy.storage.records import publication as file_publication
+from ogy.storage.records import publication_recovery as file_recovery
+from ogy.storage.records.file_journal import ReloadRefusedError, UndoImage, UndoRecord
+from ogy.storage.snapshot import Snapshot, base_path, load
 from ogy.storage.storage import read_baseline
 from ogy.write import publication, writer
 from ogy.write.writer import save_batch
 
 
-def interrupted(root, changes, removed, verify, monkeypatch):
-    def stop(*args):
+def interrupted(
+    root: Path, changes: dict[Path, Value], removed: set[Path], verify: Callable[[], Snapshot], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stops: list[bool] = []
+
+    def stop(*args: object, **kwargs: object) -> None:
+        stops.append(True)
         raise SystemExit(73)
 
     with monkeypatch.context() as patch:
-        patch.setattr(publication, "rollback", stop)
+        patch.setattr(file_publication, "rollback", stop)
         with pytest.raises(SystemExit):
             publication.publish(root, changes, removed, verify)
+    assert stops == [True]
 
 
-def failure():
+def failure() -> Never:
     message = "injected verification failure"
     raise RuntimeError(message)
 
@@ -56,7 +67,7 @@ def test_independent_creation_recreation_and_deletion_are_kept(tmp_path, monkeyp
     value = record_data(load(root).entries["parameter/duration"])
     if operation in {"create", "create-empty"}:
         target.unlink()
-    changes = {} if operation == "remove" else {target: {**value, "value": 3}}
+    changes: dict[Path, Value] = {} if operation == "remove" else {target: {**value, "value": 3}}
     removed = {target} if operation == "remove" else set()
 
     def independent():
@@ -114,14 +125,15 @@ def test_unchanged_candidates_preserve_inode_time_and_independent_mode(tmp_path)
 
 
 def verify_record(root, target):
-    record = journal.decode(journal.journal_path(root).read_bytes(), journal.journal_path(root))
-    assert target not in record.mutable
+    if journal.journal_path(root).exists():
+        record = journal.decode(journal.journal_path(root).read_bytes(), journal.journal_path(root))
+        assert target not in record.mutable
     return publication.load_locked(root, recover=False)
 
 
 def valid_record(root):
     target = root / "parameter/duration.yml"
-    return journal.UndoRecord({target: journal.UndoImage((b"before", 0o640), digest_bytes(b"after", length=64))}, set(), set(), {}, set())
+    return UndoRecord({target: UndoImage((b"before", 0o640), digest_bytes(b"after", length=64))}, set(), set(), {}, set())
 
 
 def corrupt_record(root, defect) -> Value:
@@ -204,7 +216,7 @@ def test_strict_journal_refuses_before_mutation(tmp_path, defect):
     pending = journal.journal_path(root)
     pending.parent.mkdir(parents=True, exist_ok=True)
     any_yaml.replace(pending, raw)
-    with pytest.raises(journal.ReloadRefusedError, match="written by an older ogy") as caught:
+    with pytest.raises(ReloadRefusedError, match="written by an older ogy") as caught:
         recovery.recover_publication(root)
     assert str(pending) in str(caught.value)
     assert before == {path: path.read_bytes() for path in root.rglob("*.yml")}
@@ -239,7 +251,7 @@ def test_retry_retires_resolved_paths_and_self_heals(tmp_path, monkeypatch):
 
     with monkeypatch.context() as patch:
         patch.setattr(Path, "read_bytes", unreadable)
-        with pytest.raises(journal.ReloadRefusedError) as caught:
+        with pytest.raises(ReloadRefusedError) as caught:
             recovery.recover_publication(root)
         assert str(second) in str(caught.value)
         assert isinstance(caught.value.__cause__, BaseExceptionGroup)
@@ -271,7 +283,7 @@ def test_restored_mode_is_installed_before_replacement(tmp_path, monkeypatch):
 
     with monkeypatch.context() as patch:
         patch.setattr(atomic_io.os, "replace", stop)
-        with pytest.raises(journal.ReloadRefusedError):
+        with pytest.raises(ReloadRefusedError):
             recovery.recover_publication(root)
     assert modes == [0o640]
     assert target.read_bytes() == before
@@ -474,7 +486,7 @@ def test_history_enumeration_failure_preserves_merged_answer(tmp_path, monkeypat
         failures = history_fault(patch, root, fault, probe)
         if recovering:
             with monkeypatch.context() as interrupt:
-                interrupt.setattr(publication, "forget_undo", stop)
+                interrupt.setattr(file_publication, "forget_undo", stop)
                 with pytest.raises(SystemExit):
                     run(command)
             merge()
@@ -526,8 +538,8 @@ def test_recovery_inspection_failure_preserves_pending_work(tmp_path, monkeypatc
     operation = "read_bytes" if probe == "journal-read" else "lstat" if probe in {"witness-stat", "preflight-stat"} else "stat"
     original = getattr(Path, operation)
     failures, removing = [], []
-    remove = recovery.ImmutableFiles.remove_owned
-    cleanup = recovery.rmtree
+    remove = file_recovery.ImmutableFiles.remove_owned
+    cleanup = file_recovery.rmtree
 
     def unavailable_cleanup(path):
         if path == target and probe == "private-cleanup":
@@ -549,10 +561,10 @@ def test_recovery_inspection_failure_preserves_pending_work(tmp_path, monkeypatc
         return original(path, *args, **kwargs)
 
     with monkeypatch.context() as patch:
-        patch.setattr(recovery.ImmutableFiles, "remove_owned", remove_owned)
-        patch.setattr(recovery, "rmtree", unavailable_cleanup)
+        patch.setattr(file_recovery.ImmutableFiles, "remove_owned", remove_owned)
+        patch.setattr(file_recovery, "rmtree", unavailable_cleanup)
         patch.setattr(Path, operation, unreadable)
-        with pytest.raises(journal.ReloadRefusedError) as caught:
+        with pytest.raises(ReloadRefusedError) as caught:
             recovery.recover_publication(root)
     assert failures
     assert str(target) in str(caught.value)

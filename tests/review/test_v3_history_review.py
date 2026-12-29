@@ -22,7 +22,7 @@ from ogy.events.history_events import read_event, seal_answer
 from ogy.review.inspections import binding_value
 from ogy.review.review_cards import review_cards
 from ogy.review.review_display import build_receipt
-from ogy.storage import publication_recovery
+from ogy.storage.records import publication_recovery as file_recovery
 from ogy.storage.snapshot import load
 from ogy.storage.storage import read_baseline
 from ogy.write import writer
@@ -681,13 +681,15 @@ def test_history_mappings_cannot_change_a_warm_projection_in_place(tmp_path, fie
 def test_final_projection_retains_the_same_files_as_an_explicit_edit(tmp_path, monkeypatch, retention):
     versions: dict[Path, tuple[str, dict[str, Value]]] = {}
     protected: dict[Path, tuple[bytes, int]] = {}
-    write_new = publication_recovery.write_new_bytes
+    write_new = file_recovery.write_new_bytes
+    created: list[Path] = []
 
-    def create(path, raw):
+    def create(path: Path, raw: bytes) -> None:
+        created.append(path)
         assert path not in protected
         write_new(path, raw)
 
-    monkeypatch.setattr(publication_recovery, "write_new_bytes", create)
+    monkeypatch.setattr(file_recovery, "write_new_bytes", create)
 
     def install(root):
         ref, three = versions[root]
@@ -747,5 +749,6 @@ def test_final_projection_retains_the_same_files_as_an_explicit_edit(tmp_path, m
             {path.relative_to(root / "history"): (path.read_bytes(), path.stat().st_mode) for path in (root / "history").rglob("*.yml")}
         )
     assert outputs[0] == outputs[1]
+    assert created
     assert {path.stem for path in outputs[0] if path.parent == Path("content")} == expected
     assert all((path.read_bytes(), path.stat().st_mode) == before for path, before in protected.items())

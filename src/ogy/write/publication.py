@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import tempfile
+from dataclasses import replace
 from typing import TYPE_CHECKING
 lazy from pathlib import Path
 
@@ -12,24 +13,17 @@ from ogy.check.src_inspection import work_tree
 from ogy.effective.assignments import prescriptions
 from ogy.entries.model import Value, literal_data, record_data, same_literal
 from ogy.entries.rules import Rule
+from ogy.entries.values import is_known
 from ogy.events.history import validate_history
+from ogy.storage.document_store import CreateOnlyError, Delete, Document, Put, Store
 from ogy.storage.documents import document_bytes
 from ogy.storage.history_write import history_documents
 from ogy.storage.part_ids import identity_registry, normalize_allocations
 from ogy.storage.path_inspection import refuse_legacy
-from ogy.storage.publication_journal import UndoImage, UndoRecord
-from ogy.storage.publication_recovery import (
-    ImmutableFiles,
-    ReloadRefusedError,
-    TemporaryDirectories,
-    before_image,
-    forget_undo,
-    inspect_path,
-    journal_path,
-    retain_undo,
-    rollback,
-    validate_destinations,
-)
+from ogy.storage.publication_recovery import settings_for, validate_destinations
+from ogy.storage.records.file_journal import ReloadRefusedError
+from ogy.storage.records.file_store import FilesStore
+from ogy.storage.records.publication_recovery import TemporaryDirectories, before_image, inspect_link, inspect_path
 from ogy.storage.snapshot import Snapshot, base_path, entry_path, load_locked
 from ogy.storage.sources import working_paths
 from ogy.storage.storage_lock import lock_path, working_root
@@ -37,7 +31,14 @@ from ogy.write.staging import index_for, stage
 lazy from ogy.effective.links import Finding
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
+    from typing import TypeGuard
+
+    from ogy.storage.document_store import Plain
+
+
+def document_value(value: Value) -> TypeGuard[Plain]:
+    return is_known(value)
 
 
 def documents(root: Path, candidate: Snapshot, *, current: Snapshot | None = None) -> dict[Path, Value]:
@@ -150,7 +151,7 @@ def in_staging(root: Path, changes: dict[Path, Value], removed: set[Path], judge
         cleanup.cleanup()
     except BaseException as error:
         try:
-            cleanup.cleanup(retry=True)
+            cleanup.cleanup(limit=2)
         except BaseException as failure:
             message = f"staging failed and temporary directory cleanup is incomplete: {temporary.name}"
             raise BaseExceptionGroup(message, [error, failure]) from error
@@ -168,52 +169,44 @@ def publish(
     unmerged: frozenset[Path] = frozenset(),
 ) -> Snapshot:
     root = working_root(root)
-    refuse_legacy(root, lambda path: inspect_path(path, follow_symlinks=False) is not None)
+    refuse_legacy(root, lambda path: inspect_link(path) is not None)
     paths = set(changes) | removed
     validate_destinations(root, paths | (required or set()) | {root / ".probe"})
-    immutable = {path for path in paths if path.is_relative_to(root / "history")}
+    required = removed | (required or set())
+    base = root.parent
+    settings = settings_for(root)
+    immutable = {path for path in paths if settings.create_only(path.relative_to(base).as_posix().removesuffix(".yml"))}
     if immutable & removed or any(inspect_path(path) is not None for path in immutable):
         message = "history publication is create-only; an immutable destination already exists or was removed"
         raise ReloadRefusedError(message)
-    required = removed | (required or set())
-    before = {path: before_image(path, required=path in required) for path in sorted((paths | required) - immutable)}
-    serialized = {path: document_bytes(path, value) for path, value in changes.items() if path not in immutable}
-    serialized = {path: data for path, data in serialized.items() if (saved := before[path]) is None or saved[0] != data}
-    mutable = {
-        path: UndoImage(before[path], digest_bytes(serialized[path], length=64) if path in serialized else None)
-        for path in sorted(serialized.keys() | removed)
+    before = {path: before_image(path, required=path in required) for path in sorted(paths | required)}
+
+    def prepare(written: Sequence[Path]) -> Callable[[], None]:
+        targets = sorted(set(written) | (changes.keys() & unmerged))
+        index = index_for(root, targets) if targets else None
+        return lambda: stage(index, targets) if index is not None else None
+
+    store: Store = FilesStore(base, replace(settings, prepare=prepare))
+    records: list[Put | Delete] = []
+    for path, value in changes.items():
+        if not document_value(value):
+            message = f"publication requires a literal document: {path}"
+            raise ReloadRefusedError(message)
+        records.append(Put(path.relative_to(base).as_posix().removesuffix(".yml"), Document(value)))
+    records += [Delete(path.relative_to(base).as_posix().removesuffix(".yml")) for path in sorted(removed)]
+    seen = {
+        path.relative_to(base).as_posix().removesuffix(".yml"): digest_bytes(image[0], length=64)
+        if (image := before[path]) is not None
+        else None
+        for path in paths
     }
-    parents = {parent for path in paths for parent in path.parents} | {root, *root.parents}
-    missing = {parent for parent in parents if parent.is_relative_to(base_path(root).parent) and inspect_path(parent) is None}
-    written = sorted(serialized.keys() | immutable | removed | (changes.keys() & unmerged))
-    index = index_for(root, written) if written else None
-    journal = journal_path(root)
-    created = ImmutableFiles(immutable)
-    created.persist = lambda: retain_undo(
-        root, UndoRecord(mutable, missing, created.planned, created.witnesses, set(created.directories.values()))
-    )
+    accepted: list[Snapshot] = []
+
+    def accept() -> None:
+        accepted.append(verify())
+
     try:
-        created.prepare()
-        created.persist()
-        root.mkdir(parents=True, exist_ok=True)
-        for path, value in changes.items():
-            validate_destinations(root, {path})
-            if path in immutable:
-                created.create(path, value)
-            elif path in serialized:
-                atomic_replace_bytes(path, serialized[path])
-        for path in sorted(removed):
-            validate_destinations(root, {path})
-            path.unlink()
-        reloaded = verify()
-        validate_destinations(root, {Path(temporary.name) for temporary in created.temporaries})
-        created.cleanup()
-        if index is not None:
-            stage(index, written)
-    except BaseException as error:
-        notices = rollback(root, mutable, missing, error, created)
-        if notices:
-            raise ReloadRefusedError(str(error) + "\n" + "\n".join(notices)) from error
-        raise
-    forget_undo(journal)
-    return reloaded
+        store.save(records, seen=seen, accept=accept)
+    except CreateOnlyError as error:
+        raise ReloadRefusedError(str(error)) from error
+    return accepted[0]
