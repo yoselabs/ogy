@@ -3,12 +3,16 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 lazy from typing import Never
 
 import any_yaml
 from atomic_io import atomic_write_bytes, fsync_directory
 
-lazy from ogy.storage.document_store import Plain
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+lazy from ogy.storage.document_store import Document, Plain
 
 ENVELOPE_SIZE = 3
 
@@ -115,10 +119,10 @@ def decode_record(raw: Plain, envelope: str) -> UndoRecord:
     return record
 
 
-def decode(data: bytes, journal: Path, envelope: str, *, invalid_journal: str) -> UndoRecord:
+def decode(data: bytes, journal: Path, envelope: str, *, parse: Callable[[bytes], Document], invalid_journal: str) -> UndoRecord:
     try:
-        record = decode_record(any_yaml.load_plain(data.decode("utf-8")), envelope)
-    except (ValueError, TypeError, any_yaml.YAMLError) as error:
+        record = decode_record(parse(data).value, envelope)
+    except (ValueError, TypeError) as error:
         message = f"publication journal {journal} is {invalid_journal}: {error}"
         raise ReloadRefusedError(message) from error
     else:

@@ -283,7 +283,7 @@ def recover_pending(root: Path, settings: FileSettings) -> tuple[str, ...]:
     journal = settings.journal
     if inspect_path(journal) is None:
         return ()
-    record = decode(read_bytes(journal), journal, settings.envelope, invalid_journal=settings.invalid_journal)
+    record = decode(read_bytes(journal), journal, settings.envelope, parse=settings.format.decode, invalid_journal=settings.invalid_journal)
     validate_destinations(root, record.paths(), settings)
     created = ImmutableFiles(record.planned, settings.prefix, witnesses=record.witnesses)
     for name in sorted(record.directories):

@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 
 from ogy.storage.records import file_journal
 from ogy.storage.storage_lock import lock_path
+from ogy.storage.yaml_format import YAML
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -20,7 +21,9 @@ def encode(record: UndoRecord) -> bytes:
 
 
 def decode(data: bytes, journal: Path) -> UndoRecord:
-    return file_journal.decode(data, journal, "ogy-publication-undo", invalid_journal="invalid or written by an older ogy")
+    return file_journal.decode(
+        data, journal, "ogy-publication-undo", parse=YAML.decode, invalid_journal="invalid or written by an older ogy"
+    )
 
 
 def retain_undo(root: Path, record: UndoRecord) -> None:
