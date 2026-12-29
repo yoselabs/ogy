@@ -25,7 +25,7 @@ from ogy.write.writer import save_batch
 lazy from ogy.storage.snapshot import Snapshot
 
 TERMS = ("term/animal", "term/visitor")
-CARDS = {
+CARDS: dict[str, tuple[str, Value]] = {
     "says": ("term/animal", {"says": "A living one."}),
     "says-too": ("term/animal", {"says": "A creature."}),
     "says-same": ("term/animal", {"says": "Animal."}),
