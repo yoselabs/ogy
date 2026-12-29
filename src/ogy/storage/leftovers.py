@@ -12,8 +12,9 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
     from pathlib import Path
 
+    from any_document_store import Stored
+
     from ogy.entries.model import Record
-    from ogy.storage.document_store import Stored
 
 
 def links(event: object) -> tuple[set[str], set[str]]:

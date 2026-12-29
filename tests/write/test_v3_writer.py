@@ -7,6 +7,7 @@ from typing import cast
 
 import any_yaml
 import pytest
+from any_document_store import publication as file_publication
 from process_lock import ProcessLock
 from tests.v3_records import write_answer
 
@@ -16,7 +17,6 @@ from ogy.effective.assignments import prescriptions
 from ogy.effective.candidates import option_snapshot, reviewed_history, same_projection
 from ogy.entries.model import ApprovalClaim, EffectiveAnswer, Record, Value, record_data, same_literal
 from ogy.review.inspections import fingerprint
-from ogy.storage.records import publication as file_publication
 from ogy.storage.snapshot import LoadError, Snapshot, base_path, load
 from ogy.storage.storage import StorageBaseline, read_baseline
 from ogy.storage.storage_lock import lock_path

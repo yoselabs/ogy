@@ -14,13 +14,13 @@ lazy from collections.abc import Callable, Generator
 lazy from multiprocessing.connection import Connection
 
 import pytest
+from any_document_store import publication as file_publication
 from tests.v3_records import fixture_event
 
 from ogy.adapters.cli import run
 from ogy.entries.model import Value, record_data
 from ogy.review.inspections import fingerprint
 from ogy.storage.publication_journal import journal_path
-from ogy.storage.records import publication as file_publication
 from ogy.storage.snapshot import base_path, load
 from ogy.storage.storage import read_baseline
 from ogy.write import mutations

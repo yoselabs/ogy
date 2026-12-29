@@ -4,24 +4,25 @@ from contextlib import nullcontext
 from typing import TYPE_CHECKING, cast
 lazy from pathlib import Path
 
+from any_document_store import publication_recovery as file_recovery
+from any_document_store.file_journal import ReloadRefusedError
+from any_document_store.file_paths import validate_destinations as validate_paths
+from any_document_store.publication_recovery import (
+    before_image,
+    listing,
+    read_bytes,
+)
+from any_document_store.store_settings import FileSettings
+lazy from any_document_store import Document
+
 from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import record_data, validate_entry
 from ogy.storage.documents import document_bytes
 from ogy.storage.path_inspection import InspectionError
 from ogy.storage.publication_journal import journal_path
-from ogy.storage.records import publication_recovery as file_recovery
-from ogy.storage.records.file_journal import ReloadRefusedError
-from ogy.storage.records.file_paths import validate_destinations as validate_paths
-from ogy.storage.records.publication_recovery import (
-    before_image,
-    listing,
-    read_bytes,
-)
-from ogy.storage.records.store_settings import FileSettings
 from ogy.storage.sources import WorktreeSource
 from ogy.storage.storage_lock import base_path, working_root
 from ogy.storage.yaml_format import YAML
-lazy from ogy.storage.document_store import Document
 
 if TYPE_CHECKING:
     from ogy.entries.model import Value

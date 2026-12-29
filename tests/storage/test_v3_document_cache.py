@@ -7,10 +7,10 @@ from shutil import copytree
 
 import any_yaml
 import pytest
+from any_document_store import DocumentStore, NoMemo, Read
 
 from ogy.storage import sqlite_memo, yaml_format
 from ogy.storage.base_reading import documents
-from ogy.storage.document_store import DocumentStore, NoMemo, Read
 from ogy.storage.yaml_format import YAML
 
 FILES = {"entries/a.yml": b"says: kept\n"}
@@ -22,7 +22,7 @@ def memo_at(folder: Path, said: list[str], **settings) -> sqlite_memo.SqliteMemo
 
 
 def value(format, memo) -> object:  # noqa: A002
-    return DocumentStore(Read(FILES), format, memo).read().documents["entries/a.yml"].value()
+    return DocumentStore(Read(FILES), format, memo, verify=False).read().documents["entries/a.yml"].value()
 
 
 def copy_of_the_format(path: Path, old: str, new: str):
@@ -137,7 +137,7 @@ def test_what_is_pruned_leaves_the_files_and_the_file_shrinks(tmp_path, monkeypa
 
 
 def test_a_name_that_is_no_text_is_still_listed():
-    store = DocumentStore(Read({"entries/\udcff.yml": b"a: 1\n"}), YAML, NoMemo())
+    store = DocumentStore(Read({"entries/\udcff.yml": b"a: 1\n"}), YAML, NoMemo(), verify=False)
     assert store.read().id == store.read().id
 
 

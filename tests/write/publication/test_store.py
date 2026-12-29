@@ -3,13 +3,13 @@ from typing import Never
 
 import any_yaml
 import pytest
+from any_document_store.file_journal import ReloadRefusedError
 from tests.write.test_v3_writer import creates
 
 from ogy.entries.values import FillValue, Unresolved
 from ogy.storage import publication_recovery
 from ogy.storage.documents import document_bytes
 from ogy.storage.path_inspection import InspectionError
-from ogy.storage.records.file_journal import ReloadRefusedError
 from ogy.storage.storage import read_baseline
 from ogy.write.publication import publish
 from ogy.write.writer import save_batch

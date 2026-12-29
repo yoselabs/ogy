@@ -1,9 +1,7 @@
 {
   "codespell-ignore docs/design/board/critique.md": 2,
   "fmt-skip tests/check/test_v3_src_resolves.py": 1,
-  "noqa:A002 src/ogy/storage/document_store.py": 1,
   "noqa:A002 tests/storage/test_v3_document_cache.py": 1,
-  "noqa:ARG002 src/ogy/storage/document_store.py": 1,
   "noqa:BLE001 tests/events/settling.py": 1,
   "noqa:BLE001 tests/events/test_v3_merge.py": 1,
   "noqa:BLE001 tests/events/test_v3_merge_property.py": 2,

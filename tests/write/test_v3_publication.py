@@ -9,6 +9,9 @@ lazy from collections.abc import Callable, Iterator
 
 import any_yaml
 import pytest
+from any_document_store import publication as file_publication
+from any_document_store import publication_recovery as file_recovery
+from any_document_store.file_journal import UndoImage, UndoRecord
 from tests.adapters.test_v3_capture import displayed_fingerprint
 from tests.events.test_v3_history import event
 from tests.publication_process import PublicationZygote, interrupt_command_after_undo
@@ -21,9 +24,6 @@ from ogy.entries.model import record_data
 from ogy.review.inspections import fingerprint
 from ogy.storage import publication_recovery
 from ogy.storage.publication_journal import journal_path
-from ogy.storage.records import publication as file_publication
-from ogy.storage.records import publication_recovery as file_recovery
-from ogy.storage.records.file_journal import UndoImage, UndoRecord
 from ogy.storage.snapshot import base_path, load
 from ogy.storage.storage import read_baseline
 from ogy.write import publication, writer

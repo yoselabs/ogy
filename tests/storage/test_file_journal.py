@@ -1,10 +1,10 @@
 from pathlib import Path
 
+from any_document_store.file_journal import UndoImage, UndoRecord
 from content_digest import digest_bytes
 
 from ogy.storage import publication_journal as journal
 from ogy.storage.publication_recovery import recover_publication
-from ogy.storage.records.file_journal import UndoImage, UndoRecord
 
 
 def test_current_journal_bytes_are_frozen() -> None:

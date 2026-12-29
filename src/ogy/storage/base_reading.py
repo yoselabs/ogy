@@ -8,15 +8,15 @@ from typing import TYPE_CHECKING
 lazy from pathlib import Path
 
 from a2effect import AppError
+from any_document_store import DocumentStore, MemoMismatchError, NoMemo, Read
 
-from ogy.storage.document_store import DocumentStore, MemoMismatchError, NoMemo, Read
 from ogy.storage.sqlite_memo import SqliteMemo
 from ogy.storage.yaml_format import YAML
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from ogy.storage.document_store import Memo, Plain, Stored
+    from any_document_store import Memo, Plain, Stored
 
 MODES = ("on", "off", "verify")
 FILE_NAME = "documents-v1.sqlite"

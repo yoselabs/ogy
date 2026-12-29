@@ -6,6 +6,8 @@ from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, cast
 lazy from pathlib import Path
 
+from any_document_store import FormatError
+
 from ogy.entries.check_scope import Trust, active_trust
 from ogy.entries.identities import collision_key
 from ogy.entries.model import (
@@ -25,7 +27,6 @@ from ogy.events.history_keys import HISTORY_DIRECTORY
 from ogy.events.history_moves import followed_entries
 from ogy.events.returns import removed_identities
 from ogy.storage.base_reading import documents
-from ogy.storage.document_store import FormatError
 from ogy.storage.documents import Context, read_context
 from ogy.storage.git_reader import GitError, RevisionReader, containing_repository, head_event_files, repository_path, repository_root
 from ogy.storage.leftovers import leftovers
@@ -46,7 +47,8 @@ from ogy.storage.unmerged import same_content, stand_in_for, unmerged_causes, un
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable, Mapping
 
-    from ogy.storage.document_store import Stored
+    from any_document_store import Stored
+
     from ogy.storage.reuse import Parsed
 
 

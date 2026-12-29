@@ -13,6 +13,9 @@ lazy from typing import Never
 import any_yaml
 import atomic_io
 import pytest
+from any_document_store import publication as file_publication
+from any_document_store import publication_recovery as file_recovery
+from any_document_store.file_journal import ReloadRefusedError, UndoImage, UndoRecord
 from content_digest import digest_bytes
 from tests.adapters.test_v3_capture import displayed_fingerprint
 from tests.events.test_v3_history import event
@@ -28,9 +31,6 @@ from ogy.review.inspections import fingerprint
 from ogy.storage import publication_journal as journal
 from ogy.storage import publication_recovery as recovery
 from ogy.storage.history_write import history_documents
-from ogy.storage.records import publication as file_publication
-from ogy.storage.records import publication_recovery as file_recovery
-from ogy.storage.records.file_journal import ReloadRefusedError, UndoImage, UndoRecord
 from ogy.storage.snapshot import Snapshot, base_path, load
 from ogy.storage.storage import read_baseline
 from ogy.write import publication, writer

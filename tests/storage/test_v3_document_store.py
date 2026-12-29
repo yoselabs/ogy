@@ -7,6 +7,7 @@ from pathlib import Path
 from shutil import copytree, rmtree
 
 import pytest
+from any_document_store import DocumentStore, NoMemo
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 from sqlite_sidecar import integrity_ok
@@ -20,7 +21,6 @@ from ogy.entries.fingerprints import fingerprint
 from ogy.entries.model import Value, record_data
 from ogy.entries.rules import Rule
 from ogy.storage import sqlite_memo
-from ogy.storage.document_store import DocumentStore, NoMemo
 from ogy.storage.snapshot import load
 from ogy.storage.sources import WorktreeSource
 from ogy.storage.storage import read_baseline
@@ -191,7 +191,7 @@ def test_the_store_reads_now_or_at_a_commit_and_says_what_it_read(tmp_path):
     init_repo(tmp_path)
     root = copytree(POND, tmp_path / "shop" / "entries")
     first = commit(tmp_path, "start")
-    store = DocumentStore(WorktreeSource(root, tmp_path), YAML, NoMemo())
+    store = DocumentStore(WorktreeSource(root, tmp_path), YAML, NoMemo(), verify=False)
     then = store.read(first)
     assert store.read() == then
     assert "entries/parameter/hold.yml" in then.documents
