@@ -4,9 +4,10 @@ from shutil import copytree
 from typing import TYPE_CHECKING, cast
 
 import pytest
-from tests.conftest import commit, init_repo
+from tests.conftest import commit, commit_files, init_repo
 from tests.events.settling import (
     BEFORE,
+    BranchWrite,
     answer,
     answered,
     branch,
@@ -55,9 +56,7 @@ CARDS = {
 }
 
 
-@pytest.fixture
-def shop(tmp_path):
-    repo = tmp_path / "repo"
+def build_shop(repo: Path) -> Path:
     repo.mkdir()
     init_repo(repo)
     root = repo / "entries"
@@ -73,16 +72,24 @@ def shop(tmp_path):
     create(root, {f"decision/{name}": record for name, record in CARDS.items()})
     write(root, HOLD, {"says": "Hold length, days."})
     write(root, TERM, {"says": "One animal reserved."})
-    commit(repo, "base")
+    commit_files(repo, "base")
     return repo
 
 
-def patch(fields: dict, target: str = HOLD):
-    return lambda root: write(root, target, fields)
+@pytest.fixture
+def shop(tmp_path: Path, repository_templates: Path) -> Path:
+    template = repository_templates / "resolve-shop"
+    if not template.exists():
+        build_shop(template)
+    return copytree(template, tmp_path / "repo")
 
 
-def says(decision: str, chosen: str):
-    return lambda root: answer(root, decision, chosen)
+def patch(fields: dict, target: str = HOLD) -> BranchWrite:
+    return BranchWrite(target, fields=fields)
+
+
+def says(decision: str, chosen: str) -> BranchWrite:
+    return BranchWrite(decision, option=chosen)
 
 
 def sides(shop, alice, bob, *, take_side="ours"):

@@ -1,13 +1,16 @@
 from __future__ import annotations
 
+import json
 import os
 from collections.abc import Mapping
+from dataclasses import dataclass
 from itertools import product
 from shutil import copytree
 from typing import TYPE_CHECKING, cast
 
 from git_porcelain import run_git
-from tests.conftest import commit
+from tests.conftest import commit_files
+from tests.repository_images import PreparedRepositories
 from tests.write.test_v3_mutations import inspected
 from tests.write.test_v3_switches import choose
 
@@ -21,13 +24,42 @@ from ogy.write.resolve import open_clash, resolve_clash
 from ogy.write.writer import save_batch
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from pathlib import Path
+
     from ogy.entries.model import Value
+    from ogy.events.history_resolve import Clash
+    from ogy.storage.snapshot import Snapshot
 
 BEFORE = "as before"
+BRANCHES = PreparedRepositories()
 
 
-def clash(root):
-    snapshot = load(root)
+@dataclass(frozen=True)
+class BranchWrite:
+    target: str
+    fields: dict[str, object] | None = None
+    option: str | None = None
+
+    @property
+    def key(self) -> str | None:
+        value = [self.target, self.fields, self.option]
+        try:
+            key = json.dumps(value, allow_nan=False)
+        except TypeError, ValueError:
+            return None
+        return key if repr(json.loads(key)) == repr(value) else None
+
+    def __call__(self, root: Path) -> None:
+        if self.fields is not None:
+            write(root, self.target, self.fields)
+        else:
+            assert self.option is not None
+            answer(root, self.target, self.option)
+
+
+def clash(root: Path, *, snapshot: Snapshot | None = None) -> Clash:
+    snapshot = load(root) if snapshot is None else snapshot
     assert not snapshot.errors, snapshot.errors
     return open_clash(snapshot)
 
@@ -85,7 +117,7 @@ def picked(found, wants: dict) -> dict[str, str]:
 
 def take(root, wants: dict):
     found = clash(root)
-    result = settle(root, picked(found, wants))
+    result = settle(root, picked(found, wants), seen=found.fingerprint)
     assert result.can_save, result.findings
     after = load(root)
     assert not after.errors, after.errors
@@ -117,14 +149,27 @@ def answer(root, decision: str, option: str = "apply"):
 
 def commit_all(repo, name: str):
     if run_git(repo, "status", "--porcelain", ambient=os.environ).strip():
-        commit(repo, name)
+        commit_files(repo, name)
 
 
-def branch(repo, name: str, *writes, start: str = "main"):
-    run_git(repo, "checkout", "-q", "-b", name, start, ambient=os.environ)
+def branch(repo: Path, name: str, *writes: Callable[[Path], None], start: str = "main") -> None:
+    def build() -> None:
+        run_git(repo, "checkout", "-q", "-b", name, start, ambient=os.environ)
+        for item in writes:
+            item(repo / "entries")
+        commit_all(repo, name)
+
+    steps: list[str] = ["branch", name, start]
     for item in writes:
-        item(repo / "entries")
-    commit_all(repo, name)
+        if not isinstance(item, BranchWrite):
+            build()
+            return
+        key = item.key
+        if key is None:
+            build()
+            return
+        steps.append(key)
+    BRANCHES.apply(repo, tuple(steps), build)
 
 
 def merge(repo, into: str, *others: str, take_side: str = "ours"):
@@ -140,7 +185,8 @@ def merge(repo, into: str, *others: str, take_side: str = "ours"):
 
 def every_path_settles(repo, capsys) -> int:
     found = clash(repo / "entries")
-    for number, picks in enumerate(paths(found)):
+    offered = paths(found)
+    for number, picks in enumerate(offered):
         copy = repo.parent / f"{repo.name}-path-{number}"
         copytree(repo, copy)
         root = copy / "entries"
@@ -153,4 +199,4 @@ def every_path_settles(repo, capsys) -> int:
         write(root, "area/shop", {"says": "Written after."})
         assert not load(root).forks
     capsys.readouterr()
-    return len(paths(found))
+    return len(offered)

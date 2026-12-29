@@ -148,17 +148,25 @@ def init_repo(root: Path, branch: str = "main") -> Path:
     return root
 
 
-def commit(repo: Path, message: str) -> str:
+def commit_files(repo: Path, message: str) -> None:
     run_git(repo, *IDENTITY, "add", "-A", ambient=os.environ)
     run_git(repo, *IDENTITY, "commit", "-q", "-m", message, ambient=os.environ)
+
+
+def commit(repo: Path, message: str) -> str:
+    commit_files(repo, message)
     return run_git(repo, "rev-parse", "HEAD", ambient=os.environ).strip()
 
 
 @pytest.fixture
-def git_repo(tmp_path: Path) -> Path:
-    init_repo(tmp_path)
-    (tmp_path / "README.md").write_text("a repository\n")
-    commit(tmp_path, "first")
+def git_repo(tmp_path: Path, repository_templates: Path) -> Path:
+    template = repository_templates / "git-repo"
+    if not template.exists():
+        template.mkdir()
+        init_repo(template)
+        (template / "README.md").write_text("a repository\n")
+        commit_files(template, "first")
+    shutil.copytree(template, tmp_path, dirs_exist_ok=True)
     return tmp_path
 
 
@@ -168,3 +176,8 @@ def selected_repo(git_repo: Path) -> tuple[Path, str]:
     entry.parent.mkdir(parents=True)
     entry.write_text("kind: area\nid: constitution\narea: constitution\n")
     return git_repo, commit(git_repo, "v3 repository selection")
+
+
+@pytest.fixture(scope="session")
+def repository_templates(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    return tmp_path_factory.mktemp("repository-templates")
