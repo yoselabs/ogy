@@ -14,7 +14,7 @@ from ogy.storage.git_reader import (
     unstaged_paths,
 )
 from ogy.storage.path_inspection import inspect_path
-from ogy.storage.publication_journal import ReloadRefusedError
+from ogy.storage.records.file_journal import ReloadRefusedError
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

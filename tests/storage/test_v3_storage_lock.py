@@ -10,15 +10,20 @@ from types import SimpleNamespace
 
 import any_yaml
 import pytest
+from content_digest import digest_bytes
 from tests.write.test_v3_writer import creates, edit
 
 from ogy.adapters.cli import run
 from ogy.review.inspections import fingerprint
 from ogy.storage import publication_recovery, snapshot, storage_lock
+from ogy.storage.publication_journal import journal_path, retain_undo
+from ogy.storage.records import publication as file_publication
+from ogy.storage.records import publication_recovery as file_recovery
+from ogy.storage.records.file_journal import UndoImage, UndoRecord
 from ogy.storage.snapshot import load
 from ogy.storage.storage import read_baseline
 from ogy.storage.storage_lock import lock_path
-from ogy.write import publication, writer
+from ogy.write import writer
 from ogy.write.writer import save_batch
 
 
@@ -66,7 +71,7 @@ def nested_publication(root, batch, connection):
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(storage_lock, "acquire", locking)
         patch.setattr(writer, "acquire", locking)
-        patch.setattr(publication, "retain_undo", retaining)
+        patch.setattr(file_publication, "retain_undo", retaining)
         code = run(["put", str(root), "--file", str(batch)])
     connection.send(("finished", code, locks))
 
@@ -212,8 +217,8 @@ def test_working_reads_are_busy_during_publication_and_rollback(tmp_path, monkey
     members.append({"address": "parameter/other", "patch": {"value": 3}})
     targets.append({"address": "parameter/other", "seen": fingerprint(baseline.snapshot.entries["parameter/other"].data)})
     paused, resume = Event(), Event()
-    original_write = publication.atomic_replace_bytes
-    original_restore = publication_recovery.atomic_write_stream
+    original_write = file_publication.atomic_replace_bytes
+    original_restore = file_recovery.atomic_write_stream
 
     def replace(path, value):
         original_write(path, value)
@@ -230,8 +235,8 @@ def test_working_reads_are_busy_during_publication_and_rollback(tmp_path, monkey
             paused.set()
             assert resume.wait(10)
 
-    monkeypatch.setattr(publication, "atomic_replace_bytes", replace)
-    monkeypatch.setattr(publication_recovery, "atomic_write_stream", restore)
+    monkeypatch.setattr(file_publication, "atomic_replace_bytes", replace)
+    monkeypatch.setattr(file_recovery, "atomic_write_stream", restore)
     with ThreadPoolExecutor(max_workers=1) as pool:
         saving = pool.submit(save_batch, root, baseline, batch)
         try:
@@ -409,11 +414,11 @@ def test_marked_interrupted_first_save_takes_registration_before_recovery(tmp_pa
     root.mkdir(parents=True)
     marker = storage_lock.base_path(root)
     any_yaml.replace(marker, {"format": "ogy-v3", "constitution": "area/constitution"})
-    journal = publication_recovery.journal_path(root)
-    publication_recovery.retain_undo(
+    journal = journal_path(root)
+    retain_undo(
         root,
-        publication_recovery.UndoRecord(
-            {marker: publication_recovery.UndoImage(None, publication.digest_bytes(marker.read_bytes(), length=64))},
+        UndoRecord(
+            {marker: UndoImage(None, digest_bytes(marker.read_bytes(), length=64))},
             set(),
             set(),
             {},

@@ -10,7 +10,7 @@ import traceback
 from contextlib import contextmanager, suppress
 from multiprocessing import get_context
 from pathlib import Path
-lazy from collections.abc import Generator
+lazy from collections.abc import Callable, Generator
 lazy from multiprocessing.connection import Connection
 
 import pytest
@@ -19,10 +19,11 @@ from tests.v3_records import fixture_event
 from ogy.adapters.cli import run
 from ogy.entries.model import Value, record_data
 from ogy.review.inspections import fingerprint
-from ogy.storage import publication_recovery
+from ogy.storage.publication_journal import journal_path
+from ogy.storage.records import publication as file_publication
 from ogy.storage.snapshot import base_path, load
 from ogy.storage.storage import read_baseline
-from ogy.write import mutations, publication
+from ogy.write import mutations
 from ogy.write.writer import save_batch
 
 
@@ -54,9 +55,9 @@ def descriptor_path(fd: int) -> Path:
     return Path(f"/proc/self/fd/{fd}").readlink()
 
 
-def publication_boundaries(root, stop, connection):
+def publication_boundaries(root, stop, connection, *, journal: Path | None = None):
     root = root.resolve()
-    journal = publication_recovery.journal_path(root)
+    journal = journal_path(root) if journal is None else journal
     boundaries = []
 
     def boundary(kind, target, dir_fd=None):
@@ -99,7 +100,7 @@ def publication_boundaries(root, stop, connection):
     patch = pytest.MonkeyPatch()
     patch.setattr(tempfile, "mkstemp", temporary)
     patch.setattr(os, "fdopen", opening)
-    for name in ("replace", "link", "unlink", "chmod", "fchmod", "fsync", "rmdir"):
+    for name in ("replace", "link", "unlink", "chmod", "fchmod", "fsync", "rmdir", "mkdir"):
         setattr(os, name, wrap(getattr(os, name), name, 1 if name in {"replace", "link"} else 0))
     return boundaries
 
@@ -129,10 +130,10 @@ def interrupted_publication(root, events, content, stop, connection, *, recoveri
 
 
 class PublicationZygote:
-    def __init__(self) -> None:
+    def __init__(self, operation: Callable[..., None] | None = None) -> None:
         context = get_context("spawn")
         self.connection, self.child = context.Pipe()
-        self.process = context.Process(target=zygote, args=(self.child,))
+        self.process = context.Process(target=zygote, args=(self.child, operation))
         self.closed = False
 
     def start(self) -> None:
@@ -203,7 +204,9 @@ def reap(pid: int, deadline: float) -> int:
 
 
 def fork_publication(
-    request: tuple[Path, dict[str, Value], dict[str, Value], int, bool], connection: Connection
+    request: tuple[Path, dict[str, Value], dict[str, Value], int, bool],
+    connection: Connection,
+    operation: Callable[..., None] | None = None,
 ) -> tuple[int, list[tuple[str, str]]]:
     root, events, content, stop, recovering = request
     parent, child = get_context("spawn").Pipe(duplex=False)
@@ -217,7 +220,7 @@ def fork_publication(
                 for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGALRM):
                     signal.signal(signum, signal.SIG_DFL)
                 signal.alarm(60)
-                interrupted_publication(root, events, content, stop, child, recovering=recovering)
+                (operation or interrupted_publication)(root, events, content, stop, child, recovering=recovering)
                 code = 0
             finally:
                 try:
@@ -243,7 +246,7 @@ def fork_publication(
         child.close()
 
 
-def zygote(connection: Connection) -> None:
+def zygote(connection: Connection, operation: Callable[..., None] | None = None) -> None:
     signal.signal(signal.SIGINT, signal.SIG_IGN)
     try:
         while True:
@@ -254,7 +257,7 @@ def zygote(connection: Connection) -> None:
             if request is None:
                 break
             try:
-                status, boundaries = fork_publication(request, connection)
+                status, boundaries = fork_publication(request, connection, operation)
             except (AssertionError, EOFError, OSError) as error:
                 connection.send((None, [], f"publication grandchild failed: {error!r}"))
             else:
@@ -264,12 +267,12 @@ def zygote(connection: Connection) -> None:
 
 
 def interrupt_command_after_undo(argv):
-    retain = publication.retain_undo
+    retain = file_publication.retain_undo
 
     def retaining(*args, **kwargs):
         retain(*args, **kwargs)
         os._exit(73)
 
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(publication, "retain_undo", retaining)
+        patch.setattr(file_publication, "retain_undo", retaining)
         run(argv)

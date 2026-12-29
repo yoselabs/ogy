@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Protocol
 from content_digest import digest, digest_bytes
 
 if TYPE_CHECKING:
-    from collections.abc import Collection, Mapping
+    from collections.abc import Callable, Collection, Mapping, Sequence
 
 type Plain = bool | int | float | str | list[Plain] | dict[str, Plain] | None
 
@@ -18,6 +18,10 @@ class FormatError(ValueError):
 
 
 class MemoMismatchError(RuntimeError):
+    pass
+
+
+class CreateOnlyError(ValueError):
     pass
 
 
@@ -67,6 +71,33 @@ class Format(Protocol):
     def stamp(self) -> str: ...
 
     def decode(self, data: bytes) -> Document: ...
+
+    def encode(self, name: str, document: Document, /) -> bytes: ...
+
+
+@dataclass(frozen=True)
+class Put:
+    id: str
+    document: Document
+
+
+@dataclass(frozen=True)
+class Delete:
+    id: str
+
+
+class StaleError(ValueError):
+    def __init__(self, ids: Collection[str]) -> None:
+        self.ids = frozenset(ids)
+        super().__init__(f"stale records: {', '.join(sorted(ids))}")
+
+
+class Store(Protocol):
+    def get(self, ids: Collection[str] | None = None) -> Mapping[str, Stored]: ...
+
+    def save(
+        self, changes: Sequence[Put | Delete], *, seen: Mapping[str, str | None], accept: Callable[[], None] | None = None
+    ) -> Mapping[str, str]: ...
 
 
 class Source(Protocol):

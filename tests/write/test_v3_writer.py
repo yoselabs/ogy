@@ -16,6 +16,7 @@ from ogy.effective.assignments import prescriptions
 from ogy.effective.candidates import option_snapshot, reviewed_history, same_projection
 from ogy.entries.model import ApprovalClaim, EffectiveAnswer, Record, Value, record_data, same_literal
 from ogy.review.inspections import fingerprint
+from ogy.storage.records import publication as file_publication
 from ogy.storage.snapshot import LoadError, Snapshot, base_path, load
 from ogy.storage.storage import StorageBaseline, read_baseline
 from ogy.storage.storage_lock import lock_path
@@ -206,7 +207,7 @@ def test_concurrent_writers_leave_one_complete_candidate(tmp_path, monkeypatch):
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save
     snapshot = read_baseline(root)
     publishing, release = (Event(), Event())
-    original = publication.atomic_replace_bytes
+    original = file_publication.atomic_replace_bytes
 
     def pause(path, value):
         if not path.is_relative_to(root) and path != base_path(root):
@@ -216,7 +217,7 @@ def test_concurrent_writers_leave_one_complete_candidate(tmp_path, monkeypatch):
         assert release.wait(10)
         original(path, value)
 
-    monkeypatch.setattr(publication, "atomic_replace_bytes", pause)
+    monkeypatch.setattr(file_publication, "atomic_replace_bytes", pause)
     with ThreadPoolExecutor(max_workers=2) as pool:
         first = pool.submit(save_batch, root, snapshot, edit(snapshot.snapshot, 3))
         try:
@@ -252,7 +253,7 @@ def test_each_publication_failure_rolls_back_exact_bytes_and_new_files(tmp_path,
     batch["inspection"]["absent"] = ["term/new"]
     before = contents(tmp_path)
     directories = {p for p in tmp_path.rglob("*") if p.is_dir()}
-    original = publication.atomic_replace_bytes
+    original = file_publication.atomic_replace_bytes
     calls = 0
 
     def fail(path, value):
@@ -270,9 +271,10 @@ def test_each_publication_failure_rolls_back_exact_bytes_and_new_files(tmp_path,
             raise failure(message)
 
     with monkeypatch.context() as patch:
-        patch.setattr(publication, "atomic_replace_bytes", fail)
+        patch.setattr(file_publication, "atomic_replace_bytes", fail)
         with pytest.raises(failure, match="injected"):
             save_batch(root, snapshot, batch)
+    assert calls > step
     assert contents(tmp_path) == before
     assert {p for p in tmp_path.rglob("*") if p.is_dir()} == directories
     reloaded = load(root)
@@ -284,7 +286,7 @@ def test_each_publication_failure_rolls_back_exact_bytes_and_new_files(tmp_path,
 @pytest.mark.parametrize("step", range(3))
 def test_bootstrap_publication_failure_restores_absence(tmp_path, monkeypatch, step):
     root = tmp_path / "entries"
-    original = publication.atomic_replace_bytes
+    original = file_publication.atomic_replace_bytes
     calls = 0
 
     def fail(path, value):
@@ -300,9 +302,10 @@ def test_bootstrap_publication_failure_restores_absence(tmp_path, monkeypatch, s
             raise OSError(message)
 
     with monkeypatch.context() as patch:
-        patch.setattr(publication, "atomic_replace_bytes", fail)
+        patch.setattr(file_publication, "atomic_replace_bytes", fail)
         with pytest.raises(OSError, match="injected"):
             save_batch(root, read_baseline(root, bootstrap=True), creates())
+    assert calls > step
     assert not root.exists()
     assert not (tmp_path / "base.yml").exists()
     assert save_batch(root, read_baseline(root, bootstrap=True), creates()).can_save

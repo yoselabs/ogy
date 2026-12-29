@@ -20,6 +20,10 @@ from ogy.effective.candidates import reviewed_history
 from ogy.entries.model import record_data
 from ogy.review.inspections import fingerprint
 from ogy.storage import publication_recovery
+from ogy.storage.publication_journal import journal_path
+from ogy.storage.records import publication as file_publication
+from ogy.storage.records import publication_recovery as file_recovery
+from ogy.storage.records.file_journal import UndoImage, UndoRecord
 from ogy.storage.snapshot import base_path, load
 from ogy.storage.storage import read_baseline
 from ogy.write import publication, writer
@@ -86,7 +90,7 @@ def test_kill_at_every_publication_boundary_preserves_complete_answer_batch(tmp_
     copy_base(template, control)
     status, trace = run_interruption(control, events, content)
     assert status == 0
-    assert not publication_recovery.journal_path(control).exists()
+    assert not journal_path(control).exists()
     completed = load(control)
     assert not completed.errors
     assert len(reviewed_history(completed)) == 2
@@ -122,7 +126,7 @@ def test_kill_at_every_publication_boundary_preserves_complete_answer_batch(tmp_
         reopened = load(root)
         assert not reopened.errors, reopened.errors
         assert publication.candidate_meaning(reopened) in (original, expected)
-        assert not publication_recovery.journal_path(root).exists()
+        assert not journal_path(root).exists()
         assert all(item.read_bytes() == b"Unrelated content stays intact." for item in unrelated)
 
 
@@ -141,10 +145,10 @@ def test_kill_at_every_recovery_boundary_finishes_the_original_rollback(tmp_path
     checkpoint = tmp_path / "checkpoint" / "entries"
     copy_base(template, checkpoint)
     assert run_interruption(checkpoint, events, content, stop_before_commit)[0] == 73
-    assert publication_recovery.journal_path(checkpoint).exists()
+    assert journal_path(checkpoint).exists()
     status, recovery_trace = run_interruption(checkpoint, events, content, recovering=True)
     assert status == 0
-    assert not publication_recovery.journal_path(checkpoint).exists()
+    assert not journal_path(checkpoint).exists()
     original = publication.candidate_meaning(baseline.snapshot)
     assert publication.candidate_meaning(load(checkpoint)) == original
     assert {"temporary", "write", "replace", "unlink", "chmod", "rmdir"} <= {kind for kind, _ in recovery_trace}
@@ -159,7 +163,7 @@ def test_kill_at_every_recovery_boundary_finishes_the_original_rollback(tmp_path
         reopened = load(root)
         assert not reopened.errors, reopened.errors
         assert publication.candidate_meaning(reopened) == original
-        assert not publication_recovery.journal_path(root).exists()
+        assert not journal_path(root).exists()
 
 
 def exception_leaves(error):
@@ -211,7 +215,7 @@ def test_persistent_read_failure_preserves_exact_base(tmp_path, monkeypatch, *, 
             exceptions.append(error)
     if phase == "verification":
         assert exceptions
-        assert publication_recovery.journal_path(root).exists()
+        assert journal_path(root).exists()
         assert str(target) in str(exceptions[0])
     else:
         assert contents(tmp_path) == before
@@ -303,7 +307,7 @@ def test_snapshot_known_file_cannot_prepare_an_absent_before_image(tmp_path, mon
     baseline = read_baseline(root)
     before = contents(tmp_path)
     original_stat, original_lstat = Path.stat, Path.lstat
-    original_publish, original_replace, original_unlink = writer.publish, publication.atomic_replace_bytes, Path.unlink
+    original_publish, original_replace, original_unlink = writer.publish, file_publication.atomic_replace_bytes, Path.unlink
     active, verified, modified = False, [], []
 
     def inspect(original, path, *args, **kwargs):
@@ -346,7 +350,7 @@ def test_snapshot_known_file_cannot_prepare_an_absent_before_image(tmp_path, mon
         patch.setattr(Path, "stat", lambda path, *args, **kwargs: inspect(original_stat, path, *args, **kwargs))
         patch.setattr(Path, "lstat", lambda path, *args, **kwargs: inspect(original_lstat, path, *args, **kwargs))
         patch.setattr(Path, "unlink", unlink)
-        patch.setattr(publication, "atomic_replace_bytes", replace)
+        patch.setattr(file_publication, "atomic_replace_bytes", replace)
         patch.setattr(writer, "publish", publishing)
         result = save_batch(root, baseline, batch)
     assert contents(tmp_path) == before
@@ -467,7 +471,7 @@ def test_file_ancestor_refuses_before_any_publication(tmp_path, monkeypatch):
     batch["members"].append({"address": "term/new", "create": {"area": "work"}})
     batch["inspection"]["absent"] = ["term/new"]
     before = contents(tmp_path)
-    original = publication.atomic_replace_bytes
+    original = file_publication.atomic_replace_bytes
     published = []
 
     def observe(path, value):
@@ -475,7 +479,7 @@ def test_file_ancestor_refuses_before_any_publication(tmp_path, monkeypatch):
             published.append(path)
         original(path, value)
 
-    monkeypatch.setattr(publication, "atomic_replace_bytes", observe)
+    monkeypatch.setattr(file_publication, "atomic_replace_bytes", observe)
     try:
         result = save_batch(root, baseline, batch)
     except OSError:
@@ -495,10 +499,12 @@ def test_rollback_restores_independent_paths_after_one_restore_fails(tmp_path, m
     changes: dict[Path, Value] = {root / "area/work.yml": {"changed": True}, root / "parameter/duration.yml": {"changed": True}}
     if order:
         changes = dict(reversed(list(changes.items())))
-    original = publication_recovery.atomic_write_stream
+    original = file_recovery.atomic_write_stream
+    failures: list[Path] = []
 
-    def restore(path, content, **kwargs):
+    def restore(path: Path, content, **kwargs):
         if path == root / "area/work.yml":
+            failures.append(path)
             message = "injected restoration failure"
             raise OSError(message)
         original(path, content, **kwargs)
@@ -507,9 +513,10 @@ def test_rollback_restores_independent_paths_after_one_restore_fails(tmp_path, m
         message = "injected publication failure"
         raise RuntimeError(message)
 
-    monkeypatch.setattr(publication_recovery, "atomic_write_stream", restore)
+    monkeypatch.setattr(file_recovery, "atomic_write_stream", restore)
     with pytest.RaisesGroup(RuntimeError, OSError):
         publish(root, changes, set(), fail)
+    assert failures == [root / "area/work.yml"]
     assert contents(tmp_path)["entries/parameter/duration.yml"] == before["entries/parameter/duration.yml"]
 
 
@@ -547,7 +554,7 @@ def test_rollback_does_not_unlink_a_destination_that_could_not_exist(tmp_path, m
 
     monkeypatch.setattr(Path, "unlink", observe)
     with pytest.raises(publication.ReloadRefusedError, match=r"term/new\.yml"):
-        publication_recovery.restore_path(root / "term/new.yml", publication_recovery.UndoImage(None, "0" * 64))
+        file_recovery.restore_path(root / "term/new.yml", UndoImage(None, "0" * 64))
     assert calls == []
 
 
@@ -579,7 +586,7 @@ def test_symlink_directory_refuses_before_undo_or_live_writes(tmp_path, director
     with pytest.raises(publication.ReloadRefusedError, match=r"symlink|outside"):
         publish(root, {destination / live.name: {"value": 3}}, set(), lambda: load(root))
     assert contents(tmp_path) == before
-    assert not publication_recovery.journal_path(root).exists()
+    assert not journal_path(root).exists()
 
 
 def test_outside_publication_path_is_refused_before_capture(tmp_path):
@@ -590,7 +597,7 @@ def test_outside_publication_path_is_refused_before_capture(tmp_path):
     with pytest.raises(publication.ReloadRefusedError, match="outside"):
         publish(root, {target: {"value": 3}}, set(), lambda: load(root))
     assert target.read_bytes() == b"value: 417\n"
-    assert not publication_recovery.journal_path(root).exists()
+    assert not journal_path(root).exists()
 
 
 @pytest.mark.parametrize("recovering", [False, True])
@@ -625,13 +632,13 @@ def test_redirected_rollback_preserves_other_bases_acknowledged_edit(tmp_path, r
         with pytest.RaisesGroup(ValueError, publication.ReloadRefusedError):
             publish(root, {root / "parameter/duration.yml": {"value": 9}}, set(), fail)
     assert load(other).entries["parameter/duration"].value("value") == 3
-    assert publication_recovery.journal_path(root).exists()
+    assert journal_path(root).exists()
 
 
-def test_rejected_redirected_cleanup_never_deletes_implicitly(tmp_path):
+def test_rejected_redirected_cleanup_never_deletes_implicitly(tmp_path: Path) -> None:
     root = tmp_path / "facts" / "entries"
     owner = root / "history/content"
-    created = publication_recovery.ImmutableFiles({owner / "entry.yml"})
+    created = file_recovery.ImmutableFiles({owner / "entry.yml"}, ".ogy-v3-owned-")
     created.prepare()
     name = Path(created.temporaries[0].name).name
     owner.rename(root / "original-content")
@@ -644,7 +651,13 @@ def test_rejected_redirected_cleanup_never_deletes_implicitly(tmp_path):
     message = "injected publication failure"
     original = RuntimeError(message)
     with pytest.RaisesGroup(RuntimeError, publication.ReloadRefusedError):
-        publication_recovery.rollback(root, {}, set(), original, created)
+        file_recovery.rollback(
+            root.parent,
+            UndoRecord({}, set(), created.planned, created.witnesses, set(created.directories.values())),
+            original,
+            created,
+            settings=publication_recovery.settings_for(root),
+        )
     created.temporaries.clear()
     gc.collect()
     assert protected_file.read_bytes() == b"Keep the other directory."
@@ -703,7 +716,7 @@ def test_recovery_keeps_independent_put_merged_after_undo(tmp_path, capsys):
             process.kill()
             process.join(5)
         process.close()
-    assert publication_recovery.journal_path(root).exists()
+    assert journal_path(root).exists()
     hold = any_yaml.load_plain((root / "parameter/hold.yml").read_text())
     assert isinstance(hold, dict)
     assert hold["value"] == 5
@@ -725,7 +738,7 @@ def test_recovery_keeps_independent_put_merged_after_undo(tmp_path, capsys):
     assert reopened.entries["term/side"].text("says") == "Independent"
     assert not reopened.errors
     assert reopened.entries["parameter/hold"].value("value") == 5
-    assert not publication_recovery.journal_path(root).exists()
+    assert not journal_path(root).exists()
 
 
 @pytest.mark.parametrize("recovering", [False, True], ids=["live-rollback", "read-recovery"])
@@ -753,7 +766,7 @@ def test_restore_compares_live_image_and_reports_preserved_values(tmp_path, monk
 
     with monkeypatch.context() as patch:
         if recovering:
-            patch.setattr(publication, "rollback", crash)
+            patch.setattr(file_publication, "rollback", crash)
         with pytest.raises((SystemExit, RuntimeError, publication.ReloadRefusedError)) as caught:
             publish(root, {target: candidate}, set(), fail)
     if recovering:
@@ -764,7 +777,7 @@ def test_restore_compares_live_image_and_reports_preserved_values(tmp_path, monk
         assert target.read_bytes() == untouched[0][2]
         report = capsys.readouterr().out if recovering else str(caught.value)
         assert str(target) in report
-        assert not publication_recovery.journal_path(root).exists()
+        assert not journal_path(root).exists()
         assert not load(root).errors
         assert not load(root).errors
         baseline = read_baseline(root)
@@ -776,7 +789,7 @@ def test_restore_compares_live_image_and_reports_preserved_values(tmp_path, monk
         assert target.stat().st_mode & 0o777 == 0o640
         if state == "before":
             assert (target.stat().st_ino, target.stat().st_mtime_ns, target.read_bytes(), target.stat().st_mode) == untouched[0]
-        assert not publication_recovery.journal_path(root).exists()
+        assert not journal_path(root).exists()
         first = contents(root)
         assert not load(root).errors
         assert not load(root).errors
