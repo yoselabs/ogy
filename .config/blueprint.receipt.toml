@@ -16,11 +16,11 @@
 "docs/agents/architecture.md" = { sha256 = "c72108fb0799564a62caf5df844901e682074cc8adaf89639079d565efdb503b", row = "upgrade.shelf-pins", version = "0.44.5", write = "merged" }
 "docs/agents/constitution.md" = { sha256 = "8ecb0c6ea7d07391bb20eeaad63c5488a2816035f7a52a7e7defc5cef4abff35", row = "upgrade.shelf-pins", version = "0.48.0", write = "merged" }
 "docs/agents/domain.md" = { sha256 = "9e5f901d96089744c15c00e662bf56ae6f50696a42170b772ecef5106ae68c68", row = "upgrade.shelf-pins", version = "0.44.5", write = "merged" }
-"docs/agents/gate.md" = { sha256 = "974779b1e0f0a0f63d7e108ccafdd728b7a86aaf85b9739b2f494f7b8deaa1ca", row = "upgrade.shelf-pins", version = "0.48.0", write = "merged" }
+"docs/agents/gate.md" = { sha256 = "9cc470561cabf5d71dc5e24784644063892f6308b7e710834f9754b992354509", row = "upgrade.shelf-pins", version = "0.51.0", write = "merged" }
 "docs/agents/issue-tracker.md" = { sha256 = "84cda33975df0fb78ddcc7723205bef3db0597096dda312bd73c6b9273cdba6a", row = "upgrade.shelf-pins", version = "0.46.0", write = "merged" }
 "docs/agents/python.md" = { sha256 = "d6e765ed2c2e0aa797fded4997c401237f80a0a34c05c24b08bec718facf0be6", row = "upgrade.shelf-pins", version = "0.47.0", write = "merged" }
 "docs/agents/shell.md" = { sha256 = "64468af00665c15e376cb9c1d12f7e9e0378f11f76c0c5519c2b8a89bb5e631e", row = "upgrade.shelf-pins", version = "0.48.0", write = "merged" }
 "docs/agents/testing.md" = { sha256 = "a920d7af2b7344d31fe83c4b1aed888a879563eb0e797e0ba08fc756b6ca9038", row = "upgrade.shelf-pins", version = "0.44.5", write = "merged" }
 "docs/agents/working-with-agents.md" = { sha256 = "6cd630c0a22e3834915564ae59e9eace899f42a374b6f602f7cee20cd0428650", row = "upgrade.shelf-pins", version = "0.47.0", write = "merged" }
-"pyproject.toml" = { sha256 = "3e31d7f155f4f218ec0be8081c31bea3ea200ec6cf26b97ebc5414b7d33c1933", row = "upgrade.shelf-pins", version = "0.50.0", write = "merged" }
-"uv.lock" = { sha256 = "3493896410ab168fa86e362248885dcbe234eb074e9960042705921b86c4334c", row = "upgrade.shelf-pins", version = "0.50.0", write = "merged" }
+"pyproject.toml" = { sha256 = "d845d372c7abe3dfe8dd6e794ae323b11a20c252fbc671cdd297df19a03b1143", row = "upgrade.shelf-pins", version = "0.51.0", write = "merged" }
+"uv.lock" = { sha256 = "75975dc4f8b16fbffb33754d19f992ac25f8ea1559c143fb29d120373f7f5fa9", row = "upgrade.shelf-pins", version = "0.51.0", write = "merged" }
