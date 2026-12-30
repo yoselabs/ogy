@@ -1,4 +1,4 @@
-<!-- rendered by `blueprint gate render` sha256=aff63e5da36b4392: never edit -->
+<!-- rendered by `blueprint gate render` sha256=bcbf34cc859d9c34: never edit -->
 # Testing
 
 Stack-neutral. The stack file names the tools.
@@ -34,10 +34,10 @@ Stack-neutral. The stack file names the tools.
 - Architecture rule → ``[tool.importlinter]` in `pyproject.toml`, run by `just arch`` ([architecture.md](architecture.md)).
 - A shelf package's own contract → that package's tests; here one wiring scenario.
 
-## Slow tests
+## Test runtime
 
-`slow` marker for seconds-long tests (real build, wheel, browser). `just check` skips them unless their suite's key changed;
-`just check-all` runs all. Arguments to `just test` / `test-all` are an override → no receipts.
+Every test runs when the change reaches its suite; no duration tier. `just check-all` runs every suite.
+Arguments to `just test` / `test-all` are an override → no receipts.
 
 One CPU limit per repo, call phase including subprocesses. Over → rerun once, alone, after the session's workers stop.
 Still over or failing → fail the run; no receipt. No marker overrides or warning mode. Wall-clock timeouts catch hangs.
