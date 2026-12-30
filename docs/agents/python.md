@@ -1,4 +1,4 @@
-<!-- rendered by `blueprint gate render` sha256=bcdd2a22f554b792: never edit -->
+<!-- rendered by `blueprint gate render` sha256=cf8ac993f8a4b27e: never edit -->
 # Python conventions
 
 Stack: python-uv. Gate: `just check`. One tool per role, strictest preset; always `uv run <tool>`, never a global interpreter or `pip`.
@@ -16,7 +16,7 @@ Stack: python-uv. Gate: `just check`. One tool per role, strictest preset; alway
 | architecture | import-linter | `just arch` |
 | hooks | prek | `.config/pre-commit-config.yaml` |
 
-Inner loop: `uv run pytest path::name` (one test while iterating); `just ogy check` (the knowledge base, from this checkout); one file/test: `just test <path>` / `just test <path>::<name>`, path relative to the Python project directory containing `pyproject.toml`.
+Inner loop: `just test <path>::<name>` (one test while iterating); `just ogy check docs/kb` (the knowledge base, from this checkout); one file/test: `just test <path>` / `just test <path>::<name>`, path relative to the Python project directory containing `pyproject.toml`.
 
 ## Code rules
 
@@ -27,7 +27,7 @@ Inner loop: `uv run pytest path::name` (one test while iterating); `just ogy che
 - Every command answers `--help` with usage, changes nothing, refuses an unknown flag (ADR 0025): `parse_args`, never
   `parse_known_args`; keep `add_help`. Each console script has a test running it with `--help`
   (`stack.python-uv.cli-help-tested`). Agents probe with `--help` before use.
-- Names: a domain term spelled as in `the knowledge base glossary (`just ogy glossary`, `docs/kb/**/glossary.yml`)`; test names `test_<behaviour>`, never after a bead.
+- Names: a domain term spelled as in `docs/kb (read the glossary with just ogy show --view context docs/kb)`; test names `test_<behaviour>`, never after a bead.
 
 ## Traps
 
