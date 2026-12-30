@@ -28,17 +28,15 @@ repos:
     pass_filenames: false
     stages: [pre-push]
   - id: bd-sync-push
-    name: bd sync
-    # Routine sync pulls, checks conflicts and retries a push race; bare Dolt push is a recovery tool.
-    entry: sh -c 'bd sync && exit 0; rc=$?; case $rc in 2) m="merge conflict, nothing pushed - resolve the beads conflict by hand";; 3) m="push race or busy writer, transient - push again";; 4) m="pending bead edits are stuck - clear the beads working set";; *) m="transport or credentials - fix the remote (refs/dolt/data)";; esac; echo "FAILED - bd sync exit $rc - $m; set BD_DOLT_PUSH_OPTIONAL=1 to push the code without it" >&2; test -n "${BD_DOLT_PUSH_OPTIONAL:-}"'
+    name: schedule task sync
+    entry: uv run --frozen blueprint task-sync
     language: system
     always_run: true
     pass_filenames: false
     stages: [pre-push]
   - id: bd-sync-pull
-    name: bd sync (pull)
-    # Post hooks report stale data when sync fails; worktrees share the same database.
-    entry: sh -c 'bd sync || { echo "FAILED - bd sync - beads here may be stale; run bd sync and read its message" >&2; exit 1; }'
+    name: schedule task sync
+    entry: uv run --frozen blueprint task-sync
     language: system
     always_run: true
     pass_filenames: false
