@@ -1,4 +1,4 @@
-# rendered by `blueprint gate render` sha256=a9174395f567ec5f: never edit
+# rendered by `blueprint gate render` sha256=5dce2ad1823e40f0: never edit
 # Rendered by `blueprint gate render` -- never edit this file; `blueprint gate render` rewrites it and `just render` fails on any difference.
 # The base of this repo's gate. The repo's own `justfile` imports it and owns everything else: `check-extra` is the extension point
 # for one more step, and `[tool.blueprint.gate]` in pyproject.toml holds its paths and extra steps. A recipe of the same name replaces one here only
@@ -9,6 +9,16 @@
 set minimum-version := '1.58.0'
 
 set script-interpreter := ['bash', '-euo', 'pipefail']
+
+unexport GIT_DIR
+unexport GIT_WORK_TREE
+unexport GIT_INDEX_FILE
+unexport GIT_PREFIX
+unexport GIT_COMMON_DIR
+unexport GIT_OBJECT_DIRECTORY
+unexport GIT_ALTERNATE_OBJECT_DIRECTORIES
+unexport GIT_NAMESPACE
+unexport GIT_IMPLICIT_WORK_TREE
 
 # The gate: every step at once (`steps`), one timing line, a warning for a step over its budget. A green run records the tree it
 # checked (gate-runner), so the pre-push hook does not run it again on that tree.
@@ -23,8 +33,12 @@ check-extra:
 
 # Notes the working tree as the gate starts, for `check` to record when it passes.
 [private]
-gate-start:
+gate-start: gate-lower
     uv run python -m gate_runner start
+
+[private]
+gate-lower:
+    uv run blueprint gate lower --repo .
 
 # Every bead still to be started (open or blocked) carries its acceptance criteria. bd's database lives in this clone.
 [group('gate')]
@@ -45,7 +59,7 @@ beads-lint:
 # about a minute instead of after the long test step. The same recipes the gate runs, no copy of any check; a pass is recorded like the gate's
 # own, so `check` does not run that step again on the same inputs. No gate slot: it is cheap, and a queue behind running gates defeats it.
 [group('gate')]
-preflight:
+preflight: gate-lower
     uv run python -m gate_runner steps --gate-slots 0 --runner {{ just_executable() }} "blueprint" "lint-changed" "arch" "size" "stdlib-shadow" "scripts" "typecheck"
 
 # Runs the gate's steps at once (`gate-runner steps`): each into its own log, then one timing line and the log of every step that
