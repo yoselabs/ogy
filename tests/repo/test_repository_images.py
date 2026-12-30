@@ -5,12 +5,17 @@ import stat
 from typing import TYPE_CHECKING
 
 import pytest
-from git_porcelain import run_git
+from git_porcelain import config_get, run_git
 from tests.conftest import commit_files
 from tests.repository_images import PreparedRepositories, RepositoryImage
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+
+@pytest.mark.parametrize(("key", "expected"), [("maintenance.auto", "false"), ("gc.auto", "0")])
+def test_repository_images_have_no_automatic_housekeeping(git_repo: Path, key: str, expected: str) -> None:
+    assert config_get(git_repo, key, ambient=os.environ) == expected
 
 
 def test_restored_repositories_have_independent_files_refs_modes_and_links(git_repo: Path) -> None:

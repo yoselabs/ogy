@@ -13,7 +13,7 @@ from ogy.events.history_events import new_event, require
 from ogy.events.history_resolve import Pick, read_clash, settle
 from ogy.events.speaker import person_name
 from ogy.review.base_projection import require_current_bases
-from ogy.storage.git_reader import configured_user_name
+from ogy.storage.git_reader import configured_user_name, reading_objects
 from ogy.storage.history_write import cited_by, history_documents
 from ogy.storage.path_inspection import inspect_path
 from ogy.storage.snapshot import Snapshot, entry_path, load_locked, working_copy_root
@@ -142,6 +142,7 @@ def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: P
     return BatchPreview(written, (), preview_only=False), left_in_git(root) if held else ""
 
 
+@reading_objects()
 def resolve_clash(
     root: Path, request: Value, *, name: str | None = None, repository: Path | None = None
 ) -> tuple[BatchPreview, Mapping[str, Value], str]:

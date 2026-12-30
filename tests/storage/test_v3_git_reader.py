@@ -712,8 +712,8 @@ def test_nested_base_uses_its_own_committed_removal_evidence(tmp_path, monkeypat
     def discover(start, **_kwargs):
         return inner if Path(start).resolve().is_relative_to(inner) else outer
 
-    def revision(_revision, *, targets=(), start=None):
-        owner = discover(start)
+    def revision(_revision, *, targets=(), root=None):
+        owner = discover(root)
         blobs = committed if owner == inner else {}
         tree = SimpleNamespace(files=dict.fromkeys(blobs, ("100644", "a" * 40)), read_many=lambda names: {n: blobs[n] for n in names})
         return SimpleNamespace(root=owner, tree=lambda: tree)
@@ -721,7 +721,7 @@ def test_nested_base_uses_its_own_committed_removal_evidence(tmp_path, monkeypat
     monkeypatch.setattr(git_reader, "repository_root", discover)
     monkeypatch.setattr(snapshot_module, "repository_root", discover)
     monkeypatch.setattr(verb_run, "repository_root", discover)
-    monkeypatch.setattr(git_reader.RevisionReader, "open", revision)
+    monkeypatch.setattr(git_reader.RevisionReader, "at_root", revision)
     monkeypatch.chdir(inner if caller == "inner" else outer)
     options = ["--repo", str(outer)] if caller == "explicit-outer" else []
     batch = tmp_path / "batch.yml"
