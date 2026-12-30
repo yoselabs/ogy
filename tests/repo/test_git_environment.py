@@ -1,9 +1,11 @@
 import ast
 import os
+import sys
 from pathlib import Path
 
 import pytest
 from git_porcelain import GitError, run_git
+from stream_proc import capture
 from tests.conftest import init_repo, isolate_git
 
 
@@ -54,6 +56,53 @@ def test_discovery_stops_before_an_ancestor_repository(tmp_path: Path, monkeypat
         run_git(child, "rev-parse", "--show-toplevel", ambient=os.environ)
     init_repo(child)
     assert Path(run_git(child, "rev-parse", "--show-toplevel", ambient=os.environ).strip()) == child
+
+
+@pytest.mark.parametrize("all_local_variables", [False, True])
+def test_pytest_git_writes_leave_inherited_repository_untouched(tmp_path: Path, all_local_variables: bool) -> None:
+    decoy = tmp_path / "decoy"
+    decoy.mkdir()
+    init_repo(decoy)
+    suite = tmp_path / "suite"
+    suite.mkdir()
+    init_repo(suite)
+    before = {path.relative_to(decoy): path.read_bytes() for path in decoy.rglob("*") if path.is_file()}
+    source = Path(__file__).parents[1] / "conftest.py"
+    (suite / "conftest.py").write_text(source.read_text())
+    local = run_git(tmp_path, "rev-parse", "--local-env-vars", ambient=os.environ).splitlines()
+    (suite / "test_writes.py").write_text(f"""
+import os
+from pathlib import Path
+import pytest
+from git_porcelain.testing import git
+
+root = Path(__file__).parent
+
+def write(message):
+    git(root, "-c", "user.name=ogy-test", "-c", "user.email=test@ogy.invalid", "commit", "--allow-empty", "-qm", message)
+
+write("collection")
+assert not set({local!r}) & os.environ.keys()
+
+@pytest.fixture(scope="session")
+def session_write():
+    write("session")
+
+@pytest.fixture(scope="module")
+def module_write(session_write):
+    write("module")
+
+def test_write(module_write):
+    write("test")
+    assert git(root, "log", "--format=%s").splitlines() == ["test", "module", "session", "collection"]
+""")
+    env = {**os.environ, "PYTHONPATH": str(source.parents[1]), "GIT_DIR": str(decoy / ".git")}
+    if all_local_variables:
+        env.update(dict.fromkeys(local, str(decoy / ".git")))
+    result = capture([sys.executable, "-m", "pytest", "-q", "-n", "0"], cwd=suite, env=env, timeout=60)
+    after = {path.relative_to(decoy): path.read_bytes() for path in decoy.rglob("*") if path.is_file()}
+    assert after == before
+    assert result.exit == 0, result.text + result.err_text
 
 
 def initialization_sites(path: Path) -> list[int]:
