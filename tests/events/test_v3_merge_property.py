@@ -18,6 +18,7 @@ from ogy.adapters.cli import run
 from ogy.effective.assignments import effective_answers, given_as
 from ogy.entries.model import Value, record_data
 from ogy.review.review_cards import review_cards
+from ogy.storage.git_reader import reading_objects
 from ogy.storage.snapshot import load
 from ogy.storage.storage import read_baseline
 from ogy.write.answers import answer_batch
@@ -70,12 +71,14 @@ def state(root: Path, *, snapshot: Snapshot | None = None) -> dict[tuple[str, tu
     return {(address, path): value for address, entry in snapshot.entries.items() for path, value in fields(record_data(entry))}
 
 
+@reading_objects()
 def random_write(rng, root):
     if rng.random() < 0.5:
         card, option = rng.choice(list(CARDS)), rng.choice(["apply", "apply", "omit"])
-        shown = review_cards(load(root), [f"decision/{card}"]).fingerprint
+        snapshot = load(root)
+        shown = review_cards(snapshot, [f"decision/{card}"]).fingerprint
         choice: Value = [{"decision": f"decision/{card}", "option": option}]
-        saved = answer_batch(root, choice, shown, said="This one.", by="owner").can_save
+        saved = answer_batch(root, choice, shown, said="This one.", by="owner", known=snapshot).can_save
         target, patch = CARDS[card]
         held = {(target, path) for path, _ in fields(patch)} if saved and option == "apply" else set()
         return f"answer {card} {option}", card if saved else None, held
@@ -196,7 +199,7 @@ def every_path_loses_nothing_unasked(repo, sides, story):
         copy = repo.parent / f"{repo.name}-{number}"
         copytree(repo, copy)
         root = copy / "entries"
-        resolve(root, picks, story)
+        resolve(root, picks, story, seen=found.fingerprint)
         now = state(root)
         for one, other in (sides, sides[::-1]):
             for field in one[6]:
@@ -204,8 +207,8 @@ def every_path_loses_nothing_unasked(repo, sides, story):
                 assert kept or overlap({field}, other[0] | other[5]), f"{story}: {picks} dropped {field} unasked"
 
 
-def resolve(root, picks, story):
-    result = settle(root, picks)
+def resolve(root, picks, story, *, seen: str | None = None):
+    result = settle(root, picks, seen=seen)
     assert result.can_save, f"{story}: {picks} refused: {result.findings}"
     after = load(root)
     assert not after.errors and not after.forks, f"{story}: {picks}: {after.errors} {after.forks}"
@@ -309,7 +312,7 @@ def test_a_random_merge_graph_with_settlements_on_the_way_stays_sound(tmp_path, 
         if found.choices and rng.random() < 0.7:
             picks = rng.choice(paths(found))
             story += f"; resolve {picks}"
-            resolve(root, picks, story)
+            resolve(root, picks, story, seen=found.fingerprint)
         before_write = load(root)
         if not before_write.forks and rng.random() < 0.4:
             story += f"; {random_write(rng, root)[0]}"
@@ -325,7 +328,7 @@ def test_a_random_merge_graph_with_settlements_on_the_way_stays_sound(tmp_path, 
     picks = rng.choice(paths(found))
     story += f"; all merged {order}; resolve {picks}"
     if found.choices or run(["check", str(root)]):
-        resolve(root, picks, story)
+        resolve(root, picks, story, seen=found.fingerprint)
     one = state(root)
     commit_any(repo, "one")
     joined(repo, order[::-1], "two", "theirs", story)
@@ -396,7 +399,7 @@ def test_a_removal_settled_before_a_third_branch_arrives_loses_nothing(tmp_path,
         if found.choices or run(["check", str(root)]):
             picks = rng.choice(paths(found))
             story += f"; resolve {picks}"
-            resolve(root, picks, story)
+            resolve(root, picks, story, seen=found.fingerprint)
         commit_any(repo, other)
     capsys.readouterr()
     assert run(["check", str(root)]) == 0, f"{story}: {capsys.readouterr().out}"

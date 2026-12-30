@@ -8,7 +8,7 @@ lazy from pathlib import Path
 
 from any_document_store import FormatError
 
-from ogy.entries.check_scope import Trust, active_trust
+from ogy.entries.check_scope import Trust, active_trust, one_scope
 from ogy.entries.identities import collision_key
 from ogy.entries.model import (
     ApprovalClaim,
@@ -28,7 +28,14 @@ from ogy.events.history_moves import followed_entries
 from ogy.events.returns import removed_identities
 from ogy.storage.base_reading import documents
 from ogy.storage.documents import Context, read_context
-from ogy.storage.git_reader import GitError, RevisionReader, containing_repository, head_event_files, repository_path, repository_root
+from ogy.storage.git_reader import (
+    GitError,
+    RevisionReader,
+    containing_repository,
+    head_event_files,
+    repository_path,
+    repository_root,
+)
 from ogy.storage.leftovers import leftovers
 from ogy.storage.path_inspection import (
     MissingRootError,
@@ -184,6 +191,7 @@ def load(root: Path, *, revision: str = ".", repository: Path | None = None, boo
         return load_locked(target, repository=repository, bootstrap=bootstrap)
 
 
+@one_scope()
 def load_locked(
     root: Path,
     *,
