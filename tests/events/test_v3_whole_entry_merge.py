@@ -4,6 +4,7 @@ import contextlib
 import os
 import random
 from shutil import copytree
+lazy from collections.abc import Callable
 lazy from pathlib import Path
 
 import any_yaml
@@ -26,9 +27,10 @@ from ogy.storage.snapshot import load
 
 PAIRS = list(whole.pairs())
 BASES = PreparedRepositories(capacity=1)
+STARTS = PreparedRepositories(capacity=3)
 
 
-def built(tmp_path: Path, first, left, right, third) -> Path:
+def built(tmp_path: Path, first, *operations: Callable[[Path], None], base_key: str | None = None) -> Path:
     repo = tmp_path / "repo"
     repo.mkdir()
 
@@ -38,10 +40,17 @@ def built(tmp_path: Path, first, left, right, third) -> Path:
         whole.base(repo / "entries")
 
     BASES.apply(repo, ("whole-entry-base",), prepare)
-    for operation in first:
-        operation(repo / "entries")
-    commit(repo, "base")
-    for name, operation in (("a", left), ("b", right), ("c", third)):
+
+    def start() -> None:
+        for operation in first:
+            operation(repo / "entries")
+        commit(repo, "base")
+
+    if base_key is None:
+        start()
+    else:
+        STARTS.apply(repo, (base_key,), start)
+    for name, operation in zip(("a", "b", "c"), operations, strict=True):
         branch(repo, name, operation)
     return repo
 
@@ -104,7 +113,8 @@ def test_a_clean_merge_of_changes_to_a_whole_entry_opens_and_settles(tmp_path, c
     group, first, (left_name, left), (right_name, right) = PAIRS[number]
     rng = random.Random(number)  # noqa: S311
     third_name, third = rng.choice(list(next(moves for name, _, moves in whole.GROUPS if name == group).items()))
-    repo = built(tmp_path, first, left, right, third)
+    base_key = {"created": "mk-c", "removable": "keep-a", "decision": "keep-a", "setter": "keep-a"}.get(str(group), "unchanged")
+    repo = built(tmp_path, first, left, right, third, base_key=base_key)
     story = f"{group}: {left_name} x {right_name}, then {third_name}"
     other = tmp_path / "other"
     copytree(repo, other)

@@ -4,18 +4,21 @@ import os
 import re
 from datetime import UTC, datetime, timedelta
 from shutil import rmtree
+lazy from pathlib import Path
 
 import pytest
 from git_porcelain import run_git
 from tests.conftest import init_repo
 from tests.events.settling import clash, merge, take, write
 from tests.events.test_v3_base_evidence import create
+from tests.repository_images import PreparedRepositories
 
 from ogy.adapters.cli import run
 from ogy.storage.snapshot import load
 
 HOLD = "parameter/hold-length"
 LIMIT = "parameter/refund-limit"
+SHOPS = PreparedRepositories(capacity=1)
 
 
 def option(name: str, label: str, sets: dict | None = None) -> dict:
@@ -36,10 +39,7 @@ def committed(repo, name: str, message: str = "change"):
     run_git(repo, "commit", "-qm", message, "--allow-empty", ambient=author)
 
 
-@pytest.fixture
-def shop(tmp_path):
-    repo = tmp_path / "repo"
-    repo.mkdir()
+def prepare_shop(repo: Path) -> None:
     init_repo(repo)
     root = repo / "entries"
     create(root, {"area/shop": {"area": "shop", "says": "Animal reservations."}})
@@ -62,6 +62,13 @@ def shop(tmp_path):
     write(root, HOLD, {"says": "Hold length, days."})
     write(root, LIMIT, {"says": "The refund limit."})
     committed(repo, "Seed", "base")
+
+
+@pytest.fixture
+def shop(tmp_path: Path) -> Path:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    SHOPS.apply(repo, ("shop",), lambda: prepare_shop(repo))
     return repo
 
 
