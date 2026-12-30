@@ -13,6 +13,7 @@ from ogy.entries.rules import Rule
 from ogy.events.history import extend_history, require_import_mappings
 from ogy.events.returns import removed_identities
 from ogy.review.transitions import transition_projection
+from ogy.storage.git_reader import reading_objects
 from ogy.storage.history_write import resolve_history, retained_history
 from ogy.storage.part_ids import identity_registry, normalize_allocations
 from ogy.storage.snapshot import Snapshot, entry_path, load_locked, require_contained, working_copy_root, working_repository
@@ -49,6 +50,7 @@ def prepare_save(
     return result
 
 
+@reading_objects()
 def save_batch(
     root: Path, baseline: StorageBaseline, batch: Value, *, events: dict[str, Value] | None = None, content: dict[str, Value] | None = None
 ) -> BatchPreview:

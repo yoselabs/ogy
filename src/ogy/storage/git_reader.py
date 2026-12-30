@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import os
 import stat
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -21,11 +23,24 @@ from git_porcelain import (
 from ogy.storage.path_inspection import InspectionError, inspect_path
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable, Generator, Sequence
 
 __all__ = ["GitError", "NoLookError", "NonRegularBlobError", "RevisionReader", "SnapshotUsageError", "Tree", "blob_sha"]
 
 NETWORK_SECONDS = 5.0
+_object_repositories: ContextVar[dict[Path, tuple[dict[str, str], RealRepo]] | None] = ContextVar("object_repositories", default=None)
+
+
+@contextmanager
+def reading_objects() -> Generator[None]:
+    if _object_repositories.get() is not None:
+        yield
+        return
+    token = _object_repositories.set({})
+    try:
+        yield
+    finally:
+        _object_repositories.reset(token)
 
 
 class NoLookError(Exception):
@@ -50,7 +65,7 @@ def repository_root(start: Path, *, inspected: bool = False) -> Path:
         if metadata is None or not stat.S_ISDIR(metadata.st_mode):
             message = f"repository path is not a directory or does not exist: {start}"
             raise ValueError(message)
-    repository = RealRepo(start, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1"})
+    repository = git_state(start)
     return Path(repository.run(start, "rev-parse", "--show-toplevel", pin=False).out.strip())
 
 
@@ -63,7 +78,14 @@ def configured_user_name(root: Path) -> str | None:
 
 
 def git_state(repository: Path) -> RealRepo:
-    return RealRepo(repository, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1"})
+    ambient = dict(os.environ)
+    repositories = _object_repositories.get()
+    if repositories is None:
+        return RealRepo(repository, ambient=ambient, env={"GIT_NO_REPLACE_OBJECTS": "1"})
+    found = repositories.get(repository)
+    if found is None or found[0] != ambient:
+        found = repositories[repository] = ambient, RealRepo(repository, ambient=ambient, env={"GIT_NO_REPLACE_OBJECTS": "1"})
+    return found[1]
 
 
 def unmerged_paths(repository: Path) -> frozenset[Path]:
@@ -146,7 +168,7 @@ def event_authors(root: Path) -> dict[str, str]:
     repository = containing_repository(root)
     if repository is None:
         return {}
-    repo = RealRepo(repository, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1"})
+    repo = git_state(repository)
     folder = (root.resolve() / "history/events").relative_to(repository.resolve()).as_posix()
     log = repo.try_run(repository, "log", "--all", "--diff-filter=A", "--no-renames", "--format=%x01%an", "--name-only", "--", folder)
     found: dict[str, str] = {}
@@ -188,7 +210,11 @@ class RevisionReader:
         if any(not target.is_relative_to(root) for target in targets):
             message = f"snapshot target outside repository: {targets[0]}"
             raise SnapshotUsageError(message)
-        repository = RealRepo(root, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1"})
+        return cls.at_root(revision, root=root)
+
+    @classmethod
+    def at_root(cls, revision: str, *, root: Path) -> RevisionReader:
+        repository = git_state(root)
         try:
             commit = str(repository.commit(revision))
         except MissingRevision as error:
@@ -219,7 +245,15 @@ class RevisionReader:
 
         def batch(paths: Sequence[str]) -> list[bytes | None]:
             try:
-                contents = self._repository.read_regular_many(self.commit, paths)
+
+                def read_contents() -> dict[str, bytes | None]:
+                    return self._repository.read_regular_many(self.commit, paths)
+
+                contents = (
+                    read_contents()
+                    if _object_repositories.get() is None
+                    else self._repository.memo(("ogy-regular", self.commit, tuple(paths)), read_contents)
+                )
             except NotRegularFile as error:
                 message = (
                     f"snapshot file {error.path} is not a regular blob (mode {error.mode}) "
@@ -262,11 +296,14 @@ def head_event_files(root: Path, repository: Path | None) -> dict[Path, bytes]:
     if repository is None:
         return {}
     try:
-        reader = RevisionReader.open("HEAD", targets=(root,), start=repository)
+        if not root.is_relative_to(repository):
+            message = f"snapshot target outside repository: {root}"
+            raise SnapshotUsageError(message)
+        reader = RevisionReader.at_root("HEAD", root=repository)
     except InspectionError:
         raise
     except ValueError:
-        repo = RealRepo(repository, ambient=os.environ, env={"GIT_NO_REPLACE_OBJECTS": "1"})
+        repo = git_state(repository)
         symbolic = repo.try_run(repository, "symbolic-ref", "-q", "HEAD")
         if not symbolic.rc:
             exists = repo.try_run(repository, "show-ref", "--verify", "--quiet", symbolic.out.strip())

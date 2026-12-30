@@ -19,7 +19,7 @@ from ogy.events.receipt_records import reviewed_area_members
 from ogy.events.speaker import person_name
 from ogy.review.receipts import ReceiptError, reviewed_under_lock
 from ogy.review.transitions import answer_transition
-from ogy.storage.git_reader import configured_user_name
+from ogy.storage.git_reader import configured_user_name, reading_objects
 from ogy.storage.snapshot import Snapshot, working_copy_root
 from ogy.storage.storage_lock import BusyError
 from ogy.write.transactions import BatchPreview
@@ -134,6 +134,7 @@ def targets(data: dict[str, Value]) -> set[str]:
     return set(before) if isinstance(before, dict) else set()
 
 
+@reading_objects()
 def answer_batch(
     root: Path,
     choices: Value,

@@ -1,4 +1,5 @@
 import ast
+import json
 import os
 import sys
 from pathlib import Path
@@ -7,6 +8,24 @@ import pytest
 from git_porcelain import GitError, run_git
 from stream_proc import capture
 from tests.conftest import init_repo, isolate_git
+
+
+def test_test_repositories_start_no_automatic_maintenance(tmp_path: Path) -> None:
+    init_repo(tmp_path)
+    trace = tmp_path / "trace.jsonl"
+    run_git(
+        tmp_path,
+        "commit",
+        "--allow-empty",
+        "-qm",
+        "empty",
+        ambient={**os.environ, "GIT_TRACE2_EVENT": str(trace)},
+    )
+    events = [json.loads(line) for line in trace.read_text().splitlines()]
+    children = [event["argv"] for event in events if event["event"] == "child_start"]
+    assert not [argv for argv in children if "maintenance" in argv or "gc" in argv], events
+    for key, expected in (("maintenance.auto", "false"), ("gc.auto", "0")):
+        assert run_git(tmp_path, "config", "--get", key, ambient=os.environ).strip() == expected
 
 
 @pytest.mark.parametrize("branch", ["main", "feature"])

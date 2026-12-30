@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 import any_yaml
 import pytest
 from git_porcelain import run_git
-from git_porcelain.testing import apply_hermetic_env
+from git_porcelain.testing import QUIET, apply_hermetic_env
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -140,6 +140,8 @@ def isolate_git(monkeypatch: pytest.MonkeyPatch, ceiling: Path) -> None:
     apply_hermetic_env(
         monkeypatch,
         config={
+            "maintenance.auto": QUIET["maintenance.auto"],
+            "gc.auto": QUIET["gc.auto"],
             "user.name": "ogy-test",
             "user.email": "test@ogy.invalid",
             "commit.gpgsign": "false",
