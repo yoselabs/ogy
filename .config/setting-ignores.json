@@ -78,5 +78,10 @@
   "setting:ruff.per-file-ignores=tests/%2A%2A:TRY300 pyproject.toml": 1,
   "setting:ruff.per-file-ignores=tests/%2A%2A:TRY301 pyproject.toml": 1,
   "setting:ruff.per-file-ignores=tests/effective/test_v3_incremental_equals_full.py:S311 pyproject.toml": 1,
-  "setting:ruff.per-file-ignores=tests/write/test_v3_switches_oracle.py:S311 pyproject.toml": 1
+  "setting:ruff.per-file-ignores=tests/write/test_v3_switches_oracle.py:S311 pyproject.toml": 1,
+  "setting:typos.default.extend-ignore-re=[0-9a-f]{16,} .config/typos.toml": 1,
+  "setting:typos.files.extend-exclude=coverage .config/typos.toml": 1,
+  "setting:typos.files.extend-exclude=node_modules .config/typos.toml": 1,
+  "setting:typos.files.extend-exclude=pnpm-lock.yaml .config/typos.toml": 1,
+  "setting:typos.files.extend-exclude=tests/fixtures .config/typos.toml": 1
 }

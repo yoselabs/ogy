@@ -1,4 +1,4 @@
-<!-- rendered by `blueprint gate render` sha256=3cb0768d2d29ad8a: never edit -->
+<!-- rendered by `blueprint gate render` sha256=ff9d871bac26ce12: never edit -->
 # Architecture
 
 Layer map: ``[tool.importlinter]` in `pyproject.toml``. Declared once, enforced by a tool that fails the gate; prose-only is not a rule.
@@ -20,7 +20,7 @@ One language?
 - Dependencies point inward: shell → core, never the reverse. Wire in one **composition root**.
 - Banned APIs (clock, random, global state, network in the core): one list, a reason per entry (Python:
   `[tool.ruff.lint.flake8-tidy-imports.banned-api]`).
-- A new edge the map forbids = a design change → ask the owner; edit map and enforcer config together, own commit, record an ADR.
+- A new edge the map forbids = a design change → ask the owner; edit map and enforcer config together, own commit, record the decision in `docs/adr/`.
 
 ## Where code goes
 
