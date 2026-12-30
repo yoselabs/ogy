@@ -245,15 +245,7 @@ class RevisionReader:
 
         def batch(paths: Sequence[str]) -> list[bytes | None]:
             try:
-
-                def read_contents() -> dict[str, bytes | None]:
-                    return self._repository.read_regular_many(self.commit, paths)
-
-                contents = (
-                    read_contents()
-                    if _object_repositories.get() is None
-                    else self._repository.memo(("ogy-regular", self.commit, tuple(paths)), read_contents)
-                )
+                contents = self.regular_contents(paths)
             except NotRegularFile as error:
                 message = (
                     f"snapshot file {error.path} is not a regular blob (mode {error.mode}) "
@@ -266,6 +258,15 @@ class RevisionReader:
             return batch([path])[0]
 
         return Tree(tree.sha, lambda: tree.files, read, batch=batch)
+
+    def regular_contents(self, paths: Sequence[str]) -> dict[str, bytes | None]:
+        contents: dict[str, bytes | None] = (
+            {} if _object_repositories.get() is None else self._repository.memo(("ogy-regular", self.commit), dict)
+        )
+        missing = [path for path in paths if path not in contents]
+        if missing:
+            contents.update(self._repository.read_regular_many(self.commit, missing))
+        return {path: contents[path] for path in paths}
 
 
 def containing_repository(root: Path) -> Path | None:

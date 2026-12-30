@@ -18,6 +18,7 @@ from ogy.events.bases import event_bases
 from ogy.events.history import History
 from ogy.review.review_cards import review_cards
 from ogy.review.review_display import build_receipt
+from ogy.storage.git_reader import reading_objects
 from ogy.storage.path_inspection import document_root
 from ogy.storage.snapshot import Snapshot, base_path, load
 from ogy.write import answers
@@ -157,6 +158,7 @@ def command_answer(root, decision, option, *, by="owner", delegated=None, fills=
     return run(arguments)
 
 
+@reading_objects()
 def choose(
     root, option="three", *, decision="decision/policy", seen=None, pending=None, note=None, by="owner", delegated=None, review_always=True
 ):
@@ -165,10 +167,11 @@ def choose(
         choice["until"] = tomorrow()
     if note is not None:
         choice["note"] = note
-    display = review_cards(load(root), [decision]) if review_always or not seen else None
+    snapshot = load(root) if review_always or not seen else None
+    display = review_cards(snapshot, [decision]) if snapshot is not None else None
     meaning = seen or (display.fingerprint if display is not None else None)
     assert meaning is not None
-    return answers.answer_batch(root, [choice], meaning, said="Use the selected policy.", by=by, delegated=delegated)
+    return answers.answer_batch(root, [choice], meaning, said="Use the selected policy.", by=by, delegated=delegated, known=snapshot)
 
 
 def write_history(root, snapshot, *, events=None, prune=False):

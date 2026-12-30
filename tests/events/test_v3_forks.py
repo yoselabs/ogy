@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import any_yaml
 import pytest
 from tests.events.test_v3_base_evidence import create, seed
+from tests.repository_images import PreparedRepositories
 from tests.review.test_v3_receipts import shop
 from tests.write.test_v3_mutations import inspected
 from tests.write.test_v3_switches import choose
@@ -36,8 +37,16 @@ from ogy.write.transactions import preview_batch
 from ogy.write.writer import save_batch
 lazy from ogy.entries.model import Value
 
+FORKS = PreparedRepositories()
 
-def merged_fork(tmp_path, variant):
+
+def merged_fork(tmp_path: Path, variant: str) -> Path:
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    FORKS.apply(tmp_path, ("merged-fork", variant), lambda: build_merged_fork(tmp_path, variant))
+    return tmp_path / "entries"
+
+
+def build_merged_fork(tmp_path: Path, variant: str) -> None:
     root, session = tmp_path / "entries", tmp_path / "session" / "entries"
     effect = {"avoid": ["beast"]}
     seed(root, {}, effect)
@@ -59,7 +68,6 @@ def merged_fork(tmp_path, variant):
         patch(root, TARGET, effect)
         patch(session, TARGET, effect)
     copytree(session / "history", root / "history", dirs_exist_ok=True)
-    return root
 
 
 @pytest.mark.parametrize("variant", ["heads", "roots", "successors"])

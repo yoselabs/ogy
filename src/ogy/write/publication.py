@@ -111,7 +111,7 @@ def stage_candidate(
     return in_staging(root, changes, removed, lambda staged: reload_candidate(staged, candidate, findings))
 
 
-def require_opens(root: Path, changes: dict[Path, Value], removed: set[Path], *, repository: Path | None) -> None:
+def require_opens(root: Path, changes: dict[Path, Value], removed: set[Path], *, repository: Path | None) -> Snapshot:
 
     def judge(staged: Path) -> Snapshot:
         loaded = load_locked(staged, recover=False)
@@ -123,7 +123,7 @@ def require_opens(root: Path, changes: dict[Path, Value], removed: set[Path], *,
             raise ReloadRefusedError(message)
         return loaded
 
-    in_staging(root, changes, removed, judge)
+    return in_staging(root, changes, removed, judge)
 
 
 def in_staging(root: Path, changes: dict[Path, Value], removed: set[Path], judge: Callable[[Path], Snapshot]) -> Snapshot:

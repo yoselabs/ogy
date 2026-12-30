@@ -95,3 +95,22 @@ def test_failed_object_reads_are_not_remembered(git_repo: Path, monkeypatch: pyt
         with pytest.raises(GitUnavailable, match="temporarily unavailable object"):
             reader.tree().read("saved.yml")
         assert reader.tree().read("saved.yml") == b"saved"
+
+
+def test_overlapping_object_batches_reuse_bytes_and_refresh_between_operations(git_repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("one", "two"):
+        (git_repo / name).write_bytes(name.encode())
+    commit(git_repo, "two objects")
+    calls = spawned(monkeypatch)
+    with git_reader.reading_objects():
+        reader = git_reader.RevisionReader.open("HEAD", start=git_repo)
+        assert reader.tree().read_many(["one", "two"]) == {"one": b"one", "two": b"two"}
+        batches = calls.count(("cat-file", "--batch"))
+        assert reader.tree().read_many(["two", "one"]) == {"two": b"two", "one": b"one"}
+        assert reader.tree().read("two") == b"two"
+        assert calls.count(("cat-file", "--batch")) == batches
+    (git_repo / "two").write_bytes(b"new")
+    commit(git_repo, "new object")
+    with git_reader.reading_objects():
+        assert git_reader.RevisionReader.open("HEAD", start=git_repo).tree().read("two") == b"new"
+    assert reader.tree().read("two") == b"two"

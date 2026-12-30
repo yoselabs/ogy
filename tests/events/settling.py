@@ -190,7 +190,7 @@ def every_path_settles(repo, capsys) -> int:
         copy = repo.parent / f"{repo.name}-path-{number}"
         copytree(repo, copy)
         root = copy / "entries"
-        result = settle(root, picks)
+        result = settle(root, picks, seen=found.fingerprint)
         assert result.can_save, (picks, result.findings)
         after = load(root)
         assert not after.errors, (picks, after.errors)

@@ -4,6 +4,7 @@ import contextlib
 import os
 import random
 from shutil import copytree
+lazy from pathlib import Path
 
 import any_yaml
 import pytest
@@ -12,6 +13,7 @@ from tests.conftest import commit, init_repo
 from tests.events import whole
 from tests.events.settling import branch, clash, commit_all, paths, settle
 from tests.events.test_v3_base_evidence import create
+from tests.repository_images import PreparedRepositories
 
 from ogy.adapters.cli import run
 from ogy.effective.assignments import effective_answers
@@ -23,14 +25,19 @@ from ogy.events.history_writes import CARD
 from ogy.storage.snapshot import load
 
 PAIRS = list(whole.pairs())
+BASES = PreparedRepositories(capacity=1)
 
 
-def built(tmp_path, first, left, right, third):
+def built(tmp_path: Path, first, left, right, third) -> Path:
     repo = tmp_path / "repo"
     repo.mkdir()
-    init_repo(repo)
-    (repo / "entries").mkdir()
-    whole.base(repo / "entries")
+
+    def prepare() -> None:
+        init_repo(repo)
+        (repo / "entries").mkdir()
+        whole.base(repo / "entries")
+
+    BASES.apply(repo, ("whole-entry-base",), prepare)
     for operation in first:
         operation(repo / "entries")
     commit(repo, "base")
@@ -61,7 +68,7 @@ def opened(repo, story, capsys):
 def resolved(repo, picks, story):
     root = repo / "entries"
     found = clash(root)
-    result = settle(root, picks)
+    result = settle(root, picks, seen=found.fingerprint)
     assert result.can_save, f"{story}: {picks} refused: {[finding.text for finding in result.findings]}"
     after = load(root)
     assert not after.errors and not after.forks, f"{story}: {picks}: {[error.text for error in after.errors]} {dict(after.forks)}"
@@ -269,7 +276,7 @@ def test_a_clash_git_holds_open_settles_the_same_with_the_cache_off_and_filled(t
             run_git(copy, "add", *unmerged, ambient=os.environ)
         found = clash(root)
         picks = paths(found)[0]
-        result = settle(root, picks)
+        result = settle(root, picks, seen=found.fingerprint)
         assert result.can_save, (mode, result.findings)
         after = load(root)
         assert not after.errors and not after.forks, (mode, after.errors)

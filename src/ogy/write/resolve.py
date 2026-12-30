@@ -127,16 +127,17 @@ def save(root: Path, current: Snapshot, settlement: Settlement, *, repository: P
         or not same_literal(value, record_data(current.entries[name]))
     }
 
+    removed = {path for name in gone if inspect_path(path := entry_path(root, name)) is not None}
+    verified = require_opens(root, changes, removed, repository=repository)
+
     def verify() -> Snapshot:
-        reloaded = load_locked(root, repository=repository, recover=False)
+        reloaded = load_locked(root, repository=repository, recover=False, known=verified)
         if reloaded.errors or targets & reloaded.forks.keys():
             message = "the written resolve does not settle the fork: " + "; ".join(error.text for error in reloaded.errors)
             raise ReloadRefusedError(message)
         require_current_bases(reloaded, targets)
         return reloaded
 
-    removed = {path for name in gone if inspect_path(path := entry_path(root, name)) is not None}
-    require_opens(root, changes, removed, repository=repository)
     held = git_holds_a_conflict(root)
     written = publish(root, changes, removed, verify, unmerged=left_unmerged)
     return BatchPreview(written, (), preview_only=False), left_in_git(root) if held else ""
