@@ -1,4 +1,4 @@
-<!-- rendered by `blueprint gate render` sha256=3cf9b79bc8a9f5e0: never edit -->
+<!-- rendered by `blueprint gate render` sha256=bcdd2a22f554b792: never edit -->
 # Python conventions
 
 Stack: python-uv. Gate: `just check`. One tool per role, strictest preset; always `uv run <tool>`, never a global interpreter or `pip`.
@@ -16,7 +16,7 @@ Stack: python-uv. Gate: `just check`. One tool per role, strictest preset; alway
 | architecture | import-linter | `just arch` |
 | hooks | prek | `.config/pre-commit-config.yaml` |
 
-Inner loop: `uv run pytest path::name` (one test while iterating); `just ogy check` (the knowledge base, from this checkout)
+Inner loop: `uv run pytest path::name` (one test while iterating); `just ogy check` (the knowledge base, from this checkout); one file/test: `just test <path>` / `just test <path>::<name>`, path relative to the Python project directory containing `pyproject.toml`.
 
 ## Code rules
 
