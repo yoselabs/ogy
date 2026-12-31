@@ -50,27 +50,27 @@ dev = [
 ]
 
 [tool.uv.sources]
-child-env = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/child-env", tag = "blueprint-v0.55.0" }
-static-page-check = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/static-page-check", tag = "blueprint-v0.55.0" }
-any-knowledge = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/any-knowledge", tag = "blueprint-v0.55.0" }
-blueprint = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/blueprint", tag = "blueprint-v0.55.0" }
-gate-runner-python = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/gate-runner-python", tag = "blueprint-v0.55.0" }
-stream-proc = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/stream-proc", tag = "blueprint-v0.55.0" }
-any-lease = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/any-lease", tag = "blueprint-v0.55.0" }
-gate-runner = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/gate-runner", tag = "blueprint-v0.55.0" }
-test-reach = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/test-reach", tag = "blueprint-v0.55.0" }
-atomic-io = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/atomic-io", tag = "blueprint-v0.55.0" }
-process-lock = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/process-lock", tag = "blueprint-v0.55.0" }
-git-porcelain = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/git-porcelain", tag = "blueprint-v0.55.0" }
-any-yaml = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/any-yaml", tag = "blueprint-v0.55.0" }
-a2effect = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/a2effect", tag = "blueprint-v0.55.0" }
-verb-cli = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/verb-cli", tag = "blueprint-v0.55.0" }
-verbs = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/verbs", tag = "blueprint-v0.55.0" }
-content-digest = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/content-digest", tag = "blueprint-v0.55.0" }
-py-symbols = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/py-symbols", tag = "blueprint-v0.55.0" }
-sqlite-sidecar = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/sqlite-sidecar", tag = "blueprint-v0.55.0" }
-yaml-merge = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/yaml-merge", tag = "blueprint-v0.55.0" }
-any-document-store = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/any-document-store", tag = "blueprint-v0.55.0" }
+child-env = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/child-env", tag = "blueprint-v0.56.0" }
+static-page-check = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/static-page-check", tag = "blueprint-v0.56.0" }
+any-knowledge = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/any-knowledge", tag = "blueprint-v0.56.0" }
+blueprint = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/blueprint", tag = "blueprint-v0.56.0" }
+gate-runner-python = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/gate-runner-python", tag = "blueprint-v0.56.0" }
+stream-proc = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/stream-proc", tag = "blueprint-v0.56.0" }
+any-lease = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/any-lease", tag = "blueprint-v0.56.0" }
+gate-runner = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/gate-runner", tag = "blueprint-v0.56.0" }
+test-reach = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/test-reach", tag = "blueprint-v0.56.0" }
+atomic-io = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/atomic-io", tag = "blueprint-v0.56.0" }
+process-lock = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/process-lock", tag = "blueprint-v0.56.0" }
+git-porcelain = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/git-porcelain", tag = "blueprint-v0.56.0" }
+any-yaml = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/any-yaml", tag = "blueprint-v0.56.0" }
+a2effect = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/a2effect", tag = "blueprint-v0.56.0" }
+verb-cli = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/verb-cli", tag = "blueprint-v0.56.0" }
+verbs = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/verbs", tag = "blueprint-v0.56.0" }
+content-digest = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/content-digest", tag = "blueprint-v0.56.0" }
+py-symbols = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/py-symbols", tag = "blueprint-v0.56.0" }
+sqlite-sidecar = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/sqlite-sidecar", tag = "blueprint-v0.56.0" }
+yaml-merge = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/yaml-merge", tag = "blueprint-v0.56.0" }
+any-document-store = { git = "https://github.com/yoselabs/shelf", subdirectory = "python/any-document-store", tag = "blueprint-v0.56.0" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ogy"]
